@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Frontend & Dependências Node
+node_modules/
+dist/
+dist-isolation/
+.DS_Store
+
+# Backend Rust & Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Logs e IDEs
+*.log
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
