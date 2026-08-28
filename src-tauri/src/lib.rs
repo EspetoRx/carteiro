@@ -83,9 +83,9 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        // Adicionamos o send_request aqui junto do greet
-        .invoke_handler(tauri::generate_handler![greet, send_request])
+        .plugin(tauri_plugin_dialog::init()) // Registra o diálogo nativo
+        .plugin(tauri_plugin_fs::init())     // Registra o sistema de arquivos
+        .invoke_handler(tauri::generate_handler![send_request])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

@@ -27,6 +27,8 @@ export interface ParamItem {
   key: string;
   value: string;
   enabled: boolean;
+  show: boolean;
+  isApiKey: boolean;
 }
 
 export type BodyType = "json" | "text" | "urlencoded";

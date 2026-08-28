@@ -58,6 +58,8 @@ watch(bodyType, (newType) => {
       key: "Content-Type",
       value: targetValue,
       enabled: true,
+      show: true,
+      isApiKey: false,
     });
   }
   headerParams.value = list;
@@ -81,62 +83,94 @@ const queryParams = defineModel<ParamItem[]>("queryParams", {
   default: () => [],
 });
 
-// Observa mudanças na autenticação e atualiza a lista de headers de forma atômica
+// Observa mudanças na autenticação e atualiza headers e query params
 watch(
   auth,
   (newAuth) => {
     if (!newAuth) return;
 
-    // 1. Cria uma cópia local removendo headers de Auth anteriores
-    const list = headerParams.value.filter((h) => {
+    // 1. Limpa headers de Auth anteriores
+    const hList = headerParams.value.filter((h) => {
       const keyLower = h.key.toLowerCase();
       if (keyLower === "authorization") return false;
       if (newAuth.apiKeyKey && keyLower === newAuth.apiKeyKey.toLowerCase()) {
         return false;
       }
+      if (h.isApiKey) return false;
       return true;
     });
 
-    // 2. Insere o header correto no array local
+    // 2. Limpa query params de API Key anteriores
+    const qList = queryParams.value.filter((q) => {
+      if (
+        newAuth.apiKeyKey &&
+        q.key.toLowerCase() === newAuth.apiKeyKey.toLowerCase()
+      ) {
+        return false;
+      }
+      if (q.isApiKey) return false;
+      return true;
+    });
+
+    // 3. Aplica a autenticação na lista correspondente
     if (newAuth.type === "bearer" && newAuth.bearerToken?.trim()) {
-      list.push({
+      hList.push({
         id: Date.now().toString(),
         key: "Authorization",
         value: `Bearer ${newAuth.bearerToken.trim()}`,
         enabled: true,
+        show: true,
+        isApiKey: false,
       });
     } else if (newAuth.type === "basic" && newAuth.basicUsername) {
       const encoded = btoa(
         `${newAuth.basicUsername}:${newAuth.basicPassword || ""}`,
       );
-      list.push({
+      hList.push({
         id: Date.now().toString(),
         key: "Authorization",
         value: `Basic ${encoded}`,
         enabled: true,
+        show: true,
+        isApiKey: false,
       });
-    } else if (
-      newAuth.type === "apikey" &&
-      newAuth.apiKeyAddTo === "header" &&
-      newAuth.apiKeyKey?.trim()
-    ) {
-      list.push({
-        id: Date.now().toString(),
-        key: newAuth.apiKeyKey.trim(),
-        value: newAuth.apiKeyValue || "",
-        enabled: true,
-      });
+    } else if (newAuth.type === "apikey" && newAuth.apiKeyKey?.trim()) {
+      const key = newAuth.apiKeyKey.trim();
+      const val = newAuth.apiKeyValue || "";
+
+      if (newAuth.apiKeyAddTo === "header") {
+        hList.push({
+          id: Date.now().toString(),
+          key,
+          value: val,
+          enabled: true,
+          show: true,
+          isApiKey: true,
+        });
+      } else if (newAuth.apiKeyAddTo === "queryParams") {
+        qList.push({
+          id: Date.now().toString(),
+          key,
+          value: val,
+          enabled: true,
+          show: true,
+          isApiKey: true,
+        });
+      }
     } else if (newAuth.type === "oauth2" && newAuth.oauth2Token?.trim()) {
-      list.push({
+      hList.push({
         id: Date.now().toString(),
         key: "Authorization",
         value: `Bearer ${newAuth.oauth2Token.trim()}`,
         enabled: true,
+        show: true,
+        isApiKey: false,
       });
     }
 
-    // 3. Reatribui ao headerParams.value ao final para forçar o disparo do evento update:headerParams
-    headerParams.value = list;
+    // Reatribuição atômica para disparar os eventos v-model do Vue
+    headerParams.value = hList;
+    queryParams.value = qList;
   },
   { deep: true, immediate: true },
 );

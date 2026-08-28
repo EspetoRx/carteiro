@@ -1,34 +1,28 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
+import { save, open } from "@tauri-apps/plugin-dialog";
+import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
+
+import AppHeader from "./components/AppHeader.vue";
+import TabBar from "./components/TabBar.vue";
 import RequestBar from "./components/RequestBar.vue";
 import RequestPanel from "./components/RequestPanel.vue";
 import ResponsePanel from "./components/ResponsePanel.vue";
-import { useUrlSync } from "./composables/useUrlSync";
-import type { HttpMethod, HttpResponsePayload, ParamItem } from "./types/http";
 
-const method = ref<HttpMethod>("GET");
-const { url, queryParams } = useUrlSync(
-  "https://jsonplaceholder.typicode.com/todos/1?limit=5",
-);
+import { useTabs } from "./composables/useTabs";
+import type { HttpResponsePayload } from "./types/http";
 
-const reqBody = ref('{\n  "title": "teste"\n}');
-const response = ref<HttpResponsePayload | null>(null);
-const loading = ref(false);
-const errorMsg = ref<string | null>(null);
-// Adicione este estado para os headers
-const headerParams = ref<ParamItem[]>([
-  { id: "1", enabled: true, key: "Content-Type", value: "application/json" },
-]);
+const { tabs, activeTabId, activeTab, addNewTab, closeTab, getTabLabel } =
+  useTabs();
 
 async function handleSend() {
-  loading.value = true;
-  errorMsg.value = null;
-  response.value = null;
+  const current = activeTab.value;
+  current.loading = true;
+  current.errorMsg = null;
+  current.response = null;
 
-  // Transforma os headers ativos em um objeto chave-valor
   const activeHeaders: Record<string, string> = {};
-  headerParams.value.forEach((h) => {
+  current.headerParams.forEach((h) => {
     if (h.enabled && h.key.trim()) {
       activeHeaders[h.key.trim()] = h.value;
     }
@@ -37,45 +31,139 @@ async function handleSend() {
   try {
     const res = await invoke<HttpResponsePayload>("send_request", {
       request: {
-        url: url.value,
-        method: method.value,
-        headers: activeHeaders, // <-- Passando os headers dinâmicos aqui
-        body: ["POST", "PUT", "PATCH"].includes(method.value)
-          ? reqBody.value
+        url: current.url,
+        method: current.method,
+        headers: activeHeaders,
+        body: ["POST", "PUT", "PATCH"].includes(current.method)
+          ? current.reqBody
           : null,
       },
     });
-    response.value = res;
+    current.response = res;
   } catch (err: any) {
-    errorMsg.value = String(err);
+    current.errorMsg = String(err);
   } finally {
-    loading.value = false;
+    current.loading = false;
+  }
+}
+
+async function handleSaveRequest() {
+  const current = activeTab.value;
+  const requestPayload = {
+    version: "1.0",
+    savedAt: new Date().toISOString(),
+    request: {
+      method: current.method,
+      url: current.url,
+      queryParams: current.queryParams,
+      headerParams: current.headerParams,
+      auth: current.auth,
+      body: current.reqBody,
+    },
+  };
+
+  const jsonData = JSON.stringify(requestPayload, null, 2);
+
+  let parsedHost = "request";
+  try {
+    if (current.url) {
+      const formattedUrl =
+        current.url.startsWith("http://") || current.url.startsWith("https://")
+          ? current.url
+          : `http://${current.url}`;
+      parsedHost =
+        new URL(formattedUrl).hostname.replace(/\./g, "_") || "request";
+    }
+  } catch {
+    parsedHost = "request";
+  }
+
+  const defaultFileName = `${current.method.toLowerCase()}_${parsedHost}.json`;
+
+  try {
+    const filePath = await save({
+      defaultPath: defaultFileName,
+      filters: [{ name: "JSON", extensions: ["json"] }],
+    });
+
+    if (filePath) {
+      await writeTextFile(filePath, jsonData);
+    }
+  } catch (err: any) {
+    alert(`Erro ao salvar arquivo: ${err?.message || String(err)}`);
+  }
+}
+
+async function triggerOpenFile() {
+  try {
+    const selectedPath = await open({
+      multiple: false,
+      filters: [{ name: "JSON", extensions: ["json"] }],
+    });
+
+    if (selectedPath) {
+      const filePathStr = selectedPath as string;
+      const content = await readTextFile(filePathStr);
+      const parsed = JSON.parse(content);
+
+      if (parsed?.request) {
+        const req = parsed.request;
+        const fileName =
+          filePathStr
+            .split(/[/\\]/)
+            .pop()
+            ?.replace(/\.json$/i, "") || "Requisição";
+
+        addNewTab({
+          name: fileName,
+          method: req.method || "GET",
+          url: req.url || "",
+          queryParams: req.queryParams || [],
+          headerParams: req.headerParams || [],
+          auth: req.auth || { type: "none" },
+          reqBody: typeof req.body === "string" ? req.body : "",
+        });
+      }
+    }
+  } catch (err: any) {
+    alert(`Erro ao abrir arquivo: ${err?.message || String(err)}`);
   }
 }
 </script>
 
 <template>
   <div class="app-layout">
-    <header class="app-header">
-      <span class="app-title">Carteiro ✉️</span>
-    </header>
+    <AppHeader @open="triggerOpenFile" @save="handleSaveRequest" />
+
+    <TabBar
+      :tabs="tabs"
+      :active-tab-id="activeTabId"
+      :get-tab-label="getTabLabel"
+      @select="activeTabId = $event"
+      @close="closeTab"
+      @add="addNewTab()"
+    />
 
     <main class="main-content">
       <RequestBar
-        v-model:method="method"
-        v-model:url="url"
-        :loading="loading"
+        v-model:method="activeTab.method"
+        v-model:url="activeTab.url"
+        :loading="activeTab.loading"
         @send="handleSend"
       />
 
       <RequestPanel
-        v-model:body="reqBody"
-        v-model:queryParams="queryParams"
-        v-model:headerParams="headerParams"
-        :method="method"
+        v-model:body="activeTab.reqBody"
+        v-model:queryParams="activeTab.queryParams"
+        v-model:headerParams="activeTab.headerParams"
+        v-model:auth="activeTab.auth"
+        :method="activeTab.method"
       />
 
-      <ResponsePanel :response="response" :error="errorMsg" />
+      <ResponsePanel
+        :response="activeTab.response"
+        :error="activeTab.errorMsg"
+      />
     </main>
   </div>
 </template>
@@ -116,20 +204,6 @@ body {
   background-color: var(--bg-dark);
 }
 
-.app-header {
-  padding: 10px 16px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-}
-
-.app-title {
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--text-main);
-}
-
 .main-content {
   padding: 12px;
   display: flex;
@@ -139,7 +213,7 @@ body {
   overflow-y: auto;
 }
 
-/* Customização e Reset Global para Abas (Tabs) */
+/* Estilos globais para abas de subpainéis (Params, Headers, Body, Auth) */
 .tabs {
   display: flex;
   gap: 4px;
