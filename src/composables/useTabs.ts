@@ -4,7 +4,7 @@ import type { Tab } from "../types/tab";
 export function createEmptyTab(name?: string): Tab {
   return {
     id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-    name: name || "Nova Requisição",
+    name: name || "New Request",
     method: "GET",
     url: "",
     queryParams: [],
@@ -48,8 +48,8 @@ export function useTabs() {
   }
 
   function getTabLabel(tab: Tab): string {
-    if (tab.name && tab.name !== "Nova Requisição") return tab.name;
-    if (!tab.url) return "Nova Requisição";
+    if (tab.name && tab.name !== "New Request") return tab.name;
+    if (!tab.url) return "New Request";
     try {
       const formattedUrl =
         tab.url.startsWith("http://") || tab.url.startsWith("https://")

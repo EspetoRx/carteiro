@@ -1,195 +1,146 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { invoke } from "@tauri-apps/api/core";
-import { save, open } from "@tauri-apps/plugin-dialog";
-import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
 
+// Componentes
 import AppHeader from "./components/AppHeader.vue";
 import TabBar from "./components/TabBar.vue";
 import RequestBar from "./components/RequestBar.vue";
 import RequestPanel from "./components/RequestPanel.vue";
 import ResponsePanel from "./components/ResponsePanel.vue";
 import ExportSidebar from "./components/ExportSidebar.vue";
+import LeftSidebar from "./components/LeftSidebar.vue";
 
+// Composables (Lógica)
 import { useTabs } from "./composables/useTabs";
-import type { HttpResponsePayload } from "./types/http";
+import { useHttpSender } from "./composables/useHttpSender";
+import { useFileOperations } from "./composables/useFileOperations";
 
+// Tipos
+import type { HttpMethod } from "./types/http";
+import type {
+  LeftSidebarTab,
+  HistoryItem,
+  Workspace,
+  Environment,
+  SavedRequest,
+} from "./types/sidebar";
+
+// 1. Gerenciamento de Abas
 const { tabs, activeTabId, activeTab, addNewTab, closeTab, getTabLabel } =
   useTabs();
 
-// Controle da Sidebar Lateral
-const isSidebarOpen = ref(false);
+// 2. Envio de Requisições e Histórico
+const { history, handleSend } = useHttpSender();
 
-function toggleSidebar() {
-  isSidebarOpen.value = !isSidebarOpen.value;
-}
+// 3. Operações de Arquivo
+const { saveRequestToFile, openRequestFile } = useFileOperations();
 
-async function handleSend() {
-  const current = activeTab.value;
-  current.loading = true;
-  current.errorMsg = null;
-  current.response = null;
+// 4. Estados de Interface (Sidebars e Workspaces)
+const isSidebarOpen = ref(false); // Direita (Code)
+const isLeftSidebarOpen = ref(true); // Esquerda
+const leftSidebarTab = ref<LeftSidebarTab>("workspaces");
 
-  const activeHeaders: Record<string, string> = {};
-  current.headerParams.forEach((h) => {
-    if (h.enabled && h.key.trim()) {
-      activeHeaders[h.key.trim()] = h.value;
-    }
-  });
-
-  try {
-    const res = await invoke<HttpResponsePayload>("send_request", {
-      request: {
-        url: current.url,
-        method: current.method,
-        headers: activeHeaders,
-        body: ["POST", "PUT", "PATCH"].includes(current.method)
-          ? current.reqBody
-          : null,
+// Estados de Workspaces e Environments (Pode ser movido para composables depois também)
+const activeWorkspaceId = ref("default-ws");
+const workspaces = ref<Workspace[]>([
+  { id: "default-ws", name: "Meu Workspace", requests: [] },
+]);
+const activeEnvId = ref("dev-env");
+const environments = ref<Environment[]>([
+  {
+    id: "dev-env",
+    name: "Desenvolvimento",
+    variables: [
+      {
+        id: "1",
+        key: "baseUrl",
+        value: "https://api.example.com",
+        enabled: true,
       },
-    });
-    current.response = res;
-  } catch (err: any) {
-    current.errorMsg = String(err);
-  } finally {
-    current.loading = false;
-  }
+    ],
+  },
+]);
+
+// Handlers de Integração
+function onSelectHistory(item: HistoryItem) {
+  addNewTab({ method: item.method as HttpMethod, url: item.url });
 }
 
-async function handleSaveRequest() {
-  const current = activeTab.value;
-  const requestPayload = {
-    version: "1.0",
-    savedAt: new Date().toISOString(),
-    request: {
-      method: current.method,
-      url: current.url,
-      queryParams: current.queryParams,
-      headerParams: current.headerParams,
-      auth: current.auth,
-      body: current.reqBody,
-    },
-  };
-
-  const jsonData = JSON.stringify(requestPayload, null, 2);
-
-  let parsedHost = "request";
-  try {
-    if (current.url) {
-      const formattedUrl =
-        current.url.startsWith("http://") || current.url.startsWith("https://")
-          ? current.url
-          : `http://${current.url}`;
-      parsedHost =
-        new URL(formattedUrl).hostname.replace(/\./g, "_") || "request";
-    }
-  } catch {
-    parsedHost = "request";
-  }
-
-  const defaultFileName = `${current.method.toLowerCase()}_${parsedHost}.json`;
-
-  try {
-    const filePath = await save({
-      defaultPath: defaultFileName,
-      filters: [{ name: "JSON", extensions: ["json"] }],
-    });
-
-    if (filePath) {
-      await writeTextFile(filePath, jsonData);
-    }
-  } catch (err: any) {
-    alert(`Erro ao salvar arquivo: ${err?.message || String(err)}`);
-  }
-}
-
-async function triggerOpenFile() {
-  try {
-    const selectedPath = await open({
-      multiple: false,
-      filters: [{ name: "JSON", extensions: ["json"] }],
-    });
-
-    if (selectedPath) {
-      const filePathStr = selectedPath as string;
-      const content = await readTextFile(filePathStr);
-      const parsed = JSON.parse(content);
-
-      if (parsed?.request) {
-        const req = parsed.request;
-        const fileName =
-          filePathStr
-            .split(/[/\\]/)
-            .pop()
-            ?.replace(/\.json$/i, "") || "Requisição";
-
-        addNewTab({
-          name: fileName,
-          method: req.method || "GET",
-          url: req.url || "",
-          queryParams: req.queryParams || [],
-          headerParams: req.headerParams || [],
-          auth: req.auth || { type: "none" },
-          reqBody: typeof req.body === "string" ? req.body : "",
-        });
-      }
-    }
-  } catch (err: any) {
-    alert(`Erro ao abrir arquivo: ${err?.message || String(err)}`);
-  }
+function onOpenSavedRequest(req: SavedRequest) {
+  addNewTab({ name: req.name, method: req.method as HttpMethod, url: req.url });
 }
 </script>
 
 <template>
   <div class="app-layout">
-    <AppHeader @open="triggerOpenFile" @save="handleSaveRequest" />
-
-    <TabBar
-      :tabs="tabs"
-      :active-tab-id="activeTabId"
-      :get-tab-label="getTabLabel"
-      :is-sidebar-open="isSidebarOpen"
-      @select="activeTabId = $event"
-      @close="closeTab"
-      @add="addNewTab()"
-      @toggle-sidebar="toggleSidebar"
+    <AppHeader
+      @open="openRequestFile(addNewTab)"
+      @save="saveRequestToFile(activeTab)"
     />
 
-    <div class="workspace-wrapper">
-      <main class="main-content">
-        <RequestBar
-          v-model:method="activeTab.method"
-          v-model:url="activeTab.url"
-          :loading="activeTab.loading"
-          @send="handleSend"
-        />
-
-        <RequestPanel
-          v-model:body="activeTab.reqBody"
-          v-model:queryParams="activeTab.queryParams"
-          v-model:headerParams="activeTab.headerParams"
-          v-model:auth="activeTab.auth"
-          :method="activeTab.method"
-        />
-
-        <ResponsePanel
-          :response="activeTab.response"
-          :error="activeTab.errorMsg"
-        />
-      </main>
-
-      <!-- Sidebar com animação CSS suave -->
-      <ExportSidebar
-        :tab="activeTab"
-        :is-open="isSidebarOpen"
-        @close="isSidebarOpen = false"
+    <div class="main-body-container">
+      <LeftSidebar
+        v-model:active-tab="leftSidebarTab"
+        v-model:is-open="isLeftSidebarOpen"
+        :history="history"
+        :workspaces="workspaces"
+        :active-workspace-id="activeWorkspaceId"
+        :environments="environments"
+        :active-env-id="activeEnvId"
+        @select-history="onSelectHistory"
+        @clear-history="history = []"
+        @select-workspace="activeWorkspaceId = $event"
+        @open-request="onOpenSavedRequest"
+        @select-env="activeEnvId = $event"
       />
+
+      <div class="content-container">
+        <TabBar
+          :tabs="tabs"
+          :active-tab-id="activeTabId"
+          :get-tab-label="getTabLabel"
+          :is-sidebar-open="isSidebarOpen"
+          @select="activeTabId = $event"
+          @close="closeTab"
+          @add="addNewTab()"
+          @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
+        />
+
+        <div class="workspace-wrapper">
+          <main class="main-content">
+            <RequestBar
+              v-model:method="activeTab.method"
+              v-model:url="activeTab.url"
+              :loading="activeTab.loading"
+              @send="handleSend(activeTab)"
+            />
+
+            <RequestPanel
+              v-model:body="activeTab.reqBody"
+              v-model:queryParams="activeTab.queryParams"
+              v-model:headerParams="activeTab.headerParams"
+              v-model:auth="activeTab.auth"
+              :method="activeTab.method"
+            />
+
+            <ResponsePanel
+              :response="activeTab.response"
+              :error="activeTab.errorMsg"
+            />
+          </main>
+
+          <ExportSidebar
+            :tab="activeTab"
+            :is-open="isSidebarOpen"
+            @close="isSidebarOpen = false"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <style>
-/* Reset de estilos e padronização do Tema Dark */
 :root {
   --bg-dark: #1e1e1e;
   --bg-card: #252526;
@@ -207,9 +158,7 @@ body {
   background-color: var(--bg-dark);
   color: var(--text-main);
   font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
-    sans-serif;
-  user-select: none;
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
 }
 
@@ -221,13 +170,27 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: var(--bg-dark);
+  width: 100vw;
+  min-width: 900px;
+}
+
+.main-body-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.content-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
 }
 
 .workspace-wrapper {
   display: flex;
   flex: 1;
-  overflow: hidden;
+  min-height: 0;
 }
 
 .main-content {
@@ -236,11 +199,11 @@ body {
   flex-direction: column;
   gap: 12px;
   flex: 1;
-  min-width: 0; /* Permite reflow suave e responsivo dos inputs e editores ao deslizar a sidebar */
+  min-width: 0;
   overflow-y: auto;
 }
 
-/* Estilos globais para abas de subpainéis (Params, Headers, Body, Auth) */
+/* Estilos Globais de Sub-Abas */
 .tabs {
   display: flex;
   gap: 4px;
@@ -249,38 +212,17 @@ body {
 }
 
 .tabs button {
-  appearance: none;
-  -webkit-appearance: none;
   background: transparent;
   border: none;
-  outline: none;
-  box-shadow: none;
   color: var(--text-muted);
   padding: 8px 16px;
   font-size: 13px;
-  font-weight: 500;
   cursor: pointer;
   border-bottom: 2px solid transparent;
-  transition: all 0.2s ease;
-  border-radius: 0;
-}
-
-.tabs button:hover {
-  color: var(--text-main);
 }
 
 .tabs button.active {
   color: var(--text-main);
-  border-bottom: 2px solid #0e639c;
-  background: transparent;
-}
-
-.badge {
-  background: #3c3c3c;
-  color: #cccccc;
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 10px;
-  margin-left: 6px;
+  border-bottom-color: #0e639c;
 }
 </style>
