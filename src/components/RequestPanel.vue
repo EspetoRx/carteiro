@@ -134,7 +134,7 @@ watch(
         show: true,
         isApiKey: false,
       });
-    } else if (newAuth.type === "apikey" && newAuth.apiKeyKey?.trim()) {
+    } else if (newAuth.type === "apiKey" && newAuth.apiKeyKey?.trim()) {
       const key = newAuth.apiKeyKey.trim();
       const val = newAuth.apiKeyValue || "";
 
@@ -147,7 +147,7 @@ watch(
           show: true,
           isApiKey: true,
         });
-      } else if (newAuth.apiKeyAddTo === "queryParams") {
+      } else if (newAuth.apiKeyAddTo === "query") {
         qList.push({
           id: Date.now().toString(),
           key,

@@ -1,74 +1,47 @@
 import { ref, computed } from "vue";
 import type { Tab } from "../types/tab";
 
-export function useTabs() {
-  function createTab(initialData?: Partial<Tab>): Tab {
-    return {
-      id: Date.now().toString() + Math.random().toString(36).substring(2, 5),
-      name: initialData?.name || "Nova Requisição",
-      method: initialData?.method || "GET",
-      url:
-        initialData?.url ??
-        "https://jsonplaceholder.typicode.com/todos/1?limit=5",
-      queryParams: initialData?.queryParams || [],
-      headerParams: initialData?.headerParams || [
-        {
-          id: "1",
-          enabled: true,
-          key: "Content-Type",
-          value: "application/json",
-          show: true,
-          isApiKey: false,
-        },
-      ],
-      auth: initialData?.auth || {
-        type: "none",
-        bearerToken: "",
-        basicUsername: "",
-        basicPassword: "",
-        apiKeyKey: "",
-        apiKeyValue: "",
-        apiKeyAddTo: "header",
-        oauth2Token: "",
-      },
-      reqBody: initialData?.reqBody ?? '{\n  "title": "teste"\n}',
-      response: null,
-      loading: false,
-      errorMsg: null,
-    };
-  }
+export function createEmptyTab(name?: string): Tab {
+  return {
+    id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+    name: name || "Nova Requisição",
+    method: "GET",
+    url: "",
+    queryParams: [],
+    headerParams: [],
+    auth: { type: "none" },
+    reqBody: "",
+    response: null,
+    errorMsg: null,
+    loading: false,
+  };
+}
 
-  const tabs = ref<Tab[]>([createTab()]);
+export function useTabs() {
+  const tabs = ref<Tab[]>([createEmptyTab()]);
   const activeTabId = ref<string>(tabs.value[0].id);
 
-  const activeTab = computed({
-    get: () =>
-      tabs.value.find((t) => t.id === activeTabId.value) || tabs.value[0],
-    set: (val) => {
-      const idx = tabs.value.findIndex((t) => t.id === activeTabId.value);
-      if (idx !== -1) tabs.value[idx] = val;
-    },
+  const activeTab = computed(() => {
+    return tabs.value.find((t) => t.id === activeTabId.value) || tabs.value[0];
   });
 
-  function addNewTab(data?: Partial<Tab>) {
-    const newTab = createTab(data);
+  function addNewTab(partialTab?: Partial<Tab>) {
+    const newTab: Tab = {
+      ...createEmptyTab(),
+      ...partialTab,
+    };
     tabs.value.push(newTab);
     activeTabId.value = newTab.id;
   }
 
-  function closeTab(tabId: string, event?: Event) {
-    event?.stopPropagation();
+  function closeTab(id: string, event?: Event) {
+    if (event) event.stopPropagation();
+    if (tabs.value.length === 1) return;
 
-    if (tabs.value.length === 1) {
-      tabs.value = [createTab()];
-      activeTabId.value = tabs.value[0].id;
-      return;
-    }
+    const index = tabs.value.findIndex((t) => t.id === id);
+    tabs.value = tabs.value.filter((t) => t.id !== id);
 
-    const index = tabs.value.findIndex((t) => t.id === tabId);
-    tabs.value = tabs.value.filter((t) => t.id !== tabId);
-
-    if (activeTabId.value === tabId) {
+    if (activeTabId.value === id) {
       const nextTab = tabs.value[Math.max(0, index - 1)];
       activeTabId.value = nextTab.id;
     }
@@ -76,16 +49,15 @@ export function useTabs() {
 
   function getTabLabel(tab: Tab): string {
     if (tab.name && tab.name !== "Nova Requisição") return tab.name;
-    if (!tab.url) return "Sem URL";
+    if (!tab.url) return "Nova Requisição";
     try {
       const formattedUrl =
         tab.url.startsWith("http://") || tab.url.startsWith("https://")
           ? tab.url
           : `http://${tab.url}`;
-      const parsed = new URL(formattedUrl);
-      return parsed.pathname !== "/" ? parsed.pathname : parsed.hostname;
+      return new URL(formattedUrl).pathname || tab.url;
     } catch {
-      return tab.url.slice(0, 15) || "Requisição";
+      return tab.url;
     }
   }
 

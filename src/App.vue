@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { save, open } from "@tauri-apps/plugin-dialog";
 import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
@@ -8,12 +9,20 @@ import TabBar from "./components/TabBar.vue";
 import RequestBar from "./components/RequestBar.vue";
 import RequestPanel from "./components/RequestPanel.vue";
 import ResponsePanel from "./components/ResponsePanel.vue";
+import ExportSidebar from "./components/ExportSidebar.vue";
 
 import { useTabs } from "./composables/useTabs";
 import type { HttpResponsePayload } from "./types/http";
 
 const { tabs, activeTabId, activeTab, addNewTab, closeTab, getTabLabel } =
   useTabs();
+
+// Controle da Sidebar Lateral
+const isSidebarOpen = ref(false);
+
+function toggleSidebar() {
+  isSidebarOpen.value = !isSidebarOpen.value;
+}
 
 async function handleSend() {
   const current = activeTab.value;
@@ -139,32 +148,43 @@ async function triggerOpenFile() {
       :tabs="tabs"
       :active-tab-id="activeTabId"
       :get-tab-label="getTabLabel"
+      :is-sidebar-open="isSidebarOpen"
       @select="activeTabId = $event"
       @close="closeTab"
       @add="addNewTab()"
+      @toggle-sidebar="toggleSidebar"
     />
 
-    <main class="main-content">
-      <RequestBar
-        v-model:method="activeTab.method"
-        v-model:url="activeTab.url"
-        :loading="activeTab.loading"
-        @send="handleSend"
-      />
+    <div class="workspace-wrapper">
+      <main class="main-content">
+        <RequestBar
+          v-model:method="activeTab.method"
+          v-model:url="activeTab.url"
+          :loading="activeTab.loading"
+          @send="handleSend"
+        />
 
-      <RequestPanel
-        v-model:body="activeTab.reqBody"
-        v-model:queryParams="activeTab.queryParams"
-        v-model:headerParams="activeTab.headerParams"
-        v-model:auth="activeTab.auth"
-        :method="activeTab.method"
-      />
+        <RequestPanel
+          v-model:body="activeTab.reqBody"
+          v-model:queryParams="activeTab.queryParams"
+          v-model:headerParams="activeTab.headerParams"
+          v-model:auth="activeTab.auth"
+          :method="activeTab.method"
+        />
 
-      <ResponsePanel
-        :response="activeTab.response"
-        :error="activeTab.errorMsg"
+        <ResponsePanel
+          :response="activeTab.response"
+          :error="activeTab.errorMsg"
+        />
+      </main>
+
+      <!-- Sidebar com animação CSS suave -->
+      <ExportSidebar
+        :tab="activeTab"
+        :is-open="isSidebarOpen"
+        @close="isSidebarOpen = false"
       />
-    </main>
+    </div>
   </div>
 </template>
 
@@ -204,12 +224,19 @@ body {
   background-color: var(--bg-dark);
 }
 
+.workspace-wrapper {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
 .main-content {
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   flex: 1;
+  min-width: 0; /* Permite reflow suave e responsivo dos inputs e editores ao deslizar a sidebar */
   overflow-y: auto;
 }
 

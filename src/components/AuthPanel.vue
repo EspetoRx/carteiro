@@ -66,8 +66,8 @@ function setType(newType: AuthConfig["type"]) {
       </div>
       <div
         class="sidebar-item"
-        :class="{ active: auth.type === 'apikey' }"
-        @click="setType('apikey')"
+        :class="{ active: auth.type === 'apiKey' }"
+        @click="setType('apiKey')"
       >
         API Key
       </div>
@@ -131,7 +131,7 @@ function setType(newType: AuthConfig["type"]) {
       </div>
 
       <!-- API Key -->
-      <div v-if="auth.type === 'apikey'" class="auth-form-group">
+      <div v-if="auth.type === 'apiKey'" class="auth-form-group">
         <label>Key</label>
         <input
           type="text"
