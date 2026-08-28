@@ -28,3 +28,18 @@ export interface ParamItem {
   value: string;
   enabled: boolean;
 }
+
+export type BodyType = "json" | "text" | "urlencoded";
+
+export type AuthType = "none" | "bearer" | "basic" | "apikey" | "oauth2";
+
+export interface AuthConfig {
+  type: AuthType;
+  bearerToken: string;
+  basicUsername: string;
+  basicPassword: string;
+  apiKeyKey: string;
+  apiKeyValue: string;
+  apiKeyAddTo: "header" | "queryParams";
+  oauth2Token: string;
+}

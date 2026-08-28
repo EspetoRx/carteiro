@@ -8,10 +8,10 @@
 - [x] **Componente de Parâmetros (`ParamTable.vue`)**: Criação da tabela reutilizável para manipulação de chaves, valores e ativação de itens.
 - [x] **Suporte a Headers Dinâmicos**: Implementação completa da aba de Headers no `RequestPanel.vue` e mapeamento reativo dos cabeçalhos ativos na chamada principal do `App.vue`.
 - [x] **Painel de Resposta (`ResponsePanel.vue`)**: Exibição de status, tempo, abas de Body/Preview e ferramenta de busca interna com contagem e navegação de ocorrências.
+- [x] **Corpo da Requisição (Body)**: Editor dedicado para envio de payloads estruturados em formato JSON em métodos compatíveis (`POST`, `PUT`, `PATCH`).
 
 ## Próximos Passos Sugeridos
 
-0. **Corpo da Requisição (Body)**: Editor dedicado para envio de payloads estruturados em formato JSON em métodos compatíveis (`POST`, `PUT`, `PATCH`).
 1. **Persistência de Histórico**: Salvar requisições recentes ou favoritos localmente usando o armazenamento do Tauri ou SQLite.
 2. **Autenticação Avançada**: Adicionar uma aba dedicada para tipos de autenticação (como _Bearer Token_, _Basic Auth_, _API Key_) gerando os headers automaticamente.
 3. **Suporte a FormData/UrlEncoded**: Expandir o painel de Body para suportar diferentes tipos de envio de dados além de JSON bruto.
