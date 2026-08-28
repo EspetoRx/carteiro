@@ -19,10 +19,10 @@ const emit = defineEmits<{
       <span class="panel-title">Workspaces</span>
       <button
         class="add-btn"
-        title="Novo Workspace"
+        title="New Workspace"
         @click="emit('create-workspace')"
       >
-        + Novo
+        + New
       </button>
     </div>
 
@@ -48,7 +48,8 @@ const emit = defineEmits<{
         :key="ws.id"
       >
         <div v-if="ws.requests.length === 0" class="empty-state">
-          Nenhuma requisição salva neste workspace.
+          No requests saved in this workspace. Use the "Save Request" button in
+          the request tab to save your requests here.
         </div>
 
         <div

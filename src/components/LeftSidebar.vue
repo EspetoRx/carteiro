@@ -69,7 +69,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         <button
           class="activity-icon-btn"
           :class="{ active: isOpen && activeTab === 'environments' }"
-          title="Variáveis de Ambiente"
+          title="Envirionments & Variables"
           @click="handleIconClick('environments')"
         >
           🌐
@@ -79,7 +79,7 @@ function handleIconClick(tab: LeftSidebarTab) {
       <!-- Recolher / Expandir -->
       <button
         class="activity-icon-btn toggle-btn"
-        :title="isOpen ? 'Recolher Painel' : 'Expandir Painel'"
+        :title="isOpen ? 'Retract Panel' : 'Expand Panel'"
         @click="emit('update:isOpen', !isOpen)"
       >
         {{ isOpen ? "◀" : "▶" }}

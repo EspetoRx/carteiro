@@ -1,6 +1,7 @@
 import { save, open } from "@tauri-apps/plugin-dialog";
 import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
 import type { Tab } from "../types/tab";
+import type { Environment } from "../types/sidebar";
 
 export function useFileOperations() {
   async function saveRequestToFile(tab: Tab) {
@@ -80,8 +81,35 @@ export function useFileOperations() {
     }
   }
 
+  async function exportEnvironmentToFile(env: Environment) {
+    const exportData = {
+      name: env.name,
+      variables: (env.variables || []).map((v) => ({
+        key: v.key,
+        value: v.value,
+        enabled: v.enabled,
+      })),
+    };
+
+    const jsonData = JSON.stringify(exportData, null, 2);
+    const defaultFileName = `${env.name.toLowerCase().replace(/\s+/g, "_")}_env.json`;
+
+    try {
+      const filePath = await save({
+        defaultPath: defaultFileName,
+        filters: [{ name: "JSON", extensions: ["json"] }],
+      });
+
+      if (filePath) {
+        await writeTextFile(filePath, jsonData);
+      }
+    } catch (err: any) {
+      alert(`Erro ao exportar ambiente: ${err?.message || String(err)}`);
+    }
+  }
   return {
     saveRequestToFile,
     openRequestFile,
+    exportEnvironmentToFile,
   };
 }

@@ -32,7 +32,7 @@ function formatTime(timestamp: number): string {
 <template>
   <div class="panel-container">
     <div class="panel-header">
-      <span class="panel-title">Histórico</span>
+      <span class="panel-title">History</span>
       <button
         v-if="history.length > 0"
         class="icon-btn-danger"
@@ -48,7 +48,7 @@ function formatTime(timestamp: number): string {
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Filtrar histórico..."
+        placeholder="Filter history..."
         class="search-input"
       />
     </div>
@@ -56,7 +56,7 @@ function formatTime(timestamp: number): string {
     <!-- Lista de Requisições Passadas -->
     <div class="panel-list">
       <div v-if="filteredHistory.length === 0" class="empty-state">
-        {{ searchQuery ? "Nenhum resultado." : "Nenhum histórico recente." }}
+        {{ searchQuery ? "No results found." : "No recent history." }}
       </div>
 
       <div
@@ -70,7 +70,7 @@ function formatTime(timestamp: number): string {
             {{ item.method }}
           </span>
           <span class="url-text" :title="item.url">{{
-            item.url || "Sem URL"
+            item.url || "No URL"
           }}</span>
         </div>
         <div class="item-meta">

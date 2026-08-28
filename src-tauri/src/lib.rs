@@ -20,10 +20,10 @@ pub struct HttpResponse {
 }
 
 // Comando original do template (pode manter ou remover se quiser)
-#[tauri::command]
+/* #[tauri::command]
 fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
-}
+} */
 
 // Novo comando para o Carteiro
 #[tauri::command]
