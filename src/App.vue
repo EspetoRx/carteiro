@@ -266,6 +266,7 @@ function closeAllTabs() {
             />
 
             <ResponsePanel
+              class="flex-response-panel"
               :response="activeTab.response"
               :error="activeTab.errorMsg"
             />
@@ -343,7 +344,16 @@ body {
   gap: 12px;
   flex: 1;
   min-width: 0;
-  overflow-y: auto;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden; /* Evita scroll na janela externa */
+}
+
+/* Força o ResponsePanel a esticar até o fim da tela */
+.flex-response-panel {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
 .tabs {

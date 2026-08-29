@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, nextTick } from "vue";
 import type { HttpResponsePayload } from "../types/http";
 
 const props = defineProps<{
@@ -15,6 +15,19 @@ const searchQuery = ref("");
 const currentMatchIndex = ref(0);
 const totalMatches = ref(0);
 const previewFrame = ref<HTMLIFrameElement | null>(null);
+
+// Estado do Dropdown de Busca
+const isSearchOpen = ref(false);
+const searchInputRef = ref<HTMLInputElement | null>(null);
+
+const toggleSearch = () => {
+  isSearchOpen.value = !isSearchOpen.value;
+  if (isSearchOpen.value) {
+    nextTick(() => {
+      searchInputRef.value?.focus();
+    });
+  }
+};
 
 const formattedBody = computed(() => {
   if (!props.response?.body) return "";
@@ -210,27 +223,50 @@ const copyToClipboard = async () => {
         </div>
       </div>
 
+      <!-- Menu / Dropdown de Busca -->
       <div v-if="response" class="search-wrapper">
-        <input
-          type="text"
-          v-model="searchQuery"
-          placeholder="Search Response..."
-          class="search-input"
-          @keyup.enter="nextMatch"
-        />
-        <div v-if="searchQuery" class="search-controls">
-          <span class="match-counter">
-            {{
-              totalMatches > 0 ? `${currentMatchIndex}/${totalMatches}` : "0/0"
-            }}
-          </span>
-          <button class="nav-arrow" @click="prevMatch" title="Anterior">
-            ▲
-          </button>
-          <button class="nav-arrow" @click="nextMatch" title="Próximo">
-            ▼
-          </button>
-          <span class="clear-search" @click="searchQuery = ''">✕</span>
+        <button
+          class="search-toggle-btn"
+          :class="{ active: isSearchOpen || searchQuery }"
+          @click="toggleSearch"
+          title="Buscar na resposta"
+        >
+          🔍
+          <span v-if="searchQuery" class="search-badge"></span>
+        </button>
+
+        <div v-if="isSearchOpen" class="search-dropdown">
+          <input
+            ref="searchInputRef"
+            type="text"
+            v-model="searchQuery"
+            placeholder="Search Response..."
+            class="search-input"
+            @keyup.enter="nextMatch"
+            @keydown.esc="isSearchOpen = false"
+          />
+          <div class="search-controls">
+            <span class="match-counter">
+              {{
+                totalMatches > 0
+                  ? `${currentMatchIndex}/${totalMatches}`
+                  : "0/0"
+              }}
+            </span>
+            <button class="nav-arrow" @click="prevMatch" title="Anterior">
+              ▲
+            </button>
+            <button class="nav-arrow" @click="nextMatch" title="Próximo">
+              ▼
+            </button>
+            <span
+              class="clear-search"
+              @click="searchQuery = ''"
+              title="Limpar busca"
+            >
+              ✕
+            </span>
+          </div>
         </div>
       </div>
 
@@ -302,79 +338,140 @@ const copyToClipboard = async () => {
   background: #3c3c3c;
   color: #fff;
 }
+
+/* Wrapper e Dropdown de Busca */
 .search-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 }
-.search-input {
+
+.search-toggle-btn {
+  all: unset;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  background: #2d2d2d;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #aaa;
+  transition: all 0.2s ease;
+}
+
+.search-toggle-btn:hover {
+  background: #3c3c3c;
+  color: #fff;
+}
+
+.search-toggle-btn.active {
+  background: #0e639c;
+  border-color: #1177bb;
+  color: #fff;
+}
+
+.search-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  background-color: #3b82f6;
+  border-radius: 50%;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
   background: #1e1e1e;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.search-input {
+  background: #252526;
   border: 1px solid #3c3c3c;
   border-radius: 4px;
   color: #d4d4d4;
   font-size: 11px;
-  padding: 4px 65px 4px 8px;
+  padding: 4px 8px;
   outline: none;
-  width: 180px;
-  transition:
-    width 0.2s ease,
-    border-color 0.2s ease;
+  width: 160px;
 }
+
 .search-input:focus {
-  width: 230px;
   border-color: #007acc;
 }
+
 .search-controls {
-  position: absolute;
-  right: 6px;
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: 6px;
+  padding-right: 4px;
 }
+
 .match-counter {
   font-size: 10px;
   color: #888;
   min-width: 24px;
-  text-align: right;
+  text-align: center;
 }
+
 .nav-arrow {
   all: unset;
   font-size: 9px;
   color: #aaa;
   cursor: pointer;
-  padding: 1px 3px;
+  padding: 2px 4px;
   border-radius: 2px;
 }
+
 .nav-arrow:hover {
   background: #3c3c3c;
   color: #fff;
 }
+
 .clear-search {
   color: #888;
   font-size: 10px;
   cursor: pointer;
   margin-left: 2px;
 }
+
 .clear-search:hover {
   color: #fff;
 }
+
 :deep(.search-match) {
   background-color: #613214;
   color: #ffcc66;
   border-radius: 2px;
   padding: 0 1px;
 }
+
 :deep(.search-match.active) {
   background-color: #f18c14;
   color: #000000;
   font-weight: bold;
 }
+
 .preview-container {
   display: flex;
   flex-direction: column;
   height: 100%;
   gap: 8px;
 }
+
 .preview-warning {
   background: #2d2d2d;
   border: 1px solid #3c3c3c;
@@ -384,6 +481,7 @@ const copyToClipboard = async () => {
   border-radius: 4px;
   line-height: 1.4;
 }
+
 .preview-iframe {
   width: 100%;
   flex: 1;
@@ -392,14 +490,7 @@ const copyToClipboard = async () => {
   border-radius: 4px;
   min-height: 220px;
 }
-.response-panel {
-  background: #252526;
-  border: 1px solid #3c3c3c;
-  border-radius: 6px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
+
 .response-header {
   display: flex;
   justify-content: space-between;
@@ -408,6 +499,7 @@ const copyToClipboard = async () => {
   background: #1e1e1e;
   border-bottom: 1px solid #3c3c3c;
 }
+
 .title {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -416,37 +508,35 @@ const copyToClipboard = async () => {
   color: #ccc;
   text-transform: uppercase;
 }
+
 .metrics {
   display: flex;
   gap: 10px;
   align-items: center;
 }
+
 .status-badge {
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 12px;
   font-weight: bold;
 }
+
 .status-badge.success {
   background: #2e7d32;
   color: #fff;
 }
+
 .status-badge.error {
   background: #c62828;
   color: #fff;
 }
+
 .time {
   font-size: 12px;
   color: #888;
 }
-.response-body {
-  padding: 12px;
-  min-height: 200px;
-  max-height: 450px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
+
 pre {
   margin: 0;
   font-family: monospace;
@@ -454,16 +544,19 @@ pre {
   font-size: 13px;
   white-space: pre-wrap;
 }
+
 .empty-state {
   color: #666;
   font-size: 13px;
   text-align: center;
   margin-top: 40px;
 }
+
 .error-msg {
   color: #f48771;
   font-family: monospace;
 }
+
 .copy-btn {
   all: unset;
   display: inline-flex;
@@ -479,9 +572,33 @@ pre {
   padding: 4px 8px;
   transition: all 0.2s ease;
 }
+
 .copy-btn:hover {
   background-color: #3c3c3c;
   color: #ffffff;
   border-color: #555555;
+}
+
+/* No ResponsePanel.vue */
+.response-panel {
+  background: #252526;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* Permite esticar e preencher o espaço restante */
+  height: 100%; /* Preenche todo o container pai */
+  min-height: 0; /* Evita estouro em flexbox */
+}
+
+.response-body {
+  padding: 12px;
+  flex: 1; /* Estica o corpo até o rodapé */
+  min-height: 0; /* Permite scroll interno em vez de esticar a página */
+  max-height: none; /* Removido a trava max-height de 450px */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 </style>
