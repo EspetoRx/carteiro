@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ParamItem } from "../types/http";
+import UrlInput from "../components/common/UrlInput.vue";
 
 const items = defineModel<ParamItem[]>({ default: () => [] });
 
@@ -55,24 +56,21 @@ function isAuthItem(item: ParamItem): boolean {
             />
           </td>
 
-          <!-- Input da Chave (Readonly para itens de Auth) -->
+          <!-- Input da Chave com Highlight -->
           <td>
-            <input
-              type="text"
+            <UrlInput
               v-model="item.key"
               placeholder="Key"
-              class="table-input"
               :readonly="isAuthItem(item)"
             />
           </td>
 
-          <!-- Input do Valor -->
+          <!-- Input do Valor com Highlight -->
           <td class="value-cell">
-            <input
+            <UrlInput
               :type="item.show !== false ? 'text' : 'password'"
               v-model="item.value"
               placeholder="Value"
-              class="table-input"
               :readonly="isAuthItem(item)"
             />
             <button
@@ -116,7 +114,7 @@ function isAuthItem(item: ParamItem): boolean {
             </button>
           </td>
 
-          <!-- Substitui a célula de ações por esta versão -->
+          <!-- Ações -->
           <td class="col-actions">
             <button
               v-if="!isAuthItem(item)"
@@ -125,7 +123,6 @@ function isAuthItem(item: ParamItem): boolean {
               @click="removeRow(index)"
               title="Remove row"
             >
-              <!-- Ícone de Lixeira SVG -->
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="14"
@@ -179,9 +176,9 @@ function isAuthItem(item: ParamItem): boolean {
 }
 
 .table td {
-  padding: 4px;
+  padding: 2px 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  vertical-align: middle; /* Mantém o alinhamento vertical uniforme em todas as colunas */
+  vertical-align: middle;
 }
 
 .col-check {
@@ -195,48 +192,26 @@ function isAuthItem(item: ParamItem): boolean {
   vertical-align: middle;
 }
 
-.table-input {
-  width: 100%;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-main);
-  padding: 4px 8px;
-  border-radius: 4px;
-  outline: none;
-  font-size: 13px;
-  box-sizing: border-box;
-}
-
-.table-input:focus {
-  background: var(--bg-dark);
-  border-color: #0e639c;
-}
-
-.table-input[readonly] {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
 .auth-row {
   background: rgba(14, 99, 156, 0.05);
 }
 
-/* Mantém o comportamento de célula de tabela nativo */
 .value-cell {
   position: relative;
 }
 
-.value-cell .table-input {
+/* Espaço reservado para o botão de ocultar/revelar senha não cobrir o texto */
+.value-cell :deep(.real-input),
+.value-cell :deep(.input-backdrop) {
   padding-right: 28px;
-  display: block;
 }
 
-/* Centraliza o botão de visibilidade sem afetar a altura da linha */
 .toggle-btn {
   position: absolute;
   right: 6px;
   top: 50%;
   transform: translateY(-50%);
+  z-index: 2;
 }
 
 .icon-btn {
@@ -256,7 +231,6 @@ function isAuthItem(item: ParamItem): boolean {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Centraliza o botão dentro da célula */
 .delete-btn {
   margin: 0 auto;
 }

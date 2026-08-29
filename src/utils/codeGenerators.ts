@@ -2,42 +2,62 @@ import type { Tab } from "../types/tab";
 
 export type CodeLanguage = "curl" | "fetch" | "axios" | "python";
 
-export function getEffectiveHeaders(tab: Tab): Record<string, string> {
+/**
+ * Aplica a resolução de variáveis caso a função resolver seja fornecida
+ */
+function resolve(text: string, resolveFn?: (v: string) => string): string {
+  if (!text) return text;
+  return resolveFn ? resolveFn(text) : text;
+}
+
+export function getEffectiveHeaders(
+  tab: Tab,
+  resolveFn?: (v: string) => string,
+): Record<string, string> {
   const headers: Record<string, string> = {};
 
   // Headers customizados habilitados
   tab.headerParams.forEach((h) => {
     if (h.enabled && h.key.trim()) {
-      headers[h.key.trim()] = h.value;
+      const key = resolve(h.key.trim(), resolveFn);
+      const val = resolve(h.value, resolveFn);
+      headers[key] = val;
     }
   });
 
   // Headers de Autenticação
   if (tab.auth?.type === "bearer" && tab.auth.bearerToken) {
-    headers["Authorization"] = `Bearer ${tab.auth.bearerToken}`;
+    const token = resolve(tab.auth.bearerToken, resolveFn);
+    headers["Authorization"] = `Bearer ${token}`;
   } else if (
     tab.auth?.type === "basic" &&
     (tab.auth.basicUsername || tab.auth.basicPassword)
   ) {
-    const credentials = btoa(
-      `${tab.auth.basicUsername}:${tab.auth.basicPassword}`,
-    );
+    const user = resolve(tab.auth.basicUsername || "", resolveFn);
+    const pass = resolve(tab.auth.basicPassword || "", resolveFn);
+    const credentials = btoa(`${user}:${pass}`);
     headers["Authorization"] = `Basic ${credentials}`;
   } else if (
     tab.auth?.type === "apiKey" &&
     tab.auth.apiKeyAddTo === "header" &&
     tab.auth.apiKeyKey
   ) {
-    headers[tab.auth.apiKeyKey] = tab.auth.apiKeyValue || "";
+    const key = resolve(tab.auth.apiKeyKey, resolveFn);
+    const val = resolve(tab.auth.apiKeyValue || "", resolveFn);
+    headers[key] = val;
   }
 
   return headers;
 }
 
-export function generateCurl(tab: Tab): string {
+export function generateCurl(
+  tab: Tab,
+  resolveFn?: (v: string) => string,
+): string {
   const method = tab.method;
-  const url = tab.url || "https://api.example.com";
-  const headers = getEffectiveHeaders(tab);
+  const url = resolve(tab.url || "https://api.example.com", resolveFn);
+  const headers = getEffectiveHeaders(tab, resolveFn);
+  const body = resolve(tab.reqBody || "", resolveFn);
 
   let curl = `curl --request ${method} \\\n  --url '${url}'`;
 
@@ -45,18 +65,22 @@ export function generateCurl(tab: Tab): string {
     curl += ` \\\n  --header '${key}: ${value}'`;
   });
 
-  if (["POST", "PUT", "PATCH"].includes(method) && tab.reqBody) {
-    const formattedBody = tab.reqBody.replace(/'/g, "'\\''");
+  if (["POST", "PUT", "PATCH"].includes(method) && body) {
+    const formattedBody = body.replace(/'/g, "'\\''");
     curl += ` \\\n  --data '${formattedBody}'`;
   }
 
   return curl;
 }
 
-export function generateFetch(tab: Tab): string {
+export function generateFetch(
+  tab: Tab,
+  resolveFn?: (v: string) => string,
+): string {
   const method = tab.method;
-  const url = tab.url || "https://api.example.com";
-  const headers = getEffectiveHeaders(tab);
+  const url = resolve(tab.url || "https://api.example.com", resolveFn);
+  const headers = getEffectiveHeaders(tab, resolveFn);
+  const body = resolve(tab.reqBody || "", resolveFn);
 
   let code = `fetch("${url}", {\n`;
   code += `  method: "${method}",\n`;
@@ -69,8 +93,8 @@ export function generateFetch(tab: Tab): string {
     code += `  },\n`;
   }
 
-  if (["POST", "PUT", "PATCH"].includes(method) && tab.reqBody) {
-    code += `  body: JSON.stringify(${tab.reqBody.trim()})\n`;
+  if (["POST", "PUT", "PATCH"].includes(method) && body) {
+    code += `  body: JSON.stringify(${body.trim()})\n`;
   }
 
   code += `})\n`;
@@ -81,10 +105,14 @@ export function generateFetch(tab: Tab): string {
   return code;
 }
 
-export function generateAxios(tab: Tab): string {
+export function generateAxios(
+  tab: Tab,
+  resolveFn?: (v: string) => string,
+): string {
   const method = tab.method.toLowerCase();
-  const url = tab.url || "https://api.example.com";
-  const headers = getEffectiveHeaders(tab);
+  const url = resolve(tab.url || "https://api.example.com", resolveFn);
+  const headers = getEffectiveHeaders(tab, resolveFn);
+  const body = resolve(tab.reqBody || "", resolveFn);
 
   let code = `import axios from 'axios';\n\n`;
   code += `const config = {\n`;
@@ -99,8 +127,8 @@ export function generateAxios(tab: Tab): string {
     code += `  },\n`;
   }
 
-  if (["post", "put", "patch"].includes(method) && tab.reqBody) {
-    code += `  data: ${tab.reqBody.trim()}\n`;
+  if (["post", "put", "patch"].includes(method) && body) {
+    code += `  data: ${body.trim()}\n`;
   }
 
   code += `};\n\n`;
@@ -111,10 +139,14 @@ export function generateAxios(tab: Tab): string {
   return code;
 }
 
-export function generatePython(tab: Tab): string {
+export function generatePython(
+  tab: Tab,
+  resolveFn?: (v: string) => string,
+): string {
   const method = tab.method.toLowerCase();
-  const url = tab.url || "https://api.example.com";
-  const headers = getEffectiveHeaders(tab);
+  const url = resolve(tab.url || "https://api.example.com", resolveFn);
+  const headers = getEffectiveHeaders(tab, resolveFn);
+  const body = resolve(tab.reqBody || "", resolveFn);
 
   let code = `import requests\n\n`;
   code += `url = "${url}"\n\n`;
@@ -129,8 +161,8 @@ export function generatePython(tab: Tab): string {
     code += `headers = {}\n\n`;
   }
 
-  if (["post", "put", "patch"].includes(method) && tab.reqBody) {
-    code += `payload = ${tab.reqBody.trim()}\n\n`;
+  if (["post", "put", "patch"].includes(method) && body) {
+    code += `payload = ${body.trim()}\n\n`;
     code += `response = requests.${method}(url, headers=headers, json=payload)\n\n`;
   } else {
     code += `response = requests.${method}(url, headers=headers)\n\n`;
@@ -142,17 +174,21 @@ export function generatePython(tab: Tab): string {
   return code;
 }
 
-export function generateCodeSnippet(tab: Tab, lang: CodeLanguage): string {
+export function generateCodeSnippet(
+  tab: Tab,
+  lang: CodeLanguage,
+  resolveFn?: (v: string) => string,
+): string {
   switch (lang) {
     case "curl":
-      return generateCurl(tab);
+      return generateCurl(tab, resolveFn);
     case "fetch":
-      return generateFetch(tab);
+      return generateFetch(tab, resolveFn);
     case "axios":
-      return generateAxios(tab);
+      return generateAxios(tab, resolveFn);
     case "python":
-      return generatePython(tab);
+      return generatePython(tab, resolveFn);
     default:
-      return generateCurl(tab);
+      return generateCurl(tab, resolveFn);
   }
 }

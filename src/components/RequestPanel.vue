@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AuthPanel from "./AuthPanel.vue";
-import { ref, watch } from "vue";
+import { ref, watch, shallowRef, nextTick } from "vue";
 import type {
   HttpMethod,
   ParamItem,
@@ -10,10 +10,20 @@ import type {
 import ParamTable from "./ParamTable.vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 
-const props = defineProps<{ method: HttpMethod }>();
+const props = defineProps<{
+  method: HttpMethod;
+  /** Dicionário de variáveis de ambiente disponíveis (ex: { baseUrl: 'https://...', "Basic User": 'admin' }) */
+  envVariables?: Record<string, string>;
+}>();
 
 const activeTab = ref<"params" | "headers" | "body" | "auth">("params");
 const bodyType = ref<BodyType>("json");
+
+// Referências para a instância do Monaco Editor
+const editorRef = shallowRef<any>(null);
+const monacoRef = shallowRef<any>(null);
+const decorationsCollection = shallowRef<any>(null);
+let isCompletionRegistered = false;
 
 // Sincroniza os headers com o App.vue
 const headerParams = defineModel<ParamItem[]>("headerParams", {
@@ -33,6 +43,11 @@ const auth = defineModel<AuthConfig>("auth", {
     apiKeyAddTo: "header",
     oauth2Token: "",
   }),
+});
+
+const reqBody = defineModel<string>("body", { default: "" });
+const queryParams = defineModel<ParamItem[]>("queryParams", {
+  default: () => [],
 });
 
 // Atualiza o Content-Type nos headers automaticamente ao mudar o tipo de body
@@ -78,18 +93,12 @@ watch(
   },
 );
 
-const reqBody = defineModel<string>("body", { default: "" });
-const queryParams = defineModel<ParamItem[]>("queryParams", {
-  default: () => [],
-});
-
 // Observa mudanças na autenticação e atualiza headers e query params
 watch(
   auth,
   (newAuth) => {
     if (!newAuth) return;
 
-    // 1. Limpa headers de Auth anteriores
     const hList = headerParams.value.filter((h) => {
       const keyLower = h.key.toLowerCase();
       if (keyLower === "authorization") return false;
@@ -100,7 +109,6 @@ watch(
       return true;
     });
 
-    // 2. Limpa query params de API Key anteriores
     const qList = queryParams.value.filter((q) => {
       if (
         newAuth.apiKeyKey &&
@@ -112,7 +120,6 @@ watch(
       return true;
     });
 
-    // 3. Aplica a autenticação na lista correspondente
     if (newAuth.type === "bearer" && newAuth.bearerToken?.trim()) {
       hList.push({
         id: Date.now().toString(),
@@ -168,12 +175,161 @@ watch(
       });
     }
 
-    // Reatribuição atômica para disparar os eventos v-model do Vue
     headerParams.value = hList;
     queryParams.value = qList;
   },
   { deep: true, immediate: true },
 );
+
+// Realça as variáveis de ambiente {{variavel}} no texto do editor
+const updateDecorations = () => {
+  if (!editorRef.value || !monacoRef.value) return;
+
+  const model = editorRef.value.getModel();
+  if (!model) return;
+
+  const text = model.getValue();
+  // Regex atualizada para capturar qualquer caractere (inclusive espaços) dentro de {{ }}
+  const regex = /\{\{\s*(.*?)\s*\}\}/g;
+  const newDecorations: any[] = [];
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(text)) !== null) {
+    const startPos = model.getPositionAt(match.index);
+    const endPos = model.getPositionAt(match.index + match[0].length);
+    const varName = match[1].trim();
+
+    const exists = Boolean(
+      props.envVariables &&
+      Object.prototype.hasOwnProperty.call(props.envVariables, varName),
+    );
+
+    const envVal = exists ? props.envVariables![varName] : "";
+
+    newDecorations.push({
+      range: new monacoRef.value.Range(
+        startPos.lineNumber,
+        startPos.column,
+        endPos.lineNumber,
+        endPos.column,
+      ),
+      options: {
+        inlineClassName: exists ? "env-var-valid" : "env-var-invalid",
+        hoverMessage: {
+          value: exists
+            ? `**Variável de Ambiente:** \`${varName}\`\n\n**Valor:** \`${envVal}\``
+            : `**Variável não encontrada:** \`${varName}\``,
+        },
+      },
+    });
+  }
+
+  // Atualiza ou cria coleção de decorações
+  if (
+    decorationsCollection.value &&
+    typeof decorationsCollection.value.set === "function"
+  ) {
+    decorationsCollection.value.set(newDecorations);
+  } else if (
+    typeof editorRef.value.createDecorationsCollection === "function"
+  ) {
+    decorationsCollection.value =
+      editorRef.value.createDecorationsCollection(newDecorations);
+  }
+};
+
+// Observa mudanças nas variáveis de ambiente e atualiza o destaque
+watch(
+  () => props.envVariables,
+  () => {
+    nextTick(() => updateDecorations());
+  },
+  { deep: true, immediate: true },
+);
+
+// Observa mudanças externas no reqBody e atualiza o destaque
+watch(reqBody, () => {
+  nextTick(() => updateDecorations());
+});
+
+// Observa troca de abas para recalcular layout e realce ao voltar para 'body'
+watch(activeTab, (newTab) => {
+  if (newTab === "body") {
+    nextTick(() => {
+      if (editorRef.value) {
+        editorRef.value.layout();
+        updateDecorations();
+      }
+    });
+  }
+});
+
+// Autocomplete e Realce no Monaco Editor
+const handleEditorMount = (editor: any, monaco: any) => {
+  editorRef.value = editor;
+  monacoRef.value = monaco;
+  decorationsCollection.value = null;
+
+  // Desativa a validação estrita de sintaxe JSON para aceitar {{variaveis}} sem aspas
+  if (monaco.languages.json && monaco.languages.json.jsonDefaults) {
+    monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
+      validate: false,
+      allowComments: true,
+    });
+  }
+
+  // Atualiza as decorações quando o conteúdo muda no editor
+  editor.onDidChangeModelContent(() => {
+    updateDecorations();
+  });
+
+  // Aplica o realce inicial
+  updateDecorations();
+
+  // Evita registrar múltiplos providers no Monaco em remontagens
+  if (!isCompletionRegistered) {
+    const registerCompletions = (language: string) => {
+      monaco.languages.registerCompletionItemProvider(language, {
+        triggerCharacters: ["{"],
+        provideCompletionItems: (model: any, position: any) => {
+          const textUntilPosition = model.getValueInRange({
+            startLineNumber: position.lineNumber,
+            startColumn: 1,
+            endLineNumber: position.lineNumber,
+            endColumn: position.column,
+          });
+
+          if (!textUntilPosition.endsWith("{{")) {
+            return { suggestions: [] };
+          }
+
+          const word = model.getWordUntilPosition(position);
+          const range = {
+            startLineNumber: position.lineNumber,
+            startColumn: word.startColumn,
+            endLineNumber: position.lineNumber,
+            endColumn: word.endColumn,
+          };
+
+          const vars = props.envVariables || {};
+          const suggestions = Object.entries(vars).map(([key, value]) => ({
+            label: `{{${key}}}`,
+            kind: monaco.languages.CompletionItemKind.Variable,
+            documentation: `Valor atual: ${value}`,
+            insertText: `${key}}}`,
+            range,
+          }));
+
+          return { suggestions };
+        },
+      });
+    };
+
+    registerCompletions("json");
+    registerCompletions("plaintext");
+    isCompletionRegistered = true;
+  }
+};
 </script>
 
 <template>
@@ -226,8 +382,11 @@ watch(
 
       <AuthPanel v-if="activeTab === 'auth'" v-model="auth" />
 
+      <!-- Uso de v-show para não destruir o Monaco Editor ao trocar de abas -->
       <div
-        v-if="activeTab === 'body' && ['POST', 'PUT', 'PATCH'].includes(method)"
+        v-show="
+          activeTab === 'body' && ['POST', 'PUT', 'PATCH'].includes(method)
+        "
         class="body-container"
       >
         <div class="body-types">
@@ -246,8 +405,9 @@ watch(
         <div class="editor-wrapper">
           <VueMonacoEditor
             v-model:value="reqBody"
-            :language="bodyType === 'json' ? 'json' : 'text'"
+            :language="bodyType === 'json' ? 'json' : 'plaintext'"
             theme="vs-dark"
+            @mount="handleEditorMount"
             :options="{
               automaticLayout: true,
               minimap: { enabled: false },
@@ -318,5 +478,20 @@ watch(
   border-radius: 50%;
   margin-left: 6px;
   vertical-align: middle;
+}
+
+/* Estilos de realce das variáveis no Monaco Editor */
+/* Aplica inclusive nos elementos filhos (*), superando o syntax highlighting do Monaco */
+:deep(.env-var-valid),
+:deep(.env-var-valid *) {
+  color: #3b82f6 !important; /* Azul para variáveis válidas */
+  font-weight: bold !important;
+}
+
+:deep(.env-var-invalid),
+:deep(.env-var-invalid *) {
+  color: #ef4444 !important; /* Vermelho para variáveis inválidas/não encontradas */
+  font-weight: bold !important;
+  text-decoration: underline wavy #ef4444 !important;
 }
 </style>

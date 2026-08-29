@@ -26,71 +26,123 @@ export function useTabs() {
     return tabs.value.find((t) => t.id === activeTabId.value) || tabs.value[0];
   });
 
-  // Flag para evitar loop infinito entre os observadores de URL e Params
+  // Trava de sincronização para evitar loops entre URL e QueryParams
   let isSyncing = false;
 
-  // 1. Sincroniza alterações da URL -> Tabela de Query Params
+  // Extrai parâmetros da URL sem lançar exceção em URLs parciais ou sem protocolo
+  function parseUrlParams(urlString: string): { key: string; value: string }[] {
+    const qIndex = urlString.indexOf("?");
+    if (qIndex === -1) return [];
+
+    let queryString = urlString.substring(qIndex + 1);
+    const hashIndex = queryString.indexOf("#");
+    if (hashIndex !== -1) {
+      queryString = queryString.substring(0, hashIndex);
+    }
+
+    const searchParams = new URLSearchParams(queryString);
+    const entries: { key: string; value: string }[] = [];
+    searchParams.forEach((value, key) => {
+      entries.push({ key, value });
+    });
+    return entries;
+  }
+
+  // 1. Sincroniza da URL -> QueryParams (Atualização IN-PLACE)
   watch(
     () => activeTab.value?.url,
     (newUrl) => {
       if (isSyncing || newUrl === undefined || !activeTab.value) return;
       isSyncing = true;
 
-      const qIndex = newUrl.indexOf("?");
-      if (qIndex === -1) {
-        activeTab.value.queryParams = [];
-      } else {
-        const queryString = newUrl.substring(qIndex + 1);
-        const searchParams = new URLSearchParams(queryString);
-        const parsedParams: ParamItem[] = [];
+      try {
+        const entries = parseUrlParams(newUrl);
+        const currentParams = activeTab.value.queryParams;
+        const newLen = entries.length;
 
-        searchParams.forEach((value, key) => {
-          parsedParams.push({
-            id: `param-${Math.random().toString(36).substring(2, 9)}`,
-            key,
-            value,
-            enabled: true,
-            show: true,
-            isApiKey: false,
-          });
-        });
+        for (let i = 0; i < newLen; i++) {
+          // Restaura {{ }} caso a URL contenha %7B%7B / %7D%7D
+          const key = entries[i].key
+            .replace(/%7B%7B/gi, "{{")
+            .replace(/%7D%7D/gi, "}}");
+          const value = entries[i].value
+            .replace(/%7B%7B/gi, "{{")
+            .replace(/%7D%7D/gi, "}}");
 
-        activeTab.value.queryParams = parsedParams;
+          if (currentParams[i]) {
+            if (currentParams[i].key !== key) currentParams[i].key = key;
+            if (currentParams[i].value !== value)
+              currentParams[i].value = value;
+          } else {
+            currentParams.push({
+              id: `param-${Math.random().toString(36).substring(2, 9)}`,
+              key,
+              value,
+              enabled: true,
+              show: true,
+              isApiKey: false,
+            });
+          }
+        }
+
+        if (currentParams.length > newLen) {
+          currentParams.splice(newLen, currentParams.length - newLen);
+        }
+      } finally {
+        isSyncing = false;
       }
-
-      isSyncing = false;
     },
+    { flush: "sync" },
   );
 
-  // 2. Sincroniza alterações da Tabela de Query Params -> URL
+  // 2. Sincroniza dos QueryParams -> URL (Preservando {{...}} e espaços em branco)
   watch(
     () => activeTab.value?.queryParams,
     (newParams) => {
       if (isSyncing || !activeTab.value || !newParams) return;
       isSyncing = true;
 
-      const currentUrl = activeTab.value.url || "";
-      const qIndex = currentUrl.indexOf("?");
-      const baseUrl =
-        qIndex !== -1 ? currentUrl.substring(0, qIndex) : currentUrl;
+      try {
+        const currentUrl = activeTab.value.url || "";
+        const qIndex = currentUrl.indexOf("?");
+        const hashIndex = currentUrl.indexOf("#");
 
-      const activeQueryParams = newParams.filter(
-        (p) => p.enabled && p.key.trim() !== "",
-      );
+        const baseUrl =
+          qIndex !== -1
+            ? currentUrl.substring(0, qIndex)
+            : hashIndex !== -1
+              ? currentUrl.substring(0, hashIndex)
+              : currentUrl;
 
-      if (activeQueryParams.length === 0) {
-        activeTab.value.url = baseUrl;
-      } else {
-        const searchParams = new URLSearchParams();
-        activeQueryParams.forEach((p) =>
-          searchParams.append(p.key.trim(), p.value),
+        const hashPart =
+          hashIndex !== -1 ? currentUrl.substring(hashIndex) : "";
+
+        const activeQueryParams = newParams.filter(
+          (p) => p.enabled && p.key.trim() !== "",
         );
-        activeTab.value.url = `${baseUrl}?${searchParams.toString()}`;
-      }
 
-      isSyncing = false;
+        if (activeQueryParams.length === 0) {
+          activeTab.value.url = `${baseUrl}${hashPart}`;
+        } else {
+          const searchParams = new URLSearchParams();
+          activeQueryParams.forEach((p) =>
+            searchParams.append(p.key.trim(), p.value),
+          );
+
+          // Decodifica %7B%7B / %7D%7D e restaura os espaços no lugar dos '+'
+          const queryString = searchParams
+            .toString()
+            .replace(/\+/g, " ")
+            .replace(/%7B%7B/gi, "{{")
+            .replace(/%7D%7D/gi, "}}");
+
+          activeTab.value.url = `${baseUrl}?${queryString}${hashPart}`;
+        }
+      } finally {
+        isSyncing = false;
+      }
     },
-    { deep: true },
+    { deep: true, flush: "sync" },
   );
 
   function addNewTab(partialTab?: Partial<Tab>) {

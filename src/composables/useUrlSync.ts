@@ -1,57 +1,98 @@
-import { ref, watch, nextTick } from "vue";
+import { ref, watch } from "vue";
 import type { ParamItem } from "../types/http";
 
 export function useUrlSync(initialUrl: string = "") {
   const url = ref(initialUrl);
   const queryParams = ref<ParamItem[]>([]);
 
-  // Travas independentes para evitar o loop infinito
+  // Travas de sincronização síncrona
   let isUpdatingUrl = false;
   let isUpdatingParams = false;
 
+  // Extrai parâmetros da URL de forma segura (funciona com URLs relativas e sem protocolo)
+  function parseUrlParams(urlString: string): { key: string; value: string }[] {
+    const qIndex = urlString.indexOf("?");
+    if (qIndex === -1) return [];
+
+    let queryString = urlString.slice(qIndex + 1);
+    const hashIndex = queryString.indexOf("#");
+    if (hashIndex !== -1) {
+      queryString = queryString.slice(0, hashIndex);
+    }
+
+    const searchParams = new URLSearchParams(queryString);
+    const entries: { key: string; value: string }[] = [];
+    searchParams.forEach((value, key) => {
+      entries.push({ key, value });
+    });
+    return entries;
+  }
+
+  // 1. Sincroniza da URL -> Tabela de Params (quando o usuário digita na barra de URL)
   watch(
     url,
     (newUrl) => {
-      // Se a mudança veio da tabela, ignoramos este watcher
       if (isUpdatingUrl) return;
+
       isUpdatingParams = true;
-
       try {
-        const urlObj = new URL(newUrl);
-        const params: ParamItem[] = [];
+        const entries = parseUrlParams(newUrl);
+        const current = queryParams.value;
+        const newLen = entries.length;
 
-        urlObj.searchParams.forEach((value, key) => {
-          params.push({
-            id: crypto.randomUUID(),
-            key,
-            value,
-            enabled: true,
-          });
-        });
+        // Atualização in-place para manter foco e referências do Vue
+        for (let i = 0; i < newLen; i++) {
+          const entry = entries[i];
+          if (current[i]) {
+            if (current[i].key !== entry.key) {
+              current[i].key = entry.key;
+            }
+            if (current[i].value !== entry.value) {
+              current[i].value = entry.value;
+            }
+          } else {
+            current.push({
+              id: crypto.randomUUID(),
+              key: entry.key,
+              value: entry.value,
+              enabled: true,
+              show: true,
+              isApiKey: false,
+            });
+          }
+        }
 
-        queryParams.value = params;
-      } catch {
-        // Ignora erros enquanto o usuário digita uma URL incompleta
+        // Remove parâmetros excedentes caso a URL tenha ficado com menos parâmetros
+        if (current.length > newLen) {
+          current.splice(newLen, current.length - newLen);
+        }
       } finally {
-        // O nextTick garante que a trava só seja liberada após o Vue
-        // processar o watcher do queryParams, ignorando-o.
-        nextTick(() => {
-          isUpdatingParams = false;
-        });
+        isUpdatingParams = false;
       }
     },
-    { immediate: true },
+    { immediate: true, flush: "sync" },
   );
 
+  // 2. Sincroniza da Tabela de Params -> URL (quando o usuário digita na tabela de Params)
   watch(
     queryParams,
     (newParams) => {
-      // Se a mudança veio da digitação na URL, ignoramos este watcher
       if (isUpdatingParams) return;
-      isUpdatingUrl = true;
 
+      isUpdatingUrl = true;
       try {
-        const baseUrl = url.value.split("?")[0] || "";
+        const qIndex = url.value.indexOf("?");
+        const hashIndex = url.value.indexOf("#");
+
+        const baseUrl =
+          qIndex !== -1
+            ? url.value.slice(0, qIndex)
+            : hashIndex !== -1
+              ? url.value.slice(0, hashIndex)
+              : url.value;
+
+        const hashPart = hashIndex !== -1 ? url.value.slice(hashIndex) : "";
+
         const searchParams = new URLSearchParams();
 
         newParams.forEach((p) => {
@@ -62,23 +103,17 @@ export function useUrlSync(initialUrl: string = "") {
 
         const queryString = searchParams.toString();
         const newUrlString = queryString
-          ? `${baseUrl}?${queryString}`
-          : baseUrl;
+          ? `${baseUrl}?${queryString}${hashPart}`
+          : `${baseUrl}${hashPart}`;
 
-        // Só atualiza a URL se houver uma mudança real,
-        // protegendo a posição do cursor do usuário
         if (url.value !== newUrlString) {
           url.value = newUrlString;
         }
-      } catch {
-        // Ignora erros de montagem
       } finally {
-        nextTick(() => {
-          isUpdatingUrl = false;
-        });
+        isUpdatingUrl = false;
       }
     },
-    { deep: true },
+    { deep: true, flush: "sync" },
   );
 
   return {

@@ -15,20 +15,81 @@ export function useHttpSender() {
     activeTab.errorMsg = null;
     activeTab.response = null;
 
-    // Resolução das Variáveis de Ambiente
-    const resolvedUrl = resolveVariables(activeTab.url);
-    const resolvedBody = activeTab.reqBody
-      ? resolveVariables(activeTab.reqBody)
-      : null;
+    const methodUpper = (activeTab.method || "GET").toUpperCase();
 
+    // 1. Resolução das Variáveis de Ambiente na URL
+    let resolvedUrl = resolveVariables(activeTab.url || "").trim();
+
+    // 2. Resolução das Variáveis no Body (Suporta String, Objeto ou Array)
+    let resolvedBody: any = null;
+    if (activeTab.reqBody !== null && activeTab.reqBody !== undefined) {
+      resolvedBody = resolveVariables(activeTab.reqBody);
+    }
+
+    // 3. Resolução das Variáveis nos Headers
     const activeHeaders: Record<string, string> = {};
     activeTab.headerParams?.forEach((h) => {
-      if (h.enabled && h.key.trim()) {
+      if (h.enabled && h.key && h.key.trim()) {
         const key = resolveVariables(h.key.trim());
-        const val = resolveVariables(h.value);
+        const val = resolveVariables(h.value || "");
         activeHeaders[key] = val;
       }
     });
+
+    // 4. Resolução das Variáveis nas Configurações de Autenticação (Auth)
+    if (activeTab.auth) {
+      const auth = activeTab.auth as any;
+
+      if (auth.type === "bearer" && auth.bearerToken) {
+        const token = resolveVariables(auth.bearerToken);
+        activeHeaders["Authorization"] = `Bearer ${token}`;
+      } else if (auth.type === "basic") {
+        const rawUser = auth.basicUsername ?? auth.username ?? "";
+        const rawPass = auth.basicPassword ?? auth.password ?? "";
+
+        if (rawUser || rawPass) {
+          const user = resolveVariables(rawUser);
+          const pass = resolveVariables(rawPass);
+          const credentials = btoa(`${user}:${pass}`);
+          activeHeaders["Authorization"] = `Basic ${credentials}`;
+        }
+      } else if (auth.type === "apiKey") {
+        const rawKey = auth.apiKeyKey ?? auth.key ?? "";
+        const rawValue = auth.apiKeyValue ?? auth.value ?? "";
+        const addTo = auth.apiKeyAddTo ?? auth.addTo ?? "header";
+
+        if (rawKey && rawValue) {
+          const key = resolveVariables(rawKey);
+          const val = resolveVariables(rawValue);
+
+          if (addTo === "query" || addTo === "queryParams") {
+            const separator = resolvedUrl.includes("?") ? "&" : "?";
+            resolvedUrl += `${separator}${encodeURIComponent(key)}=${encodeURIComponent(val)}`;
+          } else {
+            activeHeaders[key] = val;
+          }
+        }
+      } else if (auth.type === "oauth2" && auth.oauth2Token) {
+        const token = resolveVariables(auth.oauth2Token);
+        activeHeaders["Authorization"] = `Bearer ${token}`;
+      }
+    }
+
+    // 5. Resolução e inclusão dos Query Parameters habilitados
+    if (activeTab.queryParams && activeTab.queryParams.length > 0) {
+      const queryParts = activeTab.queryParams
+        .filter((q) => q.enabled && q.key && q.key.trim())
+        .map((q) => {
+          const k = encodeURIComponent(resolveVariables(q.key.trim()));
+          const v = encodeURIComponent(resolveVariables(q.value || ""));
+          return `${k}=${v}`;
+        });
+
+      if (queryParts.length > 0) {
+        const separator = resolvedUrl.includes("?") ? "&" : "?";
+        resolvedUrl += `${separator}${queryParts.join("&")}`;
+      }
+    }
 
     const requestSnapshot = {
       reqBody: activeTab.reqBody || "",
@@ -43,15 +104,18 @@ export function useHttpSender() {
         : { type: "none" },
     };
 
+    // Determina se o método HTTP suporta/permite envio de corpo
+    const supportsBody = ["POST", "PUT", "PATCH", "DELETE"].includes(
+      methodUpper,
+    );
+
     try {
       const res = await invoke<HttpResponsePayload>("send_request", {
         request: {
           url: resolvedUrl,
-          method: activeTab.method,
+          method: methodUpper,
           headers: activeHeaders,
-          body: ["POST", "PUT", "PATCH"].includes(activeTab.method)
-            ? resolvedBody
-            : null,
+          body: supportsBody ? resolvedBody : null,
         },
       });
       activeTab.response = res;

@@ -1,9 +1,21 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
 
+const props = withDefaults(
+  defineProps<{
+    tabCount?: number;
+  }>(),
+  {
+    tabCount: 1,
+  },
+);
+
 const emit = defineEmits<{
   (e: "open"): void;
   (e: "save"): void;
+  (e: "new-tab"): void;
+  (e: "close-tab"): void;
+  (e: "close-all-tabs"): void;
 }>();
 
 const isMenuOpen = ref(false);
@@ -17,6 +29,23 @@ function closeMenu(e: MouseEvent) {
   if (!target.closest(".menu-dropdown-container")) {
     isMenuOpen.value = false;
   }
+}
+
+function handleNewTab() {
+  isMenuOpen.value = false;
+  emit("new-tab");
+}
+
+function handleCloseTab() {
+  if (props.tabCount <= 1) return;
+  isMenuOpen.value = false;
+  emit("close-tab");
+}
+
+function handleCloseAllTabs() {
+  if (props.tabCount <= 1) return;
+  isMenuOpen.value = false;
+  emit("close-all-tabs");
 }
 
 function handleOpen() {
@@ -53,6 +82,71 @@ onUnmounted(() => {
         </button>
 
         <div v-if="isMenuOpen" class="dropdown-menu">
+          <button class="dropdown-item" @click="handleNewTab">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            New Request
+          </button>
+
+          <button
+            class="dropdown-item"
+            :disabled="tabCount <= 1"
+            @click="handleCloseTab"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            Close Request
+          </button>
+
+          <button
+            class="dropdown-item"
+            :disabled="tabCount <= 1"
+            @click="handleCloseAllTabs"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+            </svg>
+            Close All Other Requests
+          </button>
+
+          <div class="dropdown-divider"></div>
+
           <button class="dropdown-item" @click="handleOpen">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -155,7 +249,7 @@ onUnmounted(() => {
   gap: 2px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   z-index: 100;
-  min-width: 150px;
+  min-width: 160px;
 }
 
 .dropdown-item {
@@ -173,7 +267,18 @@ onUnmounted(() => {
   width: 100%;
 }
 
-.dropdown-item:hover {
+.dropdown-item:not(:disabled):hover {
   background: #0e639c;
+}
+
+.dropdown-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: var(--border-color);
+  margin: 4px 0;
 }
 </style>

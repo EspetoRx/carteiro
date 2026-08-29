@@ -1,4 +1,4 @@
-import { ref, watch } from "vue";
+import { ref, watch, computed } from "vue";
 import type { Environment } from "../types/sidebar";
 
 const ENVS_STORAGE_KEY = "carteiro_environments";
@@ -35,7 +35,6 @@ function loadActiveEnvIdFromStorage(): string {
 const environments = ref<Environment[]>(loadEnvsFromStorage());
 const activeEnvId = ref<string>(loadActiveEnvIdFromStorage());
 
-// Persistência automática no localStorage
 watch(
   environments,
   (newEnvs) => {
@@ -48,11 +47,19 @@ watch(activeEnvId, (newId) => {
   localStorage.setItem(ACTIVE_ENV_STORAGE_KEY, newId);
 });
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export function useEnvironments() {
+  const activeEnvironment = computed(() =>
+    environments.value.find((e) => e.id === activeEnvId.value),
+  );
+
   function addEnvironment(name: string) {
     const newEnv: Environment = {
       id: `env-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      name: name.trim() || "Novo Ambiente",
+      name: name.trim() || "New Environment",
       variables: [],
     };
     environments.value.push(newEnv);
@@ -119,26 +126,57 @@ export function useEnvironments() {
     activeEnvId.value = newEnv.id;
   }
 
-  function resolveVariables(text: string): string {
-    if (!text) return text;
+  function resolveVariables(data: string): string;
+  function resolveVariables<T>(data: T): T;
+  function resolveVariables(data: any): any {
+    if (data === null || data === undefined) return data;
+
     const activeEnv = environments.value.find(
       (e) => e.id === activeEnvId.value,
     );
-    if (!activeEnv) return text;
+    if (
+      !activeEnv ||
+      !activeEnv.variables ||
+      activeEnv.variables.length === 0
+    ) {
+      return data;
+    }
 
-    let result = text;
-    activeEnv.variables.forEach((v) => {
-      if (v.enabled && v.key.trim()) {
-        const regex = new RegExp(`{{\\s*${v.key.trim()}\\s*}}`, "g");
-        result = result.replace(regex, v.value);
+    if (typeof data === "string") {
+      let result = data;
+      activeEnv.variables.forEach((v) => {
+        if (v.enabled && v.key && v.key.trim()) {
+          const escapedKey = escapeRegex(v.key.trim());
+          // Flexibiliza para que espaços na chave combinem com espaço, '+' ou '%20' na URL
+          const keyPattern = escapedKey.replace(/ /g, "(?:\\s|\\+|%20)+");
+          const regex = new RegExp(`{{\\s*${keyPattern}\\s*}}`, "g");
+          const replacementVal = v.value ?? "";
+          result = result.replace(regex, () => replacementVal);
+        }
+      });
+      return result;
+    }
+
+    if (Array.isArray(data)) {
+      return data.map((item) => resolveVariables(item));
+    }
+
+    if (typeof data === "object") {
+      const copy: Record<string, any> = {};
+      for (const [key, value] of Object.entries(data)) {
+        const resolvedKey = resolveVariables(key);
+        copy[resolvedKey] = resolveVariables(value);
       }
-    });
-    return result;
+      return copy;
+    }
+
+    return data;
   }
 
   return {
     environments,
     activeEnvId,
+    activeEnvironment,
     addEnvironment,
     deleteEnvironment,
     addVariable,

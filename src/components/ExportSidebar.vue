@@ -9,6 +9,7 @@ import {
 const props = defineProps<{
   tab: Tab;
   isOpen: boolean;
+  envVariables?: Record<string, string>;
 }>();
 
 const emit = defineEmits<{
@@ -17,9 +18,24 @@ const emit = defineEmits<{
 
 const selectedLang = ref<CodeLanguage>("curl");
 const copied = ref(false);
+const resolveVars = ref(false); // Alterna entre mostrar {{nome}} e os valores reais
+
+function resolveVariable(str: string): string {
+  const envs = props.envVariables;
+  if (!envs) return str;
+
+  return str.replace(/\{\{\s*(.*?)\s*\}\}/g, (match, varName) => {
+    const key = varName.trim();
+    if (Object.prototype.hasOwnProperty.call(envs, key)) {
+      return envs[key];
+    }
+    return match;
+  });
+}
 
 const codeSnippet = computed(() => {
-  return generateCodeSnippet(props.tab, selectedLang.value);
+  const resolver = resolveVars.value ? resolveVariable : undefined;
+  return generateCodeSnippet(props.tab, selectedLang.value, resolver);
 });
 
 async function copyToClipboard() {
@@ -64,13 +80,25 @@ async function copyToClipboard() {
       <div class="sidebar-body">
         <!-- Seletor de Linguagens -->
         <div class="lang-selector">
-          <label for="lang-select">Linguagem / Biblioteca:</label>
+          <label for="lang-select">Language / Library:</label>
           <select id="lang-select" v-model="selectedLang" class="select-input">
             <option value="curl">cURL</option>
             <option value="fetch">JavaScript (Fetch)</option>
             <option value="axios">JavaScript (Axios)</option>
             <option value="python">Python (Requests)</option>
           </select>
+        </div>
+
+        <!-- Toggle para Mostrar/Ocultar Valores das Variáveis -->
+        <div class="var-toggle-container">
+          <label class="toggle-label">
+            <input
+              type="checkbox"
+              v-model="resolveVars"
+              class="checkbox-input"
+            />
+            <span>Replace Variables with it values</span>
+          </label>
         </div>
 
         <!-- Bloco de Código -->
@@ -82,7 +110,7 @@ async function copyToClipboard() {
               :class="{ success: copied }"
               @click="copyToClipboard"
             >
-              {{ copied ? "✓ Copiado!" : "Copiar" }}
+              {{ copied ? "✓ Copied!" : "Copy" }}
             </button>
           </div>
           <pre class="code-block"><code>{{ codeSnippet }}</code></pre>
@@ -118,7 +146,7 @@ async function copyToClipboard() {
 }
 
 .sidebar-content-wrapper {
-  width: 340px; /* Garante tamanho fixo interno para o conteúdo não esmagar durante a animação */
+  width: 340px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -187,6 +215,30 @@ async function copyToClipboard() {
 
 .select-input:focus {
   border-color: #0e639c;
+}
+
+.var-toggle-container {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-main);
+  background: #1e1e1e;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-input {
+  accent-color: #0e639c;
+  cursor: pointer;
 }
 
 .code-container {
