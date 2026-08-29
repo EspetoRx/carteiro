@@ -26,7 +26,21 @@ const emit = defineEmits<{
   (e: "select-history", item: HistoryItem): void;
   (e: "clear-history"): void;
   (e: "select-workspace", id: string): void;
+  (e: "create-workspace", name: string): void;
+  (e: "delete-workspace", id: string): void;
+  (
+    e: "create-folder",
+    payload: { workspaceId: string; parentId: string | null; name: string },
+  ): void;
+  (
+    e: "delete-folder",
+    payload: { workspaceId: string; folderId: string },
+  ): void;
   (e: "open-request", req: SavedRequest): void;
+  (
+    e: "delete-request",
+    payload: { workspaceId: string; requestId: string },
+  ): void;
   (e: "select-env", id: string): void;
 }>();
 
@@ -42,10 +56,8 @@ function handleIconClick(tab: LeftSidebarTab) {
 
 <template>
   <div class="left-sidebar-wrapper">
-    <!-- Activity Bar (Extrema Esquerda) -->
     <nav class="activity-bar">
       <div class="activity-top">
-        <!-- Ícone Workspaces -->
         <button
           class="activity-icon-btn"
           :class="{ active: isOpen && activeTab === 'workspaces' }"
@@ -55,7 +67,6 @@ function handleIconClick(tab: LeftSidebarTab) {
           📁
         </button>
 
-        <!-- Ícone Histórico -->
         <button
           class="activity-icon-btn"
           :class="{ active: isOpen && activeTab === 'history' }"
@@ -65,18 +76,16 @@ function handleIconClick(tab: LeftSidebarTab) {
           🕒
         </button>
 
-        <!-- Ícone Variáveis de Ambiente -->
         <button
           class="activity-icon-btn"
           :class="{ active: isOpen && activeTab === 'environments' }"
-          title="Envirionments & Variables"
+          title="Environments & Variables"
           @click="handleIconClick('environments')"
         >
           🌐
         </button>
       </div>
 
-      <!-- Recolher / Expandir -->
       <button
         class="activity-icon-btn toggle-btn"
         :title="isOpen ? 'Retract Panel' : 'Expand Panel'"
@@ -86,7 +95,6 @@ function handleIconClick(tab: LeftSidebarTab) {
       </button>
     </nav>
 
-    <!-- Painel Expansível da Esquerda -->
     <aside class="left-panel" :class="{ open: isOpen }">
       <div class="panel-wrapper">
         <WorkspacesPanel
@@ -94,7 +102,12 @@ function handleIconClick(tab: LeftSidebarTab) {
           :workspaces="workspaces"
           :active-workspace-id="activeWorkspaceId"
           @select-workspace="emit('select-workspace', $event)"
+          @create-workspace="emit('create-workspace', $event)"
+          @delete-workspace="emit('delete-workspace', $event)"
+          @create-folder="emit('create-folder', $event)"
+          @delete-folder="emit('delete-folder', $event)"
           @open-request="emit('open-request', $event)"
+          @delete-request="emit('delete-request', $event)"
         />
 
         <HistoryPanel
@@ -123,7 +136,6 @@ function handleIconClick(tab: LeftSidebarTab) {
   z-index: 10;
 }
 
-/* Activity Bar */
 .activity-bar {
   width: 44px;
   background-color: #181818;
@@ -173,7 +185,6 @@ function handleIconClick(tab: LeftSidebarTab) {
   color: var(--text-muted);
 }
 
-/* Painel com Transição */
 .left-panel {
   width: 0;
   opacity: 0;

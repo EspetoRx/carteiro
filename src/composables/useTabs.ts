@@ -29,7 +29,6 @@ export function useTabs() {
   // Trava de sincronização para evitar loops entre URL e QueryParams
   let isSyncing = false;
 
-  // Extrai parâmetros da URL sem lançar exceção em URLs parciais ou sem protocolo
   function parseUrlParams(urlString: string): { key: string; value: string }[] {
     const qIndex = urlString.indexOf("?");
     if (qIndex === -1) return [];
@@ -48,7 +47,7 @@ export function useTabs() {
     return entries;
   }
 
-  // 1. Sincroniza da URL -> QueryParams (Atualização IN-PLACE)
+  // 1. Sincroniza da URL -> QueryParams
   watch(
     () => activeTab.value?.url,
     (newUrl) => {
@@ -61,7 +60,6 @@ export function useTabs() {
         const newLen = entries.length;
 
         for (let i = 0; i < newLen; i++) {
-          // Restaura {{ }} caso a URL contenha %7B%7B / %7D%7D
           const key = entries[i].key
             .replace(/%7B%7B/gi, "{{")
             .replace(/%7D%7D/gi, "}}");
@@ -95,7 +93,7 @@ export function useTabs() {
     { flush: "sync" },
   );
 
-  // 2. Sincroniza dos QueryParams -> URL (Preservando {{...}} e espaços em branco)
+  // 2. Sincroniza dos QueryParams -> URL
   watch(
     () => activeTab.value?.queryParams,
     (newParams) => {
@@ -129,7 +127,6 @@ export function useTabs() {
             searchParams.append(p.key.trim(), p.value),
           );
 
-          // Decodifica %7B%7B / %7D%7D e restaura os espaços no lugar dos '+'
           const queryString = searchParams
             .toString()
             .replace(/\+/g, " ")
@@ -167,6 +164,15 @@ export function useTabs() {
     }
   }
 
+  function renameTab(id: string, name: string) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const tab = tabs.value.find((t) => t.id === id);
+    if (tab) {
+      tab.name = trimmed;
+    }
+  }
+
   function getTabLabel(tab: Tab): string {
     if (tab.name && tab.name !== "New Request") return tab.name;
     if (!tab.url) return "New Request";
@@ -187,6 +193,7 @@ export function useTabs() {
     activeTab,
     addNewTab,
     closeTab,
+    renameTab,
     getTabLabel,
   };
 }

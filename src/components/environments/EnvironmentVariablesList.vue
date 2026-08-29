@@ -8,7 +8,7 @@ const props = defineProps<{
   activeEnvId: string;
 }>();
 
-const { addVariable, updateVariable, deleteVariable } = useEnvironments();
+const { addVariable, deleteVariable } = useEnvironments();
 
 const activeEnvironment = computed(() =>
   props.environments.find((e) => e.id === props.activeEnvId),
@@ -26,48 +26,18 @@ const activeEnvironment = computed(() =>
       </div>
 
       <div v-for="v in activeEnvironment.variables" :key="v.id" class="var-row">
-        <input
-          type="checkbox"
-          :checked="v.enabled"
-          @change="
-            updateVariable(
-              activeEnvironment.id,
-              v.id,
-              v.key,
-              v.value,
-              ($event.target as HTMLInputElement).checked,
-            )
-          "
-        />
+        <input type="checkbox" v-model="v.enabled" />
         <input
           type="text"
           placeholder="key"
-          :value="v.key"
+          v-model="v.key"
           class="var-input"
-          @input="
-            updateVariable(
-              activeEnvironment.id,
-              v.id,
-              ($event.target as HTMLInputElement).value,
-              v.value,
-              v.enabled,
-            )
-          "
         />
         <input
           type="text"
           placeholder="valor"
-          :value="v.value"
+          v-model="v.value"
           class="var-input"
-          @input="
-            updateVariable(
-              activeEnvironment.id,
-              v.id,
-              v.key,
-              ($event.target as HTMLInputElement).value,
-              v.enabled,
-            )
-          "
         />
         <button
           class="remove-var-btn"

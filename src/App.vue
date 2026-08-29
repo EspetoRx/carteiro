@@ -15,7 +15,6 @@ import { useTabs } from "./composables/useTabs";
 import { useHttpSender } from "./composables/useHttpSender";
 import { useFileOperations } from "./composables/useFileOperations";
 import { useHistory } from "./composables/useHistory";
-import { useEnvironments } from "./composables/useEnvironments";
 
 // Tipos
 import type { HttpMethod } from "./types/http";
@@ -27,25 +26,68 @@ import type {
 } from "./types/sidebar";
 
 // 1. Gerenciamento de Abas
-const { tabs, activeTabId, activeTab, addNewTab, closeTab, getTabLabel } =
-  useTabs();
+const {
+  tabs,
+  activeTabId,
+  activeTab,
+  addNewTab,
+  closeTab,
+  getTabLabel,
+  renameTab,
+} = useTabs();
 
 // 2. Histórico e Envio de Requisições
 const { clearHistory } = useHistory();
 const { history, handleSend } = useHttpSender();
 
-// 3. Ambientes de Desenvolvimento
-const {
-  environments,
-  activeEnvId,
-  addEnvironment,
-  deleteEnvironment,
-  addVariable,
-  updateVariable,
-  deleteVariable,
-} = useEnvironments();
+// 3. Workspaces & Ambientes Específicos por Workspace
+const activeWorkspaceId = ref("default-ws");
 
-// Mapeia as variáveis ativas do ambiente selecionado em um objeto chave/valor
+const workspaces = ref<Workspace[]>([
+  {
+    id: "default-ws",
+    name: "Default Workspace",
+    folders: [],
+    requests: [],
+    activeEnvId: null,
+    environments: [
+      {
+        id: "env-global",
+        name: "Global",
+        variables: [
+          {
+            id: "1",
+            key: "baseUrl",
+            value: "https://api.example.com",
+            enabled: true,
+          },
+        ],
+      },
+    ],
+  },
+]);
+
+// Workspace Ativo
+const activeWorkspace = computed(() => {
+  return (
+    workspaces.value.find((w) => w.id === activeWorkspaceId.value) ||
+    workspaces.value[0]
+  );
+});
+
+// Ambientes do Workspace Ativo
+const environments = computed(() => activeWorkspace.value?.environments || []);
+
+const activeEnvId = computed({
+  get: () => activeWorkspace.value?.activeEnvId || "",
+  set: (id: string) => {
+    if (activeWorkspace.value) {
+      activeWorkspace.value.activeEnvId = id;
+    }
+  },
+});
+
+// Mapeia variáveis do ambiente selecionado dentro do Workspace
 const activeEnvVariables = computed(() => {
   const currentEnv = environments.value.find((e) => e.id === activeEnvId.value);
   if (!currentEnv) return {};
@@ -58,6 +100,76 @@ const activeEnvVariables = computed(() => {
     }, {});
 });
 
+// Ações do Workspace
+function handleCreateWorkspace(name: string) {
+  const newWs: Workspace = {
+    id: `ws-${Date.now()}`,
+    name,
+    folders: [],
+    requests: [],
+    activeEnvId: null,
+    environments: [],
+  };
+  workspaces.value.push(newWs);
+  activeWorkspaceId.value = newWs.id;
+}
+
+function handleDeleteWorkspace(id: string) {
+  if (workspaces.value.length <= 1) return;
+  workspaces.value = workspaces.value.filter((w) => w.id !== id);
+  if (activeWorkspaceId.value === id) {
+    activeWorkspaceId.value = workspaces.value[0].id;
+  }
+}
+
+function handleCreateFolder({
+  workspaceId,
+  parentId,
+  name,
+}: {
+  workspaceId: string;
+  parentId: string | null;
+  name: string;
+}) {
+  const ws = workspaces.value.find((w) => w.id === workspaceId);
+  if (ws) {
+    ws.folders.push({
+      id: `folder-${Date.now()}`,
+      name,
+      parentId,
+    });
+  }
+}
+
+function handleDeleteFolder({
+  workspaceId,
+  folderId,
+}: {
+  workspaceId: string;
+  folderId: string;
+}) {
+  const ws = workspaces.value.find((w) => w.id === workspaceId);
+  if (ws) {
+    ws.folders = ws.folders.filter(
+      (f) => f.id !== folderId && f.parentId !== folderId,
+    );
+    ws.requests = ws.requests.filter((r) => r.folderId !== folderId);
+  }
+}
+
+function handleDeleteRequest({
+  workspaceId,
+  requestId,
+}: {
+  workspaceId: string;
+  requestId: string;
+}) {
+  const ws = workspaces.value.find((w) => w.id === workspaceId);
+  if (ws) {
+    ws.requests = ws.requests.filter((r) => r.id !== requestId);
+  }
+}
+
 // 4. Operações de Arquivo
 const { saveRequestToFile, openRequestFile } = useFileOperations();
 
@@ -65,12 +177,6 @@ const { saveRequestToFile, openRequestFile } = useFileOperations();
 const isSidebarOpen = ref(false);
 const isLeftSidebarOpen = ref(true);
 const leftSidebarTab = ref<LeftSidebarTab>("workspaces");
-
-// Workspaces
-const activeWorkspaceId = ref("default-ws");
-const workspaces = ref<Workspace[]>([
-  { id: "default-ws", name: "Default Workspace", requests: [] },
-]);
 
 function onSelectHistory(item: HistoryItem) {
   addNewTab({
@@ -119,13 +225,13 @@ function closeAllTabs() {
         @select-history="onSelectHistory"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
+        @create-workspace="handleCreateWorkspace"
+        @delete-workspace="handleDeleteWorkspace"
+        @create-folder="handleCreateFolder"
+        @delete-folder="handleDeleteFolder"
         @open-request="onOpenSavedRequest"
+        @delete-request="handleDeleteRequest"
         @select-env="activeEnvId = $event"
-        @add-env="addEnvironment"
-        @delete-env="deleteEnvironment"
-        @add-variable="addVariable"
-        @update-variable="updateVariable"
-        @delete-variable="deleteVariable"
       />
 
       <div class="content-container">
@@ -138,6 +244,7 @@ function closeAllTabs() {
           @close="closeTab"
           @add="addNewTab()"
           @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
+          @rename="({ id, name }) => renameTab(id, name)"
         />
 
         <div class="workspace-wrapper">
@@ -239,7 +346,6 @@ body {
   overflow-y: auto;
 }
 
-/* Estilos Globais de Sub-Abas */
 .tabs {
   display: flex;
   gap: 4px;

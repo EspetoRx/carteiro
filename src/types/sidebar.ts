@@ -10,7 +10,6 @@ export interface HistoryItem {
   status?: number;
   duration?: number;
 
-  // Snapshot dos dados enviados
   reqBody?: string;
   queryParams?: KeyValueParam[];
   headerParams?: KeyValueParam[];
@@ -22,12 +21,13 @@ export interface SavedRequest {
   name: string;
   method: HttpMethod;
   url: string;
+  folderId?: string | null;
 }
 
-export interface Workspace {
+export interface Folder {
   id: string;
   name: string;
-  requests: SavedRequest[];
+  parentId?: string | null;
 }
 
 export interface EnvironmentVariable {
@@ -41,4 +41,13 @@ export interface Environment {
   id: string;
   name: string;
   variables: EnvironmentVariable[];
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  folders: Folder[];
+  requests: SavedRequest[];
+  environments: Environment[];
+  activeEnvId?: string | null;
 }

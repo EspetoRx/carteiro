@@ -8,7 +8,9 @@ export function useFileOperations() {
     const requestPayload = {
       version: "1.0",
       savedAt: new Date().toISOString(),
+      name: tab.name || "",
       request: {
+        name: tab.name || "",
         method: tab.method,
         url: tab.url,
         queryParams: tab.queryParams,
@@ -19,20 +21,33 @@ export function useFileOperations() {
     };
 
     const jsonData = JSON.stringify(requestPayload, null, 2);
-    let parsedHost = "request";
-    try {
-      if (tab.url) {
-        const formattedUrl = tab.url.startsWith("http")
-          ? tab.url
-          : `http://${tab.url}`;
-        parsedHost =
-          new URL(formattedUrl).hostname.replace(/\./g, "_") || "request";
-      }
-    } catch {
-      /* ignore */
+
+    // Sugere nome de arquivo baseado no título da aba ou no host/método
+    let fileBaseName = "";
+    if (tab.name && tab.name.trim()) {
+      fileBaseName = tab.name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/gi, "_");
     }
 
-    const defaultFileName = `${tab.method.toLowerCase()}_${parsedHost}.json`;
+    if (!fileBaseName) {
+      let parsedHost = "request";
+      try {
+        if (tab.url) {
+          const formattedUrl = tab.url.startsWith("http")
+            ? tab.url
+            : `http://${tab.url}`;
+          parsedHost =
+            new URL(formattedUrl).hostname.replace(/\./g, "_") || "request";
+        }
+      } catch {
+        /* ignore */
+      }
+      fileBaseName = `${tab.method.toLowerCase()}_${parsedHost}`;
+    }
+
+    const defaultFileName = `${fileBaseName}.json`;
 
     try {
       const filePath = await save({
@@ -59,14 +74,24 @@ export function useFileOperations() {
 
         if (parsed?.request) {
           const req = parsed.request;
-          const fileName =
+
+          // Nome do arquivo como fallback para o caso de arquivos sem título salvo
+          const fileNameFallback =
             filePathStr
               .split(/[/\\]/)
               .pop()
               ?.replace(/\.json$/i, "") || "Requisição";
 
+          // Cadeia de fallback: salva no raiz -> salva no request -> nome do arquivo
+          const tabName =
+            parsed.name ||
+            parsed.title ||
+            req.name ||
+            req.title ||
+            fileNameFallback;
+
           addNewTab({
-            name: fileName,
+            name: tabName,
             method: req.method,
             url: req.url,
             queryParams: req.queryParams,
@@ -107,6 +132,7 @@ export function useFileOperations() {
       alert(`Erro ao exportar ambiente: ${err?.message || String(err)}`);
     }
   }
+
   return {
     saveRequestToFile,
     openRequestFile,

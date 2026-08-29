@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, nextTick } from "vue";
 import type { Tab } from "../types/tab";
 
-defineProps<{
+const props = defineProps<{
   tabs: Tab[];
   activeTabId: string;
   getTabLabel: (tab: Tab) => string;
@@ -14,15 +14,42 @@ const emit = defineEmits<{
   (e: "close", id: string, event: Event): void;
   (e: "add"): void;
   (e: "toggle-sidebar"): void;
+  (e: "rename", payload: { id: string; name: string }): void;
 }>();
 
 const scrollContainer = ref<HTMLDivElement | null>(null);
 
-// Permite rolar as abas horizontalmente com a rodinha do mouse
+// Estado para edição do nome da aba
+const editingTabId = ref<string | null>(null);
+const editingTitle = ref<string>("");
+const titleInputRef = ref<HTMLInputElement | null>(null);
+
 function handleWheel(e: WheelEvent) {
   if (scrollContainer.value) {
     scrollContainer.value.scrollLeft += e.deltaY;
   }
+}
+
+function startEditing(tab: Tab) {
+  editingTabId.value = tab.id;
+  editingTitle.value = props.getTabLabel(tab);
+  nextTick(() => {
+    titleInputRef.value?.focus();
+    titleInputRef.value?.select();
+  });
+}
+
+function saveTitle(id: string) {
+  if (!editingTabId.value) return;
+  const trimmed = editingTitle.value.trim();
+  if (trimmed) {
+    emit("rename", { id, name: trimmed });
+  }
+  editingTabId.value = null;
+}
+
+function cancelEditing() {
+  editingTabId.value = null;
 }
 </script>
 
@@ -45,11 +72,29 @@ function handleWheel(e: WheelEvent) {
           <span class="tab-method-badge" :class="tab.method.toLowerCase()">
             {{ tab.method }}
           </span>
-          <span class="tab-title" :title="getTabLabel(tab)">
+
+          <!-- Campo de Edição do Título (Inline) -->
+          <input
+            v-if="editingTabId === tab.id"
+            ref="titleInputRef"
+            v-model="editingTitle"
+            class="tab-title-input"
+            @keyup.enter="saveTitle(tab.id)"
+            @keyup.esc="cancelEditing"
+            @blur="saveTitle(tab.id)"
+            @click.stop
+          />
+
+          <!-- Título Normal com Duplo Clique -->
+          <span
+            v-else
+            class="tab-title"
+            :title="getTabLabel(tab)"
+            @dblclick.stop="startEditing(tab)"
+          >
             {{ getTabLabel(tab) }}
           </span>
 
-          <!-- Adicione o v-if aqui -->
           <button
             v-if="tabs.length > 1"
             class="tab-close-btn"
@@ -60,7 +105,6 @@ function handleWheel(e: WheelEvent) {
           </button>
         </div>
 
-        <!-- Botão + mantido junto da lista -->
         <button class="add-tab-btn" @click="emit('add')" title="Nova Aba">
           +
         </button>
@@ -102,11 +146,10 @@ function handleWheel(e: WheelEvent) {
   background-color: #181818;
   border-bottom: 1px solid var(--border-color);
   position: relative;
-  height: 44px; /* Aumentado ligeiramente para comportar a barra de rolagem */
+  height: 44px;
   overflow: hidden;
 }
 
-/* Área rolável das abas */
 .tabs-scroll-area {
   display: flex;
   align-items: center;
@@ -114,13 +157,10 @@ function handleWheel(e: WheelEvent) {
   min-width: 0;
   height: 100%;
   overflow-x: auto;
-
-  /* Suporte Firefox para Scrollbar Fina */
   scrollbar-width: thin;
   scrollbar-color: #424242 #181818;
 }
 
-/* Personalização da Scrollbar Horizontal (Chrome / Edge / Safari / Tauri Webview) */
 .tabs-scroll-area::-webkit-scrollbar {
   height: 5px;
 }
@@ -138,17 +178,15 @@ function handleWheel(e: WheelEvent) {
   background: #0e639c;
 }
 
-/* Lista interna flexível */
 .tabs-list {
   display: flex;
   align-items: center;
   gap: 2px;
   padding-left: 4px;
-  padding-right: 16px; /* Garante margem para o botão + não sumir no final da rolagem */
+  padding-right: 16px;
   height: 100%;
 }
 
-/* Estilo responsivo das Abas */
 .tab-item {
   display: flex;
   align-items: center;
@@ -193,6 +231,18 @@ function handleWheel(e: WheelEvent) {
   flex: 1;
 }
 
+.tab-title-input {
+  flex: 1;
+  min-width: 0;
+  background: #1e1e1e;
+  border: 1px solid #0e639c;
+  color: var(--text-main);
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  outline: none;
+}
+
 .tab-method-badge {
   font-size: 10px;
   font-weight: bold;
@@ -235,7 +285,6 @@ function handleWheel(e: WheelEvent) {
   color: #fff;
 }
 
-/* Botão + com tamanho fixo */
 .add-tab-btn {
   background: transparent;
   border: none;
@@ -253,7 +302,6 @@ function handleWheel(e: WheelEvent) {
   background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Painel fixo à direita onde fica o botão de exportar código */
 .tabs-right-actions {
   display: flex;
   align-items: center;

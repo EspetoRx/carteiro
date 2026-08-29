@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AuthPanel from "./AuthPanel.vue";
-import { ref, watch, shallowRef, nextTick } from "vue";
+import { ref, watch, shallowRef, nextTick, computed } from "vue";
 import type {
   HttpMethod,
   ParamItem,
@@ -9,12 +9,31 @@ import type {
 } from "../types/http";
 import ParamTable from "./ParamTable.vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
+import { useEnvironments } from "../composables/useEnvironments";
 
 const props = defineProps<{
   method: HttpMethod;
-  /** Dicionário de variáveis de ambiente disponíveis (ex: { baseUrl: 'https://...', "Basic User": 'admin' }) */
+  /** Dicionário opcional de variáveis de ambiente passadas via prop */
   envVariables?: Record<string, string>;
 }>();
+
+const { activeEnvironment } = useEnvironments();
+
+// Mapeia reativamente as variáveis ativas e habilitadas do ambiente selecionado
+const currentEnvVariables = computed<Record<string, string>>(() => {
+  const map: Record<string, string> = {};
+  if (activeEnvironment.value?.variables) {
+    for (const v of activeEnvironment.value.variables) {
+      if (v.enabled && v.key && v.key.trim()) {
+        map[v.key.trim()] = v.value ?? "";
+      }
+    }
+  }
+  if (props.envVariables) {
+    Object.assign(map, props.envVariables);
+  }
+  return map;
+});
 
 const activeTab = ref<"params" | "headers" | "body" | "auth">("params");
 const bodyType = ref<BodyType>("json");
@@ -189,10 +208,11 @@ const updateDecorations = () => {
   if (!model) return;
 
   const text = model.getValue();
-  // Regex atualizada para capturar qualquer caractere (inclusive espaços) dentro de {{ }}
   const regex = /\{\{\s*(.*?)\s*\}\}/g;
   const newDecorations: any[] = [];
   let match: RegExpExecArray | null;
+
+  const envVarsMap = currentEnvVariables.value;
 
   while ((match = regex.exec(text)) !== null) {
     const startPos = model.getPositionAt(match.index);
@@ -200,11 +220,10 @@ const updateDecorations = () => {
     const varName = match[1].trim();
 
     const exists = Boolean(
-      props.envVariables &&
-      Object.prototype.hasOwnProperty.call(props.envVariables, varName),
+      envVarsMap && Object.prototype.hasOwnProperty.call(envVarsMap, varName),
     );
 
-    const envVal = exists ? props.envVariables![varName] : "";
+    const envVal = exists ? envVarsMap[varName] : "";
 
     newDecorations.push({
       range: new monacoRef.value.Range(
@@ -238,9 +257,9 @@ const updateDecorations = () => {
   }
 };
 
-// Observa mudanças nas variáveis de ambiente e atualiza o destaque
+// Observa mudanças nas variáveis do ambiente ativo e atualiza o destaque
 watch(
-  () => props.envVariables,
+  currentEnvVariables,
   () => {
     nextTick(() => updateDecorations());
   },
@@ -311,7 +330,7 @@ const handleEditorMount = (editor: any, monaco: any) => {
             endColumn: word.endColumn,
           };
 
-          const vars = props.envVariables || {};
+          const vars = currentEnvVariables.value;
           const suggestions = Object.entries(vars).map(([key, value]) => ({
             label: `{{${key}}}`,
             kind: monaco.languages.CompletionItemKind.Variable,
@@ -481,16 +500,15 @@ const handleEditorMount = (editor: any, monaco: any) => {
 }
 
 /* Estilos de realce das variáveis no Monaco Editor */
-/* Aplica inclusive nos elementos filhos (*), superando o syntax highlighting do Monaco */
 :deep(.env-var-valid),
 :deep(.env-var-valid *) {
-  color: #3b82f6 !important; /* Azul para variáveis válidas */
+  color: #3b82f6 !important; /* Azul para variáveis válidas do ambiente ativo */
   font-weight: bold !important;
 }
 
 :deep(.env-var-invalid),
 :deep(.env-var-invalid *) {
-  color: #ef4444 !important; /* Vermelho para variáveis inválidas/não encontradas */
+  color: #ef4444 !important; /* Vermelho para variáveis não encontradas ou desabilitadas */
   font-weight: bold !important;
   text-decoration: underline wavy #ef4444 !important;
 }
