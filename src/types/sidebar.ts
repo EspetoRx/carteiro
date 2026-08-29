@@ -16,12 +16,17 @@ export interface HistoryItem {
   auth?: AuthConfig;
 }
 
+// Exemplo de como SavedRequest deve ficar em src/types/sidebar.ts
 export interface SavedRequest {
   id: string;
+  folderId: string | null;
   name: string;
   method: HttpMethod;
   url: string;
-  folderId?: string | null;
+  reqBody?: string;
+  queryParams?: any[];
+  headerParams?: any[];
+  auth?: any;
 }
 
 export interface Folder {

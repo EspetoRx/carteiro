@@ -2,6 +2,7 @@
 import { ref, computed } from "vue";
 import type { Workspace, SavedRequest } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
+import type { Tab } from "../../types/tab";
 import WorkspaceSelector from "./../workspaces/WorkspaceSelector.vue";
 import WorkspaceFolder from "./../workspaces/WorkspaceFolder.vue";
 import WorkspaceItem from "./../workspaces/WorkspaceItem.vue";
@@ -9,6 +10,7 @@ import WorkspaceItem from "./../workspaces/WorkspaceItem.vue";
 const props = defineProps<{
   workspaces: Workspace[];
   activeWorkspaceId: string;
+  tabs: Tab[]; // Recebe as abas abertas
 }>();
 
 const emit = defineEmits<{
@@ -38,6 +40,13 @@ const emit = defineEmits<{
     payload: { workspaceId: string; requestId: string },
   ): void;
 }>();
+
+// Lista mapeada com os IDs de todas as requisições que possuem aba aberta
+const openRequestIds = computed(() => {
+  return props.tabs
+    .map((t) => t.savedRequestId)
+    .filter((id): id is string => Boolean(id));
+});
 
 // Estados para controle do formulário inline de criação na raiz
 const showNewRequestInput = ref(false);
@@ -175,10 +184,10 @@ function getRootRequests(ws: Workspace) {
       </div>
       <div class="inline-create-actions">
         <button class="btn-confirm" @click="confirmCreateRootRequest">
-          Criar
+          Create
         </button>
         <button class="btn-cancel" @click="cancelCreateRootRequest">
-          Cancelar
+          Cancel
         </button>
       </div>
     </div>
@@ -191,6 +200,7 @@ function getRootRequests(ws: Workspace) {
         :key="folder.id"
         :folder="folder"
         :workspace="currentWorkspace"
+        :open-request-ids="openRequestIds"
         @create-folder="handleCreateSubfolder($event)"
         @delete-folder="
           emit('delete-folder', {
@@ -214,6 +224,7 @@ function getRootRequests(ws: Workspace) {
         :key="req.id"
         :request="req"
         :is-root="true"
+        :is-open="openRequestIds.includes(req.id)"
         @open-request="emit('open-request', $event)"
         @delete-request="
           emit('delete-request', {
@@ -231,7 +242,7 @@ function getRootRequests(ws: Workspace) {
         "
         class="empty-workspace"
       >
-        Nenhuma requisição ou pasta na raiz. Clique em ⚡+ acima para criar uma.
+        No HTTP requests or folders in the root. Click ⚡+ above to create one.
       </div>
     </div>
   </div>

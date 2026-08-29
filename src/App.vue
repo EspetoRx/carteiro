@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 
 // Componentes
 import AppHeader from "./components/AppHeader.vue";
@@ -25,6 +25,10 @@ import type {
   SavedRequest,
 } from "./types/sidebar";
 
+// Chaves para persistência no localStorage do Carteiro
+const STORAGE_KEY = "carteiro_workspaces_data";
+const ACTIVE_WORKSPACE_KEY = "carteiro_active_workspace_id";
+
 // 1. Gerenciamento de Abas
 const {
   tabs,
@@ -40,10 +44,8 @@ const {
 const { clearHistory } = useHistory();
 const { history, handleSend } = useHttpSender();
 
-// 3. Workspaces & Ambientes Específicos por Workspace
-const activeWorkspaceId = ref("default-ws");
-
-const workspaces = ref<Workspace[]>([
+// Estado inicial padrão de workspaces caso o localStorage esteja vazio
+const defaultWorkspaces: Workspace[] = [
   {
     id: "default-ws",
     name: "Default Workspace",
@@ -65,7 +67,62 @@ const workspaces = ref<Workspace[]>([
       },
     ],
   },
-]);
+];
+
+// Carrega dados salvos do localStorage ou usa o padrão
+const savedData = localStorage.getItem(STORAGE_KEY);
+const workspaces = ref<Workspace[]>(
+  savedData ? JSON.parse(savedData) : defaultWorkspaces,
+);
+
+// 3. Workspaces & Ambientes Específicos por Workspace
+const savedActiveWorkspaceId = localStorage.getItem(ACTIVE_WORKSPACE_KEY);
+const initialWorkspaceId =
+  savedActiveWorkspaceId &&
+  workspaces.value.some((w) => w.id === savedActiveWorkspaceId)
+    ? savedActiveWorkspaceId
+    : workspaces.value[0]?.id || "default-ws";
+
+const activeWorkspaceId = ref<string>(initialWorkspaceId);
+
+// Sincroniza o workspace ativo com o localStorage sempre que mudar
+watch(activeWorkspaceId, (newId) => {
+  if (newId) {
+    localStorage.setItem(ACTIVE_WORKSPACE_KEY, newId);
+  }
+});
+
+// Sincroniza automaticamente alterações de workspaces, pastas e requisições com o localStorage
+watch(
+  workspaces,
+  (newValue) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newValue));
+  },
+  { deep: true },
+);
+
+// Sincroniza em tempo real as alterações da aba ativa diretamente na requisição salva correspondente
+watch(
+  activeTab,
+  (newTab) => {
+    if (!newTab || !newTab.savedRequestId) return;
+
+    for (const ws of workspaces.value) {
+      const savedReq = ws.requests.find((r) => r.id === newTab.savedRequestId);
+      if (savedReq) {
+        savedReq.name = newTab.name;
+        savedReq.method = newTab.method;
+        savedReq.url = newTab.url;
+        savedReq.reqBody = newTab.reqBody;
+        savedReq.queryParams = JSON.parse(JSON.stringify(newTab.queryParams));
+        savedReq.headerParams = JSON.parse(JSON.stringify(newTab.headerParams));
+        savedReq.auth = JSON.parse(JSON.stringify(newTab.auth));
+        break;
+      }
+    }
+  },
+  { deep: true },
+);
 
 // Workspace Ativo
 const activeWorkspace = computed(() => {
@@ -168,12 +225,6 @@ function handleCreateRequest({
   name: string;
   method: HttpMethod;
 }) {
-  console.log("4. App.vue recebeu create-request:", {
-    workspaceId,
-    folderId,
-    name,
-    method,
-  });
   const ws = workspaces.value.find((w) => w.id === workspaceId);
   if (ws) {
     const newReq: SavedRequest = {
@@ -182,6 +233,10 @@ function handleCreateRequest({
       name,
       method,
       url: "",
+      reqBody: "",
+      queryParams: [],
+      headerParams: [],
+      auth: { type: "none" },
     };
     ws.requests.push(newReq);
 
@@ -189,9 +244,12 @@ function handleCreateRequest({
       name: newReq.name,
       method: newReq.method,
       url: newReq.url,
+      reqBody: newReq.reqBody,
+      savedRequestId: newReq.id,
+      queryParams: newReq.queryParams,
+      headerParams: newReq.headerParams,
+      auth: newReq.auth,
     });
-  } else {
-    console.log("Workspace não encontrado:", workspaceId);
   }
 }
 
@@ -232,7 +290,20 @@ function onSelectHistory(item: HistoryItem) {
 }
 
 function onOpenSavedRequest(req: SavedRequest) {
-  addNewTab({ name: req.name, method: req.method as HttpMethod, url: req.url });
+  addNewTab({
+    name: req.name,
+    method: req.method as HttpMethod,
+    url: req.url || "",
+    reqBody: req.reqBody || "",
+    savedRequestId: req.id,
+    queryParams: req.queryParams
+      ? JSON.parse(JSON.stringify(req.queryParams))
+      : [],
+    headerParams: req.headerParams
+      ? JSON.parse(JSON.stringify(req.headerParams))
+      : [],
+    auth: req.auth ? JSON.parse(JSON.stringify(req.auth)) : { type: "none" },
+  });
 }
 
 function closeAllTabs() {
@@ -260,6 +331,7 @@ function closeAllTabs() {
         :active-workspace-id="activeWorkspaceId"
         :environments="environments"
         :active-env-id="activeEnvId"
+        :tabs="tabs"
         @select-history="onSelectHistory"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
@@ -385,10 +457,9 @@ body {
   min-width: 0;
   height: 100%;
   box-sizing: border-box;
-  overflow: hidden; /* Evita scroll na janela externa */
+  overflow: hidden;
 }
 
-/* Força o ResponsePanel a esticar até o fim da tela */
 .flex-response-panel {
   flex: 1;
   min-height: 0;

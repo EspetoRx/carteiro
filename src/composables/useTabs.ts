@@ -143,14 +143,46 @@ export function useTabs() {
   );
 
   function addNewTab(partialTab?: Partial<Tab>) {
+    // Se a requisição da Collection já estiver aberta em alguma aba, apenas mude o foco para ela
+    if (partialTab?.savedRequestId) {
+      const existingTab = tabs.value.find(
+        (t) => t.savedRequestId === partialTab.savedRequestId,
+      );
+      if (existingTab) {
+        activeTabId.value = existingTab.id;
+        return;
+      }
+    }
+
+    // Sempre cria uma aba nova e independente, sem sobrescrever abas existentes
+    const empty = createEmptyTab();
+
     const newTab: Tab = {
-      ...createEmptyTab(),
+      ...empty,
       ...partialTab,
+      name:
+        partialTab?.name ||
+        (partialTab?.url
+          ? getTabLabel({ ...empty, url: partialTab.url } as Tab)
+          : "New Request"),
+      method: partialTab?.method || "GET",
+      url: partialTab?.url || "",
+      reqBody: partialTab?.reqBody || "",
+      savedRequestId: partialTab?.savedRequestId,
+      queryParams: partialTab?.queryParams
+        ? JSON.parse(JSON.stringify(partialTab.queryParams))
+        : [],
+      headerParams: partialTab?.headerParams
+        ? JSON.parse(JSON.stringify(partialTab.headerParams))
+        : [],
+      auth: partialTab?.auth
+        ? JSON.parse(JSON.stringify(partialTab.auth))
+        : { type: "none" },
     };
+
     tabs.value.push(newTab);
     activeTabId.value = newTab.id;
   }
-
   function closeTab(id: string, event?: Event) {
     if (event) event.stopPropagation();
     if (tabs.value.length === 1) return;

@@ -69,6 +69,13 @@ function cancelEditing() {
           :class="{ active: tab.id === activeTabId }"
           @click="emit('select', tab.id)"
         >
+          <!-- Indicador visual de item salvo na Collection -->
+          <span
+            v-if="tab.savedRequestId"
+            class="collection-indicator"
+            title="Vinculado à Collection"
+          ></span>
+
           <span class="tab-method-badge" :class="tab.method.toLowerCase()">
             {{ tab.method }}
           </span>
@@ -337,5 +344,14 @@ function cancelEditing() {
   color: #61afef;
   background-color: rgba(14, 99, 156, 0.2);
   border-color: #0e639c;
+}
+
+.collection-indicator {
+  width: 6px;
+  height: 6px;
+  background-color: #61afef; /* Cor da bolinha (pode ajustar para combinar com o tema) */
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 4px rgba(97, 175, 239, 0.6);
 }
 </style>

@@ -7,6 +7,7 @@ import type {
   Environment,
   SavedRequest,
 } from "../types/sidebar";
+import type { Tab } from "../types/tab";
 import HistoryPanel from "./sidebar/HistoryPanel.vue";
 import WorkspacesPanel from "./sidebar/WorkspacesPanel.vue";
 import EnvironmentsPanel from "./sidebar/EnvironmentsPanel.vue";
@@ -19,6 +20,7 @@ const props = defineProps<{
   activeWorkspaceId: string;
   environments: Environment[];
   activeEnvId: string;
+  tabs: Tab[]; // Recebe as abas abertas
 }>();
 
 const emit = defineEmits<{
@@ -100,6 +102,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         v-if="activeTab === 'workspaces'"
         :workspaces="workspaces"
         :active-workspace-id="activeWorkspaceId"
+        :tabs="tabs"
         @select-workspace="emit('select-workspace', $event)"
         @create-workspace="emit('create-workspace', $event)"
         @delete-workspace="emit('delete-workspace', $event)"
@@ -120,8 +123,8 @@ function handleIconClick(tab: LeftSidebarTab) {
       <HistoryPanel
         v-if="activeTab === 'history'"
         :history="history"
-        @select-history="emit('select-history', $event)"
-        @clear-history="emit('clear-history')"
+        @select="emit('select-history', $event)"
+        @clear="emit('clear-history')"
       />
     </div>
   </aside>

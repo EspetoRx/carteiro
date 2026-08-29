@@ -4,6 +4,7 @@ import type { SavedRequest } from "../../types/sidebar";
 const props = defineProps<{
   request: SavedRequest;
   isRoot?: boolean;
+  isOpen?: boolean; // Nova propriedade para saber se está aberta
 }>();
 
 const emit = defineEmits<{
@@ -18,6 +19,13 @@ const emit = defineEmits<{
     :class="{ 'root-req': isRoot }"
     @click="emit('open-request', request)"
   >
+    <!-- Bolinha indicadora de aba aberta -->
+    <span
+      v-if="isOpen"
+      class="collection-indicator"
+      title="Requisição aberta em aba"
+    ></span>
+
     <span class="method-badge" :class="request.method.toLowerCase()">
       {{ request.method }}
     </span>
@@ -99,5 +107,14 @@ const emit = defineEmits<{
   overflow: hidden;
   text-overflow: ellipsis;
   flex: 1;
+}
+
+.collection-indicator {
+  width: 6px;
+  height: 6px;
+  background-color: #61afef;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 4px rgba(97, 175, 239, 0.6);
 }
 </style>

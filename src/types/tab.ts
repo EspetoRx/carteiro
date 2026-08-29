@@ -17,4 +17,5 @@ export interface Tab {
   response: HttpResponsePayload | null;
   loading: boolean;
   errorMsg: string | null;
+  savedRequestId?: string; // ID da requisição salva na Collection, se houver
 }
