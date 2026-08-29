@@ -309,6 +309,12 @@ function onOpenSavedRequest(req: SavedRequest) {
 function closeAllTabs() {
   [...tabs.value].forEach((tab) => closeTab(tab.id));
 }
+
+// Adicione esta função no App.vue
+function handleImportWorkspace(importedWorkspace: Workspace) {
+  workspaces.value.push(importedWorkspace);
+  activeWorkspaceId.value = importedWorkspace.id;
+}
 </script>
 
 <template>
@@ -323,6 +329,7 @@ function closeAllTabs() {
     />
 
     <div class="main-body-container">
+      <!-- Dentro de App.vue -->
       <LeftSidebar
         v-model:active-tab="leftSidebarTab"
         v-model:is-open="isLeftSidebarOpen"
@@ -343,6 +350,7 @@ function closeAllTabs() {
         @open-request="onOpenSavedRequest"
         @delete-request="handleDeleteRequest"
         @select-env="activeEnvId = $event"
+        @import-workspace="handleImportWorkspace"
       />
 
       <div class="content-container">

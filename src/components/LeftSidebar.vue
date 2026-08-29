@@ -54,6 +54,7 @@ const emit = defineEmits<{
     payload: { workspaceId: string; requestId: string },
   ): void;
   (e: "select-env", id: string): void;
+  (e: "import-workspace", workspace: Workspace): void;
 }>();
 
 function handleIconClick(tab: LeftSidebarTab) {
@@ -98,6 +99,7 @@ function handleIconClick(tab: LeftSidebarTab) {
 
     <!-- Painel expansível (Aparece apenas quando isOpen é true) -->
     <div v-if="isOpen" class="sidebar-content-panel">
+      <!-- Dentro de LeftSidebar.vue -->
       <WorkspacesPanel
         v-if="activeTab === 'workspaces'"
         :workspaces="workspaces"
@@ -111,6 +113,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         @create-request="emit('create-request', $event)"
         @open-request="emit('open-request', $event)"
         @delete-request="emit('delete-request', $event)"
+        @import-workspace="emit('import-workspace', $event)"
       />
 
       <EnvironmentsPanel

@@ -60,6 +60,7 @@ const emit = defineEmits<{
   (e: "select-workspace", id: string): void;
   (e: "create-workspace", name: string): void;
   (e: "delete-workspace", id: string): void;
+  (e: "import-workspace", workspace: Workspace): void;
   (
     e: "create-folder",
     payload: { workspaceId: string; parentId: string | null; name: string },
@@ -82,6 +83,7 @@ const emit = defineEmits<{
     e: "delete-request",
     payload: { workspaceId: string; requestId: string },
   ): void;
+  (e: "import-workspace", workspace: Workspace): void;
 }>();
 
 // Lista mapeada com os IDs de todas as requisições que possuem aba aberta
@@ -145,12 +147,14 @@ function getRootRequests(ws: Workspace) {
 <template>
   <div class="workspaces-panel">
     <!-- Seletor de Workspace no topo -->
+    <!-- Dentro de WorkspacesPanel.vue -->
     <WorkspaceSelector
       :workspaces="workspaces"
       :active-workspace-id="activeWorkspaceId"
       @select-workspace="emit('select-workspace', $event)"
       @create-workspace="emit('create-workspace', $event)"
       @delete-workspace="emit('delete-workspace', $event)"
+      @import-workspace="emit('import-workspace', $event)"
     />
 
     <!-- Ações Rápidas na Raiz (Nova Pasta / Nova Requisição) -->

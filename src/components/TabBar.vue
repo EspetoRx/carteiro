@@ -124,7 +124,7 @@ function cancelEditing() {
         class="code-export-btn"
         :class="{ active: isSidebarOpen }"
         @click="emit('toggle-sidebar')"
-        title="Exportar Código / cURL"
+        title="Export Code / cURL"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

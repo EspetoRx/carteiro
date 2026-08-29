@@ -41,7 +41,7 @@ async function handleExport() {
     <button
       v-if="activeEnvId"
       class="icon-action-btn"
-      title="Exportar Ambiente para JSON"
+      title="Export Environment to Json File"
       @click="handleExport"
     >
       <svg
