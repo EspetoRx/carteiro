@@ -5,6 +5,7 @@ import {
   generateCodeSnippet,
   type CodeLanguage,
 } from "../utils/codeGenerators";
+import { useEnvironments } from "../composables/useEnvironments";
 
 const props = defineProps<{
   tab: Tab;
@@ -16,13 +17,31 @@ const emit = defineEmits<{
   (e: "close"): void;
 }>();
 
+const { activeEnvironment } = useEnvironments();
+
+// Mapeia reativamente as variáveis ativas e habilitadas do ambiente selecionado no momento
+const currentEnvVariables = computed<Record<string, string>>(() => {
+  const map: Record<string, string> = {};
+  if (activeEnvironment.value?.variables) {
+    for (const v of activeEnvironment.value.variables) {
+      if (v.enabled && v.key && v.key.trim()) {
+        map[v.key.trim()] = v.value ?? "";
+      }
+    }
+  }
+  if (props.envVariables) {
+    Object.assign(map, props.envVariables);
+  }
+  return map;
+});
+
 const selectedLang = ref<CodeLanguage>("curl");
 const copied = ref(false);
 const resolveVars = ref(false); // Alterna entre mostrar {{nome}} e os valores reais
 
 function resolveVariable(str: string): string {
-  const envs = props.envVariables;
-  if (!envs) return str;
+  const envs = currentEnvVariables.value;
+  if (!envs || Object.keys(envs).length === 0) return str;
 
   return str.replace(/\{\{\s*(.*?)\s*\}\}/g, (match, varName) => {
     const key = varName.trim();
@@ -97,7 +116,7 @@ async function copyToClipboard() {
               v-model="resolveVars"
               class="checkbox-input"
             />
-            <span>Replace Variables with it values</span>
+            <span>Replace Variables with its values</span>
           </label>
         </div>
 
