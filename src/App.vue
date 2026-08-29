@@ -157,6 +157,44 @@ function handleDeleteFolder({
   }
 }
 
+function handleCreateRequest({
+  workspaceId,
+  folderId,
+  name,
+  method,
+}: {
+  workspaceId: string;
+  folderId: string | null;
+  name: string;
+  method: HttpMethod;
+}) {
+  console.log("4. App.vue recebeu create-request:", {
+    workspaceId,
+    folderId,
+    name,
+    method,
+  });
+  const ws = workspaces.value.find((w) => w.id === workspaceId);
+  if (ws) {
+    const newReq: SavedRequest = {
+      id: `req-${Date.now()}`,
+      folderId,
+      name,
+      method,
+      url: "",
+    };
+    ws.requests.push(newReq);
+
+    addNewTab({
+      name: newReq.name,
+      method: newReq.method,
+      url: newReq.url,
+    });
+  } else {
+    console.log("Workspace não encontrado:", workspaceId);
+  }
+}
+
 function handleDeleteRequest({
   workspaceId,
   requestId,
@@ -229,6 +267,7 @@ function closeAllTabs() {
         @delete-workspace="handleDeleteWorkspace"
         @create-folder="handleCreateFolder"
         @delete-folder="handleDeleteFolder"
+        @create-request="handleCreateRequest"
         @open-request="onOpenSavedRequest"
         @delete-request="handleDeleteRequest"
         @select-env="activeEnvId = $event"

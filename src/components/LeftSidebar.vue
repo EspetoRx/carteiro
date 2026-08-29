@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { HttpMethod } from "../types/http";
 import type {
   LeftSidebarTab,
   HistoryItem,
@@ -36,6 +37,15 @@ const emit = defineEmits<{
     e: "delete-folder",
     payload: { workspaceId: string; folderId: string },
   ): void;
+  (
+    e: "create-request",
+    payload: {
+      workspaceId: string;
+      folderId: string | null;
+      name: string;
+      method: HttpMethod;
+    },
+  ): void;
   (e: "open-request", req: SavedRequest): void;
   (
     e: "delete-request",
@@ -55,157 +65,118 @@ function handleIconClick(tab: LeftSidebarTab) {
 </script>
 
 <template>
-  <div class="left-sidebar-wrapper">
-    <nav class="activity-bar">
-      <div class="activity-top">
-        <button
-          class="activity-icon-btn"
-          :class="{ active: isOpen && activeTab === 'workspaces' }"
-          title="Workspaces e Coleções"
-          @click="handleIconClick('workspaces')"
-        >
-          📁
-        </button>
-
-        <button
-          class="activity-icon-btn"
-          :class="{ active: isOpen && activeTab === 'history' }"
-          title="Histórico de Chamadas"
-          @click="handleIconClick('history')"
-        >
-          🕒
-        </button>
-
-        <button
-          class="activity-icon-btn"
-          :class="{ active: isOpen && activeTab === 'environments' }"
-          title="Environments & Variables"
-          @click="handleIconClick('environments')"
-        >
-          🌐
-        </button>
-      </div>
-
+  <aside class="left-sidebar-container">
+    <!-- Barra de ícones lateral (SEMPRE VISÍVEL) -->
+    <div class="sidebar-icon-bar">
       <button
-        class="activity-icon-btn toggle-btn"
-        :title="isOpen ? 'Retract Panel' : 'Expand Panel'"
-        @click="emit('update:isOpen', !isOpen)"
+        class="icon-btn"
+        :class="{ active: isOpen && activeTab === 'workspaces' }"
+        title="Workspaces"
+        @click="handleIconClick('workspaces')"
       >
-        {{ isOpen ? "◀" : "▶" }}
+        📂
       </button>
-    </nav>
+      <button
+        class="icon-btn"
+        :class="{ active: isOpen && activeTab === 'environments' }"
+        title="Environments"
+        @click="handleIconClick('environments')"
+      >
+        🌍
+      </button>
+      <button
+        class="icon-btn"
+        :class="{ active: isOpen && activeTab === 'history' }"
+        title="History"
+        @click="handleIconClick('history')"
+      >
+        🕒
+      </button>
+    </div>
 
-    <aside class="left-panel" :class="{ open: isOpen }">
-      <div class="panel-wrapper">
-        <WorkspacesPanel
-          v-if="activeTab === 'workspaces'"
-          :workspaces="workspaces"
-          :active-workspace-id="activeWorkspaceId"
-          @select-workspace="emit('select-workspace', $event)"
-          @create-workspace="emit('create-workspace', $event)"
-          @delete-workspace="emit('delete-workspace', $event)"
-          @create-folder="emit('create-folder', $event)"
-          @delete-folder="emit('delete-folder', $event)"
-          @open-request="emit('open-request', $event)"
-          @delete-request="emit('delete-request', $event)"
-        />
+    <!-- Painel expansível (Aparece apenas quando isOpen é true) -->
+    <div v-if="isOpen" class="sidebar-content-panel">
+      <WorkspacesPanel
+        v-if="activeTab === 'workspaces'"
+        :workspaces="workspaces"
+        :active-workspace-id="activeWorkspaceId"
+        @select-workspace="emit('select-workspace', $event)"
+        @create-workspace="emit('create-workspace', $event)"
+        @delete-workspace="emit('delete-workspace', $event)"
+        @create-folder="emit('create-folder', $event)"
+        @delete-folder="emit('delete-folder', $event)"
+        @create-request="emit('create-request', $event)"
+        @open-request="emit('open-request', $event)"
+        @delete-request="emit('delete-request', $event)"
+      />
 
-        <HistoryPanel
-          v-else-if="activeTab === 'history'"
-          :history="history"
-          @select="emit('select-history', $event)"
-          @clear="emit('clear-history')"
-        />
+      <EnvironmentsPanel
+        v-if="activeTab === 'environments'"
+        :environments="environments"
+        :active-env-id="activeEnvId"
+        @select-env="emit('select-env', $event)"
+      />
 
-        <EnvironmentsPanel
-          v-else-if="activeTab === 'environments'"
-          :environments="environments"
-          :active-env-id="activeEnvId"
-          @select-env="emit('select-env', $event)"
-        />
-      </div>
-    </aside>
-  </div>
+      <HistoryPanel
+        v-if="activeTab === 'history'"
+        :history="history"
+        @select-history="emit('select-history', $event)"
+        @clear-history="emit('clear-history')"
+      />
+    </div>
+  </aside>
 </template>
 
 <style scoped>
-.left-sidebar-wrapper {
+.left-sidebar-container {
   display: flex;
   height: 100%;
-  position: relative;
+  background-color: var(--bg-card, #252526);
+  border-right: 1px solid var(--border-color, #3c3c3c);
   z-index: 10;
 }
 
-.activity-bar {
-  width: 44px;
-  background-color: #181818;
-  border-right: 1px solid var(--border-color);
+.sidebar-icon-bar {
+  width: 48px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
-  flex-shrink: 0;
+  padding-top: 8px;
+  gap: 8px;
+  border-right: 1px solid var(--border-color, #3c3c3c);
+  background-color: #181818;
 }
 
-.activity-top {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.activity-icon-btn {
+.icon-btn {
   background: transparent;
   border: none;
-  color: var(--text-muted);
-  font-size: 16px;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
+  color: var(--text-muted, #aaa);
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s;
+  font-size: 16px;
 }
 
-.activity-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-main);
+.icon-btn:hover {
+  color: var(--text-main, #fff);
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
-.activity-icon-btn.active {
-  background: rgba(14, 99, 156, 0.25);
-  color: #61afef;
-  border-left: 2px solid #0e639c;
+.icon-btn.active {
+  color: var(--text-main, #fff);
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
-.toggle-btn {
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
-.left-panel {
-  width: 0;
-  opacity: 0;
-  background-color: #252526;
-  border-right: 1px solid transparent;
-  overflow: hidden;
-  transition:
-    width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.2s ease,
-    border-color 0.25s ease;
-  flex-shrink: 0;
-}
-
-.left-panel.open {
+.sidebar-content-panel {
   width: 260px;
-  opacity: 1;
-  border-right-color: var(--border-color);
-}
-
-.panel-wrapper {
-  width: 260px;
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  overflow-y: auto;
+  background-color: var(--bg-card, #252526);
 }
 </style>
