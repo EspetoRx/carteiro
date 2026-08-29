@@ -7,6 +7,49 @@ import WorkspaceSelector from "./../workspaces/WorkspaceSelector.vue";
 import WorkspaceFolder from "./../workspaces/WorkspaceFolder.vue";
 import WorkspaceItem from "./../workspaces/WorkspaceItem.vue";
 
+// Estados para controle do formulário inline de requisição (Raiz ou Pasta)
+const showNewRequestInput = ref(false);
+const newRequestName = ref("Nova Requisição");
+const newRequestMethod = ref<HttpMethod>("GET");
+const pendingFolderId = ref<string | null>(null);
+
+// Estados para controle do formulário inline de pasta (Raiz ou Subpasta)
+const showNewFolderInput = ref(false);
+const newFolderName = ref("Nova Pasta");
+const pendingParentId = ref<string | null>(null);
+
+function handleCreateRootFolder() {
+  showNewFolderInput.value = true;
+  newFolderName.value = "Nova Pasta";
+  pendingParentId.value = null;
+}
+
+function handleCreateSubfolder(parentId: string | null) {
+  if (!parentId) return;
+  showNewFolderInput.value = true;
+  newFolderName.value = "Nova Subpasta";
+  pendingParentId.value = parentId;
+}
+
+function confirmCreateFolder() {
+  const nameTrimmed = newFolderName.value.trim();
+  if (!nameTrimmed) return;
+
+  emit("create-folder", {
+    workspaceId: props.activeWorkspaceId,
+    parentId: pendingParentId.value,
+    name: nameTrimmed,
+  });
+
+  cancelCreateFolder();
+}
+
+function cancelCreateFolder() {
+  showNewFolderInput.value = false;
+  newFolderName.value = "";
+  pendingParentId.value = null;
+}
+
 const props = defineProps<{
   workspaces: Workspace[];
   activeWorkspaceId: string;
@@ -48,11 +91,6 @@ const openRequestIds = computed(() => {
     .filter((id): id is string => Boolean(id));
 });
 
-// Estados para controle do formulário inline de criação na raiz
-const showNewRequestInput = ref(false);
-const newRequestName = ref("Nova Requisição");
-const newRequestMethod = ref<HttpMethod>("GET");
-
 const currentWorkspace = computed(() => {
   return (
     props.workspaces.find((w) => w.id === props.activeWorkspaceId) ||
@@ -64,6 +102,15 @@ function handleCreateRootRequest() {
   showNewRequestInput.value = true;
   newRequestName.value = "Nova Requisição";
   newRequestMethod.value = "GET";
+  pendingFolderId.value = null;
+}
+
+function handleCreateFolderRequest(folderId: string | null) {
+  if (!folderId) return;
+  showNewRequestInput.value = true;
+  newRequestName.value = "Nova Requisição";
+  newRequestMethod.value = "GET";
+  pendingFolderId.value = folderId;
 }
 
 function confirmCreateRootRequest() {
@@ -72,7 +119,7 @@ function confirmCreateRootRequest() {
 
   emit("create-request", {
     workspaceId: props.activeWorkspaceId,
-    folderId: null,
+    folderId: pendingFolderId.value,
     name: nameTrimmed,
     method: newRequestMethod.value,
   });
@@ -83,42 +130,7 @@ function confirmCreateRootRequest() {
 function cancelCreateRootRequest() {
   showNewRequestInput.value = false;
   newRequestName.value = "";
-}
-
-function handleCreateRootFolder() {
-  const name = prompt("Nome da pasta:");
-  if (name) {
-    emit("create-folder", {
-      workspaceId: props.activeWorkspaceId,
-      parentId: null,
-      name: name.trim(),
-    });
-  }
-}
-
-function handleCreateSubfolder(parentId: string | null) {
-  if (!parentId) return;
-  const name = prompt("Nome da subpasta:");
-  if (name) {
-    emit("create-folder", {
-      workspaceId: props.activeWorkspaceId,
-      parentId,
-      name: name.trim(),
-    });
-  }
-}
-
-function handleCreateFolderRequest(folderId: string | null) {
-  if (!folderId) return;
-  const reqName = prompt("Nome da requisição:", "Nova Requisição");
-  if (reqName) {
-    emit("create-request", {
-      workspaceId: props.activeWorkspaceId,
-      folderId,
-      name: reqName.trim(),
-      method: "GET",
-    });
-  }
+  pendingFolderId.value = null;
 }
 
 function getRootFolders(ws: Workspace) {
@@ -147,7 +159,7 @@ function getRootRequests(ws: Workspace) {
       <div class="action-buttons">
         <button
           class="action-btn"
-          title="Nova Pasta na Raiz"
+          title="New root folder"
           @click="handleCreateRootFolder"
         >
           📁+
@@ -189,6 +201,25 @@ function getRootRequests(ws: Workspace) {
         <button class="btn-cancel" @click="cancelCreateRootRequest">
           Cancel
         </button>
+      </div>
+    </div>
+
+    <!-- Formulário Inline para Nova Pasta (Raiz ou Subpasta) -->
+    <div v-if="showNewFolderInput" class="inline-create-box">
+      <div class="inline-create-row">
+        <input
+          type="text"
+          v-model="newFolderName"
+          placeholder="Nome da pasta"
+          class="name-input"
+          @keyup.enter="confirmCreateFolder"
+          @keyup.esc="cancelCreateFolder"
+          autofocus
+        />
+      </div>
+      <div class="inline-create-actions">
+        <button class="btn-confirm" @click="confirmCreateFolder">Create</button>
+        <button class="btn-cancel" @click="cancelCreateFolder">Cancel</button>
       </div>
     </div>
 
