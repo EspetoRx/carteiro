@@ -3,7 +3,9 @@ name: Release Carteiro
 on:
   push:
     branches:
+      - master
       - release
+  workflow_dispatch:
 
 jobs:
   build-tauri:
