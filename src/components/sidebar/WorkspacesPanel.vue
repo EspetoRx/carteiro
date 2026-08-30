@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
 import type { Tab } from "../../types/tab";
@@ -41,6 +41,10 @@ const emit = defineEmits<{
   (
     e: "delete-request",
     payload: { workspaceId: string; requestId: string },
+  ): void;
+  (
+    e: "move-request-to-folder",
+    payload: { requestId: string; folderId: string | null },
   ): void;
 }>();
 
@@ -93,118 +97,120 @@ const rootRequests = computed(() =>
     : [],
 );
 
-type DragPayload = {
-  type: "folder" | "request";
-  id: string;
-  parentId: string | null;
-};
+function getOrderedSiblingEntries(parentId: string | null) {
+  const workspace = currentWorkspace.value;
+  if (!workspace) {
+    return [] as Array<
+      | { kind: "folder"; folder: Folder }
+      | { kind: "request"; request: SavedRequest }
+    >;
+  }
 
-type DropIndicator = {
-  type: "folder" | "request";
-  parentId: string | null;
-  targetId: string | null;
-  position: "before" | "after";
-};
+  const folders = workspace.folders.filter(
+    (folder) => folder.parentId === parentId,
+  );
+  const requests = workspace.requests.filter(
+    (request) => request.folderId === parentId,
+  );
 
-const dragState = ref<DragPayload | null>(null);
-const dropIndicator = ref<DropIndicator | null>(null);
-
-function handleDragStart(payload: DragPayload) {
-  dragState.value = payload;
-  dropIndicator.value = null;
+  return [
+    ...folders.map((folder) => ({ kind: "folder" as const, folder })),
+    ...requests.map((request) => ({ kind: "request" as const, request })),
+  ];
 }
 
-function handleDragOver(payload: {
-  type: "folder" | "request";
-  id: string | null;
-  parentId: string | null;
-  position: "before" | "after";
-}) {
-  if (!dragState.value) return;
-  if (dragState.value.id === payload.id) return;
-
-  dropIndicator.value = {
-    type: payload.type,
-    parentId: payload.parentId,
-    targetId: payload.id,
-    position: payload.position,
-  };
-}
-
-function handleDropOnTarget(payload: {
-  type: "folder" | "request";
-  id: string | null;
-  parentId: string | null;
-  position: "before" | "after";
-}) {
-  if (!dragState.value) return;
-
+function writeOrderedSiblingEntries(
+  parentId: string | null,
+  entries: Array<
+    | { kind: "folder"; folder: Folder }
+    | { kind: "request"; request: SavedRequest }
+  >,
+) {
   const workspace = currentWorkspace.value;
   if (!workspace) return;
 
-  const targetParentId = payload.parentId ?? null;
-  const targetId = payload.id ?? null;
+  const remainingFolders = workspace.folders.filter(
+    (folder) => folder.parentId !== parentId,
+  );
+  const remainingRequests = workspace.requests.filter(
+    (request) => request.folderId !== parentId,
+  );
 
-  if (dragState.value.type === "folder") {
-    const source = workspace.folders.find(
-      (folder) => folder.id === dragState.value!.id,
-    );
-    if (!source) return;
-    if (targetId === source.id) return;
-    if (targetParentId === source.id) return;
+  const orderedFolders = entries
+    .filter(
+      (entry): entry is { kind: "folder"; folder: Folder } =>
+        entry.kind === "folder",
+    )
+    .map((entry) => entry.folder);
 
-    const withoutSource = workspace.folders.filter(
-      (folder) => folder.id !== source.id,
-    );
+  const orderedRequests = entries
+    .filter(
+      (entry): entry is { kind: "request"; request: SavedRequest } =>
+        entry.kind === "request",
+    )
+    .map((entry) => entry.request);
 
-    let insertIndex = withoutSource.length;
-    if (targetId) {
-      const targetIndex = withoutSource.findIndex(
-        (folder) =>
-          folder.id === targetId && folder.parentId === targetParentId,
-      );
-      if (targetIndex >= 0) {
-        insertIndex = targetIndex + (payload.position === "after" ? 1 : 0);
-      }
-    }
-
-    source.parentId = targetParentId;
-    withoutSource.splice(insertIndex, 0, source);
-    workspace.folders = withoutSource;
-  }
-
-  if (dragState.value.type === "request") {
-    const source = workspace.requests.find(
-      (req) => req.id === dragState.value!.id,
-    );
-    if (!source) return;
-    if (targetId === source.id) return;
-
-    const withoutSource = workspace.requests.filter(
-      (req) => req.id !== source.id,
-    );
-
-    let insertIndex = withoutSource.length;
-    if (targetId) {
-      const targetIndex = withoutSource.findIndex(
-        (req) => req.id === targetId && req.folderId === targetParentId,
-      );
-      if (targetIndex >= 0) {
-        insertIndex = targetIndex + (payload.position === "after" ? 1 : 0);
-      }
-    }
-
-    source.folderId = targetParentId;
-    withoutSource.splice(insertIndex, 0, source);
-    workspace.requests = withoutSource;
-  }
-
-  dragState.value = null;
-  dropIndicator.value = null;
+  workspace.folders = [...remainingFolders, ...orderedFolders];
+  workspace.requests = [...remainingRequests, ...orderedRequests];
 }
 
-function clearDropState() {
-  dropIndicator.value = null;
+function moveEntry(
+  entryId: string,
+  parentId: string | null,
+  direction: -1 | 1,
+) {
+  const entries = getOrderedSiblingEntries(parentId);
+  const sourceIndex = entries.findIndex((entry) =>
+    entry.kind === "folder"
+      ? entry.folder.id === entryId
+      : entry.request.id === entryId,
+  );
+  const targetIndex = sourceIndex + direction;
+
+  if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= entries.length) {
+    return;
+  }
+
+  const [movedEntry] = entries.splice(sourceIndex, 1);
+  entries.splice(targetIndex, 0, movedEntry);
+  writeOrderedSiblingEntries(parentId, entries);
+}
+
+function moveEntryToEdge(
+  entryId: string,
+  parentId: string | null,
+  edge: "top" | "bottom",
+) {
+  const entries = getOrderedSiblingEntries(parentId);
+  const sourceIndex = entries.findIndex((entry) =>
+    entry.kind === "folder"
+      ? entry.folder.id === entryId
+      : entry.request.id === entryId,
+  );
+
+  if (sourceIndex < 0 || entries.length <= 1) return;
+
+  const [movedEntry] = entries.splice(sourceIndex, 1);
+  const reordered =
+    edge === "top" ? [movedEntry, ...entries] : [...entries, movedEntry];
+
+  writeOrderedSiblingEntries(parentId, reordered);
+}
+
+function moveRequestToFolder(requestId: string, folderId: string | null) {
+  const workspace = currentWorkspace.value;
+  if (!workspace) return;
+
+  const request = workspace.requests.find((item) => item.id === requestId);
+  if (!request) return;
+
+  if (request.folderId === folderId) return;
+
+  request.folderId = folderId;
+  workspace.requests = [
+    ...workspace.requests.filter((item) => item.id !== requestId),
+    request,
+  ];
 }
 </script>
 
@@ -259,88 +265,81 @@ function clearDropState() {
 
     <div class="workspace-tree" v-if="currentWorkspace">
       <div class="draggable-list">
-        <div
-          v-for="folder in rootFolders"
-          :key="folder.id"
-          class="tree-item-wrapper"
-          @dragover.prevent="
-            handleDragOver({
-              type: dragState?.type || 'folder',
-              id: folder.id,
-              parentId: null,
-              position: 'after',
-            })
-          "
-          @dragleave="clearDropState()"
-          @drop.prevent="
-            handleDropOnTarget({
-              type: dragState?.type || 'folder',
-              id: folder.id,
-              parentId: null,
-              position: 'after',
-            })
-          "
+        <template
+          v-for="entry in getOrderedSiblingEntries(null)"
+          :key="entry.kind === 'folder' ? entry.folder.id : entry.request.id"
         >
-          <WorkspaceFolder
-            :folder="folder"
-            :workspace="currentWorkspace"
-            :open-request-ids="openRequestIds"
-            :parent-id="null"
-            :drop-indicator="dropIndicator"
-            @drag-start="handleDragStart"
-            @drag-over="handleDragOver"
-            @drop-target="handleDropOnTarget"
-            @clear-drop="clearDropState"
-            @create-folder="handleCreateSubfolder($event)"
-            @delete-folder="
-              promptDeleteFolder({ id: $event.folderId, name: $event.name })
-            "
-            @create-request="handleCreateFolderRequest($event)"
-            @open-request="emit('open-request', $event)"
-            @delete-request="
-              promptDeleteRequest({ id: $event.requestId, name: $event.name })
-            "
-          />
-        </div>
+          <div v-if="entry.kind === 'folder'" class="tree-item-wrapper">
+            <WorkspaceFolder
+              :folder="entry.folder"
+              :workspace="currentWorkspace"
+              :open-request-ids="openRequestIds"
+              :parent-id="null"
+              @create-folder="handleCreateSubfolder($event)"
+              @delete-folder="
+                promptDeleteFolder({ id: $event.folderId, name: $event.name })
+              "
+              @create-request="handleCreateFolderRequest($event)"
+              @open-request="emit('open-request', $event)"
+              @delete-request="
+                promptDeleteRequest({ id: $event.requestId, name: $event.name })
+              "
+              @move-request-to-folder="
+                moveRequestToFolder($event.requestId, $event.folderId)
+              "
+              @move-request-up="
+                moveEntry($event.requestId, $event.parentId, -1)
+              "
+              @move-request-down="
+                moveEntry($event.requestId, $event.parentId, 1)
+              "
+              @move-request-top="
+                moveEntryToEdge($event.requestId, $event.parentId, 'top')
+              "
+              @move-request-bottom="
+                moveEntryToEdge($event.requestId, $event.parentId, 'bottom')
+              "
+            />
+          </div>
 
-        <div
-          v-for="req in rootRequests"
-          :key="req.id"
-          class="tree-item-wrapper"
-          @dragover.prevent="
-            handleDragOver({
-              type: dragState?.type || 'request',
-              id: req.id,
-              parentId: null,
-              position: 'after',
-            })
-          "
-          @dragleave="clearDropState()"
-          @drop.prevent="
-            handleDropOnTarget({
-              type: dragState?.type || 'request',
-              id: req.id,
-              parentId: null,
-              position: 'after',
-            })
-          "
-        >
-          <WorkspaceItem
-            :request="req"
-            :is-root="true"
-            :parent-id="null"
-            :drop-indicator="dropIndicator"
-            :is-open="openRequestIds.includes(req.id)"
-            @drag-start="handleDragStart"
-            @drag-over="handleDragOver"
-            @drop-target="handleDropOnTarget"
-            @clear-drop="clearDropState"
-            @open-request="emit('open-request', $event)"
-            @delete-request="
-              promptDeleteRequest({ id: $event.requestId, name: $event.name })
-            "
-          />
-        </div>
+          <div v-else class="tree-item-wrapper">
+            <WorkspaceItem
+              :request="entry.request"
+              :workspace="currentWorkspace"
+              :is-root="true"
+              :parent-id="null"
+              :request-index="
+                getOrderedSiblingEntries(null).findIndex(
+                  (item) =>
+                    (item.kind === 'folder'
+                      ? item.folder.id
+                      : item.request.id) === entry.request.id,
+                )
+              "
+              :request-count="getOrderedSiblingEntries(null).length"
+              :is-open="openRequestIds.includes(entry.request.id)"
+              @open-request="emit('open-request', $event)"
+              @delete-request="
+                promptDeleteRequest({ id: $event.requestId, name: $event.name })
+              "
+              @move-request-to-folder="
+                moveRequestToFolder($event.requestId, $event.folderId)
+              "
+              @move-request-up="
+                moveEntry($event.requestId, $event.parentId, -1)
+              "
+              @move-request-down="
+                moveEntry($event.requestId, $event.parentId, 1)
+              "
+              @move-request-top="
+                moveEntryToEdge($event.requestId, $event.parentId, 'top')
+              "
+              @move-request-bottom="
+                moveEntryToEdge($event.requestId, $event.parentId, 'bottom')
+              "
+            />
+          </div>
+        </template>
       </div>
     </div>
   </div>

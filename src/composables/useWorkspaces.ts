@@ -145,11 +145,12 @@ export function useWorkspaces(
   }) {
     const ws = workspaces.value.find((w) => w.id === workspaceId);
     if (ws) {
-      ws.folders.push({
+      const newFolder = {
         id: `folder-${Date.now()}`,
         name,
         parentId,
-      });
+      };
+      ws.folders = [...ws.folders, newFolder];
     }
   }
 
@@ -193,7 +194,7 @@ export function useWorkspaces(
         headerParams: [],
         auth: { type: "none" },
       };
-      ws.requests.push(newReq);
+      ws.requests = [...ws.requests, newReq];
 
       addNewTab({
         name: newReq.name,

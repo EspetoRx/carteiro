@@ -80,7 +80,7 @@ export function useAppState() {
       auth: JSON.parse(JSON.stringify(tab.auth)),
     };
 
-    workspace.requests.push(newSavedRequest);
+    workspace.requests = [...workspace.requests, newSavedRequest];
     tab.savedRequestId = newSavedRequest.id;
     tab.name = newSavedRequest.name;
   }

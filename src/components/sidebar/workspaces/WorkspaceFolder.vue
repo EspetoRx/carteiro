@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import type { Workspace, Folder, SavedRequest } from "../../../types/sidebar";
 import WorkspaceItem from "./WorkspaceItem.vue";
 
@@ -8,12 +8,6 @@ const props = defineProps<{
   workspace: Workspace;
   openRequestIds: string[];
   parentId?: string | null;
-  dropIndicator?: {
-    type: "folder" | "request";
-    parentId: string | null;
-    targetId: string | null;
-    position: "before" | "after";
-  } | null;
 }>();
 
 const emit = defineEmits<{
@@ -23,38 +17,41 @@ const emit = defineEmits<{
   (e: "open-request", req: SavedRequest): void;
   (e: "delete-request", payload: { requestId: string; name: string }): void;
   (
-    e: "drag-start",
-    payload: {
-      type: "folder" | "request";
-      id: string;
-      parentId: string | null;
-    },
+    e: "move-request-to-folder",
+    payload: { requestId: string; folderId: string | null },
   ): void;
   (
-    e: "drag-over",
-    payload: {
-      type: "folder" | "request";
-      id: string | null;
-      parentId: string | null;
-      position: "before" | "after";
-    },
+    e: "move-request-up",
+    payload: { requestId: string; parentId: string | null },
   ): void;
   (
-    e: "drop-target",
-    payload: {
-      type: "folder" | "request";
-      id: string | null;
-      parentId: string | null;
-      position: "before" | "after";
-    },
+    e: "move-request-down",
+    payload: { requestId: string; parentId: string | null },
   ): void;
-  (e: "clear-drop"): void;
+  (
+    e: "move-request-top",
+    payload: { requestId: string; parentId: string | null },
+  ): void;
+  (
+    e: "move-request-bottom",
+    payload: { requestId: string; parentId: string | null },
+  ): void;
 }>();
 
 const isExpanded = ref(false);
+const contextMenu = ref<{ x: number; y: number } | null>(null);
 
 function toggle() {
   isExpanded.value = !isExpanded.value;
+}
+
+function openContextMenu(event: MouseEvent) {
+  event.preventDefault();
+  contextMenu.value = { x: event.clientX, y: event.clientY };
+}
+
+function closeContextMenu() {
+  contextMenu.value = null;
 }
 
 function getSubFolders(parentId: string) {
@@ -64,46 +61,23 @@ function getSubFolders(parentId: string) {
 function getRequests(folderId: string) {
   return props.workspace.requests.filter((r) => r.folderId === folderId);
 }
+
+onMounted(() => {
+  document.addEventListener("click", closeContextMenu);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", closeContextMenu);
+});
 </script>
 
 <template>
-  <div
-    class="folder-container"
-    :class="{
-      'drop-target-before':
-        dropIndicator?.targetId === folder.id &&
-        dropIndicator.position === 'before',
-      'drop-target-after':
-        dropIndicator?.targetId === folder.id &&
-        dropIndicator.position === 'after',
-    }"
-    draggable="true"
-    @dragstart="
-      emit('drag-start', {
-        type: 'folder',
-        id: folder.id,
-        parentId: parentId ?? null,
-      })
-    "
-    @dragover.prevent="
-      emit('drag-over', {
-        type: 'folder',
-        id: folder.id,
-        parentId: parentId ?? null,
-        position: 'after',
-      })
-    "
-    @drop.prevent="
-      emit('drop-target', {
-        type: 'folder',
-        id: folder.id,
-        parentId: parentId ?? null,
-        position: 'after',
-      })
-    "
-    @dragleave="emit('clear-drop')"
-  >
-    <div class="folder-header" @click="toggle">
+  <div class="folder-container">
+    <div
+      class="folder-header"
+      @click="toggle"
+      @contextmenu.prevent="openContextMenu($event)"
+    >
       <span class="folder-arrow">{{ isExpanded ? "▼" : "▶" }}</span>
       <span class="folder-icon">📁</span>
       <span class="folder-name" :title="folder.name">{{ folder.name }}</span>
@@ -137,39 +111,68 @@ function getRequests(folderId: string) {
 
     <div v-if="isExpanded" class="folder-content">
       <WorkspaceFolder
-        v-for="sub in getSubFolders(folder.id)"
-        :key="sub.id"
-        :folder="sub"
+        v-for="subFolder in getSubFolders(folder.id)"
+        :key="subFolder.id"
+        :folder="subFolder"
         :workspace="workspace"
         :parent-id="folder.id"
         :open-request-ids="openRequestIds"
-        :drop-indicator="dropIndicator"
-        @drag-start="emit('drag-start', $event)"
-        @drag-over="emit('drag-over', $event)"
-        @drop-target="emit('drop-target', $event)"
-        @clear-drop="emit('clear-drop')"
         @create-folder="emit('create-folder', $event)"
         @delete-folder="emit('delete-folder', $event)"
         @create-request="emit('create-request', $event)"
         @open-request="emit('open-request', $event)"
         @delete-request="emit('delete-request', $event)"
+        @move-request-to-folder="emit('move-request-to-folder', $event)"
+        @move-request-up="emit('move-request-up', $event)"
+        @move-request-down="emit('move-request-down', $event)"
+        @move-request-top="emit('move-request-top', $event)"
+        @move-request-bottom="emit('move-request-bottom', $event)"
       />
 
       <WorkspaceItem
-        v-for="req in getRequests(folder.id)"
-        :key="req.id"
-        :request="req"
+        v-for="request in getRequests(folder.id)"
+        :key="request.id"
+        :request="request"
+        :workspace="workspace"
         :parent-id="folder.id"
-        :drop-indicator="dropIndicator"
-        :is-open="openRequestIds.includes(req.id)"
-        @drag-start="emit('drag-start', $event)"
-        @drag-over="emit('drag-over', $event)"
-        @drop-target="emit('drop-target', $event)"
-        @clear-drop="emit('clear-drop')"
+        :request-index="
+          [...getSubFolders(folder.id), ...getRequests(folder.id)].findIndex(
+            (item) => item.id === request.id,
+          )
+        "
+        :request-count="
+          [...getSubFolders(folder.id), ...getRequests(folder.id)].length
+        "
+        :is-open="openRequestIds.includes(request.id)"
         @open-request="emit('open-request', $event)"
         @delete-request="emit('delete-request', $event)"
+        @move-request-to-folder="emit('move-request-to-folder', $event)"
+        @move-request-up="emit('move-request-up', $event)"
+        @move-request-down="emit('move-request-down', $event)"
+        @move-request-top="emit('move-request-top', $event)"
+        @move-request-bottom="emit('move-request-bottom', $event)"
       />
     </div>
+  </div>
+
+  <div
+    v-if="contextMenu"
+    class="collection-context-menu"
+    :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
+    @click.stop
+  >
+    <button
+      class="context-menu-item danger"
+      @click="
+        emit('delete-folder', { folderId: folder.id, name: folder.name });
+        closeContextMenu();
+      "
+    >
+      <span class="context-menu-label">
+        <span class="context-menu-icon" aria-hidden="true">🗑️</span>
+        <span>Delete folder</span>
+      </span>
+    </button>
   </div>
 </template>
 
@@ -244,28 +247,47 @@ function getRequests(folderId: string) {
   margin-top: 2px;
 }
 
-.folder-container.drop-target-before,
-.folder-container.drop-target-after {
-  position: relative;
+.collection-context-menu {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  background: #1f1f1f;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
 }
 
-.folder-container.drop-target-before::before,
-.folder-container.drop-target-after::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #3b82f6;
-  border-radius: 999px;
-  z-index: 2;
+.context-menu-item {
+  background: transparent;
+  color: #e7e7e7;
+  border: none;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
 }
 
-.folder-container.drop-target-before::before {
-  top: -2px;
+.context-menu-item:hover {
+  background: #2b2b2b;
 }
 
-.folder-container.drop-target-after::after {
-  bottom: -2px;
+.context-menu-item.danger {
+  color: #f4a5ad;
+}
+
+.context-menu-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.context-menu-icon {
+  display: inline-flex;
+  width: 14px;
+  justify-content: center;
+  font-size: 12px;
 }
 </style>
