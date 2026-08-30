@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Tauri App (Rust)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/src-tauri/target/debug/carteiro",
+      "args": [],
+      "cwd": "${workspaceFolder}/src-tauri",
+      "preLaunchTask": "ui: dev + cargo build",
+      "postDebugTask": "ui: stop",
+
+      /* --- Configurações para fechar e redirecionar o terminal do debugger --- */
+      "terminal": "console"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+import { ref, computed } from "vue";
+import type { Workspace, SavedRequest, Folder } from "../types/sidebar";
+import type { HttpMethod } from "../types/http";
+
+export function useWorkspaceActions(
+  emit: (event: any, ...args: any[]) => void,
+  getActiveWorkspaceId: () => string,
+) {
+  const showNewRequestInput = ref(false);
+  const newRequestName = ref("New Request");
+  const newRequestMethod = ref<HttpMethod>("GET");
+  const pendingFolderId = ref<string | null>(null);
+
+  const showNewFolderInput = ref(false);
+  const newFolderName = ref("New Folder");
+  const pendingParentId = ref<string | null>(null);
+
+  const folderToDelete = ref<{ id: string; name: string } | null>(null);
+  const requestToDelete = ref<{ id: string; name: string } | null>(null);
+
+  function closeAllInline() {
+    showNewRequestInput.value = false;
+    showNewFolderInput.value = false;
+    folderToDelete.value = null;
+    requestToDelete.value = null;
+  }
+
+  function handleCreateRootFolder() {
+    closeAllInline();
+    showNewFolderInput.value = true;
+    newFolderName.value = "New Folder";
+    pendingParentId.value = null;
+  }
+
+  function handleCreateSubfolder(parentId: string | null) {
+    if (!parentId) return;
+    closeAllInline();
+    showNewFolderInput.value = true;
+    newFolderName.value = "New Subfolder";
+    pendingParentId.value = parentId;
+  }
+
+  function confirmCreateFolder() {
+    const nameTrimmed = newFolderName.value.trim();
+    if (!nameTrimmed) return;
+
+    emit("create-folder", {
+      workspaceId: getActiveWorkspaceId(),
+      parentId: pendingParentId.value,
+      name: nameTrimmed,
+    });
+
+    cancelCreateFolder();
+  }
+
+  function cancelCreateFolder() {
+    showNewFolderInput.value = false;
+    newFolderName.value = "";
+    pendingParentId.value = null;
+  }
+
+  function handleCreateRootRequest() {
+    closeAllInline();
+    showNewRequestInput.value = true;
+    newRequestName.value = "New Request";
+    newRequestMethod.value = "GET";
+    pendingFolderId.value = null;
+  }
+
+  function handleCreateFolderRequest(folderId: string | null) {
+    if (!folderId) return;
+    closeAllInline();
+    showNewRequestInput.value = true;
+    newRequestName.value = "New Request";
+    newRequestMethod.value = "GET";
+    pendingFolderId.value = folderId;
+  }
+
+  function confirmCreateRootRequest() {
+    const nameTrimmed = newRequestName.value.trim();
+    if (!nameTrimmed) return;
+
+    emit("create-request", {
+      workspaceId: getActiveWorkspaceId(),
+      folderId: pendingFolderId.value,
+      name: nameTrimmed,
+      method: newRequestMethod.value,
+    });
+
+    cancelCreateRootRequest();
+  }
+
+  function cancelCreateRootRequest() {
+    showNewRequestInput.value = false;
+    newRequestName.value = "";
+    pendingFolderId.value = null;
+  }
+
+  function promptDeleteFolder(folder: { id: string; name: string }) {
+    closeAllInline();
+    folderToDelete.value = folder;
+  }
+
+  function confirmDeleteFolder() {
+    if (folderToDelete.value) {
+      emit("delete-folder", {
+        workspaceId: getActiveWorkspaceId(),
+        folderId: folderToDelete.value.id,
+      });
+      folderToDelete.value = null;
+    }
+  }
+
+  function cancelDeleteFolder() {
+    folderToDelete.value = null;
+  }
+
+  function promptDeleteRequest(req: { id: string; name: string }) {
+    closeAllInline();
+    requestToDelete.value = req;
+  }
+
+  function confirmDeleteRequest() {
+    if (requestToDelete.value) {
+      emit("delete-request", {
+        workspaceId: getActiveWorkspaceId(),
+        requestId: requestToDelete.value.id,
+      });
+      requestToDelete.value = null;
+    }
+  }
+
+  function cancelDeleteRequest() {
+    requestToDelete.value = null;
+  }
+
+  return {
+    showNewRequestInput,
+    newRequestName,
+    newRequestMethod,
+    showNewFolderInput,
+    newFolderName,
+    folderToDelete,
+    requestToDelete,
+    handleCreateRootFolder,
+    handleCreateSubfolder,
+    confirmCreateFolder,
+    cancelCreateFolder,
+    handleCreateRootRequest,
+    handleCreateFolderRequest,
+    confirmCreateRootRequest,
+    cancelCreateRootRequest,
+    promptDeleteFolder,
+    confirmDeleteFolder,
+    cancelDeleteFolder,
+    promptDeleteRequest,
+    confirmDeleteRequest,
+    cancelDeleteRequest,
+  };
+}

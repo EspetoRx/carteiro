@@ -1,160 +1,185 @@
-<script setup>
-import { ref } from "vue";
-import { invoke } from "@tauri-apps/api/core";
+<script setup lang="ts">
+import AppHeader from "./components/AppHeader.vue";
+import TabBar from "./components/TabBar.vue";
+import RequestBar from "./components/RequestBar.vue";
+import RequestPanel from "./components/RequestPanel.vue";
+import ResponsePanel from "./components/ResponsePanel.vue";
+import ExportSidebar from "./components/ExportSidebar.vue";
+import LeftSidebar from "./components/LeftSidebar.vue";
 
-const greetMsg = ref("");
-const name = ref("");
+import { useAppState } from "./composables/useAppState";
 
-async function greet() {
-  // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-  greetMsg.value = await invoke("greet", { name: name.value });
-}
+const {
+  tabs,
+  activeTabId,
+  activeTab,
+  addNewTab,
+  closeTab,
+  getTabLabel,
+  renameTab,
+  duplicateTab,
+  closeTabsExcept,
+  closeTabsToLeft,
+  closeTabsToRight,
+  workspaces,
+  activeWorkspaceId,
+  environments,
+  activeEnvId,
+  activeEnvVariables,
+  handleCreateWorkspace,
+  handleDeleteWorkspace,
+  handleCreateFolder,
+  handleDeleteFolder,
+  handleCreateRequest,
+  handleImportWorkspace,
+  handleDeleteRequest,
+  handleSaveTabToCollection,
+  clearHistory,
+  history,
+  handleSend,
+  saveRequestToFile,
+  openRequestFile,
+  isSidebarOpen,
+  isLeftSidebarOpen,
+  leftSidebarTab,
+  isSaveWithVariablesModalOpen,
+  onSelectHistory,
+  onOpenSavedRequest,
+  closeAllTabs,
+  handleSaveRequest,
+  confirmSaveRequest,
+} = useAppState();
 </script>
 
 <template>
-  <main class="container">
-    <h1>Welcome to Tauri + Vue</h1>
+  <div class="app-layout">
+    <AppHeader
+      :tab-count="tabs.length"
+      :can-save-to-collection="Boolean(activeTab && !activeTab.savedRequestId)"
+      @new-tab="addNewTab()"
+      @close-tab="closeTab(activeTabId)"
+      @close-all-tabs="closeAllTabs"
+      @open="openRequestFile(addNewTab)"
+      @save="handleSaveRequest()"
+      @save-to-collection="handleSaveTabToCollection(activeTabId)"
+    />
 
-    <div class="row">
-      <a href="https://vite.dev" target="_blank">
-        <img src="/vite.svg" class="logo vite" alt="Vite logo" />
-      </a>
-      <a href="https://tauri.app" target="_blank">
-        <img src="/tauri.svg" class="logo tauri" alt="Tauri logo" />
-      </a>
-      <a href="https://vuejs.org/" target="_blank">
-        <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-      </a>
+    <div
+      v-if="isSaveWithVariablesModalOpen"
+      class="save-choice-overlay"
+      @click="isSaveWithVariablesModalOpen = false"
+    >
+      <div class="save-choice-modal" @click.stop>
+        <div class="save-choice-header">
+          <h3>Environment variables detected</h3>
+          <p>
+            This request contains environment variables. Choose how to export
+            it.
+          </p>
+        </div>
+
+        <div class="save-choice-actions">
+          <button
+            class="save-choice-primary"
+            @click="confirmSaveRequest('preserve')"
+          >
+            Export with Variables
+          </button>
+          <button
+            class="save-choice-secondary"
+            @click="confirmSaveRequest('values')"
+          >
+            Export with Variables Values
+          </button>
+        </div>
+      </div>
     </div>
-    <p>Click on the Tauri, Vite, and Vue logos to learn more.</p>
 
-    <form class="row" @submit.prevent="greet">
-      <input id="greet-input" v-model="name" placeholder="Enter a name..." />
-      <button type="submit">Greet</button>
-    </form>
-    <p>{{ greetMsg }}</p>
-  </main>
+    <div class="main-body-container">
+      <LeftSidebar
+        v-model:active-tab="leftSidebarTab"
+        v-model:is-open="isLeftSidebarOpen"
+        :history="history"
+        :workspaces="workspaces"
+        :active-workspace-id="activeWorkspaceId"
+        :environments="environments"
+        :active-env-id="activeEnvId"
+        :tabs="tabs"
+        @select-history="onSelectHistory"
+        @clear-history="clearHistory"
+        @select-workspace="activeWorkspaceId = $event"
+        @create-workspace="handleCreateWorkspace"
+        @delete-workspace="handleDeleteWorkspace"
+        @create-folder="handleCreateFolder"
+        @delete-folder="handleDeleteFolder"
+        @create-request="handleCreateRequest"
+        @open-request="onOpenSavedRequest"
+        @delete-request="handleDeleteRequest"
+        @select-env="activeEnvId = $event"
+        @import-workspace="handleImportWorkspace"
+      />
+
+      <div class="content-container">
+        <TabBar
+          :tabs="tabs"
+          :active-tab-id="activeTabId"
+          :get-tab-label="getTabLabel"
+          :is-sidebar-open="isSidebarOpen"
+          @select="activeTabId = $event"
+          @close="closeTab"
+          @close-other-tabs="closeTabsExcept"
+          @close-tabs-left="closeTabsToLeft"
+          @close-tabs-right="closeTabsToRight"
+          @save-tab="
+            (id) => {
+              const tab = tabs.find((item) => item.id === id);
+              if (tab) saveRequestToFile(tab);
+            }
+          "
+          @save-to-collection="handleSaveTabToCollection"
+          @duplicate-tab="duplicateTab"
+          @add="addNewTab()"
+          @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
+          @rename="({ id, name }) => renameTab(id, name)"
+        />
+
+        <div class="workspace-wrapper">
+          <main class="main-content">
+            <RequestBar
+              v-model:method="activeTab.method"
+              v-model:url="activeTab.url"
+              :loading="activeTab.loading"
+              @send="handleSend(activeTab)"
+            />
+
+            <RequestPanel
+              v-model:body="activeTab.reqBody"
+              v-model:queryParams="activeTab.queryParams"
+              v-model:headerParams="activeTab.headerParams"
+              v-model:auth="activeTab.auth"
+              :method="activeTab.method"
+              :env-variables="activeEnvVariables"
+            />
+
+            <ResponsePanel
+              class="flex-response-panel"
+              :response="activeTab.response"
+              :error="activeTab.errorMsg"
+            />
+          </main>
+
+          <ExportSidebar
+            :tab="activeTab"
+            :is-open="isSidebarOpen"
+            :env-variables="activeEnvVariables"
+            @close="isSidebarOpen = false"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
-<style scoped>
-.logo.vite:hover {
-  filter: drop-shadow(0 0 2em #747bff);
-}
-
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #249b73);
-}
-
-</style>
 <style>
-:root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-
-  color: #0f0f0f;
-  background-color: #f6f6f6;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
-}
-
-.container {
-  margin: 0;
-  padding-top: 10vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: 0.75s;
-}
-
-.logo.tauri:hover {
-  filter: drop-shadow(0 0 2em #24c8db);
-}
-
-.row {
-  display: flex;
-  justify-content: center;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #535bf2;
-}
-
-h1 {
-  text-align: center;
-}
-
-input,
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
-}
-
-button {
-  cursor: pointer;
-}
-
-button:hover {
-  border-color: #396cd8;
-}
-button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
-}
-
-input,
-button {
-  outline: none;
-}
-
-#greet-input {
-  margin-right: 5px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
-
-  a:hover {
-    color: #24c8db;
-  }
-
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-  }
-  button:active {
-    background-color: #0f0f0f69;
-  }
-}
-
+@import "./styles/app-shell.css";
 </style>

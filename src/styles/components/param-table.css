@@ -1,0 +1,107 @@
+.param-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  text-align: left;
+  padding: 6px 8px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 500;
+}
+
+.table td {
+  padding: 2px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  vertical-align: middle;
+}
+
+.col-check {
+  width: 30px;
+  text-align: center;
+}
+
+.col-actions {
+  width: 36px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.auth-row {
+  background: rgba(14, 99, 156, 0.05);
+}
+
+.value-cell {
+  position: relative;
+}
+
+/* Espaço reservado para o botão de ocultar/revelar senha não cobrir o texto */
+.value-cell :deep(.real-input),
+.value-cell :deep(.input-backdrop) {
+  padding-right: 28px;
+}
+
+.toggle-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.delete-btn {
+  margin: 0 auto;
+}
+
+.delete-btn:hover {
+  color: #f44336;
+  background: rgba(244, 67, 54, 0.1);
+}
+
+.lock-icon {
+  font-size: 11px;
+  opacity: 0.6;
+  cursor: help;
+  display: inline-block;
+}
+
+.add-btn {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px dashed var(--border-color);
+  color: var(--text-muted);
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.add-btn:hover {
+  border-color: #0e639c;
+  color: var(--text-main);
+}
