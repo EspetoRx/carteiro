@@ -1,4 +1,4 @@
-import { ref, watch, computed, onMounted } from "vue";
+import { ref, watch, computed } from "vue";
 import type { Environment } from "../types/sidebar";
 
 const ENVS_STORAGE_KEY = "carteiro_environments";
@@ -22,43 +22,43 @@ const defaultEnvs: Environment[] = [
 function loadEnvsFromStorage(): Environment[] {
   try {
     const raw = localStorage.getItem(ENVS_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : defaultEnvs;
+    return raw ? JSON.parse(raw) : [...defaultEnvs];
   } catch {
-    return defaultEnvs;
+    return [...defaultEnvs];
   }
 }
 
 function loadActiveEnvIdFromStorage(): string {
-  return localStorage.getItem(ACTIVE_ENV_STORAGE_KEY) || "dev-env";
+  return localStorage.getItem(ACTIVE_ENV_STORAGE_KEY) || defaultEnvs[0].id;
 }
 
-const environments = ref<Environment[]>(defaultEnvs);
-const activeEnvId = ref<string>("dev-env");
+const environments = ref<Environment[]>([]);
+const activeEnvId = ref<string>("");
 
 function hydratePersistedEnvironmentState() {
   try {
     const storedEnvs = loadEnvsFromStorage();
     const storedActiveEnvId = loadActiveEnvIdFromStorage();
 
-    if (storedEnvs.length > 0) {
-      environments.value = storedEnvs;
-    }
+    environments.value = storedEnvs.length > 0 ? storedEnvs : [...defaultEnvs];
 
     if (
       storedActiveEnvId &&
       environments.value.some((env) => env.id === storedActiveEnvId)
     ) {
       activeEnvId.value = storedActiveEnvId;
+    } else if (environments.value.length > 0) {
+      activeEnvId.value = environments.value[0].id;
+    } else {
+      activeEnvId.value = defaultEnvs[0].id;
     }
   } catch {
-    environments.value = defaultEnvs;
-    activeEnvId.value = "dev-env";
+    environments.value = [...defaultEnvs];
+    activeEnvId.value = defaultEnvs[0].id;
   }
 }
 
-onMounted(() => {
-  hydratePersistedEnvironmentState();
-});
+hydratePersistedEnvironmentState();
 
 watch(
   environments,

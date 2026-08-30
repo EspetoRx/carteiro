@@ -6,6 +6,13 @@ const props = defineProps<{
   request: SavedRequest;
   isRoot?: boolean;
   isOpen?: boolean;
+  parentId?: string | null;
+  dropIndicator?: {
+    type: "folder" | "request";
+    parentId: string | null;
+    targetId: string | null;
+    position: "before" | "after";
+  } | null;
 }>();
 
 const indicatorColor = getCollectionColor(props.request.id);
@@ -13,13 +20,73 @@ const indicatorColor = getCollectionColor(props.request.id);
 const emit = defineEmits<{
   (e: "open-request", req: SavedRequest): void;
   (e: "delete-request", payload: { requestId: string; name: string }): void;
+  (
+    e: "drag-start",
+    payload: {
+      type: "folder" | "request";
+      id: string;
+      parentId: string | null;
+    },
+  ): void;
+  (
+    e: "drag-over",
+    payload: {
+      type: "folder" | "request";
+      id: string | null;
+      parentId: string | null;
+      position: "before" | "after";
+    },
+  ): void;
+  (
+    e: "drop-target",
+    payload: {
+      type: "folder" | "request";
+      id: string | null;
+      parentId: string | null;
+      position: "before" | "after";
+    },
+  ): void;
+  (e: "clear-drop"): void;
 }>();
 </script>
 
 <template>
   <div
     class="request-item"
-    :class="{ 'root-req': isRoot }"
+    :class="{
+      'root-req': isRoot,
+      'drop-target-before':
+        dropIndicator?.targetId === request.id &&
+        dropIndicator.position === 'before',
+      'drop-target-after':
+        dropIndicator?.targetId === request.id &&
+        dropIndicator.position === 'after',
+    }"
+    draggable="true"
+    @dragstart="
+      emit('drag-start', {
+        type: 'request',
+        id: request.id,
+        parentId: parentId ?? null,
+      })
+    "
+    @dragover.prevent="
+      emit('drag-over', {
+        type: 'request',
+        id: request.id,
+        parentId: parentId ?? null,
+        position: 'after',
+      })
+    "
+    @drop.prevent="
+      emit('drop-target', {
+        type: 'request',
+        id: request.id,
+        parentId: parentId ?? null,
+        position: 'after',
+      })
+    "
+    @dragleave="emit('clear-drop')"
     @click="emit('open-request', request)"
   >
     <span
@@ -122,5 +189,30 @@ const emit = defineEmits<{
   border-radius: 50%;
   flex-shrink: 0;
   box-shadow: 0 0 4px rgba(97, 175, 239, 0.6);
+}
+
+.request-item.drop-target-before,
+.request-item.drop-target-after {
+  position: relative;
+}
+
+.request-item.drop-target-before::before,
+.request-item.drop-target-after::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #3b82f6;
+  border-radius: 999px;
+  z-index: 2;
+}
+
+.request-item.drop-target-before::before {
+  top: -2px;
+}
+
+.request-item.drop-target-after::after {
+  bottom: -2px;
 }
 </style>

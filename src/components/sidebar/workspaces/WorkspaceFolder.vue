@@ -7,6 +7,13 @@ const props = defineProps<{
   folder: Folder;
   workspace: Workspace;
   openRequestIds: string[];
+  parentId?: string | null;
+  dropIndicator?: {
+    type: "folder" | "request";
+    parentId: string | null;
+    targetId: string | null;
+    position: "before" | "after";
+  } | null;
 }>();
 
 const emit = defineEmits<{
@@ -15,6 +22,33 @@ const emit = defineEmits<{
   (e: "create-request", folderId: string | null): void;
   (e: "open-request", req: SavedRequest): void;
   (e: "delete-request", payload: { requestId: string; name: string }): void;
+  (
+    e: "drag-start",
+    payload: {
+      type: "folder" | "request";
+      id: string;
+      parentId: string | null;
+    },
+  ): void;
+  (
+    e: "drag-over",
+    payload: {
+      type: "folder" | "request";
+      id: string | null;
+      parentId: string | null;
+      position: "before" | "after";
+    },
+  ): void;
+  (
+    e: "drop-target",
+    payload: {
+      type: "folder" | "request";
+      id: string | null;
+      parentId: string | null;
+      position: "before" | "after";
+    },
+  ): void;
+  (e: "clear-drop"): void;
 }>();
 
 const isExpanded = ref(false);
@@ -33,7 +67,42 @@ function getRequests(folderId: string) {
 </script>
 
 <template>
-  <div class="folder-container">
+  <div
+    class="folder-container"
+    :class="{
+      'drop-target-before':
+        dropIndicator?.targetId === folder.id &&
+        dropIndicator.position === 'before',
+      'drop-target-after':
+        dropIndicator?.targetId === folder.id &&
+        dropIndicator.position === 'after',
+    }"
+    draggable="true"
+    @dragstart="
+      emit('drag-start', {
+        type: 'folder',
+        id: folder.id,
+        parentId: parentId ?? null,
+      })
+    "
+    @dragover.prevent="
+      emit('drag-over', {
+        type: 'folder',
+        id: folder.id,
+        parentId: parentId ?? null,
+        position: 'after',
+      })
+    "
+    @drop.prevent="
+      emit('drop-target', {
+        type: 'folder',
+        id: folder.id,
+        parentId: parentId ?? null,
+        position: 'after',
+      })
+    "
+    @dragleave="emit('clear-drop')"
+  >
     <div class="folder-header" @click="toggle">
       <span class="folder-arrow">{{ isExpanded ? "▼" : "▶" }}</span>
       <span class="folder-icon">📁</span>
@@ -72,7 +141,13 @@ function getRequests(folderId: string) {
         :key="sub.id"
         :folder="sub"
         :workspace="workspace"
+        :parent-id="folder.id"
         :open-request-ids="openRequestIds"
+        :drop-indicator="dropIndicator"
+        @drag-start="emit('drag-start', $event)"
+        @drag-over="emit('drag-over', $event)"
+        @drop-target="emit('drop-target', $event)"
+        @clear-drop="emit('clear-drop')"
         @create-folder="emit('create-folder', $event)"
         @delete-folder="emit('delete-folder', $event)"
         @create-request="emit('create-request', $event)"
@@ -84,7 +159,13 @@ function getRequests(folderId: string) {
         v-for="req in getRequests(folder.id)"
         :key="req.id"
         :request="req"
+        :parent-id="folder.id"
+        :drop-indicator="dropIndicator"
         :is-open="openRequestIds.includes(req.id)"
+        @drag-start="emit('drag-start', $event)"
+        @drag-over="emit('drag-over', $event)"
+        @drop-target="emit('drop-target', $event)"
+        @clear-drop="emit('clear-drop')"
         @open-request="emit('open-request', $event)"
         @delete-request="emit('delete-request', $event)"
       />
@@ -161,5 +242,30 @@ function getRequests(folderId: string) {
   flex-direction: column;
   gap: 2px;
   margin-top: 2px;
+}
+
+.folder-container.drop-target-before,
+.folder-container.drop-target-after {
+  position: relative;
+}
+
+.folder-container.drop-target-before::before,
+.folder-container.drop-target-after::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #3b82f6;
+  border-radius: 999px;
+  z-index: 2;
+}
+
+.folder-container.drop-target-before::before {
+  top: -2px;
+}
+
+.folder-container.drop-target-after::after {
+  bottom: -2px;
 }
 </style>

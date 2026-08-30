@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import type { Workspace, SavedRequest } from "../../types/sidebar";
+import { computed, ref } from "vue";
+import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
 import type { Tab } from "../../types/tab";
 import WorkspaceSelector from "./workspaces/WorkspaceSelector.vue";
@@ -92,6 +92,120 @@ const rootRequests = computed(() =>
     ? currentWorkspace.value.requests.filter((r) => !r.folderId)
     : [],
 );
+
+type DragPayload = {
+  type: "folder" | "request";
+  id: string;
+  parentId: string | null;
+};
+
+type DropIndicator = {
+  type: "folder" | "request";
+  parentId: string | null;
+  targetId: string | null;
+  position: "before" | "after";
+};
+
+const dragState = ref<DragPayload | null>(null);
+const dropIndicator = ref<DropIndicator | null>(null);
+
+function handleDragStart(payload: DragPayload) {
+  dragState.value = payload;
+  dropIndicator.value = null;
+}
+
+function handleDragOver(payload: {
+  type: "folder" | "request";
+  id: string | null;
+  parentId: string | null;
+  position: "before" | "after";
+}) {
+  if (!dragState.value) return;
+  if (dragState.value.id === payload.id) return;
+
+  dropIndicator.value = {
+    type: payload.type,
+    parentId: payload.parentId,
+    targetId: payload.id,
+    position: payload.position,
+  };
+}
+
+function handleDropOnTarget(payload: {
+  type: "folder" | "request";
+  id: string | null;
+  parentId: string | null;
+  position: "before" | "after";
+}) {
+  if (!dragState.value) return;
+
+  const workspace = currentWorkspace.value;
+  if (!workspace) return;
+
+  const targetParentId = payload.parentId ?? null;
+  const targetId = payload.id ?? null;
+
+  if (dragState.value.type === "folder") {
+    const source = workspace.folders.find(
+      (folder) => folder.id === dragState.value!.id,
+    );
+    if (!source) return;
+    if (targetId === source.id) return;
+    if (targetParentId === source.id) return;
+
+    const withoutSource = workspace.folders.filter(
+      (folder) => folder.id !== source.id,
+    );
+
+    let insertIndex = withoutSource.length;
+    if (targetId) {
+      const targetIndex = withoutSource.findIndex(
+        (folder) =>
+          folder.id === targetId && folder.parentId === targetParentId,
+      );
+      if (targetIndex >= 0) {
+        insertIndex = targetIndex + (payload.position === "after" ? 1 : 0);
+      }
+    }
+
+    source.parentId = targetParentId;
+    withoutSource.splice(insertIndex, 0, source);
+    workspace.folders = withoutSource;
+  }
+
+  if (dragState.value.type === "request") {
+    const source = workspace.requests.find(
+      (req) => req.id === dragState.value!.id,
+    );
+    if (!source) return;
+    if (targetId === source.id) return;
+
+    const withoutSource = workspace.requests.filter(
+      (req) => req.id !== source.id,
+    );
+
+    let insertIndex = withoutSource.length;
+    if (targetId) {
+      const targetIndex = withoutSource.findIndex(
+        (req) => req.id === targetId && req.folderId === targetParentId,
+      );
+      if (targetIndex >= 0) {
+        insertIndex = targetIndex + (payload.position === "after" ? 1 : 0);
+      }
+    }
+
+    source.folderId = targetParentId;
+    withoutSource.splice(insertIndex, 0, source);
+    workspace.requests = withoutSource;
+  }
+
+  dragState.value = null;
+  dropIndicator.value = null;
+}
+
+function clearDropState() {
+  dropIndicator.value = null;
+}
 </script>
 
 <template>
@@ -149,11 +263,34 @@ const rootRequests = computed(() =>
           v-for="folder in rootFolders"
           :key="folder.id"
           class="tree-item-wrapper"
+          @dragover.prevent="
+            handleDragOver({
+              type: dragState?.type || 'folder',
+              id: folder.id,
+              parentId: null,
+              position: 'after',
+            })
+          "
+          @dragleave="clearDropState()"
+          @drop.prevent="
+            handleDropOnTarget({
+              type: dragState?.type || 'folder',
+              id: folder.id,
+              parentId: null,
+              position: 'after',
+            })
+          "
         >
           <WorkspaceFolder
             :folder="folder"
             :workspace="currentWorkspace"
             :open-request-ids="openRequestIds"
+            :parent-id="null"
+            :drop-indicator="dropIndicator"
+            @drag-start="handleDragStart"
+            @drag-over="handleDragOver"
+            @drop-target="handleDropOnTarget"
+            @clear-drop="clearDropState"
             @create-folder="handleCreateSubfolder($event)"
             @delete-folder="
               promptDeleteFolder({ id: $event.folderId, name: $event.name })
@@ -170,11 +307,34 @@ const rootRequests = computed(() =>
           v-for="req in rootRequests"
           :key="req.id"
           class="tree-item-wrapper"
+          @dragover.prevent="
+            handleDragOver({
+              type: dragState?.type || 'request',
+              id: req.id,
+              parentId: null,
+              position: 'after',
+            })
+          "
+          @dragleave="clearDropState()"
+          @drop.prevent="
+            handleDropOnTarget({
+              type: dragState?.type || 'request',
+              id: req.id,
+              parentId: null,
+              position: 'after',
+            })
+          "
         >
           <WorkspaceItem
             :request="req"
             :is-root="true"
+            :parent-id="null"
+            :drop-indicator="dropIndicator"
             :is-open="openRequestIds.includes(req.id)"
+            @drag-start="handleDragStart"
+            @drag-over="handleDragOver"
+            @drop-target="handleDropOnTarget"
+            @clear-drop="clearDropState"
             @open-request="emit('open-request', $event)"
             @delete-request="
               promptDeleteRequest({ id: $event.requestId, name: $event.name })
