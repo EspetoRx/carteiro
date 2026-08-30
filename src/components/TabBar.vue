@@ -22,6 +22,7 @@ const emit = defineEmits<{
   (e: "close", id: string, event: Event): void;
   (e: "save-tab", id: string): void;
   (e: "save-to-collection", id: string): void;
+  (e: "duplicate-tab", id: string): void;
   (e: "add"): void;
   (e: "toggle-sidebar"): void;
   (e: "rename", payload: { id: string; name: string }): void;
@@ -112,6 +113,12 @@ function handleSaveTab() {
 function handleSaveToCollection() {
   if (!contextMenu.value.tabId) return;
   emit("save-to-collection", contextMenu.value.tabId);
+  closeContextMenu();
+}
+
+function handleDuplicateTab() {
+  if (!contextMenu.value.tabId) return;
+  emit("duplicate-tab", contextMenu.value.tabId);
   closeContextMenu();
 }
 
@@ -330,6 +337,16 @@ watch(
             />
           </svg>
           <span>Save to Collection</span>
+        </button>
+
+        <button class="context-menu-item" @click="handleDuplicateTab">
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 7.5A2.5 2.5 0 0 1 9.5 5h7A2.5 2.5 0 0 1 19 7.5v7A2.5 2.5 0 0 1 16.5 17h-7A2.5 2.5 0 0 1 7 14.5v-7Zm2 0v7h7v-7h-7Zm-3 8.5A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5H9.5A3.5 3.5 0 0 0 6 10v6.5A2.5 2.5 0 0 1 3.5 19H2v-3h1v.5Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>Duplicate tab</span>
         </button>
 
         <button class="context-menu-item" @click="handleCloseTab">

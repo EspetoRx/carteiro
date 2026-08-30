@@ -18,6 +18,7 @@ const filteredHistory = computed(() => {
   const q = searchQuery.value.toLowerCase();
   return props.history.filter(
     (item) =>
+      (item.title || "").toLowerCase().includes(q) ||
       item.url.toLowerCase().includes(q) ||
       item.method.toLowerCase().includes(q),
   );
@@ -74,13 +75,18 @@ function formatTime(timestamp: number): string {
           }}</span>
         </div>
         <div class="item-meta">
-          <span
-            v-if="item.status"
-            class="status-badge"
-            :class="item.status < 400 ? 'success' : 'error'"
-          >
-            {{ item.status }}
-          </span>
+          <div class="meta-left">
+            <span
+              v-if="item.status"
+              class="status-badge"
+              :class="item.status < 400 ? 'success' : 'error'"
+            >
+              {{ item.status }}
+            </span>
+            <span class="history-title" :title="item.title || item.url">
+              {{ item.title || item.url || "Untitled request" }}
+            </span>
+          </div>
           <span class="time-text">{{ formatTime(item.timestamp) }}</span>
         </div>
       </div>

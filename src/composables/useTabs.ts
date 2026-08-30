@@ -207,6 +207,24 @@ export function useTabs() {
     }
   }
 
+  function duplicateTab(id: string) {
+    const tab = tabs.value.find((item) => item.id === id);
+    if (!tab) return;
+
+    const duplicatedTab: Partial<Tab> = {
+      name: `${tab.name || "New Request"} Copy`,
+      method: tab.method,
+      url: tab.url,
+      reqBody: tab.reqBody,
+      queryParams: JSON.parse(JSON.stringify(tab.queryParams || [])),
+      headerParams: JSON.parse(JSON.stringify(tab.headerParams || [])),
+      auth: JSON.parse(JSON.stringify(tab.auth || { type: "none" })),
+      savedRequestId: undefined,
+    };
+
+    addNewTab(duplicatedTab);
+  }
+
   function getTabLabel(tab: Tab): string {
     if (tab.name && tab.name !== "New Request") return tab.name;
     if (!tab.url) return "New Request";
@@ -228,6 +246,7 @@ export function useTabs() {
     addNewTab,
     closeTab,
     renameTab,
+    duplicateTab,
     getTabLabel,
   };
 }

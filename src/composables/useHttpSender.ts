@@ -133,6 +133,7 @@ export function useHttpSender() {
         id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         method: activeTab.method,
         url: activeTab.url,
+        title: activeTab.name || activeTab.url || "Untitled tab",
         timestamp: Date.now(),
         status: res.status,
         duration: res.elapsed_ms || (res as any).duration_ms || 0,
@@ -146,6 +147,7 @@ export function useHttpSender() {
         id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         method: activeTab.method,
         url: activeTab.url,
+        title: activeTab.name || activeTab.url || "Untitled tab",
         timestamp: Date.now(),
         ...requestSnapshot,
       });

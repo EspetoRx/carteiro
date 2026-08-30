@@ -123,12 +123,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-size: 10px;
   color: var(--text-muted);
 }
 
+.meta-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
 .status-badge {
   font-weight: bold;
+  flex-shrink: 0;
+}
+
+.history-title {
+  color: var(--text-main);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .status-badge.success {
   color: #4caf50;

@@ -6,6 +6,7 @@ export interface HistoryItem {
   id: string;
   method: HttpMethod;
   url: string;
+  title?: string;
   timestamp: number;
   status?: number;
   duration?: number;

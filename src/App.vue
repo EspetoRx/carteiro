@@ -34,6 +34,7 @@ const {
   closeTab,
   getTabLabel,
   renameTab,
+  duplicateTab,
 } = useTabs();
 
 // 2. Workspaces e Ambientes (Isolados no Composable)
@@ -127,7 +128,35 @@ watch(
 );
 
 function onSelectHistory(item: HistoryItem) {
+  const existingTab = tabs.value.find((tab) => {
+    if (tab.name !== (item.title || "Untitled tab")) return false;
+    if (tab.method !== item.method) return false;
+    if (tab.url !== item.url) return false;
+    if (tab.reqBody !== (item.reqBody || "")) return false;
+
+    const sameQueryParams =
+      JSON.stringify(tab.queryParams || []) ===
+      JSON.stringify(item.queryParams || []);
+    if (!sameQueryParams) return false;
+
+    const sameHeaderParams =
+      JSON.stringify(tab.headerParams || []) ===
+      JSON.stringify(item.headerParams || []);
+    if (!sameHeaderParams) return false;
+
+    return (
+      JSON.stringify(tab.auth || { type: "none" }) ===
+      JSON.stringify(item.auth || { type: "none" })
+    );
+  });
+
+  if (existingTab) {
+    activeTabId.value = existingTab.id;
+    return;
+  }
+
   addNewTab({
+    name: item.title || "Untitled tab",
     method: item.method as HttpMethod,
     url: item.url,
     reqBody: item.reqBody || "",
@@ -263,6 +292,7 @@ function confirmSaveRequest(mode: "preserve" | "values") {
             }
           "
           @save-to-collection="handleSaveTabToCollection"
+          @duplicate-tab="duplicateTab"
           @add="addNewTab()"
           @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
           @rename="({ id, name }) => renameTab(id, name)"
