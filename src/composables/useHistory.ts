@@ -1,4 +1,4 @@
-import { ref, watch } from "vue";
+import { ref, watch, onMounted } from "vue";
 import type { HistoryItem } from "../types/sidebar";
 
 const STORAGE_KEY = "carteiro_http_history";
@@ -15,7 +15,15 @@ function loadHistoryFromStorage(): HistoryItem[] {
 }
 
 // Estado reativo global (Singleton) para sincronia entre componentes
-const history = ref<HistoryItem[]>(loadHistoryFromStorage());
+const history = ref<HistoryItem[]>([]);
+
+function hydratePersistedHistory() {
+  history.value = loadHistoryFromStorage();
+}
+
+onMounted(() => {
+  hydratePersistedHistory();
+});
 
 // Persistência automática
 watch(

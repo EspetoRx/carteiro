@@ -20,6 +20,9 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: "select", id: string): void;
   (e: "close", id: string, event: Event): void;
+  (e: "close-other-tabs", id: string): void;
+  (e: "close-tabs-left", id: string): void;
+  (e: "close-tabs-right", id: string): void;
   (e: "save-tab", id: string): void;
   (e: "save-to-collection", id: string): void;
   (e: "duplicate-tab", id: string): void;
@@ -43,6 +46,28 @@ const activeTab = computed(() => {
     props.tabs.find((tab) => tab.id === props.activeTabId) || props.tabs[0]
   );
 });
+
+const currentContextTab = computed(() => {
+  return props.tabs.find((tab) => tab.id === contextMenu.value.tabId) || null;
+});
+
+const hasTabsToLeft = computed(() => {
+  if (!currentContextTab.value) return false;
+  const index = props.tabs.findIndex(
+    (tab) => tab.id === currentContextTab.value?.id,
+  );
+  return index > 0;
+});
+
+const hasTabsToRight = computed(() => {
+  if (!currentContextTab.value) return false;
+  const index = props.tabs.findIndex(
+    (tab) => tab.id === currentContextTab.value?.id,
+  );
+  return index >= 0 && index < props.tabs.length - 1;
+});
+
+const hasCloseableTabs = computed(() => props.tabs.length > 1);
 
 const requestProgress = computed(() => {
   if (!activeTab.value) return 0;
@@ -119,6 +144,24 @@ function handleSaveToCollection() {
 function handleDuplicateTab() {
   if (!contextMenu.value.tabId) return;
   emit("duplicate-tab", contextMenu.value.tabId);
+  closeContextMenu();
+}
+
+function handleCloseOtherTabs() {
+  if (!contextMenu.value.tabId) return;
+  emit("close-other-tabs", contextMenu.value.tabId);
+  closeContextMenu();
+}
+
+function handleCloseTabsLeft() {
+  if (!contextMenu.value.tabId) return;
+  emit("close-tabs-left", contextMenu.value.tabId);
+  closeContextMenu();
+}
+
+function handleCloseTabsRight() {
+  if (!contextMenu.value.tabId) return;
+  emit("close-tabs-right", contextMenu.value.tabId);
   closeContextMenu();
 }
 
@@ -349,7 +392,53 @@ watch(
           <span>Duplicate tab</span>
         </button>
 
-        <button class="context-menu-item" @click="handleCloseTab">
+        <button
+          v-if="hasCloseableTabs && props.tabs.length > 1"
+          class="context-menu-item"
+          @click="handleCloseOtherTabs"
+        >
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M5 7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v9A2.5 2.5 0 0 1 16.5 19h-9A2.5 2.5 0 0 1 5 16.5v-9Zm2.5-.5a.5.5 0 0 0-.5.5v9c0 .28.22.5.5.5h9a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-9Zm1.5 6.5h6v-1.5h-6v1.5Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>Close other tabs</span>
+        </button>
+
+        <button
+          v-if="hasCloseableTabs && hasTabsToLeft"
+          class="context-menu-item"
+          @click="handleCloseTabsLeft"
+        >
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M14.5 7.5 9.5 12l5 4.5-1.05 1.05L7.4 12l6.05-6.55L14.5 7.5Zm-4 0L5.5 12l5 4.5-1.05 1.05L3.4 12l6.05-6.55L10.5 7.5Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>Close tabs to left</span>
+        </button>
+
+        <button
+          v-if="hasCloseableTabs && hasTabsToRight"
+          class="context-menu-item"
+          @click="handleCloseTabsRight"
+        >
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M9.5 7.5 14.5 12l-5 4.5 1.05 1.05L16.6 12l-6.05-6.55L9.5 7.5Zm4 0L18.5 12l-5 4.5 1.05 1.05L20.6 12l-6.05-6.55L13.5 7.5Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>Close tabs to right</span>
+        </button>
+
+        <button
+          v-if="hasCloseableTabs"
+          class="context-menu-item"
+          @click="handleCloseTab"
+        >
           <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M18.3 5.71 13.41 10.6l4.89 4.89a1 1 0 1 1-1.41 1.41L12 12l-4.89 4.89a1 1 0 1 1-1.41-1.41L10.59 10.6 5.7 5.71A1 1 0 0 1 7.11 4.3L12 9.19l4.89-4.89a1 1 0 0 1 1.41 1.41Z"

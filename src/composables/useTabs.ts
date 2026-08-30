@@ -225,6 +225,42 @@ export function useTabs() {
     addNewTab(duplicatedTab);
   }
 
+  function closeTabsExcept(id: string) {
+    const tabIndex = tabs.value.findIndex((item) => item.id === id);
+    if (tabIndex === -1) return;
+
+    const nextTabs = tabs.value.filter((item) => item.id === id);
+    tabs.value = nextTabs;
+
+    if (activeTabId.value !== id && nextTabs.length > 0) {
+      activeTabId.value = id;
+    }
+  }
+
+  function closeTabsToLeft(id: string) {
+    const tabIndex = tabs.value.findIndex((item) => item.id === id);
+    if (tabIndex <= 0) return;
+
+    const remainingTabs = tabs.value.filter((_, index) => index >= tabIndex);
+    tabs.value = remainingTabs;
+
+    if (activeTabId.value !== id) {
+      activeTabId.value = id;
+    }
+  }
+
+  function closeTabsToRight(id: string) {
+    const tabIndex = tabs.value.findIndex((item) => item.id === id);
+    if (tabIndex === -1) return;
+
+    const remainingTabs = tabs.value.filter((_, index) => index <= tabIndex);
+    tabs.value = remainingTabs;
+
+    if (activeTabId.value !== id) {
+      activeTabId.value = id;
+    }
+  }
+
   function getTabLabel(tab: Tab): string {
     if (tab.name && tab.name !== "New Request") return tab.name;
     if (!tab.url) return "New Request";
@@ -247,6 +283,9 @@ export function useTabs() {
     closeTab,
     renameTab,
     duplicateTab,
+    closeTabsExcept,
+    closeTabsToLeft,
+    closeTabsToRight,
     getTabLabel,
   };
 }

@@ -1,4 +1,4 @@
-import { ref, watch, computed } from "vue";
+import { ref, watch, computed, onMounted } from "vue";
 import type { Environment } from "../types/sidebar";
 
 const ENVS_STORAGE_KEY = "carteiro_environments";
@@ -32,8 +32,33 @@ function loadActiveEnvIdFromStorage(): string {
   return localStorage.getItem(ACTIVE_ENV_STORAGE_KEY) || "dev-env";
 }
 
-const environments = ref<Environment[]>(loadEnvsFromStorage());
-const activeEnvId = ref<string>(loadActiveEnvIdFromStorage());
+const environments = ref<Environment[]>(defaultEnvs);
+const activeEnvId = ref<string>("dev-env");
+
+function hydratePersistedEnvironmentState() {
+  try {
+    const storedEnvs = loadEnvsFromStorage();
+    const storedActiveEnvId = loadActiveEnvIdFromStorage();
+
+    if (storedEnvs.length > 0) {
+      environments.value = storedEnvs;
+    }
+
+    if (
+      storedActiveEnvId &&
+      environments.value.some((env) => env.id === storedActiveEnvId)
+    ) {
+      activeEnvId.value = storedActiveEnvId;
+    }
+  } catch {
+    environments.value = defaultEnvs;
+    activeEnvId.value = "dev-env";
+  }
+}
+
+onMounted(() => {
+  hydratePersistedEnvironmentState();
+});
 
 watch(
   environments,

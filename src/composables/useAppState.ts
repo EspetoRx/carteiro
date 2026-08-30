@@ -1,0 +1,250 @@
+import { ref, watch } from "vue";
+
+import { useTabs } from "./useTabs";
+import { useHttpSender } from "./useHttpSender";
+import {
+  useFileOperations,
+  hasEnvironmentVariables,
+} from "./useFileOperations";
+import { useHistory } from "./useHistory";
+import { useWorkspaces } from "./useWorkspaces";
+
+import type { HttpMethod } from "../types/http";
+import type {
+  LeftSidebarTab,
+  HistoryItem,
+  SavedRequest,
+} from "../types/sidebar";
+
+export function useAppState() {
+  const {
+    tabs,
+    activeTabId,
+    activeTab,
+    addNewTab,
+    closeTab,
+    getTabLabel,
+    renameTab,
+    duplicateTab,
+    closeTabsExcept,
+    closeTabsToLeft,
+    closeTabsToRight,
+  } = useTabs();
+
+  const {
+    workspaces,
+    activeWorkspaceId,
+    environments,
+    activeEnvId,
+    activeEnvVariables,
+    handleCreateWorkspace,
+    handleDeleteWorkspace,
+    handleCreateFolder,
+    handleDeleteFolder,
+    handleCreateRequest,
+    handleDeleteRequest: deleteRequestFromWorkspace,
+    handleImportWorkspace,
+  } = useWorkspaces(addNewTab, (requestId) => {
+    tabs.value = tabs.value.map((tab) =>
+      tab.savedRequestId === requestId
+        ? { ...tab, savedRequestId: undefined }
+        : tab,
+    );
+  });
+
+  function handleDeleteRequest(payload: {
+    workspaceId: string;
+    requestId: string;
+  }) {
+    deleteRequestFromWorkspace(payload);
+  }
+
+  function handleSaveTabToCollection(tabId: string) {
+    const tab = tabs.value.find((item) => item.id === tabId);
+    if (!tab) return;
+
+    const workspace =
+      workspaces.value.find((ws) => ws.id === activeWorkspaceId.value) ||
+      workspaces.value[0];
+    if (!workspace) return;
+
+    const newSavedRequest: SavedRequest = {
+      id: `req-${Date.now()}`,
+      folderId: null,
+      name: tab.name || "New Request",
+      method: tab.method,
+      url: tab.url,
+      reqBody: tab.reqBody,
+      queryParams: JSON.parse(JSON.stringify(tab.queryParams)),
+      headerParams: JSON.parse(JSON.stringify(tab.headerParams)),
+      auth: JSON.parse(JSON.stringify(tab.auth)),
+    };
+
+    workspace.requests.push(newSavedRequest);
+    tab.savedRequestId = newSavedRequest.id;
+    tab.name = newSavedRequest.name;
+  }
+
+  const { clearHistory } = useHistory();
+  const { history, handleSend } = useHttpSender();
+  const { saveRequestToFile, openRequestFile } = useFileOperations();
+
+  const isSidebarOpen = ref(false);
+  const isLeftSidebarOpen = ref(true);
+  const leftSidebarTab = ref<LeftSidebarTab>("workspaces");
+  const isSaveWithVariablesModalOpen = ref(false);
+  const pendingSaveTab = ref<typeof activeTab.value | null>(null);
+
+  watch(
+    activeTab,
+    (newTab) => {
+      if (!newTab || !newTab.savedRequestId) return;
+
+      for (const ws of workspaces.value) {
+        const savedReq = ws.requests.find(
+          (r) => r.id === newTab.savedRequestId,
+        );
+        if (savedReq) {
+          savedReq.name = newTab.name;
+          savedReq.method = newTab.method;
+          savedReq.url = newTab.url;
+          savedReq.reqBody = newTab.reqBody;
+          savedReq.queryParams = JSON.parse(JSON.stringify(newTab.queryParams));
+          savedReq.headerParams = JSON.parse(
+            JSON.stringify(newTab.headerParams),
+          );
+          savedReq.auth = JSON.parse(JSON.stringify(newTab.auth));
+          break;
+        }
+      }
+    },
+    { deep: true },
+  );
+
+  function onSelectHistory(item: HistoryItem) {
+    const existingTab = tabs.value.find((tab) => {
+      if (tab.name !== (item.title || "Untitled tab")) return false;
+      if (tab.method !== item.method) return false;
+      if (tab.url !== item.url) return false;
+      if (tab.reqBody !== (item.reqBody || "")) return false;
+
+      const sameQueryParams =
+        JSON.stringify(tab.queryParams || []) ===
+        JSON.stringify(item.queryParams || []);
+      if (!sameQueryParams) return false;
+
+      const sameHeaderParams =
+        JSON.stringify(tab.headerParams || []) ===
+        JSON.stringify(item.headerParams || []);
+      if (!sameHeaderParams) return false;
+
+      return (
+        JSON.stringify(tab.auth || { type: "none" }) ===
+        JSON.stringify(item.auth || { type: "none" })
+      );
+    });
+
+    if (existingTab) {
+      activeTabId.value = existingTab.id;
+      return;
+    }
+
+    addNewTab({
+      name: item.title || "Untitled tab",
+      method: item.method as HttpMethod,
+      url: item.url,
+      reqBody: item.reqBody || "",
+      queryParams: item.queryParams
+        ? JSON.parse(JSON.stringify(item.queryParams))
+        : [],
+      headerParams: item.headerParams
+        ? JSON.parse(JSON.stringify(item.headerParams))
+        : [],
+      auth: item.auth
+        ? JSON.parse(JSON.stringify(item.auth))
+        : { type: "none" },
+    });
+  }
+
+  function onOpenSavedRequest(req: SavedRequest) {
+    addNewTab({
+      name: req.name,
+      method: req.method as HttpMethod,
+      url: req.url || "",
+      reqBody: req.reqBody || "",
+      savedRequestId: req.id,
+      queryParams: req.queryParams
+        ? JSON.parse(JSON.stringify(req.queryParams))
+        : [],
+      headerParams: req.headerParams
+        ? JSON.parse(JSON.stringify(req.headerParams))
+        : [],
+      auth: req.auth ? JSON.parse(JSON.stringify(req.auth)) : { type: "none" },
+    });
+  }
+
+  function closeAllTabs() {
+    [...tabs.value].forEach((tab) => closeTab(tab.id));
+  }
+
+  function handleSaveRequest() {
+    if (!activeTab.value) return;
+
+    if (!hasEnvironmentVariables(activeTab.value)) {
+      saveRequestToFile(activeTab.value, "preserve");
+      return;
+    }
+
+    pendingSaveTab.value = activeTab.value;
+    isSaveWithVariablesModalOpen.value = true;
+  }
+
+  function confirmSaveRequest(mode: "preserve" | "values") {
+    if (!pendingSaveTab.value) return;
+    saveRequestToFile(pendingSaveTab.value, mode);
+    pendingSaveTab.value = null;
+    isSaveWithVariablesModalOpen.value = false;
+  }
+
+  return {
+    tabs,
+    activeTabId,
+    activeTab,
+    addNewTab,
+    closeTab,
+    getTabLabel,
+    renameTab,
+    duplicateTab,
+    closeTabsExcept,
+    closeTabsToLeft,
+    closeTabsToRight,
+    workspaces,
+    activeWorkspaceId,
+    environments,
+    activeEnvId,
+    activeEnvVariables,
+    handleCreateWorkspace,
+    handleDeleteWorkspace,
+    handleCreateFolder,
+    handleDeleteFolder,
+    handleCreateRequest,
+    handleImportWorkspace,
+    handleDeleteRequest,
+    handleSaveTabToCollection,
+    clearHistory,
+    history,
+    handleSend,
+    saveRequestToFile,
+    openRequestFile,
+    isSidebarOpen,
+    isLeftSidebarOpen,
+    leftSidebarTab,
+    isSaveWithVariablesModalOpen,
+    pendingSaveTab,
+    onSelectHistory,
+    onOpenSavedRequest,
+    closeAllTabs,
+    handleSaveRequest,
+    confirmSaveRequest,
+  };
+}

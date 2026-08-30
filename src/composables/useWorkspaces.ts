@@ -1,4 +1,4 @@
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import type { Workspace, SavedRequest, Environment } from "../types/sidebar";
 import type { HttpMethod } from "../types/http";
 
@@ -33,19 +33,37 @@ export function useWorkspaces(
   addNewTab: (tabData: any) => void,
   onDeletedSavedRequest?: (requestId: string) => void,
 ) {
-  const savedData = localStorage.getItem(STORAGE_KEY);
-  const workspaces = ref<Workspace[]>(
-    savedData ? JSON.parse(savedData) : defaultWorkspaces,
+  const workspaces = ref<Workspace[]>(defaultWorkspaces);
+  const activeWorkspaceId = ref<string>(
+    defaultWorkspaces[0]?.id || "default-ws",
   );
 
-  const savedActiveWorkspaceId = localStorage.getItem(ACTIVE_WORKSPACE_KEY);
-  const initialWorkspaceId =
-    savedActiveWorkspaceId &&
-    workspaces.value.some((w) => w.id === savedActiveWorkspaceId)
-      ? savedActiveWorkspaceId
-      : workspaces.value[0]?.id || "default-ws";
+  function hydratePersistedState() {
+    try {
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      const parsed = savedData ? JSON.parse(savedData) : defaultWorkspaces;
 
-  const activeWorkspaceId = ref<string>(initialWorkspaceId);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        workspaces.value = parsed;
+      }
+
+      const savedActiveWorkspaceId = localStorage.getItem(ACTIVE_WORKSPACE_KEY);
+      const initialWorkspaceId =
+        savedActiveWorkspaceId &&
+        workspaces.value.some((w) => w.id === savedActiveWorkspaceId)
+          ? savedActiveWorkspaceId
+          : workspaces.value[0]?.id || "default-ws";
+
+      activeWorkspaceId.value = initialWorkspaceId;
+    } catch {
+      workspaces.value = defaultWorkspaces;
+      activeWorkspaceId.value = defaultWorkspaces[0]?.id || "default-ws";
+    }
+  }
+
+  onMounted(() => {
+    hydratePersistedState();
+  });
 
   watch(activeWorkspaceId, (newId) => {
     if (newId) {
