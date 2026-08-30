@@ -39,6 +39,16 @@ const formattedBody = computed(() => {
   }
 });
 
+const formattedBodyLines = computed(() => {
+  const lines = formattedBody.value.split(/\r?\n/);
+
+  while (lines.length > 0 && lines[lines.length - 1] === "") {
+    lines.pop();
+  }
+
+  return lines;
+});
+
 // Realça os termos buscados no Body e conta as ocorrências
 const highlightedBody = computed(() => {
   const text = formattedBody.value;
@@ -286,10 +296,22 @@ const copyToClipboard = async () => {
     <div class="response-body">
       <div v-if="error" class="error-msg">{{ error }}</div>
 
-      <pre
+      <div
         v-else-if="response && activeTab === 'body'"
-        v-html="highlightedBody"
-      ></pre>
+        class="response-body-text"
+      >
+        <div
+          v-for="(line, index) in formattedBodyLines"
+          :key="`${index}-${line}`"
+          class="response-line"
+        >
+          <span class="line-number">{{ index + 1 }}</span>
+          <span
+            class="line-content"
+            v-html="highlightedBody.split(/\r?\n/)[index] || ''"
+          ></span>
+        </div>
+      </div>
 
       <div
         v-else-if="response && activeTab === 'preview'"
