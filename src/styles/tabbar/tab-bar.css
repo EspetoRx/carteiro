@@ -203,10 +203,20 @@
   cursor: pointer;
   font-size: 12px;
   transition: background-color 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .context-menu-item:hover {
   background-color: rgba(255, 255, 255, 0.08);
+}
+
+.context-menu-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .add-tab-btn {

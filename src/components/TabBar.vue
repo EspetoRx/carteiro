@@ -194,10 +194,26 @@ onBeforeUnmount(() => {
         @click.stop
       >
         <button class="context-menu-item" @click="handleSaveTab">
-          Save request
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M15 3h3.5A1.5 1.5 0 0 1 20 4.5v15A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3H9v6h6V3Zm-1 0v6H10V3h4ZM8 13h8v7H8v-7Zm1 1.5v4h6v-4H9Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Save request</span>
         </button>
         <button class="context-menu-item" @click="handleCloseTab">
-          Close tab
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M18.3 5.71 13.41 10.6l4.89 4.89a1 1 0 1 1-1.41 1.41L12 12l-4.89 4.89a1 1 0 1 1-1.41-1.41L10.59 10.6 5.7 5.71A1 1 0 0 1 7.11 4.3L12 9.19l4.89-4.89a1 1 0 0 1 1.41 1.41Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>Close tab</span>
         </button>
       </div>
 
