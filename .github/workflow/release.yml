@@ -1,4 +1,4 @@
-name: Release Tauri App
+name: Release Carteiro
 
 on:
   push:
