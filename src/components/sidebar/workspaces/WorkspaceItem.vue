@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import type { SavedRequest } from "../../types/sidebar";
+import type { SavedRequest } from "../../../types/sidebar";
+import { getCollectionColor } from "../../../utils/collectionColors";
 
-defineProps<{
+const props = defineProps<{
   request: SavedRequest;
   isRoot?: boolean;
   isOpen?: boolean;
 }>();
+
+const indicatorColor = getCollectionColor(props.request.id);
 
 const emit = defineEmits<{
   (e: "open-request", req: SavedRequest): void;
@@ -22,6 +25,10 @@ const emit = defineEmits<{
     <span
       v-if="isOpen"
       class="collection-indicator"
+      :style="{
+        backgroundColor: indicatorColor,
+        boxShadow: `0 0 6px ${indicatorColor}`,
+      }"
       title="Requisição aberta em aba"
     ></span>
 

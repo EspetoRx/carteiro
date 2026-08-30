@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, nextTick, onMounted, onBeforeUnmount, computed } from "vue";
 import type { Tab } from "../types/tab";
+import { getCollectionColor } from "../utils/collectionColors";
 
 const props = defineProps<{
   tabs: Tab[];
@@ -142,6 +143,10 @@ onBeforeUnmount(() => {
             <span
               v-if="tab.savedRequestId"
               class="collection-indicator"
+              :style="{
+                backgroundColor: getCollectionColor(tab.savedRequestId),
+                boxShadow: `0 0 6px ${getCollectionColor(tab.savedRequestId)}`,
+              }"
               title="Vinculado à Collection"
             ></span>
 
