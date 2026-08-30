@@ -48,10 +48,6 @@ const folderTargetOptions = computed(() => {
 
   const options: Array<{ id: string | null; label: string }> = [];
 
-  if (props.request.folderId !== null) {
-    options.push({ id: null, label: "Root" });
-  }
-
   const addFolderOptions = (parentId: string | null, depth: number) => {
     const children = props
       .workspace!.folders.filter((folder) => folder.parentId === parentId)

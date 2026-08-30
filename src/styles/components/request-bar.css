@@ -45,6 +45,7 @@
   border: none;
   padding: 0 16px;
   height: 35px;
+  min-width: 110px; /* Garante que o botão não mude de tamanho entre "Send" e "Sending..." */
   border-radius: 4px;
   font-weight: 600;
   cursor: pointer;
@@ -52,6 +53,11 @@
     background 0.2s ease,
     transform 0.2s ease,
     opacity 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .send-btn__content {
@@ -63,9 +69,10 @@
 .send-btn__icon {
   width: 14px;
   height: 14px;
-  flex-shrink: 0;
+  flex-shrink: 0; /* Impede que o ícone mude de tamanho base no flex */
   display: block;
   transition: transform 0.25s ease;
+  will-change: transform, opacity;
 }
 
 .send-btn:hover {
@@ -82,32 +89,26 @@
 }
 
 .send-btn.is-sending .send-btn__icon {
-  animation: send-flight 0.8s ease-in-out forwards;
+  animation: fly-out 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .send-btn.is-sending .send-btn__label {
   opacity: 1;
 }
 
-@keyframes send-flight {
+@keyframes fly-out {
   0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
+    transform: translate(0, 0) rotate(0deg);
     opacity: 1;
   }
-  20% {
-    transform: translate(2px, 0) rotate(18deg) scale(1.04);
+  30% {
+    /* Rotaciona os 30 graus primeiro, ainda na posição original */
+    transform: translate(0, 0) rotate(-30deg);
     opacity: 1;
-  }
-  40% {
-    transform: translate(10px, 0) rotate(35deg) scale(1.12);
-    opacity: 1;
-  }
-  70% {
-    transform: translate(24px, 0) rotate(42deg) scale(1.2);
-    opacity: 0.7;
   }
   100% {
-    transform: translate(36px, 0) rotate(48deg) scale(0.4);
+    /* Decola para a direita e para cima mantendo a inclinação */
+    transform: translate(100px, -60px) rotate(-30deg);
     opacity: 0;
   }
 }
