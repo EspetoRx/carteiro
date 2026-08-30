@@ -71,41 +71,5 @@ async function handleExport() {
 </template>
 
 <style scoped>
-.selector-box {
-  padding: 8px 10px;
-  display: flex;
-  gap: 6px;
-}
-.select-input {
-  flex: 1;
-  background: #1e1e1e;
-  border: 1px solid var(--border-color);
-  color: var(--text-main);
-  padding: 6px;
-  border-radius: 4px;
-  font-size: 12px;
-  outline: none;
-}
-.icon-action-btn {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-main);
-  padding: 0 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.icon-action-btn:hover {
-  background: #3c3c3c;
-}
-.delete-env-btn {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: #e06c75;
-  padding: 0 8px;
-  border-radius: 4px;
-  cursor: pointer;
-}
+@import "./../../styles/sidebar/environments/environment-selector.css";
 </style>

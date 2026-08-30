@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HttpMethod } from "../../types/http";
+import type { HttpMethod } from "../../../types/http";
 
 defineProps<{
   folderToDelete: { id: string; name: string } | null;
@@ -149,5 +149,5 @@ const emit = defineEmits<{
 </template>
 
 <style scoped>
-@import "./../../styles/sidebar/workspaces/workspaces-panel.css";
+@import "./../../../styles/sidebar/workspaces/workspaces-modals.css";
 </style>

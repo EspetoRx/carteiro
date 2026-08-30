@@ -3,10 +3,10 @@ import { computed } from "vue";
 import type { Workspace, SavedRequest } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
 import type { Tab } from "../../types/tab";
-import WorkspaceSelector from "./../workspaces/WorkspaceSelector.vue";
-import WorkspaceFolder from "./../workspaces/WorkspaceFolder.vue";
-import WorkspaceItem from "./../workspaces/WorkspaceItem.vue";
-import WorkspaceModals from "./../workspaces/WorkspaceModals.vue";
+import WorkspaceSelector from "./workspaces/WorkspaceSelector.vue";
+import WorkspaceFolder from "./workspaces/WorkspaceFolder.vue";
+import WorkspaceItem from "./workspaces/WorkspaceItem.vue";
+import WorkspaceModals from "./workspaces/WorkspaceModals.vue";
 import { useWorkspaceActions } from "../../composables/useWorkspaceActions";
 
 const props = defineProps<{

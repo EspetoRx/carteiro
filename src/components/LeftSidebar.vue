@@ -130,55 +130,5 @@ function handleIconClick(tab: LeftSidebarTab) {
 </template>
 
 <style scoped>
-.left-sidebar-container {
-  display: flex;
-  height: 100%;
-  background-color: var(--bg-card, #252526);
-  border-right: 1px solid var(--border-color, #3c3c3c);
-  z-index: 10;
-}
-
-.sidebar-icon-bar {
-  width: 48px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 8px;
-  gap: 8px;
-  border-right: 1px solid var(--border-color, #3c3c3c);
-  background-color: #181818;
-}
-
-.icon-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted, #aaa);
-  width: 36px;
-  height: 36px;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-}
-
-.icon-btn:hover {
-  color: var(--text-main, #fff);
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-.icon-btn.active {
-  color: var(--text-main, #fff);
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.sidebar-content-panel {
-  width: 260px;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
-  background-color: var(--bg-card, #252526);
-}
+@import "./../styles/components/left-sidebar.css";
 </style>

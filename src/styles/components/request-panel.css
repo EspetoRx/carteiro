@@ -1,0 +1,67 @@
+.request-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.body-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.body-types {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+  padding-bottom: 4px;
+}
+
+.body-types label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.editor-wrapper {
+  height: 200px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.badge {
+  background: #3c3c3c;
+  color: #aaa;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-left: 4px;
+}
+
+.auth-indicator {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background-color: #0e639c;
+  border-radius: 50%;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* Estilos de realce das variáveis no Monaco Editor */
+:deep(.env-var-valid),
+:deep(.env-var-valid *) {
+  color: #3b82f6 !important; /* Azul para variáveis válidas do ambiente ativo */
+  font-weight: bold !important;
+}
+
+:deep(.env-var-invalid),
+:deep(.env-var-invalid *) {
+  color: #ef4444 !important; /* Vermelho para variáveis não encontradas ou desabilitadas */
+  font-weight: bold !important;
+  text-decoration: underline wavy #ef4444 !important;
+}

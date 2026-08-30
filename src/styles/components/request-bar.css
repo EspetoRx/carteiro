@@ -1,0 +1,58 @@
+.request-bar {
+  display: flex;
+  gap: 8px;
+  background: #252526;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #3c3c3c;
+  align-items: center;
+}
+
+.method-select {
+  background: #333333;
+  color: #f3f3f3;
+  border: 1px solid #454545;
+  padding: 0 12px;
+  height: 35px;
+  border-radius: 4px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.method-select.get {
+  color: #61afef;
+}
+.method-select.post {
+  color: #98c379;
+}
+.method-select.put {
+  color: #d19a66;
+}
+.method-select.delete {
+  color: #e06c75;
+}
+.method-select.patch {
+  color: #e5c07b;
+}
+
+.url-input-wrapper {
+  flex: 1;
+  height: 35px;
+}
+
+.send-btn {
+  background: #0e639c;
+  color: #ffffff;
+  border: none;
+  padding: 0 20px;
+  height: 35px;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.send-btn:hover {
+  background: #1177bb;
+}
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

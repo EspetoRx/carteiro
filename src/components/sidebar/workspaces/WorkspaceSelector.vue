@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, nextTick } from "vue";
-import type { Workspace } from "../../types/sidebar";
-import { useFileOperations } from "../../composables/useFileOperations";
+import type { Workspace } from "./../../../types/sidebar";
+import { useFileOperations } from "../../../composables/useFileOperations";
 import { open } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
 

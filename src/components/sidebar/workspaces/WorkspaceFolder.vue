@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { Workspace, Folder, SavedRequest } from "../../types/sidebar";
+import type { Workspace, Folder, SavedRequest } from "../../../types/sidebar";
 import WorkspaceItem from "./WorkspaceItem.vue";
 
 const props = defineProps<{
