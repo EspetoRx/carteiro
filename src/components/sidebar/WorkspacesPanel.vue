@@ -154,49 +154,6 @@ function writeOrderedSiblingEntries(
   workspace.requests = [...remainingRequests, ...orderedRequests];
 }
 
-function moveEntry(
-  entryId: string,
-  parentId: string | null,
-  direction: -1 | 1,
-) {
-  const entries = getOrderedSiblingEntries(parentId);
-  const sourceIndex = entries.findIndex((entry) =>
-    entry.kind === "folder"
-      ? entry.folder.id === entryId
-      : entry.request.id === entryId,
-  );
-  const targetIndex = sourceIndex + direction;
-
-  if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= entries.length) {
-    return;
-  }
-
-  const [movedEntry] = entries.splice(sourceIndex, 1);
-  entries.splice(targetIndex, 0, movedEntry);
-  writeOrderedSiblingEntries(parentId, entries);
-}
-
-function moveEntryToEdge(
-  entryId: string,
-  parentId: string | null,
-  edge: "top" | "bottom",
-) {
-  const entries = getOrderedSiblingEntries(parentId);
-  const sourceIndex = entries.findIndex((entry) =>
-    entry.kind === "folder"
-      ? entry.folder.id === entryId
-      : entry.request.id === entryId,
-  );
-
-  if (sourceIndex < 0 || entries.length <= 1) return;
-
-  const [movedEntry] = entries.splice(sourceIndex, 1);
-  const reordered =
-    edge === "top" ? [movedEntry, ...entries] : [...entries, movedEntry];
-
-  writeOrderedSiblingEntries(parentId, reordered);
-}
-
 function moveRequestToFolder(requestId: string, folderId: string | null) {
   const workspace = currentWorkspace.value;
   if (!workspace) return;
@@ -204,13 +161,51 @@ function moveRequestToFolder(requestId: string, folderId: string | null) {
   const request = workspace.requests.find((item) => item.id === requestId);
   if (!request) return;
 
-  if (request.folderId === folderId) return;
-
+  const remainingRequests = workspace.requests.filter(
+    (item) => item.id !== requestId,
+  );
   request.folderId = folderId;
-  workspace.requests = [
-    ...workspace.requests.filter((item) => item.id !== requestId),
-    request,
-  ];
+
+  const requestsInDestination = remainingRequests.filter(
+    (item) => item.folderId === folderId,
+  );
+  const otherRequests = remainingRequests.filter(
+    (item) => item.folderId !== folderId,
+  );
+
+  workspace.requests = [...otherRequests, ...requestsInDestination, request];
+}
+
+function handleReorderRequest(payload: {
+  requestId: string;
+  targetId: string;
+  position: "before" | "after";
+  parentId: string | null;
+}) {
+  const workspace = currentWorkspace.value;
+  if (!workspace) return;
+
+  const siblingRequests = workspace.requests.filter(
+    (request) => request.folderId === payload.parentId,
+  );
+  const sourceIndex = siblingRequests.findIndex(
+    (request) => request.id === payload.requestId,
+  );
+  const targetIndex = siblingRequests.findIndex(
+    (request) => request.id === payload.targetId,
+  );
+
+  if (sourceIndex < 0 || targetIndex < 0) return;
+
+  const [movedRequest] = siblingRequests.splice(sourceIndex, 1);
+  const insertAt =
+    payload.position === "before" ? targetIndex : targetIndex + 1;
+  siblingRequests.splice(insertAt, 0, movedRequest);
+
+  const remainingRequests = workspace.requests.filter(
+    (request) => request.folderId !== payload.parentId,
+  );
+  workspace.requests = [...remainingRequests, ...siblingRequests];
 }
 </script>
 
@@ -287,18 +282,7 @@ function moveRequestToFolder(requestId: string, folderId: string | null) {
               @move-request-to-folder="
                 moveRequestToFolder($event.requestId, $event.folderId)
               "
-              @move-request-up="
-                moveEntry($event.requestId, $event.parentId, -1)
-              "
-              @move-request-down="
-                moveEntry($event.requestId, $event.parentId, 1)
-              "
-              @move-request-top="
-                moveEntryToEdge($event.requestId, $event.parentId, 'top')
-              "
-              @move-request-bottom="
-                moveEntryToEdge($event.requestId, $event.parentId, 'bottom')
-              "
+              @reorder-request="handleReorderRequest"
             />
           </div>
 
@@ -325,18 +309,7 @@ function moveRequestToFolder(requestId: string, folderId: string | null) {
               @move-request-to-folder="
                 moveRequestToFolder($event.requestId, $event.folderId)
               "
-              @move-request-up="
-                moveEntry($event.requestId, $event.parentId, -1)
-              "
-              @move-request-down="
-                moveEntry($event.requestId, $event.parentId, 1)
-              "
-              @move-request-top="
-                moveEntryToEdge($event.requestId, $event.parentId, 'top')
-              "
-              @move-request-bottom="
-                moveEntryToEdge($event.requestId, $event.parentId, 'bottom')
-              "
+              @reorder-request="handleReorderRequest"
             />
           </div>
         </template>

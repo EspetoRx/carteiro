@@ -21,20 +21,13 @@ const emit = defineEmits<{
     payload: { requestId: string; folderId: string | null },
   ): void;
   (
-    e: "move-request-up",
-    payload: { requestId: string; parentId: string | null },
-  ): void;
-  (
-    e: "move-request-down",
-    payload: { requestId: string; parentId: string | null },
-  ): void;
-  (
-    e: "move-request-top",
-    payload: { requestId: string; parentId: string | null },
-  ): void;
-  (
-    e: "move-request-bottom",
-    payload: { requestId: string; parentId: string | null },
+    e: "reorder-request",
+    payload: {
+      requestId: string;
+      targetId: string;
+      position: "before" | "after";
+      parentId: string | null;
+    },
   ): void;
 }>();
 
@@ -123,10 +116,7 @@ onBeforeUnmount(() => {
         @open-request="emit('open-request', $event)"
         @delete-request="emit('delete-request', $event)"
         @move-request-to-folder="emit('move-request-to-folder', $event)"
-        @move-request-up="emit('move-request-up', $event)"
-        @move-request-down="emit('move-request-down', $event)"
-        @move-request-top="emit('move-request-top', $event)"
-        @move-request-bottom="emit('move-request-bottom', $event)"
+        @reorder-request="emit('reorder-request', $event)"
       />
 
       <WorkspaceItem
@@ -147,10 +137,7 @@ onBeforeUnmount(() => {
         @open-request="emit('open-request', $event)"
         @delete-request="emit('delete-request', $event)"
         @move-request-to-folder="emit('move-request-to-folder', $event)"
-        @move-request-up="emit('move-request-up', $event)"
-        @move-request-down="emit('move-request-down', $event)"
-        @move-request-top="emit('move-request-top', $event)"
-        @move-request-bottom="emit('move-request-bottom', $event)"
+        @reorder-request="emit('reorder-request', $event)"
       />
     </div>
   </div>
@@ -253,11 +240,13 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   min-width: 170px;
+  max-height: calc(100vh - 16px);
   background: #1f1f1f;
   border: 1px solid #3a3a3a;
   border-radius: 8px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .context-menu-item {

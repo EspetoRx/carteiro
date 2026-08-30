@@ -4,15 +4,18 @@ import { ref, onMounted, onUnmounted } from "vue";
 const props = withDefaults(
   defineProps<{
     tabCount?: number;
+    canSaveToCollection?: boolean;
   }>(),
   {
     tabCount: 1,
+    canSaveToCollection: false,
   },
 );
 
 const emit = defineEmits<{
   (e: "open"): void;
   (e: "save"): void;
+  (e: "save-to-collection"): void;
   (e: "new-tab"): void;
   (e: "close-tab"): void;
   (e: "close-all-tabs"): void;
@@ -56,6 +59,11 @@ function handleOpen() {
 function handleSave() {
   isMenuOpen.value = false;
   emit("save");
+}
+
+function handleSaveToCollection() {
+  isMenuOpen.value = false;
+  emit("save-to-collection");
 }
 
 onMounted(() => {
@@ -185,6 +193,25 @@ onUnmounted(() => {
               <polyline points="7 3 7 8 15 8"></polyline>
             </svg>
             Save Request
+          </button>
+
+          <button
+            v-if="canSaveToCollection"
+            class="dropdown-item"
+            @click="handleSaveToCollection"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path
+                d="M16 3.5v6.75A1.75 1.75 0 0 1 14.25 12H8.75A1.75 1.75 0 0 1 7 10.25V3.5h9Zm-8.5 0h.5v7.75A3.25 3.25 0 0 0 10.25 14h3.5A3.25 3.25 0 0 0 17 10.75V3.5h.5A1.5 1.5 0 0 1 19 5v15A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3.5Z"
+              />
+            </svg>
+            Save to Collection
           </button>
         </div>
       </div>

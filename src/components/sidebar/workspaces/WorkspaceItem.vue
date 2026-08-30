@@ -16,6 +16,9 @@ const props = defineProps<{
 const indicatorColor = getCollectionColor(props.request.id);
 const contextMenu = ref<{ x: number; y: number } | null>(null);
 const showMoveToFolderMenu = ref(false);
+const showMoveToMenu = ref(false);
+const showBeforeMenu = ref(false);
+const showAfterMenu = ref(false);
 
 const emit = defineEmits<{
   (e: "open-request", req: SavedRequest): void;
@@ -25,22 +28,22 @@ const emit = defineEmits<{
     payload: { requestId: string; folderId: string | null },
   ): void;
   (
-    e: "move-request-up",
-    payload: { requestId: string; parentId: string | null },
-  ): void;
-  (
-    e: "move-request-down",
-    payload: { requestId: string; parentId: string | null },
-  ): void;
-  (
-    e: "move-request-top",
-    payload: { requestId: string; parentId: string | null },
-  ): void;
-  (
-    e: "move-request-bottom",
-    payload: { requestId: string; parentId: string | null },
+    e: "reorder-request",
+    payload: {
+      requestId: string;
+      targetId: string;
+      position: "before" | "after";
+      parentId: string | null;
+    },
   ): void;
 }>();
+
+const siblingRequests = computed(() => {
+  if (!props.workspace) return [];
+  return props.workspace.requests.filter(
+    (r) => r.folderId === props.parentId && r.id !== props.request.id,
+  );
+});
 
 const folderTargetOptions = computed(() => {
   if (!props.workspace)
@@ -62,19 +65,36 @@ const folderTargetOptions = computed(() => {
     }
   };
 
-  addFolderOptions(null, 0);
-  return options;
+  const visibleRoots = props.workspace.folders.filter(
+    (folder) => folder.parentId == null,
+  );
+
+  for (const folder of visibleRoots) {
+    options.push({
+      id: folder.id,
+      label: `${"  ".repeat(0)}${folder.name}`,
+    });
+    addFolderOptions(folder.id, 1);
+  }
+
+  return options.filter((option) => option.id !== props.request.folderId);
 });
 
 function openContextMenu(event: MouseEvent) {
   event.preventDefault();
   showMoveToFolderMenu.value = false;
+  showMoveToMenu.value = false;
+  showBeforeMenu.value = false;
+  showAfterMenu.value = false;
   contextMenu.value = { x: event.clientX, y: event.clientY };
 }
 
 function closeContextMenu() {
   contextMenu.value = null;
   showMoveToFolderMenu.value = false;
+  showMoveToMenu.value = false;
+  showBeforeMenu.value = false;
+  showAfterMenu.value = false;
 }
 
 function handleDelete() {
@@ -93,33 +113,11 @@ function handleMoveToFolder(folderId: string | null) {
   closeContextMenu();
 }
 
-function handleMoveUp() {
-  emit("move-request-up", {
+function handleReorder(targetId: string, position: "before" | "after") {
+  emit("reorder-request", {
     requestId: props.request.id,
-    parentId: props.parentId ?? null,
-  });
-  closeContextMenu();
-}
-
-function handleMoveDown() {
-  emit("move-request-down", {
-    requestId: props.request.id,
-    parentId: props.parentId ?? null,
-  });
-  closeContextMenu();
-}
-
-function handleMoveToTop() {
-  emit("move-request-top", {
-    requestId: props.request.id,
-    parentId: props.parentId ?? null,
-  });
-  closeContextMenu();
-}
-
-function handleMoveToBottom() {
-  emit("move-request-bottom", {
-    requestId: props.request.id,
+    targetId,
+    position,
     parentId: props.parentId ?? null,
   });
   closeContextMenu();
@@ -178,48 +176,76 @@ onBeforeUnmount(() => {
         <span>Delete request</span>
       </span>
     </button>
-    <button
-      v-if="(requestIndex ?? 0) > 0"
-      class="context-menu-item"
-      @click="handleMoveUp"
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">↑</span>
-        <span>Move up</span>
-      </span>
-    </button>
-    <button
-      v-if="
-        (requestCount ?? 0) > 0 && (requestIndex ?? 0) < (requestCount ?? 1) - 1
-      "
-      class="context-menu-item"
-      @click="handleMoveDown"
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">↓</span>
-        <span>Move down</span>
-      </span>
-    </button>
-    <button
-      v-if="(requestCount ?? 0) > 1"
-      class="context-menu-item"
-      @click="handleMoveToTop"
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">⇡</span>
-        <span>Move all up</span>
-      </span>
-    </button>
-    <button
-      v-if="(requestCount ?? 0) > 1"
-      class="context-menu-item"
-      @click="handleMoveToBottom"
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">⇣</span>
-        <span>Move all down</span>
-      </span>
-    </button>
+
+    <div v-if="siblingRequests.length > 0" class="context-menu-subsection">
+      <button
+        class="context-menu-item"
+        @click="showMoveToMenu = !showMoveToMenu"
+      >
+        <span class="context-menu-label">
+          <span class="context-menu-icon" aria-hidden="true">↕️</span>
+          <span>Move to...</span>
+        </span>
+      </button>
+
+      <div v-if="showMoveToMenu" class="context-menu-submenu">
+        <!-- Before Submenu -->
+        <button
+          class="context-menu-item"
+          @click="showBeforeMenu = !showBeforeMenu"
+        >
+          <span class="context-menu-label">
+            <span class="context-menu-icon" aria-hidden="true">⤴️</span>
+            <span>Before</span>
+          </span>
+        </button>
+        <div v-if="showBeforeMenu" class="context-menu-submenu">
+          <button
+            v-for="sibling in siblingRequests"
+            :key="sibling.id"
+            class="context-menu-item submenu-item"
+            @click="handleReorder(sibling.id, 'before')"
+          >
+            <span class="context-menu-label">
+              <span
+                class="method-badge small"
+                :class="sibling.method.toLowerCase()"
+                >{{ sibling.method }}</span
+              >
+              <span>{{ sibling.name }}</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- After Submenu -->
+        <button
+          class="context-menu-item"
+          @click="showAfterMenu = !showAfterMenu"
+        >
+          <span class="context-menu-label">
+            <span class="context-menu-icon" aria-hidden="true">⤵️</span>
+            <span>After</span>
+          </span>
+        </button>
+        <div v-if="showAfterMenu" class="context-menu-submenu">
+          <button
+            v-for="sibling in siblingRequests"
+            :key="sibling.id"
+            class="context-menu-item submenu-item"
+            @click="handleReorder(sibling.id, 'after')"
+          >
+            <span class="context-menu-label">
+              <span
+                class="method-badge small"
+                :class="sibling.method.toLowerCase()"
+                >{{ sibling.method }}</span
+              >
+              <span>{{ sibling.name }}</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div
       v-if="
@@ -308,6 +334,11 @@ onBeforeUnmount(() => {
   font-size: 10px;
   font-weight: bold;
 }
+.method-badge.small {
+  font-size: 8px;
+  width: 32px;
+  text-align: right;
+}
 .method-badge.get {
   color: #61afef;
 }
@@ -367,11 +398,13 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   min-width: 170px;
+  max-height: calc(100vh - 16px);
   background: #1f1f1f;
   border: 1px solid #3a3a3a;
   border-radius: 8px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .context-menu-item {

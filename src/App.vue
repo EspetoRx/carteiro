@@ -55,11 +55,13 @@ const {
   <div class="app-layout">
     <AppHeader
       :tab-count="tabs.length"
+      :can-save-to-collection="Boolean(activeTab && !activeTab.savedRequestId)"
       @new-tab="addNewTab()"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
       @open="openRequestFile(addNewTab)"
       @save="handleSaveRequest()"
+      @save-to-collection="handleSaveTabToCollection(activeTabId)"
     />
 
     <div
