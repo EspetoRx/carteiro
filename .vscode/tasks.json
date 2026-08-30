@@ -1,0 +1,48 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "vite: dev",
+      "type": "shell",
+      "command": "nohup npx vite > /dev/null 2>&1 &",
+      "isBackground": true,
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "close": true
+      },
+      "problemMatcher": {
+        "owner": "custom",
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".*",
+          "endsPattern": ".*"
+        }
+      }
+    },
+    {
+      "label": "cargo: build",
+      "type": "shell",
+      "command": "cargo build",
+      "options": {
+        "cwd": "${workspaceFolder}/src-tauri"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "ui: dev + cargo build",
+      "dependsOn": ["vite: dev", "cargo: build"],
+      "dependsOrder": "parallel"
+    },
+    {
+      "label": "ui: stop",
+      "type": "shell",
+      "command": "pkill -f 'vite' || true",
+      "presentation": {
+        "reveal": "never",
+        "close": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+import type { HttpMethod, KeyValueParam, AuthConfig } from "./http";
+
+export type LeftSidebarTab = "workspaces" | "history" | "environments";
+
+export interface HistoryItem {
+  id: string;
+  method: HttpMethod;
+  url: string;
+  title?: string;
+  timestamp: number;
+  status?: number;
+  duration?: number;
+
+  reqBody?: string;
+  queryParams?: KeyValueParam[];
+  headerParams?: KeyValueParam[];
+  auth?: AuthConfig;
+}
+
+// Exemplo de como SavedRequest deve ficar em src/types/sidebar.ts
+export interface SavedRequest {
+  id: string;
+  folderId: string | null;
+  name: string;
+  method: HttpMethod;
+  url: string;
+  reqBody?: string;
+  queryParams?: any[];
+  headerParams?: any[];
+  auth?: any;
+}
+
+export interface Folder {
+  id: string;
+  name: string;
+  parentId?: string | null;
+}
+
+export interface EnvironmentVariable {
+  id: string;
+  key: string;
+  value: string;
+  enabled: boolean;
+}
+
+export interface Environment {
+  id: string;
+  name: string;
+  variables: EnvironmentVariable[];
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  folders: Folder[];
+  requests: SavedRequest[];
+  environments: Environment[];
+  activeEnvId?: string | null;
+}
