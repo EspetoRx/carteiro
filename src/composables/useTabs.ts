@@ -15,6 +15,8 @@ export function createEmptyTab(name?: string): Tab {
     response: null,
     errorMsg: null,
     loading: false,
+    progress: 0,
+    progressState: "idle",
   };
 }
 

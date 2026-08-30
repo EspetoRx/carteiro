@@ -162,6 +162,12 @@ function closeAllTabs() {
           :is-sidebar-open="isSidebarOpen"
           @select="activeTabId = $event"
           @close="closeTab"
+          @save-tab="
+            (id) => {
+              const tab = tabs.find((item) => item.id === id);
+              if (tab) saveRequestToFile(tab);
+            }
+          "
           @add="addNewTab()"
           @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
           @rename="({ id, name }) => renameTab(id, name)"

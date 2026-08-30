@@ -5,6 +5,8 @@ import type {
   AuthConfig,
 } from "./http";
 
+export type ProgressState = "idle" | "loading" | "success" | "error";
+
 export interface Tab {
   id: string;
   name: string;
@@ -17,5 +19,7 @@ export interface Tab {
   response: HttpResponsePayload | null;
   loading: boolean;
   errorMsg: string | null;
+  progress: number;
+  progressState: ProgressState;
   savedRequestId?: string; // ID da requisição salva na Collection, se houver
 }

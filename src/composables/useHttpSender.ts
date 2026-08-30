@@ -14,6 +14,13 @@ export function useHttpSender() {
     activeTab.loading = true;
     activeTab.errorMsg = null;
     activeTab.response = null;
+    activeTab.progress = 0;
+    activeTab.progressState = "loading";
+
+    let progressTimer: number | undefined;
+    progressTimer = window.setInterval(() => {
+      activeTab.progress = Math.min(activeTab.progress + 12, 90);
+    }, 140);
 
     const methodUpper = (activeTab.method || "GET").toUpperCase();
 
@@ -119,6 +126,8 @@ export function useHttpSender() {
         },
       });
       activeTab.response = res;
+      activeTab.progress = 100;
+      activeTab.progressState = "success";
 
       addHistoryItem({
         id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -131,6 +140,8 @@ export function useHttpSender() {
       });
     } catch (err: any) {
       activeTab.errorMsg = String(err);
+      activeTab.progress = 100;
+      activeTab.progressState = "error";
       addHistoryItem({
         id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         method: activeTab.method,
@@ -140,6 +151,15 @@ export function useHttpSender() {
       });
     } finally {
       activeTab.loading = false;
+      if (progressTimer) {
+        window.clearInterval(progressTimer);
+      }
+      if (activeTab.progress === 100) {
+        window.setTimeout(() => {
+          activeTab.progress = 0;
+          activeTab.progressState = "idle";
+        }, 900);
+      }
     }
   }
 
