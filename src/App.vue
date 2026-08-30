@@ -11,7 +11,10 @@ import LeftSidebar from "./components/LeftSidebar.vue";
 
 import { useTabs } from "./composables/useTabs";
 import { useHttpSender } from "./composables/useHttpSender";
-import { useFileOperations } from "./composables/useFileOperations";
+import {
+  useFileOperations,
+  hasEnvironmentVariables,
+} from "./composables/useFileOperations";
 import { useHistory } from "./composables/useHistory";
 import { useWorkspaces } from "./composables/useWorkspaces";
 
@@ -58,6 +61,8 @@ const { saveRequestToFile, openRequestFile } = useFileOperations();
 const isSidebarOpen = ref(false);
 const isLeftSidebarOpen = ref(true);
 const leftSidebarTab = ref<LeftSidebarTab>("workspaces");
+const isSaveWithVariablesModalOpen = ref(false);
+const pendingSaveTab = ref<typeof activeTab.value | null>(null);
 
 // Sincronização em tempo real das alterações da aba ativa na requisição salva
 watch(
@@ -117,6 +122,25 @@ function onOpenSavedRequest(req: SavedRequest) {
 function closeAllTabs() {
   [...tabs.value].forEach((tab) => closeTab(tab.id));
 }
+
+function handleSaveRequest() {
+  if (!activeTab.value) return;
+
+  if (!hasEnvironmentVariables(activeTab.value)) {
+    saveRequestToFile(activeTab.value, "preserve");
+    return;
+  }
+
+  pendingSaveTab.value = activeTab.value;
+  isSaveWithVariablesModalOpen.value = true;
+}
+
+function confirmSaveRequest(mode: "preserve" | "values") {
+  if (!pendingSaveTab.value) return;
+  saveRequestToFile(pendingSaveTab.value, mode);
+  pendingSaveTab.value = null;
+  isSaveWithVariablesModalOpen.value = false;
+}
 </script>
 
 <template>
@@ -127,8 +151,39 @@ function closeAllTabs() {
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
       @open="openRequestFile(addNewTab)"
-      @save="saveRequestToFile(activeTab)"
+      @save="handleSaveRequest()"
     />
+
+    <div
+      v-if="isSaveWithVariablesModalOpen"
+      class="save-choice-overlay"
+      @click="isSaveWithVariablesModalOpen = false"
+    >
+      <div class="save-choice-modal" @click.stop>
+        <div class="save-choice-header">
+          <h3>Environment variables detected</h3>
+          <p>
+            This request contains environment variables. Choose how to export
+            it.
+          </p>
+        </div>
+
+        <div class="save-choice-actions">
+          <button
+            class="save-choice-primary"
+            @click="confirmSaveRequest('preserve')"
+          >
+            Export with Variables
+          </button>
+          <button
+            class="save-choice-secondary"
+            @click="confirmSaveRequest('values')"
+          >
+            Export with Variables Values
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div class="main-body-container">
       <LeftSidebar
@@ -212,4 +267,73 @@ function closeAllTabs() {
 
 <style>
 @import "./styles/app.css";
+
+.save-choice-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.66);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.save-choice-modal {
+  width: min(480px, calc(100vw - 32px));
+  background: #1f1f1f;
+  border: 1px solid #3c3c3c;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  padding: 22px 20px 18px;
+}
+
+.save-choice-header h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #ffffff;
+}
+
+.save-choice-header p {
+  margin: 0;
+  color: #d1d1d1;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.save-choice-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.save-choice-primary,
+.save-choice-secondary {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+.save-choice-primary {
+  background: #0e639c;
+  color: #ffffff;
+}
+
+.save-choice-secondary {
+  background: #2d2d2d;
+  color: #ffffff;
+  border: 1px solid #4a4a4a;
+}
+
+.save-choice-primary:hover,
+.save-choice-secondary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
 </style>

@@ -2,9 +2,31 @@ import { save, open } from "@tauri-apps/plugin-dialog";
 import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
 import type { Tab } from "../types/tab";
 import type { Environment } from "../types/sidebar";
+import { useEnvironments } from "./useEnvironments";
+
+export function hasEnvironmentVariables(tab: Tab): boolean {
+  const valuesToCheck = [
+    tab.url,
+    tab.reqBody,
+    tab.name,
+    ...tab.queryParams.map((p) => `${p.key ?? ""}${p.value ?? ""}`),
+    ...tab.headerParams.map((p) => `${p.key ?? ""}${p.value ?? ""}`),
+    JSON.stringify(tab.auth ?? {}),
+  ];
+
+  return valuesToCheck.some(
+    (value) => typeof value === "string" && /{{\s*[^{}\n]+\s*}}/.test(value),
+  );
+}
 
 export function useFileOperations() {
-  async function saveRequestToFile(tab: Tab) {
+  async function saveRequestToFile(
+    tab: Tab,
+    mode: "preserve" | "values" = "preserve",
+  ) {
+    const { resolveVariables } = useEnvironments();
+    const shouldKeepVariables = mode === "preserve";
+
     const requestPayload = {
       version: "1.0",
       savedAt: new Date().toISOString(),
@@ -12,11 +34,23 @@ export function useFileOperations() {
       request: {
         name: tab.name || "",
         method: tab.method,
-        url: tab.url,
-        queryParams: tab.queryParams,
-        headerParams: tab.headerParams,
-        auth: tab.auth,
-        body: tab.reqBody,
+        url: shouldKeepVariables ? tab.url : resolveVariables(tab.url),
+        queryParams: (tab.queryParams || []).map((param) => ({
+          ...param,
+          key: shouldKeepVariables ? param.key : resolveVariables(param.key),
+          value: shouldKeepVariables
+            ? param.value
+            : resolveVariables(param.value),
+        })),
+        headerParams: (tab.headerParams || []).map((param) => ({
+          ...param,
+          key: shouldKeepVariables ? param.key : resolveVariables(param.key),
+          value: shouldKeepVariables
+            ? param.value
+            : resolveVariables(param.value),
+        })),
+        auth: shouldKeepVariables ? tab.auth : resolveVariables(tab.auth),
+        body: shouldKeepVariables ? tab.reqBody : resolveVariables(tab.reqBody),
       },
     };
 
