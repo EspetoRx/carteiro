@@ -170,6 +170,7 @@ export function useTabs() {
       method: partialTab?.method || "GET",
       url: partialTab?.url || "",
       reqBody: partialTab?.reqBody || "",
+      workspaceId: partialTab?.workspaceId,
       savedRequestId: partialTab?.savedRequestId,
       queryParams: partialTab?.queryParams
         ? JSON.parse(JSON.stringify(partialTab.queryParams))

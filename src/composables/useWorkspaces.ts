@@ -201,6 +201,7 @@ export function useWorkspaces(
         method: newReq.method,
         url: newReq.url,
         reqBody: newReq.reqBody,
+        workspaceId: ws.id,
         savedRequestId: newReq.id,
         queryParams: newReq.queryParams,
         headerParams: newReq.headerParams,

@@ -82,8 +82,30 @@ export function useAppState() {
 
     workspace.requests = [...workspace.requests, newSavedRequest];
     tab.savedRequestId = newSavedRequest.id;
+    tab.workspaceId = activeWorkspaceId.value;
     tab.name = newSavedRequest.name;
   }
+
+  watch(
+    activeWorkspaceId,
+    (newWorkspaceId) => {
+      const tabsToKeep = tabs.value.filter(
+        (tab) => !tab.workspaceId || tab.workspaceId === newWorkspaceId,
+      );
+
+      if (tabsToKeep.length === 0) {
+        addNewTab({ workspaceId: newWorkspaceId });
+        return;
+      }
+
+      tabs.value = tabsToKeep;
+
+      if (!tabsToKeep.some((tab) => tab.id === activeTabId.value)) {
+        activeTabId.value = tabsToKeep[tabsToKeep.length - 1].id;
+      }
+    },
+    { flush: "sync" },
+  );
 
   const { clearHistory } = useHistory();
   const { history, handleSend } = useHttpSender();
@@ -172,6 +194,7 @@ export function useAppState() {
       method: req.method as HttpMethod,
       url: req.url || "",
       reqBody: req.reqBody || "",
+      workspaceId: activeWorkspaceId.value,
       savedRequestId: req.id,
       queryParams: req.queryParams
         ? JSON.parse(JSON.stringify(req.queryParams))

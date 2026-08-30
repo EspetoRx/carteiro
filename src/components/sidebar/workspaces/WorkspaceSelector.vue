@@ -2,6 +2,7 @@
 import { ref, nextTick } from "vue";
 import type { Workspace } from "./../../../types/sidebar";
 import { useFileOperations } from "../../../composables/useFileOperations";
+import { useEnvironments } from "../../../composables/useEnvironments";
 import { open } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
 
@@ -33,6 +34,8 @@ const importInputRef = ref<HTMLInputElement | null>(null);
 
 // Estado para gerenciar a confirmação de exclusão embutida (substituindo o window.confirm nativo)
 const workspaceToDelete = ref<{ id: string; name: string } | null>(null);
+const isWorkspaceExportModalOpen = ref(false);
+const pendingWorkspaceExport = ref<Workspace | null>(null);
 
 function startCreating() {
   isCreating.value = true;
@@ -101,23 +104,38 @@ function cancelDeleteWorkspace() {
 }
 
 // --- EXPORTAÇÃO DO WORKSPACE ---
-async function exportActiveWorkspace() {
+function openWorkspaceExportModal() {
   const ws = props.workspaces.find((w) => w.id === props.activeWorkspaceId);
   if (!ws) return;
 
-  const includeValues = confirm(
-    "Deseja exportar os VALORES reais das variáveis de ambiente?\n\n• OK = Exporta com os valores preenchidos.\n• Cancelar = Exporta com os valores vazios (limpos para compartilhamento).",
-  );
+  pendingWorkspaceExport.value = ws;
+  isWorkspaceExportModalOpen.value = true;
+}
+
+async function confirmWorkspaceExport(mode: "preserve" | "values") {
+  const ws = pendingWorkspaceExport.value;
+  if (!ws) return;
 
   const exportData: Workspace = JSON.parse(JSON.stringify(ws));
+  const { resolveVariables } = useEnvironments();
 
-  if (!includeValues && exportData.environments) {
-    exportData.environments = exportData.environments.map((env) => ({
-      ...env,
-      variables: env.variables.map((v) => ({
-        ...v,
-        value: "",
+  if (mode === "values") {
+    exportData.requests = exportData.requests.map((request) => ({
+      ...request,
+      name: resolveVariables(request.name),
+      url: resolveVariables(request.url),
+      reqBody: resolveVariables(request.reqBody ?? ""),
+      queryParams: (request.queryParams || []).map((param) => ({
+        ...param,
+        key: resolveVariables(param.key ?? ""),
+        value: resolveVariables(param.value ?? ""),
       })),
+      headerParams: (request.headerParams || []).map((param) => ({
+        ...param,
+        key: resolveVariables(param.key ?? ""),
+        value: resolveVariables(param.value ?? ""),
+      })),
+      auth: resolveVariables(request.auth ?? { type: "none" }),
     }));
   }
 
@@ -145,8 +163,14 @@ async function exportActiveWorkspace() {
       );
     }
   } finally {
+    isWorkspaceExportModalOpen.value = false;
+    pendingWorkspaceExport.value = null;
     isDropdownOpen.value = false;
   }
+}
+
+async function exportActiveWorkspace() {
+  openWorkspaceExportModal();
 }
 
 // --- IMPORTAÇÃO NATIVA USANDO TAURI DIALOG E FS ---
@@ -291,6 +315,28 @@ function finalizeImport(parsed: Workspace, finalName: string) {
         >
           📥 Import JSON
         </button>
+      </div>
+
+      <div
+        v-if="isWorkspaceExportModalOpen"
+        class="workspace-export-modal"
+        @click.stop
+      >
+        <div class="workspace-export-header">
+          Export workspace:
+          {{ pendingWorkspaceExport?.name || "Current workspace" }}
+        </div>
+        <div class="workspace-export-body">
+          Choose how to export environment variables:
+        </div>
+        <div class="workspace-export-actions">
+          <button class="btn-save" @click="confirmWorkspaceExport('preserve')">
+            Export with Variables
+          </button>
+          <button class="btn-cancel" @click="confirmWorkspaceExport('values')">
+            Export with Variables Values
+          </button>
+        </div>
       </div>
 
       <div class="dropdown-divider"></div>
@@ -475,6 +521,41 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 .io-btn:hover {
   background-color: #3a3d3e;
   color: #fff;
+}
+
+.workspace-export-modal {
+  margin: 8px 12px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #1d1d1d;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+}
+
+.workspace-export-header {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.workspace-export-body {
+  font-size: 11px;
+  color: #d0d0d0;
+  line-height: 1.4;
+}
+
+.workspace-export-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.workspace-export-actions .btn-save,
+.workspace-export-actions .btn-cancel {
+  flex: 1;
+  min-width: 140px;
 }
 
 .create-ws-btn {

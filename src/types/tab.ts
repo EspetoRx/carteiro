@@ -21,5 +21,6 @@ export interface Tab {
   errorMsg: string | null;
   progress: number;
   progressState: ProgressState;
+  workspaceId?: string; // Workspace ao qual a aba pertence, quando originada da collection
   savedRequestId?: string; // ID da requisição salva na Collection, se houver
 }
