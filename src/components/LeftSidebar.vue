@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { HttpMethod } from "../types/http";
 import type {
   LeftSidebarTab,
   HistoryItem,
@@ -20,7 +19,7 @@ const props = defineProps<{
   activeWorkspaceId: string;
   environments: Environment[];
   activeEnvId: string;
-  tabs: Tab[]; // Recebe as abas abertas
+  tabs: Tab[];
 }>();
 
 const emit = defineEmits<{
@@ -45,7 +44,7 @@ const emit = defineEmits<{
       workspaceId: string;
       folderId: string | null;
       name: string;
-      method: HttpMethod;
+      method: any;
     },
   ): void;
   (e: "open-request", req: SavedRequest): void;
@@ -69,7 +68,6 @@ function handleIconClick(tab: LeftSidebarTab) {
 
 <template>
   <aside class="left-sidebar-container">
-    <!-- Barra de ícones lateral (SEMPRE VISÍVEL) -->
     <div class="sidebar-icon-bar">
       <button
         class="icon-btn"
@@ -97,9 +95,7 @@ function handleIconClick(tab: LeftSidebarTab) {
       </button>
     </div>
 
-    <!-- Painel expansível (Aparece apenas quando isOpen é true) -->
     <div v-if="isOpen" class="sidebar-content-panel">
-      <!-- Dentro de LeftSidebar.vue -->
       <WorkspacesPanel
         v-if="activeTab === 'workspaces'"
         :workspaces="workspaces"

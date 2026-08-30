@@ -25,8 +25,19 @@ const isCreating = ref(false);
 const newWorkspaceName = ref("");
 const inputRef = ref<HTMLInputElement | null>(null);
 
+// Estados para gerenciar a importação com conflito via UI embutida
+const isImportConflict = ref(false);
+const conflictingParsedData = ref<Workspace | null>(null);
+const importWorkspaceName = ref("");
+const importInputRef = ref<HTMLInputElement | null>(null);
+
+// Estado para gerenciar a confirmação de exclusão embutida (substituindo o window.confirm nativo)
+const workspaceToDelete = ref<{ id: string; name: string } | null>(null);
+
 function startCreating() {
   isCreating.value = true;
+  isImportConflict.value = false;
+  workspaceToDelete.value = null;
   newWorkspaceName.value = "";
   nextTick(() => {
     inputRef.value?.focus();
@@ -63,16 +74,30 @@ function handleSelect(id: string) {
   emit("select-workspace", id);
   isDropdownOpen.value = false;
   isCreating.value = false;
+  isImportConflict.value = false;
+  workspaceToDelete.value = null;
 }
 
-function handleDelete(id: string) {
+function handleDelete(ws: Workspace) {
   if (props.workspaces.length <= 1) {
     alert("Você precisa ter pelo menos um workspace.");
     return;
   }
-  if (confirm("Deseja realmente excluir este workspace?")) {
-    emit("delete-workspace", id);
+  // Abre o painel de confirmação embutido no front-end em vez de usar o confirm() nativo
+  isCreating.value = false;
+  isImportConflict.value = false;
+  workspaceToDelete.value = { id: ws.id, name: ws.name };
+}
+
+function confirmDeleteWorkspace() {
+  if (workspaceToDelete.value) {
+    emit("delete-workspace", workspaceToDelete.value.id);
+    workspaceToDelete.value = null;
   }
+}
+
+function cancelDeleteWorkspace() {
+  workspaceToDelete.value = null;
 }
 
 // --- EXPORTAÇÃO DO WORKSPACE ---
@@ -147,47 +172,24 @@ async function triggerImport() {
       return;
     }
 
-    let finalName = parsed.name;
+    const finalName = parsed.name;
     const nameExists = props.workspaces.some(
       (ws) => ws.name.toLowerCase() === finalName.toLowerCase(),
     );
 
     if (nameExists) {
-      const choice = confirm(
-        `Já existe um workspace chamado "${finalName}".\n\n• OK = Escolher um novo nome\n• Cancelar = Cancelar importação`,
-      );
-
-      if (!choice) return;
-
-      const customName = prompt(
-        "Digite um novo nome exclusivo para o workspace:",
-        `${finalName} (Importado)`,
-      );
-
-      if (!customName || !customName.trim()) {
-        alert("Importação cancelada: Nome inválido.");
-        return;
-      }
-
-      finalName = customName.trim();
-
-      const customExists = props.workspaces.some(
-        (ws) => ws.name.toLowerCase() === finalName.toLowerCase(),
-      );
-
-      if (customExists) {
-        alert("Já existe outro workspace com esse nome. Importação cancelada.");
-        return;
-      }
+      conflictingParsedData.value = parsed;
+      importWorkspaceName.value = `${finalName} (Importado)`;
+      isCreating.value = false;
+      workspaceToDelete.value = null;
+      isImportConflict.value = true;
+      nextTick(() => {
+        importInputRef.value?.focus();
+      });
+      return;
     }
 
-    const newId = `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-    parsed.id = newId;
-    parsed.name = finalName;
-
-    emit("import-workspace", parsed);
-    emit("select-workspace", newId);
-    isDropdownOpen.value = false;
+    finalizeImport(parsed, finalName);
   } catch (err: any) {
     if (err?.name !== "AbortError") {
       alert(
@@ -196,6 +198,44 @@ async function triggerImport() {
       console.error(err);
     }
   }
+}
+
+function confirmImportConflict() {
+  const name = importWorkspaceName.value.trim();
+  if (!name) {
+    alert("Nome inválido.");
+    return;
+  }
+
+  const nameExists = props.workspaces.some(
+    (ws) => ws.name.toLowerCase() === name.toLowerCase(),
+  );
+
+  if (nameExists) {
+    alert("Já existe outro workspace com esse nome. Escolha outro.");
+    return;
+  }
+
+  if (conflictingParsedData.value) {
+    finalizeImport(conflictingParsedData.value, name);
+  }
+  cancelImportConflict();
+}
+
+function cancelImportConflict() {
+  isImportConflict.value = false;
+  conflictingParsedData.value = null;
+  importWorkspaceName.value = "";
+}
+
+function finalizeImport(parsed: Workspace, finalName: string) {
+  const newId = `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+  parsed.id = newId;
+  parsed.name = finalName;
+
+  emit("import-workspace", parsed);
+  emit("select-workspace", newId);
+  isDropdownOpen.value = false;
 }
 </script>
 
@@ -226,8 +266,8 @@ async function triggerImport() {
         <button
           v-if="workspaces.length > 1"
           class="delete-ws-btn"
-          title="Excluir Workspace"
-          @click.stop="handleDelete(ws.id)"
+          title="Delete Workspace"
+          @click.stop="handleDelete(ws)"
         >
           ×
         </button>
@@ -242,7 +282,7 @@ async function triggerImport() {
           @click.stop="exportActiveWorkspace"
           title="Exportar Workspace atual"
         >
-          📤 Export This
+          📤 Export JSON
         </button>
         <button
           class="io-btn"
@@ -255,8 +295,50 @@ async function triggerImport() {
 
       <div class="dropdown-divider"></div>
 
+      <!-- Formulário inline para confirmação de exclusão de workspace -->
+      <div
+        v-if="workspaceToDelete"
+        class="create-form delete-confirm-box"
+        @click.stop
+      >
+        <div class="conflict-msg delete-msg">
+          Delete "{{ workspaceToDelete.name }}"?
+        </div>
+        <div class="create-actions">
+          <button class="btn-delete-confirm" @click="confirmDeleteWorkspace">
+            Delete
+          </button>
+          <button class="btn-cancel" @click="cancelDeleteWorkspace">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário inline para conflito de importação -->
+      <div v-else-if="isImportConflict" class="create-form" @click.stop>
+        <div class="conflict-msg">
+          Workspace already exists. Define a new name:
+        </div>
+        <input
+          ref="importInputRef"
+          v-model="importWorkspaceName"
+          type="text"
+          placeholder="New workspace name..."
+          @keyup.enter="confirmImportConflict"
+          @keyup.esc="cancelImportConflict"
+        />
+        <div class="create-actions">
+          <button class="btn-save" @click="confirmImportConflict">
+            Import
+          </button>
+          <button class="btn-cancel" @click="cancelImportConflict">
+            Cancel
+          </button>
+        </div>
+      </div>
+
       <!-- Formulário inline para criação -->
-      <div v-if="isCreating" class="create-form" @click.stop>
+      <div v-else-if="isCreating" class="create-form" @click.stop>
         <input
           ref="inputRef"
           v-model="newWorkspaceName"
@@ -417,6 +499,17 @@ async function triggerImport() {
   gap: 6px;
 }
 
+.conflict-msg {
+  font-size: 11px;
+  color: #e06c75;
+  margin-bottom: 2px;
+}
+
+.delete-msg {
+  font-weight: 500;
+  word-break: break-all;
+}
+
 .create-form input {
   background-color: #1e1e1e;
   border: 1px solid #0e639c;
@@ -445,6 +538,20 @@ async function triggerImport() {
 
 .btn-save:hover {
   background-color: #1177bb;
+}
+
+.btn-delete-confirm {
+  background-color: #e06c75;
+  color: #fff;
+  border: none;
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.btn-delete-confirm:hover {
+  background-color: #d15762;
 }
 
 .btn-cancel {

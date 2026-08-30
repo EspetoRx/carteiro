@@ -6,7 +6,7 @@ import WorkspaceItem from "./WorkspaceItem.vue";
 const props = defineProps<{
   folder: Folder;
   workspace: Workspace;
-  openRequestIds: string[]; // Recebe IDs das abas abertas
+  openRequestIds: string[];
 }>();
 
 const emit = defineEmits<{
@@ -42,21 +42,21 @@ function getRequests(folderId: string) {
       <div class="folder-actions" @click.stop>
         <button
           class="tiny-btn"
-          title="Nova Subpasta"
+          title="New Subfolder"
           @click="emit('create-folder', folder.id)"
         >
           📁+
         </button>
         <button
           class="tiny-btn"
-          title="Nova Requisição"
+          title="New Request"
           @click="emit('create-request', folder.id)"
         >
           ⚡+
         </button>
         <button
           class="tiny-btn danger"
-          title="Excluir Pasta"
+          title="Delete Folder"
           @click="
             emit('delete-folder', { folderId: folder.id, name: folder.name })
           "
@@ -96,6 +96,7 @@ function getRequests(folderId: string) {
 .folder-container {
   display: flex;
   flex-direction: column;
+  border-radius: 4px;
 }
 
 .folder-header {

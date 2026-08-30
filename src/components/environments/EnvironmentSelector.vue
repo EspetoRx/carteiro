@@ -62,7 +62,7 @@ async function handleExport() {
     <button
       v-if="activeEnvId"
       class="delete-env-btn"
-      title="Excluir Ambiente"
+      title="Delete Environment"
       @click="deleteEnvironment(activeEnvId)"
     >
       ✕

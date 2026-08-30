@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { SavedRequest } from "../../types/sidebar";
 
-const props = defineProps<{
+defineProps<{
   request: SavedRequest;
   isRoot?: boolean;
-  isOpen?: boolean; // Nova propriedade para saber se está aberta
+  isOpen?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -19,7 +19,6 @@ const emit = defineEmits<{
     :class="{ 'root-req': isRoot }"
     @click="emit('open-request', request)"
   >
-    <!-- Bolinha indicadora de aba aberta -->
     <span
       v-if="isOpen"
       class="collection-indicator"
@@ -32,7 +31,7 @@ const emit = defineEmits<{
     <span class="req-name" :title="request.name">{{ request.name }}</span>
     <button
       class="tiny-btn danger req-delete"
-      title="Excluir Requisição"
+      title="Delete Request"
       @click.stop="
         emit('delete-request', { requestId: request.id, name: request.name })
       "

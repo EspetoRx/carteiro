@@ -1,0 +1,91 @@
+:root {
+  --bg-dark: #1e1e1e;
+  --bg-card: #252526;
+  --border-color: #3c3c3c;
+  --text-main: #ffffff;
+  --text-muted: #aaaaaa;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+}
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  min-width: 900px;
+}
+
+.main-body-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.content-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace-wrapper {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.main-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.flex-response-panel {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 12px;
+}
+
+.tabs button {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 8px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.tabs button.active {
+  color: var(--text-main);
+  border-bottom-color: #0e639c;
+}
