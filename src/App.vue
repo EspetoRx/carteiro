@@ -48,9 +48,48 @@ const {
   handleCreateFolder,
   handleDeleteFolder,
   handleCreateRequest,
-  handleDeleteRequest,
+  handleDeleteRequest: deleteRequestFromWorkspace,
   handleImportWorkspace,
-} = useWorkspaces(addNewTab);
+} = useWorkspaces(addNewTab, (requestId) => {
+  tabs.value = tabs.value.map((tab) =>
+    tab.savedRequestId === requestId
+      ? { ...tab, savedRequestId: undefined }
+      : tab,
+  );
+});
+
+function handleDeleteRequest(payload: {
+  workspaceId: string;
+  requestId: string;
+}) {
+  deleteRequestFromWorkspace(payload);
+}
+
+function handleSaveTabToCollection(tabId: string) {
+  const tab = tabs.value.find((item) => item.id === tabId);
+  if (!tab) return;
+
+  const workspace =
+    workspaces.value.find((ws) => ws.id === activeWorkspaceId.value) ||
+    workspaces.value[0];
+  if (!workspace) return;
+
+  const newSavedRequest: SavedRequest = {
+    id: `req-${Date.now()}`,
+    folderId: null,
+    name: tab.name || "New Request",
+    method: tab.method,
+    url: tab.url,
+    reqBody: tab.reqBody,
+    queryParams: JSON.parse(JSON.stringify(tab.queryParams)),
+    headerParams: JSON.parse(JSON.stringify(tab.headerParams)),
+    auth: JSON.parse(JSON.stringify(tab.auth)),
+  };
+
+  workspace.requests.push(newSavedRequest);
+  tab.savedRequestId = newSavedRequest.id;
+  tab.name = newSavedRequest.name;
+}
 
 // 3. Histórico e Envio
 const { clearHistory } = useHistory();
@@ -223,6 +262,7 @@ function confirmSaveRequest(mode: "preserve" | "values") {
               if (tab) saveRequestToFile(tab);
             }
           "
+          @save-to-collection="handleSaveTabToCollection"
           @add="addNewTab()"
           @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
           @rename="({ id, name }) => renameTab(id, name)"

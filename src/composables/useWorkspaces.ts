@@ -29,7 +29,10 @@ const defaultWorkspaces: Workspace[] = [
   },
 ];
 
-export function useWorkspaces(addNewTab: (tabData: any) => void) {
+export function useWorkspaces(
+  addNewTab: (tabData: any) => void,
+  onDeletedSavedRequest?: (requestId: string) => void,
+) {
   const savedData = localStorage.getItem(STORAGE_KEY);
   const workspaces = ref<Workspace[]>(
     savedData ? JSON.parse(savedData) : defaultWorkspaces,
@@ -198,6 +201,8 @@ export function useWorkspaces(addNewTab: (tabData: any) => void) {
     if (ws) {
       ws.requests = ws.requests.filter((r) => r.id !== requestId);
     }
+
+    onDeletedSavedRequest?.(requestId);
   }
 
   function handleImportWorkspace(importedWorkspace: Workspace) {

@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { ref, nextTick, onMounted, onBeforeUnmount, computed } from "vue";
+import {
+  ref,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+  computed,
+  watch,
+} from "vue";
 import type { Tab } from "../types/tab";
 import { getCollectionColor } from "../utils/collectionColors";
 
@@ -14,12 +21,16 @@ const emit = defineEmits<{
   (e: "select", id: string): void;
   (e: "close", id: string, event: Event): void;
   (e: "save-tab", id: string): void;
+  (e: "save-to-collection", id: string): void;
   (e: "add"): void;
   (e: "toggle-sidebar"): void;
   (e: "rename", payload: { id: string; name: string }): void;
 }>();
 
 const scrollContainer = ref<HTMLDivElement | null>(null);
+const canScrollLeft = ref(false);
+const canScrollRight = ref(false);
+const scrollStep = 220;
 const contextMenu = ref<{ tabId: string | null; x: number; y: number }>({
   tabId: null,
   x: 0,
@@ -47,9 +58,32 @@ const editingTabId = ref<string | null>(null);
 const editingTitle = ref<string>("");
 const titleInputRef = ref<HTMLInputElement | null>(null);
 
+function updateScrollButtons() {
+  const container = scrollContainer.value;
+  if (!container) {
+    canScrollLeft.value = false;
+    canScrollRight.value = false;
+    return;
+  }
+
+  const maxScroll = container.scrollWidth - container.clientWidth;
+  canScrollLeft.value = container.scrollLeft > 2;
+  canScrollRight.value = maxScroll > 2 && container.scrollLeft < maxScroll - 2;
+}
+
+function scrollTabs(direction: "left" | "right") {
+  const container = scrollContainer.value;
+  if (!container) return;
+
+  const delta = direction === "left" ? -scrollStep : scrollStep;
+  container.scrollBy({ left: delta, behavior: "smooth" });
+  requestAnimationFrame(updateScrollButtons);
+}
+
 function handleWheel(e: WheelEvent) {
   if (scrollContainer.value) {
     scrollContainer.value.scrollLeft += e.deltaY;
+    updateScrollButtons();
   }
 }
 
@@ -72,6 +106,12 @@ function closeContextMenu() {
 function handleSaveTab() {
   if (!contextMenu.value.tabId) return;
   emit("save-tab", contextMenu.value.tabId);
+  closeContextMenu();
+}
+
+function handleSaveToCollection() {
+  if (!contextMenu.value.tabId) return;
+  emit("save-to-collection", contextMenu.value.tabId);
   closeContextMenu();
 }
 
@@ -114,26 +154,79 @@ function cancelEditing() {
 
 onMounted(() => {
   document.addEventListener("click", closeContextMenu);
+  window.addEventListener("resize", updateScrollButtons);
+  updateScrollButtons();
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", closeContextMenu);
+  window.removeEventListener("resize", updateScrollButtons);
 });
+
+watch(
+  () => props.tabs.length,
+  () => {
+    nextTick(updateScrollButtons);
+  },
+);
+
+watch(
+  () => props.activeTabId,
+  () => {
+    nextTick(() => {
+      const container = scrollContainer.value;
+      if (!container) return;
+
+      const activeTabElement = container.querySelector(
+        `[data-tab-id="${props.activeTabId}"]`,
+      ) as HTMLElement | null;
+
+      if (activeTabElement) {
+        const left = activeTabElement.offsetLeft;
+        const width = activeTabElement.offsetWidth;
+        const containerWidth = container.clientWidth;
+
+        if (left < container.scrollLeft) {
+          container.scrollTo({ left: left - 12, behavior: "smooth" });
+        } else if (left + width > container.scrollLeft + containerWidth) {
+          container.scrollTo({
+            left: left + width - containerWidth + 12,
+            behavior: "smooth",
+          });
+        }
+      }
+
+      updateScrollButtons();
+    });
+  },
+);
 </script>
 
 <template>
   <div class="tabs-shell">
     <div class="tabs-bar">
+      <button
+        v-if="canScrollLeft"
+        class="tabs-scroll-btn tabs-scroll-btn--left"
+        type="button"
+        aria-label="Scroll tabs left"
+        @click="scrollTabs('left')"
+      >
+        ‹
+      </button>
+
       <!-- Área de rolagem das abas -->
       <div
         ref="scrollContainer"
         class="tabs-scroll-area"
+        @scroll="updateScrollButtons"
         @wheel.prevent="handleWheel"
       >
         <div class="tabs-list">
           <div
             v-for="tab in tabs"
             :key="tab.id"
+            :data-tab-id="tab.id"
             class="tab-item"
             :class="{ active: tab.id === activeTabId }"
             @click="handleTabClick(tab, $event)"
@@ -192,6 +285,16 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
+      <button
+        v-if="canScrollRight"
+        class="tabs-scroll-btn tabs-scroll-btn--right"
+        type="button"
+        aria-label="Scroll tabs right"
+        @click="scrollTabs('right')"
+      >
+        ›
+      </button>
+
       <div
         v-if="contextMenu.tabId"
         class="tab-context-menu"
@@ -209,8 +312,26 @@ onBeforeUnmount(() => {
               stroke-linejoin="round"
             />
           </svg>
-          <span>Save request</span>
+          <span>Save JSON</span>
         </button>
+
+        <button
+          v-if="
+            !props.tabs.find((tab) => tab.id === contextMenu.tabId)
+              ?.savedRequestId
+          "
+          class="context-menu-item"
+          @click="handleSaveToCollection"
+        >
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M16 3.5v6.75A1.75 1.75 0 0 1 14.25 12H8.75A1.75 1.75 0 0 1 7 10.25V3.5h9Zm-8.5 0h.5v7.75A3.25 3.25 0 0 0 10.25 14h3.5A3.25 3.25 0 0 0 17 10.75V3.5h.5A1.5 1.5 0 0 1 19 5v15A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3.5Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>Save to Collection</span>
+        </button>
+
         <button class="context-menu-item" @click="handleCloseTab">
           <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
