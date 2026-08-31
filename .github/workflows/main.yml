@@ -4,10 +4,32 @@ on:
   push:
     branches:
       - main
+      - release
   workflow_dispatch:
 
 jobs:
+  sync-readme:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private repository
+        uses: actions/checkout@v4
+
+      - name: Pushes README.md to public repository
+        uses: dmnemec/copy_file_to_another_repo_action@main
+        env:
+          API_TOKEN_GITHUB: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        with:
+          source_file: "README.md"
+          destination_repo: "EspetoRx/carteiro_releases"
+          destination_folder: "/"
+          user_email: "github-actions[bot]@://github.com"
+          user_name: "github-actions[bot]"
+          commit_message: "Update README from private repository"
+
   build-tauri:
+    needs: [sync-readme]
+    if: always() && (needs.sync-readme.result == 'success' || needs.sync-readme.result == 'skipped')
     permissions:
       contents: write
     strategy:
@@ -38,14 +60,15 @@ jobs:
           run_install: false
 
       - name: Get pnpm store directory
+        id: pnpm-cache
         shell: bash
         run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+          echo "store_path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
       - name: Setup pnpm cache
         uses: actions/cache@v4
         with:
-          path: ${{ env.STORE_PATH }}
+          path: ${{ steps.pnpm-cache.outputs.store_path }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
@@ -67,8 +90,10 @@ jobs:
       - name: Run Tauri build
         uses: tauri-apps/tauri-action@v0
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.ref_name == 'main' && secrets.PUBLIC_REPO_TOKEN || secrets.GITHUB_TOKEN }}
         with:
+          owner: ${{ github.ref_name == 'main' && 'EspetoRx' || github.repository_owner }}
+          repo: ${{ github.ref_name == 'main' && 'carteiro_releases' || github.event.repository.name }}
           args: ${{ matrix.args }}
           tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
