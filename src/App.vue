@@ -21,6 +21,7 @@ const {
   closeTabsExcept,
   closeTabsToLeft,
   closeTabsToRight,
+  moveTab,
   workspaces,
   activeWorkspaceId,
   environments,
@@ -130,6 +131,7 @@ const {
           @close-other-tabs="closeTabsExcept"
           @close-tabs-left="closeTabsToLeft"
           @close-tabs-right="closeTabsToRight"
+          @move-tab="moveTab"
           @save-tab="
             (id) => {
               const tab = tabs.find((item) => item.id === id);

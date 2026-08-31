@@ -2,39 +2,70 @@
 
 ## Onde Estamos (Estado Atual do Projeto)
 
-- [x] **Estrutura Base e Layout**: Configuração inicial do ambiente Tauri com tema escuro padrão e layout responsivo principal em `App.vue`.
-- [x] **Sincronização de URL**: Implementação do composable `useUrlSync` para gerenciamento integrado de Query Params e rotas.
-- [x] **Requisições HTTP Nativas**: Integração do comando `invoke` do Tauri com o backend Rust (`send_request`) para execução de chamadas HTTP.
-- [x] **Componente de Parâmetros (`ParamTable.vue`)**: Criação da tabela reutilizável para manipulação de chaves, valores e ativação de itens.
-- [x] **Suporte a Headers Dinâmicos**: Aba de Headers no `RequestPanel.vue` e mapeamento reativo dos cabeçalhos ativos na chamada principal do `App.vue`.
-- [x] **Painel de Resposta (`ResponsePanel.vue`)**: Exibição de status, tempo, abas de Body/Preview e ferramenta de busca interna com contagem e navegação de ocorrências.
-- [x] **Corpo da Requisição (Body)**: Editor dedicado para envio de payloads estruturados em formato JSON em métodos compatíveis (`POST`, `PUT`, `PATCH`).
-- [x] **Autenticação Avançada**: Sistema de Auth (`Bearer Token`, `Basic Auth`, `API Key`) injetando os cabeçalhos apropriados dinamicamente na requisição (`AuthType` / `AuthConfig`).
-- [x] **Exportação de Código & Sidebar (`ExportSidebar.vue` e `codeGenerators.ts`)**: Painel lateral retrátil à direita com geradores de trechos de código para **cURL**, **JavaScript (Fetch e Axios)** e **Python (Requests)** com suporte a cópia rápida.
-- [x] **Gestão e UX de Abas Avançada (`TabBar.vue`)**:
-  - Rolagem horizontal fluida com _mouse wheel_ e barra de rolagem estilizada no padrão dark theme.
-  - Fixação do botão `+` (nova aba) e do botão `</> Code` sem sobreposição de layout.
-  - Regra de fechamento: ocultação automática do botão `✕` quando resta apenas uma aba aberta.
-- [x] **Inicialização Limpa de Abas**: Função `createEmptyTab` garantindo que novas abas iniciem com URL vazia, sem headers pré-definidos, auth zerado e painel de resposta limpo.
-- [x] **Redimensionamento Fluido de Layout**: Transição CSS suave para expansão e recolhimento da barra lateral sem quebras no painel principal.
+- [x] **Estrutura base do app desktop**: Aplicação criada com Vue 3 + Tauri, com shell principal, layout multi-panel e tema escuro consistente.
+- [x] **Requisições HTTP funcionais**: suporte a métodos como `GET`, `POST`, `PUT`, `PATCH` e `DELETE`, com envio direto e tratamento de resposta/erro.
+- [x] **Parâmetros e headers dinâmicos**: tabela reativa para query params, headers e autenticação, com atualização em tempo real no fluxo da requisição.
+- [x] **Painel de resposta avançado**: status HTTP, tempo, preview HTML, body formatado e busca por conteúdo dentro da resposta.
+- [x] **Autenticação por requisição**: suporte a `Bearer Token`, `Basic Auth` e `API Key` com injeção automática dos cabeçalhos corretos.
+- [x] **Workspaces e organização local**: criação de workspaces, pastas, requests salvas e navegação por histórico e coleções.
+- [x] **Ambientes e variáveis de ambiente**: gerenciamento de variáveis persistidas por contexto, com reaproveitamento em requisições e exportações.
+- [x] **Histórico e reuso de cadastros**: seleção de requisições recentes e abertura de demandas salvas diretamente no fluxo principal do app.
+- [x] **Exportação de código**: geração de snippets para cURL, JavaScript e Python, com painel lateral dedicado para cópia rápida.
+- [x] **Gestão de abas rica**: adição, fechamento, duplicação, renomeação, rolagem e reordenação de abas por contexto menu.
+- [x] **Menu de contexto com submenus**: suporte a ações de mover abas para `before` e `after` outras abas abertas, com indicadores visuais e scroll interno quando necessário.
+- [x] **Menu contextual de workspaces e requests**: ações de mover, remover e reorganizar itens de request dentro de pastas ou entre elementos do workspace.
+- [x] **Experiência desktop refinada**: ícones personalizados, branding do app e cabeçalho do app com logo do projeto.
+- [x] **Ajustes de UX**: menus colapsáveis, overflow em contextos longos, layout responsivo e comportamento de fechamento mais consistente.
 
 ---
 
-## Próximos Passos Sugeridos
+## O que foi adicionado recentemente
 
-1. **Persistência Local & Histórico**:
-   - Salvar histórico de requisições executadas localmente (usando o sistema de arquivos do Tauri ou SQLite).
-   - Salvar estado atual das abas ao fechar e reabrir o aplicativo.
+- **Reordenação de abas por contexto**: as abas agora podem ser movidas antes ou depois de outras abas abertas sem sair do menu de contexto.
+- **Submenus expansíveis em menus de contexto**: a experiência passou a suportar navegação mais clara em listas longas, com expansão por clique e scroll interno quando necessário.
+- **Workspaces e collection-like organization**: melhor organização de requests em estruturas de projeto e pastas.
+- **Indicadores visuais de coleção**: abas e itens com marcação visual quando vinculados a uma origem de coleção/save.
+- **Branding do app**: o logo do projeto foi incorporado ao cabeçalho e ao ícone do aplicativo.
+- **README e documentação**: descrição mais completa da aplicação, stack tecnológica e instruções de uso/download de binários.
 
-2. **Gerenciador de Ambientes (Variables / Environments)**:
-   - Criar suporte a variáveis globais e de ambiente (ex: `{{baseUrl}}`, `{{token}}`) para reaproveitamento em URLs, Headers e Payloads.
+---
 
-3. **Suporte a Novos Formatos de Body**:
-   - Expandir a aba de Body para aceitar `multipart/form-data` e `x-www-form-urlencoded` além de JSON bruto.
+## Próximos Passos Planejados
 
-4. **Gerenciamento de Cookies e Redirects**:
-   - Visualização e armazenamento de cookies retornados pelas respostas.
-   - Opções de configuração por requisição (ex: seguir redirecionamentos automaticamente, ignorar erros de SSL).
+1. **Persistência real do estado do app**
+   - salvar workspaces, tabs, histórico e ambientes em disco
+   - restaurar automaticamente o estado ao abrir o aplicativo
 
-5. **Visualização Expandida de Respostas**:
-   - Suporte para download direto do arquivo de resposta (ex: imagens, PDFs, ZIPs) e preview de imagens na aba de preview.
+2. **Melhor gerenciamento de collections e imports**
+   - exportação/serialização mais robusta de coleções
+   - importação de JSON/collection formats externos
+   - sincronização visual entre requisições salvas e abas ativas
+
+3. **Expansão de autenticação e protocolos**
+   - suporte a OAuth, client credentials e cookies por requisição
+   - manutenção de sessões e tokens reutilizáveis
+
+4. **Tipagem e editor de payloads mais avançados**
+   - suporte a `multipart/form-data`, `x-www-form-urlencoded` e arquivos
+   - validação visual e formatação para JSON/XML/Texto
+
+5. **Resposta e desenvolvimento de preview**
+   - download de arquivos retornados
+   - preview de imagens, PDFs e respostas binárias
+   - comparador de respostas e histórico de execução
+
+6. **Qualidade de vida e produtividade**
+   - atalhos de teclado para navegação entre abas e envio de requests
+   - filtros por workspace, método, status e texto
+   - melhorias nas ações de duplicação, organização e busca
+
+7. **Entrega e distribuição**
+   - preparação para releases mais estáveis
+   - geração de binários por plataforma com notas de versão
+   - revisão de compatibilidade e regressões antes do próximo release
+
+---
+
+## Resumo
+
+O projeto já consolidou o fluxo principal de cliente HTTP desktop e passou a focar em organização, produtividade e estabilidade operacional. A próxima etapa é transformar a base funcional em uma ferramenta mais robusta, persistente e pronta para uso diário com melhor ergonomia, coleções e distribuição.

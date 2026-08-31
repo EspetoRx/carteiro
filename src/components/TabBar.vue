@@ -23,6 +23,12 @@ const emit = defineEmits<{
   (e: "close-other-tabs", id: string): void;
   (e: "close-tabs-left", id: string): void;
   (e: "close-tabs-right", id: string): void;
+  (
+    e: "move-tab",
+    id: string,
+    targetId: string,
+    position: "before" | "after",
+  ): void;
   (e: "save-tab", id: string): void;
   (e: "save-to-collection", id: string): void;
   (e: "duplicate-tab", id: string): void;
@@ -40,6 +46,9 @@ const contextMenu = ref<{ tabId: string | null; x: number; y: number }>({
   x: 0,
   y: 0,
 });
+const showMoveTabMenu = ref(false);
+const showBeforeMenu = ref(false);
+const showAfterMenu = ref(false);
 
 const activeTab = computed(() => {
   return (
@@ -49,6 +58,11 @@ const activeTab = computed(() => {
 
 const currentContextTab = computed(() => {
   return props.tabs.find((tab) => tab.id === contextMenu.value.tabId) || null;
+});
+
+const otherTabs = computed(() => {
+  if (!contextMenu.value.tabId) return [];
+  return props.tabs.filter((tab) => tab.id !== contextMenu.value.tabId);
 });
 
 const hasTabsToLeft = computed(() => {
@@ -123,10 +137,35 @@ function openContextMenu(tab: Tab, event: MouseEvent) {
     x: event.clientX,
     y: event.clientY,
   };
+  showMoveTabMenu.value = false;
+  showBeforeMenu.value = false;
+  showAfterMenu.value = false;
 }
 
 function closeContextMenu() {
   contextMenu.value.tabId = null;
+  showMoveTabMenu.value = false;
+  showBeforeMenu.value = false;
+  showAfterMenu.value = false;
+}
+
+function toggleMoveTabMenu() {
+  if (!contextMenu.value.tabId) return;
+  showMoveTabMenu.value = !showMoveTabMenu.value;
+  if (!showMoveTabMenu.value) {
+    showBeforeMenu.value = false;
+    showAfterMenu.value = false;
+  }
+}
+
+function toggleBeforeMenu() {
+  showBeforeMenu.value = !showBeforeMenu.value;
+  if (showBeforeMenu.value) showAfterMenu.value = false;
+}
+
+function toggleAfterMenu() {
+  showAfterMenu.value = !showAfterMenu.value;
+  if (showAfterMenu.value) showBeforeMenu.value = false;
 }
 
 function handleSaveTab() {
@@ -168,6 +207,12 @@ function handleCloseTabsRight() {
 function handleCloseTab() {
   if (!contextMenu.value.tabId) return;
   emit("close", contextMenu.value.tabId, new Event("context-menu-close"));
+  closeContextMenu();
+}
+
+function handleMoveTab(targetId: string, position: "before" | "after") {
+  if (!contextMenu.value.tabId) return;
+  emit("move-tab", contextMenu.value.tabId, targetId, position);
   closeContextMenu();
 }
 
@@ -433,6 +478,113 @@ watch(
           </svg>
           <span>Close tabs to right</span>
         </button>
+
+        <div v-if="otherTabs.length > 0" class="context-menu-subsection">
+          <button class="context-menu-item" @click="toggleMoveTabMenu">
+            <svg
+              class="context-menu-icon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 7h8M8 12h8M8 17h5M4 7h.01M4 12h.01M4 17h.01"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>Move tab</span>
+          </button>
+
+          <div v-if="showMoveTabMenu" class="context-menu-submenu">
+            <div class="context-menu-subsection">
+              <button
+                class="context-menu-item submenu-item"
+                @click.stop="toggleBeforeMenu"
+              >
+                <span class="context-menu-label">
+                  <span class="context-menu-icon">⤴️</span>
+                  <span>Before</span>
+                </span>
+              </button>
+
+              <div
+                v-if="showBeforeMenu"
+                class="context-menu-submenu context-menu-submenu--nested"
+              >
+                <button
+                  v-for="tab in otherTabs"
+                  :key="tab.id"
+                  class="context-menu-item submenu-item"
+                  @click="handleMoveTab(tab.id, 'before')"
+                >
+                  <span class="context-menu-label">
+                    <span
+                      v-if="tab.savedRequestId"
+                      class="collection-indicator submenu-dot"
+                      :style="{
+                        backgroundColor: getCollectionColor(tab.savedRequestId),
+                        boxShadow: `0 0 6px ${getCollectionColor(tab.savedRequestId)}`,
+                      }"
+                      aria-hidden="true"
+                    ></span>
+                    <span
+                      class="tab-method-badge small"
+                      :class="tab.method.toLowerCase()"
+                    >
+                      {{ tab.method }}
+                    </span>
+                    <span>{{ getTabLabel(tab) }}</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="context-menu-subsection">
+              <button
+                class="context-menu-item submenu-item"
+                @click.stop="toggleAfterMenu"
+              >
+                <span class="context-menu-label">
+                  <span class="context-menu-icon">⤵️</span>
+                  <span>After</span>
+                </span>
+              </button>
+
+              <div
+                v-if="showAfterMenu"
+                class="context-menu-submenu context-menu-submenu--nested"
+              >
+                <button
+                  v-for="tab in otherTabs"
+                  :key="tab.id"
+                  class="context-menu-item submenu-item"
+                  @click="handleMoveTab(tab.id, 'after')"
+                >
+                  <span class="context-menu-label">
+                    <span
+                      v-if="tab.savedRequestId"
+                      class="collection-indicator submenu-dot"
+                      :style="{
+                        backgroundColor: getCollectionColor(tab.savedRequestId),
+                        boxShadow: `0 0 6px ${getCollectionColor(tab.savedRequestId)}`,
+                      }"
+                      aria-hidden="true"
+                    ></span>
+                    <span
+                      class="tab-method-badge small"
+                      :class="tab.method.toLowerCase()"
+                    >
+                      {{ tab.method }}
+                    </span>
+                    <span>{{ getTabLabel(tab) }}</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <button
           v-if="hasCloseableTabs"
