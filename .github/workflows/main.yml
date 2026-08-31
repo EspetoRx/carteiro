@@ -133,7 +133,6 @@ jobs:
         with:
           owner: ${{ github.ref_name == 'main' && 'EspetoRx' || github.repository_owner }}
           repo: ${{ github.ref_name == 'main' && 'carteiro_releases' || github.event.repository.name }}
-          targetCommitish: ${{ github.ref_name == 'main' && 'main' || github.event.repository.default_branch }}
           args: ${{ matrix.args }}
           tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
