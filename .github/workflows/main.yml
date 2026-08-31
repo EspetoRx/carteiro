@@ -4,11 +4,12 @@ on:
   push:
     branches:
       - main
+      - release
   workflow_dispatch:
 
 jobs:
-  # Job 1: Atualiza apenas o README no repositório público
   sync-readme:
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout private repository
@@ -26,9 +27,9 @@ jobs:
           user_name: "github-actions[bot]"
           commit_message: "Update README from private repository"
 
-  # Job 2: Compila o app Tauri e joga as Releases no repositório público
   build-tauri:
-    needs: sync-readme
+    needs: [sync-readme]
+    if: always() && (needs.sync-readme.result == 'success' || needs.sync-readme.result == 'skipped')
     permissions:
       contents: write
     strategy:
@@ -89,13 +90,12 @@ jobs:
       - name: Run Tauri build
         uses: tauri-apps/tauri-action@v0
         env:
-          # Usando o token personalizado para que ele publique no repositório público externo
-          GITHUB_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.ref_name == 'main' && secrets.PUBLIC_REPO_TOKEN || secrets.GITHUB_TOKEN }}
         with:
-          owner: "EspetoRx" #
-          repo: "carteiro_releases" #
+          owner: ${{ github.ref_name == 'main' && 'EspetoRx' || github.repository_owner }}
+          repo: ${{ github.ref_name == 'main' && 'carteiro_releases' || github.event.repository.name }}
           args: ${{ matrix.args }}
           tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
-          releaseDraft: true # Mantém como rascunho para você revisar e publicar manualmente se quiser
+          releaseDraft: true
           prerelease: false
