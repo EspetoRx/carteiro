@@ -37,7 +37,7 @@ jobs:
       matrix:
         include:
           - platform: macos-latest
-            args: --target universal-apple-darwin
+            args: ""
           - platform: ubuntu-latest
             args: ""
           - platform: windows-latest
@@ -75,8 +75,6 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin, x86_64-apple-darwin' || '' }}
 
       - name: Install dependencies (Ubuntu only)
         if: matrix.platform == 'ubuntu-latest'
@@ -86,6 +84,53 @@ jobs:
 
       - name: Install frontend dependencies
         run: pnpm install --unsafe-perm
+
+      - name: Ensure Tauri icon assets exist
+        run: |
+          python3 -m pip install pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+
+          base = 'src/assets/carteiro.png'
+          out_dir = 'src-tauri/icons'
+          os.makedirs(out_dir, exist_ok=True)
+
+          if not os.path.exists(base):
+              raise FileNotFoundError(f'Missing source image: {base}')
+
+          img = Image.open(base).convert('RGBA')
+
+          # core Tauri icons
+          for name, size in [
+              ('32x32.png', (32, 32)),
+              ('128x128.png', (128, 128)),
+              ('128x128@2x.png', (256, 256)),
+              ('icon.png', (1024, 1024)),
+          ]:
+              path = os.path.join(out_dir, name)
+              if not os.path.exists(path):
+                  img.resize(size, Image.Resampling.LANCZOS).save(path)
+
+          # required Windows installer assets
+          for name, size in [
+              ('StoreLogo.png', (50, 50)),
+              ('icon.ico', (256, 256)),
+          ]:
+              path = os.path.join(out_dir, name)
+              if not os.path.exists(path):
+                  if name.endswith('.ico'):
+                      img.resize(size, Image.Resampling.LANCZOS).save(path, format='ICO')
+                  else:
+                      img.resize(size, Image.Resampling.LANCZOS).save(path)
+
+          for size in [30, 44, 71, 89, 107, 142, 150, 284, 310]:
+              path = os.path.join(out_dir, f'Square{size}x{size}Logo.png')
+              if not os.path.exists(path):
+                  img.resize((size, size), Image.Resampling.LANCZOS).save(path)
+
+          print('Tauri icon assets ready')
+          PY
 
       - name: Run Tauri build
         uses: tauri-apps/tauri-action@v0
