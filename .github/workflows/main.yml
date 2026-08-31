@@ -10,6 +10,8 @@ on:
 
 jobs:
   build-tauri:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -52,6 +54,8 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin, x86_64-apple-darwin' || '' }}
 
       - name: Install dependencies (Ubuntu only)
         if: matrix.platform == 'ubuntu-22_04'
@@ -70,5 +74,5 @@ jobs:
           args: ${{ matrix.args }}
           tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
-          includeReleaseDraft: true
+          releaseDraft: true
           prerelease: false
