@@ -165,6 +165,7 @@ jobs:
           rm -rf /tmp/carteiro_releases
           git clone "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/EspetoRx/carteiro_releases.git" /tmp/carteiro_releases
 
+          # 1. Copia apenas arquivos de instalação finais (exclui scripts e binários avulsos)
           find src-tauri/target -type f \( \
             -iname "*.dmg" -o \
             -iname "*.zip" -o \
@@ -174,7 +175,7 @@ jobs:
             -iname "*.deb" -o \
             -iname "*.rpm" -o \
             -iname "*.tar.gz" \
-          \) -exec cp -f {} /tmp/carteiro_releases/ \;
+          \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} /tmp/carteiro_releases/ \;
 
           if [ -d "src-tauri/target/release/bundle" ]; then
             find src-tauri/target/release/bundle -type f \( \
@@ -186,11 +187,15 @@ jobs:
               -iname "*.deb" -o \
               -iname "*.rpm" -o \
               -iname "*.tar.gz" \
-            \) -exec cp -f {} /tmp/carteiro_releases/ \;
+            \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} /tmp/carteiro_releases/ \;
           fi
 
           cd /tmp/carteiro_releases
           git pull --rebase origin main || true
+
+          # 2. Remove automaticamente do repositório público arquivos antigos indesejados caso já existam lá
+          find . -maxdepth 1 -type f \( -name "*build-script*" -o -name "*build_script*" \) -exec git rm -f {} + || true
+
           git add .
 
           if git diff --cached --quiet; then
@@ -198,5 +203,5 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Sync build artifacts from private repository"
+          git commit -m "Sync clean build artifacts and remove build scripts"
           git push origin HEAD:main
