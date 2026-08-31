@@ -10,13 +10,15 @@ on:
 
 jobs:
   build-tauri:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: macos-latest
             args: --target universal-apple-darwin
-          - platform: ubuntu-22_04
+          - platform: ubuntu-latest
             args: ""
           - platform: windows-latest
             args: ""
@@ -29,10 +31,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v3
+        uses: pnpm/action-setup@v4
         with:
           version: latest
           run_install: false
@@ -52,15 +54,17 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin, x86_64-apple-darwin' || '' }}
 
       - name: Install dependencies (Ubuntu only)
-        if: matrix.platform == 'ubuntu-22_04'
+        if: matrix.platform == 'ubuntu-latest'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
-      - name: Install frontend dependencies & Build
-        run: pnpm install
+      - name: Install frontend dependencies
+        run: pnpm install --unsafe-perm
 
       - name: Run Tauri build
         uses: tauri-apps/tauri-action@v0
@@ -68,4 +72,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           args: ${{ matrix.args }}
-          projectPath: "./src-tauri"
+          tagName: app-v__VERSION__
+          releaseName: "App v__VERSION__"
+          releaseDraft: true
+          prerelease: false
