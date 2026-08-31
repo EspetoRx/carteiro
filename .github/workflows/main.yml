@@ -146,9 +146,32 @@ jobs:
           releaseDraft: true
           prerelease: false
 
-      - name: Sync generated build files to public repository
-        if: github.ref_name == 'main'
-        shell: bash
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tauri-binaries-${{ matrix.platform }}
+          path: |
+            src-tauri/target/**/*.dmg
+            src-tauri/target/**/*.zip
+            src-tauri/target/**/*.exe
+            src-tauri/target/**/*.msi
+            src-tauri/target/**/*.AppImage
+            src-tauri/target/**/*.deb
+            src-tauri/target/**/*.rpm
+            src-tauri/target/**/*.tar.gz
+
+  sync-releases:
+    needs: [build-tauri]
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/all-artifacts
+          merge-multiple: true
+
+      - name: Sync clean build files to public repository
         env:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
@@ -168,11 +191,11 @@ jobs:
           cd /tmp/carteiro_releases
           git pull --rebase origin main || true
 
-          # Apaga todos os arquivos existentes (mantendo a pasta .git interna)
+          # Apaga tudo do repositório público antes de subir a nova build
           find . -maxdepth 1 ! -name '.' ! -name '.git' -exec rm -rf {} +
 
-          # Copia apenas os instaladores e pacotes finais válidos da build atual
-          find /home/runner/work/${{ github.event.repository.name }}/${{ github.event.repository.name }}/src-tauri/target -type f \( \
+          # Copia apenas os instaladores válidos, ignorando qualquer build-script
+          find /tmp/all-artifacts -type f \( \
             -iname "*.dmg" -o \
             -iname "*.zip" -o \
             -iname "*.exe" -o \
@@ -181,20 +204,7 @@ jobs:
             -iname "*.deb" -o \
             -iname "*.rpm" -o \
             -iname "*.tar.gz" \
-          \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} /tmp/carteiro_releases/ \;
-
-          if [ -d "/home/runner/work/${{ github.event.repository.name }}/${{ github.event.repository.name }}/src-tauri/target/release/bundle" ]; then
-            find /home/runner/work/${{ github.event.repository.name }}/${{ github.event.repository.name }}/src-tauri/target/release/bundle -type f \( \
-              -iname "*.dmg" -o \
-              -iname "*.zip" -o \
-              -iname "*.exe" -o \
-              -iname "*.msi" -o \
-              -iname "*.AppImage" -o \
-              -iname "*.deb" -o \
-              -iname "*.rpm" -o \
-              -iname "*.tar.gz" \
-            \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} /tmp/carteiro_releases/ \;
-          fi
+          \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} . \;
 
           git add .
 
