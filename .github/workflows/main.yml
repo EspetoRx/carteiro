@@ -165,8 +165,14 @@ jobs:
           rm -rf /tmp/carteiro_releases
           git clone "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/EspetoRx/carteiro_releases.git" /tmp/carteiro_releases
 
-          # 1. Copia apenas arquivos de instalação finais (exclui scripts e binários avulsos)
-          find src-tauri/target -type f \( \
+          cd /tmp/carteiro_releases
+          git pull --rebase origin main || true
+
+          # Apaga todos os arquivos existentes (mantendo a pasta .git interna)
+          find . -maxdepth 1 ! -name '.' ! -name '.git' -exec rm -rf {} +
+
+          # Copia apenas os instaladores e pacotes finais válidos da build atual
+          find /home/runner/work/${{ github.event.repository.name }}/${{ github.event.repository.name }}/src-tauri/target -type f \( \
             -iname "*.dmg" -o \
             -iname "*.zip" -o \
             -iname "*.exe" -o \
@@ -177,8 +183,8 @@ jobs:
             -iname "*.tar.gz" \
           \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} /tmp/carteiro_releases/ \;
 
-          if [ -d "src-tauri/target/release/bundle" ]; then
-            find src-tauri/target/release/bundle -type f \( \
+          if [ -d "/home/runner/work/${{ github.event.repository.name }}/${{ github.event.repository.name }}/src-tauri/target/release/bundle" ]; then
+            find /home/runner/work/${{ github.event.repository.name }}/${{ github.event.repository.name }}/src-tauri/target/release/bundle -type f \( \
               -iname "*.dmg" -o \
               -iname "*.zip" -o \
               -iname "*.exe" -o \
@@ -190,12 +196,6 @@ jobs:
             \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} /tmp/carteiro_releases/ \;
           fi
 
-          cd /tmp/carteiro_releases
-          git pull --rebase origin main || true
-
-          # 2. Remove automaticamente do repositório público arquivos antigos indesejados caso já existam lá
-          find . -maxdepth 1 -type f \( -name "*build-script*" -o -name "*build_script*" \) -exec git rm -f {} + || true
-
           git add .
 
           if git diff --cached --quiet; then
@@ -203,5 +203,5 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Sync clean build artifacts and remove build scripts"
+          git commit -m "Clean old artifacts and sync new build release files"
           git push origin HEAD:main
