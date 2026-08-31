@@ -7,7 +7,28 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Job 1: Atualiza apenas o README no repositório público
+  sync-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private repository
+        uses: actions/checkout@v4
+
+      - name: Pushes README.md to public repository
+        uses: dmnemec/copy_file_to_another_repo_action@main
+        env:
+          API_TOKEN_GITHUB: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        with:
+          source_file: "README.md"
+          destination_repo: "EspetoRx/carteiro_releases"
+          destination_folder: "/"
+          user_email: "github-actions[bot]@://github.com"
+          user_name: "github-actions[bot]"
+          commit_message: "Update README from private repository"
+
+  # Job 2: Compila o app Tauri e joga as Releases no repositório público
   build-tauri:
+    needs: sync-readme
     permissions:
       contents: write
     strategy:
@@ -38,14 +59,15 @@ jobs:
           run_install: false
 
       - name: Get pnpm store directory
+        id: pnpm-cache
         shell: bash
         run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+          echo "store_path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
       - name: Setup pnpm cache
         uses: actions/cache@v4
         with:
-          path: ${{ env.STORE_PATH }}
+          path: ${{ steps.pnpm-cache.outputs.store_path }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
@@ -67,10 +89,13 @@ jobs:
       - name: Run Tauri build
         uses: tauri-apps/tauri-action@v0
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Usando o token personalizado para que ele publique no repositório público externo
+          GITHUB_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         with:
+          owner: "EspetoRx" #
+          repo: "carteiro_releases" #
           args: ${{ matrix.args }}
           tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
-          releaseDraft: true
+          releaseDraft: true # Mantém como rascunho para você revisar e publicar manualmente se quiser
           prerelease: false
