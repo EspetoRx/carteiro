@@ -15,17 +15,35 @@ jobs:
       - name: Checkout private repository
         uses: actions/checkout@v4
 
-      - name: Pushes README.md to public repository
-        uses: dmnemec/copy_file_to_another_repo_action@main
+      - name: Push README.md to public repository
         env:
-          API_TOKEN_GITHUB: ${{ secrets.PUBLIC_REPO_TOKEN }}
-        with:
-          source_file: "README.md"
-          destination_repo: "EspetoRx/carteiro_releases"
-          destination_folder: "/"
-          user_email: "github-actions[bot]@://github.com"
-          user_name: "github-actions[bot]"
-          commit_message: "Update README from private repository"
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          set -e
+
+          if [ -z "$PUBLIC_REPO_TOKEN" ]; then
+            echo "PUBLIC_REPO_TOKEN not configured; skipping README sync."
+            exit 0
+          fi
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          rm -rf /tmp/carteiro_releases
+          git clone "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/EspetoRx/carteiro_releases.git" /tmp/carteiro_releases
+
+          cp README.md /tmp/carteiro_releases/README.md
+
+          cd /tmp/carteiro_releases
+          git add README.md
+
+          if git diff --cached --quiet; then
+            echo "README.md already up to date; skipping push."
+            exit 0
+          fi
+
+          git commit -m "Update README from private repository"
+          git push origin HEAD:main
 
   build-tauri:
     needs: [sync-readme]
