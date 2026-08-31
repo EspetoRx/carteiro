@@ -11,11 +11,14 @@ jobs:
   sync-readme:
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
+    outputs:
+      public_sha: ${{ steps.sync.outputs.public_sha }}
     steps:
       - name: Checkout private repository
         uses: actions/checkout@v4
 
       - name: Push README and logo to public repository
+        id: sync
         env:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
@@ -23,6 +26,7 @@ jobs:
 
           if [ -z "$PUBLIC_REPO_TOKEN" ]; then
             echo "PUBLIC_REPO_TOKEN not configured; skipping README sync."
+            echo "public_sha=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -40,15 +44,19 @@ jobs:
 
           if git diff --cached --quiet; then
             echo "README and logo already up to date; skipping push."
+            echo "public_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           git commit -m "Update README and logo from private repository"
           git push origin HEAD:main
+          echo "public_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build-tauri:
     needs: [sync-readme]
     if: always() && (needs.sync-readme.result == 'success' || needs.sync-readme.result == 'skipped')
+    env:
+      RELEASE_TARGET_COMMITISH: ${{ github.ref_name == 'main' && needs.sync-readme.outputs.public_sha != '' && needs.sync-readme.outputs.public_sha || github.sha }}
     permissions:
       contents: write
     strategy:
@@ -133,6 +141,7 @@ jobs:
         with:
           owner: ${{ github.ref_name == 'main' && 'EspetoRx' || github.repository_owner }}
           repo: ${{ github.ref_name == 'main' && 'carteiro_releases' || github.event.repository.name }}
+          targetCommitish: ${{ env.RELEASE_TARGET_COMMITISH }}
           args: ${{ matrix.args }}
           tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
