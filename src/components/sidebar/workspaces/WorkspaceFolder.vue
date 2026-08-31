@@ -249,6 +249,13 @@ onBeforeUnmount(() => {
   overflow-x: hidden;
 }
 
+.context-menu-subsection {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow: hidden;
+}
+
 .context-menu-item {
   background: transparent;
   color: #e7e7e7;
