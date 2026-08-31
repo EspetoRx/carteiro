@@ -385,6 +385,10 @@ onBeforeUnmount(() => {
   border-left: 1px solid rgba(255, 255, 255, 0.08);
   margin-left: 8px;
   margin-top: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
 }
 
 .submenu-item {

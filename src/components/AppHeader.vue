@@ -78,7 +78,10 @@ onUnmounted(() => {
 <template>
   <header class="app-header">
     <div class="header-left">
-      <span class="app-title">Carteiro ✉️</span>
+      <div class="title-with-logo">
+        <img class="app-logo" src="../assets/carteiro.png" alt="Carteiro" />
+        <span class="app-title">Carteiro</span>
+      </div>
 
       <div class="menu-dropdown-container">
         <button

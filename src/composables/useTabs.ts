@@ -262,6 +262,26 @@ export function useTabs() {
     }
   }
 
+  function moveTab(id: string, targetId: string, position: "before" | "after") {
+    const fromIndex = tabs.value.findIndex((item) => item.id === id);
+    const targetIndex = tabs.value.findIndex((item) => item.id === targetId);
+
+    if (fromIndex === -1 || targetIndex === -1 || fromIndex === targetIndex) {
+      return;
+    }
+
+    const reorderedTabs = [...tabs.value];
+    const [movedTab] = reorderedTabs.splice(fromIndex, 1);
+    const nextTargetIndex = reorderedTabs.findIndex(
+      (item) => item.id === targetId,
+    );
+    const insertIndex =
+      position === "before" ? nextTargetIndex : nextTargetIndex + 1;
+
+    reorderedTabs.splice(insertIndex, 0, movedTab);
+    tabs.value = reorderedTabs;
+  }
+
   function getTabLabel(tab: Tab): string {
     if (tab.name && tab.name !== "New Request") return tab.name;
     if (!tab.url) return "New Request";
@@ -287,6 +307,7 @@ export function useTabs() {
     closeTabsExcept,
     closeTabsToLeft,
     closeTabsToRight,
+    moveTab,
     getTabLabel,
   };
 }
