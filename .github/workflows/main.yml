@@ -15,7 +15,7 @@ jobs:
       - name: Checkout private repository
         uses: actions/checkout@v4
 
-      - name: Push README.md to public repository
+      - name: Push README and logo to public repository
         env:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
@@ -33,16 +33,17 @@ jobs:
           git clone "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/EspetoRx/carteiro_releases.git" /tmp/carteiro_releases
 
           cp README.md /tmp/carteiro_releases/README.md
+          cp src/assets/carteiro.png /tmp/carteiro_releases/carteiro.png
 
           cd /tmp/carteiro_releases
-          git add README.md
+          git add README.md carteiro.png
 
           if git diff --cached --quiet; then
-            echo "README.md already up to date; skipping push."
+            echo "README and logo already up to date; skipping push."
             exit 0
           fi
 
-          git commit -m "Update README from private repository"
+          git commit -m "Update README and logo from private repository"
           git push origin HEAD:main
 
   build-tauri:
