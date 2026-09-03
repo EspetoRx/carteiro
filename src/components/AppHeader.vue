@@ -25,13 +25,20 @@ const emit = defineEmits<{
 }>();
 
 const openMenu = ref<string | null>(null);
+const isAppearanceOpen = ref(false);
 
 function toggleMenu(menu: string) {
   openMenu.value = openMenu.value === menu ? null : menu;
+  if (menu !== "view") isAppearanceOpen.value = false;
 }
 
 function closeMenus() {
   openMenu.value = null;
+  isAppearanceOpen.value = false;
+}
+
+function toggleAppearance() {
+  isAppearanceOpen.value = !isAppearanceOpen.value;
 }
 
 function run(action: () => void) {
@@ -50,6 +57,18 @@ function handleCloseAllTabs() {
 function handleTheme(mode: "dark" | "light" | "system") {
   emit("set-theme", mode);
   closeMenus();
+}
+
+function executeEditCommand(command: string) {
+  document.execCommand(command);
+}
+
+function enterFullScreen() {
+  document.documentElement.requestFullscreen?.();
+}
+
+function closeWindow() {
+  window.close();
 }
 
 function handleDocumentClick(event: MouseEvent) {
@@ -82,7 +101,8 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click="run(() => undefined)"
           >
-            About Carteiro
+            <span class="menu-icon">ⓘ</span>
+            <span>About Carteiro</span>
           </button>
           <div class="dropdown-divider"></div>
           <button
@@ -90,36 +110,40 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click="run(() => undefined)"
           >
-            Services
+            <span class="menu-icon">⚙</span>
+            <span>Services</span>
           </button>
           <button
             class="dropdown-item"
             type="button"
             @click="run(() => undefined)"
           >
-            Hide Carteiro
+            <span class="menu-icon">◉</span>
+            <span>Hide Carteiro</span>
+            <span class="menu-shortcut">Cmd/Ctrl+H</span>
           </button>
           <button
             class="dropdown-item"
             type="button"
             @click="run(() => undefined)"
           >
-            Hide Others
+            <span class="menu-icon">◎</span>
+            <span>Hide Others</span>
+            <span class="menu-shortcut">Cmd/Ctrl+Alt+H</span>
           </button>
           <button
             class="dropdown-item"
             type="button"
             @click="run(() => undefined)"
           >
-            Show All
+            <span class="menu-icon">◉</span>
+            <span>Show All</span>
           </button>
           <div class="dropdown-divider"></div>
-          <button
-            class="dropdown-item"
-            type="button"
-            @click="run(() => window.close())"
-          >
-            Quit Carteiro
+          <button class="dropdown-item" type="button" @click="run(closeWindow)">
+            <span class="menu-icon">⏻</span>
+            <span>Quit Carteiro</span>
+            <span class="menu-shortcut">Cmd/Ctrl+Q</span>
           </button>
         </div>
       </div>
@@ -140,7 +164,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('new-tab'))"
             >
-              New Request <span class="menu-shortcut">Cmd/Ctrl+N</span>
+              <span class="menu-icon">＋</span>
+              <span>New Request</span>
+              <span class="menu-shortcut">Cmd/Ctrl+N</span>
             </button>
             <button
               class="dropdown-item"
@@ -148,7 +174,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               :disabled="tabCount <= 1"
               @click="run(handleCloseTab)"
             >
-              Close Request <span class="menu-shortcut">Cmd/Ctrl+W</span>
+              <span class="menu-icon">×</span>
+              <span>Close Request</span>
+              <span class="menu-shortcut">Cmd/Ctrl+W</span>
             </button>
             <button
               class="dropdown-item"
@@ -156,7 +184,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               :disabled="tabCount <= 1"
               @click="run(handleCloseAllTabs)"
             >
-              Close All Other Requests
+              <span class="menu-icon">▣</span>
+              <span>Close All Other Requests</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+W</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -164,14 +194,18 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('open'))"
             >
-              Open Request... <span class="menu-shortcut">Cmd/Ctrl+O</span>
+              <span class="menu-icon">▱</span>
+              <span>Open Request...</span>
+              <span class="menu-shortcut">Cmd/Ctrl+O</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
               @click="run(() => emit('save'))"
             >
-              Save Request <span class="menu-shortcut">Cmd/Ctrl+S</span>
+              <span class="menu-icon">▣</span>
+              <span>Save Request</span>
+              <span class="menu-shortcut">Cmd/Ctrl+S</span>
             </button>
             <button
               v-if="canSaveToCollection"
@@ -179,7 +213,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('save-to-collection'))"
             >
-              Save to Collection
+              <span class="menu-icon">▤</span>
+              <span>Save to Collection</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Shift+S</span>
             </button>
           </div>
         </div>
@@ -197,45 +233,57 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             <button
               class="dropdown-item"
               type="button"
-              @click="run(() => document.execCommand('undo'))"
+              @click="run(() => executeEditCommand('undo'))"
             >
-              Undo <span class="menu-shortcut">Cmd/Ctrl+Z</span>
+              <span class="menu-icon">↶</span>
+              <span>Undo</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Z</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
-              @click="run(() => document.execCommand('redo'))"
+              @click="run(() => executeEditCommand('redo'))"
             >
-              Redo <span class="menu-shortcut">Cmd/Ctrl+Shift+Z</span>
+              <span class="menu-icon">↷</span>
+              <span>Redo</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Shift+Z</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
               class="dropdown-item"
               type="button"
-              @click="run(() => document.execCommand('cut'))"
+              @click="run(() => executeEditCommand('cut'))"
             >
-              Cut
+              <span class="menu-icon">✂</span>
+              <span>Cut</span>
+              <span class="menu-shortcut">Cmd/Ctrl+X</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
-              @click="run(() => document.execCommand('copy'))"
+              @click="run(() => executeEditCommand('copy'))"
             >
-              Copy
+              <span class="menu-icon">▣</span>
+              <span>Copy</span>
+              <span class="menu-shortcut">Cmd/Ctrl+C</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
-              @click="run(() => document.execCommand('paste'))"
+              @click="run(() => executeEditCommand('paste'))"
             >
-              Paste
+              <span class="menu-icon">▧</span>
+              <span>Paste</span>
+              <span class="menu-shortcut">Cmd/Ctrl+V</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
-              @click="run(() => document.execCommand('selectAll'))"
+              @click="run(() => executeEditCommand('selectAll'))"
             >
-              Select All
+              <span class="menu-icon">☷</span>
+              <span>Select All</span>
+              <span class="menu-shortcut">Cmd/Ctrl+A</span>
             </button>
           </div>
         </div>
@@ -253,36 +301,54 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             <button
               class="dropdown-item"
               type="button"
-              @click="run(() => document.documentElement.requestFullscreen?.())"
+              @click="run(enterFullScreen)"
             >
-              Enter Full Screen
+              <span class="menu-icon">⛶</span>
+              <span>Enter Full Screen</span>
+              <span class="menu-shortcut">Ctrl/Cmd+Enter</span>
             </button>
             <div class="dropdown-submenu">
-              <span class="dropdown-submenu-title">Appearance</span>
               <button
-                class="dropdown-item"
+                class="dropdown-submenu-toggle"
                 type="button"
-                :class="{ selected: themeMode === 'dark' }"
-                @click="handleTheme('dark')"
+                :aria-expanded="isAppearanceOpen"
+                @click.stop="toggleAppearance"
               >
-                Dark Mode
+                <span class="menu-icon">◐</span>
+                <span>Appearance</span>
+                <span class="submenu-chevron">{{
+                  isAppearanceOpen ? "▾" : "▸"
+                }}</span>
               </button>
-              <button
-                class="dropdown-item"
-                type="button"
-                :class="{ selected: themeMode === 'light' }"
-                @click="handleTheme('light')"
-              >
-                White Mode
-              </button>
-              <button
-                class="dropdown-item"
-                type="button"
-                :class="{ selected: themeMode === 'system' }"
-                @click="handleTheme('system')"
-              >
-                Automatic
-              </button>
+              <div v-if="isAppearanceOpen" class="dropdown-submenu-options">
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  :class="{ selected: themeMode === 'dark' }"
+                  @click="handleTheme('dark')"
+                >
+                  <span class="menu-icon">☾</span>
+                  <span>Dark Mode</span>
+                </button>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  :class="{ selected: themeMode === 'light' }"
+                  @click="handleTheme('light')"
+                >
+                  <span class="menu-icon">☼</span>
+                  <span>White Mode</span>
+                </button>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  :class="{ selected: themeMode === 'system' }"
+                  @click="handleTheme('system')"
+                >
+                  <span class="menu-icon">◑</span>
+                  <span>Automatic</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -302,14 +368,18 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => undefined)"
             >
-              Minimize
+              <span class="menu-icon">−</span>
+              <span>Minimize</span>
+              <span class="menu-shortcut">Cmd/Ctrl+M</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
-              @click="run(() => window.close())"
+              @click="run(closeWindow)"
             >
-              Close Window
+              <span class="menu-icon">×</span>
+              <span>Close Window</span>
+              <span class="menu-shortcut">Cmd/Ctrl+W</span>
             </button>
           </div>
         </div>
