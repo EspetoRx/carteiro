@@ -176,6 +176,15 @@ watch(
         show: true,
         isApiKey: false,
       });
+    } else if (newAuth.type === "jwtBearer" && newAuth.jwtToken?.trim()) {
+      hList.push({
+        id: Date.now().toString(),
+        key: "Authorization",
+        value: `Bearer ${newAuth.jwtToken.trim()}`,
+        enabled: true,
+        show: true,
+        isApiKey: false,
+      });
     } else if (newAuth.type === "basic" && newAuth.basicUsername) {
       const encoded = btoa(
         `${newAuth.basicUsername}:${newAuth.basicPassword || ""}`,

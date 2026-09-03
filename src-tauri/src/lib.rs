@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::Instant;
+use md5::{Digest, Md5};
+use reqwest::RequestBuilder;
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::Emitter;
 
@@ -10,6 +12,13 @@ pub struct HttpRequest {
     pub method: String,
     pub headers: HashMap<String, String>,
     pub body: Option<String>,
+    pub auth: Option<DigestAuth>,
+}
+
+#[derive(Debug, Deserialize, Clone)]
+pub struct DigestAuth {
+    pub username: String,
+    pub password: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -39,21 +48,45 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
         .parse::<reqwest::Method>()
         .map_err(|e| format!("Método inválido: {}", e))?;
 
-    // Prepara a requisição
-    let mut builder = client.request(method, &request.url);
+    let build_request = |authorization: Option<&str>| {
+        let mut builder: RequestBuilder = client.request(method.clone(), &request.url);
+        for (key, value) in &request.headers {
+            builder = builder.header(key, value);
+        }
+        if let Some(value) = authorization {
+            builder = builder.header("Authorization", value);
+        }
+        if let Some(body_content) = &request.body {
+            builder = builder.body(body_content.clone());
+        }
+        builder
+    };
 
-    // Adiciona os cabeçalhos
-    for (key, value) in request.headers {
-        builder = builder.header(key, value);
+    let mut response = build_request(None)
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+
+    if response.status() == reqwest::StatusCode::UNAUTHORIZED {
+        if let (Some(auth), Some(challenge)) = (
+            request.auth.as_ref(),
+            response.headers().get("www-authenticate"),
+        ) {
+            let challenge = challenge.to_str().map_err(|e| e.to_string())?;
+            if let Some(authorization) = build_digest_authorization(
+                challenge,
+                &auth.username,
+                &auth.password,
+                method.as_str(),
+                &request.url,
+            ) {
+                response = build_request(Some(&authorization))
+                    .send()
+                    .await
+                    .map_err(|e| e.to_string())?;
+            }
+        }
     }
-
-    // Adiciona o corpo (se fornecido)
-    if let Some(body_content) = request.body {
-        builder = builder.body(body_content);
-    }
-
-    // Dispara a requisição
-    let response = builder.send().await.map_err(|e| e.to_string())?;
     let elapsed = start_time.elapsed().as_millis() as u64;
 
     let status = response.status().as_u16();
@@ -80,6 +113,74 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
         headers: res_headers,
         body,
     })
+}
+
+fn md5_hex(value: &str) -> String {
+    let mut digest = Md5::new();
+    digest.update(value.as_bytes());
+    format!("{:x}", digest.finalize())
+}
+
+fn challenge_value(challenge: &str, key: &str) -> Option<String> {
+    challenge
+        .split_once(' ')
+        .map(|(_, values)| values)
+        .unwrap_or(challenge)
+        .split(',')
+        .find_map(|part| {
+            let (name, value) = part.trim().split_once('=')?;
+            name.trim()
+                .eq_ignore_ascii_case(key)
+                .then(|| value.trim().trim_matches('"').to_string())
+        })
+}
+
+fn build_digest_authorization(
+    challenge: &str,
+    username: &str,
+    password: &str,
+    method: &str,
+    url: &str,
+) -> Option<String> {
+    if !challenge.to_ascii_lowercase().starts_with("digest ") {
+        return None;
+    }
+
+    let realm = challenge_value(challenge, "realm")?;
+    let nonce = challenge_value(challenge, "nonce")?;
+    let parsed_url = reqwest::Url::parse(url).ok()?;
+    let uri = format!(
+        "{}{}",
+        parsed_url.path(),
+        parsed_url
+            .query()
+            .map(|query| format!("?{query}"))
+            .unwrap_or_default()
+    );
+    let ha1 = md5_hex(&format!("{username}:{realm}:{password}"));
+    let ha2 = md5_hex(&format!("{method}:{uri}"));
+    let qop = challenge_value(challenge, "qop");
+
+    if qop
+        .as_deref()
+        .map(|value| value.split(',').any(|item| item.trim().eq_ignore_ascii_case("auth")))
+        .unwrap_or(false)
+    {
+        let nc = "00000001";
+        let cnonce = format!("{:x}", std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_nanos());
+        let response = md5_hex(&format!("{ha1}:{nonce}:{nc}:{cnonce}:auth:{ha2}"));
+        return Some(format!(
+            "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\", qop=auth, nc={nc}, cnonce=\"{cnonce}\""
+        ));
+    }
+
+    let response = md5_hex(&format!("{ha1}:{nonce}:{ha2}"));
+    Some(format!(
+        "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\""
+    ))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "name": "Test Basic Auth",
+  "request": {
+    "name": "Test Basic Auth",
+    "method": "GET",
+    "url": "https://httpbin.org/basic-auth/test-user/test-password",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "basic",
+      "basicUsername": "test-user",
+      "basicPassword": "test-password"
+    },
+    "body": ""
+  }
+}

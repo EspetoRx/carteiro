@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "name": "OAuth 1.0 Sandbox Template",
+  "request": {
+    "name": "OAuth 1.0 Sandbox Template",
+    "method": "GET",
+    "url": "https://httpbin.org/anything",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "oauth1",
+      "oauth1ConsumerKey": "REPLACE_WITH_SANDBOX_CONSUMER_KEY",
+      "oauth1ConsumerSecret": "REPLACE_WITH_SANDBOX_CONSUMER_SECRET",
+      "oauth1Token": "REPLACE_WITH_SANDBOX_TOKEN",
+      "oauth1TokenSecret": "REPLACE_WITH_SANDBOX_TOKEN_SECRET",
+      "oauth1SignatureMethod": "HMAC-SHA1"
+    },
+    "body": ""
+  }
+}

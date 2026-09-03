@@ -137,7 +137,18 @@ onUnmounted(() => {
 
 <template>
   <div class="app-layout">
-    <AppHeader />
+    <AppHeader
+      :tab-count="tabs.length"
+      :can-save-to-collection="Boolean(activeTab && !activeTab.savedRequestId)"
+      :theme-mode="themeMode"
+      @new-tab="addNewTab()"
+      @close-tab="closeTab(activeTabId)"
+      @close-all-tabs="closeAllTabs"
+      @open="openRequestFile(addNewTab)"
+      @save="handleSaveRequest()"
+      @save-to-collection="handleSaveTabToCollection(activeTabId)"
+      @set-theme="setTheme"
+    />
 
     <div
       v-if="isSaveWithVariablesModalOpen"

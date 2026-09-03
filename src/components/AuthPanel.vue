@@ -66,6 +66,13 @@ function toggleShowPassword() {
       </div>
       <div
         class="sidebar-item"
+        :class="{ active: auth.type === 'jwtBearer' }"
+        @click="setType('jwtBearer')"
+      >
+        JWT Bearer
+      </div>
+      <div
+        class="sidebar-item"
         :class="{ active: auth.type === 'basic' }"
         @click="setType('basic')"
       >
@@ -85,6 +92,48 @@ function toggleShowPassword() {
       >
         OAuth 2.0
       </div>
+      <div
+        class="sidebar-item"
+        :class="{ active: auth.type === 'digest' }"
+        @click="setType('digest')"
+      >
+        Digest Auth
+      </div>
+      <div
+        class="sidebar-item"
+        :class="{ active: auth.type === 'oauth1' }"
+        @click="setType('oauth1')"
+      >
+        OAuth 1.0
+      </div>
+      <div
+        class="sidebar-item"
+        :class="{ active: auth.type === 'hawk' }"
+        @click="setType('hawk')"
+      >
+        Hawk Authentication
+      </div>
+      <div
+        class="sidebar-item"
+        :class="{ active: auth.type === 'awsSignature' }"
+        @click="setType('awsSignature')"
+      >
+        AWS Signature
+      </div>
+      <div
+        class="sidebar-item"
+        :class="{ active: auth.type === 'ntlm' }"
+        @click="setType('ntlm')"
+      >
+        NTLM Authentication [Beta]
+      </div>
+      <div
+        class="sidebar-item"
+        :class="{ active: auth.type === 'edgegrid' }"
+        @click="setType('edgegrid')"
+      >
+        Akamai EdgeGrid
+      </div>
     </div>
 
     <div class="auth-content">
@@ -100,6 +149,15 @@ function toggleShowPassword() {
           :model-value="auth.bearerToken || ''"
           placeholder="Enter bearer token"
           @update:model-value="updateField('bearerToken', $event)"
+        />
+      </div>
+
+      <div v-if="auth.type === 'jwtBearer'" class="auth-form-group">
+        <label>JWT Token</label>
+        <UrlInput
+          :model-value="auth.jwtToken || ''"
+          placeholder="eyJ..."
+          @update:model-value="updateField('jwtToken', $event)"
         />
       </div>
 
@@ -202,6 +260,135 @@ function toggleShowPassword() {
           :model-value="auth.oauth2Token || ''"
           placeholder="Enter access token"
           @update:model-value="updateField('oauth2Token', $event)"
+        />
+      </div>
+
+      <div v-if="auth.type === 'digest'" class="auth-form-group">
+        <label>Username</label>
+        <UrlInput
+          :model-value="auth.digestUsername || ''"
+          @update:model-value="updateField('digestUsername', $event)"
+        />
+        <label>Password</label>
+        <UrlInput
+          :model-value="auth.digestPassword || ''"
+          type="password"
+          @update:model-value="updateField('digestPassword', $event)"
+        />
+        <p class="auth-desc">
+          Digest requires a server challenge (401) before the Authorization
+          header can be generated.
+        </p>
+      </div>
+
+      <div v-if="auth.type === 'oauth1'" class="auth-form-group">
+        <label>Consumer Key</label>
+        <UrlInput
+          :model-value="auth.oauth1ConsumerKey || ''"
+          @update:model-value="updateField('oauth1ConsumerKey', $event)"
+        />
+        <label>Consumer Secret</label>
+        <UrlInput
+          :model-value="auth.oauth1ConsumerSecret || ''"
+          type="password"
+          @update:model-value="updateField('oauth1ConsumerSecret', $event)"
+        />
+        <label>Token</label>
+        <UrlInput
+          :model-value="auth.oauth1Token || ''"
+          @update:model-value="updateField('oauth1Token', $event)"
+        />
+        <label>Token Secret</label>
+        <UrlInput
+          :model-value="auth.oauth1TokenSecret || ''"
+          type="password"
+          @update:model-value="updateField('oauth1TokenSecret', $event)"
+        />
+      </div>
+
+      <div v-if="auth.type === 'hawk'" class="auth-form-group">
+        <label>Hawk ID</label>
+        <UrlInput
+          :model-value="auth.hawkId || ''"
+          @update:model-value="updateField('hawkId', $event)"
+        />
+        <label>Hawk Key</label>
+        <UrlInput
+          :model-value="auth.hawkKey || ''"
+          type="password"
+          @update:model-value="updateField('hawkKey', $event)"
+        />
+        <label>Ext (optional)</label>
+        <UrlInput
+          :model-value="auth.hawkExt || ''"
+          @update:model-value="updateField('hawkExt', $event)"
+        />
+      </div>
+
+      <div v-if="auth.type === 'awsSignature'" class="auth-form-group">
+        <label>Access Key ID</label>
+        <UrlInput
+          :model-value="auth.awsAccessKeyId || ''"
+          @update:model-value="updateField('awsAccessKeyId', $event)"
+        />
+        <label>Secret Access Key</label>
+        <UrlInput
+          :model-value="auth.awsSecretAccessKey || ''"
+          type="password"
+          @update:model-value="updateField('awsSecretAccessKey', $event)"
+        />
+        <label>Region</label>
+        <UrlInput
+          :model-value="auth.awsRegion || ''"
+          placeholder="us-east-1"
+          @update:model-value="updateField('awsRegion', $event)"
+        />
+        <label>Service</label>
+        <UrlInput
+          :model-value="auth.awsService || ''"
+          placeholder="execute-api"
+          @update:model-value="updateField('awsService', $event)"
+        />
+      </div>
+
+      <div v-if="auth.type === 'ntlm'" class="auth-form-group">
+        <label>Username</label>
+        <UrlInput
+          :model-value="auth.ntlmUsername || ''"
+          @update:model-value="updateField('ntlmUsername', $event)"
+        />
+        <label>Password</label>
+        <UrlInput
+          :model-value="auth.ntlmPassword || ''"
+          type="password"
+          @update:model-value="updateField('ntlmPassword', $event)"
+        />
+        <label>Domain (optional)</label>
+        <UrlInput
+          :model-value="auth.ntlmDomain || ''"
+          @update:model-value="updateField('ntlmDomain', $event)"
+        />
+        <p class="auth-desc">
+          NTLM negotiation is beta and depends on the server challenge.
+        </p>
+      </div>
+
+      <div v-if="auth.type === 'edgegrid'" class="auth-form-group">
+        <label>Client Token</label>
+        <UrlInput
+          :model-value="auth.edgegridClientToken || ''"
+          @update:model-value="updateField('edgegridClientToken', $event)"
+        />
+        <label>Client Secret</label>
+        <UrlInput
+          :model-value="auth.edgegridClientSecret || ''"
+          type="password"
+          @update:model-value="updateField('edgegridClientSecret', $event)"
+        />
+        <label>Access Token</label>
+        <UrlInput
+          :model-value="auth.edgegridAccessToken || ''"
+          @update:model-value="updateField('edgegridAccessToken', $event)"
         />
       </div>
     </div>

@@ -50,6 +50,9 @@ export function useHttpSender() {
       if (auth.type === "bearer" && auth.bearerToken) {
         const token = resolveVariables(auth.bearerToken);
         activeHeaders["Authorization"] = `Bearer ${token}`;
+      } else if (auth.type === "jwtBearer" && auth.jwtToken) {
+        const token = resolveVariables(auth.jwtToken);
+        activeHeaders["Authorization"] = `Bearer ${token}`;
       } else if (auth.type === "basic") {
         const rawUser = auth.basicUsername ?? auth.username ?? "";
         const rawPass = auth.basicPassword ?? auth.password ?? "";
@@ -123,6 +126,17 @@ export function useHttpSender() {
           method: methodUpper,
           headers: activeHeaders,
           body: supportsBody ? resolvedBody : null,
+          auth:
+            activeTab.auth?.type === "digest"
+              ? {
+                  username: resolveVariables(
+                    activeTab.auth.digestUsername || "",
+                  ),
+                  password: resolveVariables(
+                    activeTab.auth.digestPassword || "",
+                  ),
+                }
+              : null,
         },
       });
       activeTab.response = res;
