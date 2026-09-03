@@ -2,6 +2,8 @@ import { ref, computed, watch } from "vue";
 import type { Tab } from "../types/tab";
 import type { ParamItem } from "../types/http";
 
+const TABS_STORAGE_KEY = "carteiro_open_tabs";
+
 export function createEmptyTab(name?: string): Tab {
   return {
     id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
@@ -21,9 +23,49 @@ export function createEmptyTab(name?: string): Tab {
   };
 }
 
+function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
+  try {
+    const stored = localStorage.getItem(TABS_STORAGE_KEY);
+    if (!stored) return null;
+
+    const parsed = JSON.parse(stored) as {
+      tabs?: unknown;
+      activeTabId?: unknown;
+    };
+
+    if (
+      !Array.isArray(parsed.tabs) ||
+      parsed.tabs.length === 0 ||
+      !parsed.tabs.every(
+        (tab) =>
+          tab &&
+          typeof tab === "object" &&
+          typeof (tab as { id?: unknown }).id === "string",
+      )
+    ) {
+      return null;
+    }
+
+    const tabs = parsed.tabs as Tab[];
+    const activeTabId =
+      typeof parsed.activeTabId === "string" &&
+      tabs.some((tab) => tab.id === parsed.activeTabId)
+        ? parsed.activeTabId
+        : tabs[0].id;
+
+    return { tabs, activeTabId };
+  } catch {
+    return null;
+  }
+}
+
 export function useTabs() {
-  const tabs = ref<Tab[]>([createEmptyTab()]);
-  const activeTabId = ref<string>(tabs.value[0].id);
+  const persistedState = loadPersistedTabs();
+  const initialTab = createEmptyTab();
+  const tabs = ref<Tab[]>(persistedState?.tabs || [initialTab]);
+  const activeTabId = ref<string>(
+    persistedState?.activeTabId || tabs.value[0].id,
+  );
 
   const activeTab = computed(() => {
     return tabs.value.find((t) => t.id === activeTabId.value) || tabs.value[0];
@@ -314,6 +356,24 @@ export function useTabs() {
       return tab.url;
     }
   }
+
+  watch(
+    [tabs, activeTabId],
+    ([currentTabs, currentActiveTabId]) => {
+      try {
+        localStorage.setItem(
+          TABS_STORAGE_KEY,
+          JSON.stringify({
+            tabs: currentTabs,
+            activeTabId: currentActiveTabId,
+          }),
+        );
+      } catch {
+        // Storage may be unavailable or full; the in-memory state remains usable.
+      }
+    },
+    { deep: true },
+  );
 
   return {
     tabs,
