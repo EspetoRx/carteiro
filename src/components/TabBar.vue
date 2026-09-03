@@ -9,6 +9,7 @@ import {
 } from "vue";
 import type { Tab } from "../types/tab";
 import { getCollectionColor } from "../utils/collectionColors";
+import { VueDraggableNext as Draggable } from "vue-draggable-next";
 
 const props = defineProps<{
   tabs: Tab[];
@@ -29,6 +30,7 @@ const emit = defineEmits<{
     targetId: string,
     position: "before" | "after",
   ): void;
+    (e: "reorder-tabs", ids: string[]): void;
   (e: "save-tab", id: string): void;
   (e: "save-to-collection", id: string): void;
   (e: "duplicate-tab", id: string): void;
@@ -97,6 +99,29 @@ const requestProgressState = computed(() => {
 const editingTabId = ref<string | null>(null);
 const editingTitle = ref<string>("");
 const titleInputRef = ref<HTMLInputElement | null>(null);
+const draggableTabs = ref<Tab[]>([...props.tabs]);
+const isDragging = ref(false);
+
+watch(
+  () => props.tabs.map((tab) => tab.id).join("\u0000"),
+  () => {
+    draggableTabs.value = [...props.tabs];
+  },
+);
+
+function handleDragStart() {
+  isDragging.value = true;
+  document.body.classList.add("tabs-dragging");
+}
+
+function handleDragEnd() {
+  isDragging.value = false;
+  document.body.classList.remove("tabs-dragging");
+  emit(
+    "reorder-tabs",
+    draggableTabs.value.map((tab) => tab.id),
+  );
+}
 
 function updateScrollButtons() {
   const container = scrollContainer.value;
@@ -186,6 +211,13 @@ function handleDuplicateTab() {
   closeContextMenu();
 }
 
+function handleRenameTab() {
+  const tab = currentContextTab.value;
+  if (!tab) return;
+  closeContextMenu();
+  startEditing(tab);
+}
+
 function handleCloseOtherTabs() {
   if (!contextMenu.value.tabId) return;
   emit("close-other-tabs", contextMenu.value.tabId);
@@ -256,6 +288,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("click", closeContextMenu);
   window.removeEventListener("resize", updateScrollButtons);
+  document.body.classList.remove("tabs-dragging");
 });
 
 watch(
@@ -298,7 +331,7 @@ watch(
 </script>
 
 <template>
-  <div class="tabs-shell">
+  <div class="tabs-shell" :class="{ 'tabs-shell--dragging': isDragging }">
     <div class="tabs-bar">
       <button
         v-if="canScrollLeft"
@@ -317,9 +350,22 @@ watch(
         @scroll="updateScrollButtons"
         @wheel.prevent="handleWheel"
       >
-        <div class="tabs-list">
+        <Draggable
+          v-model="draggableTabs"
+          class="tabs-list"
+          item-key="id"
+          :animation="150"
+          ghost-class="tab-item--ghost"
+          chosen-class="tab-item--chosen"
+          drag-class="tab-item--dragging"
+          :fallback-on-body="true"
+          :force-fallback="true"
+          :fallback-tolerance="3"
+          @start="handleDragStart"
+          @end="handleDragEnd"
+        >
           <div
-            v-for="tab in tabs"
+            v-for="tab in draggableTabs"
             :key="tab.id"
             :data-tab-id="tab.id"
             class="tab-item"
@@ -327,6 +373,15 @@ watch(
             @click="handleTabClick(tab, $event)"
             @contextmenu.prevent="handleContextMenu(tab, $event)"
           >
+            <span
+              class="tab-color-indicator"
+              :style="{
+                backgroundColor: tab.tabColor || getCollectionColor(tab.id),
+                boxShadow: `0 0 6px ${tab.tabColor || getCollectionColor(tab.id)}`,
+              }"
+              aria-hidden="true"
+            ></span>
+
             <!-- Indicador visual de item salvo na Collection -->
             <span
               v-if="tab.savedRequestId"
@@ -367,17 +422,18 @@ watch(
             <button
               v-if="tabs.length > 1"
               class="tab-close-btn"
+              draggable="false"
               @click.stop="emit('close', tab.id, $event)"
               title="Close tab"
             >
               ✕
             </button>
           </div>
+        </Draggable>
 
-          <button class="add-tab-btn" @click="emit('add')" title="New tab">
-            +
-          </button>
-        </div>
+        <button class="add-tab-btn" @click="emit('add')" title="New tab">
+          +
+        </button>
       </div>
 
       <button
@@ -396,6 +452,20 @@ watch(
         :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
         @click.stop
       >
+        <button class="context-menu-item" @click="handleRenameTab">
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m4 16.5-.75 3.25L6.5 19 17.75 7.75a1.77 1.77 0 0 0 0-2.5l-1-1a1.77 1.77 0 0 0-2.5 0L3 14.5v2Zm10.75-11 2.75 2.75M13 19h7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Rename tab</span>
+        </button>
+
         <button class="context-menu-item" @click="handleSaveTab">
           <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path

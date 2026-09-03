@@ -93,3 +93,17 @@ O projeto está em desenvolvimento ativo e a funcionalidade principal de cliente
 ## Contribuição
 
 Contribuições são bem-vindas. Se você quiser melhorar a interface, adicionar suporte a novos payloads, aprimorar a experiência de trabalho com collections ou ajustar a arquitetura do app, fique à vontade para abrir issues ou pull requests.
+
+## Badges de Status
+
+### Vibecoded With: Llama 3.1 8B
+
+![Badge de Vibecoded](https://img.shields.io/badge/Vibecoded-Integrado%20com%20Llama-orange?logo=vibecoded&logoColor=white)
+
+### Gemini 3.5 Flash-Light
+
+![Badge de Gemini](https://img.shields.io/badge/Gemini-3.5%20Flas%20Light-green?logo=gemini&logoColor=white)
+
+### Copilot 2.5 Free
+
+![Badge de Copilot](https://img.shields.io/badge/Copilot-2.5%20free%20used-blue?logo=copilot&logoColor=white)

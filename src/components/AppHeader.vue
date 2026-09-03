@@ -1,223 +1,305 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 
 const props = withDefaults(
   defineProps<{
     tabCount?: number;
     canSaveToCollection?: boolean;
+    themeMode?: "dark" | "light" | "system";
   }>(),
   {
     tabCount: 1,
     canSaveToCollection: false,
+    themeMode: "system",
   },
 );
 
 const emit = defineEmits<{
-  (e: "open"): void;
-  (e: "save"): void;
-  (e: "save-to-collection"): void;
   (e: "new-tab"): void;
   (e: "close-tab"): void;
   (e: "close-all-tabs"): void;
+  (e: "open"): void;
+  (e: "save"): void;
+  (e: "save-multiple"): void;
+  (e: "save-to-collection"): void;
+  (e: "set-theme", mode: "dark" | "light" | "system"): void;
 }>();
 
-const isMenuOpen = ref(false);
+const openMenu = ref<string | null>(null);
+const isAppearanceOpen = ref(false);
 
-function toggleMenu() {
-  isMenuOpen.value = !isMenuOpen.value;
+function toggleMenu(menu: string) {
+  openMenu.value = openMenu.value === menu ? null : menu;
+  if (menu !== "view") isAppearanceOpen.value = false;
 }
 
-function closeMenu(e: MouseEvent) {
-  const target = e.target as HTMLElement;
-  if (!target.closest(".menu-dropdown-container")) {
-    isMenuOpen.value = false;
-  }
+function closeMenus() {
+  openMenu.value = null;
+  isAppearanceOpen.value = false;
 }
 
-function handleNewTab() {
-  isMenuOpen.value = false;
-  emit("new-tab");
+function toggleAppearance() {
+  isAppearanceOpen.value = !isAppearanceOpen.value;
+}
+
+async function run(action: () => void | Promise<void>) {
+  await action();
+  closeMenus();
 }
 
 function handleCloseTab() {
-  if (props.tabCount <= 1) return;
-  isMenuOpen.value = false;
-  emit("close-tab");
+  if (props.tabCount > 1) emit("close-tab");
 }
 
 function handleCloseAllTabs() {
-  if (props.tabCount <= 1) return;
-  isMenuOpen.value = false;
-  emit("close-all-tabs");
+  if (props.tabCount > 1) emit("close-all-tabs");
 }
 
-function handleOpen() {
-  isMenuOpen.value = false;
-  emit("open");
+function handleTheme(mode: "dark" | "light" | "system") {
+  emit("set-theme", mode);
+  closeMenus();
 }
 
-function handleSave() {
-  isMenuOpen.value = false;
-  emit("save");
+async function toggleFullScreen() {
+  try {
+    const appWindow = getCurrentWindow();
+    await appWindow.setFullscreen(!(await appWindow.isFullscreen()));
+  } catch {
+    if (typeof document === "undefined") return;
+    if (document.fullscreenElement) await document.exitFullscreen?.();
+    else await document.documentElement.requestFullscreen?.();
+  }
 }
 
-function handleSaveToCollection() {
-  isMenuOpen.value = false;
-  emit("save-to-collection");
+function closeWindow() {
+  window.close();
 }
 
-onMounted(() => {
-  window.addEventListener("click", closeMenu);
-});
+function handleDocumentClick(event: MouseEvent) {
+  const target = event.target as HTMLElement;
+  if (!target.closest(".app-menu")) closeMenus();
+}
 
-onUnmounted(() => {
-  window.removeEventListener("click", closeMenu);
-});
+onMounted(() => document.addEventListener("click", handleDocumentClick));
+onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 </script>
 
 <template>
   <header class="app-header">
     <div class="header-left">
-      <div class="title-with-logo">
-        <img class="app-logo" src="../assets/carteiro.png" alt="Carteiro" />
-        <span class="app-title">Carteiro</span>
-      </div>
-
-      <div class="menu-dropdown-container">
+      <div class="app-menu app-brand-menu">
         <button
-          class="menu-btn"
-          @click.stop="toggleMenu"
-          :class="{ active: isMenuOpen }"
+          class="brand-menu-trigger"
+          :class="{ active: openMenu === 'app' }"
+          type="button"
+          aria-label="Carteiro application menu"
+          @click.stop="toggleMenu('app')"
         >
-          File
+          <img class="app-logo" src="../assets/carteiro.png" alt="Carteiro" />
+          <span class="app-title">Carteiro</span>
         </button>
 
-        <div v-if="isMenuOpen" class="dropdown-menu">
-          <button class="dropdown-item" @click="handleNewTab">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            New Request
-          </button>
-
+        <div v-if="openMenu === 'app'" class="dropdown-menu">
           <button
             class="dropdown-item"
-            :disabled="tabCount <= 1"
-            @click="handleCloseTab"
+            type="button"
+            @click="run(() => undefined)"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-            Close Request
+            <span class="menu-icon">ⓘ</span>
+            <span>About Carteiro</span>
           </button>
-
-          <button
-            class="dropdown-item"
-            :disabled="tabCount <= 1"
-            @click="handleCloseAllTabs"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M3 6h18"></path>
-              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-            </svg>
-            Close All Other Requests
-          </button>
-
           <div class="dropdown-divider"></div>
-
-          <button class="dropdown-item" @click="handleOpen">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
-              ></path>
-            </svg>
-            Open Request...
-          </button>
-
-          <button class="dropdown-item" @click="handleSave">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
-              ></path>
-              <polyline points="17 21 17 13 7 13 7 21"></polyline>
-              <polyline points="7 3 7 8 15 8"></polyline>
-            </svg>
-            Save Request
-          </button>
-
           <button
-            v-if="canSaveToCollection"
             class="dropdown-item"
-            @click="handleSaveToCollection"
+            type="button"
+            @click="run(() => undefined)"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path
-                d="M16 3.5v6.75A1.75 1.75 0 0 1 14.25 12H8.75A1.75 1.75 0 0 1 7 10.25V3.5h9Zm-8.5 0h.5v7.75A3.25 3.25 0 0 0 10.25 14h3.5A3.25 3.25 0 0 0 17 10.75V3.5h.5A1.5 1.5 0 0 1 19 5v15A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3.5Z"
-              />
-            </svg>
-            Save to Collection
+            <span class="menu-icon">⚙</span>
+            <span>Services</span>
+          </button>
+          <button
+            class="dropdown-item"
+            type="button"
+            @click="run(() => undefined)"
+          >
+            <span class="menu-icon">◉</span>
+            <span>Hide Carteiro</span>
+            <span class="menu-shortcut">Cmd/Ctrl+H</span>
+          </button>
+          <button
+            class="dropdown-item"
+            type="button"
+            @click="run(() => undefined)"
+          >
+            <span class="menu-icon">◎</span>
+            <span>Hide Others</span>
+            <span class="menu-shortcut">Cmd/Ctrl+Alt+H</span>
+          </button>
+          <button
+            class="dropdown-item"
+            type="button"
+            @click="run(() => undefined)"
+          >
+            <span class="menu-icon">◉</span>
+            <span>Show All</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" type="button" @click="run(closeWindow)">
+            <span class="menu-icon">⏻</span>
+            <span>Quit Carteiro</span>
+            <span class="menu-shortcut">Cmd/Ctrl+Q</span>
           </button>
         </div>
       </div>
+
+      <nav class="app-menu-bar" aria-label="Application menu">
+        <div class="app-menu">
+          <button
+            class="menu-btn"
+            :class="{ active: openMenu === 'file' }"
+            type="button"
+            @click.stop="toggleMenu('file')"
+          >
+            File
+          </button>
+          <div v-if="openMenu === 'file'" class="dropdown-menu">
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('new-tab'))"
+            >
+              <span class="menu-icon">＋</span>
+              <span>New Request</span>
+              <span class="menu-shortcut">Cmd/Ctrl+N</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              :disabled="tabCount <= 1"
+              @click="run(handleCloseTab)"
+            >
+              <span class="menu-icon">×</span>
+              <span>Close Request</span>
+              <span class="menu-shortcut">Cmd/Ctrl+W</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              :disabled="tabCount <= 1"
+              @click="run(handleCloseAllTabs)"
+            >
+              <span class="menu-icon">▣</span>
+              <span>Close All Other Requests</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+W</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('open'))"
+            >
+              <span class="menu-icon">▱</span>
+              <span>Open Request(s)...</span>
+              <span class="menu-shortcut">Cmd/Ctrl+O</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('save'))"
+            >
+              <span class="menu-icon">▣</span>
+              <span>Save Request</span>
+              <span class="menu-shortcut">Cmd/Ctrl+S</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              :disabled="tabCount === 0"
+              @click="run(() => emit('save-multiple'))"
+            >
+              <span class="menu-icon">▣+</span>
+              <span>Save Multiple Requests to Folder...</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Shift+S</span>
+            </button>
+            <button
+              v-if="canSaveToCollection"
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('save-to-collection'))"
+            >
+              <span class="menu-icon">▤</span>
+              <span>Save to Collection</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+S</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="app-menu">
+          <button
+            class="menu-btn"
+            :class="{ active: openMenu === 'view' }"
+            type="button"
+            @click.stop="toggleMenu('view')"
+          >
+            View
+          </button>
+          <div v-if="openMenu === 'view'" class="dropdown-menu">
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(toggleFullScreen)"
+            >
+              <span class="menu-icon">⛶</span>
+              <span>Enter Full Screen</span>
+              <span class="menu-shortcut">Ctrl/Cmd+Enter</span>
+            </button>
+            <div class="dropdown-submenu">
+              <button
+                class="dropdown-submenu-toggle"
+                type="button"
+                :aria-expanded="isAppearanceOpen"
+                @click.stop="toggleAppearance"
+              >
+                <span class="menu-icon">◐</span>
+                <span>Appearance</span>
+                <span class="submenu-chevron">{{
+                  isAppearanceOpen ? "▾" : "▸"
+                }}</span>
+              </button>
+              <div v-if="isAppearanceOpen" class="dropdown-submenu-options">
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  :class="{ selected: themeMode === 'dark' }"
+                  @click="handleTheme('dark')"
+                >
+                  <span class="menu-icon">☾</span>
+                  <span>Dark Mode</span>
+                </button>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  :class="{ selected: themeMode === 'light' }"
+                  @click="handleTheme('light')"
+                >
+                  <span class="menu-icon">☼</span>
+                  <span>White Mode</span>
+                </button>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  :class="{ selected: themeMode === 'system' }"
+                  @click="handleTheme('system')"
+                >
+                  <span class="menu-icon">◑</span>
+                  <span>Automatic</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
     </div>
   </header>
 </template>

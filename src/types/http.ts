@@ -33,7 +33,19 @@ export interface ParamItem {
 
 export type BodyType = "json" | "text" | "urlencoded";
 
-export type AuthType = "none" | "bearer" | "basic" | "apiKey" | "oauth2";
+export type AuthType =
+  | "none"
+  | "bearer"
+  | "basic"
+  | "apiKey"
+  | "oauth2"
+  | "jwtBearer"
+  | "digest"
+  | "oauth1"
+  | "hawk"
+  | "awsSignature"
+  | "ntlm"
+  | "edgegrid";
 
 export interface AuthConfig {
   type: AuthType;
@@ -44,4 +56,28 @@ export interface AuthConfig {
   apiKeyValue?: string;
   apiKeyAddTo?: "header" | "query";
   oauth2Token?: string;
+  jwtToken?: string;
+  digestUsername?: string;
+  digestPassword?: string;
+  oauth1ConsumerKey?: string;
+  oauth1ConsumerSecret?: string;
+  oauth1Token?: string;
+  oauth1TokenSecret?: string;
+  oauth1SignatureMethod?: "HMAC-SHA1" | "HMAC-SHA256";
+  hawkId?: string;
+  hawkKey?: string;
+  hawkAlgorithm?: "sha256" | "sha1";
+  hawkExt?: string;
+  awsAccessKeyId?: string;
+  awsSecretAccessKey?: string;
+  awsSessionToken?: string;
+  awsRegion?: string;
+  awsService?: string;
+  ntlmUsername?: string;
+  ntlmPassword?: string;
+  ntlmDomain?: string;
+  ntlmWorkstation?: string;
+  edgegridClientToken?: string;
+  edgegridClientSecret?: string;
+  edgegridAccessToken?: string;
 }

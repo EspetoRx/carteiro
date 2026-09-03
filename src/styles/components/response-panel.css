@@ -23,6 +23,14 @@
   color: #fff;
 }
 
+.sub-tabs button.response-tests-passed {
+  color: #42b883;
+}
+
+.sub-tabs button.response-tests-failed {
+  color: #e06c75;
+}
+
 /* Wrapper e Dropdown de Busca */
 .search-wrapper {
   position: relative;
@@ -327,4 +335,56 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.response-test-results {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.response-test-results-header,
+.response-test-assertion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.response-test-results-header {
+  justify-content: space-between;
+  color: var(--text-muted);
+}
+
+.response-test-assertion-status {
+  width: 28px;
+  font-weight: 600;
+}
+
+.response-test-assertion.passed .response-test-assertion-status {
+  color: #42b883;
+}
+
+.response-test-assertion.failed .response-test-assertion-status,
+.response-test-execution-error {
+  color: #e06c75;
+}
+
+.response-test-assertion-message {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.response-test-execution-error,
+.response-test-empty {
+  padding: 10px;
+}
+
+.response-test-empty {
+  color: var(--text-muted);
 }

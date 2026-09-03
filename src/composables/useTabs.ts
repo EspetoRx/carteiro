@@ -2,10 +2,13 @@ import { ref, computed, watch } from "vue";
 import type { Tab } from "../types/tab";
 import type { ParamItem } from "../types/http";
 
+const TABS_STORAGE_KEY = "carteiro_open_tabs";
+
 export function createEmptyTab(name?: string): Tab {
   return {
     id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
     name: name || "New Request",
+    tabColor: `hsl(${Math.floor(Math.random() * 360)} 75% 60%)`,
     method: "GET",
     url: "",
     queryParams: [],
@@ -17,12 +20,58 @@ export function createEmptyTab(name?: string): Tab {
     loading: false,
     progress: 0,
     progressState: "idle",
+    testScript: "",
+    testResult: null,
   };
 }
 
+function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
+  try {
+    const stored = localStorage.getItem(TABS_STORAGE_KEY);
+    if (!stored) return null;
+
+    const parsed = JSON.parse(stored) as {
+      tabs?: unknown;
+      activeTabId?: unknown;
+    };
+
+    if (
+      !Array.isArray(parsed.tabs) ||
+      parsed.tabs.length === 0 ||
+      !parsed.tabs.every(
+        (tab) =>
+          tab &&
+          typeof tab === "object" &&
+          typeof (tab as { id?: unknown }).id === "string",
+      )
+    ) {
+      return null;
+    }
+
+    const tabs = (parsed.tabs as Tab[]).map((tab) => ({
+      ...tab,
+      testScript: typeof tab.testScript === "string" ? tab.testScript : "",
+      testResult: tab.testResult ?? null,
+    }));
+    const activeTabId =
+      typeof parsed.activeTabId === "string" &&
+      tabs.some((tab) => tab.id === parsed.activeTabId)
+        ? parsed.activeTabId
+        : tabs[0].id;
+
+    return { tabs, activeTabId };
+  } catch {
+    return null;
+  }
+}
+
 export function useTabs() {
-  const tabs = ref<Tab[]>([createEmptyTab()]);
-  const activeTabId = ref<string>(tabs.value[0].id);
+  const persistedState = loadPersistedTabs();
+  const initialTab = createEmptyTab();
+  const tabs = ref<Tab[]>(persistedState?.tabs || [initialTab]);
+  const activeTabId = ref<string>(
+    persistedState?.activeTabId || tabs.value[0].id,
+  );
 
   const activeTab = computed(() => {
     return tabs.value.find((t) => t.id === activeTabId.value) || tabs.value[0];
@@ -158,15 +207,24 @@ export function useTabs() {
 
     // Sempre cria uma aba nova e independente, sem sobrescrever abas existentes
     const empty = createEmptyTab();
+    const baseName =
+      partialTab?.name ||
+      (partialTab?.url
+        ? getTabLabel({ ...empty, url: partialTab.url } as Tab)
+        : "New Request");
+    const existingNames = new Set(tabs.value.map((tab) => tab.name));
+    let uniqueName = baseName;
+    let nameIndex = 2;
+
+    while (existingNames.has(uniqueName)) {
+      uniqueName = `${baseName} ${nameIndex}`;
+      nameIndex += 1;
+    }
 
     const newTab: Tab = {
       ...empty,
       ...partialTab,
-      name:
-        partialTab?.name ||
-        (partialTab?.url
-          ? getTabLabel({ ...empty, url: partialTab.url } as Tab)
-          : "New Request"),
+      name: uniqueName,
       method: partialTab?.method || "GET",
       url: partialTab?.url || "",
       reqBody: partialTab?.reqBody || "",
@@ -220,6 +278,8 @@ export function useTabs() {
       queryParams: JSON.parse(JSON.stringify(tab.queryParams || [])),
       headerParams: JSON.parse(JSON.stringify(tab.headerParams || [])),
       auth: JSON.parse(JSON.stringify(tab.auth || { type: "none" })),
+      testScript: tab.testScript,
+      testResult: null,
       savedRequestId: undefined,
     };
 
@@ -282,6 +342,15 @@ export function useTabs() {
     tabs.value = reorderedTabs;
   }
 
+  function reorderTabs(ids: string[]) {
+    if (ids.length !== tabs.value.length) return;
+
+    const tabsById = new Map(tabs.value.map((tab) => [tab.id, tab]));
+    if (ids.some((id) => !tabsById.has(id))) return;
+
+    tabs.value = ids.map((id) => tabsById.get(id)!);
+  }
+
   function getTabLabel(tab: Tab): string {
     if (tab.name && tab.name !== "New Request") return tab.name;
     if (!tab.url) return "New Request";
@@ -296,6 +365,24 @@ export function useTabs() {
     }
   }
 
+  watch(
+    [tabs, activeTabId],
+    ([currentTabs, currentActiveTabId]) => {
+      try {
+        localStorage.setItem(
+          TABS_STORAGE_KEY,
+          JSON.stringify({
+            tabs: currentTabs,
+            activeTabId: currentActiveTabId,
+          }),
+        );
+      } catch {
+        // Storage may be unavailable or full; the in-memory state remains usable.
+      }
+    },
+    { deep: true },
+  );
+
   return {
     tabs,
     activeTabId,
@@ -308,6 +395,7 @@ export function useTabs() {
     closeTabsToLeft,
     closeTabsToRight,
     moveTab,
+    reorderTabs,
     getTabLabel,
   };
 }

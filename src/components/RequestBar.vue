@@ -4,6 +4,7 @@ import UrlInput from "./common/UrlInput.vue"; // Ajuste o caminho conforme a loc
 
 defineProps<{
   loading: boolean;
+  variables?: Record<string, string>;
 }>();
 
 const method = defineModel<HttpMethod>("method", { default: "GET" });
@@ -26,6 +27,7 @@ defineEmits<{
 
     <UrlInput
       v-model="url"
+      :variables="variables"
       placeholder="https://api.exemplo.com/v1/recurso"
       class="url-input-wrapper"
       @enter="$emit('send')"

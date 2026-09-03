@@ -69,21 +69,24 @@
 }
 
 :deep(.env-var-valid) {
-  color: #61afef;
-  background-color: rgba(97, 175, 239, 0.15);
+  color: var(--env-var-valid-color, #61afef);
+  background-color: var(--env-var-valid-background, rgba(97, 175, 239, 0.15));
   font-weight: normal;
   padding: 0;
   margin: 0;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px rgba(97, 175, 239, 0.25);
+  box-shadow: 0 0 0 1px var(--env-var-valid-border, rgba(97, 175, 239, 0.25));
 }
 
 :deep(.env-var-invalid) {
-  color: #e06c75;
-  background-color: rgba(224, 108, 117, 0.15);
+  color: var(--env-var-invalid-color, #e06c75);
+  background-color: var(
+    --env-var-invalid-background,
+    rgba(224, 108, 117, 0.15)
+  );
   font-weight: normal;
   padding: 0;
   margin: 0;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px rgba(224, 108, 117, 0.25);
+  box-shadow: 0 0 0 1px var(--env-var-invalid-border, rgba(224, 108, 117, 0.25));
 }

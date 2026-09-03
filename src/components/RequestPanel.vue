@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import AuthPanel from "./AuthPanel.vue";
-import { ref, watch, shallowRef, nextTick, computed } from "vue";
+import {
+  ref,
+  watch,
+  shallowRef,
+  nextTick,
+  computed,
+  onMounted,
+  onUnmounted,
+} from "vue";
 import type {
   HttpMethod,
   ParamItem,
@@ -10,9 +18,11 @@ import type {
 import ParamTable from "./ParamTable.vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import { useEnvironments } from "../composables/useEnvironments";
+import type { TestRunResult } from "../types/tests";
 
 const props = defineProps<{
   method: HttpMethod;
+  testResult: TestRunResult | null;
   /** Dicionário opcional de variáveis de ambiente passadas via prop */
   envVariables?: Record<string, string>;
 }>();
@@ -35,8 +45,31 @@ const currentEnvVariables = computed<Record<string, string>>(() => {
   return map;
 });
 
-const activeTab = ref<"params" | "headers" | "body" | "auth">("params");
+const activeTab = ref<"params" | "headers" | "body" | "auth" | "tests">(
+  "params",
+);
 const bodyType = ref<BodyType>("json");
+const editorTheme = ref("vs-dark");
+const isTestHelpOpen = ref(false);
+let themeObserver: MutationObserver | undefined;
+
+function updateEditorTheme() {
+  editorTheme.value =
+    document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark";
+}
+
+onMounted(() => {
+  updateEditorTheme();
+  themeObserver = new MutationObserver(updateEditorTheme);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+});
+
+onUnmounted(() => {
+  themeObserver?.disconnect();
+});
 
 // Referências para a instância do Monaco Editor
 const editorRef = shallowRef<any>(null);
@@ -68,6 +101,7 @@ const reqBody = defineModel<string>("body", { default: "" });
 const queryParams = defineModel<ParamItem[]>("queryParams", {
   default: () => [],
 });
+const testScript = defineModel<string>("testScript", { default: "" });
 
 // Atualiza o Content-Type nos headers automaticamente ao mudar o tipo de body
 watch(bodyType, (newType) => {
@@ -144,6 +178,15 @@ watch(
         id: Date.now().toString(),
         key: "Authorization",
         value: `Bearer ${newAuth.bearerToken.trim()}`,
+        enabled: true,
+        show: true,
+        isApiKey: false,
+      });
+    } else if (newAuth.type === "jwtBearer" && newAuth.jwtToken?.trim()) {
+      hList.push({
+        id: Date.now().toString(),
+        key: "Authorization",
+        value: `Bearer ${newAuth.jwtToken.trim()}`,
         enabled: true,
         show: true,
         isApiKey: false,
@@ -393,13 +436,89 @@ const handleEditorMount = (editor: any, monaco: any) => {
           title="Active Authentication"
         ></span>
       </button>
+
+      <button
+        :class="{
+          active: activeTab === 'tests',
+          'tests-passed':
+            testResult?.assertions.length &&
+            testResult.assertions.every((item) => item.passed),
+          'tests-failed':
+            testResult &&
+            (!testResult.assertions.every((item) => item.passed) ||
+              testResult.error),
+        }"
+        @click="activeTab = 'tests'"
+      >
+        Tests
+        <span
+          v-if="testScript.trim()"
+          class="badge"
+          :class="{
+            'test-badge-success':
+              testResult?.assertions.length &&
+              testResult.assertions.every((item) => item.passed),
+            'test-badge-error':
+              testResult &&
+              (!testResult.assertions.every((item) => item.passed) ||
+                testResult.error),
+          }"
+        >
+          {{
+            testResult
+              ? `${testResult.assertions.filter((item) => item.passed).length}/${testResult.assertions.length}`
+              : ""
+          }}
+        </span>
+      </button>
     </div>
 
     <div class="tab-content">
-      <ParamTable v-if="activeTab === 'params'" v-model="queryParams" />
-      <ParamTable v-if="activeTab === 'headers'" v-model="headerParams" />
+      <ParamTable
+        v-if="activeTab === 'params'"
+        v-model="queryParams"
+        :variables="currentEnvVariables"
+      />
+      <ParamTable
+        v-if="activeTab === 'headers'"
+        v-model="headerParams"
+        :variables="currentEnvVariables"
+      />
 
       <AuthPanel v-if="activeTab === 'auth'" v-model="auth" />
+
+      <div v-if="activeTab === 'tests'" class="tests-container">
+        <div class="tests-toolbar">
+          <span>Test script</span>
+          <button
+            class="test-help-button"
+            title="Test script reference"
+            aria-label="Open test script reference"
+            @click="isTestHelpOpen = true"
+          >
+            ?
+          </button>
+        </div>
+        <div class="test-editor-wrapper">
+          <VueMonacoEditor
+            v-model:value="testScript"
+            language="javascript"
+            :theme="editorTheme"
+            :options="{
+              automaticLayout: true,
+              minimap: { enabled: false },
+              fontSize: 13,
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              tabSize: 2,
+              insertSpaces: true,
+              wordWrap: 'on',
+              bracketPairColorization: { enabled: true },
+              suggest: { showWords: true },
+            }"
+          />
+        </div>
+      </div>
 
       <!-- Uso de v-show para não destruir o Monaco Editor ao trocar de abas -->
       <div
@@ -425,7 +544,7 @@ const handleEditorMount = (editor: any, monaco: any) => {
           <VueMonacoEditor
             v-model:value="reqBody"
             :language="bodyType === 'json' ? 'json' : 'plaintext'"
-            theme="vs-dark"
+            :theme="editorTheme"
             @mount="handleEditorMount"
             :options="{
               automaticLayout: true,
@@ -440,6 +559,75 @@ const handleEditorMount = (editor: any, monaco: any) => {
           />
         </div>
       </div>
+    </div>
+
+    <div
+      v-if="isTestHelpOpen"
+      class="test-help-overlay"
+      @click.self="isTestHelpOpen = false"
+    >
+      <section class="test-help-dialog" role="dialog" aria-modal="true">
+        <div class="test-help-header">
+          <h2>Test Script Reference</h2>
+          <button
+            class="test-help-close"
+            title="Close reference"
+            aria-label="Close test script reference"
+            @click="isTestHelpOpen = false"
+          >
+            x
+          </button>
+        </div>
+        <div class="test-help-content">
+          <h3>Registering tests</h3>
+          <pre>
+test("describes the assertion", () =&gt; {
+  expect(response.status).toBe(200);
+});</pre
+          >
+          <h3>Response</h3>
+          <pre>
+response.status
+response.status_text
+response.elapsed_ms
+response.headers["content-type"]
+response.body
+response.json()</pre
+          >
+          <h3>Environment</h3>
+          <pre>
+ct.env.get("baseUrl")
+ct.env.set("accessToken", response.json().token)</pre
+          >
+          <h3>Assertions</h3>
+          <pre>
+expect(value).toBe(expected)
+expect(value).toBeCloseTo(expected, precision)
+expect(value).toBeDefined()
+expect(value).toBeFalsy()
+expect(value).toBeGreaterThan(number)
+expect(value).toBeGreaterThanOrEqual(number)
+expect(value).toBeInstanceOf(Constructor)
+expect(value).toBeLessThan(number)
+expect(value).toBeLessThanOrEqual(number)
+expect(value).toBeNaN()
+expect(value).toBeNull()
+expect(value).toBeTruthy()
+expect(value).toBeUndefined()
+expect(value).toExist()
+expect(value).toEqual(expected)
+expect(value).toContain(expected)</pre
+          >
+          <h3>JSON response example</h3>
+          <pre>
+test("Returns the created user", () =&gt; {
+  const body = response.json();
+  expect(body.id).toBeTruthy();
+  expect(body.role).toBe("admin");
+});</pre
+          >
+        </div>
+      </section>
     </div>
   </div>
 </template>

@@ -6,6 +6,17 @@
   border-bottom: 1px solid var(--border-color);
 }
 
+:global(body.tabs-dragging),
+:global(body.tabs-dragging *) {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.tabs-shell--dragging,
+.tabs-shell--dragging * {
+  cursor: grabbing !important;
+}
+
 .tabs-bar {
   display: flex;
   align-items: center;
@@ -141,6 +152,26 @@
 .tab-item:hover {
   background-color: #383838;
   color: var(--text-main);
+}
+
+.tab-color-indicator {
+  width: 5px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.tab-item--ghost {
+  opacity: 0.35;
+  background-color: #0e639c;
+}
+
+.tab-item--chosen {
+  color: var(--text-main);
+}
+
+.tab-item--dragging {
+  cursor: grabbing;
 }
 
 .tab-item.active {

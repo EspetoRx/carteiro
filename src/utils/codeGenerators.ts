@@ -29,6 +29,9 @@ export function getEffectiveHeaders(
   if (tab.auth?.type === "bearer" && tab.auth.bearerToken) {
     const token = resolve(tab.auth.bearerToken, resolveFn);
     headers["Authorization"] = `Bearer ${token}`;
+  } else if (tab.auth?.type === "jwtBearer" && tab.auth.jwtToken) {
+    const token = resolve(tab.auth.jwtToken, resolveFn);
+    headers["Authorization"] = `Bearer ${token}`;
   } else if (
     tab.auth?.type === "basic" &&
     (tab.auth.basicUsername || tab.auth.basicPassword)
