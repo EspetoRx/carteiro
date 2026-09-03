@@ -1,5 +1,7 @@
 # Authentication testing
 
+The request exports in this project use the `.creq` (Carteiro Request) extension. The file content is JSON, but request opening is intentionally restricted to `.creq` files.
+
 Use these public endpoints with non-production credentials. Never paste a real secret into a shared issue, screenshot, or repository.
 
 ## Basic Auth

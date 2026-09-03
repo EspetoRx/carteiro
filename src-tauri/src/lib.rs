@@ -200,14 +200,22 @@ pub fn run() {
                 "Close All Other Requests",
             )
             .build(app)?;
-            let open_request = MenuItemBuilder::with_id("open-request", "Open Request...")
+            let open_request = MenuItemBuilder::with_id("open-request", "Open Request(s)...")
                 .accelerator("CmdOrCtrl+O")
                 .build(app)?;
             let save_request = MenuItemBuilder::with_id("save-request", "Save Request")
                 .accelerator("CmdOrCtrl+S")
                 .build(app)?;
+            let save_multiple_requests = MenuItemBuilder::with_id(
+                "save-multiple-requests",
+                "Save Multiple Requests to Folder...",
+            )
+            .accelerator("CmdOrCtrl+Shift+S")
+            .build(app)?;
             let save_to_collection =
-                MenuItemBuilder::with_id("save-to-collection", "Save to Collection").build(app)?;
+                MenuItemBuilder::with_id("save-to-collection", "Save to Collection")
+                    .accelerator("CmdOrCtrl+Alt+S")
+                    .build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
             let file_menu = SubmenuBuilder::new(app, "File")
@@ -218,6 +226,7 @@ pub fn run() {
                     &file_separator,
                     &open_request,
                     &save_request,
+                    &save_multiple_requests,
                     &save_to_collection,
                 ])
                 .build()?;
@@ -287,6 +296,7 @@ pub fn run() {
                     "close-all-requests" => "native-menu:close-all-requests",
                     "open-request" => "native-menu:open-request",
                     "save-request" => "native-menu:save-request",
+                    "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",
                     "theme-dark" => "native-menu:theme-dark",
                     "theme-light" => "native-menu:theme-light",

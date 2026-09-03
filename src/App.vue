@@ -42,6 +42,7 @@ const {
   history,
   handleSend,
   saveRequestToFile,
+  saveMultipleRequestsToFile,
   openRequestFile,
   isSidebarOpen,
   isLeftSidebarOpen,
@@ -49,6 +50,7 @@ const {
   isSaveWithVariablesModalOpen,
   onSelectHistory,
   onOpenSavedRequest,
+  openRequestFromFile,
   closeAllTabs,
   handleSaveRequest,
   confirmSaveRequest,
@@ -105,10 +107,13 @@ onMounted(async () => {
           closeAllTabs();
           break;
         case "native-menu:open-request":
-          openRequestFile(addNewTab);
+          openRequestFile(openRequestFromFile, true);
           break;
         case "native-menu:save-request":
           handleSaveRequest();
+          break;
+        case "native-menu:save-multiple-requests":
+          saveMultipleRequestsToFile(tabs.value);
           break;
         case "native-menu:save-to-collection":
           handleSaveTabToCollection(activeTabId.value);
@@ -144,8 +149,9 @@ onUnmounted(() => {
       @new-tab="addNewTab()"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
-      @open="openRequestFile(addNewTab)"
+      @open="openRequestFile(openRequestFromFile, true)"
       @save="handleSaveRequest()"
+      @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
       @set-theme="setTheme"
     />

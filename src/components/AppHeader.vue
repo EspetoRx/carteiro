@@ -20,6 +20,7 @@ const emit = defineEmits<{
   (e: "close-all-tabs"): void;
   (e: "open"): void;
   (e: "save"): void;
+  (e: "save-multiple"): void;
   (e: "save-to-collection"): void;
   (e: "set-theme", mode: "dark" | "light" | "system"): void;
 }>();
@@ -195,7 +196,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('open'))"
             >
               <span class="menu-icon">▱</span>
-              <span>Open Request...</span>
+              <span>Open Request(s)...</span>
               <span class="menu-shortcut">Cmd/Ctrl+O</span>
             </button>
             <button
@@ -208,6 +209,16 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               <span class="menu-shortcut">Cmd/Ctrl+S</span>
             </button>
             <button
+              class="dropdown-item"
+              type="button"
+              :disabled="tabCount === 0"
+              @click="run(() => emit('save-multiple'))"
+            >
+              <span class="menu-icon">▣+</span>
+              <span>Save Multiple Requests to Folder...</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Shift+S</span>
+            </button>
+            <button
               v-if="canSaveToCollection"
               class="dropdown-item"
               type="button"
@@ -215,7 +226,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             >
               <span class="menu-icon">▤</span>
               <span>Save to Collection</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+S</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+S</span>
             </button>
           </div>
         </div>
