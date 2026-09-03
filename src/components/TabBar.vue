@@ -100,6 +100,7 @@ const editingTabId = ref<string | null>(null);
 const editingTitle = ref<string>("");
 const titleInputRef = ref<HTMLInputElement | null>(null);
 const draggableTabs = ref<Tab[]>([...props.tabs]);
+const isDragging = ref(false);
 
 watch(
   () => props.tabs.map((tab) => tab.id).join("\u0000"),
@@ -108,7 +109,14 @@ watch(
   },
 );
 
+function handleDragStart() {
+  isDragging.value = true;
+  document.body.classList.add("tabs-dragging");
+}
+
 function handleDragEnd() {
+  isDragging.value = false;
+  document.body.classList.remove("tabs-dragging");
   emit(
     "reorder-tabs",
     draggableTabs.value.map((tab) => tab.id),
@@ -280,6 +288,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("click", closeContextMenu);
   window.removeEventListener("resize", updateScrollButtons);
+  document.body.classList.remove("tabs-dragging");
 });
 
 watch(
@@ -322,7 +331,7 @@ watch(
 </script>
 
 <template>
-  <div class="tabs-shell">
+  <div class="tabs-shell" :class="{ 'tabs-shell--dragging': isDragging }">
     <div class="tabs-bar">
       <button
         v-if="canScrollLeft"
@@ -352,6 +361,7 @@ watch(
           :fallback-on-body="true"
           :force-fallback="true"
           :fallback-tolerance="3"
+          @start="handleDragStart"
           @end="handleDragEnd"
         >
           <div
