@@ -6,6 +6,7 @@ export function createEmptyTab(name?: string): Tab {
   return {
     id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
     name: name || "New Request",
+    tabColor: `hsl(${Math.floor(Math.random() * 360)} 75% 60%)`,
     method: "GET",
     url: "",
     queryParams: [],
@@ -158,15 +159,24 @@ export function useTabs() {
 
     // Sempre cria uma aba nova e independente, sem sobrescrever abas existentes
     const empty = createEmptyTab();
+    const baseName =
+      partialTab?.name ||
+      (partialTab?.url
+        ? getTabLabel({ ...empty, url: partialTab.url } as Tab)
+        : "New Request");
+    const existingNames = new Set(tabs.value.map((tab) => tab.name));
+    let uniqueName = baseName;
+    let nameIndex = 2;
+
+    while (existingNames.has(uniqueName)) {
+      uniqueName = `${baseName} ${nameIndex}`;
+      nameIndex += 1;
+    }
 
     const newTab: Tab = {
       ...empty,
       ...partialTab,
-      name:
-        partialTab?.name ||
-        (partialTab?.url
-          ? getTabLabel({ ...empty, url: partialTab.url } as Tab)
-          : "New Request"),
+      name: uniqueName,
       method: partialTab?.method || "GET",
       url: partialTab?.url || "",
       reqBody: partialTab?.reqBody || "",
@@ -282,6 +292,15 @@ export function useTabs() {
     tabs.value = reorderedTabs;
   }
 
+  function reorderTabs(ids: string[]) {
+    if (ids.length !== tabs.value.length) return;
+
+    const tabsById = new Map(tabs.value.map((tab) => [tab.id, tab]));
+    if (ids.some((id) => !tabsById.has(id))) return;
+
+    tabs.value = ids.map((id) => tabsById.get(id)!);
+  }
+
   function getTabLabel(tab: Tab): string {
     if (tab.name && tab.name !== "New Request") return tab.name;
     if (!tab.url) return "New Request";
@@ -308,6 +327,7 @@ export function useTabs() {
     closeTabsToLeft,
     closeTabsToRight,
     moveTab,
+    reorderTabs,
     getTabLabel,
   };
 }

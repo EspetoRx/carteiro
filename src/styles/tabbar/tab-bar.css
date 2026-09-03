@@ -143,6 +143,26 @@
   color: var(--text-main);
 }
 
+.tab-color-indicator {
+  width: 5px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.tab-item--ghost {
+  opacity: 0.35;
+  background-color: #0e639c;
+}
+
+.tab-item--chosen {
+  color: var(--text-main);
+}
+
+.tab-item--dragging {
+  cursor: grabbing;
+}
+
 .tab-item.active {
   background-color: var(--bg-dark);
   color: var(--text-main);

@@ -30,6 +30,7 @@ export function useAppState() {
     closeTabsToLeft,
     closeTabsToRight,
     moveTab,
+    reorderTabs,
   } = useTabs();
 
   const {
@@ -243,6 +244,7 @@ export function useAppState() {
     closeTabsToLeft,
     closeTabsToRight,
     moveTab,
+    reorderTabs,
     workspaces,
     activeWorkspaceId,
     environments,

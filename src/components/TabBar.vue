@@ -9,6 +9,7 @@ import {
 } from "vue";
 import type { Tab } from "../types/tab";
 import { getCollectionColor } from "../utils/collectionColors";
+import { VueDraggableNext as Draggable } from "vue-draggable-next";
 
 const props = defineProps<{
   tabs: Tab[];
@@ -29,6 +30,7 @@ const emit = defineEmits<{
     targetId: string,
     position: "before" | "after",
   ): void;
+    (e: "reorder-tabs", ids: string[]): void;
   (e: "save-tab", id: string): void;
   (e: "save-to-collection", id: string): void;
   (e: "duplicate-tab", id: string): void;
@@ -97,6 +99,21 @@ const requestProgressState = computed(() => {
 const editingTabId = ref<string | null>(null);
 const editingTitle = ref<string>("");
 const titleInputRef = ref<HTMLInputElement | null>(null);
+const draggableTabs = ref<Tab[]>([...props.tabs]);
+
+watch(
+  () => props.tabs.map((tab) => tab.id).join("\u0000"),
+  () => {
+    draggableTabs.value = [...props.tabs];
+  },
+);
+
+function handleDragEnd() {
+  emit(
+    "reorder-tabs",
+    draggableTabs.value.map((tab) => tab.id),
+  );
+}
 
 function updateScrollButtons() {
   const container = scrollContainer.value;
@@ -317,9 +334,21 @@ watch(
         @scroll="updateScrollButtons"
         @wheel.prevent="handleWheel"
       >
-        <div class="tabs-list">
+        <Draggable
+          v-model="draggableTabs"
+          class="tabs-list"
+          item-key="id"
+          :animation="150"
+          ghost-class="tab-item--ghost"
+          chosen-class="tab-item--chosen"
+          drag-class="tab-item--dragging"
+          :fallback-on-body="true"
+          :force-fallback="true"
+          :fallback-tolerance="3"
+          @end="handleDragEnd"
+        >
           <div
-            v-for="tab in tabs"
+            v-for="tab in draggableTabs"
             :key="tab.id"
             :data-tab-id="tab.id"
             class="tab-item"
@@ -327,6 +356,15 @@ watch(
             @click="handleTabClick(tab, $event)"
             @contextmenu.prevent="handleContextMenu(tab, $event)"
           >
+            <span
+              class="tab-color-indicator"
+              :style="{
+                backgroundColor: tab.tabColor || getCollectionColor(tab.id),
+                boxShadow: `0 0 6px ${tab.tabColor || getCollectionColor(tab.id)}`,
+              }"
+              aria-hidden="true"
+            ></span>
+
             <!-- Indicador visual de item salvo na Collection -->
             <span
               v-if="tab.savedRequestId"
@@ -367,17 +405,18 @@ watch(
             <button
               v-if="tabs.length > 1"
               class="tab-close-btn"
+              draggable="false"
               @click.stop="emit('close', tab.id, $event)"
               title="Close tab"
             >
               ✕
             </button>
           </div>
+        </Draggable>
 
-          <button class="add-tab-btn" @click="emit('add')" title="New tab">
-            +
-          </button>
-        </div>
+        <button class="add-tab-btn" @click="emit('add')" title="New tab">
+          +
+        </button>
       </div>
 
       <button
