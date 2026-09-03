@@ -52,6 +52,131 @@
   vertical-align: middle;
 }
 
+.test-badge-success {
+  background: #2e7d32;
+  color: #ffffff;
+}
+
+.test-badge-error {
+  background: #c62828;
+  color: #ffffff;
+}
+
+.tabs button.tests-passed {
+  color: #42b883;
+}
+
+.tabs button.tests-failed {
+  color: #e06c75;
+}
+
+.tests-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 220px;
+}
+
+.tests-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.test-help-button,
+.test-help-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.test-help-button:hover,
+.test-help-close:hover {
+  border-color: #0e639c;
+  color: var(--text-main);
+}
+
+.test-editor-wrapper {
+  width: 100%;
+  height: 280px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+  outline: none;
+}
+
+.test-editor-wrapper:focus-within {
+  border-color: #0e639c;
+}
+
+.test-help-overlay {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.test-help-dialog {
+  width: min(620px, 100%);
+  max-height: min(720px, 100%);
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.test-help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.test-help-header h2,
+.test-help-content h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.test-help-content {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+}
+
+.test-help-content h3:not(:first-child) {
+  margin-top: 8px;
+}
+
+.test-help-content pre {
+  overflow: auto;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* Estilos de realce das variáveis no Monaco Editor */
 :deep(.env-var-valid),
 :deep(.env-var-valid *) {

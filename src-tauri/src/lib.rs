@@ -1,6 +1,11 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::Instant;
+use md5::{Digest, Md5};
+use reqwest::RequestBuilder;
+use sysinfo::{get_current_pid, System};
+use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
+use tauri::Emitter;
 
 #[derive(Debug, Deserialize)]
 pub struct HttpRequest {
@@ -8,6 +13,13 @@ pub struct HttpRequest {
     pub method: String,
     pub headers: HashMap<String, String>,
     pub body: Option<String>,
+    pub auth: Option<DigestAuth>,
+}
+
+#[derive(Debug, Deserialize, Clone)]
+pub struct DigestAuth {
+    pub username: String,
+    pub password: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -17,6 +29,18 @@ pub struct HttpResponse {
     pub elapsed_ms: u64,
     pub headers: HashMap<String, String>,
     pub body: String,
+}
+
+#[tauri::command]
+fn get_memory_usage() -> Result<u64, String> {
+    let pid = get_current_pid().map_err(|error| error.to_string())?;
+    let mut system = System::new();
+    system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+
+    system
+        .process(pid)
+        .map(|process| process.memory())
+        .ok_or_else(|| "Process memory information unavailable".to_string())
 }
 
 // Comando original do template (pode manter ou remover se quiser)
@@ -37,21 +61,45 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
         .parse::<reqwest::Method>()
         .map_err(|e| format!("Método inválido: {}", e))?;
 
-    // Prepara a requisição
-    let mut builder = client.request(method, &request.url);
+    let build_request = |authorization: Option<&str>| {
+        let mut builder: RequestBuilder = client.request(method.clone(), &request.url);
+        for (key, value) in &request.headers {
+            builder = builder.header(key, value);
+        }
+        if let Some(value) = authorization {
+            builder = builder.header("Authorization", value);
+        }
+        if let Some(body_content) = &request.body {
+            builder = builder.body(body_content.clone());
+        }
+        builder
+    };
 
-    // Adiciona os cabeçalhos
-    for (key, value) in request.headers {
-        builder = builder.header(key, value);
+    let mut response = build_request(None)
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+
+    if response.status() == reqwest::StatusCode::UNAUTHORIZED {
+        if let (Some(auth), Some(challenge)) = (
+            request.auth.as_ref(),
+            response.headers().get("www-authenticate"),
+        ) {
+            let challenge = challenge.to_str().map_err(|e| e.to_string())?;
+            if let Some(authorization) = build_digest_authorization(
+                challenge,
+                &auth.username,
+                &auth.password,
+                method.as_str(),
+                &request.url,
+            ) {
+                response = build_request(Some(&authorization))
+                    .send()
+                    .await
+                    .map_err(|e| e.to_string())?;
+            }
+        }
     }
-
-    // Adiciona o corpo (se fornecido)
-    if let Some(body_content) = request.body {
-        builder = builder.body(body_content);
-    }
-
-    // Dispara a requisição
-    let response = builder.send().await.map_err(|e| e.to_string())?;
     let elapsed = start_time.elapsed().as_millis() as u64;
 
     let status = response.status().as_u16();
@@ -80,12 +128,201 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
     })
 }
 
+fn md5_hex(value: &str) -> String {
+    let mut digest = Md5::new();
+    digest.update(value.as_bytes());
+    format!("{:x}", digest.finalize())
+}
+
+fn challenge_value(challenge: &str, key: &str) -> Option<String> {
+    challenge
+        .split_once(' ')
+        .map(|(_, values)| values)
+        .unwrap_or(challenge)
+        .split(',')
+        .find_map(|part| {
+            let (name, value) = part.trim().split_once('=')?;
+            name.trim()
+                .eq_ignore_ascii_case(key)
+                .then(|| value.trim().trim_matches('"').to_string())
+        })
+}
+
+fn build_digest_authorization(
+    challenge: &str,
+    username: &str,
+    password: &str,
+    method: &str,
+    url: &str,
+) -> Option<String> {
+    if !challenge.to_ascii_lowercase().starts_with("digest ") {
+        return None;
+    }
+
+    let realm = challenge_value(challenge, "realm")?;
+    let nonce = challenge_value(challenge, "nonce")?;
+    let parsed_url = reqwest::Url::parse(url).ok()?;
+    let uri = format!(
+        "{}{}",
+        parsed_url.path(),
+        parsed_url
+            .query()
+            .map(|query| format!("?{query}"))
+            .unwrap_or_default()
+    );
+    let ha1 = md5_hex(&format!("{username}:{realm}:{password}"));
+    let ha2 = md5_hex(&format!("{method}:{uri}"));
+    let qop = challenge_value(challenge, "qop");
+
+    if qop
+        .as_deref()
+        .map(|value| value.split(',').any(|item| item.trim().eq_ignore_ascii_case("auth")))
+        .unwrap_or(false)
+    {
+        let nc = "00000001";
+        let cnonce = format!("{:x}", std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_nanos());
+        let response = md5_hex(&format!("{ha1}:{nonce}:{nc}:{cnonce}:auth:{ha2}"));
+        return Some(format!(
+            "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\", qop=auth, nc={nc}, cnonce=\"{cnonce}\""
+        ));
+    }
+
+    let response = md5_hex(&format!("{ha1}:{nonce}:{ha2}"));
+    Some(format!(
+        "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\""
+    ))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init()) // Registra o diálogo nativo
         .plugin(tauri_plugin_fs::init())     // Registra o sistema de arquivos
-        .invoke_handler(tauri::generate_handler![send_request])
+        .setup(|app| {
+            let new_request = MenuItemBuilder::with_id("new-request", "New Request")
+                .accelerator("CmdOrCtrl+N")
+                .build(app)?;
+            let close_request = MenuItemBuilder::with_id("close-request", "Close Request")
+                .accelerator("CmdOrCtrl+W")
+                .build(app)?;
+            let close_all = MenuItemBuilder::with_id(
+                "close-all-requests",
+                "Close All Other Requests",
+            )
+            .build(app)?;
+            let open_request = MenuItemBuilder::with_id("open-request", "Open Request(s)...")
+                .accelerator("CmdOrCtrl+O")
+                .build(app)?;
+            let save_request = MenuItemBuilder::with_id("save-request", "Save Request")
+                .accelerator("CmdOrCtrl+S")
+                .build(app)?;
+            let save_multiple_requests = MenuItemBuilder::with_id(
+                "save-multiple-requests",
+                "Save Multiple Requests to Folder...",
+            )
+            .accelerator("CmdOrCtrl+Shift+S")
+            .build(app)?;
+            let save_to_collection =
+                MenuItemBuilder::with_id("save-to-collection", "Save to Collection")
+                    .accelerator("CmdOrCtrl+Alt+S")
+                    .build(app)?;
+            let file_separator = PredefinedMenuItem::separator(app)?;
+
+            let file_menu = SubmenuBuilder::new(app, "File")
+                .items(&[
+                    &new_request,
+                    &close_request,
+                    &close_all,
+                    &file_separator,
+                    &open_request,
+                    &save_request,
+                    &save_multiple_requests,
+                    &save_to_collection,
+                ])
+                .build()?;
+            let edit_menu = SubmenuBuilder::new(app, "Edit")
+                .items(&[
+                    &PredefinedMenuItem::undo(app, None)?,
+                    &PredefinedMenuItem::redo(app, None)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::cut(app, None)?,
+                    &PredefinedMenuItem::copy(app, None)?,
+                    &PredefinedMenuItem::paste(app, None)?,
+                    &PredefinedMenuItem::select_all(app, None)?,
+                ])
+                .build()?;
+            let view_menu = SubmenuBuilder::new(app, "View")
+                .items(&[
+                    &PredefinedMenuItem::fullscreen(app, None)?,
+                    &SubmenuBuilder::new(app, "Appearance")
+                        .items(&[
+                            &MenuItemBuilder::with_id("theme-dark", "Dark Mode").build(app)?,
+                            &MenuItemBuilder::with_id("theme-light", "White Mode").build(app)?,
+                            &MenuItemBuilder::with_id("theme-system", "Automatic").build(app)?,
+                        ])
+                        .build()?,
+                ])
+                .build()?;
+            let window_menu = SubmenuBuilder::new(app, "Window")
+                .items(&[
+                    &PredefinedMenuItem::minimize(app, None)?,
+                    &PredefinedMenuItem::close_window(app, None)?,
+                ])
+                .build()?;
+
+            #[cfg(target_os = "macos")]
+            let app_menu = SubmenuBuilder::new(app, "Carteiro")
+                .items(&[
+                    &PredefinedMenuItem::about(app, Some("About Carteiro"), None)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::services(app, None)?,
+                    &PredefinedMenuItem::hide(app, None)?,
+                    &PredefinedMenuItem::hide_others(app, None)?,
+                    &PredefinedMenuItem::show_all(app, None)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::quit(app, None)?,
+                ])
+                .build()?;
+
+            let menu_builder = MenuBuilder::new(app);
+            #[cfg(target_os = "macos")]
+            let menu_builder = menu_builder.items(&[
+                &app_menu,
+                &file_menu,
+                &edit_menu,
+                &view_menu,
+                &window_menu,
+            ]);
+            #[cfg(not(target_os = "macos"))]
+            let menu_builder =
+                menu_builder.items(&[&file_menu, &edit_menu, &view_menu, &window_menu]);
+            let menu = menu_builder.build()?;
+
+            app.set_menu(menu)?;
+            app.on_menu_event(|app, event| {
+                let event_name = match event.id().as_ref() {
+                    "new-request" => "native-menu:new-request",
+                    "close-request" => "native-menu:close-request",
+                    "close-all-requests" => "native-menu:close-all-requests",
+                    "open-request" => "native-menu:open-request",
+                    "save-request" => "native-menu:save-request",
+                    "save-multiple-requests" => "native-menu:save-multiple-requests",
+                    "save-to-collection" => "native-menu:save-to-collection",
+                    "theme-dark" => "native-menu:theme-dark",
+                    "theme-light" => "native-menu:theme-light",
+                    "theme-system" => "native-menu:theme-system",
+                    _ => return,
+                };
+
+                let _ = app.emit("native-menu", event_name);
+            });
+
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![send_request, get_memory_usage])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

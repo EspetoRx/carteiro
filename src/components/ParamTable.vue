@@ -3,6 +3,9 @@ import type { ParamItem } from "../types/http";
 import UrlInput from "../components/common/UrlInput.vue";
 
 const items = defineModel<ParamItem[]>({ default: () => [] });
+const { variables } = defineProps<{
+  variables?: Record<string, string>;
+}>();
 
 function addRow() {
   items.value.push({
@@ -60,6 +63,7 @@ function isAuthItem(item: ParamItem): boolean {
           <td>
             <UrlInput
               v-model="item.key"
+              :variables="variables"
               placeholder="Key"
               :readonly="isAuthItem(item)"
             />
@@ -70,6 +74,7 @@ function isAuthItem(item: ParamItem): boolean {
             <UrlInput
               :type="item.show !== false ? 'text' : 'password'"
               v-model="item.value"
+              :variables="variables"
               placeholder="Value"
               :readonly="isAuthItem(item)"
             />

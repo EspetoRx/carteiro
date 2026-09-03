@@ -1,10 +1,6 @@
 name: Release Tauri App
 
 on:
-  push:
-    branches:
-      - main
-      - release
   workflow_dispatch:
 
 jobs:

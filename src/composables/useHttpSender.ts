@@ -3,10 +3,12 @@ import type { HttpResponsePayload } from "../types/http";
 import type { Tab } from "../types/tab";
 import { useHistory } from "./useHistory";
 import { useEnvironments } from "./useEnvironments";
+import { runTests } from "./useTestRunner";
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
-  const { resolveVariables } = useEnvironments();
+  const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
+    useEnvironments();
 
   async function handleSend(activeTab: Tab) {
     if (!activeTab) return;
@@ -49,6 +51,9 @@ export function useHttpSender() {
 
       if (auth.type === "bearer" && auth.bearerToken) {
         const token = resolveVariables(auth.bearerToken);
+        activeHeaders["Authorization"] = `Bearer ${token}`;
+      } else if (auth.type === "jwtBearer" && auth.jwtToken) {
+        const token = resolveVariables(auth.jwtToken);
         activeHeaders["Authorization"] = `Bearer ${token}`;
       } else if (auth.type === "basic") {
         const rawUser = auth.basicUsername ?? auth.username ?? "";
@@ -123,11 +128,30 @@ export function useHttpSender() {
           method: methodUpper,
           headers: activeHeaders,
           body: supportsBody ? resolvedBody : null,
+          auth:
+            activeTab.auth?.type === "digest"
+              ? {
+                  username: resolveVariables(
+                    activeTab.auth.digestUsername || "",
+                  ),
+                  password: resolveVariables(
+                    activeTab.auth.digestPassword || "",
+                  ),
+                }
+              : null,
         },
       });
       activeTab.response = res;
       activeTab.progress = 100;
       activeTab.progressState = "success";
+      activeTab.testResult = activeTab.testScript.trim()
+        ? runTests(activeTab.testScript, res, {
+            env: {
+              get: getEnvironmentVariable,
+              set: setEnvironmentVariable,
+            },
+          })
+        : null;
 
       addHistoryItem({
         id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,

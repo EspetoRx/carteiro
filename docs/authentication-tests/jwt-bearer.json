@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "name": "Test JWT Bearer Transport",
+  "request": {
+    "name": "Test JWT Bearer Transport",
+    "method": "GET",
+    "url": "https://httpbin.org/anything",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "jwtBearer",
+      "jwtToken": "demo.jwt.token"
+    },
+    "body": ""
+  }
+}

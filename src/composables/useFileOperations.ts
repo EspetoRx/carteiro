@@ -1,5 +1,6 @@
 import { save, open } from "@tauri-apps/plugin-dialog";
 import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
+import { join } from "@tauri-apps/api/path";
 import type { Tab } from "../types/tab";
 import type { Environment } from "../types/sidebar";
 import { useEnvironments } from "./useEnvironments";
@@ -20,38 +21,47 @@ export function hasEnvironmentVariables(tab: Tab): boolean {
 }
 
 export function useFileOperations() {
-  async function saveRequestToFile(
+  function createRequestPayload(
     tab: Tab,
     mode: "preserve" | "values" = "preserve",
   ) {
     const { resolveVariables } = useEnvironments();
     const shouldKeepVariables = mode === "preserve";
 
+    return {
+      name: tab.name || "",
+      method: tab.method,
+      url: shouldKeepVariables ? tab.url : resolveVariables(tab.url),
+      queryParams: (tab.queryParams || []).map((param) => ({
+        ...param,
+        key: shouldKeepVariables ? param.key : resolveVariables(param.key),
+        value: shouldKeepVariables
+          ? param.value
+          : resolveVariables(param.value),
+      })),
+      headerParams: (tab.headerParams || []).map((param) => ({
+        ...param,
+        key: shouldKeepVariables ? param.key : resolveVariables(param.key),
+        value: shouldKeepVariables
+          ? param.value
+          : resolveVariables(param.value),
+      })),
+      auth: shouldKeepVariables ? tab.auth : resolveVariables(tab.auth),
+      body: shouldKeepVariables ? tab.reqBody : resolveVariables(tab.reqBody),
+    };
+  }
+
+  async function saveRequestToFile(
+    tab: Tab,
+    mode: "preserve" | "values" = "preserve",
+  ) {
+    const request = createRequestPayload(tab, mode);
+
     const requestPayload = {
       version: "1.0",
       savedAt: new Date().toISOString(),
       name: tab.name || "",
-      request: {
-        name: tab.name || "",
-        method: tab.method,
-        url: shouldKeepVariables ? tab.url : resolveVariables(tab.url),
-        queryParams: (tab.queryParams || []).map((param) => ({
-          ...param,
-          key: shouldKeepVariables ? param.key : resolveVariables(param.key),
-          value: shouldKeepVariables
-            ? param.value
-            : resolveVariables(param.value),
-        })),
-        headerParams: (tab.headerParams || []).map((param) => ({
-          ...param,
-          key: shouldKeepVariables ? param.key : resolveVariables(param.key),
-          value: shouldKeepVariables
-            ? param.value
-            : resolveVariables(param.value),
-        })),
-        auth: shouldKeepVariables ? tab.auth : resolveVariables(tab.auth),
-        body: shouldKeepVariables ? tab.reqBody : resolveVariables(tab.reqBody),
-      },
+      request,
     };
 
     const jsonData = JSON.stringify(requestPayload, null, 2);
@@ -81,12 +91,12 @@ export function useFileOperations() {
       fileBaseName = `${tab.method.toLowerCase()}_${parsedHost}`;
     }
 
-    const defaultFileName = `${fileBaseName}.json`;
+    const defaultFileName = `${fileBaseName}.creq`;
 
     try {
       const filePath = await save({
         defaultPath: defaultFileName,
-        filters: [{ name: "JSON", extensions: ["json"] }],
+        filters: [{ name: "Carteiro Request", extensions: ["creq"] }],
       });
       if (filePath) await writeTextFile(filePath, jsonData);
     } catch (err: any) {
@@ -94,45 +104,102 @@ export function useFileOperations() {
     }
   }
 
-  async function openRequestFile(addNewTab: (data: Partial<Tab>) => void) {
+  async function saveMultipleRequestsToFile(
+    tabs: Tab[],
+    mode: "preserve" | "values" = "preserve",
+  ) {
+    if (tabs.length === 0) return;
+
+    try {
+      const directoryPath = await open({
+        directory: true,
+        multiple: false,
+      });
+      if (!directoryPath || Array.isArray(directoryPath)) return;
+
+      const usedNames = new Set<string>();
+      for (const tab of tabs) {
+        const rawName =
+          tab.name?.trim() || `${tab.method.toLowerCase()}_request`;
+        const baseName =
+          rawName.replace(/[^a-z0-9_-]/gi, "_").replace(/^_+|_+$/g, "") ||
+          "request";
+        let fileName = `${baseName}.creq`;
+        let suffix = 2;
+
+        while (usedNames.has(fileName)) {
+          fileName = `${baseName}_${suffix}.creq`;
+          suffix += 1;
+        }
+        usedNames.add(fileName);
+
+        const payload = {
+          version: "1.0",
+          savedAt: new Date().toISOString(),
+          name: tab.name || "",
+          request: createRequestPayload(tab, mode),
+        };
+        await writeTextFile(
+          await join(directoryPath as string, fileName),
+          JSON.stringify(payload, null, 2),
+        );
+      }
+    } catch (err: any) {
+      alert(`Erro ao salvar requisições: ${err?.message || String(err)}`);
+    }
+  }
+
+  async function openRequestFile(
+    addNewTab: (data: Partial<Tab>) => void,
+    multiple = false,
+  ) {
     try {
       const selectedPath = await open({
-        multiple: false,
-        filters: [{ name: "JSON", extensions: ["json"] }],
+        multiple,
+        filters: [{ name: "Carteiro Request", extensions: ["creq"] }],
       });
 
       if (selectedPath) {
-        const filePathStr = selectedPath as string;
-        const content = await readTextFile(filePathStr);
-        const parsed = JSON.parse(content);
+        const selectedPaths = Array.isArray(selectedPath)
+          ? selectedPath
+          : [selectedPath];
 
-        if (parsed?.request) {
-          const req = parsed.request;
+        for (const selectedPathItem of selectedPaths) {
+          const filePathStr = selectedPathItem as string;
+          const content = await readTextFile(filePathStr);
+          const parsed = JSON.parse(content);
+          const requests = Array.isArray(parsed?.requests)
+            ? parsed.requests
+            : parsed?.request
+              ? [parsed.request]
+              : [];
 
-          // Nome do arquivo como fallback para o caso de arquivos sem título salvo
-          const fileNameFallback =
-            filePathStr
-              .split(/[/\\]/)
-              .pop()
-              ?.replace(/\.json$/i, "") || "Requisição";
+          for (const req of requests) {
+            // Nome do arquivo como fallback para o caso de arquivos sem título salvo
+            const fileNameFallback =
+              filePathStr
+                .split(/[/\\]/)
+                .pop()
+                ?.replace(/\.(?:creq|json)$/i, "") || "Requisição";
 
-          // Cadeia de fallback: salva no raiz -> salva no request -> nome do arquivo
-          const tabName =
-            parsed.name ||
-            parsed.title ||
-            req.name ||
-            req.title ||
-            fileNameFallback;
+            // Cadeia de fallback: salva no raiz -> salva no request -> nome do arquivo
+            const tabName =
+              parsed.name ||
+              parsed.title ||
+              req.name ||
+              req.title ||
+              fileNameFallback;
 
-          addNewTab({
-            name: tabName,
-            method: req.method,
-            url: req.url,
-            queryParams: req.queryParams,
-            headerParams: req.headerParams,
-            auth: req.auth,
-            reqBody: req.body,
-          });
+            addNewTab({
+              name: req.name || parsed.name || tabName,
+              method: req.method,
+              url: req.url,
+              queryParams: req.queryParams,
+              headerParams: req.headerParams,
+              auth: req.auth,
+              reqBody: req.body,
+            });
+          }
         }
       }
     } catch (err: any) {
@@ -169,6 +236,7 @@ export function useFileOperations() {
 
   return {
     saveRequestToFile,
+    saveMultipleRequestsToFile,
     openRequestFile,
     exportEnvironmentToFile,
   };

@@ -13,10 +13,37 @@
   gap: 16px;
 }
 
+.app-menu-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.app-menu {
+  position: relative;
+}
+
 .title-with-logo {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.brand-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px 2px 0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.brand-menu-trigger:hover,
+.brand-menu-trigger.active {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .app-logo {
@@ -70,6 +97,84 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   z-index: 100;
   min-width: 160px;
+}
+
+.app-menu .dropdown-menu {
+  min-width: 250px;
+}
+
+.menu-shortcut {
+  margin-left: auto;
+  padding-left: 20px;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.menu-icon {
+  display: inline-flex;
+  width: 18px;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.dropdown-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0;
+  padding: 4px 0 4px 10px;
+  border-left: 1px solid var(--border-color);
+}
+
+.dropdown-submenu-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.dropdown-submenu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+}
+
+.dropdown-submenu-toggle:hover {
+  background: #0e639c;
+  color: #fff;
+}
+
+.submenu-chevron {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.dropdown-submenu-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdown-item.selected {
+  background: rgba(14, 99, 156, 0.2);
+  color: var(--text-main);
 }
 
 .dropdown-item {

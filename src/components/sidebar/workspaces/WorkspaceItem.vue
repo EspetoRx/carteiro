@@ -11,6 +11,7 @@ const props = defineProps<{
   parentId?: string | null;
   requestIndex?: number;
   requestCount?: number;
+  canPasteRequest?: boolean;
 }>();
 
 const indicatorColor = getCollectionColor(props.request.id);
@@ -23,6 +24,8 @@ const showAfterMenu = ref(false);
 const emit = defineEmits<{
   (e: "open-request", req: SavedRequest): void;
   (e: "delete-request", payload: { requestId: string; name: string }): void;
+  (e: "copy-request", request: SavedRequest): void;
+  (e: "paste-request", folderId: string | null): void;
   (
     e: "move-request-to-folder",
     payload: { requestId: string; folderId: string | null },
@@ -82,6 +85,7 @@ const folderTargetOptions = computed(() => {
 
 function openContextMenu(event: MouseEvent) {
   event.preventDefault();
+  window.getSelection()?.removeAllRanges();
   showMoveToFolderMenu.value = false;
   showMoveToMenu.value = false;
   showBeforeMenu.value = false;
@@ -137,6 +141,7 @@ onBeforeUnmount(() => {
     class="request-item"
     :class="{ 'root-req': isRoot }"
     @click="emit('open-request', request)"
+    @mousedown.right.prevent
     @contextmenu.prevent="openContextMenu($event)"
   >
     <span
@@ -174,6 +179,33 @@ onBeforeUnmount(() => {
       <span class="context-menu-label">
         <span class="context-menu-icon" aria-hidden="true">🗑️</span>
         <span>Delete request</span>
+      </span>
+    </button>
+
+    <button
+      class="context-menu-item"
+      @click="
+        emit('copy-request', request);
+        closeContextMenu();
+      "
+    >
+      <span class="context-menu-label">
+        <span class="context-menu-icon" aria-hidden="true">⧉</span>
+        <span>Copy request</span>
+      </span>
+    </button>
+
+    <button
+      v-if="canPasteRequest"
+      class="context-menu-item"
+      @click="
+        emit('paste-request', parentId ?? null);
+        closeContextMenu();
+      "
+    >
+      <span class="context-menu-label">
+        <span class="context-menu-icon" aria-hidden="true">📋</span>
+        <span>Paste request</span>
       </span>
     </button>
 
@@ -300,6 +332,8 @@ onBeforeUnmount(() => {
   padding: 5px 8px;
   border-radius: 4px;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   transition: background 0.15s;
 }
 

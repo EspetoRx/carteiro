@@ -15,6 +15,7 @@ import type {
   HistoryItem,
   SavedRequest,
 } from "../types/sidebar";
+import type { Tab } from "../types/tab";
 
 export function useAppState() {
   const {
@@ -30,6 +31,7 @@ export function useAppState() {
     closeTabsToLeft,
     closeTabsToRight,
     moveTab,
+    reorderTabs,
   } = useTabs();
 
   const {
@@ -110,7 +112,8 @@ export function useAppState() {
 
   const { clearHistory } = useHistory();
   const { history, handleSend } = useHttpSender();
-  const { saveRequestToFile, openRequestFile } = useFileOperations();
+  const { saveRequestToFile, saveMultipleRequestsToFile, openRequestFile } =
+    useFileOperations();
 
   const isSidebarOpen = ref(false);
   const isLeftSidebarOpen = ref(true);
@@ -145,6 +148,37 @@ export function useAppState() {
   );
 
   function onSelectHistory(item: HistoryItem) {
+    const activeWorkspace = workspaces.value.find(
+      (workspace) => workspace.id === activeWorkspaceId.value,
+    );
+    const workspaceRequest = activeWorkspace?.requests.find((request) => {
+      if (request.method !== item.method || (request.url || "") !== item.url) {
+        return false;
+      }
+
+      if ((request.reqBody || "") !== (item.reqBody || "")) return false;
+
+      const sameQueryParams =
+        JSON.stringify(request.queryParams || []) ===
+        JSON.stringify(item.queryParams || []);
+      if (!sameQueryParams) return false;
+
+      const sameHeaderParams =
+        JSON.stringify(request.headerParams || []) ===
+        JSON.stringify(item.headerParams || []);
+      if (!sameHeaderParams) return false;
+
+      return (
+        JSON.stringify(request.auth || { type: "none" }) ===
+        JSON.stringify(item.auth || { type: "none" })
+      );
+    });
+
+    if (workspaceRequest) {
+      onOpenSavedRequest(workspaceRequest);
+      return;
+    }
+
     const existingTab = tabs.value.find((tab) => {
       if (tab.name !== (item.title || "Untitled tab")) return false;
       if (tab.method !== item.method) return false;
@@ -187,6 +221,43 @@ export function useAppState() {
         ? JSON.parse(JSON.stringify(item.auth))
         : { type: "none" },
     });
+  }
+
+  function openRequestFromFile(data: Partial<Tab>) {
+    const activeWorkspace = workspaces.value.find(
+      (workspace) => workspace.id === activeWorkspaceId.value,
+    );
+    const workspaceRequest = activeWorkspace?.requests.find((request) => {
+      if (request.method !== data.method || request.url !== data.url) {
+        return false;
+      }
+
+      if ((request.reqBody || "") !== (data.reqBody || "")) return false;
+      if (
+        JSON.stringify(request.queryParams || []) !==
+        JSON.stringify(data.queryParams || [])
+      ) {
+        return false;
+      }
+      if (
+        JSON.stringify(request.headerParams || []) !==
+        JSON.stringify(data.headerParams || [])
+      ) {
+        return false;
+      }
+
+      return (
+        JSON.stringify(request.auth || { type: "none" }) ===
+        JSON.stringify(data.auth || { type: "none" })
+      );
+    });
+
+    if (workspaceRequest) {
+      onOpenSavedRequest(workspaceRequest);
+      return;
+    }
+
+    addNewTab(data);
   }
 
   function onOpenSavedRequest(req: SavedRequest) {
@@ -243,6 +314,7 @@ export function useAppState() {
     closeTabsToLeft,
     closeTabsToRight,
     moveTab,
+    reorderTabs,
     workspaces,
     activeWorkspaceId,
     environments,
@@ -260,6 +332,7 @@ export function useAppState() {
     history,
     handleSend,
     saveRequestToFile,
+    saveMultipleRequestsToFile,
     openRequestFile,
     isSidebarOpen,
     isLeftSidebarOpen,
@@ -268,6 +341,7 @@ export function useAppState() {
     pendingSaveTab,
     onSelectHistory,
     onOpenSavedRequest,
+    openRequestFromFile,
     closeAllTabs,
     handleSaveRequest,
     confirmSaveRequest,

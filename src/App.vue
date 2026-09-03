@@ -6,6 +6,9 @@ import RequestPanel from "./components/RequestPanel.vue";
 import ResponsePanel from "./components/ResponsePanel.vue";
 import ExportSidebar from "./components/ExportSidebar.vue";
 import LeftSidebar from "./components/LeftSidebar.vue";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 
@@ -22,6 +25,7 @@ const {
   closeTabsToLeft,
   closeTabsToRight,
   moveTab,
+  reorderTabs,
   workspaces,
   activeWorkspaceId,
   environments,
@@ -39,6 +43,7 @@ const {
   history,
   handleSend,
   saveRequestToFile,
+  saveMultipleRequestsToFile,
   openRequestFile,
   isSidebarOpen,
   isLeftSidebarOpen,
@@ -46,10 +51,120 @@ const {
   isSaveWithVariablesModalOpen,
   onSelectHistory,
   onOpenSavedRequest,
+  openRequestFromFile,
   closeAllTabs,
   handleSaveRequest,
   confirmSaveRequest,
 } = useAppState();
+
+let unlistenNativeMenu: UnlistenFn | undefined;
+const themeMode = ref<"dark" | "light" | "system">("system");
+const memoryUsage = ref<number | null>(null);
+let memoryTimer: number | undefined;
+let systemThemeMedia: MediaQueryList | undefined;
+
+const requestStatus = computed(() => {
+  if (activeTab.value.loading || activeTab.value.progressState === "loading") {
+    return { label: "Sending request...", state: "loading" };
+  }
+  if (activeTab.value.progressState === "error" || activeTab.value.errorMsg) {
+    return { label: "Request failed", state: "error" };
+  }
+  if (activeTab.value.progressState === "success" || activeTab.value.response) {
+    return { label: "Request completed", state: "success" };
+  }
+  return { label: "Ready", state: "ready" };
+});
+
+function applyTheme() {
+  const prefersLight = systemThemeMedia?.matches ?? false;
+  const theme =
+    themeMode.value === "system"
+      ? prefersLight
+        ? "light"
+        : "dark"
+      : themeMode.value;
+  document.documentElement.dataset.theme = theme;
+}
+
+function setTheme(mode: "dark" | "light" | "system") {
+  themeMode.value = mode;
+  localStorage.setItem("carteiro-theme", mode);
+  applyTheme();
+}
+
+function handleSystemThemeChange() {
+  if (themeMode.value === "system") applyTheme();
+}
+
+async function updateMemoryUsage() {
+  try {
+    memoryUsage.value = await invoke<number>("get_memory_usage");
+  } catch {
+    memoryUsage.value = null;
+  }
+}
+
+onMounted(async () => {
+  const storedTheme = localStorage.getItem("carteiro-theme");
+  if (
+    storedTheme === "dark" ||
+    storedTheme === "light" ||
+    storedTheme === "system"
+  ) {
+    themeMode.value = storedTheme;
+  }
+  systemThemeMedia = window.matchMedia("(prefers-color-scheme: light)");
+  systemThemeMedia.addEventListener("change", handleSystemThemeChange);
+  applyTheme();
+  await updateMemoryUsage();
+  memoryTimer = window.setInterval(updateMemoryUsage, 5000);
+
+  try {
+    unlistenNativeMenu = await listen<string>("native-menu", (event) => {
+      switch (event.payload) {
+        case "native-menu:new-request":
+          addNewTab();
+          break;
+        case "native-menu:close-request":
+          closeTab(activeTabId.value);
+          break;
+        case "native-menu:close-all-requests":
+          closeAllTabs();
+          break;
+        case "native-menu:open-request":
+          openRequestFile(openRequestFromFile, true);
+          break;
+        case "native-menu:save-request":
+          handleSaveRequest();
+          break;
+        case "native-menu:save-multiple-requests":
+          saveMultipleRequestsToFile(tabs.value);
+          break;
+        case "native-menu:save-to-collection":
+          handleSaveTabToCollection(activeTabId.value);
+          break;
+        case "native-menu:theme-dark":
+          setTheme("dark");
+          break;
+        case "native-menu:theme-light":
+          setTheme("light");
+          break;
+        case "native-menu:theme-system":
+          setTheme("system");
+          break;
+      }
+    });
+  } catch {
+    // The web preview does not expose Tauri's native event bridge.
+  }
+});
+
+onUnmounted(() => {
+  unlistenNativeMenu?.();
+  systemThemeMedia?.removeEventListener("change", handleSystemThemeChange);
+  if (memoryTimer) window.clearInterval(memoryTimer);
+});
 </script>
 
 <template>
@@ -57,12 +172,15 @@ const {
     <AppHeader
       :tab-count="tabs.length"
       :can-save-to-collection="Boolean(activeTab && !activeTab.savedRequestId)"
+      :theme-mode="themeMode"
       @new-tab="addNewTab()"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
-      @open="openRequestFile(addNewTab)"
+      @open="openRequestFile(openRequestFromFile, true)"
       @save="handleSaveRequest()"
+      @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
+      @set-theme="setTheme"
     />
 
     <div
@@ -132,6 +250,7 @@ const {
           @close-tabs-left="closeTabsToLeft"
           @close-tabs-right="closeTabsToRight"
           @move-tab="moveTab"
+          @reorder-tabs="reorderTabs"
           @save-tab="
             (id) => {
               const tab = tabs.find((item) => item.id === id);
@@ -151,6 +270,7 @@ const {
               v-model:method="activeTab.method"
               v-model:url="activeTab.url"
               :loading="activeTab.loading"
+              :variables="activeEnvVariables"
               @send="handleSend(activeTab)"
             />
 
@@ -159,14 +279,17 @@ const {
               v-model:queryParams="activeTab.queryParams"
               v-model:headerParams="activeTab.headerParams"
               v-model:auth="activeTab.auth"
+              v-model:testScript="activeTab.testScript"
               :method="activeTab.method"
               :env-variables="activeEnvVariables"
+              :test-result="activeTab.testResult"
             />
 
             <ResponsePanel
               class="flex-response-panel"
               :response="activeTab.response"
               :error="activeTab.errorMsg"
+              :test-result="activeTab.testResult"
             />
           </main>
 
@@ -179,6 +302,33 @@ const {
         </div>
       </div>
     </div>
+
+    <footer class="app-status-bar" aria-label="Application status">
+      <span class="status-item" :class="`status-item--${requestStatus.state}`">
+        <span class="status-indicator" aria-hidden="true"></span>
+        {{ requestStatus.label }}
+      </span>
+      <span class="status-item">
+        Workspace:
+        <strong>{{
+          workspaces.find((workspace) => workspace.id === activeWorkspaceId)
+            ?.name || "Default"
+        }}</strong>
+      </span>
+      <span class="status-item">
+        Environment:
+        <strong>{{
+          environments.find((environment) => environment.id === activeEnvId)
+            ?.name || "Default"
+        }}</strong>
+      </span>
+      <span class="status-item status-item--right">
+        {{ tabs.length }} {{ tabs.length === 1 ? "tab" : "tabs" }}
+      </span>
+      <span v-if="memoryUsage !== null" class="status-item">
+        RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
+      </span>
+    </footer>
   </div>
 </template>
 

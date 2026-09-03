@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
 import type { Tab } from "../../types/tab";
@@ -8,6 +8,15 @@ import WorkspaceFolder from "./workspaces/WorkspaceFolder.vue";
 import WorkspaceItem from "./workspaces/WorkspaceItem.vue";
 import WorkspaceModals from "./workspaces/WorkspaceModals.vue";
 import { useWorkspaceActions } from "../../composables/useWorkspaceActions";
+import { VueDraggableNext as Draggable } from "vue-draggable-next";
+
+type SiblingEntry =
+  | { kind: "folder"; folder: Folder }
+  | { kind: "request"; request: SavedRequest };
+
+type DragChange = {
+  added?: { element: SiblingEntry };
+};
 
 const props = defineProps<{
   workspaces: Workspace[];
@@ -116,15 +125,144 @@ function getOrderedSiblingEntries(parentId: string | null) {
   return [
     ...folders.map((folder) => ({ kind: "folder" as const, folder })),
     ...requests.map((request) => ({ kind: "request" as const, request })),
-  ];
+  ].sort((left, right) => {
+    const leftOrder =
+      left.kind === "folder" ? left.folder.order : left.request.order;
+    const rightOrder =
+      right.kind === "folder" ? right.folder.order : right.request.order;
+    return (
+      (leftOrder ?? Number.MAX_SAFE_INTEGER) -
+      (rightOrder ?? Number.MAX_SAFE_INTEGER)
+    );
+  });
+}
+
+const rootEntries = ref<SiblingEntry[]>([]);
+const copiedRequest = ref<SavedRequest | null>(null);
+
+function copyRequest(request: SavedRequest) {
+  copiedRequest.value = JSON.parse(JSON.stringify(request));
+}
+
+function pasteRequest(folderId: string | null) {
+  const workspace = currentWorkspace.value;
+  const source = copiedRequest.value;
+  if (!workspace || !source) return;
+
+  const existingNames = new Set(
+    workspace.requests.map((request) => request.name),
+  );
+  const baseName = source.name || "Request";
+  let name = `${baseName} Copy`;
+  let suffix = 2;
+  while (existingNames.has(name)) {
+    name = `${baseName} Copy ${suffix}`;
+    suffix += 1;
+  }
+
+  const pastedRequest: SavedRequest = {
+    ...JSON.parse(JSON.stringify(source)),
+    id: `req-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+    name,
+    folderId,
+    order: getOrderedSiblingEntries(folderId).length,
+  };
+  workspace.requests = [...workspace.requests, pastedRequest];
+}
+
+watch(
+  () =>
+    getOrderedSiblingEntries(null)
+      .map(
+        (entry) =>
+          `${entry.kind}:${entry.kind === "folder" ? entry.folder.id : entry.request.id}`,
+      )
+      .join("|"),
+  () => {
+    rootEntries.value = getOrderedSiblingEntries(null);
+  },
+  { immediate: true },
+);
+
+function handleReorderSiblings(payload: {
+  parentId: string | null;
+  entries: SiblingEntry[];
+  movedEntry?: SiblingEntry;
+}) {
+  if (payload.movedEntry) {
+    moveEntryToParent(payload.movedEntry, payload.parentId, payload.entries);
+    return;
+  }
+  writeOrderedSiblingEntries(payload.parentId, payload.entries);
+}
+
+function handleRootDragEnd() {
+  writeOrderedSiblingEntries(null, rootEntries.value);
+}
+
+function handleRootChange(change: DragChange) {
+  if (!change.added) return;
+  moveEntryToParent(change.added.element, null, rootEntries.value);
+}
+
+function isDescendantFolder(folderId: string, possibleParentId: string) {
+  let currentParentId = possibleParentId;
+  const visited = new Set<string>();
+
+  while (currentParentId && !visited.has(currentParentId)) {
+    if (currentParentId === folderId) return true;
+    visited.add(currentParentId);
+    currentParentId =
+      currentWorkspace.value?.folders.find(
+        (folder) => folder.id === currentParentId,
+      )?.parentId ?? "";
+  }
+
+  return false;
+}
+
+function moveEntryToParent(
+  entry: SiblingEntry,
+  targetParentId: string | null,
+  destinationEntries: SiblingEntry[],
+) {
+  const workspace = currentWorkspace.value;
+  if (!workspace) return;
+
+  const sourceParentId =
+    entry.kind === "folder"
+      ? (entry.folder.parentId ?? null)
+      : entry.request.folderId;
+
+  if (
+    entry.kind === "folder" &&
+    targetParentId &&
+    isDescendantFolder(entry.folder.id, targetParentId)
+  ) {
+    return;
+  }
+
+  if (sourceParentId === targetParentId) {
+    writeOrderedSiblingEntries(targetParentId, destinationEntries);
+    return;
+  }
+
+  if (entry.kind === "folder") {
+    entry.folder.parentId = targetParentId;
+  } else {
+    entry.request.folderId = targetParentId;
+  }
+
+  writeOrderedSiblingEntries(targetParentId, destinationEntries);
+  writeOrderedSiblingEntries(
+    sourceParentId,
+    getOrderedSiblingEntries(sourceParentId),
+  );
 }
 
 function writeOrderedSiblingEntries(
   parentId: string | null,
-  entries: Array<
-    | { kind: "folder"; folder: Folder }
-    | { kind: "request"; request: SavedRequest }
-  >,
+  entries: SiblingEntry[],
 ) {
   const workspace = currentWorkspace.value;
   if (!workspace) return;
@@ -135,6 +273,14 @@ function writeOrderedSiblingEntries(
   const remainingRequests = workspace.requests.filter(
     (request) => request.folderId !== parentId,
   );
+
+  entries.forEach((entry, index) => {
+    if (entry.kind === "folder") {
+      entry.folder.order = index;
+    } else {
+      entry.request.order = index;
+    }
+  });
 
   const orderedFolders = entries
     .filter(
@@ -237,6 +383,14 @@ function handleReorderRequest(payload: {
         >
           ⚡+
         </button>
+        <button
+          v-if="copiedRequest"
+          class="action-btn"
+          title="Paste request in root"
+          @click="pasteRequest(null)"
+        >
+          📋
+        </button>
       </div>
     </div>
 
@@ -259,9 +413,23 @@ function handleReorderRequest(payload: {
     />
 
     <div class="workspace-tree" v-if="currentWorkspace">
-      <div class="draggable-list">
+      <Draggable
+        v-model="rootEntries"
+        class="draggable-list"
+        item-key="id"
+        :animation="150"
+        ghost-class="tree-item--ghost"
+        chosen-class="tree-item--chosen"
+        drag-class="tree-item--dragging"
+        :fallback-on-body="true"
+        :force-fallback="true"
+        :fallback-tolerance="3"
+        :group="{ name: 'workspace-collection', pull: true, put: true }"
+        @change="handleRootChange"
+        @end="handleRootDragEnd"
+      >
         <template
-          v-for="entry in getOrderedSiblingEntries(null)"
+          v-for="entry in rootEntries"
           :key="entry.kind === 'folder' ? entry.folder.id : entry.request.id"
         >
           <div v-if="entry.kind === 'folder'" class="tree-item-wrapper">
@@ -283,6 +451,10 @@ function handleReorderRequest(payload: {
                 moveRequestToFolder($event.requestId, $event.folderId)
               "
               @reorder-request="handleReorderRequest"
+              @reorder-siblings="handleReorderSiblings"
+              :can-paste-request="Boolean(copiedRequest)"
+              @copy-request="copyRequest"
+              @paste-request="pasteRequest"
             />
           </div>
 
@@ -310,10 +482,13 @@ function handleReorderRequest(payload: {
                 moveRequestToFolder($event.requestId, $event.folderId)
               "
               @reorder-request="handleReorderRequest"
+              :can-paste-request="Boolean(copiedRequest)"
+              @copy-request="copyRequest"
+              @paste-request="pasteRequest"
             />
           </div>
         </template>
-      </div>
+      </Draggable>
     </div>
   </div>
 </template>

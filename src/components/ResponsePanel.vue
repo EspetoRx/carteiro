@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch, nextTick } from "vue";
 import type { HttpResponsePayload } from "../types/http";
+import type { TestRunResult } from "../types/tests";
 
 const props = defineProps<{
   response: HttpResponsePayload | null;
   error: string | null;
+  testResult: TestRunResult | null;
 }>();
 
-const activeTab = ref<"body" | "preview">("body");
+const activeTab = ref<"body" | "preview" | "tests">("body");
 const isCopied = ref(false);
 
 // Estados para a funcionalidade de busca e navegação
@@ -97,9 +99,16 @@ function escapeHtml(str: string) {
 const previewSrcDoc = computed(() => {
   if (!props.response?.body) return "";
   let content = props.response.body;
+  const savedTheme = localStorage.getItem("carteiro-theme");
+  const isLightTheme =
+    savedTheme === "light" ||
+    (savedTheme !== "dark" &&
+      window.matchMedia("(prefers-color-scheme: light)").matches);
+  const previewBackground = isLightTheme ? "#ffffff" : "#1e1e1e";
+  const previewColor = isLightTheme ? "#17212b" : "#d4d4d4";
 
   if (!content.trim().startsWith("<")) {
-    content = `<html><head></head><body style="background:#1e1e1e;color:#d4d4d4;font-family:monospace;padding:12px;margin:0;"><pre>${content}</pre></body></html>`;
+    content = `<html><head></head><body style="background:${previewBackground};color:${previewColor};font-family:monospace;padding:12px;margin:0;"><pre>${content}</pre></body></html>`;
   }
 
   const query = searchQuery.value.trim();
@@ -230,6 +239,21 @@ const copyToClipboard = async () => {
           >
             Preview
           </button>
+          <button
+            v-if="testResult"
+            :class="{
+              active: activeTab === 'tests',
+              'response-tests-passed':
+                testResult.assertions.length &&
+                testResult.assertions.every((item) => item.passed),
+              'response-tests-failed':
+                !testResult.assertions.every((item) => item.passed) ||
+                testResult.error,
+            }"
+            @click="activeTab = 'tests'"
+          >
+            Tests
+          </button>
         </div>
       </div>
 
@@ -328,6 +352,42 @@ const copyToClipboard = async () => {
           class="preview-iframe"
           sandbox="allow-scripts allow-same-origin"
         />
+      </div>
+
+      <div
+        v-else-if="response && activeTab === 'tests' && testResult"
+        class="response-test-results"
+      >
+        <div class="response-test-results-header">
+          <span>Test results</span>
+          <span>{{ testResult.durationMs.toFixed(1) }} ms</span>
+        </div>
+        <div v-if="testResult.error" class="response-test-execution-error">
+          {{ testResult.error }}
+        </div>
+        <div
+          v-for="assertion in testResult.assertions"
+          :key="assertion.name"
+          class="response-test-assertion"
+          :class="assertion.passed ? 'passed' : 'failed'"
+        >
+          <span class="response-test-assertion-status">
+            {{ assertion.passed ? "Pass" : "Fail" }}
+          </span>
+          <span>{{ assertion.name }}</span>
+          <span
+            v-if="assertion.message"
+            class="response-test-assertion-message"
+          >
+            {{ assertion.message }}
+          </span>
+        </div>
+        <div
+          v-if="!testResult.error && testResult.assertions.length === 0"
+          class="response-test-empty"
+        >
+          No tests were registered.
+        </div>
       </div>
 
       <div v-else class="empty-state">Click to send request</div>

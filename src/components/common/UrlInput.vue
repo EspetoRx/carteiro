@@ -42,16 +42,21 @@ function checkVariableExists(rawVarName: string): boolean {
   // Normaliza '+' e '%20' para espaço simples
   const varName = rawVarName.replace(/\+|\%20/g, " ").trim();
 
-  if (props.variables) {
+  if (props.variables !== undefined) {
     if (Array.isArray(props.variables)) {
-      return props.variables.some((item) => {
-        const key = typeof item === "string" ? item : item.key;
-        const enabled =
-          typeof item === "string" ? true : item.enabled !== false;
-        return key.trim() === varName && enabled;
-      });
+      if (
+        props.variables.some((item) => {
+          const key = typeof item === "string" ? item : item.key;
+          const enabled =
+            typeof item === "string" ? true : item.enabled !== false;
+          return key.trim() === varName && enabled;
+        })
+      ) {
+        return true;
+      }
+    } else if (Object.prototype.hasOwnProperty.call(props.variables, varName)) {
+      return true;
     }
-    return Object.prototype.hasOwnProperty.call(props.variables, varName);
   }
 
   if (activeEnvironment?.value?.variables) {
