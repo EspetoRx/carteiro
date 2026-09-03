@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::Instant;
+use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
+use tauri::Emitter;
 
 #[derive(Debug, Deserialize)]
 pub struct HttpRequest {
@@ -85,6 +87,117 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init()) // Registra o diálogo nativo
         .plugin(tauri_plugin_fs::init())     // Registra o sistema de arquivos
+        .setup(|app| {
+            let new_request = MenuItemBuilder::with_id("new-request", "New Request")
+                .accelerator("CmdOrCtrl+N")
+                .build(app)?;
+            let close_request = MenuItemBuilder::with_id("close-request", "Close Request")
+                .accelerator("CmdOrCtrl+W")
+                .build(app)?;
+            let close_all = MenuItemBuilder::with_id(
+                "close-all-requests",
+                "Close All Other Requests",
+            )
+            .build(app)?;
+            let open_request = MenuItemBuilder::with_id("open-request", "Open Request...")
+                .accelerator("CmdOrCtrl+O")
+                .build(app)?;
+            let save_request = MenuItemBuilder::with_id("save-request", "Save Request")
+                .accelerator("CmdOrCtrl+S")
+                .build(app)?;
+            let save_to_collection =
+                MenuItemBuilder::with_id("save-to-collection", "Save to Collection").build(app)?;
+            let file_separator = PredefinedMenuItem::separator(app)?;
+
+            let file_menu = SubmenuBuilder::new(app, "File")
+                .items(&[
+                    &new_request,
+                    &close_request,
+                    &close_all,
+                    &file_separator,
+                    &open_request,
+                    &save_request,
+                    &save_to_collection,
+                ])
+                .build()?;
+            let edit_menu = SubmenuBuilder::new(app, "Edit")
+                .items(&[
+                    &PredefinedMenuItem::undo(app, None)?,
+                    &PredefinedMenuItem::redo(app, None)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::cut(app, None)?,
+                    &PredefinedMenuItem::copy(app, None)?,
+                    &PredefinedMenuItem::paste(app, None)?,
+                    &PredefinedMenuItem::select_all(app, None)?,
+                ])
+                .build()?;
+            let view_menu = SubmenuBuilder::new(app, "View")
+                .items(&[
+                    &PredefinedMenuItem::fullscreen(app, None)?,
+                    &SubmenuBuilder::new(app, "Appearance")
+                        .items(&[
+                            &MenuItemBuilder::with_id("theme-dark", "Dark Mode").build(app)?,
+                            &MenuItemBuilder::with_id("theme-light", "White Mode").build(app)?,
+                            &MenuItemBuilder::with_id("theme-system", "Automatic").build(app)?,
+                        ])
+                        .build()?,
+                ])
+                .build()?;
+            let window_menu = SubmenuBuilder::new(app, "Window")
+                .items(&[
+                    &PredefinedMenuItem::minimize(app, None)?,
+                    &PredefinedMenuItem::close_window(app, None)?,
+                ])
+                .build()?;
+
+            #[cfg(target_os = "macos")]
+            let app_menu = SubmenuBuilder::new(app, "Carteiro")
+                .items(&[
+                    &PredefinedMenuItem::about(app, Some("About Carteiro"), None)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::services(app, None)?,
+                    &PredefinedMenuItem::hide(app, None)?,
+                    &PredefinedMenuItem::hide_others(app, None)?,
+                    &PredefinedMenuItem::show_all(app, None)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::quit(app, None)?,
+                ])
+                .build()?;
+
+            let menu_builder = MenuBuilder::new(app);
+            #[cfg(target_os = "macos")]
+            let menu_builder = menu_builder.items(&[
+                &app_menu,
+                &file_menu,
+                &edit_menu,
+                &view_menu,
+                &window_menu,
+            ]);
+            #[cfg(not(target_os = "macos"))]
+            let menu_builder =
+                menu_builder.items(&[&file_menu, &edit_menu, &view_menu, &window_menu]);
+            let menu = menu_builder.build()?;
+
+            app.set_menu(menu)?;
+            app.on_menu_event(|app, event| {
+                let event_name = match event.id().as_ref() {
+                    "new-request" => "native-menu:new-request",
+                    "close-request" => "native-menu:close-request",
+                    "close-all-requests" => "native-menu:close-all-requests",
+                    "open-request" => "native-menu:open-request",
+                    "save-request" => "native-menu:save-request",
+                    "save-to-collection" => "native-menu:save-to-collection",
+                    "theme-dark" => "native-menu:theme-dark",
+                    "theme-light" => "native-menu:theme-light",
+                    "theme-system" => "native-menu:theme-system",
+                    _ => return,
+                };
+
+                let _ = app.emit("native-menu", event_name);
+            });
+
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![send_request])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

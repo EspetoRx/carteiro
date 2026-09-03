@@ -146,6 +146,37 @@ export function useAppState() {
   );
 
   function onSelectHistory(item: HistoryItem) {
+    const activeWorkspace = workspaces.value.find(
+      (workspace) => workspace.id === activeWorkspaceId.value,
+    );
+    const workspaceRequest = activeWorkspace?.requests.find((request) => {
+      if (request.method !== item.method || (request.url || "") !== item.url) {
+        return false;
+      }
+
+      if ((request.reqBody || "") !== (item.reqBody || "")) return false;
+
+      const sameQueryParams =
+        JSON.stringify(request.queryParams || []) ===
+        JSON.stringify(item.queryParams || []);
+      if (!sameQueryParams) return false;
+
+      const sameHeaderParams =
+        JSON.stringify(request.headerParams || []) ===
+        JSON.stringify(item.headerParams || []);
+      if (!sameHeaderParams) return false;
+
+      return (
+        JSON.stringify(request.auth || { type: "none" }) ===
+        JSON.stringify(item.auth || { type: "none" })
+      );
+    });
+
+    if (workspaceRequest) {
+      onOpenSavedRequest(workspaceRequest);
+      return;
+    }
+
     const existingTab = tabs.value.find((tab) => {
       if (tab.name !== (item.title || "Untitled tab")) return false;
       if (tab.method !== item.method) return false;

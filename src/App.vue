@@ -6,6 +6,8 @@ import RequestPanel from "./components/RequestPanel.vue";
 import ResponsePanel from "./components/ResponsePanel.vue";
 import ExportSidebar from "./components/ExportSidebar.vue";
 import LeftSidebar from "./components/LeftSidebar.vue";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { onMounted, onUnmounted, ref } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 
@@ -51,20 +53,91 @@ const {
   handleSaveRequest,
   confirmSaveRequest,
 } = useAppState();
+
+let unlistenNativeMenu: UnlistenFn | undefined;
+const themeMode = ref<"dark" | "light" | "system">("system");
+let systemThemeMedia: MediaQueryList | undefined;
+
+function applyTheme() {
+  const prefersLight = systemThemeMedia?.matches ?? false;
+  const theme =
+    themeMode.value === "system"
+      ? prefersLight
+        ? "light"
+        : "dark"
+      : themeMode.value;
+  document.documentElement.dataset.theme = theme;
+}
+
+function setTheme(mode: "dark" | "light" | "system") {
+  themeMode.value = mode;
+  localStorage.setItem("carteiro-theme", mode);
+  applyTheme();
+}
+
+function handleSystemThemeChange() {
+  if (themeMode.value === "system") applyTheme();
+}
+
+onMounted(async () => {
+  const storedTheme = localStorage.getItem("carteiro-theme");
+  if (
+    storedTheme === "dark" ||
+    storedTheme === "light" ||
+    storedTheme === "system"
+  ) {
+    themeMode.value = storedTheme;
+  }
+  systemThemeMedia = window.matchMedia("(prefers-color-scheme: light)");
+  systemThemeMedia.addEventListener("change", handleSystemThemeChange);
+  applyTheme();
+
+  try {
+    unlistenNativeMenu = await listen<string>("native-menu", (event) => {
+      switch (event.payload) {
+        case "native-menu:new-request":
+          addNewTab();
+          break;
+        case "native-menu:close-request":
+          closeTab(activeTabId.value);
+          break;
+        case "native-menu:close-all-requests":
+          closeAllTabs();
+          break;
+        case "native-menu:open-request":
+          openRequestFile(addNewTab);
+          break;
+        case "native-menu:save-request":
+          handleSaveRequest();
+          break;
+        case "native-menu:save-to-collection":
+          handleSaveTabToCollection(activeTabId.value);
+          break;
+        case "native-menu:theme-dark":
+          setTheme("dark");
+          break;
+        case "native-menu:theme-light":
+          setTheme("light");
+          break;
+        case "native-menu:theme-system":
+          setTheme("system");
+          break;
+      }
+    });
+  } catch {
+    // The web preview does not expose Tauri's native event bridge.
+  }
+});
+
+onUnmounted(() => {
+  unlistenNativeMenu?.();
+  systemThemeMedia?.removeEventListener("change", handleSystemThemeChange);
+});
 </script>
 
 <template>
   <div class="app-layout">
-    <AppHeader
-      :tab-count="tabs.length"
-      :can-save-to-collection="Boolean(activeTab && !activeTab.savedRequestId)"
-      @new-tab="addNewTab()"
-      @close-tab="closeTab(activeTabId)"
-      @close-all-tabs="closeAllTabs"
-      @open="openRequestFile(addNewTab)"
-      @save="handleSaveRequest()"
-      @save-to-collection="handleSaveTabToCollection(activeTabId)"
-    />
+    <AppHeader />
 
     <div
       v-if="isSaveWithVariablesModalOpen"
@@ -153,6 +226,7 @@ const {
               v-model:method="activeTab.method"
               v-model:url="activeTab.url"
               :loading="activeTab.loading"
+              :variables="activeEnvVariables"
               @send="handleSend(activeTab)"
             />
 

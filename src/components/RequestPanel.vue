@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import AuthPanel from "./AuthPanel.vue";
-import { ref, watch, shallowRef, nextTick, computed } from "vue";
+import {
+  ref,
+  watch,
+  shallowRef,
+  nextTick,
+  computed,
+  onMounted,
+  onUnmounted,
+} from "vue";
 import type {
   HttpMethod,
   ParamItem,
@@ -37,6 +45,26 @@ const currentEnvVariables = computed<Record<string, string>>(() => {
 
 const activeTab = ref<"params" | "headers" | "body" | "auth">("params");
 const bodyType = ref<BodyType>("json");
+const editorTheme = ref("vs-dark");
+let themeObserver: MutationObserver | undefined;
+
+function updateEditorTheme() {
+  editorTheme.value =
+    document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark";
+}
+
+onMounted(() => {
+  updateEditorTheme();
+  themeObserver = new MutationObserver(updateEditorTheme);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+});
+
+onUnmounted(() => {
+  themeObserver?.disconnect();
+});
 
 // Referências para a instância do Monaco Editor
 const editorRef = shallowRef<any>(null);
@@ -396,8 +424,16 @@ const handleEditorMount = (editor: any, monaco: any) => {
     </div>
 
     <div class="tab-content">
-      <ParamTable v-if="activeTab === 'params'" v-model="queryParams" />
-      <ParamTable v-if="activeTab === 'headers'" v-model="headerParams" />
+      <ParamTable
+        v-if="activeTab === 'params'"
+        v-model="queryParams"
+        :variables="currentEnvVariables"
+      />
+      <ParamTable
+        v-if="activeTab === 'headers'"
+        v-model="headerParams"
+        :variables="currentEnvVariables"
+      />
 
       <AuthPanel v-if="activeTab === 'auth'" v-model="auth" />
 
@@ -425,7 +461,7 @@ const handleEditorMount = (editor: any, monaco: any) => {
           <VueMonacoEditor
             v-model:value="reqBody"
             :language="bodyType === 'json' ? 'json' : 'plaintext'"
-            theme="vs-dark"
+            :theme="editorTheme"
             @mount="handleEditorMount"
             :options="{
               automaticLayout: true,

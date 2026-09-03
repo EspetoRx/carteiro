@@ -97,9 +97,16 @@ function escapeHtml(str: string) {
 const previewSrcDoc = computed(() => {
   if (!props.response?.body) return "";
   let content = props.response.body;
+  const savedTheme = localStorage.getItem("carteiro-theme");
+  const isLightTheme =
+    savedTheme === "light" ||
+    (savedTheme !== "dark" &&
+      window.matchMedia("(prefers-color-scheme: light)").matches);
+  const previewBackground = isLightTheme ? "#ffffff" : "#1e1e1e";
+  const previewColor = isLightTheme ? "#17212b" : "#d4d4d4";
 
   if (!content.trim().startsWith("<")) {
-    content = `<html><head></head><body style="background:#1e1e1e;color:#d4d4d4;font-family:monospace;padding:12px;margin:0;"><pre>${content}</pre></body></html>`;
+    content = `<html><head></head><body style="background:${previewBackground};color:${previewColor};font-family:monospace;padding:12px;margin:0;"><pre>${content}</pre></body></html>`;
   }
 
   const query = searchQuery.value.trim();

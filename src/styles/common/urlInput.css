@@ -87,3 +87,15 @@
   border-radius: 2px;
   box-shadow: 0 0 0 1px rgba(224, 108, 117, 0.25);
 }
+
+:global(html[data-theme="light"]) .url-input-container .env-var-valid {
+  color: #075985 !important;
+  background-color: #dbeafe !important;
+  box-shadow: 0 0 0 1px #93c5fd !important;
+}
+
+:global(html[data-theme="light"]) .url-input-container .env-var-invalid {
+  color: #b91c1c !important;
+  background-color: #fee2e2 !important;
+  box-shadow: 0 0 0 1px #fca5a5 !important;
+}
