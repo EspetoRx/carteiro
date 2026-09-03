@@ -121,6 +121,28 @@
   gap: 2px;
   min-height: 10px;
 }
+
+.folder-draggable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 10px;
+}
+
+.tree-item--ghost {
+  opacity: 0.45;
+  background: rgba(14, 99, 156, 0.35);
+  border-radius: 4px;
+}
+
+.tree-item--chosen {
+  color: var(--text-main);
+}
+
+.tree-item--dragging {
+  cursor: grabbing;
+}
+
 .tree-item-wrapper {
   position: relative;
 }

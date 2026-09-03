@@ -1,7 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Workspace, Folder, SavedRequest } from "../../../types/sidebar";
 import WorkspaceItem from "./WorkspaceItem.vue";
+import { VueDraggableNext as Draggable } from "vue-draggable-next";
+
+type SiblingEntry =
+  | { kind: "folder"; folder: Folder }
+  | { kind: "request"; request: SavedRequest };
+
+type DragChange = {
+  added?: { element: SiblingEntry };
+};
 
 const props = defineProps<{
   folder: Folder;
@@ -29,6 +38,14 @@ const emit = defineEmits<{
       parentId: string | null;
     },
   ): void;
+  (
+    e: "reorder-siblings",
+    payload: {
+      parentId: string;
+      entries: SiblingEntry[];
+      movedEntry?: SiblingEntry;
+    },
+  ): void;
 }>();
 
 const isExpanded = ref(false);
@@ -53,6 +70,77 @@ function getSubFolders(parentId: string) {
 
 function getRequests(folderId: string) {
   return props.workspace.requests.filter((r) => r.folderId === folderId);
+}
+
+const siblingEntries = ref<SiblingEntry[]>([]);
+
+function getOrderedSiblingEntries(): SiblingEntry[] {
+  return [
+    ...getSubFolders(props.folder.id).map((folder) => ({
+      kind: "folder" as const,
+      folder,
+    })),
+    ...getRequests(props.folder.id).map((request) => ({
+      kind: "request" as const,
+      request,
+    })),
+  ].sort((left, right) => {
+    const leftOrder =
+      left.kind === "folder" ? left.folder.order : left.request.order;
+    const rightOrder =
+      right.kind === "folder" ? right.folder.order : right.request.order;
+    return (
+      (leftOrder ?? Number.MAX_SAFE_INTEGER) -
+      (rightOrder ?? Number.MAX_SAFE_INTEGER)
+    );
+  });
+}
+
+watch(
+  () =>
+    getOrderedSiblingEntries()
+      .map(
+        (entry) =>
+          `${entry.kind}:${entry.kind === "folder" ? entry.folder.id : entry.request.id}`,
+      )
+      .join("|"),
+  () => {
+    siblingEntries.value = getOrderedSiblingEntries();
+  },
+  { immediate: true },
+);
+
+function handleDragEnd() {
+  emit("reorder-siblings", {
+    parentId: props.folder.id,
+    entries: siblingEntries.value,
+  });
+}
+
+function canMoveEntry(event: { draggedContext?: { element?: SiblingEntry } }) {
+  const entry = event.draggedContext?.element;
+  if (!entry || entry.kind !== "folder") return true;
+
+  let parentId: string | null | undefined = props.folder.id;
+  const visited = new Set<string>();
+  while (parentId && !visited.has(parentId)) {
+    if (parentId === entry.folder.id) return false;
+    visited.add(parentId);
+    parentId = props.workspace.folders.find(
+      (folder) => folder.id === parentId,
+    )?.parentId;
+  }
+
+  return true;
+}
+
+function handleChange(change: DragChange) {
+  if (!change.added) return;
+  emit("reorder-siblings", {
+    parentId: props.folder.id,
+    entries: siblingEntries.value,
+    movedEntry: change.added.element,
+  });
 }
 
 onMounted(() => {
@@ -103,42 +191,58 @@ onBeforeUnmount(() => {
     </div>
 
     <div v-if="isExpanded" class="folder-content">
-      <WorkspaceFolder
-        v-for="subFolder in getSubFolders(folder.id)"
-        :key="subFolder.id"
-        :folder="subFolder"
-        :workspace="workspace"
-        :parent-id="folder.id"
-        :open-request-ids="openRequestIds"
-        @create-folder="emit('create-folder', $event)"
-        @delete-folder="emit('delete-folder', $event)"
-        @create-request="emit('create-request', $event)"
-        @open-request="emit('open-request', $event)"
-        @delete-request="emit('delete-request', $event)"
-        @move-request-to-folder="emit('move-request-to-folder', $event)"
-        @reorder-request="emit('reorder-request', $event)"
-      />
+      <Draggable
+        v-model="siblingEntries"
+        class="folder-draggable-list"
+        item-key="id"
+        :animation="150"
+        ghost-class="tree-item--ghost"
+        chosen-class="tree-item--chosen"
+        drag-class="tree-item--dragging"
+        :fallback-on-body="true"
+        :force-fallback="true"
+        :fallback-tolerance="3"
+        :group="{ name: 'workspace-collection', pull: true, put: true }"
+        :move="canMoveEntry"
+        @change="handleChange"
+        @end="handleDragEnd"
+      >
+        <div
+          v-for="(entry, index) in siblingEntries"
+          :key="entry.kind === 'folder' ? entry.folder.id : entry.request.id"
+          class="tree-item-wrapper"
+        >
+          <WorkspaceFolder
+            v-if="entry.kind === 'folder'"
+            :folder="entry.folder"
+            :workspace="workspace"
+            :parent-id="folder.id"
+            :open-request-ids="openRequestIds"
+            @create-folder="emit('create-folder', $event)"
+            @delete-folder="emit('delete-folder', $event)"
+            @create-request="emit('create-request', $event)"
+            @open-request="emit('open-request', $event)"
+            @delete-request="emit('delete-request', $event)"
+            @move-request-to-folder="emit('move-request-to-folder', $event)"
+            @reorder-request="emit('reorder-request', $event)"
+            @reorder-siblings="emit('reorder-siblings', $event)"
+          />
 
-      <WorkspaceItem
-        v-for="request in getRequests(folder.id)"
-        :key="request.id"
-        :request="request"
-        :workspace="workspace"
-        :parent-id="folder.id"
-        :request-index="
-          [...getSubFolders(folder.id), ...getRequests(folder.id)].findIndex(
-            (item) => item.id === request.id,
-          )
-        "
-        :request-count="
-          [...getSubFolders(folder.id), ...getRequests(folder.id)].length
-        "
-        :is-open="openRequestIds.includes(request.id)"
-        @open-request="emit('open-request', $event)"
-        @delete-request="emit('delete-request', $event)"
-        @move-request-to-folder="emit('move-request-to-folder', $event)"
-        @reorder-request="emit('reorder-request', $event)"
-      />
+          <WorkspaceItem
+            v-else
+            :request="entry.request"
+            :workspace="workspace"
+            :parent-id="folder.id"
+            :request-index="index"
+            :request-count="siblingEntries.length"
+            :is-open="openRequestIds.includes(entry.request.id)"
+            @open-request="emit('open-request', $event)"
+            @delete-request="emit('delete-request', $event)"
+            @move-request-to-folder="emit('move-request-to-folder', $event)"
+            @reorder-request="emit('reorder-request', $event)"
+          />
+        </div>
+      </Draggable>
     </div>
   </div>
 

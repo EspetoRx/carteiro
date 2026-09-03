@@ -21,6 +21,7 @@ export interface HistoryItem {
 export interface SavedRequest {
   id: string;
   folderId: string | null;
+  order?: number;
   name: string;
   method: HttpMethod;
   url: string;
@@ -33,6 +34,7 @@ export interface SavedRequest {
 export interface Folder {
   id: string;
   name: string;
+  order?: number;
   parentId?: string | null;
 }
 
