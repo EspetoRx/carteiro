@@ -203,6 +203,13 @@ function handleDuplicateTab() {
   closeContextMenu();
 }
 
+function handleRenameTab() {
+  const tab = currentContextTab.value;
+  if (!tab) return;
+  closeContextMenu();
+  startEditing(tab);
+}
+
 function handleCloseOtherTabs() {
   if (!contextMenu.value.tabId) return;
   emit("close-other-tabs", contextMenu.value.tabId);
@@ -435,6 +442,20 @@ watch(
         :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
         @click.stop
       >
+        <button class="context-menu-item" @click="handleRenameTab">
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m4 16.5-.75 3.25L6.5 19 17.75 7.75a1.77 1.77 0 0 0 0-2.5l-1-1a1.77 1.77 0 0 0-2.5 0L3 14.5v2Zm10.75-11 2.75 2.75M13 19h7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Rename tab</span>
+        </button>
+
         <button class="context-menu-item" @click="handleSaveTab">
           <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
