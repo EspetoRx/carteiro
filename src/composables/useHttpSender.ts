@@ -3,10 +3,12 @@ import type { HttpResponsePayload } from "../types/http";
 import type { Tab } from "../types/tab";
 import { useHistory } from "./useHistory";
 import { useEnvironments } from "./useEnvironments";
+import { runTests } from "./useTestRunner";
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
-  const { resolveVariables } = useEnvironments();
+  const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
+    useEnvironments();
 
   async function handleSend(activeTab: Tab) {
     if (!activeTab) return;
@@ -142,6 +144,14 @@ export function useHttpSender() {
       activeTab.response = res;
       activeTab.progress = 100;
       activeTab.progressState = "success";
+      activeTab.testResult = activeTab.testScript.trim()
+        ? runTests(activeTab.testScript, res, {
+            env: {
+              get: getEnvironmentVariable,
+              set: setEnvironmentVariable,
+            },
+          })
+        : null;
 
       addHistoryItem({
         id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,

@@ -20,6 +20,8 @@ export function createEmptyTab(name?: string): Tab {
     loading: false,
     progress: 0,
     progressState: "idle",
+    testScript: "",
+    testResult: null,
   };
 }
 
@@ -46,7 +48,11 @@ function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
       return null;
     }
 
-    const tabs = parsed.tabs as Tab[];
+    const tabs = (parsed.tabs as Tab[]).map((tab) => ({
+      ...tab,
+      testScript: typeof tab.testScript === "string" ? tab.testScript : "",
+      testResult: tab.testResult ?? null,
+    }));
     const activeTabId =
       typeof parsed.activeTabId === "string" &&
       tabs.some((tab) => tab.id === parsed.activeTabId)
@@ -272,6 +278,8 @@ export function useTabs() {
       queryParams: JSON.parse(JSON.stringify(tab.queryParams || [])),
       headerParams: JSON.parse(JSON.stringify(tab.headerParams || [])),
       auth: JSON.parse(JSON.stringify(tab.auth || { type: "none" })),
+      testScript: tab.testScript,
+      testResult: null,
       savedRequestId: undefined,
     };
 

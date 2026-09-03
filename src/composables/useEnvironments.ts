@@ -198,6 +198,39 @@ export function useEnvironments() {
     return data;
   }
 
+  function getEnvironmentVariable(key: string): string | undefined {
+    const normalizedKey = key.trim();
+    if (!normalizedKey) return undefined;
+
+    const variable = activeEnvironment.value?.variables.find(
+      (item) => item.enabled && item.key.trim() === normalizedKey,
+    );
+    return variable?.value;
+  }
+
+  function setEnvironmentVariable(key: string, value: unknown): void {
+    const normalizedKey = key.trim();
+    if (!normalizedKey || !activeEnvironment.value) return;
+
+    const normalizedValue = String(value ?? "");
+    const variable = activeEnvironment.value.variables.find(
+      (item) => item.key.trim() === normalizedKey,
+    );
+
+    if (variable) {
+      variable.value = normalizedValue;
+      variable.enabled = true;
+      return;
+    }
+
+    activeEnvironment.value.variables.push({
+      id: `var-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      key: normalizedKey,
+      value: normalizedValue,
+      enabled: true,
+    });
+  }
+
   return {
     environments,
     activeEnvId,
@@ -209,5 +242,7 @@ export function useEnvironments() {
     deleteVariable,
     importEnvironment,
     resolveVariables,
+    getEnvironmentVariable,
+    setEnvironmentVariable,
   };
 }

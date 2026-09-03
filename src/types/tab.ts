@@ -4,6 +4,7 @@ import type {
   ParamItem,
   AuthConfig,
 } from "./http";
+import type { TestRunResult } from "./tests";
 
 export type ProgressState = "idle" | "loading" | "success" | "error";
 
@@ -21,6 +22,8 @@ export interface Tab {
   errorMsg: string | null;
   progress: number;
   progressState: ProgressState;
+  testScript: string;
+  testResult: TestRunResult | null;
   tabColor?: string;
   workspaceId?: string; // Workspace ao qual a aba pertence, quando originada da collection
   savedRequestId?: string; // ID da requisição salva na Collection, se houver

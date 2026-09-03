@@ -279,14 +279,17 @@ onUnmounted(() => {
               v-model:queryParams="activeTab.queryParams"
               v-model:headerParams="activeTab.headerParams"
               v-model:auth="activeTab.auth"
+              v-model:testScript="activeTab.testScript"
               :method="activeTab.method"
               :env-variables="activeEnvVariables"
+              :test-result="activeTab.testResult"
             />
 
             <ResponsePanel
               class="flex-response-panel"
               :response="activeTab.response"
               :error="activeTab.errorMsg"
+              :test-result="activeTab.testResult"
             />
           </main>
 
