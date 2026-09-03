@@ -138,6 +138,37 @@ function getOrderedSiblingEntries(parentId: string | null) {
 }
 
 const rootEntries = ref<SiblingEntry[]>([]);
+const copiedRequest = ref<SavedRequest | null>(null);
+
+function copyRequest(request: SavedRequest) {
+  copiedRequest.value = JSON.parse(JSON.stringify(request));
+}
+
+function pasteRequest(folderId: string | null) {
+  const workspace = currentWorkspace.value;
+  const source = copiedRequest.value;
+  if (!workspace || !source) return;
+
+  const existingNames = new Set(
+    workspace.requests.map((request) => request.name),
+  );
+  const baseName = source.name || "Request";
+  let name = `${baseName} Copy`;
+  let suffix = 2;
+  while (existingNames.has(name)) {
+    name = `${baseName} Copy ${suffix}`;
+    suffix += 1;
+  }
+
+  const pastedRequest: SavedRequest = {
+    ...JSON.parse(JSON.stringify(source)),
+    id: `req-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+    name,
+    folderId,
+    order: getOrderedSiblingEntries(folderId).length,
+  };
+  workspace.requests = [...workspace.requests, pastedRequest];
+}
 
 watch(
   () =>
@@ -352,6 +383,14 @@ function handleReorderRequest(payload: {
         >
           ⚡+
         </button>
+        <button
+          v-if="copiedRequest"
+          class="action-btn"
+          title="Paste request in root"
+          @click="pasteRequest(null)"
+        >
+          📋
+        </button>
       </div>
     </div>
 
@@ -413,6 +452,9 @@ function handleReorderRequest(payload: {
               "
               @reorder-request="handleReorderRequest"
               @reorder-siblings="handleReorderSiblings"
+              :can-paste-request="Boolean(copiedRequest)"
+              @copy-request="copyRequest"
+              @paste-request="pasteRequest"
             />
           </div>
 
@@ -440,6 +482,9 @@ function handleReorderRequest(payload: {
                 moveRequestToFolder($event.requestId, $event.folderId)
               "
               @reorder-request="handleReorderRequest"
+              :can-paste-request="Boolean(copiedRequest)"
+              @copy-request="copyRequest"
+              @paste-request="pasteRequest"
             />
           </div>
         </template>

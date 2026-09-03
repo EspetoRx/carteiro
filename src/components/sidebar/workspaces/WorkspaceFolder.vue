@@ -17,6 +17,7 @@ const props = defineProps<{
   workspace: Workspace;
   openRequestIds: string[];
   parentId?: string | null;
+  canPasteRequest?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -25,6 +26,8 @@ const emit = defineEmits<{
   (e: "create-request", folderId: string | null): void;
   (e: "open-request", req: SavedRequest): void;
   (e: "delete-request", payload: { requestId: string; name: string }): void;
+  (e: "copy-request", request: SavedRequest): void;
+  (e: "paste-request", folderId: string | null): void;
   (
     e: "move-request-to-folder",
     payload: { requestId: string; folderId: string | null },
@@ -217,6 +220,7 @@ onBeforeUnmount(() => {
             :folder="entry.folder"
             :workspace="workspace"
             :parent-id="folder.id"
+            :can-paste-request="canPasteRequest"
             :open-request-ids="openRequestIds"
             @create-folder="emit('create-folder', $event)"
             @delete-folder="emit('delete-folder', $event)"
@@ -226,6 +230,8 @@ onBeforeUnmount(() => {
             @move-request-to-folder="emit('move-request-to-folder', $event)"
             @reorder-request="emit('reorder-request', $event)"
             @reorder-siblings="emit('reorder-siblings', $event)"
+            @copy-request="emit('copy-request', $event)"
+            @paste-request="emit('paste-request', $event)"
           />
 
           <WorkspaceItem
@@ -233,6 +239,7 @@ onBeforeUnmount(() => {
             :request="entry.request"
             :workspace="workspace"
             :parent-id="folder.id"
+            :can-paste-request="canPasteRequest"
             :request-index="index"
             :request-count="siblingEntries.length"
             :is-open="openRequestIds.includes(entry.request.id)"
@@ -240,6 +247,8 @@ onBeforeUnmount(() => {
             @delete-request="emit('delete-request', $event)"
             @move-request-to-folder="emit('move-request-to-folder', $event)"
             @reorder-request="emit('reorder-request', $event)"
+            @copy-request="emit('copy-request', $event)"
+            @paste-request="emit('paste-request', $event)"
           />
         </div>
       </Draggable>
@@ -262,6 +271,19 @@ onBeforeUnmount(() => {
       <span class="context-menu-label">
         <span class="context-menu-icon" aria-hidden="true">🗑️</span>
         <span>Delete folder</span>
+      </span>
+    </button>
+    <button
+      v-if="canPasteRequest"
+      class="context-menu-item"
+      @click="
+        emit('paste-request', folder.id);
+        closeContextMenu();
+      "
+    >
+      <span class="context-menu-label">
+        <span class="context-menu-icon" aria-hidden="true">📋</span>
+        <span>Paste request here</span>
       </span>
     </button>
   </div>

@@ -72,6 +72,7 @@ function handleIconClick(tab: LeftSidebarTab) {
       <button
         class="icon-btn"
         :class="{ active: isOpen && activeTab === 'workspaces' }"
+        :aria-pressed="isOpen && activeTab === 'workspaces'"
         title="Workspaces"
         @click="handleIconClick('workspaces')"
       >
@@ -80,6 +81,7 @@ function handleIconClick(tab: LeftSidebarTab) {
       <button
         class="icon-btn"
         :class="{ active: isOpen && activeTab === 'environments' }"
+        :aria-pressed="isOpen && activeTab === 'environments'"
         title="Environments"
         @click="handleIconClick('environments')"
       >
@@ -88,6 +90,7 @@ function handleIconClick(tab: LeftSidebarTab) {
       <button
         class="icon-btn"
         :class="{ active: isOpen && activeTab === 'history' }"
+        :aria-pressed="isOpen && activeTab === 'history'"
         title="History"
         @click="handleIconClick('history')"
       >

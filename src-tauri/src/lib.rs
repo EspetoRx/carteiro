@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use std::time::Instant;
 use md5::{Digest, Md5};
 use reqwest::RequestBuilder;
+use sysinfo::{get_current_pid, System};
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::Emitter;
 
@@ -28,6 +29,18 @@ pub struct HttpResponse {
     pub elapsed_ms: u64,
     pub headers: HashMap<String, String>,
     pub body: String,
+}
+
+#[tauri::command]
+fn get_memory_usage() -> Result<u64, String> {
+    let pid = get_current_pid().map_err(|error| error.to_string())?;
+    let mut system = System::new();
+    system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+
+    system
+        .process(pid)
+        .map(|process| process.memory())
+        .ok_or_else(|| "Process memory information unavailable".to_string())
 }
 
 // Comando original do template (pode manter ou remover se quiser)
@@ -309,7 +322,7 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![send_request])
+        .invoke_handler(tauri::generate_handler![send_request, get_memory_usage])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

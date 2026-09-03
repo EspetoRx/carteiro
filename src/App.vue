@@ -7,7 +7,8 @@ import ResponsePanel from "./components/ResponsePanel.vue";
 import ExportSidebar from "./components/ExportSidebar.vue";
 import LeftSidebar from "./components/LeftSidebar.vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { onMounted, onUnmounted, ref } from "vue";
+import { invoke } from "@tauri-apps/api/core";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 
@@ -58,7 +59,22 @@ const {
 
 let unlistenNativeMenu: UnlistenFn | undefined;
 const themeMode = ref<"dark" | "light" | "system">("system");
+const memoryUsage = ref<number | null>(null);
+let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
+
+const requestStatus = computed(() => {
+  if (activeTab.value.loading || activeTab.value.progressState === "loading") {
+    return { label: "Sending request...", state: "loading" };
+  }
+  if (activeTab.value.progressState === "error" || activeTab.value.errorMsg) {
+    return { label: "Request failed", state: "error" };
+  }
+  if (activeTab.value.progressState === "success" || activeTab.value.response) {
+    return { label: "Request completed", state: "success" };
+  }
+  return { label: "Ready", state: "ready" };
+});
 
 function applyTheme() {
   const prefersLight = systemThemeMedia?.matches ?? false;
@@ -81,6 +97,14 @@ function handleSystemThemeChange() {
   if (themeMode.value === "system") applyTheme();
 }
 
+async function updateMemoryUsage() {
+  try {
+    memoryUsage.value = await invoke<number>("get_memory_usage");
+  } catch {
+    memoryUsage.value = null;
+  }
+}
+
 onMounted(async () => {
   const storedTheme = localStorage.getItem("carteiro-theme");
   if (
@@ -93,6 +117,8 @@ onMounted(async () => {
   systemThemeMedia = window.matchMedia("(prefers-color-scheme: light)");
   systemThemeMedia.addEventListener("change", handleSystemThemeChange);
   applyTheme();
+  await updateMemoryUsage();
+  memoryTimer = window.setInterval(updateMemoryUsage, 5000);
 
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
@@ -137,6 +163,7 @@ onMounted(async () => {
 onUnmounted(() => {
   unlistenNativeMenu?.();
   systemThemeMedia?.removeEventListener("change", handleSystemThemeChange);
+  if (memoryTimer) window.clearInterval(memoryTimer);
 });
 </script>
 
@@ -272,6 +299,33 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
+
+    <footer class="app-status-bar" aria-label="Application status">
+      <span class="status-item" :class="`status-item--${requestStatus.state}`">
+        <span class="status-indicator" aria-hidden="true"></span>
+        {{ requestStatus.label }}
+      </span>
+      <span class="status-item">
+        Workspace:
+        <strong>{{
+          workspaces.find((workspace) => workspace.id === activeWorkspaceId)
+            ?.name || "Default"
+        }}</strong>
+      </span>
+      <span class="status-item">
+        Environment:
+        <strong>{{
+          environments.find((environment) => environment.id === activeEnvId)
+            ?.name || "Default"
+        }}</strong>
+      </span>
+      <span class="status-item status-item--right">
+        {{ tabs.length }} {{ tabs.length === 1 ? "tab" : "tabs" }}
+      </span>
+      <span v-if="memoryUsage !== null" class="status-item">
+        RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
+      </span>
+    </footer>
   </div>
 </template>
 

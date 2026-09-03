@@ -265,6 +265,7 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 
 <template>
   <div class="workspace-selector">
+    <div class="workspace-selector-title">Workspaces</div>
     <div class="selector-header" @click="isDropdownOpen = !isDropdownOpen">
       <span class="workspace-icon">📂</span>
       <span class="active-name">
@@ -277,7 +278,7 @@ function finalizeImport(parsed: Workspace, finalName: string) {
     </div>
 
     <div v-if="isDropdownOpen" class="dropdown-menu">
-      <div class="dropdown-title">Workspaces</div>
+      <div class="dropdown-title">Select Workspace</div>
 
       <div
         v-for="ws in workspaces"
@@ -412,6 +413,15 @@ function finalizeImport(parsed: Workspace, finalName: string) {
   width: 100%;
   border-bottom: 1px solid var(--border-color, #3c3c3c);
   background-color: #1f1f1f;
+}
+
+.workspace-selector-title {
+  padding: 14px 12px 8px;
+  color: var(--text-muted, #aaa);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-color, #3c3c3c);
 }
 
 .selector-header {
@@ -648,5 +658,39 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 .btn-cancel:hover {
   background-color: rgba(255, 255, 255, 0.05);
   color: #fff;
+}
+
+:global(html[data-theme="light"]) .workspace-selector {
+  background-color: #ffffff;
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+:global(html[data-theme="light"]) .selector-header,
+:global(html[data-theme="light"]) .dropdown-menu,
+:global(html[data-theme="light"]) .dropdown-item,
+:global(html[data-theme="light"]) .io-btn {
+  background-color: #ffffff;
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+:global(html[data-theme="light"]) .selector-header:hover,
+:global(html[data-theme="light"]) .dropdown-item:hover,
+:global(html[data-theme="light"]) .dropdown-item.active,
+:global(html[data-theme="light"]) .io-btn:hover {
+  background-color: #e9eef2;
+  color: var(--text-main);
+}
+
+:global(html[data-theme="light"]) .io-btn {
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+:global(html[data-theme="light"]) .workspace-selector-title,
+:global(html[data-theme="light"]) .dropdown-title {
+  color: var(--text-muted);
+  border-color: var(--border-color);
 }
 </style>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 
 const props = withDefaults(
   defineProps<{
@@ -42,8 +43,8 @@ function toggleAppearance() {
   isAppearanceOpen.value = !isAppearanceOpen.value;
 }
 
-function run(action: () => void) {
-  action();
+async function run(action: () => void | Promise<void>) {
+  await action();
   closeMenus();
 }
 
@@ -60,12 +61,15 @@ function handleTheme(mode: "dark" | "light" | "system") {
   closeMenus();
 }
 
-function executeEditCommand(command: string) {
-  document.execCommand(command);
-}
-
-function enterFullScreen() {
-  document.documentElement.requestFullscreen?.();
+async function toggleFullScreen() {
+  try {
+    const appWindow = getCurrentWindow();
+    await appWindow.setFullscreen(!(await appWindow.isFullscreen()));
+  } catch {
+    if (typeof document === "undefined") return;
+    if (document.fullscreenElement) await document.exitFullscreen?.();
+    else await document.documentElement.requestFullscreen?.();
+  }
 }
 
 function closeWindow() {
@@ -234,74 +238,6 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
         <div class="app-menu">
           <button
             class="menu-btn"
-            :class="{ active: openMenu === 'edit' }"
-            type="button"
-            @click.stop="toggleMenu('edit')"
-          >
-            Edit
-          </button>
-          <div v-if="openMenu === 'edit'" class="dropdown-menu">
-            <button
-              class="dropdown-item"
-              type="button"
-              @click="run(() => executeEditCommand('undo'))"
-            >
-              <span class="menu-icon">↶</span>
-              <span>Undo</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Z</span>
-            </button>
-            <button
-              class="dropdown-item"
-              type="button"
-              @click="run(() => executeEditCommand('redo'))"
-            >
-              <span class="menu-icon">↷</span>
-              <span>Redo</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+Z</span>
-            </button>
-            <div class="dropdown-divider"></div>
-            <button
-              class="dropdown-item"
-              type="button"
-              @click="run(() => executeEditCommand('cut'))"
-            >
-              <span class="menu-icon">✂</span>
-              <span>Cut</span>
-              <span class="menu-shortcut">Cmd/Ctrl+X</span>
-            </button>
-            <button
-              class="dropdown-item"
-              type="button"
-              @click="run(() => executeEditCommand('copy'))"
-            >
-              <span class="menu-icon">▣</span>
-              <span>Copy</span>
-              <span class="menu-shortcut">Cmd/Ctrl+C</span>
-            </button>
-            <button
-              class="dropdown-item"
-              type="button"
-              @click="run(() => executeEditCommand('paste'))"
-            >
-              <span class="menu-icon">▧</span>
-              <span>Paste</span>
-              <span class="menu-shortcut">Cmd/Ctrl+V</span>
-            </button>
-            <button
-              class="dropdown-item"
-              type="button"
-              @click="run(() => executeEditCommand('selectAll'))"
-            >
-              <span class="menu-icon">☷</span>
-              <span>Select All</span>
-              <span class="menu-shortcut">Cmd/Ctrl+A</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="app-menu">
-          <button
-            class="menu-btn"
             :class="{ active: openMenu === 'view' }"
             type="button"
             @click.stop="toggleMenu('view')"
@@ -312,7 +248,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             <button
               class="dropdown-item"
               type="button"
-              @click="run(enterFullScreen)"
+              @click="run(toggleFullScreen)"
             >
               <span class="menu-icon">⛶</span>
               <span>Enter Full Screen</span>
@@ -361,37 +297,6 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div class="app-menu">
-          <button
-            class="menu-btn"
-            :class="{ active: openMenu === 'window' }"
-            type="button"
-            @click.stop="toggleMenu('window')"
-          >
-            Window
-          </button>
-          <div v-if="openMenu === 'window'" class="dropdown-menu">
-            <button
-              class="dropdown-item"
-              type="button"
-              @click="run(() => undefined)"
-            >
-              <span class="menu-icon">−</span>
-              <span>Minimize</span>
-              <span class="menu-shortcut">Cmd/Ctrl+M</span>
-            </button>
-            <button
-              class="dropdown-item"
-              type="button"
-              @click="run(closeWindow)"
-            >
-              <span class="menu-icon">×</span>
-              <span>Close Window</span>
-              <span class="menu-shortcut">Cmd/Ctrl+W</span>
-            </button>
           </div>
         </div>
       </nav>

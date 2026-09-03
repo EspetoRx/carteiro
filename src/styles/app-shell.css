@@ -242,6 +242,34 @@ html[data-theme="light"] .url-input-container .env-var-invalid {
   box-shadow: 0 0 0 1px #fca5a5 !important;
 }
 
+html[data-theme="light"] .request-panel .badge {
+  background: #dbeafe !important;
+  color: #075985 !important;
+  border: 1px solid #93c5fd !important;
+}
+
+html[data-theme="light"] .workspace-selector,
+html[data-theme="light"] .workspace-selector .selector-header,
+html[data-theme="light"] .workspace-selector .dropdown-menu,
+html[data-theme="light"] .workspace-selector .dropdown-item,
+html[data-theme="light"] .workspace-selector .io-btn {
+  background: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="light"] .workspace-selector .selector-header:hover,
+html[data-theme="light"] .workspace-selector .dropdown-item:hover,
+html[data-theme="light"] .workspace-selector .dropdown-item.active,
+html[data-theme="light"] .workspace-selector .io-btn:hover {
+  background: #e9eef2 !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="light"] .workspace-selector .io-btn {
+  border: 1px solid var(--border-color) !important;
+}
+
 html,
 body {
   margin: 0;
@@ -271,6 +299,66 @@ body {
   display: flex;
   flex: 1;
   min-height: 0;
+}
+
+.app-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-item strong {
+  color: var(--text-main);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-item--right {
+  margin-left: auto;
+}
+
+.status-indicator {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #2ecc71;
+  box-shadow: 0 0 5px rgba(46, 204, 113, 0.65);
+}
+
+.status-item--loading .status-indicator {
+  background: #e5c07b;
+  box-shadow: 0 0 5px rgba(229, 192, 123, 0.65);
+}
+
+.status-item--error .status-indicator {
+  background: #e06c75;
+  box-shadow: 0 0 5px rgba(224, 108, 117, 0.65);
+}
+
+.status-item--success .status-indicator {
+  background: #61afef;
+  box-shadow: 0 0 5px rgba(97, 175, 239, 0.65);
 }
 
 .content-container {
