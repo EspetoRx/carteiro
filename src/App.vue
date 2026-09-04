@@ -60,6 +60,8 @@ const {
 let unlistenNativeMenu: UnlistenFn | undefined;
 const themeMode = ref<"dark" | "light" | "system">("system");
 const memoryUsage = ref<number | null>(null);
+const cpuUsage = ref<number | null>(null);
+const storageUsage = ref<number | null>(null);
 let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
 
@@ -97,12 +99,36 @@ function handleSystemThemeChange() {
   if (themeMode.value === "system") applyTheme();
 }
 
-async function updateMemoryUsage() {
-  try {
-    memoryUsage.value = await invoke<number>("get_memory_usage");
-  } catch {
-    memoryUsage.value = null;
+function getLocalStorageUsage(): number {
+  let total = 0;
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index) || "";
+    total += new Blob([key, localStorage.getItem(key) || ""]).size;
   }
+  return total;
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+async function updateResourceUsage() {
+  const [memoryResult, cpuResult, storageResult] = await Promise.allSettled([
+    invoke<number>("get_memory_usage"),
+    invoke<number>("get_cpu_usage"),
+    navigator.storage?.estimate?.(),
+  ]);
+
+  memoryUsage.value =
+    memoryResult.status === "fulfilled" ? memoryResult.value : null;
+  cpuUsage.value = cpuResult.status === "fulfilled" ? cpuResult.value : null;
+  storageUsage.value =
+    storageResult.status === "fulfilled" &&
+    storageResult.value?.usage !== undefined
+      ? storageResult.value.usage
+      : getLocalStorageUsage();
 }
 
 onMounted(async () => {
@@ -117,8 +143,8 @@ onMounted(async () => {
   systemThemeMedia = window.matchMedia("(prefers-color-scheme: light)");
   systemThemeMedia.addEventListener("change", handleSystemThemeChange);
   applyTheme();
-  await updateMemoryUsage();
-  memoryTimer = window.setInterval(updateMemoryUsage, 5000);
+  await updateResourceUsage();
+  memoryTimer = window.setInterval(updateResourceUsage, 5000);
 
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
@@ -279,6 +305,7 @@ onUnmounted(() => {
               v-model:queryParams="activeTab.queryParams"
               v-model:headerParams="activeTab.headerParams"
               v-model:auth="activeTab.auth"
+              v-model:preRequestScript="activeTab.preRequestScript"
               v-model:testScript="activeTab.testScript"
               :method="activeTab.method"
               :env-variables="activeEnvVariables"
@@ -323,10 +350,16 @@ onUnmounted(() => {
         }}</strong>
       </span>
       <span class="status-item status-item--right">
-        {{ tabs.length }} {{ tabs.length === 1 ? "tab" : "tabs" }}
+        {{ tabs.length }} {{ tabs.length === 1 ? "Tab" : "Tabs" }}
       </span>
       <span v-if="memoryUsage !== null" class="status-item">
         RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
+      </span>
+      <span v-if="cpuUsage !== null" class="status-item">
+        CPU: {{ cpuUsage.toFixed(1) }}%
+      </span>
+      <span v-if="storageUsage !== null" class="status-item">
+        Storage / Cache: {{ formatBytes(storageUsage) }}
       </span>
     </footer>
   </div>

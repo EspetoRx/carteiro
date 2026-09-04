@@ -65,6 +65,18 @@ html[data-theme="light"] .save-choice-modal {
   border-color: var(--border-color);
 }
 
+html[data-theme="light"] .collection-context-menu .context-menu-item,
+html[data-theme="light"] .tab-context-menu .context-menu-item,
+html[data-theme="light"] .collection-context-menu .context-menu-submenu,
+html[data-theme="light"] .tab-context-menu .context-menu-submenu {
+  color: #17212b;
+}
+
+html[data-theme="light"] .collection-context-menu .context-menu-item.danger,
+html[data-theme="light"] .tab-context-menu .context-menu-item.danger {
+  color: #b91c1c;
+}
+
 html[data-theme="light"] button {
   color: var(--text-main);
 }
@@ -137,6 +149,54 @@ html[data-theme="light"] .select-input,
 html[data-theme="light"] .name-input,
 html[data-theme="light"] .copy-btn {
   background: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="light"] .inline-create-box,
+html[data-theme="light"] .delete-confirm-box {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="light"] .inline-create-box .method-select,
+html[data-theme="light"] .inline-create-box .name-input {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="light"] .inline-create-box .btn-confirm,
+html[data-theme="light"] .inline-create-box .btn-cancel {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+html[data-theme="light"] .inline-create-box .btn-confirm:hover,
+html[data-theme="light"] .inline-create-box .btn-cancel:hover {
+  background-color: #e9eef2 !important;
+}
+
+html[data-theme="light"] .workspace-selector .create-form,
+html[data-theme="light"] .workspace-selector .workspace-export-modal {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="light"] .workspace-selector .create-form input {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: #0e639c !important;
+}
+
+html[data-theme="light"] .workspace-selector .create-form .btn-cancel,
+html[data-theme="light"]
+  .workspace-selector
+  .workspace-export-actions
+  .btn-cancel {
+  background-color: #ffffff !important;
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
 }

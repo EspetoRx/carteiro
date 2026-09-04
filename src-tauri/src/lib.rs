@@ -43,6 +43,18 @@ fn get_memory_usage() -> Result<u64, String> {
         .ok_or_else(|| "Process memory information unavailable".to_string())
 }
 
+    #[tauri::command]
+    fn get_cpu_usage() -> Result<f32, String> {
+        let pid = get_current_pid().map_err(|error| error.to_string())?;
+        let mut system = System::new();
+        system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+
+        system
+        .process(pid)
+        .map(|process| process.cpu_usage())
+        .ok_or_else(|| "Process CPU information unavailable".to_string())
+    }
+
 // Comando original do template (pode manter ou remover se quiser)
 /* #[tauri::command]
 fn greet(name: &str) -> String {
@@ -322,7 +334,11 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![send_request, get_memory_usage])
+        .invoke_handler(tauri::generate_handler![
+            send_request,
+            get_memory_usage,
+            get_cpu_usage
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

@@ -353,9 +353,11 @@ function finalizeImport(parsed: Workspace, finalName: string) {
         </div>
         <div class="create-actions">
           <button class="btn-delete-confirm" @click="confirmDeleteWorkspace">
+            <span aria-hidden="true">&#128465;</span>
             Delete
           </button>
           <button class="btn-cancel" @click="cancelDeleteWorkspace">
+            <span aria-hidden="true">&#10005;</span>
             Cancel
           </button>
         </div>
@@ -376,9 +378,11 @@ function finalizeImport(parsed: Workspace, finalName: string) {
         />
         <div class="create-actions">
           <button class="btn-save" @click="confirmImportConflict">
+            <span aria-hidden="true">&#10003;</span>
             Import
           </button>
           <button class="btn-cancel" @click="cancelImportConflict">
+            <span aria-hidden="true">&#10005;</span>
             Cancel
           </button>
         </div>
@@ -395,8 +399,14 @@ function finalizeImport(parsed: Workspace, finalName: string) {
           @keyup.esc="cancelCreate"
         />
         <div class="create-actions">
-          <button class="btn-save" @click="confirmCreate">Save</button>
-          <button class="btn-cancel" @click="cancelCreate">Cancel</button>
+          <button class="btn-save" @click="confirmCreate">
+            <span aria-hidden="true">&#10003;</span>
+            Save
+          </button>
+          <button class="btn-cancel" @click="cancelCreate">
+            <span aria-hidden="true">&#10005;</span>
+            Cancel
+          </button>
         </div>
       </div>
 
@@ -613,8 +623,16 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 
 .create-actions {
   display: flex;
-  gap: 6px;
+  gap: 10px;
   justify-content: flex-end;
+}
+
+.create-actions .btn-save,
+.create-actions .btn-cancel,
+.create-actions .btn-delete-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .btn-save {
@@ -686,6 +704,26 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 :global(html[data-theme="light"]) .io-btn {
   border: 1px solid var(--border-color);
   color: var(--text-main);
+}
+
+:global(html[data-theme="light"]) .create-form,
+:global(html[data-theme="light"]) .workspace-export-modal {
+  background-color: #ffffff;
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+:global(html[data-theme="light"]) .create-form input {
+  background-color: #ffffff;
+  color: var(--text-main);
+  border-color: #0e639c;
+}
+
+:global(html[data-theme="light"]) .create-form .btn-cancel,
+:global(html[data-theme="light"]) .workspace-export-actions .btn-cancel {
+  background-color: #ffffff;
+  color: var(--text-main);
+  border-color: var(--border-color);
 }
 
 :global(html[data-theme="light"]) .workspace-selector-title,

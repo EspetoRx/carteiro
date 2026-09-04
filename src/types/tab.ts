@@ -22,6 +22,7 @@ export interface Tab {
   errorMsg: string | null;
   progress: number;
   progressState: ProgressState;
+  preRequestScript: string;
   testScript: string;
   testResult: TestRunResult | null;
   tabColor?: string;

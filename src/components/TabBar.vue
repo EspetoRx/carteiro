@@ -30,7 +30,7 @@ const emit = defineEmits<{
     targetId: string,
     position: "before" | "after",
   ): void;
-    (e: "reorder-tabs", ids: string[]): void;
+  (e: "reorder-tabs", ids: string[]): void;
   (e: "save-tab", id: string): void;
   (e: "save-to-collection", id: string): void;
   (e: "duplicate-tab", id: string): void;
@@ -281,12 +281,14 @@ function cancelEditing() {
 
 onMounted(() => {
   document.addEventListener("click", closeContextMenu);
+  document.addEventListener("contextmenu", closeContextMenu, true);
   window.addEventListener("resize", updateScrollButtons);
   updateScrollButtons();
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", closeContextMenu);
+  document.removeEventListener("contextmenu", closeContextMenu, true);
   window.removeEventListener("resize", updateScrollButtons);
   document.body.classList.remove("tabs-dragging");
 });
@@ -451,6 +453,7 @@ watch(
         class="tab-context-menu"
         :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
         @click.stop
+        @contextmenu.prevent="closeContextMenu"
       >
         <button class="context-menu-item" @click="handleRenameTab">
           <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">

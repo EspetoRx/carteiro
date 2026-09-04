@@ -45,9 +45,9 @@ const currentEnvVariables = computed<Record<string, string>>(() => {
   return map;
 });
 
-const activeTab = ref<"params" | "headers" | "body" | "auth" | "tests">(
-  "params",
-);
+const activeTab = ref<
+  "params" | "headers" | "body" | "auth" | "pre-request" | "tests"
+>("params");
 const bodyType = ref<BodyType>("json");
 const editorTheme = ref("vs-dark");
 const isTestHelpOpen = ref(false);
@@ -100,6 +100,9 @@ const auth = defineModel<AuthConfig>("auth", {
 const reqBody = defineModel<string>("body", { default: "" });
 const queryParams = defineModel<ParamItem[]>("queryParams", {
   default: () => [],
+});
+const preRequestScript = defineModel<string>("preRequestScript", {
+  default: "",
 });
 const testScript = defineModel<string>("testScript", { default: "" });
 
@@ -438,6 +441,13 @@ const handleEditorMount = (editor: any, monaco: any) => {
       </button>
 
       <button
+        :class="{ active: activeTab === 'pre-request' }"
+        @click="activeTab = 'pre-request'"
+      >
+        Pre-request
+      </button>
+
+      <button
         :class="{
           active: activeTab === 'tests',
           'tests-passed':
@@ -486,6 +496,39 @@ const handleEditorMount = (editor: any, monaco: any) => {
       />
 
       <AuthPanel v-if="activeTab === 'auth'" v-model="auth" />
+
+      <div v-if="activeTab === 'pre-request'" class="tests-container">
+        <div class="tests-toolbar">
+          <span>Pre-request script</span>
+          <button
+            class="test-help-button"
+            title="Pre-request script reference"
+            aria-label="Open pre-request script reference"
+            @click="isTestHelpOpen = true"
+          >
+            ?
+          </button>
+        </div>
+        <div class="test-editor-wrapper">
+          <VueMonacoEditor
+            v-model:value="preRequestScript"
+            language="javascript"
+            :theme="editorTheme"
+            :options="{
+              automaticLayout: true,
+              minimap: { enabled: false },
+              fontSize: 13,
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              tabSize: 2,
+              insertSpaces: true,
+              wordWrap: 'on',
+              bracketPairColorization: { enabled: true },
+              suggest: { showWords: true },
+            }"
+          />
+        </div>
+      </div>
 
       <div v-if="activeTab === 'tests'" class="tests-container">
         <div class="tests-toolbar">
@@ -568,7 +611,7 @@ const handleEditorMount = (editor: any, monaco: any) => {
     >
       <section class="test-help-dialog" role="dialog" aria-modal="true">
         <div class="test-help-header">
-          <h2>Test Script Reference</h2>
+          <h2>Pre-request Script Reference</h2>
           <button
             class="test-help-close"
             title="Close reference"
@@ -579,52 +622,10 @@ const handleEditorMount = (editor: any, monaco: any) => {
           </button>
         </div>
         <div class="test-help-content">
-          <h3>Registering tests</h3>
-          <pre>
-test("describes the assertion", () =&gt; {
-  expect(response.status).toBe(200);
-});</pre
-          >
-          <h3>Response</h3>
-          <pre>
-response.status
-response.status_text
-response.elapsed_ms
-response.headers["content-type"]
-response.body
-response.json()</pre
-          >
           <h3>Environment</h3>
           <pre>
 ct.env.get("baseUrl")
 ct.env.set("accessToken", response.json().token)</pre
-          >
-          <h3>Assertions</h3>
-          <pre>
-expect(value).toBe(expected)
-expect(value).toBeCloseTo(expected, precision)
-expect(value).toBeDefined()
-expect(value).toBeFalsy()
-expect(value).toBeGreaterThan(number)
-expect(value).toBeGreaterThanOrEqual(number)
-expect(value).toBeInstanceOf(Constructor)
-expect(value).toBeLessThan(number)
-expect(value).toBeLessThanOrEqual(number)
-expect(value).toBeNaN()
-expect(value).toBeNull()
-expect(value).toBeTruthy()
-expect(value).toBeUndefined()
-expect(value).toExist()
-expect(value).toEqual(expected)
-expect(value).toContain(expected)</pre
-          >
-          <h3>JSON response example</h3>
-          <pre>
-test("Returns the created user", () =&gt; {
-  const body = response.json();
-  expect(body.id).toBeTruthy();
-  expect(body.role).toBe("admin");
-});</pre
           >
         </div>
       </section>

@@ -129,10 +129,12 @@ function handleReorder(targetId: string, position: "before" | "after") {
 
 onMounted(() => {
   document.addEventListener("click", closeContextMenu);
+  document.addEventListener("contextmenu", closeContextMenu, true);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", closeContextMenu);
+  document.removeEventListener("contextmenu", closeContextMenu, true);
 });
 </script>
 
@@ -174,6 +176,7 @@ onBeforeUnmount(() => {
     class="collection-context-menu"
     :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
     @click.stop
+    @contextmenu.prevent="closeContextMenu"
   >
     <button class="context-menu-item danger" @click="handleDelete">
       <span class="context-menu-label">
