@@ -395,9 +395,14 @@ watch(
               title="Vinculado à Collection"
             ></span>
 
-            <span class="tab-method-badge" :class="tab.method.toLowerCase()">
+            <span
+              v-if="!tab.flowId"
+              class="tab-method-badge"
+              :class="tab.method.toLowerCase()"
+            >
               {{ tab.method }}
             </span>
+            <span v-else class="tab-method-badge flow">FLOW</span>
 
             <!-- Campo de Edição do Título (Inline) -->
             <input

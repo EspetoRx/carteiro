@@ -10,6 +10,7 @@ import type { Tab } from "../types/tab";
 import HistoryPanel from "./sidebar/HistoryPanel.vue";
 import WorkspacesPanel from "./sidebar/WorkspacesPanel.vue";
 import EnvironmentsPanel from "./sidebar/EnvironmentsPanel.vue";
+import FlowsPanel from "./sidebar/FlowsPanel.vue";
 
 const props = defineProps<{
   activeTab: LeftSidebarTab;
@@ -53,6 +54,7 @@ const emit = defineEmits<{
     payload: { workspaceId: string; requestId: string },
   ): void;
   (e: "select-env", id: string): void;
+  (e: "open-flow", flowId: string): void;
   (e: "import-workspace", workspace: Workspace): void;
 }>();
 
@@ -89,6 +91,15 @@ function handleIconClick(tab: LeftSidebarTab) {
       </button>
       <button
         class="icon-btn"
+        :class="{ active: isOpen && activeTab === 'flows' }"
+        :aria-pressed="isOpen && activeTab === 'flows'"
+        title="Runs & Flows"
+        @click="handleIconClick('flows')"
+      >
+        ▶
+      </button>
+      <button
+        class="icon-btn"
         :class="{ active: isOpen && activeTab === 'history' }"
         :aria-pressed="isOpen && activeTab === 'history'"
         title="History"
@@ -120,6 +131,14 @@ function handleIconClick(tab: LeftSidebarTab) {
         :environments="environments"
         :active-env-id="activeEnvId"
         @select-env="emit('select-env', $event)"
+      />
+
+      <FlowsPanel
+        v-if="activeTab === 'flows'"
+        :workspaces="workspaces"
+        :active-workspace-id="activeWorkspaceId"
+        compact
+        @open-flow="emit('open-flow', $event)"
       />
 
       <HistoryPanel

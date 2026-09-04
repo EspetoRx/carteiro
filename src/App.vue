@@ -6,6 +6,7 @@ import RequestPanel from "./components/RequestPanel.vue";
 import ResponsePanel from "./components/ResponsePanel.vue";
 import ExportSidebar from "./components/ExportSidebar.vue";
 import LeftSidebar from "./components/LeftSidebar.vue";
+import FlowsPanel from "./components/sidebar/FlowsPanel.vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { computed, onMounted, onUnmounted, ref } from "vue";
@@ -39,6 +40,7 @@ const {
   handleCreateRequest,
   handleImportWorkspace,
   handleDeleteRequest,
+  openFlow,
   handleSaveTabToCollection,
   clearHistory,
   history,
@@ -300,6 +302,7 @@ onUnmounted(() => {
         @open-request="onOpenSavedRequest"
         @delete-request="handleDeleteRequest"
         @select-env="activeEnvId = $event"
+        @open-flow="openFlow"
         @import-workspace="handleImportWorkspace"
       />
 
@@ -331,32 +334,42 @@ onUnmounted(() => {
 
         <div class="workspace-wrapper">
           <main class="main-content">
-            <RequestBar
-              v-model:method="activeTab.method"
-              v-model:url="activeTab.url"
-              :loading="activeTab.loading"
-              :variables="activeEnvVariables"
-              @send="handleSend(activeTab)"
+            <FlowsPanel
+              v-if="activeTab.flowId"
+              class="flow-workspace"
+              :workspaces="workspaces"
+              :active-workspace-id="activeWorkspaceId"
+              :initial-flow-id="activeTab.flowId"
             />
 
-            <RequestPanel
-              v-model:body="activeTab.reqBody"
-              v-model:queryParams="activeTab.queryParams"
-              v-model:headerParams="activeTab.headerParams"
-              v-model:auth="activeTab.auth"
-              v-model:preRequestScript="activeTab.preRequestScript"
-              v-model:testScript="activeTab.testScript"
-              :method="activeTab.method"
-              :env-variables="activeEnvVariables"
-              :test-result="activeTab.testResult"
-            />
+            <template v-else>
+              <RequestBar
+                v-model:method="activeTab.method"
+                v-model:url="activeTab.url"
+                :loading="activeTab.loading"
+                :variables="activeEnvVariables"
+                @send="handleSend(activeTab)"
+              />
 
-            <ResponsePanel
-              class="flex-response-panel"
-              :response="activeTab.response"
-              :error="activeTab.errorMsg"
-              :test-result="activeTab.testResult"
-            />
+              <RequestPanel
+                v-model:body="activeTab.reqBody"
+                v-model:queryParams="activeTab.queryParams"
+                v-model:headerParams="activeTab.headerParams"
+                v-model:auth="activeTab.auth"
+                v-model:preRequestScript="activeTab.preRequestScript"
+                v-model:testScript="activeTab.testScript"
+                :method="activeTab.method"
+                :env-variables="activeEnvVariables"
+                :test-result="activeTab.testResult"
+              />
+
+              <ResponsePanel
+                class="flex-response-panel"
+                :response="activeTab.response"
+                :error="activeTab.errorMsg"
+                :test-result="activeTab.testResult"
+              />
+            </template>
           </main>
 
           <ExportSidebar

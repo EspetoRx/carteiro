@@ -1,6 +1,11 @@
 import type { HttpMethod, KeyValueParam, AuthConfig } from "./http";
+import type { Flow } from "./flow";
 
-export type LeftSidebarTab = "workspaces" | "history" | "environments";
+export type LeftSidebarTab =
+  | "workspaces"
+  | "history"
+  | "environments"
+  | "flows";
 
 export interface HistoryItem {
   id: string;
@@ -58,4 +63,5 @@ export interface Workspace {
   requests: SavedRequest[];
   environments: Environment[];
   activeEnvId?: string | null;
+  flows?: Flow[];
 }

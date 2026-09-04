@@ -1,0 +1,286 @@
+.flows-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+.flows-header,
+.flow-title-row,
+.flow-step-header,
+.flow-delay-control,
+.flow-run-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.flows-header {
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.flow-icon-button,
+.flow-step-action {
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+}
+.flow-icon-button {
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+}
+.flow-icon-button.danger,
+.flow-step-action.danger {
+  color: #e06c75;
+}
+.flow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 130px;
+  overflow: auto;
+  padding: 6px;
+  border-bottom: 1px solid var(--border-color);
+}
+.flow-list-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 7px 8px;
+  text-align: left;
+}
+.flow-list-item:hover,
+.flow-list-item.active {
+  background: rgba(14, 99, 156, 0.2);
+}
+.flow-list-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flows-empty,
+.flow-drop-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 10px;
+  text-align: center;
+}
+.flow-editor {
+  flex: 1;
+  overflow: auto;
+  padding: 10px;
+}
+.flow-title-row input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.flow-delay-control {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-top: 9px;
+}
+.flow-delay-control input {
+  width: 64px;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-main);
+  padding: 4px;
+}
+.flow-run-actions {
+  margin: 10px 0;
+}
+.flow-run-button,
+.flow-secondary-button {
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.flow-run-button {
+  border-color: #1177bb;
+  background: #0e639c;
+  color: #ffffff;
+}
+.flow-secondary-button {
+  background: transparent;
+}
+.flow-run-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.flow-builder-title {
+  margin: 12px 0 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.flow-request-source {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 125px;
+  overflow: auto;
+}
+.flow-request-source-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  cursor: grab;
+  font-size: 12px;
+  padding: 6px;
+}
+.flow-method {
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 4px;
+  background: #3c3c3c;
+  color: #ffffff;
+}
+.flow-method.get {
+  background: #0e639c;
+}
+.flow-method.post {
+  background: #2e7d32;
+}
+.flow-method.put {
+  background: #a16207;
+}
+.flow-method.delete {
+  background: #b91c1c;
+}
+.flow-method.patch {
+  background: #7c3aed;
+}
+.flow-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 40px;
+}
+.flow-step {
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 8px;
+}
+.flow-step.running {
+  border-color: #0e639c;
+}
+.flow-step.failed {
+  border-color: #e06c75;
+}
+.flow-step-header {
+  min-width: 0;
+}
+.flow-step-header strong {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.flow-step-drag {
+  color: var(--text-muted);
+  cursor: grab;
+  font-family: monospace;
+}
+.flow-step-action {
+  width: 22px;
+  height: 22px;
+}
+.step-delay {
+  justify-content: space-between;
+}
+.step-delay input {
+  margin-left: auto;
+}
+.flow-step-scripts {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.flow-step-scripts summary {
+  cursor: pointer;
+}
+.flow-step-scripts label {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.flow-step-scripts textarea {
+  min-height: 70px;
+  resize: vertical;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  padding: 6px;
+}
+.flow-step-output {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.flow-output-error {
+  color: #e06c75;
+}
+.flow-step-output pre {
+  max-height: 100px;
+  overflow: auto;
+  margin: 0;
+  padding: 6px;
+  border-radius: 3px;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.flow-workspace {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.flow-workspace .flow-list {
+  max-height: 100px;
+}
+
+.flow-workspace .flow-editor {
+  padding: 16px;
+}
+
+.flow-workspace .flow-request-source {
+  max-height: 180px;
+}
+
+.flow-workspace .flow-step-output pre {
+  max-height: 180px;
+}

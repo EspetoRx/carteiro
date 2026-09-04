@@ -12,6 +12,7 @@ const defaultWorkspaces: Workspace[] = [
     folders: [],
     requests: [],
     activeEnvId: null,
+    flows: [],
     environments: [
       {
         id: "env-global",
@@ -120,6 +121,7 @@ export function useWorkspaces(
       folders: [],
       requests: [],
       activeEnvId: null,
+      flows: [],
       environments: [],
     };
     workspaces.value.push(newWs);

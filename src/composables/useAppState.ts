@@ -62,6 +62,29 @@ export function useAppState() {
     deleteRequestFromWorkspace(payload);
   }
 
+  function openFlow(flowId: string) {
+    const workspace = workspaces.value.find(
+      (item) => item.id === activeWorkspaceId.value,
+    );
+    const flow = workspace?.flows?.find((item) => item.id === flowId);
+    if (!flow) return;
+
+    const existingTab = tabs.value.find(
+      (tab) =>
+        tab.flowId === flow.id && tab.workspaceId === activeWorkspaceId.value,
+    );
+    if (existingTab) {
+      activeTabId.value = existingTab.id;
+      return;
+    }
+
+    addNewTab({
+      name: flow.name,
+      workspaceId: activeWorkspaceId.value,
+      flowId: flow.id,
+    });
+  }
+
   function handleSaveTabToCollection(tabId: string) {
     const tab = tabs.value.find((item) => item.id === tabId);
     if (!tab) return;
@@ -327,6 +350,7 @@ export function useAppState() {
     handleCreateRequest,
     handleImportWorkspace,
     handleDeleteRequest,
+    openFlow,
     handleSaveTabToCollection,
     clearHistory,
     history,
