@@ -11,6 +11,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import { useAppState } from "./composables/useAppState";
+import { useEnvironments } from "./composables/useEnvironments";
 
 const {
   tabs,
@@ -56,12 +57,14 @@ const {
   handleSaveRequest,
   confirmSaveRequest,
 } = useAppState();
+const { activeEnvironment } = useEnvironments();
 
 let unlistenNativeMenu: UnlistenFn | undefined;
 const themeMode = ref<"dark" | "light" | "system">("system");
 const memoryUsage = ref<number | null>(null);
 const cpuUsage = ref<number | null>(null);
 const storageUsage = ref<number | null>(null);
+const isAboutOpen = ref(false);
 let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
 
@@ -97,6 +100,10 @@ function setTheme(mode: "dark" | "light" | "system") {
 
 function handleSystemThemeChange() {
   if (themeMode.value === "system") applyTheme();
+}
+
+function openAbout() {
+  isAboutOpen.value = true;
 }
 
 function getLocalStorageUsage(): number {
@@ -170,6 +177,9 @@ onMounted(async () => {
         case "native-menu:save-to-collection":
           handleSaveTabToCollection(activeTabId.value);
           break;
+        case "native-menu:about-carteiro":
+          openAbout();
+          break;
         case "native-menu:theme-dark":
           setTheme("dark");
           break;
@@ -206,8 +216,37 @@ onUnmounted(() => {
       @save="handleSaveRequest()"
       @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
+      @about="openAbout"
       @set-theme="setTheme"
     />
+
+    <div
+      v-if="isAboutOpen"
+      class="about-overlay"
+      @click.self="isAboutOpen = false"
+    >
+      <section class="about-dialog" role="dialog" aria-modal="true">
+        <button
+          class="about-close"
+          type="button"
+          aria-label="Close About Carteiro"
+          title="Close"
+          @click="isAboutOpen = false"
+        >
+          x
+        </button>
+        <img class="about-logo" src="./assets/carteiro.png" alt="Carteiro" />
+        <h1>Carteiro</h1>
+        <span class="about-version">Version 0.2.1</span>
+        <p>
+          A desktop HTTP client for sending requests, managing environments, and
+          automating API checks with scripts.
+        </p>
+        <button class="about-action" type="button" @click="isAboutOpen = false">
+          Close
+        </button>
+      </section>
+    </div>
 
     <div
       v-if="isSaveWithVariablesModalOpen"
@@ -344,10 +383,7 @@ onUnmounted(() => {
       </span>
       <span class="status-item">
         Environment:
-        <strong>{{
-          environments.find((environment) => environment.id === activeEnvId)
-            ?.name || "Default"
-        }}</strong>
+        <strong>{{ activeEnvironment?.name || "Default" }}</strong>
       </span>
       <span class="status-item status-item--right">
         {{ tabs.length }} {{ tabs.length === 1 ? "Tab" : "Tabs" }}

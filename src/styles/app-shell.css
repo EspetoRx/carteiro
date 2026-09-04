@@ -509,6 +509,96 @@ body {
   z-index: 2000;
 }
 
+.about-overlay {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.66);
+}
+
+.about-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(390px, 100%);
+  box-sizing: border-box;
+  padding: 28px 26px 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.about-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.about-dialog h1 {
+  margin: 16px 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.about-version {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.about-dialog p {
+  max-width: 300px;
+  margin: 16px 0 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.about-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.about-close:hover {
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+.about-action {
+  min-width: 92px;
+  border: 1px solid #1177bb;
+  border-radius: 4px;
+  background: #0e639c;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 7px 14px;
+}
+
+.about-action:hover {
+  background: #1177bb;
+}
+
+html[data-theme="light"] .about-dialog .about-action,
+html[data-theme="light"] .about-dialog .about-action:hover {
+  color: #ffffff !important;
+}
+
 .save-choice-modal {
   width: min(480px, calc(100vw - 32px));
   background: #1f1f1f;

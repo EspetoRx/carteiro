@@ -5,7 +5,7 @@ use md5::{Digest, Md5};
 use reqwest::RequestBuilder;
 use sysinfo::{get_current_pid, System};
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 
 #[derive(Debug, Deserialize)]
 pub struct HttpRequest {
@@ -54,6 +54,99 @@ fn get_memory_usage() -> Result<u64, String> {
         .map(|process| process.cpu_usage())
         .ok_or_else(|| "Process CPU information unavailable".to_string())
     }
+
+#[tauri::command]
+fn open_services_settings() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
+            .spawn()
+            .map(|_| ())
+            .map_err(|error| error.to_string())
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        Err("Services settings are only available on macOS.".to_string())
+    }
+}
+
+#[tauri::command]
+fn hide_application() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        let carteiro_pid = std::process::id();
+        let script = format!(
+            r#"ObjC.import('AppKit');
+const carteiroPid = {carteiro_pid};
+const applications = $.NSWorkspace.sharedWorkspace.runningApplications;
+for (let index = 0; index < applications.count; index += 1) {{
+  const application = applications.objectAtIndex(index);
+  if (application.processIdentifier === carteiroPid) {{
+    application.hide();
+    break;
+  }}
+}}"#,
+        );
+
+        let status = std::process::Command::new("osascript")
+            .args(["-l", "JavaScript", "-e", &script])
+            .status()
+            .map_err(|error| error.to_string())?;
+
+        if status.success() {
+            Ok(())
+        } else {
+            Err("macOS could not hide Carteiro.".to_string())
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        Err("Hide Carteiro is only available on macOS.".to_string())
+    }
+}
+
+#[tauri::command]
+fn hide_other_applications() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        let carteiro_pid = std::process::id();
+        let script = format!(
+            r#"ObjC.import('AppKit');
+const carteiroPid = {carteiro_pid};
+const applications = $.NSWorkspace.sharedWorkspace.runningApplications;
+for (let index = 0; index < applications.count; index += 1) {{
+  const application = applications.objectAtIndex(index);
+  if (application.processIdentifier !== carteiroPid && !application.hidden) {{
+    application.hide();
+  }}
+}}"#,
+        );
+
+        let status = std::process::Command::new("osascript")
+            .args(["-l", "JavaScript", "-e", &script])
+            .status()
+            .map_err(|error| error.to_string())?;
+
+        if status.success() {
+            Ok(())
+        } else {
+            Err("macOS could not hide the other applications.".to_string())
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        Err("Hide Others is only available on macOS.".to_string())
+    }
+}
+
+#[tauri::command]
+fn quit_application(app: tauri::AppHandle) {
+    app.exit(0);
+}
 
 // Comando original do template (pode manter ou remover se quiser)
 /* #[tauri::command]
@@ -241,6 +334,8 @@ pub fn run() {
                 MenuItemBuilder::with_id("save-to-collection", "Save to Collection")
                     .accelerator("CmdOrCtrl+Alt+S")
                     .build(app)?;
+            let about_carteiro = MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
+                .build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
             let file_menu = SubmenuBuilder::new(app, "File")
@@ -288,7 +383,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             let app_menu = SubmenuBuilder::new(app, "Carteiro")
                 .items(&[
-                    &PredefinedMenuItem::about(app, Some("About Carteiro"), None)?,
+                    &about_carteiro,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::services(app, None)?,
                     &PredefinedMenuItem::hide(app, None)?,
@@ -323,13 +418,20 @@ pub fn run() {
                     "save-request" => "native-menu:save-request",
                     "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",
+                    "about-carteiro" => "native-menu:about-carteiro",
                     "theme-dark" => "native-menu:theme-dark",
                     "theme-light" => "native-menu:theme-light",
                     "theme-system" => "native-menu:theme-system",
                     _ => return,
                 };
 
-                let _ = app.emit("native-menu", event_name);
+                if event_name == "native-menu:about-carteiro" {
+                    if let Some(main_window) = app.get_webview_window("main") {
+                        let _ = main_window.emit("native-menu", event_name);
+                    }
+                } else {
+                    let _ = app.emit("native-menu", event_name);
+                }
             });
 
             Ok(())
@@ -337,7 +439,11 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             send_request,
             get_memory_usage,
-            get_cpu_usage
+            get_cpu_usage,
+            open_services_settings,
+            hide_application,
+            hide_other_applications,
+            quit_application
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
