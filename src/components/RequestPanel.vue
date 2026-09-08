@@ -51,6 +51,7 @@ const activeTab = ref<
 const bodyType = ref<BodyType>("json");
 const editorTheme = ref("vs-dark");
 const isTestHelpOpen = ref(false);
+const isPreScriptHelpOpen = ref(false);
 let themeObserver: MutationObserver | undefined;
 
 function updateEditorTheme() {
@@ -504,7 +505,7 @@ const handleEditorMount = (editor: any, monaco: any) => {
             class="test-help-button"
             title="Pre-request script reference"
             aria-label="Open pre-request script reference"
-            @click="isTestHelpOpen = true"
+            @click="isPreScriptHelpOpen = true"
           >
             ?
           </button>
@@ -611,12 +612,81 @@ const handleEditorMount = (editor: any, monaco: any) => {
     >
       <section class="test-help-dialog" role="dialog" aria-modal="true">
         <div class="test-help-header">
-          <h2>Pre-request Script Reference</h2>
+          <h2>Tests Script Reference</h2>
           <button
             class="test-help-close"
             title="Close reference"
             aria-label="Close test script reference"
             @click="isTestHelpOpen = false"
+          >
+            x
+          </button>
+        </div>
+        <div class="test-help-content">
+          <h3>Registering tests</h3>
+          <pre>
+test("describes the assertion", () =&gt; {
+  expect(response.status).toBe(200);
+});</pre
+          >
+          <h3>Response</h3>
+          <pre>
+response.status
+response.status_text
+response.elapsed_ms
+response.headers["content-type"]
+response.body
+response.json()</pre
+          >
+          <h3>Environment</h3>
+          <pre>
+ct.env.get("baseUrl")
+ct.env.set("accessToken", response.json().token)</pre
+          >
+          <h3>Assertions</h3>
+          <pre>
+expect(value).toBe(expected)
+expect(value).toBeCloseTo(expected, precision)
+expect(value).toBeDefined()
+expect(value).toBeFalsy()
+expect(value).toBeGreaterThan(number)
+expect(value).toBeGreaterThanOrEqual(number)
+expect(value).toBeInstanceOf(Constructor)
+expect(value).toBeLessThan(number)
+expect(value).toBeLessThanOrEqual(number)
+expect(value).toBeNaN()
+expect(value).toBeNull()
+expect(value).toBeTruthy()
+expect(value).toBeUndefined()
+expect(value).toExist()
+expect(value).toEqual(expected)
+expect(value).toContain(expected)</pre
+          >
+          <h3>JSON response example</h3>
+          <pre>
+test("Returns the created user", () =&gt; {
+  const body = response.json();
+  expect(body.id).toBeTruthy();
+  expect(body.role).toBe("admin");
+});</pre
+          >
+        </div>
+      </section>
+    </div>
+
+    <div
+      v-if="isPreScriptHelpOpen"
+      class="test-help-overlay"
+      @click.self="isPreScriptHelpOpen = false"
+    >
+      <section class="test-help-dialog" role="dialog" aria-modal="true">
+        <div class="test-help-header">
+          <h2>Pre-request Script Reference</h2>
+          <button
+            class="test-help-close"
+            title="Close reference"
+            aria-label="Close pre-request script reference"
+            @click="isPreScriptHelpOpen = false"
           >
             x
           </button>

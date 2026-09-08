@@ -159,19 +159,38 @@ export function useFlowRunner() {
     isPaused.value = false;
     isStopped.value = false;
 
-    for (const step of flow.steps) {
+    for (let stepIndex = 0; stepIndex < flow.steps.length; stepIndex++) {
       if (isStopped.value) break;
       await waitForResume();
       if (isStopped.value) break;
+
+      const step = flow.steps[stepIndex];
       activeRun.value.currentStepId = step.id;
-      if (step.delayMs > 0) await waitForDelay(step.delayMs);
-      if (isStopped.value) break;
-      activeRun.value.results.push(await runStep(step, workspace));
-      if (
-        flow.globalDelayMs > 0 &&
-        step !== flow.steps[flow.steps.length - 1]
-      ) {
-        await waitForDelay(flow.globalDelayMs);
+
+      // Lê a quantidade de repetições configuradas para este passo específico (padrão: 1)
+      const repeatCount = Math.max(1, Number((step as any).repeat) || 1);
+
+      for (let r = 0; r < repeatCount; r++) {
+        if (isStopped.value) break;
+        await waitForResume();
+        if (isStopped.value) break;
+
+        // Se houver delay pré-passo, aplica em cada repetição
+        if (step.delayMs > 0) {
+          await waitForDelay(step.delayMs);
+        }
+        if (isStopped.value) break;
+
+        // Executa a chamada do passo
+        activeRun.value.results.push(await runStep(step, workspace));
+
+        // Delay global opcional entre chamadas/passos (exceto no último repeat do último step)
+        const isLastStep = stepIndex === flow.steps.length - 1;
+        const isLastRepeat = r === repeatCount - 1;
+
+        if (flow.globalDelayMs > 0 && !(isLastStep && isLastRepeat)) {
+          await waitForDelay(flow.globalDelayMs);
+        }
       }
     }
 

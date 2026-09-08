@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { VueDraggableNext as Draggable } from "vue-draggable-next";
 import type { Flow, FlowStep } from "../../types/flow";
 import type { Workspace, SavedRequest } from "../../types/sidebar";
 import { useFlowRunner } from "../../composables/useFlowRunner";
+import { VueDraggableNext as Draggable } from "vue-draggable-next";
 
 const props = defineProps<{
   workspaces: Workspace[];
@@ -16,34 +16,61 @@ const emit = defineEmits<{
   (e: "open-flow", flowId: string): void;
 }>();
 
-const selectedFlowId = ref<string | null>(null);
+const selectedFlowId = ref<string | null>(props.initialFlowId || null);
 const localAvailableRequests = ref<SavedRequest[]>([]);
 const { activeRun, isRunning, runFlow, pauseOrResume, stop } = useFlowRunner();
 
+// Estado reativo do draggable para os passos do fluxo
+const draggableSteps = ref<FlowStep[]>([]);
+const isDragging = ref(false);
+
 const workspace = computed(() => {
-  const ws =
+  return (
     props.workspaces.find((item) => item.id === props.activeWorkspaceId) ||
-    props.workspaces[0];
-  console.log("[DEBUG Workspace Atual]:", ws);
-  return ws;
+    props.workspaces[0]
+  );
 });
 
 const flows = computed<Flow[]>(() => workspace.value?.flows || []);
+
 const selectedFlow = computed(() => {
-  return flows.value.find((f) => f.id === selectedFlowId.value);
+  const flow = flows.value.find((f) => f.id === selectedFlowId.value);
+  if (flow) {
+    if (!flow.steps) flow.steps = [];
+    if ((flow as any).iterations === undefined) (flow as any).iterations = 1;
+  }
+  return flow;
 });
 
 const currentRun = computed(() =>
   activeRun.value?.flowId === selectedFlow.value?.id ? activeRun.value : null,
 );
 
+// Sincroniza os passos selecionados com o array reativo do draggable
+watch(
+  () => selectedFlow.value?.steps,
+  (newSteps) => {
+    draggableSteps.value = newSteps ? [...newSteps] : [];
+  },
+  { immediate: true, deep: true },
+);
+
+function handleDragStart() {
+  isDragging.value = true;
+  document.body.classList.add("flows-dragging");
+}
+
+function handleDragEnd() {
+  isDragging.value = false;
+  document.body.classList.remove("flows-dragging");
+  if (selectedFlow.value) {
+    selectedFlow.value.steps = [...draggableSteps.value];
+  }
+}
+
 watch(
   () => workspace.value,
   (newWs) => {
-    console.log(
-      "[DEBUG Watch Workspace] Workspace alterado ou inicializado:",
-      newWs,
-    );
     if (!newWs) {
       localAvailableRequests.value = [];
       return;
@@ -51,48 +78,35 @@ watch(
 
     const extracted: SavedRequest[] = [];
 
-    function traverse(node: any, depth = 0) {
+    function traverse(node: any) {
       if (!node) return;
-      console.log(
-        `[DEBUG Traversal depth ${depth}] Analisando nó:`,
-        node?.name || node?.id || node,
-      );
-
       if (node.method || node.url || node.endpoint) {
-        console.log("[DEBUG Request Encontrada!]:", node);
         extracted.push(node);
       }
       if (node.requests && Array.isArray(node.requests)) {
-        node.requests.forEach((child: any) => traverse(child, depth + 1));
+        node.requests.forEach((child: any) => traverse(child));
       }
       if (node.folders && Array.isArray(node.folders)) {
-        node.folders.forEach((child: any) => traverse(child, depth + 1));
+        node.folders.forEach((child: any) => traverse(child));
       }
       if (node.items && Array.isArray(node.items)) {
-        node.items.forEach((child: any) => traverse(child, depth + 1));
+        node.items.forEach((child: any) => traverse(child));
       }
     }
 
     if (newWs.requests && Array.isArray(newWs.requests)) {
-      newWs.requests.forEach((r) => traverse(r, 1));
+      newWs.requests.forEach((r) => traverse(r));
     }
     if (newWs.folders && Array.isArray(newWs.folders)) {
-      newWs.folders.forEach((f) => traverse(f, 1));
+      newWs.folders.forEach((f) => traverse(f));
     }
-
-    console.log("[DEBUG Total Extraído cru]:", extracted.length);
 
     localAvailableRequests.value = extracted.map((req, idx) => ({
       ...req,
-      id: req.id || `req-fallback-${idx}-${Date.now()}`,
+      id: req.id || (req as any)._id || `req-fallback-${idx}-${Date.now()}`,
       name: req.name || `Request ${idx + 1}`,
       method: req.method || "GET",
     }));
-
-    console.log(
-      "[DEBUG localAvailableRequests final mapeado]:",
-      localAvailableRequests.value,
-    );
   },
   { immediate: true, deep: true },
 );
@@ -108,27 +122,55 @@ watch(
   { immediate: true },
 );
 
-function createStep(request: SavedRequest): FlowStep {
-  return {
+function addStep() {
+  if (!selectedFlow.value) return;
+  if (!selectedFlow.value.steps) {
+    selectedFlow.value.steps = [];
+  }
+  const newStep: FlowStep & { repeat?: number } = {
     id: `flow-step-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-    requestId: request.id,
+    requestId: localAvailableRequests.value[0]?.id || "",
     delayMs: 0,
     preRequestScript: "",
     testScript: "",
+    repeat: 1,
   };
+  selectedFlow.value.steps.push(newStep);
+  draggableSteps.value = [...selectedFlow.value.steps];
+}
+
+function removeStep(index: number) {
+  if (!selectedFlow.value || !selectedFlow.value.steps) return;
+  const steps = [...selectedFlow.value.steps];
+  steps.splice(index, 1);
+  selectedFlow.value.steps = steps;
+  draggableSteps.value = [...steps];
+}
+
+function duplicateStep(index: number) {
+  if (!selectedFlow.value || !selectedFlow.value.steps) return;
+  const original = selectedFlow.value.steps[index];
+  const newSteps = [...selectedFlow.value.steps];
+  newSteps.splice(index + 1, 0, {
+    ...original,
+    id: `flow-step-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+  });
+  selectedFlow.value.steps = newSteps;
+  draggableSteps.value = [...newSteps];
 }
 
 function createFlow() {
   if (!workspace.value) return;
-  const flow: Flow = {
+  const flow: Flow & { iterations?: number } = {
     id: `flow-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
     name: `New Flow ${flows.value.length + 1}`,
     globalDelayMs: 0,
     steps: [],
+    iterations: 1,
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };
-  workspace.value.flows = [...flows.value, flow];
+  workspace.value.flows = [...flows.value, flow as Flow];
   selectedFlowId.value = flow.id;
   emit("open-flow", flow.id);
 }
@@ -144,38 +186,27 @@ function removeFlow(flowId: string) {
   selectedFlowId.value = workspace.value.flows[0]?.id || null;
 }
 
-function duplicateStep(index: number) {
-  if (!selectedFlow.value || !selectedFlow.value.steps) return;
-  const original = selectedFlow.value.steps[index];
-  const newSteps = [...selectedFlow.value.steps];
-  newSteps.splice(index + 1, 0, {
-    ...original,
-    id: `flow-step-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-  });
-  selectedFlow.value.steps = newSteps;
-}
-
-function requestFor(step: FlowStep) {
-  return (
-    localAvailableRequests.value.find(
-      (request) => request.id === step.requestId,
-    ) ||
-    workspace.value?.requests?.find((request) => request.id === step.requestId)
-  );
-}
-
-function formatDelay(delayMs: number) {
-  return delayMs > 0 ? `${delayMs} ms` : "No delay";
-}
-
 async function executeFlow() {
   if (!selectedFlow.value || !workspace.value || isRunning.value) return;
-  await runFlow(selectedFlow.value, workspace.value);
+
+  const iterations = Math.max(
+    1,
+    Number((selectedFlow.value as any).iterations) || 1,
+  );
+
+  // Executa o fluxo N vezes sequencialmente
+  for (let i = 0; i < iterations; i++) {
+    if (isRunning.value) {
+      // Se já houver uma execução em andamento nas iterações, aguarda terminar ou para
+      break;
+    }
+    await runFlow(selectedFlow.value, workspace.value);
+  }
 }
 </script>
 
 <template>
-  <div class="flows-panel">
+  <div class="flows-panel" :class="{ 'flows-shell--dragging': isDragging }">
     <header v-if="compact" class="flows-header">
       <span>Runs &amp; Flows</span>
       <button class="flow-icon-button" title="New flow" @click="createFlow">
@@ -202,6 +233,51 @@ async function executeFlow() {
     <section v-if="selectedFlow && !compact" class="flow-editor">
       <div class="flow-title-row">
         <input v-model="selectedFlow.name" aria-label="Flow name" />
+
+        <label
+          class="flow-delay-control inline-delay"
+          title="Iterations / Loops"
+        >
+          <span>Loops</span>
+          <input
+            v-model.number="(selectedFlow as any).iterations"
+            type="number"
+            min="1"
+            step="1"
+          />
+        </label>
+
+        <label class="flow-delay-control inline-delay">
+          <span>Global delay</span>
+          <input
+            v-model.number="selectedFlow.globalDelayMs"
+            type="number"
+            min="0"
+            step="100"
+          />
+          <span>ms</span>
+        </label>
+
+        <div class="flow-run-actions-inline">
+          <button
+            class="flow-run-button"
+            :disabled="isRunning"
+            @click="executeFlow"
+          >
+            Run flow
+          </button>
+          <button
+            v-if="isRunning"
+            class="flow-secondary-button"
+            @click="pauseOrResume"
+          >
+            {{ currentRun?.status === "paused" ? "Resume" : "Hold" }}
+          </button>
+          <button v-if="isRunning" class="flow-secondary-button" @click="stop">
+            Stop
+          </button>
+        </div>
+
         <button
           class="flow-icon-button danger"
           title="Delete flow"
@@ -211,221 +287,174 @@ async function executeFlow() {
         </button>
       </div>
 
-      <label class="flow-delay-control">
-        <span>Global hold between calls</span>
-        <input
-          v-model.number="selectedFlow.globalDelayMs"
-          type="number"
-          min="0"
-          step="100"
-        />
-        <span>ms</span>
-      </label>
-
-      <div class="flow-run-actions">
-        <button
-          class="flow-run-button"
-          :disabled="isRunning"
-          @click="executeFlow"
-        >
-          Run flow
-        </button>
-        <button
-          v-if="isRunning"
-          class="flow-secondary-button"
-          @click="pauseOrResume"
-        >
-          {{ currentRun?.status === "paused" ? "Resume" : "Hold" }}
-        </button>
-        <button v-if="isRunning" class="flow-secondary-button" @click="stop">
-          Stop
-        </button>
-      </div>
-
-      <!-- Caixa de Debug Visual na Tela -->
-      <div
-        style="
-          background: #222;
-          color: #00ffcc;
-          padding: 6px;
-          font-size: 11px;
-          margin-top: 6px;
-          border-radius: 4px;
-        "
-      >
-        DEBUG INFO: Itens na lista = {{ localAvailableRequests.length }} |
-        Workspace ID = {{ activeWorkspaceId }}
-      </div>
-
       <div class="flow-builder-container">
-        <!-- Coluna Esquerda -->
+        <!-- Coluna de Steps com VueDraggable -->
         <div class="flow-builder-column">
-          <div class="flow-builder-title">
-            Collection requests ({{ localAvailableRequests.length }})
-          </div>
-
-          <div class="force-visible-list">
-            <Draggable
-              :list="localAvailableRequests"
-              :item-key="(item: SavedRequest) => item.id"
-              class="draggable-inner-wrapper source-drop-zone"
-              tag="div"
-              :group="{ name: 'shared-flow-group', pull: 'clone', put: false }"
-              :sort="false"
-              :clone="createStep"
-            >
-              <div
-                v-for="request in localAvailableRequests"
-                :key="request.id"
-                class="flow-request-source-item"
-                :title="request.name"
-              >
-                <span
-                  :class="[
-                    'flow-method',
-                    (request.method || 'GET').toLowerCase(),
-                  ]"
-                >
-                  {{ request.method || "GET" }}
-                </span>
-                <span class="flow-item-name">{{ request.name }}</span>
-              </div>
-            </Draggable>
-
-            <div v-if="localAvailableRequests.length === 0" class="flows-empty">
-              No requests available in workspace collection.
+          <div class="flow-builder-header-row">
+            <div class="flow-builder-title">
+              Flow Steps ({{ draggableSteps.length || 0 }})
             </div>
-          </div>
-        </div>
-
-        <!-- Coluna Direita -->
-        <div class="flow-builder-column">
-          <div class="flow-builder-title">
-            Flow steps ({{ selectedFlow.steps?.length || 0 }})
-          </div>
-
-          <div class="force-visible-list">
-            <Draggable
-              v-model="selectedFlow.steps"
-              item-key="id"
-              class="draggable-inner-wrapper target-drop-zone"
-              tag="div"
-              :group="{ name: 'shared-flow-group', pull: true, put: true }"
+            <button
+              class="flow-action-button"
+              title="Add Step"
+              @click="addStep"
             >
-              <template #item="{ element: step, index }">
-                <article
-                  class="flow-step"
-                  :class="{
-                    running: currentRun?.currentStepId === step.id,
-                    failed: currentRun?.results.find(
-                      (result: any) => result.stepId === step.id,
-                    )?.error,
-                  }"
-                >
-                  <div class="flow-step-header">
-                    <span class="flow-step-drag" title="Drag to reorder"
-                      >::</span
-                    >
-                    <span
-                      :class="[
-                        'flow-method',
-                        (requestFor(step)?.method || 'GET').toLowerCase(),
-                      ]"
-                    >
-                      {{ requestFor(step)?.method || "?" }}
-                    </span>
-                    <strong
-                      class="flow-item-name"
-                      :title="requestFor(step)?.name || 'Deleted request'"
-                    >
-                      {{ requestFor(step)?.name || "Deleted request" }}
-                    </strong>
-                    <button
-                      class="flow-step-action"
-                      title="Repeat step"
-                      @click="duplicateStep(index)"
-                    >
-                      +
-                    </button>
-                    <button
-                      class="flow-step-action danger"
-                      title="Remove step"
-                      @click="selectedFlow.steps.splice(index, 1)"
-                    >
-                      x
-                    </button>
-                  </div>
-                  <label class="flow-delay-control step-delay">
-                    <span>Hold before this call</span>
-                    <input
-                      v-model.number="step.delayMs"
-                      type="number"
-                      min="0"
-                      step="100"
-                    />
-                    <span>{{ formatDelay(step.delayMs) }}</span>
-                  </label>
-                  <details class="flow-step-scripts">
-                    <summary>Scripts</summary>
-                    <label
-                      >Pre-request
-                      <textarea
-                        v-model="step.preRequestScript"
-                        placeholder="ct.env.set('token', '...')"
-                      ></textarea>
-                    </label>
-                    <label
-                      >Tests
-                      <textarea
-                        v-model="step.testScript"
-                        placeholder="test('status', () => expect(response.status).toBe(200));"
-                      ></textarea>
-                    </label>
-                  </details>
-                  <div
-                    v-if="
-                      currentRun?.results.find(
-                        (result: any) => result.stepId === step.id,
-                      )
-                    "
-                    class="flow-step-output"
+              + Add Step
+            </button>
+          </div>
+
+          <Draggable
+            v-model="draggableSteps"
+            class="force-visible-list"
+            item-key="id"
+            :animation="150"
+            ghost-class="flow-step--ghost"
+            chosen-class="flow-step--chosen"
+            drag-class="flow-step--dragging"
+            :fallback-on-body="true"
+            :force-fallback="true"
+            :fallback-tolerance="3"
+            @start="handleDragStart"
+            @end="handleDragEnd"
+          >
+            <div
+              v-for="(step, index) in draggableSteps"
+              :key="step.id"
+              class="flow-step"
+              :class="{
+                running: currentRun?.currentStepId === step.id,
+                failed: currentRun?.results.find(
+                  (result: any) => result.stepId === step.id,
+                )?.error,
+              }"
+            >
+              <div class="flow-step-header">
+                <span class="step-drag-handle" title="Drag to reorder">⋮⋮</span>
+                <span class="step-index">#{{ index + 1 }}</span>
+                <select v-model="step.requestId" class="flow-request-select">
+                  <option
+                    v-for="req in localAvailableRequests"
+                    :key="req.id"
+                    :value="req.id"
                   >
-                    <template
-                      v-for="result in currentRun.results.filter(
-                        (item: any) => item.stepId === step.id,
-                      )"
-                      :key="result.stepId"
-                    >
-                      <span v-if="result.error" class="flow-output-error">{{
-                        result.error
-                      }}</span>
-                      <span v-else-if="result.response">
-                        {{ result.response.status }}
-                        {{ result.response.status_text }} ·
-                        {{ result.durationMs.toFixed(0) }} ms
-                      </span>
-                      <span v-if="result.testResult">
-                        {{
-                          result.testResult.assertions.filter(
-                            (item: any) => item.passed,
-                          ).length
-                        }}/{{ result.testResult.assertions.length }} tests
-                        passed
-                      </span>
-                      <pre v-if="result.response?.body">{{
-                        result.response.body
-                      }}</pre>
-                    </template>
-                  </div>
-                </article>
-              </template>
-            </Draggable>
+                    [{{ req.method || "GET" }}] {{ req.name }}
+                  </option>
+                </select>
+                <button
+                  class="flow-step-action"
+                  title="Duplicate step"
+                  @click="duplicateStep(index)"
+                >
+                  📋
+                </button>
+                <button
+                  class="flow-step-action danger"
+                  title="Remove step"
+                  @click="removeStep(index)"
+                >
+                  🗑️
+                </button>
+              </div>
+
+              <div class="step-controls-row">
+                <label class="flow-delay-control step-delay">
+                  <span>Pre delay</span>
+                  <input
+                    v-model.number="step.delayMs"
+                    type="number"
+                    min="0"
+                    step="100"
+                  />
+                  <span>ms</span>
+                </label>
+
+                <label class="flow-delay-control step-repeat">
+                  <span>Repeat</span>
+                  <input
+                    v-model.number="(step as any).repeat"
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="1"
+                  />
+                </label>
+              </div>
+
+              <details class="flow-step-scripts">
+                <summary>Scripts</summary>
+                <label>
+                  Pre-request
+                  <textarea
+                    v-model="step.preRequestScript"
+                    placeholder="ct.env.set('token', '...')"
+                  ></textarea>
+                </label>
+                <label>
+                  Tests
+                  <textarea
+                    v-model="step.testScript"
+                    placeholder="test('status', () => expect(response.status).toBe(200));"
+                  ></textarea>
+                </label>
+              </details>
+            </div>
 
             <div
-              v-if="!selectedFlow.steps || selectedFlow.steps.length === 0"
+              v-if="!draggableSteps || draggableSteps.length === 0"
               class="flow-drop-hint"
             >
-              Drag collection requests here to build this flow.
+              No steps added yet. Click "+ Add Step" to build your flow.
+            </div>
+          </Draggable>
+        </div>
+
+        <!-- Coluna de Respostas -->
+        <div class="flow-builder-column responses-column">
+          <div class="flow-builder-title">Execution Responses &amp; Logs</div>
+          <div class="force-visible-list response-output-container">
+            <div
+              v-if="
+                !currentRun ||
+                !currentRun.results ||
+                currentRun.results.length === 0
+              "
+              class="flows-empty"
+            >
+              Run the flow to inspect execution responses here.
+            </div>
+
+            <div
+              v-for="result in currentRun?.results || []"
+              :key="result.stepId + '-' + (result.durationMs || 0)"
+              class="flow-step-output-card"
+            >
+              <div class="output-card-header">
+                <span class="output-step-name">
+                  Step ID: {{ result.stepId }}
+                </span>
+                <span v-if="result.error" class="status-badge error">
+                  Error
+                </span>
+                <span v-else-if="result.response" class="status-badge success">
+                  {{ result.response.status }} {{ result.response.status_text }}
+                </span>
+              </div>
+              <div v-if="result.error" class="flow-output-error">
+                {{ result.error }}
+              </div>
+              <div v-if="result.response">
+                <div class="output-meta-info">
+                  Duration: {{ result.durationMs.toFixed(0) }} ms
+                </div>
+                <div v-if="result.testResult" class="output-tests">
+                  Tests passed:
+                  {{
+                    result.testResult.assertions?.filter((a: any) => a.passed)
+                      .length || 0
+                  }}
+                </div>
+                <pre class="response-body-pre">{{ result.response.body }}</pre>
+              </div>
             </div>
           </div>
         </div>
@@ -436,93 +465,4 @@ async function executeFlow() {
 
 <style scoped>
 @import "./../../styles/sidebar/flows-panel.css";
-
-.flow-editor {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.flow-builder-container {
-  display: flex;
-  gap: 16px;
-  margin-top: 12px;
-  flex: 1;
-  min-height: 200px;
-}
-
-.flow-builder-column {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  height: 100%;
-}
-
-.force-visible-list {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow-y: auto;
-  background: rgba(0, 0, 0, 0.15);
-  border: 1px dashed var(--border-color, #444);
-  border-radius: 8px;
-  padding: 8px;
-  min-height: 100px;
-}
-
-.draggable-inner-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 100px;
-  width: 100%;
-}
-
-.source-drop-zone {
-  min-height: 100px;
-}
-
-.target-drop-zone {
-  min-height: 100px;
-}
-
-.flow-request-source-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background-color: var(--bg-secondary, #2a2a2a);
-  border: 1px solid var(--border-color, #3a3a3a);
-  border-radius: 6px;
-  cursor: grab;
-  user-select: none;
-  margin-bottom: 8px;
-  box-sizing: border-box;
-}
-
-.flow-request-source-item:active {
-  cursor: grabbing;
-}
-
-.flow-item-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
-  min-width: 0;
-}
-
-.flow-step-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.flow-step-header .flow-item-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 </style>
