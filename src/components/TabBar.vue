@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* src/components/TabBar.vue */
 import {
   ref,
   nextTick,
@@ -95,7 +96,6 @@ const requestProgressState = computed(() => {
   return activeTab.value.progressState || "idle";
 });
 
-// Estado para edição do nome da aba
 const editingTabId = ref<string | null>(null);
 const editingTitle = ref<string>("");
 const titleInputRef = ref<HTMLInputElement | null>(null);
@@ -345,7 +345,6 @@ watch(
         ‹
       </button>
 
-      <!-- Área de rolagem das abas -->
       <div
         ref="scrollContainer"
         class="tabs-scroll-area"
@@ -384,7 +383,6 @@ watch(
               aria-hidden="true"
             ></span>
 
-            <!-- Indicador visual de item salvo na Collection -->
             <span
               v-if="tab.savedRequestId"
               class="collection-indicator"
@@ -402,9 +400,17 @@ watch(
             >
               {{ tab.method }}
             </span>
-            <span v-else class="tab-method-badge flow">FLOW</span>
+            <span
+              v-else
+              class="tab-method-badge flow"
+              :style="{
+                backgroundColor: getCollectionColor(tab.flowId),
+                boxShadow: `0 0 6px ${getCollectionColor(tab.flowId)}`,
+              }"
+            >
+              FLOW
+            </span>
 
-            <!-- Campo de Edição do Título (Inline) -->
             <input
               v-if="editingTabId === tab.id"
               ref="titleInputRef"
@@ -416,7 +422,6 @@ watch(
               @click.stop
             />
 
-            <!-- Título Normal com Duplo Clique -->
             <span
               v-else
               class="tab-title"
@@ -679,7 +684,6 @@ watch(
         </button>
       </div>
 
-      <!-- Painel Fixo à Direita (Botão Code) -->
       <div class="tabs-right-actions">
         <button
           class="code-export-btn"

@@ -1,3 +1,4 @@
+<!-- src/components/sidebar/LeftSidebar.vue -->
 <script setup lang="ts">
 import type {
   LeftSidebarTab,
@@ -21,6 +22,7 @@ const props = defineProps<{
   environments: Environment[];
   activeEnvId: string;
   tabs: Tab[];
+  initialFlowId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -137,7 +139,9 @@ function handleIconClick(tab: LeftSidebarTab) {
         v-if="activeTab === 'flows'"
         :workspaces="workspaces"
         :active-workspace-id="activeWorkspaceId"
-        compact
+        :compact="true"
+        :initial-flow-id="initialFlowId"
+        :tabs="tabs"
         @open-flow="emit('open-flow', $event)"
       />
 

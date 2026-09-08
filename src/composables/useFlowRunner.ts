@@ -213,5 +213,16 @@ export function useFlowRunner() {
     continueRun?.();
   }
 
-  return { activeRun, isRunning, runFlow, pauseOrResume, stop };
+  function setRun(run: FlowRun | null) {
+    activeRun.value = run;
+  }
+
+  return {
+    activeRun,
+    isRunning,
+    runFlow,
+    pauseOrResume,
+    stop,
+    setRun,
+  };
 }
