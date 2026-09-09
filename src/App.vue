@@ -316,13 +316,13 @@ watch(
             class="save-choice-primary"
             @click="confirmSaveRequest('preserve')"
           >
-            Export with Variables
+            Export keeping variables
           </button>
           <button
             class="save-choice-secondary"
             @click="confirmSaveRequest('values')"
           >
-            Export with Variables Values
+            Export with resolved values
           </button>
         </div>
       </div>

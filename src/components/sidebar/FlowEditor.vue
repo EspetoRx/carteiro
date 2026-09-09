@@ -1,6 +1,6 @@
 <!-- src/components/sidebar/FlowEditor.vue -->
 <script setup lang="ts">
-import { ref, watch, computed } from "vue";
+import { ref, watch, computed, watchEffect } from "vue";
 import type { Flow, FlowStep } from "../../types/flow";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
@@ -254,6 +254,10 @@ async function handleExportFlowCustom() {
     console.error("Error exporting flow:", error);
   }
 }
+
+watchEffect(() => {
+  updateEditorTheme();
+});
 </script>
 
 <template>

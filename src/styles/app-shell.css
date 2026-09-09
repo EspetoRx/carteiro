@@ -1,3 +1,4 @@
+/* src/styles/app-shell.css */
 :root {
   --bg-dark: #1e1e1e;
   --bg-card: #252526;
@@ -25,6 +26,14 @@ html[data-theme="light"] {
   --env-var-invalid-background: #fee2e2;
   --env-var-invalid-border: #fca5a5;
   color-scheme: light;
+}
+
+/* Seleção de texto legível para o modo claro */
+html[data-theme="light"] ::selection,
+html[data-theme="light"] input::selection,
+html[data-theme="light"] textarea::selection {
+  background-color: #b5d5ff;
+  color: #000000;
 }
 
 html[data-theme="light"] body,
@@ -63,6 +72,36 @@ html[data-theme="light"] .save-choice-modal {
   background-color: #ffffff;
   color: var(--text-main);
   border-color: var(--border-color);
+}
+
+/* Ajustes específicos para o modal de variáveis no modo claro */
+html[data-theme="light"] .save-choice-modal {
+  background-color: #ffffff !important;
+  color: #17212b !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="light"] .save-choice-header h3 {
+  color: #17212b !important;
+}
+
+html[data-theme="light"] .save-choice-header p {
+  color: #5f6b76 !important;
+}
+
+html[data-theme="light"] .save-choice-primary,
+html[data-theme="light"] .save-choice-primary:hover {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .save-choice-secondary {
+  background: #f4f6f8 !important;
+  color: #17212b !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+html[data-theme="light"] .save-choice-secondary:hover {
+  background: #e9eef2 !important;
 }
 
 html[data-theme="light"] .collection-context-menu .context-menu-item,
