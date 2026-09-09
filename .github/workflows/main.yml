@@ -167,6 +167,12 @@ jobs:
           path: /tmp/all-artifacts
           merge-multiple: true
 
+      - name: Extract version from package.json
+        id: get_version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+
       - name: Sync clean build files to public repository
         env:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
@@ -187,7 +193,7 @@ jobs:
           cd /tmp/carteiro_releases
           git pull --rebase origin main || true
 
-          # Apaga tudo do repositório público antes de subir a nova build
+          # Apaga tudo do repositório público antes de subir a nova build (exceto .git)
           find . -maxdepth 1 ! -name '.' ! -name '.git' -exec rm -rf {} +
 
           # Copia apenas os instaladores válidos, ignorando qualquer build-script
@@ -211,3 +217,16 @@ jobs:
 
           git commit -m "Clean old artifacts and sync new build release files"
           git push origin HEAD:main
+
+      - name: Publish GitHub Release to Public Repository
+        uses: softprops/action-gh-release@v2
+        with:
+          # Aponta explicitamente para o repositório público
+          repository: EspetoRx/carteiro_releases
+          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          tag_name: app-v${{ steps.get_version.outputs.version }}
+          name: "App v${{ steps.get_version.outputs.version }}"
+          draft: false
+          prerelease: false
+          files: |
+            /tmp/all-artifacts/**/*.*

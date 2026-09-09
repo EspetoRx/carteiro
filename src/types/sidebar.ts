@@ -35,6 +35,8 @@ export interface SavedRequest {
   queryParams?: any[];
   headerParams?: any[];
   auth?: any;
+  preRequestScript?: string;
+  testScript?: string;
 }
 
 export interface Folder {

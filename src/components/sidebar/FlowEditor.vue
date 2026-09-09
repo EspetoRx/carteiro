@@ -5,6 +5,9 @@ import type { Flow, FlowStep } from "../../types/flow";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 import { useFlowRunner } from "../../composables/useFlowRunner";
+import { save, ask, message } from "@tauri-apps/plugin-dialog";
+import { writeTextFile } from "@tauri-apps/plugin-fs";
+import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 
 const props = defineProps<{
   flow: Flow;
@@ -28,6 +31,13 @@ const emit = defineEmits<{
 const { setRun } = useFlowRunner();
 const draggableSteps = ref<FlowStep[]>([]);
 const isDragging = ref(false);
+
+const editorTheme = ref("vs-dark");
+
+function updateEditorTheme() {
+  editorTheme.value =
+    document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark";
+}
 
 watch(
   () => props.flow,
@@ -68,11 +78,9 @@ const enhancedAvailableRequests = computed(() => {
   const ws = props.workspace;
   if (!ws || !ws.folders || !ws.requests) return props.availableRequests;
 
-  // Mapa de pastas por ID para busca rápida
   const folderMap = new Map<string, Folder>();
   ws.folders.forEach((f) => folderMap.set(f.id, f));
 
-  // Função para subir recursivamente pelos pais e montar o caminho (ex: /Nova Pasta/New Subfolder)
   function getFolderPath(folderId: string | null | undefined): string {
     if (!folderId) return "";
     const folder = folderMap.get(folderId);
@@ -93,13 +101,39 @@ const enhancedAvailableRequests = computed(() => {
   });
 });
 
+function handleRequestChange(step: FlowStep) {
+  const selectedReq = props.availableRequests.find(
+    (r) => r.id === step.requestId,
+  ) as any;
+
+  if (selectedReq) {
+    // Se o pre-request do passo estiver vazio, herda da request da collection
+    if (
+      selectedReq.preRequestScript &&
+      (!step.preRequestScript || step.preRequestScript.trim() === "")
+    ) {
+      step.preRequestScript = selectedReq.preRequestScript;
+    }
+    // Se o testScript do passo estiver vazio, herda da request da collection
+    if (
+      selectedReq.testScript &&
+      (!step.testScript || step.testScript.trim() === "")
+    ) {
+      step.testScript = selectedReq.testScript;
+    }
+  }
+  emit("update:steps", [...draggableSteps.value]);
+}
+
 function addStep() {
+  const firstReq = props.availableRequests[0] as any;
   const newStep: FlowStep & { repeat?: number } = {
     id: `flow-step-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-    requestId: props.availableRequests[0]?.id || "",
+    requestId: firstReq?.id || "",
     delayMs: 0,
-    preRequestScript: "",
-    testScript: "",
+    // Herda os scripts da collection caso existam na primeira requisição
+    preRequestScript: firstReq?.preRequestScript || "",
+    testScript: firstReq?.testScript || "",
     repeat: 1,
   };
   draggableSteps.value.push(newStep);
@@ -135,6 +169,91 @@ const enrichedResults = computed(() => {
     };
   });
 });
+
+async function handleSaveResultsCustom() {
+  try {
+    if (!props.currentRun || !props.currentRun.results) return;
+
+    const filePath = await save({
+      title: "Save Flow Results",
+      defaultPath: `${props.flow.name || "flow-results"}-results.json`,
+      filters: [
+        {
+          name: "JSON Files",
+          extensions: ["json"],
+        },
+      ],
+    });
+
+    if (!filePath) return;
+    const dataToSave = JSON.stringify(props.currentRun, null, 2);
+    await writeTextFile(filePath, dataToSave);
+  } catch (error) {
+    console.error("Error saving results file:", error);
+  }
+}
+
+async function handleExportFlowCustom() {
+  try {
+    if (!props.flow) return;
+
+    const replaceEnv = await ask(
+      "Do you want to export replacing environment variables with their current values?",
+      {
+        title: "Export Flow (.clow)",
+        kind: "info",
+      },
+    );
+
+    let flowToExport = JSON.parse(JSON.stringify(props.flow));
+    const envVariables = (props.workspace as any)?.environments || {};
+
+    const replaceVariablesText = (text: string) => {
+      if (!text) return text;
+      let modified = text;
+      for (const [key, val] of Object.entries(envVariables)) {
+        const regex = new RegExp(`\\{\\{\\s*${key}\\s*\\}\\}`, "g");
+        if (replaceEnv) {
+          modified = modified.replace(regex, String(val));
+        } else {
+          modified = modified.replace(regex, `{{${key}}}`);
+        }
+      }
+      return modified;
+    };
+
+    if (flowToExport.steps) {
+      flowToExport.steps = flowToExport.steps.map((step: any) => ({
+        ...step,
+        preRequestScript: replaceVariablesText(step.preRequestScript),
+        testScript: replaceVariablesText(step.testScript),
+      }));
+    }
+
+    const filePath = await save({
+      title: "Export Flow",
+      defaultPath: `${props.flow.name || "my-flow"}.clow`,
+      filters: [
+        {
+          name: "Carteiro Flow",
+          extensions: ["clow"],
+        },
+      ],
+    });
+
+    if (!filePath) return;
+
+    let finalPath = filePath;
+    if (!finalPath.toLowerCase().endsWith(".clow")) {
+      finalPath += ".clow";
+    }
+
+    const dataToSave = JSON.stringify(flowToExport, null, 2);
+    await writeTextFile(finalPath, dataToSave);
+  } catch (error) {
+    console.error("Error exporting flow:", error);
+  }
+}
 </script>
 
 <template>
@@ -186,8 +305,8 @@ const enrichedResults = computed(() => {
           align-items: center;
           justify-content: center;
         "
-        title="Export Flow as JSON"
-        @click="$emit('export')"
+        title="Export Flow as .clow"
+        @click="handleExportFlowCustom"
       >
         📤
       </button>
@@ -203,12 +322,13 @@ const enrichedResults = computed(() => {
           justify-content: center;
         "
         title="Save results as JSON"
-        @click="$emit('save-results')"
+        @click="handleSaveResultsCustom"
       >
         💾
       </button>
 
       <button
+        v-if="currentRun && currentRun.results && currentRun.results.length > 0"
         class="flow-icon-button danger"
         title="Clear run results"
         @click="$emit('clear-results')"
@@ -276,7 +396,10 @@ const enrichedResults = computed(() => {
                 class="flow-request-select"
                 @mousedown.stop="handleSelectMouseDown($event, step.id)"
                 @click.stop="handleSelectClick($event, step.id)"
-                @change="handleSelectChange($event, step.id)"
+                @change="
+                  handleSelectChange($event, step.id);
+                  handleRequestChange(step);
+                "
               >
                 <option
                   v-for="req in enhancedAvailableRequests"
@@ -329,20 +452,54 @@ const enrichedResults = computed(() => {
 
             <details class="flow-step-scripts">
               <summary>Scripts</summary>
-              <label>
-                Pre-request
-                <textarea
-                  v-model="step.preRequestScript"
-                  placeholder="ct.env.set('token', '...')"
-                ></textarea>
-              </label>
-              <label>
-                Tests
-                <textarea
-                  v-model="step.testScript"
-                  placeholder="test('status', () => expect(response.status).toBe(200));"
-                ></textarea>
-              </label>
+              <div class="script-editor-group">
+                <label>Pre-request</label>
+                <div
+                  class="editor-wrapper"
+                  style="height: 120px; margin-top: 4px"
+                >
+                  <VueMonacoEditor
+                    v-model:value="step.preRequestScript"
+                    language="javascript"
+                    :theme="editorTheme"
+                    :options="{
+                      automaticLayout: true,
+                      minimap: { enabled: false },
+                      fontSize: 12,
+                      lineNumbers: 'on',
+                      scrollBeyondLastLine: false,
+                      tabSize: 2,
+                      insertSpaces: true,
+                      wordWrap: 'on',
+                    }"
+                    @change="emit('update:steps', [...draggableSteps])"
+                  />
+                </div>
+              </div>
+              <div class="script-editor-group" style="margin-top: 8px">
+                <label>Tests</label>
+                <div
+                  class="editor-wrapper"
+                  style="height: 120px; margin-top: 4px"
+                >
+                  <VueMonacoEditor
+                    v-model:value="step.testScript"
+                    language="javascript"
+                    :theme="editorTheme"
+                    :options="{
+                      automaticLayout: true,
+                      minimap: { enabled: false },
+                      fontSize: 12,
+                      lineNumbers: 'on',
+                      scrollBeyondLastLine: false,
+                      tabSize: 2,
+                      insertSpaces: true,
+                      wordWrap: 'on',
+                    }"
+                    @change="emit('update:steps', [...draggableSteps])"
+                  />
+                </div>
+              </div>
             </details>
           </div>
 

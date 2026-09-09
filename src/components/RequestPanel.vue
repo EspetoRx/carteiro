@@ -1,3 +1,4 @@
+<!-- src/components/RequestPanel.vue -->
 <script setup lang="ts">
 import AuthPanel from "./AuthPanel.vue";
 import {
