@@ -161,6 +161,9 @@ jobs:
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository (for package.json access)
+        uses: actions/checkout@v4
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
@@ -170,9 +173,7 @@ jobs:
       - name: Extract version from package.json
         id: get_version
         run: |
-          # Garante que o comando execute dentro do diretório do repositório onde está o package.json
-          cd ${{ github.workspace }}
-          VERSION=$(node -p "require('./package.json').version")
+          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')); console.log(pkg.version);")
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
 
       - name: Sync clean build files to public repository
@@ -223,7 +224,6 @@ jobs:
       - name: Publish GitHub Release to Public Repository
         uses: softprops/action-gh-release@v2
         with:
-          # Aponta explicitamente para o repositório público
           repository: EspetoRx/carteiro_releases
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           tag_name: app-v${{ steps.get_version.outputs.version }}
