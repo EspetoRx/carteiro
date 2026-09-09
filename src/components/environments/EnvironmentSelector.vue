@@ -1,3 +1,4 @@
+<!-- src/components/environments/EnvironmentSelector.vue -->
 <script setup lang="ts">
 import type { Environment } from "../../types/sidebar";
 import { useEnvironments } from "../../composables/useEnvironments";
