@@ -1,3 +1,4 @@
+/* src/composables/useAppState.ts */
 import { ref, watch } from "vue";
 
 import { useTabs } from "./useTabs";
@@ -17,6 +18,9 @@ import type {
 } from "../types/sidebar";
 import type { Tab } from "../types/tab";
 
+// Adicione o import no topo de useAppState.ts
+import { useFlowRunner } from "./useFlowRunner";
+
 export function useAppState() {
   const {
     tabs,
@@ -33,6 +37,14 @@ export function useAppState() {
     moveTab,
     reorderTabs,
   } = useTabs();
+
+  const {
+    activeRun,
+    isRunning: isFlowRunning,
+    runFlow,
+    pauseOrResume,
+    stop,
+  } = useFlowRunner();
 
   const {
     workspaces,
@@ -369,5 +381,10 @@ export function useAppState() {
     closeAllTabs,
     handleSaveRequest,
     confirmSaveRequest,
+    activeRun,
+    isFlowRunning,
+    runFlow,
+    pauseOrResume,
+    stop,
   };
 }

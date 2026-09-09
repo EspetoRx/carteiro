@@ -1,3 +1,4 @@
+/* src/types/sidebar.ts */
 import type { HttpMethod, KeyValueParam, AuthConfig } from "./http";
 import type { Flow } from "./flow";
 

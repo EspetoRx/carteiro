@@ -1,3 +1,4 @@
+<!-- src/App.vue -->
 <script setup lang="ts">
 import AppHeader from "./components/AppHeader.vue";
 import TabBar from "./components/TabBar.vue";
@@ -58,6 +59,8 @@ const {
   closeAllTabs,
   handleSaveRequest,
   confirmSaveRequest,
+  activeRun,
+  isFlowRunning,
 } = useAppState();
 const { activeEnvironment } = useEnvironments();
 
@@ -71,13 +74,34 @@ let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
 
 const requestStatus = computed(() => {
-  if (activeTab.value.loading || activeTab.value.progressState === "loading") {
+  if (activeRun.value) {
+    if (activeRun.value.status === "running") {
+      return { label: "Running flow...", state: "loading" };
+    }
+    if (activeRun.value.status === "paused") {
+      return { label: "Flow paused", state: "loading" };
+    }
+    if (activeRun.value.status === "completed") {
+      return { label: "Run completed", state: "success" };
+    }
+    if (activeRun.value.status === "stopped") {
+      return { label: "Run stopped", state: "error" };
+    }
+  }
+
+  if (
+    activeTab.value?.loading ||
+    activeTab.value?.progressState === "loading"
+  ) {
     return { label: "Sending request...", state: "loading" };
   }
-  if (activeTab.value.progressState === "error" || activeTab.value.errorMsg) {
+  if (activeTab.value?.progressState === "error" || activeTab.value?.errorMsg) {
     return { label: "Request failed", state: "error" };
   }
-  if (activeTab.value.progressState === "success" || activeTab.value.response) {
+  if (
+    activeTab.value?.progressState === "success" ||
+    activeTab.value?.response
+  ) {
     return { label: "Request completed", state: "success" };
   }
   return { label: "Ready", state: "ready" };

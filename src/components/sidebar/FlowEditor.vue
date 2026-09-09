@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { ref, watch, computed } from "vue";
 import type { Flow, FlowStep } from "../../types/flow";
-import type { Workspace, SavedRequest } from "../../types/sidebar";
+import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 import { useFlowRunner } from "../../composables/useFlowRunner";
 
@@ -11,7 +11,7 @@ const props = defineProps<{
   workspace: Workspace;
   isRunning: boolean;
   currentRun: any;
-  availableRequests: SavedRequest[];
+  availableRequests: (SavedRequest & { folderPath?: string })[];
 }>();
 
 const emit = defineEmits<{
@@ -40,16 +40,58 @@ watch(
   { immediate: true, deep: true },
 );
 
-function handleDragStart() {
+function handleDragStart(event: any) {
   isDragging.value = true;
   document.body.classList.add("flows-dragging");
 }
 
-function handleDragEnd() {
+function handleDragEnd(event: any) {
   isDragging.value = false;
   document.body.classList.remove("flows-dragging");
   emit("update:steps", [...draggableSteps.value]);
 }
+
+function handleSelectMouseDown(event: MouseEvent, _stepId: string) {
+  event.stopPropagation();
+}
+
+function handleSelectClick(event: MouseEvent, _stepId: string) {
+  event.stopPropagation();
+}
+
+function handleSelectChange(event: Event, _stepId: string) {
+  const target = event.target as HTMLSelectElement;
+  console.log("[FlowSelect DEBUG] New value:", target?.value);
+}
+
+const enhancedAvailableRequests = computed(() => {
+  const ws = props.workspace;
+  if (!ws || !ws.folders || !ws.requests) return props.availableRequests;
+
+  // Mapa de pastas por ID para busca rápida
+  const folderMap = new Map<string, Folder>();
+  ws.folders.forEach((f) => folderMap.set(f.id, f));
+
+  // Função para subir recursivamente pelos pais e montar o caminho (ex: /Nova Pasta/New Subfolder)
+  function getFolderPath(folderId: string | null | undefined): string {
+    if (!folderId) return "";
+    const folder = folderMap.get(folderId);
+    if (!folder) return "";
+
+    const parentPath = getFolderPath(folder.parentId);
+    return parentPath ? `${parentPath}/${folder.name}` : folder.name;
+  }
+
+  return props.availableRequests.map((req) => {
+    const rawPath = getFolderPath(req.folderId);
+    const formattedPath = rawPath ? `/${rawPath}/${req.name}` : `/${req.name}`;
+
+    return {
+      ...req,
+      folderPath: formattedPath,
+    };
+  });
+});
 
 function addStep() {
   const newStep: FlowStep & { repeat?: number } = {
@@ -197,6 +239,7 @@ const enrichedResults = computed(() => {
           :fallback-on-body="true"
           :force-fallback="true"
           :fallback-tolerance="3"
+          :handle="'.step-drag-handle'"
           @start="handleDragStart"
           @end="handleDragEnd"
         >
@@ -228,13 +271,20 @@ const enrichedResults = computed(() => {
             <div class="flow-step-header">
               <span class="step-drag-handle" title="Drag to reorder">⋮⋮</span>
               <span class="step-index">#{{ index + 1 }}</span>
-              <select v-model="step.requestId" class="flow-request-select">
+              <select
+                v-model="step.requestId"
+                class="flow-request-select"
+                @mousedown.stop="handleSelectMouseDown($event, step.id)"
+                @click.stop="handleSelectClick($event, step.id)"
+                @change="handleSelectChange($event, step.id)"
+              >
                 <option
-                  v-for="req in availableRequests"
+                  v-for="req in enhancedAvailableRequests"
                   :key="req.id"
                   :value="req.id"
                 >
-                  [{{ req.method || "GET" }}] {{ req.name }}
+                  [{{ req.method || "GET" }}]
+                  {{ req.folderPath || `/${req.name}` }}
                 </option>
               </select>
               <button

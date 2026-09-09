@@ -1,3 +1,4 @@
+/* src/composables/useFlowRunner.ts */
 import { computed, ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import type { HttpResponsePayload } from "../types/http";
@@ -10,6 +11,18 @@ import {
   type TestContext,
 } from "./useTestRunner";
 
+// 1. Variáveis globais (fora da função) para garantir instância única em toda a aplicação
+const activeRun = ref<FlowRun | null>(null);
+const isPaused = ref(false);
+const isStopped = ref(false);
+let continueRun: (() => void) | undefined;
+
+const isRunning = computed(
+  () =>
+    activeRun.value?.status === "running" ||
+    activeRun.value?.status === "paused",
+);
+
 function wait(milliseconds: number) {
   return new Promise<void>((resolve) =>
     window.setTimeout(resolve, milliseconds),
@@ -19,16 +32,6 @@ function wait(milliseconds: number) {
 export function useFlowRunner() {
   const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
     useEnvironments();
-  const activeRun = ref<FlowRun | null>(null);
-  const isPaused = ref(false);
-  const isStopped = ref(false);
-  let continueRun: (() => void) | undefined;
-
-  const isRunning = computed(
-    () =>
-      activeRun.value?.status === "running" ||
-      activeRun.value?.status === "paused",
-  );
 
   const ct: TestContext = {
     env: { get: getEnvironmentVariable, set: setEnvironmentVariable },
@@ -156,6 +159,7 @@ export function useFlowRunner() {
 
   async function runFlow(flow: Flow, workspace: Workspace) {
     activeRun.value = { flowId: flow.id, status: "running", results: [] };
+    flow.lastRun = activeRun.value;
     isPaused.value = false;
     isStopped.value = false;
 
@@ -167,7 +171,6 @@ export function useFlowRunner() {
       const step = flow.steps[stepIndex];
       activeRun.value.currentStepId = step.id;
 
-      // Lê a quantidade de repetições configuradas para este passo específico (padrão: 1)
       const repeatCount = Math.max(1, Number((step as any).repeat) || 1);
 
       for (let r = 0; r < repeatCount; r++) {
@@ -175,16 +178,14 @@ export function useFlowRunner() {
         await waitForResume();
         if (isStopped.value) break;
 
-        // Se houver delay pré-passo, aplica em cada repetição
         if (step.delayMs > 0) {
           await waitForDelay(step.delayMs);
         }
         if (isStopped.value) break;
 
-        // Executa a chamada do passo
         activeRun.value.results.push(await runStep(step, workspace));
+        flow.lastRun = { ...activeRun.value };
 
-        // Delay global opcional entre chamadas/passos (exceto no último repeat do último step)
         const isLastStep = stepIndex === flow.steps.length - 1;
         const isLastRepeat = r === repeatCount - 1;
 
@@ -197,6 +198,7 @@ export function useFlowRunner() {
     if (activeRun.value) {
       activeRun.value.currentStepId = undefined;
       activeRun.value.status = isStopped.value ? "stopped" : "completed";
+      flow.lastRun = { ...activeRun.value };
     }
   }
 
