@@ -1,3 +1,4 @@
+<!-- src/App.vue -->
 <script setup lang="ts">
 import AppHeader from "./components/AppHeader.vue";
 import TabBar from "./components/TabBar.vue";
@@ -6,11 +7,13 @@ import RequestPanel from "./components/RequestPanel.vue";
 import ResponsePanel from "./components/ResponsePanel.vue";
 import ExportSidebar from "./components/ExportSidebar.vue";
 import LeftSidebar from "./components/LeftSidebar.vue";
+import FlowsPanel from "./components/sidebar/FlowsPanel.vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
+import { useEnvironments } from "./composables/useEnvironments";
 
 const {
   tabs,
@@ -38,6 +41,7 @@ const {
   handleCreateRequest,
   handleImportWorkspace,
   handleDeleteRequest,
+  openFlow,
   handleSaveTabToCollection,
   clearHistory,
   history,
@@ -55,22 +59,49 @@ const {
   closeAllTabs,
   handleSaveRequest,
   confirmSaveRequest,
+  activeRun,
+  isFlowRunning,
 } = useAppState();
+const { activeEnvironment } = useEnvironments();
 
 let unlistenNativeMenu: UnlistenFn | undefined;
 const themeMode = ref<"dark" | "light" | "system">("system");
 const memoryUsage = ref<number | null>(null);
+const cpuUsage = ref<number | null>(null);
+const storageUsage = ref<number | null>(null);
+const isAboutOpen = ref(false);
 let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
 
 const requestStatus = computed(() => {
-  if (activeTab.value.loading || activeTab.value.progressState === "loading") {
+  if (activeRun.value) {
+    if (activeRun.value.status === "running") {
+      return { label: "Running flow...", state: "loading" };
+    }
+    if (activeRun.value.status === "paused") {
+      return { label: "Flow paused", state: "loading" };
+    }
+    if (activeRun.value.status === "completed") {
+      return { label: "Run completed", state: "success" };
+    }
+    if (activeRun.value.status === "stopped") {
+      return { label: "Run stopped", state: "error" };
+    }
+  }
+
+  if (
+    activeTab.value?.loading ||
+    activeTab.value?.progressState === "loading"
+  ) {
     return { label: "Sending request...", state: "loading" };
   }
-  if (activeTab.value.progressState === "error" || activeTab.value.errorMsg) {
+  if (activeTab.value?.progressState === "error" || activeTab.value?.errorMsg) {
     return { label: "Request failed", state: "error" };
   }
-  if (activeTab.value.progressState === "success" || activeTab.value.response) {
+  if (
+    activeTab.value?.progressState === "success" ||
+    activeTab.value?.response
+  ) {
     return { label: "Request completed", state: "success" };
   }
   return { label: "Ready", state: "ready" };
@@ -97,12 +128,40 @@ function handleSystemThemeChange() {
   if (themeMode.value === "system") applyTheme();
 }
 
-async function updateMemoryUsage() {
-  try {
-    memoryUsage.value = await invoke<number>("get_memory_usage");
-  } catch {
-    memoryUsage.value = null;
+function openAbout() {
+  isAboutOpen.value = true;
+}
+
+function getLocalStorageUsage(): number {
+  let total = 0;
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index) || "";
+    total += new Blob([key, localStorage.getItem(key) || ""]).size;
   }
+  return total;
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+async function updateResourceUsage() {
+  const [memoryResult, cpuResult, storageResult] = await Promise.allSettled([
+    invoke<number>("get_memory_usage"),
+    invoke<number>("get_cpu_usage"),
+    navigator.storage?.estimate?.(),
+  ]);
+
+  memoryUsage.value =
+    memoryResult.status === "fulfilled" ? memoryResult.value : null;
+  cpuUsage.value = cpuResult.status === "fulfilled" ? cpuResult.value : null;
+  storageUsage.value =
+    storageResult.status === "fulfilled" &&
+    storageResult.value?.usage !== undefined
+      ? storageResult.value.usage
+      : getLocalStorageUsage();
 }
 
 onMounted(async () => {
@@ -117,8 +176,8 @@ onMounted(async () => {
   systemThemeMedia = window.matchMedia("(prefers-color-scheme: light)");
   systemThemeMedia.addEventListener("change", handleSystemThemeChange);
   applyTheme();
-  await updateMemoryUsage();
-  memoryTimer = window.setInterval(updateMemoryUsage, 5000);
+  await updateResourceUsage();
+  memoryTimer = window.setInterval(updateResourceUsage, 5000);
 
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
@@ -144,6 +203,9 @@ onMounted(async () => {
         case "native-menu:save-to-collection":
           handleSaveTabToCollection(activeTabId.value);
           break;
+        case "native-menu:about-carteiro":
+          openAbout();
+          break;
         case "native-menu:theme-dark":
           setTheme("dark");
           break;
@@ -165,6 +227,29 @@ onUnmounted(() => {
   systemThemeMedia?.removeEventListener("change", handleSystemThemeChange);
   if (memoryTimer) window.clearInterval(memoryTimer);
 });
+
+// No <script setup> do src/App.vue
+watch(
+  activeTab,
+  (newTab) => {
+    if (!newTab) return;
+
+    // Se a aba for um Flow, muda o sidebar para 'flows'
+    if (newTab.flowId) {
+      leftSidebarTab.value = "flows";
+      return;
+    }
+
+    // Se a aba for uma requisição salva com workspace definido
+    if (newTab.savedRequestId && newTab.workspaceId) {
+      leftSidebarTab.value = "workspaces";
+      if (newTab.workspaceId !== activeWorkspaceId.value) {
+        activeWorkspaceId.value = newTab.workspaceId;
+      }
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -180,8 +265,37 @@ onUnmounted(() => {
       @save="handleSaveRequest()"
       @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
+      @about="openAbout"
       @set-theme="setTheme"
     />
+
+    <div
+      v-if="isAboutOpen"
+      class="about-overlay"
+      @click.self="isAboutOpen = false"
+    >
+      <section class="about-dialog" role="dialog" aria-modal="true">
+        <button
+          class="about-close"
+          type="button"
+          aria-label="Close About Carteiro"
+          title="Close"
+          @click="isAboutOpen = false"
+        >
+          x
+        </button>
+        <img class="about-logo" src="./assets/carteiro.png" alt="Carteiro" />
+        <h1>Carteiro</h1>
+        <span class="about-version">Version 0.2.1</span>
+        <p>
+          A desktop HTTP client for sending requests, managing environments, and
+          automating API checks with scripts.
+        </p>
+        <button class="about-action" type="button" @click="isAboutOpen = false">
+          Close
+        </button>
+      </section>
+    </div>
 
     <div
       v-if="isSaveWithVariablesModalOpen"
@@ -224,6 +338,8 @@ onUnmounted(() => {
         :environments="environments"
         :active-env-id="activeEnvId"
         :tabs="tabs"
+        :initial-flow-id="activeTab?.flowId"
+        :initial-request-id="activeTab?.savedRequestId"
         @select-history="onSelectHistory"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
@@ -235,7 +351,9 @@ onUnmounted(() => {
         @open-request="onOpenSavedRequest"
         @delete-request="handleDeleteRequest"
         @select-env="activeEnvId = $event"
+        @open-flow="openFlow"
         @import-workspace="handleImportWorkspace"
+        @close-tab="closeTab"
       />
 
       <div class="content-container">
@@ -266,31 +384,42 @@ onUnmounted(() => {
 
         <div class="workspace-wrapper">
           <main class="main-content">
-            <RequestBar
-              v-model:method="activeTab.method"
-              v-model:url="activeTab.url"
-              :loading="activeTab.loading"
-              :variables="activeEnvVariables"
-              @send="handleSend(activeTab)"
+            <FlowsPanel
+              v-if="activeTab.flowId"
+              class="flow-workspace"
+              :workspaces="workspaces"
+              :active-workspace-id="activeWorkspaceId"
+              :initial-flow-id="activeTab.flowId"
             />
 
-            <RequestPanel
-              v-model:body="activeTab.reqBody"
-              v-model:queryParams="activeTab.queryParams"
-              v-model:headerParams="activeTab.headerParams"
-              v-model:auth="activeTab.auth"
-              v-model:testScript="activeTab.testScript"
-              :method="activeTab.method"
-              :env-variables="activeEnvVariables"
-              :test-result="activeTab.testResult"
-            />
+            <template v-else>
+              <RequestBar
+                v-model:method="activeTab.method"
+                v-model:url="activeTab.url"
+                :loading="activeTab.loading"
+                :variables="activeEnvVariables"
+                @send="handleSend(activeTab)"
+              />
 
-            <ResponsePanel
-              class="flex-response-panel"
-              :response="activeTab.response"
-              :error="activeTab.errorMsg"
-              :test-result="activeTab.testResult"
-            />
+              <RequestPanel
+                v-model:body="activeTab.reqBody"
+                v-model:queryParams="activeTab.queryParams"
+                v-model:headerParams="activeTab.headerParams"
+                v-model:auth="activeTab.auth"
+                v-model:preRequestScript="activeTab.preRequestScript"
+                v-model:testScript="activeTab.testScript"
+                :method="activeTab.method"
+                :env-variables="activeEnvVariables"
+                :test-result="activeTab.testResult"
+              />
+
+              <ResponsePanel
+                class="flex-response-panel"
+                :response="activeTab.response"
+                :error="activeTab.errorMsg"
+                :test-result="activeTab.testResult"
+              />
+            </template>
           </main>
 
           <ExportSidebar
@@ -317,16 +446,19 @@ onUnmounted(() => {
       </span>
       <span class="status-item">
         Environment:
-        <strong>{{
-          environments.find((environment) => environment.id === activeEnvId)
-            ?.name || "Default"
-        }}</strong>
+        <strong>{{ activeEnvironment?.name || "Default" }}</strong>
       </span>
       <span class="status-item status-item--right">
-        {{ tabs.length }} {{ tabs.length === 1 ? "tab" : "tabs" }}
+        {{ tabs.length }} {{ tabs.length === 1 ? "Tab" : "Tabs" }}
       </span>
       <span v-if="memoryUsage !== null" class="status-item">
         RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
+      </span>
+      <span v-if="cpuUsage !== null" class="status-item">
+        CPU: {{ cpuUsage.toFixed(1) }}%
+      </span>
+      <span v-if="storageUsage !== null" class="status-item">
+        Storage / Cache: {{ formatBytes(storageUsage) }}
       </span>
     </footer>
   </div>

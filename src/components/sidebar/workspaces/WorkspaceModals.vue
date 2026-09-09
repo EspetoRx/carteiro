@@ -42,9 +42,11 @@ const emit = defineEmits<{
           class="btn-delete-confirm"
           @click="emit('confirm-delete-folder')"
         >
+          <span aria-hidden="true">&#128465;</span>
           Delete
         </button>
         <button class="btn-cancel" @click="emit('cancel-delete-folder')">
+          <span aria-hidden="true">&#10005;</span>
           Cancel
         </button>
       </div>
@@ -64,9 +66,11 @@ const emit = defineEmits<{
           class="btn-delete-confirm"
           @click="emit('confirm-delete-request')"
         >
+          <span aria-hidden="true">&#128465;</span>
           Delete
         </button>
         <button class="btn-cancel" @click="emit('cancel-delete-request')">
+          <span aria-hidden="true">&#10005;</span>
           Cancel
         </button>
       </div>
@@ -109,9 +113,11 @@ const emit = defineEmits<{
       </div>
       <div class="inline-create-actions">
         <button class="btn-confirm" @click="emit('confirm-create-request')">
+          <span aria-hidden="true">&#10003;</span>
           Create
         </button>
         <button class="btn-cancel" @click="emit('cancel-create-request')">
+          <span aria-hidden="true">&#10005;</span>
           Cancel
         </button>
       </div>
@@ -138,9 +144,11 @@ const emit = defineEmits<{
       </div>
       <div class="inline-create-actions">
         <button class="btn-confirm" @click="emit('confirm-create-folder')">
+          <span aria-hidden="true">&#10003;</span>
           Create
         </button>
         <button class="btn-cancel" @click="emit('cancel-create-folder')">
+          <span aria-hidden="true">&#10005;</span>
           Cancel
         </button>
       </div>

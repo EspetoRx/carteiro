@@ -1,6 +1,12 @@
+/* src/types/sidebar.ts */
 import type { HttpMethod, KeyValueParam, AuthConfig } from "./http";
+import type { Flow } from "./flow";
 
-export type LeftSidebarTab = "workspaces" | "history" | "environments";
+export type LeftSidebarTab =
+  | "workspaces"
+  | "history"
+  | "environments"
+  | "flows";
 
 export interface HistoryItem {
   id: string;
@@ -29,6 +35,8 @@ export interface SavedRequest {
   queryParams?: any[];
   headerParams?: any[];
   auth?: any;
+  preRequestScript?: string;
+  testScript?: string;
 }
 
 export interface Folder {
@@ -58,4 +66,5 @@ export interface Workspace {
   requests: SavedRequest[];
   environments: Environment[];
   activeEnvId?: string | null;
+  flows?: Flow[];
 }

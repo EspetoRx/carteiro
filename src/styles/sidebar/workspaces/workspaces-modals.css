@@ -20,6 +20,20 @@
   font-size: 11px;
   cursor: pointer;
 }
+.create-actions,
+.inline-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.create-actions .btn-delete-confirm,
+.create-actions .btn-cancel,
+.inline-create-actions .btn-confirm,
+.inline-create-actions .btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 .btn-delete-confirm:hover {
   background-color: #d15762;
 }
@@ -89,7 +103,7 @@
 .inline-create-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 10px;
 }
 .btn-confirm,
 .btn-cancel {

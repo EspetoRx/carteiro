@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 const props = withDefaults(
@@ -23,24 +24,41 @@ const emit = defineEmits<{
   (e: "save"): void;
   (e: "save-multiple"): void;
   (e: "save-to-collection"): void;
+  (e: "about"): void;
   (e: "set-theme", mode: "dark" | "light" | "system"): void;
 }>();
 
 const openMenu = ref<string | null>(null);
 const isAppearanceOpen = ref(false);
+const isServicesOpen = ref(false);
 
 function toggleMenu(menu: string) {
-  openMenu.value = openMenu.value === menu ? null : menu;
-  if (menu !== "view") isAppearanceOpen.value = false;
+  const nextMenu = openMenu.value === menu ? null : menu;
+  openMenu.value = nextMenu;
+  if (nextMenu !== "view") isAppearanceOpen.value = false;
+  if (nextMenu !== "app") isServicesOpen.value = false;
 }
 
 function closeMenus() {
   openMenu.value = null;
   isAppearanceOpen.value = false;
+  isServicesOpen.value = false;
 }
 
 function toggleAppearance() {
   isAppearanceOpen.value = !isAppearanceOpen.value;
+}
+
+function toggleServices() {
+  isServicesOpen.value = !isServicesOpen.value;
+}
+
+async function openServicesSettings() {
+  try {
+    await invoke("open_services_settings");
+  } catch {
+    console.error("Unable to open macOS Services settings.");
+  }
 }
 
 async function run(action: () => void | Promise<void>) {
@@ -72,8 +90,28 @@ async function toggleFullScreen() {
   }
 }
 
-function closeWindow() {
-  window.close();
+async function hideCarteiro() {
+  try {
+    await invoke("hide_application");
+  } catch {
+    console.error("Unable to hide Carteiro.");
+  }
+}
+
+async function hideOtherApplications() {
+  try {
+    await invoke("hide_other_applications");
+  } catch {
+    console.error("Unable to hide other applications.");
+  }
+}
+
+async function quitCarteiro() {
+  try {
+    await invoke("quit_application");
+  } catch {
+    console.error("Unable to quit Carteiro.");
+  }
 }
 
 function handleDocumentClick(event: MouseEvent) {
@@ -104,24 +142,40 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           <button
             class="dropdown-item"
             type="button"
-            @click="run(() => undefined)"
+            @click="run(() => emit('about'))"
           >
             <span class="menu-icon">ⓘ</span>
             <span>About Carteiro</span>
           </button>
           <div class="dropdown-divider"></div>
+          <div class="dropdown-submenu">
+            <button
+              class="dropdown-submenu-toggle"
+              type="button"
+              :aria-expanded="isServicesOpen"
+              @click.stop="toggleServices"
+            >
+              <span class="menu-icon">⚙</span>
+              <span>Services</span>
+              <span class="submenu-chevron">{{
+                isServicesOpen ? "▾" : "▸"
+              }}</span>
+            </button>
+            <div v-if="isServicesOpen" class="dropdown-submenu-options">
+              <button
+                class="dropdown-item"
+                type="button"
+                @click="run(openServicesSettings)"
+              >
+                <span class="menu-icon">⚙</span>
+                <span>Services Settings...</span>
+              </button>
+            </div>
+          </div>
           <button
             class="dropdown-item"
             type="button"
-            @click="run(() => undefined)"
-          >
-            <span class="menu-icon">⚙</span>
-            <span>Services</span>
-          </button>
-          <button
-            class="dropdown-item"
-            type="button"
-            @click="run(() => undefined)"
+            @click="run(hideCarteiro)"
           >
             <span class="menu-icon">◉</span>
             <span>Hide Carteiro</span>
@@ -130,7 +184,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           <button
             class="dropdown-item"
             type="button"
-            @click="run(() => undefined)"
+            @click="run(hideOtherApplications)"
           >
             <span class="menu-icon">◎</span>
             <span>Hide Others</span>
@@ -145,7 +199,11 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             <span>Show All</span>
           </button>
           <div class="dropdown-divider"></div>
-          <button class="dropdown-item" type="button" @click="run(closeWindow)">
+          <button
+            class="dropdown-item"
+            type="button"
+            @click="run(quitCarteiro)"
+          >
             <span class="menu-icon">⏻</span>
             <span>Quit Carteiro</span>
             <span class="menu-shortcut">Cmd/Ctrl+Q</span>

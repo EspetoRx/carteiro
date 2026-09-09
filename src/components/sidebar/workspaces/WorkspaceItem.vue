@@ -12,6 +12,7 @@ const props = defineProps<{
   requestIndex?: number;
   requestCount?: number;
   canPasteRequest?: boolean;
+  activeRequestId?: string;
 }>();
 
 const indicatorColor = getCollectionColor(props.request.id);
@@ -129,17 +130,22 @@ function handleReorder(targetId: string, position: "before" | "after") {
 
 onMounted(() => {
   document.addEventListener("click", closeContextMenu);
+  document.addEventListener("contextmenu", closeContextMenu, true);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", closeContextMenu);
+  document.removeEventListener("contextmenu", closeContextMenu, true);
 });
 </script>
 
 <template>
   <div
     class="request-item"
-    :class="{ 'root-req': isRoot }"
+    :class="{
+      'root-req': isRoot,
+      active: activeRequestId === request.id,
+    }"
     @click="emit('open-request', request)"
     @mousedown.right.prevent
     @contextmenu.prevent="openContextMenu($event)"
@@ -174,6 +180,7 @@ onBeforeUnmount(() => {
     class="collection-context-menu"
     :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
     @click.stop
+    @contextmenu.prevent="closeContextMenu"
   >
     <button class="context-menu-item danger" @click="handleDelete">
       <span class="context-menu-label">
@@ -329,16 +336,25 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
+  padding: 6px 12px;
   border-radius: 4px;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   transition: background 0.15s;
+  height: 19px;
 }
 
 .request-item:hover {
   background: #2a2d2e;
+}
+
+.request-item.active {
+  background: #37373d;
+  border-left: 3px solid #3b82f6;
+  background-color: rgba(255, 255, 255, 0.06);
+  border-top-left-radius: 3px;
+  border-bottom-left-radius: 3px;
 }
 
 .req-delete {

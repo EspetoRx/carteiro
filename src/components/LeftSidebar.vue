@@ -1,3 +1,4 @@
+<!-- src/components/sidebar/LeftSidebar.vue -->
 <script setup lang="ts">
 import type {
   LeftSidebarTab,
@@ -10,6 +11,7 @@ import type { Tab } from "../types/tab";
 import HistoryPanel from "./sidebar/HistoryPanel.vue";
 import WorkspacesPanel from "./sidebar/WorkspacesPanel.vue";
 import EnvironmentsPanel from "./sidebar/EnvironmentsPanel.vue";
+import FlowsPanel from "./sidebar/FlowsPanel.vue";
 
 const props = defineProps<{
   activeTab: LeftSidebarTab;
@@ -20,6 +22,8 @@ const props = defineProps<{
   environments: Environment[];
   activeEnvId: string;
   tabs: Tab[];
+  initialFlowId?: string; // Certifique-se de que esta prop existe
+  initialRequestId?: string; // Adicionar prop
 }>();
 
 const emit = defineEmits<{
@@ -53,7 +57,9 @@ const emit = defineEmits<{
     payload: { workspaceId: string; requestId: string },
   ): void;
   (e: "select-env", id: string): void;
+  (e: "open-flow", flowId: string): void;
   (e: "import-workspace", workspace: Workspace): void;
+  (e: "close-tab", tabId: string): void; // Adicionado
 }>();
 
 function handleIconClick(tab: LeftSidebarTab) {
@@ -89,6 +95,15 @@ function handleIconClick(tab: LeftSidebarTab) {
       </button>
       <button
         class="icon-btn"
+        :class="{ active: isOpen && activeTab === 'flows' }"
+        :aria-pressed="isOpen && activeTab === 'flows'"
+        title="Runs & Flows"
+        @click="handleIconClick('flows')"
+      >
+        ▶
+      </button>
+      <button
+        class="icon-btn"
         :class="{ active: isOpen && activeTab === 'history' }"
         :aria-pressed="isOpen && activeTab === 'history'"
         title="History"
@@ -103,6 +118,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         v-if="activeTab === 'workspaces'"
         :workspaces="workspaces"
         :active-workspace-id="activeWorkspaceId"
+        :initial-request-id="initialRequestId"
         :tabs="tabs"
         @select-workspace="emit('select-workspace', $event)"
         @create-workspace="emit('create-workspace', $event)"
@@ -120,6 +136,17 @@ function handleIconClick(tab: LeftSidebarTab) {
         :environments="environments"
         :active-env-id="activeEnvId"
         @select-env="emit('select-env', $event)"
+      />
+
+      <FlowsPanel
+        v-if="activeTab === 'flows'"
+        :workspaces="workspaces"
+        :active-workspace-id="activeWorkspaceId"
+        :compact="true"
+        :initial-flow-id="initialFlowId"
+        :tabs="tabs"
+        @open-flow="emit('open-flow', $event)"
+        @close-tab="emit('close-tab', $event)"
       />
 
       <HistoryPanel

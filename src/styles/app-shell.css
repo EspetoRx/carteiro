@@ -65,6 +65,18 @@ html[data-theme="light"] .save-choice-modal {
   border-color: var(--border-color);
 }
 
+html[data-theme="light"] .collection-context-menu .context-menu-item,
+html[data-theme="light"] .tab-context-menu .context-menu-item,
+html[data-theme="light"] .collection-context-menu .context-menu-submenu,
+html[data-theme="light"] .tab-context-menu .context-menu-submenu {
+  color: #17212b;
+}
+
+html[data-theme="light"] .collection-context-menu .context-menu-item.danger,
+html[data-theme="light"] .tab-context-menu .context-menu-item.danger {
+  color: #b91c1c;
+}
+
 html[data-theme="light"] button {
   color: var(--text-main);
 }
@@ -137,6 +149,54 @@ html[data-theme="light"] .select-input,
 html[data-theme="light"] .name-input,
 html[data-theme="light"] .copy-btn {
   background: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="light"] .inline-create-box,
+html[data-theme="light"] .delete-confirm-box {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme="light"] .inline-create-box .method-select,
+html[data-theme="light"] .inline-create-box .name-input {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="light"] .inline-create-box .btn-confirm,
+html[data-theme="light"] .inline-create-box .btn-cancel {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+html[data-theme="light"] .inline-create-box .btn-confirm:hover,
+html[data-theme="light"] .inline-create-box .btn-cancel:hover {
+  background-color: #e9eef2 !important;
+}
+
+html[data-theme="light"] .workspace-selector .create-form,
+html[data-theme="light"] .workspace-selector .workspace-export-modal {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="light"] .workspace-selector .create-form input {
+  background-color: #ffffff !important;
+  color: var(--text-main) !important;
+  border-color: #0e639c !important;
+}
+
+html[data-theme="light"] .workspace-selector .create-form .btn-cancel,
+html[data-theme="light"]
+  .workspace-selector
+  .workspace-export-actions
+  .btn-cancel {
+  background-color: #ffffff !important;
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
 }
@@ -447,6 +507,96 @@ body {
   align-items: center;
   justify-content: center;
   z-index: 2000;
+}
+
+.about-overlay {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.66);
+}
+
+.about-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(390px, 100%);
+  box-sizing: border-box;
+  padding: 28px 26px 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.about-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.about-dialog h1 {
+  margin: 16px 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.about-version {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.about-dialog p {
+  max-width: 300px;
+  margin: 16px 0 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.about-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.about-close:hover {
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+.about-action {
+  min-width: 92px;
+  border: 1px solid #1177bb;
+  border-radius: 4px;
+  background: #0e639c;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 7px 14px;
+}
+
+.about-action:hover {
+  background: #1177bb;
+}
+
+html[data-theme="light"] .about-dialog .about-action,
+html[data-theme="light"] .about-dialog .about-action:hover {
+  color: #ffffff !important;
 }
 
 .save-choice-modal {

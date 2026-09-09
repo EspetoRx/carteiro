@@ -20,6 +20,7 @@ export function createEmptyTab(name?: string): Tab {
     loading: false,
     progress: 0,
     progressState: "idle",
+    preRequestScript: "",
     testScript: "",
     testResult: null,
   };
@@ -50,6 +51,8 @@ function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
 
     const tabs = (parsed.tabs as Tab[]).map((tab) => ({
       ...tab,
+      preRequestScript:
+        typeof tab.preRequestScript === "string" ? tab.preRequestScript : "",
       testScript: typeof tab.testScript === "string" ? tab.testScript : "",
       testResult: tab.testResult ?? null,
     }));
@@ -77,7 +80,6 @@ export function useTabs() {
     return tabs.value.find((t) => t.id === activeTabId.value) || tabs.value[0];
   });
 
-  // Trava de sincronização para evitar loops entre URL e QueryParams
   let isSyncing = false;
 
   function parseUrlParams(urlString: string): { key: string; value: string }[] {
@@ -98,7 +100,6 @@ export function useTabs() {
     return entries;
   }
 
-  // 1. Sincroniza da URL -> QueryParams
   watch(
     () => activeTab.value?.url,
     (newUrl) => {
@@ -144,7 +145,6 @@ export function useTabs() {
     { flush: "sync" },
   );
 
-  // 2. Sincroniza dos QueryParams -> URL
   watch(
     () => activeTab.value?.queryParams,
     (newParams) => {
@@ -194,7 +194,6 @@ export function useTabs() {
   );
 
   function addNewTab(partialTab?: Partial<Tab>) {
-    // Se a requisição da Collection já estiver aberta em alguma aba, apenas mude o foco para ela
     if (partialTab?.savedRequestId) {
       const existingTab = tabs.value.find(
         (t) => t.savedRequestId === partialTab.savedRequestId,
@@ -205,7 +204,16 @@ export function useTabs() {
       }
     }
 
-    // Sempre cria uma aba nova e independente, sem sobrescrever abas existentes
+    if (partialTab?.flowId) {
+      const existingFlowTab = tabs.value.find(
+        (t) => t.flowId === partialTab.flowId,
+      );
+      if (existingFlowTab) {
+        activeTabId.value = existingFlowTab.id;
+        return;
+      }
+    }
+
     const empty = createEmptyTab();
     const baseName =
       partialTab?.name ||
@@ -230,6 +238,7 @@ export function useTabs() {
       reqBody: partialTab?.reqBody || "",
       workspaceId: partialTab?.workspaceId,
       savedRequestId: partialTab?.savedRequestId,
+      flowId: partialTab?.flowId,
       queryParams: partialTab?.queryParams
         ? JSON.parse(JSON.stringify(partialTab.queryParams))
         : [],
@@ -244,6 +253,7 @@ export function useTabs() {
     tabs.value.push(newTab);
     activeTabId.value = newTab.id;
   }
+
   function closeTab(id: string, event?: Event) {
     if (event) event.stopPropagation();
     if (tabs.value.length === 1) return;
@@ -278,9 +288,11 @@ export function useTabs() {
       queryParams: JSON.parse(JSON.stringify(tab.queryParams || [])),
       headerParams: JSON.parse(JSON.stringify(tab.headerParams || [])),
       auth: JSON.parse(JSON.stringify(tab.auth || { type: "none" })),
+      preRequestScript: tab.preRequestScript,
       testScript: tab.testScript,
       testResult: null,
       savedRequestId: undefined,
+      flowId: undefined,
     };
 
     addNewTab(duplicatedTab);
@@ -377,7 +389,7 @@ export function useTabs() {
           }),
         );
       } catch {
-        // Storage may be unavailable or full; the in-memory state remains usable.
+        // Storage may be unavailable or full
       }
     },
     { deep: true },
