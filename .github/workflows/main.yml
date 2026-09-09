@@ -170,6 +170,8 @@ jobs:
       - name: Extract version from package.json
         id: get_version
         run: |
+          # Garante que o comando execute dentro do diretório do repositório onde está o package.json
+          cd ${{ github.workspace }}
           VERSION=$(node -p "require('./package.json').version")
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
 
