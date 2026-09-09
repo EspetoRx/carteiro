@@ -1,5 +1,6 @@
 <!-- src/components/sidebar/FlowList.vue -->
 <script setup lang="ts">
+import { ref } from "vue";
 import type { Flow } from "../../types/flow";
 import type { Tab } from "../../types/tab";
 import { getCollectionColor } from "../../utils/collectionColors";
@@ -12,12 +13,16 @@ const props = defineProps<{
   isRunning?: boolean;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   (e: "select", flowId: string): void;
   (e: "import"): void;
   (e: "create"): void;
   (e: "delete", flowId: string): void;
+  (e: "close-tab", tabId: string): void;
 }>();
+
+const flowToDelete = ref<Flow | null>(null);
+const showDeleteModal = ref(false);
 
 function getFlowTab(flowId: string): Tab | undefined {
   if (!props.tabs) return undefined;
@@ -26,23 +31,34 @@ function getFlowTab(flowId: string): Tab | undefined {
   });
 }
 
+// Retorna a cor apenas se a aba estiver aberta
 function getFlowTabColor(flowId: string): string {
   const tab: any = getFlowTab(flowId);
   if (!tab) return "";
-
-  // Logs detalhados para inspecionar os valores e descobrir qual regra está sendo aplicada
-  console.log("--- [FlowList Debug] ---", {
-    flowId,
-    tabFound: tab,
-    tabColorProp: tab.tabColor,
-    tabFlowId: tab.flowId,
-    tabId: tab.id,
-    colorFromFlowId: tab.flowId ? getCollectionColor(tab.flowId) : null,
-    colorFromId: getCollectionColor(tab.id),
-    finalResult: tab.tabColor || getCollectionColor(tab.flowId || flowId),
-  });
-
   return getCollectionColor(tab.flowId || flowId);
+}
+
+function promptDelete(flow: Flow) {
+  flowToDelete.value = flow;
+  showDeleteModal.value = true;
+}
+
+function confirmDelete() {
+  if (!flowToDelete.value) return;
+  const flowId = flowToDelete.value.id;
+
+  const tab = getFlowTab(flowId);
+  if (tab) {
+    emit("close-tab", tab.id);
+  }
+
+  emit("delete", flowId);
+  closeDeleteModal();
+}
+
+function closeDeleteModal() {
+  showDeleteModal.value = false;
+  flowToDelete.value = null;
 }
 </script>
 
@@ -77,13 +93,11 @@ function getFlowTabColor(flowId: string): string {
         @click="$emit('select', flow.id)"
       >
         <div class="flow-item-left">
+          <!-- O indicador só aparece se getFlowTab(flow.id) existir -->
           <span
+            v-if="getFlowTab(flow.id)"
             class="flow-status-dot"
-            :style="
-              getFlowTabColor(flow.id)
-                ? { backgroundColor: getFlowTabColor(flow.id) }
-                : undefined
-            "
+            :style="{ backgroundColor: getFlowTabColor(flow.id) }"
           ></span>
           <span class="flow-item-name">{{ flow.name }}</span>
         </div>
@@ -91,7 +105,7 @@ function getFlowTabColor(flowId: string): string {
         <button
           class="flow-delete-icon-btn"
           title="Delete flow"
-          @click.stop="$emit('delete', flow.id)"
+          @click.stop="promptDelete(flow)"
         >
           ✕
         </button>
@@ -99,6 +113,30 @@ function getFlowTabColor(flowId: string): string {
 
       <div v-if="!flows || flows.length === 0" class="flows-empty-list">
         No flows created yet.
+      </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div
+      v-if="showDeleteModal"
+      class="flow-modal-overlay"
+      @click.self="closeDeleteModal"
+    >
+      <div class="flow-modal-content">
+        <h3>Excluir Flow</h3>
+        <p>
+          Tem certeza que deseja excluir o flow
+          <strong>{{ flowToDelete?.name }}</strong
+          >?
+        </p>
+        <div class="flow-modal-actions">
+          <button class="flow-modal-btn secondary" @click="closeDeleteModal">
+            Cancelar
+          </button>
+          <button class="flow-modal-btn danger" @click="confirmDelete">
+            Excluir
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -165,5 +203,74 @@ function getFlowTabColor(flowId: string): string {
   opacity: 1;
   background-color: rgba(239, 68, 68, 0.15);
   color: #ef4444;
+}
+
+/* Estilos do Modal de Confirmação */
+.flow-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.flow-modal-content {
+  background-color: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 20px;
+  width: 320px;
+  max-width: 90%;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.flow-modal-content h3 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.flow-modal-content p {
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: #ccc;
+  word-break: break-word;
+}
+
+.flow-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.flow-modal-btn {
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+}
+
+.flow-modal-btn.secondary {
+  background-color: #333;
+  color: #ccc;
+}
+
+.flow-modal-btn.secondary:hover {
+  background-color: #444;
+  color: #fff;
+}
+
+.flow-modal-btn.danger {
+  background-color: #ef4444;
+  color: #fff;
+}
+
+.flow-modal-btn.danger:hover {
+  background-color: #dc2626;
 }
 </style>

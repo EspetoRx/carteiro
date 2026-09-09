@@ -58,6 +58,7 @@ const emit = defineEmits<{
   (e: "select-env", id: string): void;
   (e: "open-flow", flowId: string): void;
   (e: "import-workspace", workspace: Workspace): void;
+  (e: "close-tab", tabId: string): void; // Adicionado
 }>();
 
 function handleIconClick(tab: LeftSidebarTab) {
@@ -143,6 +144,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         :initial-flow-id="initialFlowId"
         :tabs="tabs"
         @open-flow="emit('open-flow', $event)"
+        @close-tab="emit('close-tab', $event)"
       />
 
       <HistoryPanel

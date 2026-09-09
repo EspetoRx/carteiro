@@ -19,6 +19,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "open-flow", flowId: string): void;
+  (e: "close-tab", tabId: string): void;
 }>();
 
 const selectedFlowId = ref<string | null>(props.initialFlowId || null);
@@ -180,6 +181,7 @@ function handleImportFlow(event: Event) {
       @import="triggerImportFlow"
       @create="createFlow"
       @delete="removeFlow"
+      @close-tab="(tabId) => emit('close-tab', tabId)"
     />
 
     <FlowEditor

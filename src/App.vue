@@ -304,6 +304,7 @@ onUnmounted(() => {
         @select-env="activeEnvId = $event"
         @open-flow="openFlow"
         @import-workspace="handleImportWorkspace"
+        @close-tab="closeTab"
       />
 
       <div class="content-container">
