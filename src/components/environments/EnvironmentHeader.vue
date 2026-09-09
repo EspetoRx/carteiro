@@ -1,3 +1,4 @@
+<!-- src/components/environments/EnvironmentHeader.vue -->
 <script setup lang="ts">
 import { ref } from "vue";
 import type { Environment } from "../../types/sidebar";
