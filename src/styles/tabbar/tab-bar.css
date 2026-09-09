@@ -390,3 +390,16 @@
   flex-shrink: 0;
   box-shadow: 0 0 4px rgba(97, 175, 239, 0.6);
 }
+
+.tab-method-badge.flow {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,3 +1,4 @@
+<!-- src/components/RequestPanel.vue -->
 <script setup lang="ts">
 import AuthPanel from "./AuthPanel.vue";
 import {
@@ -45,12 +46,13 @@ const currentEnvVariables = computed<Record<string, string>>(() => {
   return map;
 });
 
-const activeTab = ref<"params" | "headers" | "body" | "auth" | "tests">(
-  "params",
-);
+const activeTab = ref<
+  "params" | "headers" | "body" | "auth" | "pre-request" | "tests"
+>("params");
 const bodyType = ref<BodyType>("json");
 const editorTheme = ref("vs-dark");
 const isTestHelpOpen = ref(false);
+const isPreScriptHelpOpen = ref(false);
 let themeObserver: MutationObserver | undefined;
 
 function updateEditorTheme() {
@@ -100,6 +102,9 @@ const auth = defineModel<AuthConfig>("auth", {
 const reqBody = defineModel<string>("body", { default: "" });
 const queryParams = defineModel<ParamItem[]>("queryParams", {
   default: () => [],
+});
+const preRequestScript = defineModel<string>("preRequestScript", {
+  default: "",
 });
 const testScript = defineModel<string>("testScript", { default: "" });
 
@@ -438,6 +443,13 @@ const handleEditorMount = (editor: any, monaco: any) => {
       </button>
 
       <button
+        :class="{ active: activeTab === 'pre-request' }"
+        @click="activeTab = 'pre-request'"
+      >
+        Pre-request
+      </button>
+
+      <button
         :class="{
           active: activeTab === 'tests',
           'tests-passed':
@@ -486,6 +498,39 @@ const handleEditorMount = (editor: any, monaco: any) => {
       />
 
       <AuthPanel v-if="activeTab === 'auth'" v-model="auth" />
+
+      <div v-if="activeTab === 'pre-request'" class="tests-container">
+        <div class="tests-toolbar">
+          <span>Pre-request script</span>
+          <button
+            class="test-help-button"
+            title="Pre-request script reference"
+            aria-label="Open pre-request script reference"
+            @click="isPreScriptHelpOpen = true"
+          >
+            ?
+          </button>
+        </div>
+        <div class="test-editor-wrapper">
+          <VueMonacoEditor
+            v-model:value="preRequestScript"
+            language="javascript"
+            :theme="editorTheme"
+            :options="{
+              automaticLayout: true,
+              minimap: { enabled: false },
+              fontSize: 13,
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              tabSize: 2,
+              insertSpaces: true,
+              wordWrap: 'on',
+              bracketPairColorization: { enabled: true },
+              suggest: { showWords: true },
+            }"
+          />
+        </div>
+      </div>
 
       <div v-if="activeTab === 'tests'" class="tests-container">
         <div class="tests-toolbar">
@@ -568,7 +613,7 @@ const handleEditorMount = (editor: any, monaco: any) => {
     >
       <section class="test-help-dialog" role="dialog" aria-modal="true">
         <div class="test-help-header">
-          <h2>Test Script Reference</h2>
+          <h2>Tests Script Reference</h2>
           <button
             class="test-help-close"
             title="Close reference"
@@ -625,6 +670,33 @@ test("Returns the created user", () =&gt; {
   expect(body.id).toBeTruthy();
   expect(body.role).toBe("admin");
 });</pre
+          >
+        </div>
+      </section>
+    </div>
+
+    <div
+      v-if="isPreScriptHelpOpen"
+      class="test-help-overlay"
+      @click.self="isPreScriptHelpOpen = false"
+    >
+      <section class="test-help-dialog" role="dialog" aria-modal="true">
+        <div class="test-help-header">
+          <h2>Pre-request Script Reference</h2>
+          <button
+            class="test-help-close"
+            title="Close reference"
+            aria-label="Close pre-request script reference"
+            @click="isPreScriptHelpOpen = false"
+          >
+            x
+          </button>
+        </div>
+        <div class="test-help-content">
+          <h3>Environment</h3>
+          <pre>
+ct.env.get("baseUrl")
+ct.env.set("accessToken", response.json().token)</pre
           >
         </div>
       </section>

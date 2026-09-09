@@ -13,6 +13,20 @@ export interface TestContext {
   };
 }
 
+export function runPreRequestScript(
+  script: string,
+  ct: TestContext,
+): string | undefined {
+  try {
+    const execute = new Function("ct", `"use strict";\n${script}`) as (
+      ct: TestContext,
+    ) => void;
+    execute(ct);
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
 function formatValue(value: unknown): string {
   if (typeof value === "string") return `\"${value}\"`;
   try {

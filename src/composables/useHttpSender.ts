@@ -3,7 +3,7 @@ import type { HttpResponsePayload } from "../types/http";
 import type { Tab } from "../types/tab";
 import { useHistory } from "./useHistory";
 import { useEnvironments } from "./useEnvironments";
-import { runTests } from "./useTestRunner";
+import { runPreRequestScript, runTests } from "./useTestRunner";
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
@@ -25,6 +25,25 @@ export function useHttpSender() {
     }, 140);
 
     const methodUpper = (activeTab.method || "GET").toUpperCase();
+
+    const ct = {
+      env: {
+        get: getEnvironmentVariable,
+        set: setEnvironmentVariable,
+      },
+    };
+
+    if (activeTab.preRequestScript.trim()) {
+      const scriptError = runPreRequestScript(activeTab.preRequestScript, ct);
+      if (scriptError) {
+        activeTab.errorMsg = `Pre-request script failed: ${scriptError}`;
+        activeTab.progress = 100;
+        activeTab.progressState = "error";
+        activeTab.loading = false;
+        window.clearInterval(progressTimer);
+        return;
+      }
+    }
 
     // 1. Resolução das Variáveis de Ambiente na URL
     let resolvedUrl = resolveVariables(activeTab.url || "").trim();
@@ -145,12 +164,7 @@ export function useHttpSender() {
       activeTab.progress = 100;
       activeTab.progressState = "success";
       activeTab.testResult = activeTab.testScript.trim()
-        ? runTests(activeTab.testScript, res, {
-            env: {
-              get: getEnvironmentVariable,
-              set: setEnvironmentVariable,
-            },
-          })
+        ? runTests(activeTab.testScript, res, ct)
         : null;
 
       addHistoryItem({

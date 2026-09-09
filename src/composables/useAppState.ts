@@ -1,3 +1,4 @@
+/* src/composables/useAppState.ts */
 import { ref, watch } from "vue";
 
 import { useTabs } from "./useTabs";
@@ -17,6 +18,9 @@ import type {
 } from "../types/sidebar";
 import type { Tab } from "../types/tab";
 
+// Adicione o import no topo de useAppState.ts
+import { useFlowRunner } from "./useFlowRunner";
+
 export function useAppState() {
   const {
     tabs,
@@ -33,6 +37,14 @@ export function useAppState() {
     moveTab,
     reorderTabs,
   } = useTabs();
+
+  const {
+    activeRun,
+    isRunning: isFlowRunning,
+    runFlow,
+    pauseOrResume,
+    stop,
+  } = useFlowRunner();
 
   const {
     workspaces,
@@ -60,6 +72,29 @@ export function useAppState() {
     requestId: string;
   }) {
     deleteRequestFromWorkspace(payload);
+  }
+
+  function openFlow(flowId: string) {
+    const workspace = workspaces.value.find(
+      (item) => item.id === activeWorkspaceId.value,
+    );
+    const flow = workspace?.flows?.find((item) => item.id === flowId);
+    if (!flow) return;
+
+    const existingTab = tabs.value.find(
+      (tab) =>
+        tab.flowId === flow.id && tab.workspaceId === activeWorkspaceId.value,
+    );
+    if (existingTab) {
+      activeTabId.value = existingTab.id;
+      return;
+    }
+
+    addNewTab({
+      name: flow.name,
+      workspaceId: activeWorkspaceId.value,
+      flowId: flow.id,
+    });
   }
 
   function handleSaveTabToCollection(tabId: string) {
@@ -327,6 +362,7 @@ export function useAppState() {
     handleCreateRequest,
     handleImportWorkspace,
     handleDeleteRequest,
+    openFlow,
     handleSaveTabToCollection,
     clearHistory,
     history,
@@ -345,5 +381,10 @@ export function useAppState() {
     closeAllTabs,
     handleSaveRequest,
     confirmSaveRequest,
+    activeRun,
+    isFlowRunning,
+    runFlow,
+    pauseOrResume,
+    stop,
   };
 }

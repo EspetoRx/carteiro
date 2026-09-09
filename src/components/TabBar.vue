@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* src/components/TabBar.vue */
 import {
   ref,
   nextTick,
@@ -30,7 +31,7 @@ const emit = defineEmits<{
     targetId: string,
     position: "before" | "after",
   ): void;
-    (e: "reorder-tabs", ids: string[]): void;
+  (e: "reorder-tabs", ids: string[]): void;
   (e: "save-tab", id: string): void;
   (e: "save-to-collection", id: string): void;
   (e: "duplicate-tab", id: string): void;
@@ -95,7 +96,6 @@ const requestProgressState = computed(() => {
   return activeTab.value.progressState || "idle";
 });
 
-// Estado para edição do nome da aba
 const editingTabId = ref<string | null>(null);
 const editingTitle = ref<string>("");
 const titleInputRef = ref<HTMLInputElement | null>(null);
@@ -281,12 +281,14 @@ function cancelEditing() {
 
 onMounted(() => {
   document.addEventListener("click", closeContextMenu);
+  document.addEventListener("contextmenu", closeContextMenu, true);
   window.addEventListener("resize", updateScrollButtons);
   updateScrollButtons();
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", closeContextMenu);
+  document.removeEventListener("contextmenu", closeContextMenu, true);
   window.removeEventListener("resize", updateScrollButtons);
   document.body.classList.remove("tabs-dragging");
 });
@@ -343,7 +345,6 @@ watch(
         ‹
       </button>
 
-      <!-- Área de rolagem das abas -->
       <div
         ref="scrollContainer"
         class="tabs-scroll-area"
@@ -382,7 +383,6 @@ watch(
               aria-hidden="true"
             ></span>
 
-            <!-- Indicador visual de item salvo na Collection -->
             <span
               v-if="tab.savedRequestId"
               class="collection-indicator"
@@ -393,11 +393,24 @@ watch(
               title="Vinculado à Collection"
             ></span>
 
-            <span class="tab-method-badge" :class="tab.method.toLowerCase()">
+            <span
+              v-if="!tab.flowId"
+              class="tab-method-badge"
+              :class="tab.method.toLowerCase()"
+            >
               {{ tab.method }}
             </span>
+            <span
+              v-else
+              class="tab-method-badge flow"
+              :style="{
+                backgroundColor: getCollectionColor(tab.flowId),
+                boxShadow: `0 0 6px ${getCollectionColor(tab.flowId)}`,
+              }"
+            >
+              FLOW
+            </span>
 
-            <!-- Campo de Edição do Título (Inline) -->
             <input
               v-if="editingTabId === tab.id"
               ref="titleInputRef"
@@ -409,7 +422,6 @@ watch(
               @click.stop
             />
 
-            <!-- Título Normal com Duplo Clique -->
             <span
               v-else
               class="tab-title"
@@ -451,6 +463,7 @@ watch(
         class="tab-context-menu"
         :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
         @click.stop
+        @contextmenu.prevent="closeContextMenu"
       >
         <button class="context-menu-item" @click="handleRenameTab">
           <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -671,7 +684,6 @@ watch(
         </button>
       </div>
 
-      <!-- Painel Fixo à Direita (Botão Code) -->
       <div class="tabs-right-actions">
         <button
           class="code-export-btn"

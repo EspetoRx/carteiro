@@ -22,6 +22,7 @@ const props = defineProps<{
   workspaces: Workspace[];
   activeWorkspaceId: string;
   tabs: Tab[];
+  initialRequestId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -105,7 +106,25 @@ const rootRequests = computed(() =>
     ? currentWorkspace.value.requests.filter((r) => !r.folderId)
     : [],
 );
+const expandedFolderIds = computed(() => {
+  const workspace = currentWorkspace.value;
+  const targetId = props.initialRequestId;
+  if (!workspace || !targetId) return [];
 
+  const targetReq = workspace.requests.find((r) => r.id === targetId);
+  if (!targetReq || !targetReq.folderId) return [];
+
+  const folderIds: string[] = [];
+  let currentParentId: string | null | undefined = targetReq.folderId;
+
+  while (currentParentId) {
+    folderIds.push(currentParentId);
+    const folder = workspace.folders.find((f) => f.id === currentParentId);
+    currentParentId = folder ? folder.parentId : null;
+  }
+
+  return folderIds;
+});
 function getOrderedSiblingEntries(parentId: string | null) {
   const workspace = currentWorkspace.value;
   if (!workspace) {
@@ -353,6 +372,15 @@ function handleReorderRequest(payload: {
   );
   workspace.requests = [...remainingRequests, ...siblingRequests];
 }
+
+const selectedRequestId = ref<string | null>(props.initialRequestId || null);
+
+watch(
+  () => [props.activeWorkspaceId, props.initialRequestId],
+  ([, newRequestId]) => {
+    selectedRequestId.value = newRequestId || null;
+  },
+);
 </script>
 
 <template>
@@ -438,6 +466,8 @@ function handleReorderRequest(payload: {
               :workspace="currentWorkspace"
               :open-request-ids="openRequestIds"
               :parent-id="null"
+              :active-request-id="initialRequestId"
+              :expanded-folder-ids="expandedFolderIds"
               @create-folder="handleCreateSubfolder($event)"
               @delete-folder="
                 promptDeleteFolder({ id: $event.folderId, name: $event.name })
@@ -464,6 +494,7 @@ function handleReorderRequest(payload: {
               :workspace="currentWorkspace"
               :is-root="true"
               :parent-id="null"
+              :active-request-id="initialRequestId"
               :request-index="
                 getOrderedSiblingEntries(null).findIndex(
                   (item) =>
