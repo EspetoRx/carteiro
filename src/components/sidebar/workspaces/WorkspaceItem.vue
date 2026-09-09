@@ -12,6 +12,7 @@ const props = defineProps<{
   requestIndex?: number;
   requestCount?: number;
   canPasteRequest?: boolean;
+  activeRequestId?: string;
 }>();
 
 const indicatorColor = getCollectionColor(props.request.id);
@@ -141,7 +142,10 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="request-item"
-    :class="{ 'root-req': isRoot }"
+    :class="{
+      'root-req': isRoot,
+      active: activeRequestId === request.id,
+    }"
     @click="emit('open-request', request)"
     @mousedown.right.prevent
     @contextmenu.prevent="openContextMenu($event)"
@@ -332,16 +336,25 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
+  padding: 6px 12px;
   border-radius: 4px;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   transition: background 0.15s;
+  height: 19px;
 }
 
 .request-item:hover {
   background: #2a2d2e;
+}
+
+.request-item.active {
+  background: #37373d;
+  border-left: 3px solid #3b82f6;
+  background-color: rgba(255, 255, 255, 0.06);
+  border-top-left-radius: 3px;
+  border-bottom-left-radius: 3px;
 }
 
 .req-delete {

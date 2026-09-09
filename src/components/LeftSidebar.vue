@@ -22,7 +22,8 @@ const props = defineProps<{
   environments: Environment[];
   activeEnvId: string;
   tabs: Tab[];
-  initialFlowId?: string;
+  initialFlowId?: string; // Certifique-se de que esta prop existe
+  initialRequestId?: string; // Adicionar prop
 }>();
 
 const emit = defineEmits<{
@@ -117,6 +118,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         v-if="activeTab === 'workspaces'"
         :workspaces="workspaces"
         :active-workspace-id="activeWorkspaceId"
+        :initial-request-id="initialRequestId"
         :tabs="tabs"
         @select-workspace="emit('select-workspace', $event)"
         @create-workspace="emit('create-workspace', $event)"

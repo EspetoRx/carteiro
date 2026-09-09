@@ -18,6 +18,8 @@ const props = defineProps<{
   openRequestIds: string[];
   parentId?: string | null;
   canPasteRequest?: boolean;
+  activeRequestId?: string;
+  expandedFolderIds?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -51,8 +53,22 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-const isExpanded = ref(false);
 const contextMenu = ref<{ x: number; y: number } | null>(null);
+// Inicializa expandido se esta pasta faz parte da árvore ancestral da requisição ativa
+const isExpanded = ref(
+  props.expandedFolderIds?.includes(props.folder.id) ?? false,
+);
+
+// Observa mudanças para expandir automaticamente caso o usuário troque de aba ativa
+watch(
+  () => props.expandedFolderIds,
+  (newIds) => {
+    if (newIds?.includes(props.folder.id)) {
+      isExpanded.value = true;
+    }
+  },
+  { deep: true },
+);
 
 function toggle() {
   isExpanded.value = !isExpanded.value;
@@ -224,6 +240,8 @@ onBeforeUnmount(() => {
             :parent-id="folder.id"
             :can-paste-request="canPasteRequest"
             :open-request-ids="openRequestIds"
+            :active-request-id="activeRequestId"
+            :expanded-folder-ids="expandedFolderIds"
             @create-folder="emit('create-folder', $event)"
             @delete-folder="emit('delete-folder', $event)"
             @create-request="emit('create-request', $event)"
@@ -245,6 +263,7 @@ onBeforeUnmount(() => {
             :request-index="index"
             :request-count="siblingEntries.length"
             :is-open="openRequestIds.includes(entry.request.id)"
+            :active-request-id="activeRequestId"
             @open-request="emit('open-request', $event)"
             @delete-request="emit('delete-request', $event)"
             @move-request-to-folder="emit('move-request-to-folder', $event)"

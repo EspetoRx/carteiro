@@ -9,7 +9,7 @@ import LeftSidebar from "./components/LeftSidebar.vue";
 import FlowsPanel from "./components/sidebar/FlowsPanel.vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
@@ -203,6 +203,29 @@ onUnmounted(() => {
   systemThemeMedia?.removeEventListener("change", handleSystemThemeChange);
   if (memoryTimer) window.clearInterval(memoryTimer);
 });
+
+// No <script setup> do src/App.vue
+watch(
+  activeTab,
+  (newTab) => {
+    if (!newTab) return;
+
+    // Se a aba for um Flow, muda o sidebar para 'flows'
+    if (newTab.flowId) {
+      leftSidebarTab.value = "flows";
+      return;
+    }
+
+    // Se a aba for uma requisição salva com workspace definido
+    if (newTab.savedRequestId && newTab.workspaceId) {
+      leftSidebarTab.value = "workspaces";
+      if (newTab.workspaceId !== activeWorkspaceId.value) {
+        activeWorkspaceId.value = newTab.workspaceId;
+      }
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -291,6 +314,8 @@ onUnmounted(() => {
         :environments="environments"
         :active-env-id="activeEnvId"
         :tabs="tabs"
+        :initial-flow-id="activeTab?.flowId"
+        :initial-request-id="activeTab?.savedRequestId"
         @select-history="onSelectHistory"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
