@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted } from "vue";
 import type { Workspace, SavedRequest, Environment } from "../types/sidebar";
 import type { HttpMethod } from "../types/http";
+import { useEnvironments } from "./useEnvironments";
 
 const STORAGE_KEY = "carteiro_workspaces_data";
 const ACTIVE_WORKSPACE_KEY = "carteiro_active_workspace_id";
@@ -228,9 +229,62 @@ export function useWorkspaces(
     onDeletedSavedRequest?.(requestId);
   }
 
-  function handleImportWorkspace(importedWorkspace: Workspace) {
-    workspaces.value.push(importedWorkspace);
-    activeWorkspaceId.value = importedWorkspace.id;
+  function handleImportWorkspace(workspaceData: Workspace) {
+    console.log("[DEBUG 2] handleImportWorkspace chamado com:", workspaceData);
+    console.log(
+      "[DEBUG 2] environments do workspace importado:",
+      workspaceData.environments,
+    );
+
+    if (!Array.isArray(workspaceData.environments)) {
+      workspaceData.environments = [];
+    }
+
+    if (workspaceData.environments.length > 0) {
+      const { environments: globalEnvs, activeEnvId: globalActiveEnvId } =
+        useEnvironments();
+
+      console.log(
+        "[DEBUG 2] Environments globais antes da mesclagem:",
+        globalEnvs.value,
+      );
+
+      for (const env of workspaceData.environments) {
+        const existingEnvIndex = globalEnvs.value.findIndex(
+          (e) => e.id === env.id,
+        );
+
+        if (existingEnvIndex !== -1) {
+          console.log(
+            "[DEBUG 2] Ambiente já existe globalmente, atualizando variáveis para o ID:",
+            env.id,
+          );
+          // Se já existe, atualiza as variáveis e o nome com os dados do arquivo importado
+          globalEnvs.value[existingEnvIndex].name = env.name;
+          globalEnvs.value[existingEnvIndex].variables = env.variables;
+        } else {
+          console.log("[DEBUG 2] Adicionando novo ambiente globalmente:", env);
+          globalEnvs.value.push(env);
+        }
+      }
+
+      if (
+        workspaceData.activeEnvId &&
+        globalEnvs.value.some((e) => e.id === workspaceData.activeEnvId)
+      ) {
+        globalActiveEnvId.value = workspaceData.activeEnvId;
+      } else if (workspaceData.environments[0]) {
+        globalActiveEnvId.value = workspaceData.environments[0].id;
+      }
+
+      console.log(
+        "[DEBUG 2] activeEnvId global atualizado para:",
+        globalActiveEnvId.value,
+      );
+    }
+
+    workspaces.value.push(workspaceData);
+    activeWorkspaceId.value = workspaceData.id;
   }
 
   return {

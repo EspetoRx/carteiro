@@ -1,3 +1,4 @@
+/* src/composables/useWorkspaceActions.ts */
 import { ref, computed } from "vue";
 import type { Workspace, SavedRequest, Folder } from "../types/sidebar";
 import type { HttpMethod } from "../types/http";

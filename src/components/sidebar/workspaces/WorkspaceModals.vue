@@ -1,3 +1,4 @@
+<!-- src/components/sidebar/workspaces/WorkspaceModals.vue -->
 <script setup lang="ts">
 import type { HttpMethod } from "../../../types/http";
 

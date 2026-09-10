@@ -1,3 +1,4 @@
+<!-- src/components/sidebar/WorkspacesPanel.vue -->
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";

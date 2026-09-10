@@ -1,3 +1,4 @@
+<!-- src/components/sidebar/workspaces/WorkspaceSelector.vue -->
 <script setup lang="ts">
 import { ref, nextTick } from "vue";
 import type { Workspace } from "./../../../types/sidebar";
@@ -20,19 +21,18 @@ const emit = defineEmits<{
 
 const { saveRequestToFile, openRequestFile, exportEnvironmentToFile } =
   useFileOperations();
+const { environments, activeEnvId } = useEnvironments();
 
 const isDropdownOpen = ref(false);
 const isCreating = ref(false);
 const newWorkspaceName = ref("");
 const inputRef = ref<HTMLInputElement | null>(null);
 
-// Estados para gerenciar a importação com conflito via UI embutida
 const isImportConflict = ref(false);
 const conflictingParsedData = ref<Workspace | null>(null);
 const importWorkspaceName = ref("");
 const importInputRef = ref<HTMLInputElement | null>(null);
 
-// Estado para gerenciar a confirmação de exclusão embutida (substituindo o window.confirm nativo)
 const workspaceToDelete = ref<{ id: string; name: string } | null>(null);
 const isWorkspaceExportModalOpen = ref(false);
 const pendingWorkspaceExport = ref<Workspace | null>(null);
@@ -86,7 +86,6 @@ function handleDelete(ws: Workspace) {
     alert("Você precisa ter pelo menos um workspace.");
     return;
   }
-  // Abre o painel de confirmação embutido no front-end em vez de usar o confirm() nativo
   isCreating.value = false;
   isImportConflict.value = false;
   workspaceToDelete.value = { id: ws.id, name: ws.name };
@@ -103,7 +102,6 @@ function cancelDeleteWorkspace() {
   workspaceToDelete.value = null;
 }
 
-// --- EXPORTAÇÃO DO WORKSPACE ---
 function openWorkspaceExportModal() {
   const ws = props.workspaces.find((w) => w.id === props.activeWorkspaceId);
   if (!ws) return;
@@ -117,6 +115,11 @@ async function confirmWorkspaceExport(mode: "preserve" | "values") {
   if (!ws) return;
 
   const exportData: Workspace = JSON.parse(JSON.stringify(ws));
+  exportData.environments = JSON.parse(
+    JSON.stringify(environments.value || []),
+  );
+  exportData.activeEnvId = activeEnvId.value || null;
+
   const { resolveVariables } = useEnvironments();
 
   if (mode === "values") {
@@ -141,7 +144,7 @@ async function confirmWorkspaceExport(mode: "preserve" | "values") {
 
   const fileContent = JSON.stringify(exportData, null, 2);
   const safeName = ws.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  const defaultFileName = `${safeName}_workspace.json`;
+  const defaultFileName = `${safeName}.cwsk`;
 
   try {
     const { save } = await import("@tauri-apps/plugin-dialog");
@@ -149,7 +152,7 @@ async function confirmWorkspaceExport(mode: "preserve" | "values") {
 
     const filePath = await save({
       defaultPath: defaultFileName,
-      filters: [{ name: "JSON", extensions: ["json"] }],
+      filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
     });
 
     if (filePath) {
@@ -173,12 +176,11 @@ async function exportActiveWorkspace() {
   openWorkspaceExportModal();
 }
 
-// --- IMPORTAÇÃO NATIVA USANDO TAURI DIALOG E FS ---
 async function triggerImport() {
   try {
     const selectedPath = await open({
       multiple: false,
-      filters: [{ name: "JSON", extensions: ["json"] }],
+      filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
     });
 
     if (!selectedPath) return;
@@ -187,13 +189,24 @@ async function triggerImport() {
     const content = await readTextFile(filePathStr);
     const parsed = JSON.parse(content);
 
+    // 🔍 LOG 1: Inspecione o que veio do arquivo .cwsk
+    console.log("[DEBUG 1] Conteúdo bruto do .cwsk lido:", parsed);
+    console.log("[DEBUG 1] Environments no .cwsk:", parsed.environments);
+
     if (
       !parsed.name ||
       !Array.isArray(parsed.folders) ||
       !Array.isArray(parsed.requests)
     ) {
-      alert("O arquivo selecionado não é um Workspace válido.");
+      alert("O arquivo selecionado não é um arquivo .cwsk válido.");
       return;
+    }
+
+    if (!Array.isArray(parsed.environments)) {
+      parsed.environments = [];
+    }
+    if (parsed.activeEnvId === undefined) {
+      parsed.activeEnvId = null;
     }
 
     const finalName = parsed.name;
@@ -217,7 +230,7 @@ async function triggerImport() {
   } catch (err: any) {
     if (err?.name !== "AbortError") {
       alert(
-        `Erro ao ler o arquivo JSON do workspace: ${err?.message || String(err)}`,
+        `Erro ao ler o arquivo .cwsk do workspace: ${err?.message || String(err)}`,
       );
       console.error(err);
     }
@@ -258,7 +271,7 @@ function finalizeImport(parsed: Workspace, finalName: string) {
   parsed.name = finalName;
 
   emit("import-workspace", parsed);
-  emit("select-workspace", newId);
+  emit("select-workspace", newId); // <-- O problema está aqui
   isDropdownOpen.value = false;
 }
 </script>
@@ -300,21 +313,20 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 
       <div class="dropdown-divider"></div>
 
-      <!-- Ações de Exportação e Importação -->
       <div class="io-actions">
         <button
           class="io-btn"
           @click.stop="exportActiveWorkspace"
-          title="Exportar Workspace atual"
+          title="Exportar Workspace atual (.cwsk)"
         >
-          📤 Export JSON
+          📤 Export .cwsk
         </button>
         <button
           class="io-btn"
           @click.stop="triggerImport"
-          title="Importar Workspace de um JSON"
+          title="Importar Workspace de um arquivo .cwsk"
         >
-          📥 Import JSON
+          📥 Import .cwsk
         </button>
       </div>
 
@@ -342,7 +354,6 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 
       <div class="dropdown-divider"></div>
 
-      <!-- Formulário inline para confirmação de exclusão de workspace -->
       <div
         v-if="workspaceToDelete"
         class="create-form delete-confirm-box"
@@ -363,7 +374,6 @@ function finalizeImport(parsed: Workspace, finalName: string) {
         </div>
       </div>
 
-      <!-- Formulário inline para conflito de importação -->
       <div v-else-if="isImportConflict" class="create-form" @click.stop>
         <div class="conflict-msg">
           Workspace already exists. Define a new name:
@@ -388,7 +398,6 @@ function finalizeImport(parsed: Workspace, finalName: string) {
         </div>
       </div>
 
-      <!-- Formulário inline para criação -->
       <div v-else-if="isCreating" class="create-form" @click.stop>
         <input
           ref="inputRef"
@@ -418,317 +427,5 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 </template>
 
 <style scoped>
-.workspace-selector {
-  position: relative;
-  width: 100%;
-  border-bottom: 1px solid var(--border-color, #3c3c3c);
-  background-color: #1f1f1f;
-}
-
-.workspace-selector-title {
-  padding: 14px 12px 8px;
-  color: var(--text-muted, #aaa);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--border-color, #3c3c3c);
-}
-
-.selector-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-main, #fff);
-  user-select: none;
-}
-
-.selector-header:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-.dropdown-arrow {
-  margin-left: auto;
-  font-size: 10px;
-  color: var(--text-muted, #aaa);
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background-color: #252526;
-  border: 1px solid var(--border-color, #3c3c3c);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  z-index: 100;
-  padding: 4px 0;
-}
-
-.dropdown-title {
-  padding: 6px 12px;
-  font-size: 11px;
-  color: var(--text-muted, #aaa);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.dropdown-item {
-  display: flex;
-  align-items: center;
-  padding: 8px 12px;
-  font-size: 13px;
-  color: var(--text-main, #fff);
-  cursor: pointer;
-}
-
-.dropdown-item:hover {
-  background-color: #2a2d2e;
-}
-
-.dropdown-item.active {
-  background-color: #37373d;
-}
-
-.ws-label {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.delete-ws-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted, #aaa);
-  font-size: 14px;
-  cursor: pointer;
-  padding: 0 4px;
-  border-radius: 3px;
-}
-
-.delete-ws-btn:hover {
-  color: #e06c75;
-}
-
-.dropdown-divider {
-  height: 1px;
-  background-color: var(--border-color, #3c3c3c);
-  margin: 4px 0;
-}
-
-.io-actions {
-  display: flex;
-  gap: 4px;
-  padding: 4px 12px;
-}
-
-.io-btn {
-  flex: 1;
-  background-color: #333;
-  border: 1px solid #444;
-  color: #ddd;
-  font-size: 11px;
-  padding: 4px 6px;
-  border-radius: 3px;
-  cursor: pointer;
-  text-align: center;
-}
-
-.io-btn:hover {
-  background-color: #3a3d3e;
-  color: #fff;
-}
-
-.workspace-export-modal {
-  margin: 8px 12px 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  background: #1d1d1d;
-  border: 1px solid #3c3c3c;
-  border-radius: 6px;
-}
-
-.workspace-export-header {
-  font-size: 12px;
-  font-weight: 600;
-  color: #fff;
-}
-
-.workspace-export-body {
-  font-size: 11px;
-  color: #d0d0d0;
-  line-height: 1.4;
-}
-
-.workspace-export-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.workspace-export-actions .btn-save,
-.workspace-export-actions .btn-cancel {
-  flex: 1;
-  min-width: 140px;
-}
-
-.create-ws-btn {
-  width: 100%;
-  background: transparent;
-  border: none;
-  color: #61afef;
-  padding: 8px 12px;
-  text-align: left;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.create-ws-btn:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-.create-form {
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.conflict-msg {
-  font-size: 11px;
-  color: #e06c75;
-  margin-bottom: 2px;
-}
-
-.delete-msg {
-  font-weight: 500;
-  word-break: break-all;
-}
-
-.create-form input {
-  background-color: #1e1e1e;
-  border: 1px solid #0e639c;
-  color: #fff;
-  padding: 6px 8px;
-  font-size: 12px;
-  border-radius: 3px;
-  outline: none;
-}
-
-.create-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-}
-
-.create-actions .btn-save,
-.create-actions .btn-cancel,
-.create-actions .btn-delete-confirm {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.btn-save {
-  background-color: #0e639c;
-  color: #fff;
-  border: none;
-  padding: 4px 10px;
-  font-size: 11px;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.btn-save:hover {
-  background-color: #1177bb;
-}
-
-.btn-delete-confirm {
-  background-color: #e06c75;
-  color: #fff;
-  border: none;
-  padding: 4px 10px;
-  font-size: 11px;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.btn-delete-confirm:hover {
-  background-color: #d15762;
-}
-
-.btn-cancel {
-  background-color: transparent;
-  color: var(--text-muted, #aaa);
-  border: 1px solid var(--border-color, #3c3c3c);
-  padding: 4px 8px;
-  font-size: 11px;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.btn-cancel:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #fff;
-}
-
-:global(html[data-theme="light"]) .workspace-selector {
-  background-color: #ffffff;
-  border-color: var(--border-color);
-  color: var(--text-main);
-}
-
-:global(html[data-theme="light"]) .selector-header,
-:global(html[data-theme="light"]) .dropdown-menu,
-:global(html[data-theme="light"]) .dropdown-item,
-:global(html[data-theme="light"]) .io-btn {
-  background-color: #ffffff;
-  color: var(--text-main);
-  border-color: var(--border-color);
-}
-
-:global(html[data-theme="light"]) .selector-header:hover,
-:global(html[data-theme="light"]) .dropdown-item:hover,
-:global(html[data-theme="light"]) .dropdown-item.active,
-:global(html[data-theme="light"]) .io-btn:hover {
-  background-color: #e9eef2;
-  color: var(--text-main);
-}
-
-:global(html[data-theme="light"]) .io-btn {
-  border: 1px solid var(--border-color);
-  color: var(--text-main);
-}
-
-:global(html[data-theme="light"]) .create-form,
-:global(html[data-theme="light"]) .workspace-export-modal {
-  background-color: #ffffff;
-  border-color: var(--border-color);
-  color: var(--text-main);
-}
-
-:global(html[data-theme="light"]) .create-form input {
-  background-color: #ffffff;
-  color: var(--text-main);
-  border-color: #0e639c;
-}
-
-:global(html[data-theme="light"]) .create-form .btn-cancel,
-:global(html[data-theme="light"]) .workspace-export-actions .btn-cancel {
-  background-color: #ffffff;
-  color: var(--text-main);
-  border-color: var(--border-color);
-}
-
-:global(html[data-theme="light"]) .workspace-selector-title,
-:global(html[data-theme="light"]) .dropdown-title {
-  color: var(--text-muted);
-  border-color: var(--border-color);
-}
+@import "./../../../styles/sidebar/workspaces/workspaces-selector.css";
 </style>

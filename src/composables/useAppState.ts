@@ -381,6 +381,7 @@ export function useAppState() {
     closeAllTabs,
     handleSaveRequest,
     confirmSaveRequest,
+    // Adicione estas propriedades para atualizar a status bar:
     activeRun,
     isFlowRunning,
     runFlow,

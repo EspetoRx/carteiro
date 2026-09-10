@@ -22,8 +22,8 @@ const props = defineProps<{
   environments: Environment[];
   activeEnvId: string;
   tabs: Tab[];
-  initialFlowId?: string; // Certifique-se de que esta prop existe
-  initialRequestId?: string; // Adicionar prop
+  initialFlowId?: string;
+  initialRequestId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -59,7 +59,7 @@ const emit = defineEmits<{
   (e: "select-env", id: string): void;
   (e: "open-flow", flowId: string): void;
   (e: "import-workspace", workspace: Workspace): void;
-  (e: "close-tab", tabId: string): void; // Adicionado
+  (e: "close-tab", tabId: string): void;
 }>();
 
 function handleIconClick(tab: LeftSidebarTab) {
@@ -160,5 +160,5 @@ function handleIconClick(tab: LeftSidebarTab) {
 </template>
 
 <style scoped>
-@import "./../styles/components/left-sidebar.css";
+@import "../styles/components/left-sidebar.css";
 </style>
