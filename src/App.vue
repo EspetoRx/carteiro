@@ -8,6 +8,7 @@ import ResponsePanel from "./components/ResponsePanel.vue";
 import ExportSidebar from "./components/ExportSidebar.vue";
 import LeftSidebar from "./components/LeftSidebar.vue";
 import FlowsPanel from "./components/sidebar/FlowsPanel.vue";
+import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -70,6 +71,7 @@ const memoryUsage = ref<number | null>(null);
 const cpuUsage = ref<number | null>(null);
 const storageUsage = ref<number | null>(null);
 const isAboutOpen = ref(false);
+const isCreateWorkspaceModalOpen = ref(false);
 let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
 
@@ -203,6 +205,14 @@ onMounted(async () => {
         case "native-menu:save-to-collection":
           handleSaveTabToCollection(activeTabId.value);
           break;
+        case "native-menu:new-workspace":
+          isCreateWorkspaceModalOpen.value = true;
+          break;
+        case "native-menu:delete-workspace":
+          if (activeWorkspaceId.value) {
+            handleDeleteWorkspace(activeWorkspaceId.value);
+          }
+          break;
         case "native-menu:about-carteiro":
           openAbout();
           break;
@@ -228,19 +238,16 @@ onUnmounted(() => {
   if (memoryTimer) window.clearInterval(memoryTimer);
 });
 
-// No <script setup> do src/App.vue
 watch(
   activeTab,
   (newTab) => {
     if (!newTab) return;
 
-    // Se a aba for um Flow, muda o sidebar para 'flows'
     if (newTab.flowId) {
       leftSidebarTab.value = "flows";
       return;
     }
 
-    // Se a aba for uma requisição salva com workspace definido
     if (newTab.savedRequestId && newTab.workspaceId) {
       leftSidebarTab.value = "workspaces";
       if (newTab.workspaceId !== activeWorkspaceId.value) {
@@ -258,6 +265,8 @@ watch(
       :tab-count="tabs.length"
       :can-save-to-collection="Boolean(activeTab && !activeTab.savedRequestId)"
       :theme-mode="themeMode"
+      :workspaces="workspaces"
+      :active-workspace-id="activeWorkspaceId"
       @new-tab="addNewTab()"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
@@ -267,6 +276,8 @@ watch(
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
       @about="openAbout"
       @set-theme="setTheme"
+      @create-workspace="isCreateWorkspaceModalOpen = true"
+      @select-workspace="activeWorkspaceId = $event"
     />
 
     <div
@@ -343,7 +354,7 @@ watch(
         @select-history="onSelectHistory"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
-        @create-workspace="handleCreateWorkspace"
+        @create-workspace="isCreateWorkspaceModalOpen = true"
         @delete-workspace="handleDeleteWorkspace"
         @create-folder="handleCreateFolder"
         @delete-folder="handleDeleteFolder"
@@ -462,6 +473,17 @@ watch(
       </span>
     </footer>
   </div>
+  <WorkspaceCreateModal
+    :is-open="isCreateWorkspaceModalOpen"
+    :workspaces="workspaces"
+    @close="isCreateWorkspaceModalOpen = false"
+    @confirm="
+      (name: string) => {
+        handleCreateWorkspace(name);
+        isCreateWorkspaceModalOpen = false;
+      }
+    "
+  />
 </template>
 
 <style>

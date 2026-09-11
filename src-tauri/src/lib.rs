@@ -43,17 +43,17 @@ fn get_memory_usage() -> Result<u64, String> {
         .ok_or_else(|| "Process memory information unavailable".to_string())
 }
 
-    #[tauri::command]
-    fn get_cpu_usage() -> Result<f32, String> {
-        let pid = get_current_pid().map_err(|error| error.to_string())?;
-        let mut system = System::new();
-        system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+#[tauri::command]
+fn get_cpu_usage() -> Result<f32, String> {
+    let pid = get_current_pid().map_err(|error| error.to_string())?;
+    let mut system = System::new();
+    system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
 
-        system
+    system
         .process(pid)
         .map(|process| process.cpu_usage())
         .ok_or_else(|| "Process CPU information unavailable".to_string())
-    }
+}
 
 #[tauri::command]
 fn open_services_settings() -> Result<(), String> {
@@ -148,19 +148,11 @@ fn quit_application(app: tauri::AppHandle) {
     app.exit(0);
 }
 
-// Comando original do template (pode manter ou remover se quiser)
-/* #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-} */
-
-// Novo comando para o Carteiro
 #[tauri::command]
 async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
     let client = reqwest::Client::new();
     let start_time = Instant::now();
 
-    // Converte o método enviado pela UI para o tipo reqwest::Method
     let method = request
         .method
         .parse::<reqwest::Method>()
@@ -214,7 +206,6 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
         .unwrap_or("")
         .to_string();
 
-    // Mapeia os cabeçalhos da resposta
     let mut res_headers = HashMap::new();
     for (k, v) in response.headers() {
         if let Ok(val) = v.to_str() {
@@ -304,8 +295,8 @@ fn build_digest_authorization(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init()) // Registra o diálogo nativo
-        .plugin(tauri_plugin_fs::init())     // Registra o sistema de arquivos
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .setup(|app| {
             let new_request = MenuItemBuilder::with_id("new-request", "New Request")
                 .accelerator("CmdOrCtrl+N")
@@ -334,6 +325,14 @@ pub fn run() {
                 MenuItemBuilder::with_id("save-to-collection", "Save to Collection")
                     .accelerator("CmdOrCtrl+Alt+S")
                     .build(app)?;
+            
+            // Novos itens de menu para Workspaces
+            let new_workspace = MenuItemBuilder::with_id("new-workspace", "New Workspace...")
+                .accelerator("CmdOrCtrl+Shift+N")
+                .build(app)?;
+            let delete_workspace = MenuItemBuilder::with_id("delete-workspace", "Delete Active Workspace")
+                .build(app)?;
+
             let about_carteiro = MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
                 .build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
@@ -350,6 +349,14 @@ pub fn run() {
                     &save_to_collection,
                 ])
                 .build()?;
+
+            let workspace_menu = SubmenuBuilder::new(app, "Workspace")
+                .items(&[
+                    &new_workspace,
+                    &delete_workspace,
+                ])
+                .build()?;
+
             let edit_menu = SubmenuBuilder::new(app, "Edit")
                 .items(&[
                     &PredefinedMenuItem::undo(app, None)?,
@@ -399,13 +406,14 @@ pub fn run() {
             let menu_builder = menu_builder.items(&[
                 &app_menu,
                 &file_menu,
+                &workspace_menu,
                 &edit_menu,
                 &view_menu,
                 &window_menu,
             ]);
             #[cfg(not(target_os = "macos"))]
             let menu_builder =
-                menu_builder.items(&[&file_menu, &edit_menu, &view_menu, &window_menu]);
+                menu_builder.items(&[&file_menu, &workspace_menu, &edit_menu, &view_menu, &window_menu]);
             let menu = menu_builder.build()?;
 
             app.set_menu(menu)?;
@@ -418,6 +426,8 @@ pub fn run() {
                     "save-request" => "native-menu:save-request",
                     "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",
+                    "new-workspace" => "native-menu:new-workspace",
+                    "delete-workspace" => "native-menu:delete-workspace",
                     "about-carteiro" => "native-menu:about-carteiro",
                     "theme-dark" => "native-menu:theme-dark",
                     "theme-light" => "native-menu:theme-light",

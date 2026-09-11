@@ -14,9 +14,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "select-workspace", id: string): void;
-  (e: "create-workspace", name: string): void;
+  (e: "create-workspace"): void; // Sem parâmetro string aqui
   (e: "delete-workspace", id: string): void;
   (e: "import-workspace", workspaceData: Workspace): void;
+  (e: "update:isOpen", isOpen: boolean): void;
+  (e: "clear-history"): void;
+  (e: "select-workspace", id: string): void;
+  (e: "create-workspace"): void; // <-- Alterado de (e: "create-workspace", name: string) para sem argumentos
+  (e: "delete-workspace", id: string): void;
 }>();
 
 const { saveRequestToFile, openRequestFile, exportEnvironmentToFile } =
@@ -24,10 +29,6 @@ const { saveRequestToFile, openRequestFile, exportEnvironmentToFile } =
 const { environments, activeEnvId } = useEnvironments();
 
 const isDropdownOpen = ref(false);
-const isCreating = ref(false);
-const newWorkspaceName = ref("");
-const inputRef = ref<HTMLInputElement | null>(null);
-
 const isImportConflict = ref(false);
 const conflictingParsedData = ref<Workspace | null>(null);
 const importWorkspaceName = ref("");
@@ -37,46 +38,9 @@ const workspaceToDelete = ref<{ id: string; name: string } | null>(null);
 const isWorkspaceExportModalOpen = ref(false);
 const pendingWorkspaceExport = ref<Workspace | null>(null);
 
-function startCreating() {
-  isCreating.value = true;
-  isImportConflict.value = false;
-  workspaceToDelete.value = null;
-  newWorkspaceName.value = "";
-  nextTick(() => {
-    inputRef.value?.focus();
-  });
-}
-
-function confirmCreate() {
-  const name = newWorkspaceName.value.trim();
-  if (!name) return;
-
-  const nameExists = props.workspaces.some(
-    (ws) => ws.name.toLowerCase() === name.toLowerCase(),
-  );
-
-  if (nameExists) {
-    alert(
-      "Já existe um workspace com este nome. Por favor, escolha outro nome.",
-    );
-    return;
-  }
-
-  emit("create-workspace", name);
-  isCreating.value = false;
-  newWorkspaceName.value = "";
-  isDropdownOpen.value = false;
-}
-
-function cancelCreate() {
-  isCreating.value = false;
-  newWorkspaceName.value = "";
-}
-
 function handleSelect(id: string) {
   emit("select-workspace", id);
   isDropdownOpen.value = false;
-  isCreating.value = false;
   isImportConflict.value = false;
   workspaceToDelete.value = null;
 }
@@ -86,7 +50,6 @@ function handleDelete(ws: Workspace) {
     alert("Você precisa ter pelo menos um workspace.");
     return;
   }
-  isCreating.value = false;
   isImportConflict.value = false;
   workspaceToDelete.value = { id: ws.id, name: ws.name };
 }
@@ -189,10 +152,6 @@ async function triggerImport() {
     const content = await readTextFile(filePathStr);
     const parsed = JSON.parse(content);
 
-    // 🔍 LOG 1: Inspecione o que veio do arquivo .cwsk
-    console.log("[DEBUG 1] Conteúdo bruto do .cwsk lido:", parsed);
-    console.log("[DEBUG 1] Environments no .cwsk:", parsed.environments);
-
     if (
       !parsed.name ||
       !Array.isArray(parsed.folders) ||
@@ -217,7 +176,6 @@ async function triggerImport() {
     if (nameExists) {
       conflictingParsedData.value = parsed;
       importWorkspaceName.value = `${finalName} (Importado)`;
-      isCreating.value = false;
       workspaceToDelete.value = null;
       isImportConflict.value = true;
       nextTick(() => {
@@ -271,7 +229,7 @@ function finalizeImport(parsed: Workspace, finalName: string) {
   parsed.name = finalName;
 
   emit("import-workspace", parsed);
-  emit("select-workspace", newId); // <-- O problema está aqui
+  emit("select-workspace", newId);
   isDropdownOpen.value = false;
 }
 </script>
@@ -398,28 +356,13 @@ function finalizeImport(parsed: Workspace, finalName: string) {
         </div>
       </div>
 
-      <div v-else-if="isCreating" class="create-form" @click.stop>
-        <input
-          ref="inputRef"
-          v-model="newWorkspaceName"
-          type="text"
-          placeholder="Workspace Name..."
-          @keyup.enter="confirmCreate"
-          @keyup.esc="cancelCreate"
-        />
-        <div class="create-actions">
-          <button class="btn-save" @click="confirmCreate">
-            <span aria-hidden="true">&#10003;</span>
-            Save
-          </button>
-          <button class="btn-cancel" @click="cancelCreate">
-            <span aria-hidden="true">&#10005;</span>
-            Cancel
-          </button>
-        </div>
-      </div>
-
-      <button v-else class="create-ws-btn" @click.stop="startCreating">
+      <button
+        class="create-ws-btn"
+        @click.stop="
+          isDropdownOpen = false;
+          emit('create-workspace');
+        "
+      >
         + New Workspace
       </button>
     </div>

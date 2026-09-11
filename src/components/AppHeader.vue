@@ -8,11 +8,15 @@ const props = withDefaults(
     tabCount?: number;
     canSaveToCollection?: boolean;
     themeMode?: "dark" | "light" | "system";
+    workspaces?: Array<{ id: string; name: string }>;
+    activeWorkspaceId?: string;
   }>(),
   {
     tabCount: 1,
     canSaveToCollection: false,
     themeMode: "system",
+    workspaces: () => [],
+    activeWorkspaceId: "",
   },
 );
 
@@ -26,6 +30,8 @@ const emit = defineEmits<{
   (e: "save-to-collection"): void;
   (e: "about"): void;
   (e: "set-theme", mode: "dark" | "light" | "system"): void;
+  (e: "create-workspace"): void;
+  (e: "select-workspace", id: string): void;
 }>();
 
 const openMenu = ref<string | null>(null);
@@ -47,18 +53,6 @@ function closeMenus() {
 
 function toggleAppearance() {
   isAppearanceOpen.value = !isAppearanceOpen.value;
-}
-
-function toggleServices() {
-  isServicesOpen.value = !isServicesOpen.value;
-}
-
-async function openServicesSettings() {
-  try {
-    await invoke("open_services_settings");
-  } catch {
-    console.error("Unable to open macOS Services settings.");
-  }
 }
 
 async function run(action: () => void | Promise<void>) {
@@ -87,22 +81,6 @@ async function toggleFullScreen() {
     if (typeof document === "undefined") return;
     if (document.fullscreenElement) await document.exitFullscreen?.();
     else await document.documentElement.requestFullscreen?.();
-  }
-}
-
-async function hideCarteiro() {
-  try {
-    await invoke("hide_application");
-  } catch {
-    console.error("Unable to hide Carteiro.");
-  }
-}
-
-async function hideOtherApplications() {
-  try {
-    await invoke("hide_other_applications");
-  } catch {
-    console.error("Unable to hide other applications.");
   }
 }
 
@@ -146,57 +124,6 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           >
             <span class="menu-icon">ⓘ</span>
             <span>About Carteiro</span>
-          </button>
-          <div class="dropdown-divider"></div>
-          <div class="dropdown-submenu">
-            <button
-              class="dropdown-submenu-toggle"
-              type="button"
-              :aria-expanded="isServicesOpen"
-              @click.stop="toggleServices"
-            >
-              <span class="menu-icon">⚙</span>
-              <span>Services</span>
-              <span class="submenu-chevron">{{
-                isServicesOpen ? "▾" : "▸"
-              }}</span>
-            </button>
-            <div v-if="isServicesOpen" class="dropdown-submenu-options">
-              <button
-                class="dropdown-item"
-                type="button"
-                @click="run(openServicesSettings)"
-              >
-                <span class="menu-icon">⚙</span>
-                <span>Services Settings...</span>
-              </button>
-            </div>
-          </div>
-          <button
-            class="dropdown-item"
-            type="button"
-            @click="run(hideCarteiro)"
-          >
-            <span class="menu-icon">◉</span>
-            <span>Hide Carteiro</span>
-            <span class="menu-shortcut">Cmd/Ctrl+H</span>
-          </button>
-          <button
-            class="dropdown-item"
-            type="button"
-            @click="run(hideOtherApplications)"
-          >
-            <span class="menu-icon">◎</span>
-            <span>Hide Others</span>
-            <span class="menu-shortcut">Cmd/Ctrl+Alt+H</span>
-          </button>
-          <button
-            class="dropdown-item"
-            type="button"
-            @click="run(() => undefined)"
-          >
-            <span class="menu-icon">◉</span>
-            <span>Show All</span>
           </button>
           <div class="dropdown-divider"></div>
           <button
@@ -289,6 +216,42 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               <span class="menu-icon">▤</span>
               <span>Save to Collection</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+S</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Menu Workspaces Adicionado -->
+        <div class="app-menu">
+          <button
+            class="menu-btn"
+            :class="{ active: openMenu === 'workspaces' }"
+            type="button"
+            @click.stop="toggleMenu('workspaces')"
+          >
+            Workspaces
+          </button>
+          <div v-if="openMenu === 'workspaces'" class="dropdown-menu">
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('create-workspace'))"
+            >
+              <span class="menu-icon">＋</span>
+              <span>New Workspace...</span>
+            </button>
+            <div class="dropdown-divider" v-if="workspaces.length > 0"></div>
+            <button
+              v-for="ws in workspaces"
+              :key="ws.id"
+              class="dropdown-item"
+              type="button"
+              :class="{ selected: ws.id === activeWorkspaceId }"
+              @click="run(() => emit('select-workspace', ws.id))"
+            >
+              <span class="menu-icon">{{
+                ws.id === activeWorkspaceId ? "✓" : "📂"
+              }}</span>
+              <span>{{ ws.name }}</span>
             </button>
           </div>
         </div>

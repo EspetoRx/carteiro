@@ -28,7 +28,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "select-workspace", id: string): void;
-  (e: "create-workspace", name: string): void;
+  (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
   (e: "import-workspace", workspace: Workspace): void;
   (
@@ -390,7 +390,7 @@ watch(
       :workspaces="workspaces"
       :active-workspace-id="activeWorkspaceId"
       @select-workspace="emit('select-workspace', $event)"
-      @create-workspace="emit('create-workspace', $event)"
+      @create-workspace="emit('create-workspace')"
       @delete-workspace="emit('delete-workspace', $event)"
       @import-workspace="emit('import-workspace', $event)"
     />

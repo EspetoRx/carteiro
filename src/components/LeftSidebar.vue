@@ -1,4 +1,4 @@
-<!-- src/components/sidebar/LeftSidebar.vue -->
+<!-- src/components/LeftSidebar.vue -->
 <script setup lang="ts">
 import type {
   LeftSidebarTab,
@@ -32,7 +32,7 @@ const emit = defineEmits<{
   (e: "select-history", item: HistoryItem): void;
   (e: "clear-history"): void;
   (e: "select-workspace", id: string): void;
-  (e: "create-workspace", name: string): void;
+  (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
   (
     e: "create-folder",
@@ -121,7 +121,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         :initial-request-id="initialRequestId"
         :tabs="tabs"
         @select-workspace="emit('select-workspace', $event)"
-        @create-workspace="emit('create-workspace', $event)"
+        @create-workspace="emit('create-workspace')"
         @delete-workspace="emit('delete-workspace', $event)"
         @create-folder="emit('create-folder', $event)"
         @delete-folder="emit('delete-folder', $event)"
