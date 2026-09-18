@@ -1,0 +1,96 @@
+/* src/styles/common/emptyStateView.css */
+.empty-state-container {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-main, #1e1e1e);
+  color: var(--text-main, #ccc);
+  height: 100%;
+  width: 100%;
+}
+
+.empty-state-card {
+  text-align: center;
+  padding: 40px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.empty-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 8px;
+  opacity: 0.85;
+}
+
+.empty-state-card h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-title, #fff);
+  margin: 0;
+}
+
+.empty-state-card p {
+  font-size: 0.95rem;
+  color: var(--text-muted, #888);
+  margin: 0 0 16px 0;
+  line-height: 1.4;
+}
+
+.empty-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-primary,
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition:
+    background 0.2s,
+    transform 0.1s;
+  width: 100%;
+}
+
+.btn-primary {
+  background-color: var(--accent-color, #3b82f6);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover, #2563eb);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface, #2d2d2d);
+  color: var(--text-main, #ddd);
+  border: 1px solid var(--border-color, #404040);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-surface-hover, #3d3d3d);
+}
+
+.shortcut {
+  margin-left: auto;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+}

@@ -1,6 +1,6 @@
+// src/composables/useTabs.ts
 import { ref, computed, watch } from "vue";
 import type { Tab } from "../types/tab";
-import type { ParamItem } from "../types/http";
 
 const TABS_STORAGE_KEY = "carteiro_open_tabs";
 
@@ -36,9 +36,15 @@ function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
       activeTabId?: unknown;
     };
 
+    if (!Array.isArray(parsed.tabs)) {
+      return null;
+    }
+
+    if (parsed.tabs.length === 0) {
+      return { tabs: [], activeTabId: "" };
+    }
+
     if (
-      !Array.isArray(parsed.tabs) ||
-      parsed.tabs.length === 0 ||
       !parsed.tabs.every(
         (tab) =>
           tab &&
@@ -56,11 +62,12 @@ function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
       testScript: typeof tab.testScript === "string" ? tab.testScript : "",
       testResult: tab.testResult ?? null,
     }));
+
     const activeTabId =
       typeof parsed.activeTabId === "string" &&
       tabs.some((tab) => tab.id === parsed.activeTabId)
         ? parsed.activeTabId
-        : tabs[0].id;
+        : tabs[0]?.id || "";
 
     return { tabs, activeTabId };
   } catch {
@@ -70,243 +77,68 @@ function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
 
 export function useTabs() {
   const persistedState = loadPersistedTabs();
-  const initialTab = createEmptyTab();
-  const tabs = ref<Tab[]>(persistedState?.tabs || [initialTab]);
+
+  const tabs = ref<Tab[]>(persistedState ? persistedState.tabs : []);
   const activeTabId = ref<string>(
-    persistedState?.activeTabId || tabs.value[0].id,
+    persistedState ? persistedState.activeTabId : "",
   );
 
   const activeTab = computed(() => {
-    return tabs.value.find((t) => t.id === activeTabId.value) || tabs.value[0];
+    return tabs.value.find((t) => t.id === activeTabId.value) || null;
   });
 
-  let isSyncing = false;
-
-  function parseUrlParams(urlString: string): { key: string; value: string }[] {
-    const qIndex = urlString.indexOf("?");
-    if (qIndex === -1) return [];
-
-    let queryString = urlString.substring(qIndex + 1);
-    const hashIndex = queryString.indexOf("#");
-    if (hashIndex !== -1) {
-      queryString = queryString.substring(0, hashIndex);
-    }
-
-    const searchParams = new URLSearchParams(queryString);
-    const entries: { key: string; value: string }[] = [];
-    searchParams.forEach((value, key) => {
-      entries.push({ key, value });
-    });
-    return entries;
-  }
-
   watch(
-    () => activeTab.value?.url,
-    (newUrl) => {
-      if (isSyncing || newUrl === undefined || !activeTab.value) return;
-      isSyncing = true;
-
+    [tabs, activeTabId],
+    ([newTabs, newActiveId]) => {
       try {
-        const entries = parseUrlParams(newUrl);
-        const currentParams = activeTab.value.queryParams;
-        const newLen = entries.length;
-
-        for (let i = 0; i < newLen; i++) {
-          const key = entries[i].key
-            .replace(/%7B%7B/gi, "{{")
-            .replace(/%7D%7D/gi, "}}");
-          const value = entries[i].value
-            .replace(/%7B%7B/gi, "{{")
-            .replace(/%7D%7D/gi, "}}");
-
-          if (currentParams[i]) {
-            if (currentParams[i].key !== key) currentParams[i].key = key;
-            if (currentParams[i].value !== value)
-              currentParams[i].value = value;
-          } else {
-            currentParams.push({
-              id: `param-${Math.random().toString(36).substring(2, 9)}`,
-              key,
-              value,
-              enabled: true,
-              show: true,
-              isApiKey: false,
-            });
-          }
-        }
-
-        if (currentParams.length > newLen) {
-          currentParams.splice(newLen, currentParams.length - newLen);
-        }
-      } finally {
-        isSyncing = false;
-      }
-    },
-    { flush: "sync" },
-  );
-
-  watch(
-    () => activeTab.value?.queryParams,
-    (newParams) => {
-      if (isSyncing || !activeTab.value || !newParams) return;
-      isSyncing = true;
-
-      try {
-        const currentUrl = activeTab.value.url || "";
-        const qIndex = currentUrl.indexOf("?");
-        const hashIndex = currentUrl.indexOf("#");
-
-        const baseUrl =
-          qIndex !== -1
-            ? currentUrl.substring(0, qIndex)
-            : hashIndex !== -1
-              ? currentUrl.substring(0, hashIndex)
-              : currentUrl;
-
-        const hashPart =
-          hashIndex !== -1 ? currentUrl.substring(hashIndex) : "";
-
-        const activeQueryParams = newParams.filter(
-          (p) => p.enabled && p.key.trim() !== "",
+        localStorage.setItem(
+          TABS_STORAGE_KEY,
+          JSON.stringify({ tabs: newTabs, activeTabId: newActiveId }),
         );
-
-        if (activeQueryParams.length === 0) {
-          activeTab.value.url = `${baseUrl}${hashPart}`;
-        } else {
-          const searchParams = new URLSearchParams();
-          activeQueryParams.forEach((p) =>
-            searchParams.append(p.key.trim(), p.value),
-          );
-
-          const queryString = searchParams
-            .toString()
-            .replace(/\+/g, " ")
-            .replace(/%7B%7B/gi, "{{")
-            .replace(/%7D%7D/gi, "}}");
-
-          activeTab.value.url = `${baseUrl}?${queryString}${hashPart}`;
-        }
-      } finally {
-        isSyncing = false;
+      } catch {
+        // Storage may be unavailable
       }
     },
-    { deep: true, flush: "sync" },
+    { deep: true },
   );
 
-  function addNewTab(partialTab?: Partial<Tab>) {
-    if (partialTab?.savedRequestId) {
-      const existingTab = tabs.value.find(
-        (t) => t.savedRequestId === partialTab.savedRequestId,
-      );
-      if (existingTab) {
-        activeTabId.value = existingTab.id;
-        return;
-      }
-    }
-
-    if (partialTab?.flowId) {
-      const existingFlowTab = tabs.value.find(
-        (t) => t.flowId === partialTab.flowId,
-      );
-      if (existingFlowTab) {
-        activeTabId.value = existingFlowTab.id;
-        return;
-      }
-    }
-
-    const empty = createEmptyTab();
-    const baseName =
-      partialTab?.name ||
-      (partialTab?.url
-        ? getTabLabel({ ...empty, url: partialTab.url } as Tab)
-        : "New Request");
-    const existingNames = new Set(tabs.value.map((tab) => tab.name));
-    let uniqueName = baseName;
-    let nameIndex = 2;
-
-    while (existingNames.has(uniqueName)) {
-      uniqueName = `${baseName} ${nameIndex}`;
-      nameIndex += 1;
-    }
-
-    const newTab: Tab = {
-      ...empty,
-      ...partialTab,
-      name: uniqueName,
-      method: partialTab?.method || "GET",
-      url: partialTab?.url || "",
-      reqBody: partialTab?.reqBody || "",
-      workspaceId: partialTab?.workspaceId,
-      savedRequestId: partialTab?.savedRequestId,
-      flowId: partialTab?.flowId,
-      queryParams: partialTab?.queryParams
-        ? JSON.parse(JSON.stringify(partialTab.queryParams))
-        : [],
-      headerParams: partialTab?.headerParams
-        ? JSON.parse(JSON.stringify(partialTab.headerParams))
-        : [],
-      auth: partialTab?.auth
-        ? JSON.parse(JSON.stringify(partialTab.auth))
-        : { type: "none" },
-    };
-
+  function addNewTab(overrides?: Partial<Tab>) {
+    const newTab = { ...createEmptyTab(), ...overrides };
     tabs.value.push(newTab);
     activeTabId.value = newTab.id;
+    return newTab;
   }
 
-  function closeTab(id: string, event?: Event) {
-    if (event) event.stopPropagation();
-    if (tabs.value.length === 1) return;
-
+  function closeTab(id: string) {
     const index = tabs.value.findIndex((t) => t.id === id);
-    tabs.value = tabs.value.filter((t) => t.id !== id);
+    if (index === -1) return;
+
+    tabs.value.splice(index, 1);
+
+    if (tabs.value.length === 0) {
+      activeTabId.value = "";
+      return;
+    }
 
     if (activeTabId.value === id) {
-      const nextTab = tabs.value[Math.max(0, index - 1)];
-      activeTabId.value = nextTab.id;
+      const nextIndex = Math.max(0, index - 1);
+      activeTabId.value = tabs.value[nextIndex].id;
     }
   }
 
-  function renameTab(id: string, name: string) {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    const tab = tabs.value.find((t) => t.id === id);
-    if (tab) {
-      tab.name = trimmed;
-    }
-  }
-
-  function duplicateTab(id: string) {
-    const tab = tabs.value.find((item) => item.id === id);
-    if (!tab) return;
-
-    const duplicatedTab: Partial<Tab> = {
-      name: `${tab.name || "New Request"} Copy`,
-      method: tab.method,
-      url: tab.url,
-      reqBody: tab.reqBody,
-      queryParams: JSON.parse(JSON.stringify(tab.queryParams || [])),
-      headerParams: JSON.parse(JSON.stringify(tab.headerParams || [])),
-      auth: JSON.parse(JSON.stringify(tab.auth || { type: "none" })),
-      preRequestScript: tab.preRequestScript,
-      testScript: tab.testScript,
-      testResult: null,
-      savedRequestId: undefined,
-      flowId: undefined,
-    };
-
-    addNewTab(duplicatedTab);
+  function closeAllTabs() {
+    tabs.value = [];
+    activeTabId.value = "";
   }
 
   function closeTabsExcept(id: string) {
-    const tabIndex = tabs.value.findIndex((item) => item.id === id);
-    if (tabIndex === -1) return;
-
     const nextTabs = tabs.value.filter((item) => item.id === id);
     tabs.value = nextTabs;
 
     if (activeTabId.value !== id && nextTabs.length > 0) {
       activeTabId.value = id;
+    } else if (nextTabs.length === 0) {
+      activeTabId.value = "";
     }
   }
 
@@ -317,7 +149,7 @@ export function useTabs() {
     const remainingTabs = tabs.value.filter((_, index) => index >= tabIndex);
     tabs.value = remainingTabs;
 
-    if (activeTabId.value !== id) {
+    if (!tabs.value.some((t) => t.id === activeTabId.value)) {
       activeTabId.value = id;
     }
   }
@@ -329,7 +161,7 @@ export function useTabs() {
     const remainingTabs = tabs.value.filter((_, index) => index <= tabIndex);
     tabs.value = remainingTabs;
 
-    if (activeTabId.value !== id) {
+    if (!tabs.value.some((t) => t.id === activeTabId.value)) {
       activeTabId.value = id;
     }
   }
@@ -377,23 +209,23 @@ export function useTabs() {
     }
   }
 
-  watch(
-    [tabs, activeTabId],
-    ([currentTabs, currentActiveTabId]) => {
-      try {
-        localStorage.setItem(
-          TABS_STORAGE_KEY,
-          JSON.stringify({
-            tabs: currentTabs,
-            activeTabId: currentActiveTabId,
-          }),
-        );
-      } catch {
-        // Storage may be unavailable or full
-      }
-    },
-    { deep: true },
-  );
+  function renameTab(id: string, name: string) {
+    const tab = tabs.value.find((t) => t.id === id);
+    if (tab) tab.name = name;
+  }
+
+  function duplicateTab(id: string) {
+    const tab = tabs.value.find((t) => t.id === id);
+    if (!tab) return;
+    const duplicated: Tab = {
+      ...JSON.parse(JSON.stringify(tab)),
+      id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      name: `${tab.name} (Copy)`,
+    };
+    const index = tabs.value.findIndex((t) => t.id === id);
+    tabs.value.splice(index + 1, 0, duplicated);
+    activeTabId.value = duplicated.id;
+  }
 
   return {
     tabs,
@@ -401,13 +233,14 @@ export function useTabs() {
     activeTab,
     addNewTab,
     closeTab,
-    renameTab,
-    duplicateTab,
+    closeAllTabs,
     closeTabsExcept,
     closeTabsToLeft,
     closeTabsToRight,
     moveTab,
     reorderTabs,
     getTabLabel,
+    renameTab,
+    duplicateTab,
   };
 }

@@ -432,7 +432,6 @@ watch(
             </span>
 
             <button
-              v-if="tabs.length > 1"
               class="tab-close-btn"
               draggable="false"
               @click.stop="emit('close', tab.id, $event)"

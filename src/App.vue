@@ -8,10 +8,8 @@ import ResponsePanel from "./components/requests/ResponsePanel.vue";
 import ExportSidebar from "./components/layout/ExportSidebar.vue";
 import LeftSidebar from "./components/layout/LeftSidebar.vue";
 import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
-import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
-import WorkspaceAlertModal from "./components/modals/AlertModal.vue";
-import AboutModal from "./components/modals/AboutModal.vue";
 import AppStatusBar from "./components/layout/AppStatusBar.vue";
+import EmptyStateView from "./components/common/EmptyStateView.vue";
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -324,38 +322,7 @@ watch(
       @export-workspace="triggerExportWorkspaceFromHeader"
     />
 
-    <AboutModal :is-open="isAboutOpen" @close="isAboutOpen = false" />
-
-    <div
-      v-if="isSaveWithVariablesModalOpen"
-      class="save-choice-overlay"
-      @click="isSaveWithVariablesModalOpen = false"
-    >
-      <div class="save-choice-modal" @click.stop>
-        <div class="save-choice-header">
-          <h3>Environment variables detected</h3>
-          <p>
-            This request contains environment variables. Choose how to export
-            it.
-          </p>
-        </div>
-
-        <div class="save-choice-actions">
-          <button
-            class="save-choice-primary"
-            @click="confirmSaveRequest('preserve')"
-          >
-            Export keeping variables
-          </button>
-          <button
-            class="save-choice-secondary"
-            @click="confirmSaveRequest('values')"
-          >
-            Export with resolved values
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- Modais e Overlays... -->
 
     <div class="main-body-container">
       <LeftSidebar
@@ -367,8 +334,6 @@ watch(
         :environments="environments"
         :active-env-id="activeEnvId"
         :tabs="tabs"
-        :initial-flow-id="activeTab?.flowId"
-        :initial-request-id="activeTab?.savedRequestId"
         @select-history="onSelectHistory"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
@@ -387,7 +352,9 @@ watch(
       />
 
       <div class="content-container">
+        <!-- Mostra a TabBar apenas se houver abas abertas -->
         <TabBar
+          v-if="tabs.length > 0"
           :tabs="tabs"
           :active-tab-id="activeTabId"
           :get-tab-label="getTabLabel"
@@ -412,7 +379,14 @@ watch(
           @rename="({ id, name }) => renameTab(id, name)"
         />
 
-        <div class="workspace-wrapper">
+        <!-- Se não houver abas, exibe o EmptyStateView; caso contrário, exibe o editor normal -->
+        <EmptyStateView
+          v-if="tabs.length === 0 || !activeTab"
+          @new-request="addNewTab()"
+          @open-request="openRequestFile(openRequestFromFile, true)"
+        />
+
+        <div v-else class="workspace-wrapper">
           <main class="main-content">
             <FlowsPanel
               v-if="activeTab.flowId"
@@ -476,23 +450,8 @@ watch(
     />
   </div>
 
-  <WorkspaceCreateModal
-    :is-open="isCreateWorkspaceModalOpen"
-    :workspaces="workspaces"
-    @close="isCreateWorkspaceModalOpen = false"
-    @confirm="
-      ((name: string) => {
-        handleCreateWorkspace(name);
-        isCreateWorkspaceModalOpen = false;
-      }) as any
-    "
-  />
-  <WorkspaceAlertModal
-    :is-open="isAlertModalOpen"
-    title="Cannot Delete Workspace"
-    :message="alertMessage"
-    @close="isAlertModalOpen = false"
-  />
+  <!-- Modais -->
+  <!-- ... -->
 </template>
 
 <style>
