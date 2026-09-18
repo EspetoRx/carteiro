@@ -1,6 +1,7 @@
 <!-- src/components/sidebar/WorkspacesPanel.vue -->
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, onMounted, onUnmounted } from "vue";
+import { listen } from "@tauri-apps/api/event";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
 import type { Tab } from "../../types/tab";
@@ -8,6 +9,8 @@ import WorkspaceSelector from "./workspaces/WorkspaceSelector.vue";
 import WorkspaceFolder from "./workspaces/WorkspaceFolder.vue";
 import WorkspaceItem from "./workspaces/WorkspaceItem.vue";
 import WorkspaceModals from "./workspaces/WorkspaceModals.vue";
+import WorkspaceDeleteModal from "./../modals/WorkspaceDeleteModal.vue";
+import AlertModal from "./../modals/AlertModal.vue";
 import { useWorkspaceActions } from "../../composables/useWorkspaceActions";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 
@@ -67,6 +70,10 @@ const {
   newFolderName,
   folderToDelete,
   requestToDelete,
+  workspaceToDelete,
+  promptDeleteWorkspace,
+  confirmDeleteWorkspace,
+  cancelDeleteWorkspace,
   handleCreateRootFolder,
   handleCreateSubfolder,
   confirmCreateFolder,
@@ -82,6 +89,36 @@ const {
   confirmDeleteRequest,
   cancelDeleteRequest,
 } = useWorkspaceActions(emit, () => props.activeWorkspaceId);
+
+let unlistenMenu: (() => void) | null = null;
+
+// 1. Defina a ref de controle do modal de aviso no seu script
+const isAlertModalOpen = ref(false);
+const alertMessage = ref("");
+
+onMounted(async () => {
+  unlistenMenu = await listen<string>("native-menu", (event) => {
+    if (event.payload === "native-menu:delete-workspace") {
+      const activeWs = currentWorkspace.value;
+      if (activeWs) {
+        if (props.workspaces.length <= 1) {
+          alertMessage.value =
+            "You must have at least one workspace. The last workspace cannot be deleted.";
+          isAlertModalOpen.value = true;
+          //alert("You must have at least one workspace.");
+          return;
+        }
+        promptDeleteWorkspace(activeWs);
+      }
+    }
+  });
+});
+
+onUnmounted(() => {
+  if (unlistenMenu) {
+    unlistenMenu();
+  }
+});
 
 const openRequestIds = computed(() => {
   return props.tabs
@@ -391,7 +428,12 @@ watch(
       :active-workspace-id="activeWorkspaceId"
       @select-workspace="emit('select-workspace', $event)"
       @create-workspace="emit('create-workspace')"
-      @delete-workspace="emit('delete-workspace', $event)"
+      @delete-workspace="
+        (id) => {
+          const ws = workspaces.find((w) => w.id === id);
+          if (ws) promptDeleteWorkspace(ws);
+        }
+      "
       @import-workspace="emit('import-workspace', $event)"
     />
 
@@ -439,6 +481,21 @@ watch(
       @cancel-create-request="cancelCreateRootRequest"
       @confirm-create-folder="confirmCreateFolder"
       @cancel-create-folder="cancelCreateFolder"
+    />
+
+    <!-- No template do WorkspacesPanel.vue -->
+    <WorkspaceDeleteModal
+      :is-open="Boolean(workspaceToDelete)"
+      :workspace="workspaceToDelete"
+      @close="cancelDeleteWorkspace"
+      @confirm="confirmDeleteWorkspace"
+    />
+
+    <AlertModal
+      :is-open="isAlertModalOpen"
+      title="Cannot Delete Workspace"
+      :message="alertMessage"
+      @close="isAlertModalOpen = false"
     />
 
     <div class="workspace-tree" v-if="currentWorkspace">

@@ -224,6 +224,17 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
     })
 }
 
+#[tauri::command]
+fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
+    if let Some(menu) = app.menu() {
+        if let Some(item) = menu.get("delete-workspace") {
+            if let Some(menu_item) = item.as_menuitem() {
+                let _ = menu_item.set_enabled(enabled);
+            }
+        }
+    }
+}
+
 fn md5_hex(value: &str) -> String {
     let mut digest = Md5::new();
     digest.update(value.as_bytes());
@@ -326,7 +337,6 @@ pub fn run() {
                     .accelerator("CmdOrCtrl+Alt+S")
                     .build(app)?;
             
-            // Novos itens de menu para Workspaces
             let new_workspace = MenuItemBuilder::with_id("new-workspace", "New Workspace...")
                 .accelerator("CmdOrCtrl+Shift+N")
                 .build(app)?;
@@ -453,7 +463,8 @@ pub fn run() {
             open_services_settings,
             hide_application,
             hide_other_applications,
-            quit_application
+            quit_application,
+            update_delete_workspace_menu
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

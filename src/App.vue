@@ -15,6 +15,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
+import { useWorkspaceActions } from "./composables/useWorkspaceActions";
 
 const {
   tabs,
@@ -64,6 +65,12 @@ const {
   isFlowRunning,
 } = useAppState();
 const { activeEnvironment } = useEnvironments();
+const {
+  workspaceToDelete,
+  promptDeleteWorkspace,
+  confirmDeleteWorkspace,
+  cancelDeleteWorkspace,
+} = useWorkspaceActions(undefined, () => activeWorkspaceId.value);
 
 let unlistenNativeMenu: UnlistenFn | undefined;
 const themeMode = ref<"dark" | "light" | "system">("system");
@@ -74,6 +81,9 @@ const isAboutOpen = ref(false);
 const isCreateWorkspaceModalOpen = ref(false);
 let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
+// 1. Defina a ref de controle do modal de aviso no seu script
+const isAlertModalOpen = ref(false);
+const alertMessage = ref("");
 
 const requestStatus = computed(() => {
   if (activeRun.value) {
@@ -209,8 +219,17 @@ onMounted(async () => {
           isCreateWorkspaceModalOpen.value = true;
           break;
         case "native-menu:delete-workspace":
-          if (activeWorkspaceId.value) {
-            handleDeleteWorkspace(activeWorkspaceId.value);
+          if (workspaces.value.length <= 1) {
+            alertMessage.value =
+              "You must have at least one workspace. The last workspace cannot be deleted.";
+            isAlertModalOpen.value = true;
+            return;
+          }
+          const activeWs = workspaces.value.find(
+            (w) => w.id === activeWorkspaceId.value,
+          );
+          if (activeWs) {
+            promptDeleteWorkspace(activeWs);
           }
           break;
         case "native-menu:about-carteiro":
@@ -257,6 +276,22 @@ watch(
   },
   { immediate: true },
 );
+
+// Monitora o tamanho da lista de workspaces para habilitar/desabilitar o menu nativo dinamicamente
+watch(
+  () => workspaces.value.length,
+  async (newLength) => {
+    try {
+      await invoke("update_delete_workspace_menu", { enabled: newLength > 1 });
+    } catch (error) {
+      console.error(
+        "Erro ao atualizar estado do menu nativo de workspace:",
+        error,
+      );
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -276,7 +311,11 @@ watch(
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
       @about="openAbout"
       @set-theme="setTheme"
-      @create-workspace="isCreateWorkspaceModalOpen = true"
+      @create-workspace="
+        () => {
+          isCreateWorkspaceModalOpen = true;
+        }
+      "
       @select-workspace="activeWorkspaceId = $event"
     />
 
@@ -451,8 +490,9 @@ watch(
       <span class="status-item">
         Workspace:
         <strong>{{
-          workspaces.find((workspace) => workspace.id === activeWorkspaceId)
-            ?.name || "Default"
+          workspaces.find(
+            (workspace: any) => workspace.id === activeWorkspaceId,
+          )?.name || "Default"
         }}</strong>
       </span>
       <span class="status-item">
@@ -478,11 +518,17 @@ watch(
     :workspaces="workspaces"
     @close="isCreateWorkspaceModalOpen = false"
     @confirm="
-      (name: string) => {
+      ((name: string) => {
         handleCreateWorkspace(name);
         isCreateWorkspaceModalOpen = false;
-      }
+      }) as any
     "
+  />
+  <WorkspaceAlertModal
+    :is-open="isAlertModalOpen"
+    title="Cannot Delete Workspace"
+    :message="alertMessage"
+    @close="isAlertModalOpen = false"
   />
 </template>
 

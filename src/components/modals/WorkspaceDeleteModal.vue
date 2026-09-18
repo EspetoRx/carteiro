@@ -1,0 +1,45 @@
+<!-- src/components/modals/WorkspaceDeleteModal.vue -->
+<script setup lang="ts">
+import type { Workspace } from "../../types/sidebar";
+
+defineProps<{
+  isOpen: boolean;
+  workspace: Workspace | null;
+}>();
+
+const emit = defineEmits<{
+  (e: "close"): void;
+  (e: "confirm"): void;
+}>();
+</script>
+
+<template>
+  <div
+    v-if="isOpen && workspace"
+    class="save-choice-overlay"
+    @click="emit('close')"
+  >
+    <div class="save-choice-modal delete-confirm-box" @click.stop>
+      <div class="save-choice-header">
+        <h3>Delete Workspace</h3>
+        <p>
+          Are you sure you want to delete
+          <strong class="delete-msg">{{ workspace.name }}</strong
+          >? This action cannot be undone.
+        </p>
+      </div>
+
+      <div class="save-choice-actions create-actions" style="margin-top: 20px">
+        <button class="save-choice-secondary btn-cancel" @click="emit('close')">
+          <span>❌</span> Cancel
+        </button>
+        <button
+          class="btn-delete-confirm save-choice-primary"
+          @click="emit('confirm')"
+        >
+          <span>🗑️</span> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</template>

@@ -2,7 +2,6 @@
 <script setup lang="ts">
 import { ref, nextTick } from "vue";
 import type { Workspace } from "./../../../types/sidebar";
-import { useFileOperations } from "../../../composables/useFileOperations";
 import { useEnvironments } from "../../../composables/useEnvironments";
 import { open } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
@@ -14,27 +13,20 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "select-workspace", id: string): void;
-  (e: "create-workspace"): void; // Sem parâmetro string aqui
+  (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
   (e: "import-workspace", workspaceData: Workspace): void;
-  (e: "update:isOpen", isOpen: boolean): void;
-  (e: "clear-history"): void;
-  (e: "select-workspace", id: string): void;
-  (e: "create-workspace"): void; // <-- Alterado de (e: "create-workspace", name: string) para sem argumentos
-  (e: "delete-workspace", id: string): void;
 }>();
 
-const { saveRequestToFile, openRequestFile, exportEnvironmentToFile } =
-  useFileOperations();
 const { environments, activeEnvId } = useEnvironments();
 
 const isDropdownOpen = ref(false);
+
 const isImportConflict = ref(false);
 const conflictingParsedData = ref<Workspace | null>(null);
 const importWorkspaceName = ref("");
 const importInputRef = ref<HTMLInputElement | null>(null);
 
-const workspaceToDelete = ref<{ id: string; name: string } | null>(null);
 const isWorkspaceExportModalOpen = ref(false);
 const pendingWorkspaceExport = ref<Workspace | null>(null);
 
@@ -42,27 +34,22 @@ function handleSelect(id: string) {
   emit("select-workspace", id);
   isDropdownOpen.value = false;
   isImportConflict.value = false;
-  workspaceToDelete.value = null;
 }
 
 function handleDelete(ws: Workspace) {
   if (props.workspaces.length <= 1) {
-    alert("Você precisa ter pelo menos um workspace.");
+    alert("You must have at least one workspace.");
     return;
   }
   isImportConflict.value = false;
-  workspaceToDelete.value = { id: ws.id, name: ws.name };
+  isDropdownOpen.value = false;
+  emit("delete-workspace", ws.id);
 }
 
-function confirmDeleteWorkspace() {
-  if (workspaceToDelete.value) {
-    emit("delete-workspace", workspaceToDelete.value.id);
-    workspaceToDelete.value = null;
-  }
-}
-
-function cancelDeleteWorkspace() {
-  workspaceToDelete.value = null;
+function handleOpenCreateModal() {
+  isDropdownOpen.value = false;
+  isImportConflict.value = false;
+  emit("create-workspace");
 }
 
 function openWorkspaceExportModal() {
@@ -176,7 +163,6 @@ async function triggerImport() {
     if (nameExists) {
       conflictingParsedData.value = parsed;
       importWorkspaceName.value = `${finalName} (Importado)`;
-      workspaceToDelete.value = null;
       isImportConflict.value = true;
       nextTick(() => {
         importInputRef.value?.focus();
@@ -312,27 +298,8 @@ function finalizeImport(parsed: Workspace, finalName: string) {
 
       <div class="dropdown-divider"></div>
 
-      <div
-        v-if="workspaceToDelete"
-        class="create-form delete-confirm-box"
-        @click.stop
-      >
-        <div class="conflict-msg delete-msg">
-          Delete "{{ workspaceToDelete.name }}"?
-        </div>
-        <div class="create-actions">
-          <button class="btn-delete-confirm" @click="confirmDeleteWorkspace">
-            <span aria-hidden="true">&#128465;</span>
-            Delete
-          </button>
-          <button class="btn-cancel" @click="cancelDeleteWorkspace">
-            <span aria-hidden="true">&#10005;</span>
-            Cancel
-          </button>
-        </div>
-      </div>
-
-      <div v-else-if="isImportConflict" class="create-form" @click.stop>
+      <!-- Formulário inline para conflito de importação -->
+      <div v-if="isImportConflict" class="create-form" @click.stop>
         <div class="conflict-msg">
           Workspace already exists. Define a new name:
         </div>
@@ -356,13 +323,8 @@ function finalizeImport(parsed: Workspace, finalName: string) {
         </div>
       </div>
 
-      <button
-        class="create-ws-btn"
-        @click.stop="
-          isDropdownOpen = false;
-          emit('create-workspace');
-        "
-      >
+      <!-- Botão que abre o modal principal de criação -->
+      <button v-else class="create-ws-btn" @click.stop="handleOpenCreateModal">
         + New Workspace
       </button>
     </div>
