@@ -595,5 +595,5 @@ watchEffect(() => {
 </template>
 
 <style>
-@import "../../styles/sidebar/flows-panel.css";
+@import "./../../styles/sidebar/flows-panel.css";
 </style>

@@ -1,22 +1,26 @@
 <!-- src/App.vue -->
 <script setup lang="ts">
-import AppHeader from "./components/AppHeader.vue";
-import TabBar from "./components/TabBar.vue";
-import RequestBar from "./components/RequestBar.vue";
-import RequestPanel from "./components/RequestPanel.vue";
-import ResponsePanel from "./components/ResponsePanel.vue";
-import ExportSidebar from "./components/ExportSidebar.vue";
-import LeftSidebar from "./components/LeftSidebar.vue";
-import FlowsPanel from "./components/sidebar/FlowsPanel.vue";
+import AppHeader from "./components/layout/AppHeader.vue";
+import TabBar from "./components/layout/TabBar.vue";
+import RequestBar from "./components/requests/RequestBar.vue";
+import RequestPanel from "./components/requests/RequestPanel.vue";
+import ResponsePanel from "./components/requests/ResponsePanel.vue";
+import ExportSidebar from "./components/layout/ExportSidebar.vue";
+import LeftSidebar from "./components/layout/LeftSidebar.vue";
+import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import WorkspaceAlertModal from "./components/modals/AlertModal.vue";
+import AboutModal from "./components/modals/AboutModal.vue";
+import AppStatusBar from "./components/layout/AppStatusBar.vue";
+
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { invoke } from "@tauri-apps/api/core";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
 import { useWorkspaceActions } from "./composables/useWorkspaceActions";
+import { useSystemMetrics } from "./composables/useSystemMetrics";
+import { useAppTheme } from "./composables/useAppTheme";
 
 const {
   tabs,
@@ -64,22 +68,15 @@ const {
   confirmSaveRequest,
   activeRun,
 } = useAppState();
+
 const { activeEnvironment } = useEnvironments();
-const { promptDeleteWorkspace } = useWorkspaceActions(
-  undefined,
-  () => activeWorkspaceId.value,
-);
+const { promptDeleteWorkspace } = useWorkspaceActions();
+const { themeMode, setTheme } = useAppTheme();
+const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
 
 let unlistenNativeMenu: UnlistenFn | undefined;
-const themeMode = ref<"dark" | "light" | "system">("system");
-const memoryUsage = ref<number | null>(null);
-const cpuUsage = ref<number | null>(null);
-const storageUsage = ref<number | null>(null);
 const isAboutOpen = ref(false);
 const isCreateWorkspaceModalOpen = ref(false);
-let memoryTimer: number | undefined;
-let systemThemeMedia: MediaQueryList | undefined;
-const isFooterWorkspaceMenuOpen = ref(false);
 
 const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
@@ -118,61 +115,8 @@ const requestStatus = computed(() => {
   return { label: "Ready", state: "ready" };
 });
 
-function applyTheme() {
-  const prefersLight = systemThemeMedia?.matches ?? false;
-  const theme =
-    themeMode.value === "system"
-      ? prefersLight
-        ? "light"
-        : "dark"
-      : themeMode.value;
-  document.documentElement.dataset.theme = theme;
-}
-
-function setTheme(mode: "dark" | "light" | "system") {
-  themeMode.value = mode;
-  localStorage.setItem("carteiro-theme", mode);
-  applyTheme();
-}
-
-function handleSystemThemeChange() {
-  if (themeMode.value === "system") applyTheme();
-}
-
 function openAbout() {
   isAboutOpen.value = true;
-}
-
-function getLocalStorageUsage(): number {
-  let total = 0;
-  for (let index = 0; index < localStorage.length; index += 1) {
-    const key = localStorage.key(index) || "";
-    total += new Blob([key, localStorage.getItem(key) || ""]).size;
-  }
-  return total;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
-
-async function updateResourceUsage() {
-  const [memoryResult, cpuResult, storageResult] = await Promise.allSettled([
-    invoke<number>("get_memory_usage"),
-    invoke<number>("get_cpu_usage"),
-    navigator.storage?.estimate?.(),
-  ]);
-
-  memoryUsage.value =
-    memoryResult.status === "fulfilled" ? memoryResult.value : null;
-  cpuUsage.value = cpuResult.status === "fulfilled" ? cpuResult.value : null;
-  storageUsage.value =
-    storageResult.status === "fulfilled" &&
-    storageResult.value?.usage !== undefined
-      ? storageResult.value.usage
-      : getLocalStorageUsage();
 }
 
 async function triggerImportFromHeader() {
@@ -266,21 +210,6 @@ async function triggerExportWorkspaceFromHeader() {
 }
 
 onMounted(async () => {
-  const storedTheme = localStorage.getItem("carteiro-theme");
-  if (
-    storedTheme === "dark" ||
-    storedTheme === "light" ||
-    storedTheme === "system"
-  ) {
-    themeMode.value = storedTheme;
-  }
-  systemThemeMedia = window.matchMedia("(prefers-color-scheme: light)");
-  systemThemeMedia.addEventListener("change", handleSystemThemeChange);
-  applyTheme();
-  await updateResourceUsage();
-  memoryTimer = window.setInterval(updateResourceUsage, 5000);
-  document.addEventListener("click", handleDocumentClick);
-
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
       switch (event.payload) {
@@ -343,15 +272,12 @@ onMounted(async () => {
       }
     });
   } catch {
-    // The web preview does not expose Tauri's native event bridge.
+    // Web preview fallback
   }
 });
 
 onUnmounted(() => {
   unlistenNativeMenu?.();
-  systemThemeMedia?.removeEventListener("change", handleSystemThemeChange);
-  if (memoryTimer) window.clearInterval(memoryTimer);
-  document.removeEventListener("click", handleDocumentClick);
 });
 
 watch(
@@ -373,45 +299,6 @@ watch(
   },
   { immediate: true },
 );
-
-watch(
-  () => workspaces.value.length,
-  async (newLength) => {
-    try {
-      setTimeout(async () => {
-        await invoke("update_delete_workspace_menu", {
-          enabled: newLength > 1,
-        });
-      }, 100);
-    } catch (error) {
-      console.error(
-        "Erro ao atualizar estado do menu nativo de workspace:",
-        error,
-      );
-    }
-  },
-  { immediate: true },
-);
-
-function handleDocumentClick(event: MouseEvent) {
-  const target = event.target as HTMLElement;
-  if (
-    !target.closest(".app-menu") &&
-    !target.closest(".footer-workspace-selector")
-  ) {
-    isFooterWorkspaceMenuOpen.value = false;
-  }
-}
-
-function toggleFooterMenu(event: MouseEvent) {
-  event.stopPropagation();
-  isFooterWorkspaceMenuOpen.value = !isFooterWorkspaceMenuOpen.value;
-  console.log(
-    "🔍 [DEBUG] O menu do rodapé está aberto?",
-    isFooterWorkspaceMenuOpen.value,
-  );
-  console.log("📂 [DEBUG] Workspaces atuais:", workspaces.value);
-}
 </script>
 
 <template>
@@ -431,43 +318,13 @@ function toggleFooterMenu(event: MouseEvent) {
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
       @about="openAbout"
       @set-theme="setTheme"
-      @create-workspace="
-        () => {
-          isCreateWorkspaceModalOpen = true;
-        }
-      "
+      @create-workspace="isCreateWorkspaceModalOpen = true"
       @select-workspace="activeWorkspaceId = $event"
       @import-workspace="triggerImportFromHeader"
       @export-workspace="triggerExportWorkspaceFromHeader"
     />
 
-    <div
-      v-if="isAboutOpen"
-      class="about-overlay"
-      @click.self="isAboutOpen = false"
-    >
-      <section class="about-dialog" role="dialog" aria-modal="true">
-        <button
-          class="about-close"
-          type="button"
-          aria-label="Close About Carteiro"
-          title="Close"
-          @click="isAboutOpen = false"
-        >
-          x
-        </button>
-        <img class="about-logo" src="./assets/carteiro.png" alt="Carteiro" />
-        <h1>Carteiro</h1>
-        <span class="about-version">Version 0.4.0</span>
-        <p>
-          A desktop HTTP client for sending requests, managing environments, and
-          automating API checks with scripts.
-        </p>
-        <button class="about-action" type="button" @click="isAboutOpen = false">
-          Close
-        </button>
-      </section>
-    </div>
+    <AboutModal :is-open="isAboutOpen" @close="isAboutOpen = false" />
 
     <div
       v-if="isSaveWithVariablesModalOpen"
@@ -605,118 +462,20 @@ function toggleFooterMenu(event: MouseEvent) {
       </div>
     </div>
 
-    <footer
-      class="app-status-bar"
-      aria-label="Application status"
-      style="overflow: visible !important; position: relative; z-index: 50"
-    >
-      <span class="status-item" :class="`status-item--${requestStatus.state}`">
-        <span class="status-indicator" aria-hidden="true"></span>
-        {{ requestStatus.label }}
-      </span>
-
-      <!-- Workspace Interativo no Rodapé com Dropup corrigido -->
-      <span
-        class="status-item footer-workspace-selector"
-        style="
-          position: relative;
-          display: inline-flex;
-          align-items: center;
-          overflow: visible;
-        "
-      >
-        Workspace:
-        <button
-          type="button"
-          class="footer-workspace-btn"
-          @click="toggleFooterMenu"
-          style="
-            background: transparent;
-            border: none;
-            color: inherit;
-            cursor: pointer;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 6px;
-            border-radius: 4px;
-          "
-        >
-          <span>{{
-            workspaces.find((w: any) => w.id === activeWorkspaceId)?.name ||
-            "Default"
-          }}</span>
-          <span style="font-size: 10px">▾</span>
-        </button>
-
-        <!-- Menu Dropdown/Dropup Forçado -->
-        <div
-          v-if="isFooterWorkspaceMenuOpen"
-          style="
-            position: absolute;
-            bottom: calc(100% + 8px);
-            left: 0;
-            min-width: 180px;
-            z-index: 999999;
-            background: #252525;
-            border: 1px solid #3a3a3a;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-            border-radius: 6px;
-            padding: 4px 0;
-            display: block !important;
-          "
-        >
-          <button
-            v-for="ws in workspaces"
-            :key="ws.id"
-            type="button"
-            @click="
-              activeWorkspaceId = ws.id;
-              isFooterWorkspaceMenuOpen = false;
-              console.log('✅ Workspace alterado para:', ws.name);
-            "
-            :style="{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              width: '100%',
-              padding: '8px 12px',
-              background:
-                ws.id === activeWorkspaceId
-                  ? 'rgba(255, 255, 255, 0.1)'
-                  : 'transparent',
-              border: 'none',
-              color: '#ffffff',
-              textAlign: 'left',
-              cursor: 'pointer',
-              fontSize: '13px',
-            }"
-          >
-            <span>{{ ws.id === activeWorkspaceId ? "✓" : "📂" }}</span>
-            <span>{{ ws.name }}</span>
-          </button>
-        </div>
-      </span>
-
-      <span class="status-item">
-        Environment:
-        <strong>{{ activeEnvironment?.name || "Default" }}</strong>
-      </span>
-      <span class="status-item status-item--right">
-        {{ tabs.length }} {{ tabs.length === 1 ? "Tab" : "Tabs" }}
-      </span>
-      <span v-if="memoryUsage !== null" class="status-item">
-        RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
-      </span>
-      <span v-if="cpuUsage !== null" class="status-item">
-        CPU: {{ cpuUsage.toFixed(1) }}%
-      </span>
-      <span v-if="storageUsage !== null" class="status-item">
-        Storage / Cache: {{ formatBytes(storageUsage) }}
-      </span>
-    </footer>
+    <AppStatusBar
+      :request-status="requestStatus"
+      :workspaces="workspaces"
+      :active-workspace-id="activeWorkspaceId"
+      :active-environment-name="activeEnvironment?.name || 'Default'"
+      :tab-count="tabs.length"
+      :memory-usage="memoryUsage"
+      :cpu-usage="cpuUsage"
+      :storage-usage="storageUsage"
+      :format-bytes="formatBytes"
+      @select-workspace="activeWorkspaceId = $event"
+    />
   </div>
+
   <WorkspaceCreateModal
     :is-open="isCreateWorkspaceModalOpen"
     :workspaces="workspaces"

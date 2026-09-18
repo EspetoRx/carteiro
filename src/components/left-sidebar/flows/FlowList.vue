@@ -1,9 +1,9 @@
 <!-- src/components/sidebar/FlowList.vue -->
 <script setup lang="ts">
 import { ref } from "vue";
-import type { Flow } from "../../types/flow";
-import type { Tab } from "../../types/tab";
-import { getCollectionColor } from "../../utils/collectionColors";
+import type { Flow } from "../../../types/flow";
+import type { Tab } from "../../../types/tab";
+import { getCollectionColor } from "../../../utils/collectionColors";
 
 const props = defineProps<{
   flows: Flow[];
@@ -143,7 +143,7 @@ function closeDeleteModal() {
 </template>
 
 <style>
-@import "../../styles/sidebar/flows-panel.css";
+@import "../../../styles/sidebar/flows-panel.css";
 
 .flows-list-items {
   display: flex;

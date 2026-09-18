@@ -1,7 +1,7 @@
 <!-- src/components/sidebar/workspaces/WorkspaceSelector.vue -->
 <script setup lang="ts">
 import { ref, nextTick } from "vue";
-import type { Workspace } from "./../../../types/sidebar";
+import type { Workspace } from "../../../types/sidebar";
 import { useEnvironments } from "../../../composables/useEnvironments";
 import { open } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";

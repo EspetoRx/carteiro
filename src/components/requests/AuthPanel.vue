@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { AuthConfig } from "../types/http";
-import UrlInput from "../components/common/UrlInput.vue";
+import type { AuthConfig } from "../../types/http";
+import UrlInput from "../../components/common/UrlInput.vue";
 
 const showPassword = ref(false);
 
@@ -396,5 +396,5 @@ function toggleShowPassword() {
 </template>
 
 <style scoped>
-@import "./../styles/components/auth-panel.css";
+@import "./../../styles/components/auth-panel.css";
 </style>

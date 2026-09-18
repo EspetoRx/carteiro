@@ -1,8 +1,8 @@
 <!-- src/components/environments/EnvironmentHeader.vue -->
 <script setup lang="ts">
 import { ref } from "vue";
-import type { Environment } from "../../types/sidebar";
-import { useEnvironments } from "../../composables/useEnvironments";
+import type { Environment } from "../../../types/sidebar";
+import { useEnvironments } from "../../../composables/useEnvironments";
 
 const props = defineProps<{
   environments: Environment[];
@@ -192,5 +192,5 @@ function confirmImport() {
 </template>
 
 <style scoped>
-@import "./../../styles/sidebar/environments/environment-header.css";
+@import "./../../../styles/sidebar/environments/environment-header.css";
 </style>

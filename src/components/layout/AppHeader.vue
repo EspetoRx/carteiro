@@ -120,7 +120,11 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           aria-label="Carteiro application menu"
           @click.stop="toggleMenu('app')"
         >
-          <img class="app-logo" src="../assets/carteiro.png" alt="Carteiro" />
+          <img
+            class="app-logo"
+            src="../../assets/carteiro.png"
+            alt="Carteiro"
+          />
           <span class="app-title">Carteiro</span>
         </button>
 
@@ -389,5 +393,5 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 </template>
 
 <style scoped>
-@import "./../styles/components/app-header.css";
+@import "./../../styles/components/app-header.css";
 </style>

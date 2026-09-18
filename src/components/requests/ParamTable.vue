@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ParamItem } from "../types/http";
-import UrlInput from "../components/common/UrlInput.vue";
+import type { ParamItem } from "../../types/http";
+import UrlInput from "../../components/common/UrlInput.vue";
 
 const items = defineModel<ParamItem[]>({ default: () => [] });
 const { variables } = defineProps<{
@@ -160,5 +160,5 @@ function isAuthItem(item: ParamItem): boolean {
 </template>
 
 <style scoped>
-@import "./../styles/components/param-table.css";
+@import "./../../styles/components/param-table.css";
 </style>

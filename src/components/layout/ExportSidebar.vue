@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
-import type { Tab } from "../types/tab";
+import type { Tab } from "../../types/tab";
 import {
   generateCodeSnippet,
   type CodeLanguage,
-} from "../utils/codeGenerators";
-import { useEnvironments } from "../composables/useEnvironments";
+} from "../../utils/codeGenerators";
+import { useEnvironments } from "../../composables/useEnvironments";
 
 const props = defineProps<{
   tab: Tab;
@@ -140,5 +140,5 @@ async function copyToClipboard() {
 </template>
 
 <style scoped>
-@import "./../styles/components/export-sidebar.css";
+@import "./../../styles/components/export-sidebar.css";
 </style>

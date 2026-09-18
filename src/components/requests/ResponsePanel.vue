@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, nextTick } from "vue";
-import type { HttpResponsePayload } from "../types/http";
-import type { TestRunResult } from "../types/tests";
+import type { HttpResponsePayload } from "../../types/http";
+import type { TestRunResult } from "../../types/tests";
 
 const props = defineProps<{
   response: HttpResponsePayload | null;
@@ -396,5 +396,5 @@ const copyToClipboard = async () => {
 </template>
 
 <style scoped>
-@import "./../styles/components/response-panel.css";
+@import "./../../styles/components/response-panel.css";
 </style>

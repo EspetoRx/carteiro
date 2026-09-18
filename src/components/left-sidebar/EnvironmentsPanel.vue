@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { Environment } from "../../types/sidebar";
 import { useEnvironments } from "../../composables/useEnvironments";
-import EnvironmentHeader from "./../environments/EnvironmentHeader.vue";
-import EnvironmentSelector from "./../environments/EnvironmentSelector.vue";
-import EnvironmentVariablesList from "./../environments/EnvironmentVariablesList.vue";
+import EnvironmentHeader from "./environments/EnvironmentHeader.vue";
+import EnvironmentSelector from "./environments/EnvironmentSelector.vue";
+import EnvironmentVariablesList from "./environments/EnvironmentVariablesList.vue";
 
 defineProps<{
   environments?: Environment[];

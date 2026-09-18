@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { Environment } from "../../types/sidebar";
-import { useEnvironments } from "../../composables/useEnvironments";
+import type { Environment } from "../../../types/sidebar";
+import { useEnvironments } from "../../../composables/useEnvironments";
 
 const props = defineProps<{
   environments: Environment[];
@@ -63,5 +63,5 @@ const activeEnvironment = computed(() =>
 </template>
 
 <style scoped>
-@import "./../../styles/sidebar/environments/environment-variables.css";
+@import "./../../../styles/sidebar/environments/environment-variables.css";
 </style>

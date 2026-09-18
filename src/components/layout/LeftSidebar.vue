@@ -6,12 +6,12 @@ import type {
   Workspace,
   Environment,
   SavedRequest,
-} from "../types/sidebar";
-import type { Tab } from "../types/tab";
-import HistoryPanel from "./sidebar/HistoryPanel.vue";
-import WorkspacesPanel from "./sidebar/WorkspacesPanel.vue";
-import EnvironmentsPanel from "./sidebar/EnvironmentsPanel.vue";
-import FlowsPanel from "./sidebar/FlowsPanel.vue";
+} from "../../types/sidebar.ts";
+import type { Tab } from "../../types/tab.ts";
+import HistoryPanel from "../left-sidebar/HistoryPanel.vue";
+import WorkspacesPanel from "../left-sidebar/WorkspacesPanel.vue";
+import EnvironmentsPanel from "../left-sidebar/EnvironmentsPanel.vue";
+import FlowsPanel from "../left-sidebar/FlowsPanel.vue";
 
 const props = defineProps<{
   activeTab: LeftSidebarTab;
@@ -160,5 +160,5 @@ function handleIconClick(tab: LeftSidebarTab) {
 </template>
 
 <style scoped>
-@import "../styles/components/left-sidebar.css";
+@import "../../styles/components/left-sidebar.css";
 </style>

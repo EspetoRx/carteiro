@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { Workspace, Folder, SavedRequest } from "../../../types/sidebar";
+import type {
+  Workspace,
+  Folder,
+  SavedRequest,
+} from "../../../types/sidebar.ts";
 import WorkspaceItem from "./WorkspaceItem.vue";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 

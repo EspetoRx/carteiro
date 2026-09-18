@@ -2,15 +2,15 @@
 <script setup lang="ts">
 import { computed, ref, watch, onMounted, onUnmounted } from "vue";
 import { listen } from "@tauri-apps/api/event";
-import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
-import type { HttpMethod } from "../../types/http";
-import type { Tab } from "../../types/tab";
+import type { Workspace, SavedRequest, Folder } from "../../types/sidebar.ts";
+import type { HttpMethod } from "../../types/http.ts";
+import type { Tab } from "../../types/tab.ts";
 import WorkspaceFolder from "./workspaces/WorkspaceFolder.vue";
 import WorkspaceItem from "./workspaces/WorkspaceItem.vue";
 import WorkspaceModals from "./workspaces/WorkspaceModals.vue";
 import WorkspaceDeleteModal from "./../modals/WorkspaceDeleteModal.vue";
 import AlertModal from "./../modals/AlertModal.vue";
-import { useWorkspaceActions } from "../../composables/useWorkspaceActions";
+import { useWorkspaceActions } from "../../composables/useWorkspaceActions.ts";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 
 type SiblingEntry =

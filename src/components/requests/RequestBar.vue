@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { HttpMethod } from "../types/http";
-import UrlInput from "./common/UrlInput.vue"; // Ajuste o caminho conforme a localização do seu UrlInput
+import type { HttpMethod } from "../../types/http";
+import UrlInput from "../../components/common/UrlInput.vue"; // Ajuste o caminho conforme a localização do seu UrlInput
 
 defineProps<{
   loading: boolean;
@@ -54,5 +54,5 @@ defineEmits<{
 </template>
 
 <style scoped>
-@import "./../styles/components/request-bar.css";
+@import "./../../styles/components/request-bar.css";
 </style>

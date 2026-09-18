@@ -8,8 +8,8 @@ import {
   computed,
   watch,
 } from "vue";
-import type { Tab } from "../types/tab";
-import { getCollectionColor } from "../utils/collectionColors";
+import type { Tab } from "../../types/tab";
+import { getCollectionColor } from "../../utils/collectionColors";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 
 const props = defineProps<{
@@ -729,5 +729,5 @@ watch(
 </template>
 
 <style scoped>
-@import "./../styles/tabbar/tab-bar.css";
+@import "./../../styles/tabbar/tab-bar.css";
 </style>

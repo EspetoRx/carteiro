@@ -15,11 +15,11 @@ import type {
   ParamItem,
   BodyType,
   AuthConfig,
-} from "../types/http";
+} from "../../types/http";
 import ParamTable from "./ParamTable.vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
-import { useEnvironments } from "../composables/useEnvironments";
-import type { TestRunResult } from "../types/tests";
+import { useEnvironments } from "../../composables/useEnvironments";
+import type { TestRunResult } from "../../types/tests";
 
 const props = defineProps<{
   method: HttpMethod;
@@ -705,5 +705,5 @@ ct.env.set("accessToken", response.json().token)</pre
 </template>
 
 <style scoped>
-@import "./../styles/components/request-panel.css";
+@import "./../../styles/components/request-panel.css";
 </style>

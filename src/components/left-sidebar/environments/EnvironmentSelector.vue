@@ -1,8 +1,8 @@
 <!-- src/components/environments/EnvironmentSelector.vue -->
 <script setup lang="ts">
-import type { Environment } from "../../types/sidebar";
-import { useEnvironments } from "../../composables/useEnvironments";
-import { useFileOperations } from "../../composables/useFileOperations";
+import type { Environment } from "../../../types/sidebar";
+import { useEnvironments } from "../../../composables/useEnvironments";
+import { useFileOperations } from "../../../composables/useFileOperations";
 
 const props = defineProps<{
   environments: Environment[];
@@ -72,5 +72,5 @@ async function handleExport() {
 </template>
 
 <style scoped>
-@import "./../../styles/sidebar/environments/environment-selector.css";
+@import "./../../../styles/sidebar/environments/environment-selector.css";
 </style>

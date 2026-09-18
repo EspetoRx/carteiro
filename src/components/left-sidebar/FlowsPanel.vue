@@ -1,13 +1,13 @@
 <!-- src/components/sidebar/FlowsPanel.vue -->
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import type { Flow } from "../../types/flow";
-import type { Workspace, SavedRequest } from "../../types/sidebar";
-import type { Tab } from "../../types/tab";
-import { useFlowRunner } from "../../composables/useFlowRunner";
-import { useFlowFileHandler } from "../../composables/useFlowFileHandler";
-import FlowList from "./FlowList.vue";
-import FlowEditor from "./FlowEditor.vue";
+import type { Flow } from "../../types/flow.ts";
+import type { Workspace, SavedRequest } from "../../types/sidebar.ts";
+import type { Tab } from "../../types/tab.ts";
+import { useFlowRunner } from "../../composables/useFlowRunner.ts";
+import { useFlowFileHandler } from "../../composables/useFlowFileHandler.ts";
+import FlowList from "./flows/FlowList.vue";
+import FlowEditor from "../../components/flows/FlowEditor.vue";
 
 const props = defineProps<{
   workspaces: Workspace[];
