@@ -9,6 +9,7 @@ import ExportSidebar from "./components/ExportSidebar.vue";
 import LeftSidebar from "./components/LeftSidebar.vue";
 import FlowsPanel from "./components/sidebar/FlowsPanel.vue";
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
+import WorkspaceAlertModal from "./components/modals/AlertModal.vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -62,15 +63,12 @@ const {
   handleSaveRequest,
   confirmSaveRequest,
   activeRun,
-  isFlowRunning,
 } = useAppState();
 const { activeEnvironment } = useEnvironments();
-const {
-  workspaceToDelete,
-  promptDeleteWorkspace,
-  confirmDeleteWorkspace,
-  cancelDeleteWorkspace,
-} = useWorkspaceActions(undefined, () => activeWorkspaceId.value);
+const { promptDeleteWorkspace } = useWorkspaceActions(
+  undefined,
+  () => activeWorkspaceId.value,
+);
 
 let unlistenNativeMenu: UnlistenFn | undefined;
 const themeMode = ref<"dark" | "light" | "system">("system");
@@ -81,7 +79,7 @@ const isAboutOpen = ref(false);
 const isCreateWorkspaceModalOpen = ref(false);
 let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
-// 1. Defina a ref de controle do modal de aviso no seu script
+
 const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
 
@@ -176,6 +174,96 @@ async function updateResourceUsage() {
       : getLocalStorageUsage();
 }
 
+async function triggerImportFromHeader() {
+  try {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const { readTextFile } = await import("@tauri-apps/plugin-fs");
+
+    const selectedPath = await open({
+      multiple: false,
+      filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
+    });
+
+    if (!selectedPath) return;
+
+    const filePathStr = selectedPath as string;
+    const content = await readTextFile(filePathStr);
+    const parsed = JSON.parse(content);
+
+    if (
+      !parsed.name ||
+      !Array.isArray(parsed.folders) ||
+      !Array.isArray(parsed.requests)
+    ) {
+      alert("O arquivo selecionado não é um arquivo .cwsk válido.");
+      return;
+    }
+
+    if (!Array.isArray(parsed.environments)) {
+      parsed.environments = [];
+    }
+    if (parsed.activeEnvId === undefined) {
+      parsed.activeEnvId = null;
+    }
+
+    const finalName = parsed.name;
+    const newId = `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    parsed.id = newId;
+    parsed.name = finalName;
+
+    handleImportWorkspace(parsed);
+    activeWorkspaceId.value = newId;
+  } catch (err: any) {
+    if (err?.name !== "AbortError") {
+      alert(
+        `Erro ao ler o arquivo .cwsk do workspace: ${err?.message || String(err)}`,
+      );
+      console.error(err);
+    }
+  }
+}
+
+async function triggerExportWorkspaceFromHeader() {
+  const ws = workspaces.value.find(
+    (w: any) => w.id === activeWorkspaceId.value,
+  );
+  if (!ws) {
+    alert("Nenhum workspace ativo encontrado para exportar.");
+    return;
+  }
+
+  const exportData: any = JSON.parse(JSON.stringify(ws));
+  exportData.environments = JSON.parse(
+    JSON.stringify(environments.value || []),
+  );
+  exportData.activeEnvId = activeEnvId.value || null;
+
+  const fileContent = JSON.stringify(exportData, null, 2);
+  const safeName = ws.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+  const defaultFileName = `${safeName}.cwsk`;
+
+  try {
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+
+    const filePath = await save({
+      defaultPath: defaultFileName,
+      filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
+    });
+
+    if (filePath) {
+      await writeTextFile(filePath, fileContent);
+    }
+  } catch (err: any) {
+    if (err?.name !== "AbortError") {
+      console.error("Erro ao exportar workspace:", err);
+      alert(
+        `Não foi possível salvar o arquivo: ${err?.message || String(err)}`,
+      );
+    }
+  }
+}
+
 onMounted(async () => {
   const storedTheme = localStorage.getItem("carteiro-theme");
   if (
@@ -217,6 +305,12 @@ onMounted(async () => {
           break;
         case "native-menu:new-workspace":
           isCreateWorkspaceModalOpen.value = true;
+          break;
+        case "native-menu:import-workspace": // Adicionado
+          triggerImportFromHeader();
+          break;
+        case "native-menu:export-workspace": // Adicionado
+          triggerExportWorkspaceFromHeader();
           break;
         case "native-menu:delete-workspace":
           if (workspaces.value.length <= 1) {
@@ -277,12 +371,15 @@ watch(
   { immediate: true },
 );
 
-// Monitora o tamanho da lista de workspaces para habilitar/desabilitar o menu nativo dinamicamente
 watch(
   () => workspaces.value.length,
   async (newLength) => {
     try {
-      await invoke("update_delete_workspace_menu", { enabled: newLength > 1 });
+      setTimeout(async () => {
+        await invoke("update_delete_workspace_menu", {
+          enabled: newLength > 1,
+        });
+      }, 100);
     } catch (error) {
       console.error(
         "Erro ao atualizar estado do menu nativo de workspace:",
@@ -317,6 +414,8 @@ watch(
         }
       "
       @select-workspace="activeWorkspaceId = $event"
+      @import-workspace="triggerImportFromHeader"
+      @export-workspace="triggerExportWorkspaceFromHeader"
     />
 
     <div
@@ -403,6 +502,7 @@ watch(
         @select-env="activeEnvId = $event"
         @open-flow="openFlow"
         @import-workspace="handleImportWorkspace"
+        @export-workspace="triggerExportWorkspaceFromHeader"
         @close-tab="closeTab"
       />
 

@@ -34,6 +34,7 @@ const emit = defineEmits<{
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
   (e: "import-workspace", workspace: Workspace): void;
+  (e: "export-workspace"): void; // <-- Evento repassado para exportação
   (
     e: "create-folder",
     payload: { workspaceId: string; parentId: string | null; name: string },
@@ -92,7 +93,6 @@ const {
 
 let unlistenMenu: (() => void) | null = null;
 
-// 1. Defina a ref de controle do modal de aviso no seu script
 const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
 
@@ -105,7 +105,6 @@ onMounted(async () => {
           alertMessage.value =
             "You must have at least one workspace. The last workspace cannot be deleted.";
           isAlertModalOpen.value = true;
-          //alert("You must have at least one workspace.");
           return;
         }
         promptDeleteWorkspace(activeWs);
@@ -435,6 +434,7 @@ watch(
         }
       "
       @import-workspace="emit('import-workspace', $event)"
+      @export-workspace="emit('export-workspace')"
     />
 
     <div class="workspace-actions-bar">
@@ -445,14 +445,14 @@ watch(
           title="New root folder"
           @click="handleCreateRootFolder"
         >
-          📁+
+          刀+
         </button>
         <button
           class="action-btn"
           title="New root request"
           @click="handleCreateRootRequest"
         >
-          ⚡+
+          笞｡+
         </button>
         <button
           v-if="copiedRequest"
@@ -460,7 +460,7 @@ watch(
           title="Paste request in root"
           @click="pasteRequest(null)"
         >
-          📋
+          搭
         </button>
       </div>
     </div>
@@ -483,7 +483,6 @@ watch(
       @cancel-create-folder="cancelCreateFolder"
     />
 
-    <!-- No template do WorkspacesPanel.vue -->
     <WorkspaceDeleteModal
       :is-open="Boolean(workspaceToDelete)"
       :workspace="workspaceToDelete"

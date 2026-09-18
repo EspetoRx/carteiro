@@ -1,8 +1,8 @@
+use md5::{Digest, Md5};
+use reqwest::RequestBuilder;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::Instant;
-use md5::{Digest, Md5};
-use reqwest::RequestBuilder;
 use sysinfo::{get_current_pid, System};
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::{Emitter, Manager};
@@ -226,6 +226,8 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
 
 #[tauri::command]
 fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
+    // No macOS, a forma mais garantida de atualizar o estado do menu nativo global
+    // é acessar o menu da aplicação e atualizar a propriedade do item.
     if let Some(menu) = app.menu() {
         if let Some(item) = menu.get("delete-workspace") {
             if let Some(menu_item) = item.as_menuitem() {
@@ -283,14 +285,21 @@ fn build_digest_authorization(
 
     if qop
         .as_deref()
-        .map(|value| value.split(',').any(|item| item.trim().eq_ignore_ascii_case("auth")))
+        .map(|value| {
+            value
+                .split(',')
+                .any(|item| item.trim().eq_ignore_ascii_case("auth"))
+        })
         .unwrap_or(false)
     {
         let nc = "00000001";
-        let cnonce = format!("{:x}", std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .ok()?
-            .as_nanos());
+        let cnonce = format!(
+            "{:x}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .ok()?
+                .as_nanos()
+        );
         let response = md5_hex(&format!("{ha1}:{nonce}:{nc}:{cnonce}:auth:{ha2}"));
         return Some(format!(
             "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\", qop=auth, nc={nc}, cnonce=\"{cnonce}\""
@@ -315,11 +324,9 @@ pub fn run() {
             let close_request = MenuItemBuilder::with_id("close-request", "Close Request")
                 .accelerator("CmdOrCtrl+W")
                 .build(app)?;
-            let close_all = MenuItemBuilder::with_id(
-                "close-all-requests",
-                "Close All Other Requests",
-            )
-            .build(app)?;
+            let close_all =
+                MenuItemBuilder::with_id("close-all-requests", "Close All Other Requests")
+                    .build(app)?;
             let open_request = MenuItemBuilder::with_id("open-request", "Open Request(s)...")
                 .accelerator("CmdOrCtrl+O")
                 .build(app)?;
@@ -336,15 +343,25 @@ pub fn run() {
                 MenuItemBuilder::with_id("save-to-collection", "Save to Collection")
                     .accelerator("CmdOrCtrl+Alt+S")
                     .build(app)?;
-            
+
             let new_workspace = MenuItemBuilder::with_id("new-workspace", "New Workspace...")
                 .accelerator("CmdOrCtrl+Shift+N")
                 .build(app)?;
-            let delete_workspace = MenuItemBuilder::with_id("delete-workspace", "Delete Active Workspace")
+            // Novos itens adicionados:
+            let import_workspace = MenuItemBuilder::with_id("import-workspace", "Import Workspace")
+                .accelerator("CmdOrCtrl+Shift+I")
                 .build(app)?;
+            let export_workspace =
+                MenuItemBuilder::with_id("export-workspace", "Export Active Workspace")
+                    .accelerator("CmdOrCtrl+Shift+E")
+                    .build(app)?;
+            let delete_workspace =
+                MenuItemBuilder::with_id("delete-workspace", "Delete Active Workspace")
+                    .accelerator("CmdOrCtrl+Shift+D")
+                    .build(app)?;
 
-            let about_carteiro = MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
-                .build(app)?;
+            let about_carteiro =
+                MenuItemBuilder::with_id("about-carteiro", "About Carteiro").build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
             let file_menu = SubmenuBuilder::new(app, "File")
@@ -363,6 +380,9 @@ pub fn run() {
             let workspace_menu = SubmenuBuilder::new(app, "Workspace")
                 .items(&[
                     &new_workspace,
+                    &import_workspace,
+                    &export_workspace,
+                    &PredefinedMenuItem::separator(app)?,
                     &delete_workspace,
                 ])
                 .build()?;
@@ -422,8 +442,13 @@ pub fn run() {
                 &window_menu,
             ]);
             #[cfg(not(target_os = "macos"))]
-            let menu_builder =
-                menu_builder.items(&[&file_menu, &workspace_menu, &edit_menu, &view_menu, &window_menu]);
+            let menu_builder = menu_builder.items(&[
+                &file_menu,
+                &workspace_menu,
+                &edit_menu,
+                &view_menu,
+                &window_menu,
+            ]);
             let menu = menu_builder.build()?;
 
             app.set_menu(menu)?;
@@ -437,6 +462,8 @@ pub fn run() {
                     "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",
                     "new-workspace" => "native-menu:new-workspace",
+                    "import-workspace" => "native-menu:import-workspace", // Novo
+                    "export-workspace" => "native-menu:export-workspace", // Novo
                     "delete-workspace" => "native-menu:delete-workspace",
                     "about-carteiro" => "native-menu:about-carteiro",
                     "theme-dark" => "native-menu:theme-dark",

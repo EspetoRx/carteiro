@@ -1,5 +1,6 @@
+<!-- src/components/AppHeader.vue -->
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { onMounted, onUnmounted, ref, computed } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
@@ -31,24 +32,31 @@ const emit = defineEmits<{
   (e: "about"): void;
   (e: "set-theme", mode: "dark" | "light" | "system"): void;
   (e: "create-workspace"): void;
+  (e: "delete-workspace"): void;
+  (e: "import-workspace"): void;
+  (e: "export-workspace"): void; // <-- Novo evento de exportação adicionado
   (e: "select-workspace", id: string): void;
 }>();
 
 const openMenu = ref<string | null>(null);
 const isAppearanceOpen = ref(false);
-const isServicesOpen = ref(false);
+
+const activeWorkspaceName = computed(() => {
+  const current = props.workspaces.find(
+    (w) => w.id === props.activeWorkspaceId,
+  );
+  return current ? current.name : "Select Workspace";
+});
 
 function toggleMenu(menu: string) {
   const nextMenu = openMenu.value === menu ? null : menu;
   openMenu.value = nextMenu;
   if (nextMenu !== "view") isAppearanceOpen.value = false;
-  if (nextMenu !== "app") isServicesOpen.value = false;
 }
 
 function closeMenus() {
   openMenu.value = null;
   isAppearanceOpen.value = false;
-  isServicesOpen.value = false;
 }
 
 function toggleAppearance() {
@@ -220,7 +228,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           </div>
         </div>
 
-        <!-- Menu Workspaces Adicionado -->
+        <!-- Menu Workspaces (Gerenciamento: Novo, Importar, Exportar e Deletar) -->
         <div class="app-menu">
           <button
             class="menu-btn"
@@ -239,19 +247,31 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               <span class="menu-icon">＋</span>
               <span>New Workspace...</span>
             </button>
-            <div class="dropdown-divider" v-if="workspaces.length > 0"></div>
             <button
-              v-for="ws in workspaces"
-              :key="ws.id"
               class="dropdown-item"
               type="button"
-              :class="{ selected: ws.id === activeWorkspaceId }"
-              @click="run(() => emit('select-workspace', ws.id))"
+              @click="run(() => emit('import-workspace'))"
             >
-              <span class="menu-icon">{{
-                ws.id === activeWorkspaceId ? "✓" : "📂"
-              }}</span>
-              <span>{{ ws.name }}</span>
+              <span class="menu-icon">📥</span>
+              <span>Import Workspace (.cwsk)</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('export-workspace'))"
+            >
+              <span class="menu-icon">📤</span>
+              <span>Export Active Workspace (.cwsk)</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button
+              class="dropdown-item delete-workspace-item"
+              type="button"
+              :disabled="workspaces.length <= 1"
+              @click="run(() => emit('delete-workspace'))"
+            >
+              <span class="menu-icon">🗑️</span>
+              <span>Delete Active Workspace</span>
             </button>
           </div>
         </div>
@@ -321,6 +341,49 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           </div>
         </div>
       </nav>
+    </div>
+
+    <!-- Botão de Seleção de Workspace robusto e alinhado à direita -->
+    <div
+      class="header-right"
+      style="
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        padding-right: 12px;
+      "
+    >
+      <div class="app-menu workspace-selector-menu">
+        <button
+          class="real-action-button"
+          :class="{ active: openMenu === 'workspace-selector' }"
+          type="button"
+          @click.stop="toggleMenu('workspace-selector')"
+        >
+          <span class="ws-icon">📂</span>
+          <span class="ws-name">{{ activeWorkspaceName }}</span>
+          <span class="ws-chevron">▾</span>
+        </button>
+        <div
+          v-if="openMenu === 'workspace-selector'"
+          class="dropdown-menu dropdown-menu-right"
+          style="right: 0; left: auto"
+        >
+          <button
+            v-for="ws in workspaces"
+            :key="ws.id"
+            class="dropdown-item"
+            type="button"
+            :class="{ selected: ws.id === activeWorkspaceId }"
+            @click="run(() => emit('select-workspace', ws.id))"
+          >
+            <span class="menu-icon">{{
+              ws.id === activeWorkspaceId ? "✓" : "📂"
+            }}</span>
+            <span>{{ ws.name }}</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 </template>

@@ -16,6 +16,7 @@ const emit = defineEmits<{
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
   (e: "import-workspace", workspaceData: Workspace): void;
+  (e: "export-workspace"): void; // <-- Evento emitido para exportar workspace ativo
 }>();
 
 const { environments, activeEnvId } = useEnvironments();
@@ -53,77 +54,8 @@ function handleOpenCreateModal() {
 }
 
 function openWorkspaceExportModal() {
-  const ws = props.workspaces.find((w) => w.id === props.activeWorkspaceId);
-  if (!ws) return;
-
-  pendingWorkspaceExport.value = ws;
-  isWorkspaceExportModalOpen.value = true;
-}
-
-async function confirmWorkspaceExport(mode: "preserve" | "values") {
-  const ws = pendingWorkspaceExport.value;
-  if (!ws) return;
-
-  const exportData: Workspace = JSON.parse(JSON.stringify(ws));
-  exportData.environments = JSON.parse(
-    JSON.stringify(environments.value || []),
-  );
-  exportData.activeEnvId = activeEnvId.value || null;
-
-  const { resolveVariables } = useEnvironments();
-
-  if (mode === "values") {
-    exportData.requests = exportData.requests.map((request) => ({
-      ...request,
-      name: resolveVariables(request.name),
-      url: resolveVariables(request.url),
-      reqBody: resolveVariables(request.reqBody ?? ""),
-      queryParams: (request.queryParams || []).map((param) => ({
-        ...param,
-        key: resolveVariables(param.key ?? ""),
-        value: resolveVariables(param.value ?? ""),
-      })),
-      headerParams: (request.headerParams || []).map((param) => ({
-        ...param,
-        key: resolveVariables(param.key ?? ""),
-        value: resolveVariables(param.value ?? ""),
-      })),
-      auth: resolveVariables(request.auth ?? { type: "none" }),
-    }));
-  }
-
-  const fileContent = JSON.stringify(exportData, null, 2);
-  const safeName = ws.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  const defaultFileName = `${safeName}.cwsk`;
-
-  try {
-    const { save } = await import("@tauri-apps/plugin-dialog");
-    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
-
-    const filePath = await save({
-      defaultPath: defaultFileName,
-      filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
-    });
-
-    if (filePath) {
-      await writeTextFile(filePath, fileContent);
-    }
-  } catch (err: any) {
-    if (err?.name !== "AbortError") {
-      console.error("Erro ao exportar workspace:", err);
-      alert(
-        `Não foi possível salvar o arquivo: ${err?.message || String(err)}`,
-      );
-    }
-  } finally {
-    isWorkspaceExportModalOpen.value = false;
-    pendingWorkspaceExport.value = null;
-    isDropdownOpen.value = false;
-  }
-}
-
-async function exportActiveWorkspace() {
-  openWorkspaceExportModal();
+  emit("export-workspace");
+  isDropdownOpen.value = false;
 }
 
 async function triggerImport() {
@@ -218,6 +150,10 @@ function finalizeImport(parsed: Workspace, finalName: string) {
   emit("select-workspace", newId);
   isDropdownOpen.value = false;
 }
+
+defineExpose({
+  triggerImport,
+});
 </script>
 
 <template>
@@ -260,7 +196,7 @@ function finalizeImport(parsed: Workspace, finalName: string) {
       <div class="io-actions">
         <button
           class="io-btn"
-          @click.stop="exportActiveWorkspace"
+          @click.stop="openWorkspaceExportModal"
           title="Exportar Workspace atual (.cwsk)"
         >
           📤 Export .cwsk
@@ -272,28 +208,6 @@ function finalizeImport(parsed: Workspace, finalName: string) {
         >
           📥 Import .cwsk
         </button>
-      </div>
-
-      <div
-        v-if="isWorkspaceExportModalOpen"
-        class="workspace-export-modal"
-        @click.stop
-      >
-        <div class="workspace-export-header">
-          Export workspace:
-          {{ pendingWorkspaceExport?.name || "Current workspace" }}
-        </div>
-        <div class="workspace-export-body">
-          Choose how to export environment variables:
-        </div>
-        <div class="workspace-export-actions">
-          <button class="btn-save" @click="confirmWorkspaceExport('preserve')">
-            Export with Variables
-          </button>
-          <button class="btn-cancel" @click="confirmWorkspaceExport('values')">
-            Export with Variables Values
-          </button>
-        </div>
       </div>
 
       <div class="dropdown-divider"></div>
