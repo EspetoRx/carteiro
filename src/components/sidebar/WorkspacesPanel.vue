@@ -5,7 +5,6 @@ import { listen } from "@tauri-apps/api/event";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
 import type { Tab } from "../../types/tab";
-import WorkspaceSelector from "./workspaces/WorkspaceSelector.vue";
 import WorkspaceFolder from "./workspaces/WorkspaceFolder.vue";
 import WorkspaceItem from "./workspaces/WorkspaceItem.vue";
 import WorkspaceModals from "./workspaces/WorkspaceModals.vue";
@@ -34,7 +33,7 @@ const emit = defineEmits<{
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
   (e: "import-workspace", workspace: Workspace): void;
-  (e: "export-workspace"): void; // <-- Evento repassado para exportação
+  (e: "export-workspace"): void;
   (
     e: "create-folder",
     payload: { workspaceId: string; parentId: string | null; name: string },
@@ -133,16 +132,6 @@ const currentWorkspace = computed(() => {
   );
 });
 
-const rootFolders = computed(() =>
-  currentWorkspace.value
-    ? currentWorkspace.value.folders.filter((f) => !f.parentId)
-    : [],
-);
-const rootRequests = computed(() =>
-  currentWorkspace.value
-    ? currentWorkspace.value.requests.filter((r) => !r.folderId)
-    : [],
-);
 const expandedFolderIds = computed(() => {
   const workspace = currentWorkspace.value;
   const targetId = props.initialRequestId;
@@ -162,6 +151,7 @@ const expandedFolderIds = computed(() => {
 
   return folderIds;
 });
+
 function getOrderedSiblingEntries(parentId: string | null) {
   const workspace = currentWorkspace.value;
   if (!workspace) {
@@ -422,21 +412,6 @@ watch(
 
 <template>
   <div class="workspaces-panel">
-    <WorkspaceSelector
-      :workspaces="workspaces"
-      :active-workspace-id="activeWorkspaceId"
-      @select-workspace="emit('select-workspace', $event)"
-      @create-workspace="emit('create-workspace')"
-      @delete-workspace="
-        (id) => {
-          const ws = workspaces.find((w) => w.id === id);
-          if (ws) promptDeleteWorkspace(ws);
-        }
-      "
-      @import-workspace="emit('import-workspace', $event)"
-      @export-workspace="emit('export-workspace')"
-    />
-
     <div class="workspace-actions-bar">
       <span class="panel-title">Collection</span>
       <div class="action-buttons">
@@ -445,14 +420,14 @@ watch(
           title="New root folder"
           @click="handleCreateRootFolder"
         >
-          刀+
+          📁+
         </button>
         <button
           class="action-btn"
           title="New root request"
           @click="handleCreateRootRequest"
         >
-          笞｡+
+          📄+
         </button>
         <button
           v-if="copiedRequest"
@@ -460,7 +435,7 @@ watch(
           title="Paste request in root"
           @click="pasteRequest(null)"
         >
-          搭
+          📋
         </button>
       </div>
     </div>

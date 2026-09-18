@@ -79,6 +79,7 @@ const isAboutOpen = ref(false);
 const isCreateWorkspaceModalOpen = ref(false);
 let memoryTimer: number | undefined;
 let systemThemeMedia: MediaQueryList | undefined;
+const isFooterWorkspaceMenuOpen = ref(false);
 
 const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
@@ -278,6 +279,7 @@ onMounted(async () => {
   applyTheme();
   await updateResourceUsage();
   memoryTimer = window.setInterval(updateResourceUsage, 5000);
+  document.addEventListener("click", handleDocumentClick);
 
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
@@ -306,10 +308,10 @@ onMounted(async () => {
         case "native-menu:new-workspace":
           isCreateWorkspaceModalOpen.value = true;
           break;
-        case "native-menu:import-workspace": // Adicionado
+        case "native-menu:import-workspace":
           triggerImportFromHeader();
           break;
-        case "native-menu:export-workspace": // Adicionado
+        case "native-menu:export-workspace":
           triggerExportWorkspaceFromHeader();
           break;
         case "native-menu:delete-workspace":
@@ -349,6 +351,7 @@ onUnmounted(() => {
   unlistenNativeMenu?.();
   systemThemeMedia?.removeEventListener("change", handleSystemThemeChange);
   if (memoryTimer) window.clearInterval(memoryTimer);
+  document.removeEventListener("click", handleDocumentClick);
 });
 
 watch(
@@ -389,6 +392,26 @@ watch(
   },
   { immediate: true },
 );
+
+function handleDocumentClick(event: MouseEvent) {
+  const target = event.target as HTMLElement;
+  if (
+    !target.closest(".app-menu") &&
+    !target.closest(".footer-workspace-selector")
+  ) {
+    isFooterWorkspaceMenuOpen.value = false;
+  }
+}
+
+function toggleFooterMenu(event: MouseEvent) {
+  event.stopPropagation();
+  isFooterWorkspaceMenuOpen.value = !isFooterWorkspaceMenuOpen.value;
+  console.log(
+    "🔍 [DEBUG] O menu do rodapé está aberto?",
+    isFooterWorkspaceMenuOpen.value,
+  );
+  console.log("📂 [DEBUG] Workspaces atuais:", workspaces.value);
+}
 </script>
 
 <template>
@@ -582,19 +605,100 @@ watch(
       </div>
     </div>
 
-    <footer class="app-status-bar" aria-label="Application status">
+    <footer
+      class="app-status-bar"
+      aria-label="Application status"
+      style="overflow: visible !important; position: relative; z-index: 50"
+    >
       <span class="status-item" :class="`status-item--${requestStatus.state}`">
         <span class="status-indicator" aria-hidden="true"></span>
         {{ requestStatus.label }}
       </span>
-      <span class="status-item">
+
+      <!-- Workspace Interativo no Rodapé com Dropup corrigido -->
+      <span
+        class="status-item footer-workspace-selector"
+        style="
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          overflow: visible;
+        "
+      >
         Workspace:
-        <strong>{{
-          workspaces.find(
-            (workspace: any) => workspace.id === activeWorkspaceId,
-          )?.name || "Default"
-        }}</strong>
+        <button
+          type="button"
+          class="footer-workspace-btn"
+          @click="toggleFooterMenu"
+          style="
+            background: transparent;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 4px;
+          "
+        >
+          <span>{{
+            workspaces.find((w: any) => w.id === activeWorkspaceId)?.name ||
+            "Default"
+          }}</span>
+          <span style="font-size: 10px">▾</span>
+        </button>
+
+        <!-- Menu Dropdown/Dropup Forçado -->
+        <div
+          v-if="isFooterWorkspaceMenuOpen"
+          style="
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 0;
+            min-width: 180px;
+            z-index: 999999;
+            background: #252525;
+            border: 1px solid #3a3a3a;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            border-radius: 6px;
+            padding: 4px 0;
+            display: block !important;
+          "
+        >
+          <button
+            v-for="ws in workspaces"
+            :key="ws.id"
+            type="button"
+            @click="
+              activeWorkspaceId = ws.id;
+              isFooterWorkspaceMenuOpen = false;
+              console.log('✅ Workspace alterado para:', ws.name);
+            "
+            :style="{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              width: '100%',
+              padding: '8px 12px',
+              background:
+                ws.id === activeWorkspaceId
+                  ? 'rgba(255, 255, 255, 0.1)'
+                  : 'transparent',
+              border: 'none',
+              color: '#ffffff',
+              textAlign: 'left',
+              cursor: 'pointer',
+              fontSize: '13px',
+            }"
+          >
+            <span>{{ ws.id === activeWorkspaceId ? "✓" : "📂" }}</span>
+            <span>{{ ws.name }}</span>
+          </button>
+        </div>
       </span>
+
       <span class="status-item">
         Environment:
         <strong>{{ activeEnvironment?.name || "Default" }}</strong>
