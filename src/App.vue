@@ -322,9 +322,8 @@ watch(
       @export-workspace="triggerExportWorkspaceFromHeader"
     />
 
-    <!-- Modais e Overlays... -->
-
     <div class="main-body-container">
+      <!-- No template do src/App.vue -->
       <LeftSidebar
         v-model:active-tab="leftSidebarTab"
         v-model:is-open="isLeftSidebarOpen"
@@ -334,6 +333,8 @@ watch(
         :environments="environments"
         :active-env-id="activeEnvId"
         :tabs="tabs"
+        :initial-flow-id="activeTab?.flowId"
+        :initial-request-id="activeTab?.savedRequestId"
         @select-history="onSelectHistory"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
@@ -352,7 +353,6 @@ watch(
       />
 
       <div class="content-container">
-        <!-- Mostra a TabBar apenas se houver abas abertas -->
         <TabBar
           v-if="tabs.length > 0"
           :tabs="tabs"
@@ -379,7 +379,6 @@ watch(
           @rename="({ id, name }) => renameTab(id, name)"
         />
 
-        <!-- Se não houver abas, exibe o EmptyStateView; caso contrário, exibe o editor normal -->
         <EmptyStateView
           v-if="tabs.length === 0 || !activeTab"
           @new-request="addNewTab()"
@@ -449,9 +448,6 @@ watch(
       @select-workspace="activeWorkspaceId = $event"
     />
   </div>
-
-  <!-- Modais -->
-  <!-- ... -->
 </template>
 
 <style>

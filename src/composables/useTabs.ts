@@ -103,6 +103,28 @@ export function useTabs() {
   );
 
   function addNewTab(overrides?: Partial<Tab>) {
+    // Se for uma requisição da collection já aberta, foca nela em vez de duplicar
+    if (overrides?.savedRequestId) {
+      const existingTab = tabs.value.find(
+        (t) => t.savedRequestId === overrides.savedRequestId,
+      );
+      if (existingTab) {
+        activeTabId.value = existingTab.id;
+        return existingTab;
+      }
+    }
+
+    // Se for um Flow já aberto, foca nele
+    if (overrides?.flowId) {
+      const existingFlowTab = tabs.value.find(
+        (t) => t.flowId === overrides.flowId,
+      );
+      if (existingFlowTab) {
+        activeTabId.value = existingFlowTab.id;
+        return existingFlowTab;
+      }
+    }
+
     const newTab = { ...createEmptyTab(), ...overrides };
     tabs.value.push(newTab);
     activeTabId.value = newTab.id;

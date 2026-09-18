@@ -22,7 +22,7 @@ const props = defineProps<{
   openRequestIds: string[];
   parentId?: string | null;
   canPasteRequest?: boolean;
-  activeRequestId?: string;
+  activeRequestId?: string | null;
   expandedFolderIds?: string[];
 }>();
 
