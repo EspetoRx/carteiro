@@ -4,8 +4,9 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-main, #1e1e1e);
-  color: var(--text-main, #ccc);
+  /* Remove o fallback escuro fixo para aceitar o tema ativo */
+  background-color: var(--bg-main);
+  color: var(--text-main);
   height: 100%;
   width: 100%;
 }
@@ -31,13 +32,13 @@
 .empty-state-card h2 {
   font-size: 1.5rem;
   font-weight: 600;
-  color: var(--text-title, #fff);
+  color: var(--text-title); /* Adaptável ao tema */
   margin: 0;
 }
 
 .empty-state-card p {
   font-size: 0.95rem;
-  color: var(--text-muted, #888);
+  color: var(--text-muted); /* Adaptável ao tema */
   margin: 0 0 16px 0;
   line-height: 1.4;
 }
@@ -69,7 +70,7 @@
 
 .btn-primary {
   background-color: var(--accent-color, #3b82f6);
-  color: #fff;
+  color: #fff; /* Texto do botão primário geralmente continua claro */
 }
 
 .btn-primary:hover {
@@ -77,20 +78,25 @@
 }
 
 .btn-secondary {
-  background-color: var(--bg-surface, #2d2d2d);
-  color: var(--text-main, #ddd);
-  border: 1px solid var(--border-color, #404040);
+  background-color: var(--bg-surface); /* Dinâmico para Light/Dark */
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
 }
 
 .btn-secondary:hover {
-  background-color: var(--bg-surface-hover, #3d3d3d);
+  background-color: var(--bg-surface-hover);
 }
 
 .shortcut {
   margin-left: auto;
   font-size: 0.75rem;
-  opacity: 0.6;
-  background: rgba(0, 0, 0, 0.2);
+  /* Fundo sutil adaptável ao tema atual */
+  background-color: var(--bg-surface-hover);
+  /* Cor do texto principal para garantir leitura e contraste */
+  color: var(--text-main);
+  /* Borda leve para destacar o botão de atalho em ambos os modos */
+  border: 1px solid var(--border-color);
   padding: 2px 6px;
   border-radius: 4px;
+  font-weight: 500;
 }
