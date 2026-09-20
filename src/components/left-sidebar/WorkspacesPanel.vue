@@ -64,6 +64,12 @@ const emit = defineEmits<{
   ): void;
 }>();
 
+const isAlertModalOpen = ref(false);
+const alertMessage = ref("");
+const selectedRequestId = ref<string | null>(props.initialRequestId || null);
+const rootEntries = ref<SiblingEntry[]>([]);
+const copiedRequest = ref<SavedRequest | null>(null);
+
 const {
   showNewRequestInput,
   newRequestName,
@@ -92,20 +98,6 @@ const {
   cancelDeleteRequest,
 } = useWorkspaceActions(emit, () => props.activeWorkspaceId);
 
-let unlistenMenu: (() => void) | null = null;
-
-const isAlertModalOpen = ref(false);
-const alertMessage = ref("");
-
-const selectedRequestId = ref<string | null>(props.initialRequestId || null);
-
-watch(
-  () => [props.activeWorkspaceId, props.initialRequestId],
-  ([, newRequestId]) => {
-    selectedRequestId.value = newRequestId || null;
-  },
-);
-
 const openRequestIds = computed(() => {
   return props.tabs
     .map((t) => t.savedRequestId)
@@ -119,8 +111,6 @@ const currentWorkspace = computed(() => {
     props.workspaces[0]
   );
 });
-
-const workspace = computed(() => currentWorkspace.value);
 
 const expandedFolderIds = computed(() => {
   const ws = currentWorkspace.value;
@@ -141,6 +131,10 @@ const expandedFolderIds = computed(() => {
 
   return folderIds;
 });
+
+function copyRequest(request: SavedRequest) {
+  copiedRequest.value = JSON.parse(JSON.stringify(request));
+}
 
 function getOrderedSiblingEntries(parentId: string | null) {
   const ws = currentWorkspace.value;
@@ -168,51 +162,37 @@ function getOrderedSiblingEntries(parentId: string | null) {
   });
 }
 
-const rootEntries = ref<SiblingEntry[]>([]);
-const copiedRequest = ref<SavedRequest | null>(null);
-
-function copyRequest(request: SavedRequest) {
-  copiedRequest.value = JSON.parse(JSON.stringify(request));
-}
-
-function pasteRequest(folderId: string | null) {
+function handleReorderRequest(payload: {
+  requestId: string;
+  targetId: string;
+  position: "before" | "after";
+  parentId: string | null;
+}) {
   const ws = currentWorkspace.value;
-  const source = copiedRequest.value;
-  if (!ws || !source) return;
+  if (!ws) return;
 
-  const existingNames = new Set(ws.requests.map((request) => request.name));
-  const baseName = source.name || "Request";
-  let name = `${baseName} Copy`;
-  let suffix = 2;
-  while (existingNames.has(name)) {
-    name = `${baseName} Copy ${suffix}`;
-    suffix += 1;
-  }
+  const siblingRequests = ws.requests.filter(
+    (request) => request.folderId === payload.parentId,
+  );
+  const sourceIndex = siblingRequests.findIndex(
+    (request) => request.id === payload.requestId,
+  );
+  const targetIndex = siblingRequests.findIndex(
+    (request) => request.id === payload.targetId,
+  );
 
-  const pastedRequest: SavedRequest = {
-    ...JSON.parse(JSON.stringify(source)),
-    id: `req-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-    name,
-    folderId,
-    order: getOrderedSiblingEntries(folderId).length,
-  };
-  ws.requests = [...ws.requests, pastedRequest];
+  if (sourceIndex < 0 || targetIndex < 0) return;
+
+  const [movedRequest] = siblingRequests.splice(sourceIndex, 1);
+  const insertAt =
+    payload.position === "before" ? targetIndex : targetIndex + 1;
+  siblingRequests.splice(insertAt, 0, movedRequest);
+
+  const remainingRequests = ws.requests.filter(
+    (request) => request.folderId !== payload.parentId,
+  );
+  ws.requests = [...remainingRequests, ...siblingRequests];
 }
-
-watch(
-  () => {
-    const ws = currentWorkspace.value;
-    if (!ws) return "";
-    return JSON.stringify({
-      f: ws.folders.map((f) => ({ id: f.id, p: f.parentId, o: f.order })),
-      r: ws.requests.map((r) => ({ id: r.id, f: r.folderId, o: r.order })),
-    });
-  },
-  () => {
-    rootEntries.value = getOrderedSiblingEntries(null);
-  },
-  { immediate: true, deep: true },
-);
 
 function handleReorderSiblings(payload: {
   parentId: string | null;
@@ -294,6 +274,50 @@ function moveEntryToParent(
   }
 }
 
+function moveRequestToFolder(requestId: string, folderId: string | null) {
+  const ws = currentWorkspace.value;
+  if (!ws) return;
+
+  const request = ws.requests.find((item) => item.id === requestId);
+  if (!request) return;
+
+  const remainingRequests = ws.requests.filter((item) => item.id !== requestId);
+  request.folderId = folderId;
+
+  const requestsInDestination = remainingRequests.filter(
+    (item) => item.folderId === folderId,
+  );
+  const otherRequests = remainingRequests.filter(
+    (item) => item.folderId !== folderId,
+  );
+
+  ws.requests = [...otherRequests, ...requestsInDestination, request];
+}
+
+function pasteRequest(folderId: string | null) {
+  const ws = currentWorkspace.value;
+  const source = copiedRequest.value;
+  if (!ws || !source) return;
+
+  const existingNames = new Set(ws.requests.map((request) => request.name));
+  const baseName = source.name || "Request";
+  let name = `${baseName} Copy`;
+  let suffix = 2;
+  while (existingNames.has(name)) {
+    name = `${baseName} Copy ${suffix}`;
+    suffix += 1;
+  }
+
+  const pastedRequest: SavedRequest = {
+    ...JSON.parse(JSON.stringify(source)),
+    id: `req-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+    name,
+    folderId,
+    order: getOrderedSiblingEntries(folderId).length,
+  };
+  ws.requests = [...ws.requests, pastedRequest];
+}
+
 function writeOrderedSiblingEntries(
   parentId: string | null,
   entries: SiblingEntry[],
@@ -338,57 +362,27 @@ function writeOrderedSiblingEntries(
   ws.requests = [...remainingRequests, ...orderedRequests];
 }
 
-function moveRequestToFolder(requestId: string, folderId: string | null) {
-  const ws = currentWorkspace.value;
-  if (!ws) return;
+watch(
+  () => [props.activeWorkspaceId, props.initialRequestId],
+  ([, newRequestId]) => {
+    selectedRequestId.value = newRequestId || null;
+  },
+);
 
-  const request = ws.requests.find((item) => item.id === requestId);
-  if (!request) return;
-
-  const remainingRequests = ws.requests.filter((item) => item.id !== requestId);
-  request.folderId = folderId;
-
-  const requestsInDestination = remainingRequests.filter(
-    (item) => item.folderId === folderId,
-  );
-  const otherRequests = remainingRequests.filter(
-    (item) => item.folderId !== folderId,
-  );
-
-  ws.requests = [...otherRequests, ...requestsInDestination, request];
-}
-
-function handleReorderRequest(payload: {
-  requestId: string;
-  targetId: string;
-  position: "before" | "after";
-  parentId: string | null;
-}) {
-  const ws = currentWorkspace.value;
-  if (!ws) return;
-
-  const siblingRequests = ws.requests.filter(
-    (request) => request.folderId === payload.parentId,
-  );
-  const sourceIndex = siblingRequests.findIndex(
-    (request) => request.id === payload.requestId,
-  );
-  const targetIndex = siblingRequests.findIndex(
-    (request) => request.id === payload.targetId,
-  );
-
-  if (sourceIndex < 0 || targetIndex < 0) return;
-
-  const [movedRequest] = siblingRequests.splice(sourceIndex, 1);
-  const insertAt =
-    payload.position === "before" ? targetIndex : targetIndex + 1;
-  siblingRequests.splice(insertAt, 0, movedRequest);
-
-  const remainingRequests = ws.requests.filter(
-    (request) => request.folderId !== payload.parentId,
-  );
-  ws.requests = [...remainingRequests, ...siblingRequests];
-}
+watch(
+  () => {
+    const ws = currentWorkspace.value;
+    if (!ws) return "";
+    return JSON.stringify({
+      f: ws.folders.map((f) => ({ id: f.id, p: f.parentId, o: f.order })),
+      r: ws.requests.map((r) => ({ id: r.id, f: r.folderId, o: r.order })),
+    });
+  },
+  () => {
+    rootEntries.value = getOrderedSiblingEntries(null);
+  },
+  { immediate: true, deep: true },
+);
 </script>
 
 <template>
