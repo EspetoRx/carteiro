@@ -11,6 +11,10 @@ import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
 import AppStatusBar from "./components/layout/AppStatusBar.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
 
+// Importações dos modais que estavam faltando na raiz do DOM
+import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
+import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
+
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
@@ -19,6 +23,7 @@ import { useEnvironments } from "./composables/useEnvironments";
 import { useWorkspaceActions } from "./composables/useWorkspaceActions";
 import { useSystemMetrics } from "./composables/useSystemMetrics";
 import { useAppTheme } from "./composables/useAppTheme";
+import AlertModal from "./components/modals/AlertModal.vue";
 
 const {
   tabs,
@@ -68,16 +73,22 @@ const {
 } = useAppState();
 
 const { activeEnvironment } = useEnvironments();
-const { promptDeleteWorkspace } = useWorkspaceActions();
+// Conectando com as ações e estados compartilhados do workspace
+const {
+  isCreateWorkspaceModalOpen,
+  workspaceToDelete,
+  promptDeleteWorkspace,
+  cancelDeleteWorkspace,
+} = useWorkspaceActions();
+
 const { themeMode, setTheme } = useAppTheme();
 const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
 
 let unlistenNativeMenu: UnlistenFn | undefined;
 const isAboutOpen = ref(false);
-const isCreateWorkspaceModalOpen = ref(false);
-
 const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
+const alertTitle = ref("");
 
 const requestStatus = computed(() => {
   if (activeRun.value) {
@@ -112,6 +123,18 @@ const requestStatus = computed(() => {
   }
   return { label: "Ready", state: "ready" };
 });
+
+function executeDeleteWorkspace() {
+  if (workspaceToDelete.value) {
+    handleDeleteWorkspace(workspaceToDelete.value.id);
+    cancelDeleteWorkspace();
+  }
+}
+
+function executeCreateWorkspace(name: string) {
+  handleCreateWorkspace(name);
+  isCreateWorkspaceModalOpen.value = false; // Fecha o modal após criar
+}
 
 function openAbout() {
   isAboutOpen.value = true;
@@ -243,6 +266,7 @@ onMounted(async () => {
           break;
         case "native-menu:delete-workspace":
           if (workspaces.value.length <= 1) {
+            alertTitle.value = "Cannot Delete Workspace";
             alertMessage.value =
               "You must have at least one workspace. The last workspace cannot be deleted.";
             isAlertModalOpen.value = true;
@@ -320,6 +344,12 @@ watch(
       @select-workspace="activeWorkspaceId = $event"
       @import-workspace="triggerImportFromHeader"
       @export-workspace="triggerExportWorkspaceFromHeader"
+      @delete-workspace="
+        () => {
+          const activeWs = workspaces.find((w) => w.id === activeWorkspaceId);
+          if (activeWs) promptDeleteWorkspace(activeWs);
+        }
+      "
     />
 
     <div class="main-body-container">
@@ -446,6 +476,28 @@ watch(
       :storage-usage="storageUsage"
       :format-bytes="formatBytes"
       @select-workspace="activeWorkspaceId = $event"
+    />
+
+    <!-- Insira este bloco logo antes do último </div> do template principal -->
+    <WorkspaceCreateModal
+      :is-open="isCreateWorkspaceModalOpen"
+      :workspaces="workspaces"
+      @close="isCreateWorkspaceModalOpen = false"
+      @confirm="executeCreateWorkspace"
+    />
+
+    <WorkspaceDeleteModal
+      :is-open="workspaceToDelete !== null"
+      :workspace="workspaceToDelete"
+      @close="cancelDeleteWorkspace"
+      @confirm="executeDeleteWorkspace"
+    />
+
+    <AlertModal
+      :is-open="isAlertModalOpen"
+      :title="alertTitle"
+      :message="alertMessage"
+      @close="isAlertModalOpen = false"
     />
   </div>
 </template>

@@ -1,7 +1,6 @@
 <!-- src/components/sidebar/WorkspacesPanel.vue -->
 <script setup lang="ts">
-import { computed, ref, watch, onMounted, onUnmounted } from "vue";
-import { listen } from "@tauri-apps/api/event";
+import { computed, ref, watch } from "vue";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
 import type { Tab } from "../../types/tab";
@@ -99,29 +98,6 @@ const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
 
 const selectedRequestId = ref<string | null>(props.initialRequestId || null);
-
-onMounted(async () => {
-  unlistenMenu = await listen<string>("native-menu", (event) => {
-    if (event.payload === "native-menu:delete-workspace") {
-      const activeWs = currentWorkspace.value;
-      if (activeWs) {
-        if (props.workspaces.length <= 1) {
-          alertMessage.value =
-            "You must have at least one workspace. The last workspace cannot be deleted.";
-          isAlertModalOpen.value = true;
-          return;
-        }
-        promptDeleteWorkspace(activeWs);
-      }
-    }
-  });
-});
-
-onUnmounted(() => {
-  if (unlistenMenu) {
-    unlistenMenu();
-  }
-});
 
 watch(
   () => [props.activeWorkspaceId, props.initialRequestId],

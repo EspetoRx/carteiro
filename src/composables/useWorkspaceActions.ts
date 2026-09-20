@@ -3,6 +3,10 @@ import { ref } from "vue";
 import type { Workspace } from "../types/sidebar";
 import type { HttpMethod } from "../types/http";
 
+// Estado compartilhado globalmente para evitar isolamento entre instâncias
+const isCreateWorkspaceModalOpen = ref(false);
+const workspaceToDelete = ref<Workspace | null>(null);
+
 export function useWorkspaceActions(
   emit?: (event: any, ...args: any[]) => void,
   getActiveWorkspaceId?: () => string,
@@ -18,8 +22,6 @@ export function useWorkspaceActions(
 
   const folderToDelete = ref<{ id: string; name: string } | null>(null);
   const requestToDelete = ref<{ id: string; name: string } | null>(null);
-
-  const workspaceToDelete = ref<Workspace | null>(null);
 
   function promptDeleteWorkspace(workspace: Workspace) {
     closeAllInline();
@@ -160,6 +162,7 @@ export function useWorkspaceActions(
   }
 
   return {
+    isCreateWorkspaceModalOpen,
     showNewRequestInput,
     newRequestName,
     newRequestMethod,
