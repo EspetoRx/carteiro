@@ -33,11 +33,7 @@ import { useWorkspaceActions } from "./composables/useWorkspaceActions";
 import { useSystemMetrics } from "./composables/useSystemMetrics";
 import { useAppTheme } from "./composables/useAppTheme";
 import AlertModal from "./components/modals/AlertModal.vue";
-import {
-  askFileAutoSave,
-  performFileOperation,
-} from "./composables/useFileSessions";
-import { registerWorkspaceFileSession } from "./composables/useWorkspaceFileSession";
+import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
 
 const {
   tabs,
@@ -123,6 +119,17 @@ const {
 const { themeMode, setTheme } = useAppTheme();
 const { t, locale, setLocale, nativeMenuLabels } = useI18n();
 const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
+const {
+  importWorkspaceFromFile: triggerImportFromHeader,
+  exportActiveWorkspace: triggerExportWorkspaceFromHeader,
+  handleWorkspaceImport,
+} = useWorkspaceFileHandler({
+  workspaces,
+  activeWorkspaceId,
+  environments,
+  activeEnvId,
+  importWorkspace: handleImportWorkspace,
+});
 
 let unlistenNativeMenu: UnlistenFn | undefined;
 const isAboutOpen = ref(false);
@@ -180,127 +187,6 @@ function executeCreateWorkspace(name: string) {
 
 function openAbout() {
   isAboutOpen.value = true;
-}
-
-async function triggerImportFromHeader() {
-  try {
-    const { open } = await import("@tauri-apps/plugin-dialog");
-    const { readTextFile } = await import("@tauri-apps/plugin-fs");
-
-    const selectedPath = await open({
-      multiple: false,
-      filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
-    });
-
-    if (!selectedPath) return;
-
-    const filePathStr = selectedPath as string;
-    const content = await performFileOperation(filePathStr, "reading", () =>
-      readTextFile(filePathStr),
-    );
-    const parsed = JSON.parse(content);
-
-    if (
-      !parsed.name ||
-      !Array.isArray(parsed.folders) ||
-      !Array.isArray(parsed.requests)
-    ) {
-      alert("O arquivo selecionado não é um arquivo .cwsk válido.");
-      return;
-    }
-
-    if (!Array.isArray(parsed.environments)) {
-      parsed.environments = [];
-    }
-    if (parsed.activeEnvId === undefined) {
-      parsed.activeEnvId = null;
-    }
-
-    const autoSave = askFileAutoSave(filePathStr);
-
-    const finalName = parsed.name;
-    const newId = `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-    parsed.id = newId;
-    parsed.name = finalName;
-
-    handleImportWorkspace(parsed);
-    activeWorkspaceId.value = newId;
-    const importedWorkspace = workspaces.value.find(
-      (item) => item.id === newId,
-    );
-    if (importedWorkspace) {
-      registerWorkspaceFileSession(importedWorkspace, filePathStr, autoSave);
-    }
-  } catch (err: any) {
-    if (err?.name !== "AbortError") {
-      alert(
-        `Erro ao ler o arquivo .cwsk do workspace: ${err?.message || String(err)}`,
-      );
-      console.error(err);
-    }
-  }
-}
-
-async function triggerExportWorkspaceFromHeader() {
-  const ws = workspaces.value.find(
-    (w: any) => w.id === activeWorkspaceId.value,
-  );
-  if (!ws) {
-    alert("Nenhum workspace ativo encontrado para exportar.");
-    return;
-  }
-
-  const exportData: any = JSON.parse(JSON.stringify(ws));
-  exportData.environments = JSON.parse(
-    JSON.stringify(environments.value || []),
-  );
-  exportData.activeEnvId = activeEnvId.value || null;
-
-  const fileContent = JSON.stringify(exportData, null, 2);
-  const safeName = ws.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  const defaultFileName = `${safeName}.cwsk`;
-
-  try {
-    const { save } = await import("@tauri-apps/plugin-dialog");
-    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
-
-    const filePath = await save({
-      defaultPath: defaultFileName,
-      filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
-    });
-
-    if (filePath) {
-      await performFileOperation(filePath, "writing", () =>
-        writeTextFile(filePath, fileContent),
-      );
-    }
-  } catch (err: any) {
-    if (err?.name !== "AbortError") {
-      console.error("Erro ao exportar workspace:", err);
-      alert(
-        `Não foi possível salvar o arquivo: ${err?.message || String(err)}`,
-      );
-    }
-  }
-}
-
-function handleWorkspaceImport(
-  workspace: any,
-  sourceFile?: { path: string; autoSave: boolean },
-) {
-  handleImportWorkspace(workspace);
-  if (sourceFile) {
-    const importedWorkspace = workspaces.value.find(
-      (item) => item.id === workspace.id,
-    );
-    if (importedWorkspace) {
-      registerWorkspaceFileSession(
-        importedWorkspace,
-        sourceFile.path,
-        sourceFile.autoSave,
-      );
-    }
-  }
 }
 
 onMounted(async () => {
