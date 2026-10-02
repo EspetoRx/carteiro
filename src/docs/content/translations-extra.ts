@@ -1,0 +1,519 @@
+import type { Locale } from "../../i18n";
+import type { DocumentationPage, DocumentationSection } from "./types";
+
+type LocalizedDocPage = Pick<
+  DocumentationPage,
+  "title" | "category" | "summary" | "keywords" | "sections"
+>;
+const section = (
+  title: string,
+  paragraphs: string[] = [],
+  bullets: string[] = [],
+  steps: string[] = [],
+  callout?: DocumentationSection["callout"],
+): DocumentationSection => ({ title, paragraphs, bullets, steps, callout });
+const page = (
+  title: string,
+  category: string,
+  summary: string,
+  keywords: string[],
+  sections: DocumentationSection[],
+): LocalizedDocPage => ({ title, category, summary, keywords, sections });
+
+export const additionalDocumentationTranslations: Partial<
+  Record<Locale, Record<string, LocalizedDocPage>>
+> = {
+  en: {
+    responses: page(
+      "Responses, previews, and files",
+      "HTTP calls",
+      "Read status, timing, headers, and body; preview images/PDFs and download files without changing their bytes.",
+      ["response", "status", "preview", "image", "PDF", "binary", "download"],
+      [
+        section(
+          "Status and metadata",
+          [
+            "The Response header shows HTTP status and elapsed time. Inspect Content-Type and Content-Disposition for MIME and suggested filenames.",
+          ],
+          [
+            "JSON is formatted in Body and can be copied.",
+            "Search works in Body and HTML Preview.",
+          ],
+        ),
+        section(
+          "Text and binary content",
+          [
+            "The backend classifies content using MIME and UTF-8 validity. Binary bytes travel as Base64 and are never converted into lossy text.",
+          ],
+          [
+            "Text, JSON, and HTML remain readable.",
+            "Images preview inline; PDFs use the system WebView viewer when supported.",
+            "Other binary files show MIME and size with a Download action.",
+            "Downloads prefer the server filename and otherwise derive an extension from MIME.",
+          ],
+          [],
+          {
+            kind: "warning",
+            title: "PDF preview",
+            content:
+              "Inline PDF viewing depends on platform WebView support. Download remains available if its viewer is unavailable.",
+          },
+        ),
+        section("Files in Flows", [
+          "Each flow step displays status, duration, MIME type, size, preview where supported, and its own Download response button.",
+        ]),
+      ],
+    ),
+    auth: page(
+      "Authentication",
+      "HTTP calls",
+      "Configure credentials per request instead of repeating authentication headers.",
+      ["auth", "bearer", "basic", "api key", "oauth", "digest", "jwt", "token"],
+      [
+        section(
+          "Choose a scheme",
+          [
+            "Open Auth in the Request Panel and select a scheme. Credentials belong to the request and may use {{environment variables}}.",
+          ],
+          [
+            "Bearer, JWT Bearer, and OAuth 2.0 send Authorization: Bearer.",
+            "Basic Auth encodes username and password in Authorization: Basic.",
+            "API Key can be added to a header or query parameter.",
+            "Digest Auth answers a WWW-Authenticate: Digest challenge and retries the request.",
+            "OAuth 1.0, Hawk, AWS Signature, NTLM, and EdgeGrid expose configuration fields; validate them against the provider sandbox.",
+          ],
+        ),
+        section("Precedence and visibility", [
+          "Auth generates Authorization or API-key values during request preparation. Generated auth rows are locked in Headers to keep the form and outgoing request consistent.",
+        ]),
+        section("Credential safety", [], [], [], {
+          kind: "warning",
+          title: "Treat credentials as secrets",
+          content:
+            "Credentials are kept in local application state and may appear in saved requests or history. Do not share files containing real secrets.",
+        }),
+      ],
+    ),
+    "headers-cookies": page(
+      "Generated headers and cookies",
+      "HTTP calls",
+      "Inspect per-request defaults and manage the local cookie jar.",
+      [
+        "headers",
+        "Host",
+        "User-Agent",
+        "Accept",
+        "Accept-Encoding",
+        "cookies",
+        "Set-Cookie",
+      ],
+      [
+        section(
+          "Generated headers",
+          [
+            "In Headers, choose Show generated headers to inspect hidden defaults. Editable values are stored with the request.",
+          ],
+          [
+            "Host is derived from the URL and can be overridden; the generated value tracks URL changes until edited.",
+            "User-Agent, Accept, and Accept-Encoding can be enabled, edited, or disabled.",
+            "Content-Type and Content-Length appear when a request has a body.",
+            "Connection, Content-Length, and Transfer-Encoding are transport-managed and are not sent as manual overrides.",
+            "The HTTP client negotiates gzip, deflate, and Brotli decompression.",
+          ],
+          [],
+          {
+            kind: "note",
+            title: "Transport ownership",
+            content:
+              "Host, Connection, and Content-Length are shown for inspection, but the HTTP transport takes precedence when constructing a valid request.",
+          },
+        ),
+        section(
+          "Capture and send cookies",
+          [
+            "Cookie Manager stores each Set-Cookie value. Compatible cookies are attached to later requests according to URL origin, domain, path, and security.",
+          ],
+          [],
+          [
+            "Send a request that returns Set-Cookie.",
+            "Open Cookie Manager from the cookie icon or Requests menu.",
+            "Inspect the domain and attributes.",
+            "Send another matching request and verify its Cookie header at the server.",
+          ],
+        ),
+        section(
+          "Cookie attributes",
+          [],
+          [
+            "Domain, Path, Expires, and Max-Age control scope and lifetime.",
+            "Secure cookies are sent only over HTTPS; HttpOnly and SameSite are retained for inspection.",
+            "Max-Age=0 and expired cookies are removed.",
+            "The local cookie jar is not included in workspace, request, or environment exports.",
+          ],
+        ),
+      ],
+    ),
+    environments: page(
+      "Environments and variables",
+      "Data and organization",
+      "Keep base URLs and values per environment without duplicating requests.",
+      ["environment", "variables", "baseUrl", "placeholder", "pre-request"],
+      [
+        section(
+          "Create an environment",
+          [],
+          [],
+          [
+            "Open Environments in the header or sidebar.",
+            "Create a named environment, such as Development, Staging, or Production.",
+            "Add variables with a key, value, and enabled state.",
+            "Select the active environment in the header or footer.",
+          ],
+        ),
+        section(
+          "Use variables",
+          [
+            "Write {{key}} in URLs, queries, headers, authentication, bodies, and scripts. Enabled variables from the active environment are resolved before sending.",
+          ],
+          [],
+          [],
+          {
+            kind: "warning",
+            title: "Export values",
+            content:
+              "When saving a request, choose whether to preserve placeholders or replace them with current environment values.",
+          },
+        ),
+        section("Scripts and .cenv files", [
+          "Pre-request and test scripts can read or update environment variables. Importing or exporting .cenv files manages one environment; autosave is asked per imported source file.",
+        ]),
+      ],
+    ),
+    workspaces: page(
+      "Workspaces and collection",
+      "Data and organization",
+      "Organize saved requests, folders, environments, and flows by project.",
+      ["workspace", "collection", "folder", ".cwsk", "autosave"],
+      [
+        section(
+          "Workspace structure",
+          [
+            "A workspace groups saved requests, folders, related environments, and flows. Use the left collection panel to create, open, move, and organize requests and folders.",
+          ],
+          [
+            "Use context menus for folder and request actions.",
+            "Drag items to reorder them or move them between folders.",
+            "Save a tab to the collection to reuse it in flows.",
+            "Edits to an open saved request synchronize with its collection item.",
+          ],
+        ),
+        section(
+          "Import and export .cwsk",
+          [
+            "Import creates a workspace copy in Carteiro. You choose whether changes should autosave to the source file or remain only in application memory.",
+          ],
+          [
+            "With autosave enabled, edits to requests, folders, environments, or flows write the full workspace file.",
+            "A short debounce batches rapid changes.",
+            "Export creates a separate workspace snapshot.",
+            "The cookie jar is never included in workspace exports.",
+          ],
+          [],
+          {
+            kind: "warning",
+            title: "Direct file updates",
+            content:
+              "Enable autosave only when you want the original file updated. Keep a backup of important workspace files.",
+          },
+        ),
+        section("Local persistence", [
+          "Application workspaces are stored locally. Imported .cwsk files remain disconnected from disk unless autosave was accepted during import.",
+        ]),
+      ],
+    ),
+    flows: page(
+      "Flows and automation",
+      "Automation",
+      "Chain collection requests, add delays and repeats, and inspect each result.",
+      ["flow", "steps", "repeat", "delay", "pre-request", "tests", ".cflw"],
+      [
+        section(
+          "Build and run a flow",
+          [],
+          [],
+          [
+            "Open Flows and create a flow in the active workspace.",
+            "Add steps and associate each with a saved collection request.",
+            "Set per-step delay, global delay, or repeat count as needed.",
+            "Run the flow; use Hold/Resume or Stop during execution.",
+            "Inspect status, duration, tests, and response files per step.",
+          ],
+        ),
+        section("Scripts per step", [
+          "Each step can define a pre-request script and a test script. The pre-request script runs before sending; tests receive that step's response.",
+        ]),
+        section(
+          "Responses and files",
+          [
+            "Flow responses retain binary payloads. Images and PDFs can preview inline where supported, and each step has its own download button.",
+          ],
+          [],
+          [],
+          {
+            kind: "note",
+            title: "Shared cookies",
+            content:
+              "The application cookie jar is shared. A step can capture Set-Cookie for a compatible later step.",
+          },
+        ),
+        section(
+          "Flow files and results",
+          [],
+          [
+            "Import and export flows as .cflw files.",
+            "Exports can preserve environment placeholders or replace them with current values.",
+            "Save run results separately as JSON.",
+            "An imported flow file updates only when autosave was enabled for it.",
+          ],
+        ),
+      ],
+    ),
+    history: page(
+      "Request history",
+      "Automation",
+      "Reopen previous calls and remove entries you no longer need.",
+      ["history", "reopen", "status", "duration", "clear"],
+      [
+        section("Recorded information", [
+          "After a send, history stores method, URL, title, timestamp, status and duration when available, plus request data needed to reopen the call.",
+        ]),
+        section(
+          "Reopen and manage",
+          [],
+          [
+            "Select an item in the History panel to reopen its request.",
+            "Remove individual entries with their item action.",
+            "Clear the full history from the History menu.",
+            "Recent history can also appear in the native application menu.",
+          ],
+          [],
+          {
+            kind: "warning",
+            title: "Sensitive data",
+            content:
+              "History is local storage and may contain URLs, headers, or request values. Avoid real secrets in profiles or shared logs.",
+          },
+        ),
+      ],
+    ),
+    files: page(
+      "Files, autosave, and downloads",
+      "Data and organization",
+      "Understand supported file formats, autosave choices, and response downloads.",
+      ["file", ".creq", ".cwsk", ".cenv", ".cflw", "autosave", "download"],
+      [
+        section(
+          "Carteiro formats",
+          [],
+          [
+            ".creq: one or more HTTP requests.",
+            ".cwsk: workspace, folders, requests, environments, and flows.",
+            ".cenv: one environment and its variables.",
+            ".cflw: a flow and its steps.",
+          ],
+        ),
+        section(
+          "Autosave for opened files",
+          [
+            "Opening a supported file prompts you to enable autosave to that source or keep edits in memory only.",
+          ],
+          [
+            "The footer lists open files and their current save state.",
+            "It shows the last successful save time.",
+            "Editing any request, environment, or flow in an autosaved workspace writes the whole .cwsk.",
+            "Exporting through a Save dialog creates a new file; it does not silently replace another open file.",
+          ],
+        ),
+        section(
+          "Download responses",
+          [
+            "Binary response bytes are preserved. Desktop downloads use a save dialog; browser preview downloads use the browser download mechanism.",
+          ],
+          [
+            "Content-Disposition filename is preferred.",
+            "If absent, the extension is derived from Content-Type.",
+            "Text responses can also be downloaded.",
+            "Flow results provide downloads per step.",
+          ],
+        ),
+      ],
+    ),
+    "code-snippets": page(
+      "Code snippets",
+      "Tools",
+      "Generate integration examples from the active request.",
+      ["code", "snippet", "cURL", "Fetch", "Axios", "Python"],
+      [
+        section(
+          "Generate a snippet",
+          [],
+          [],
+          [
+            "Open a request.",
+            "Open the Code panel on the right.",
+            "Choose cURL, JavaScript Fetch, JavaScript Axios, or Python Requests.",
+            "Copy the generated example into your client or documentation.",
+          ],
+        ),
+        section(
+          "Placeholders and resolved values",
+          [
+            "Replace Variables with its values controls whether snippets keep {{placeholders}} or use values from the active environment.",
+          ],
+          [],
+          [],
+          {
+            kind: "warning",
+            title: "Review secrets",
+            content:
+              "Snippets can contain tokens, API keys, or environment data. Inspect them before sharing or committing.",
+          },
+        ),
+        section(
+          "Limitations",
+          [],
+          [
+            "Snippets include supported request URL, method, headers, authentication, and body.",
+            "The local cookie jar is not exported as browser credentials.",
+            "Review client-specific body serialization and options before production use.",
+          ],
+        ),
+      ],
+    ),
+    preferences: page(
+      "Interface and preferences",
+      "Reference",
+      "Customize appearance, language, and menus without changing open requests.",
+      ["preferences", "theme", "dark", "light", "language", "fullscreen"],
+      [
+        section("Theme and language", [
+          "Use View in the header or the footer controls to choose dark, light, or system theme and change the interface language. Preferences are stored locally.",
+        ]),
+        section(
+          "Menus and commands",
+          [],
+          [
+            "The Carteiro menu contains About and Documentation.",
+            "Domain menus group request, workspace, environment, flow, and history commands.",
+            "On desktop, supported commands show Cmd/Ctrl shortcuts.",
+            "The native Window menu includes Documentation, minimize, and close-window commands.",
+          ],
+        ),
+        section("Panels", [
+          "Collapse the left sidebar when you need room. The Code panel generates snippets for the active request. The footer shows request/workspace/environment state and available runtime metrics.",
+        ]),
+      ],
+    ),
+    security: page(
+      "Privacy and security",
+      "Reference",
+      "Understand where credentials and data are kept and how to reduce exposure.",
+      [
+        "privacy",
+        "security",
+        "credentials",
+        "token",
+        "cookie",
+        "localStorage",
+        "TLS",
+      ],
+      [
+        section(
+          "Local storage",
+          [],
+          [
+            "Tabs, workspaces, environments, history, and the cookie jar are stored locally.",
+            "Cookie data is not automatically exported into .cwsk.",
+            "Files with autosave enabled are written directly to their selected source path.",
+            "The web preview uses browser storage; the desktop app uses its WebView profile storage.",
+          ],
+        ),
+        section(
+          "Recommended practices",
+          [],
+          [],
+          [
+            "Use separate environments for development, staging, and production.",
+            "Prefer short-lived credentials with the minimum required scope.",
+            "Review .creq and .cwsk files before sharing them.",
+            "Use HTTPS and a controlled sandbox for examples.",
+            "Clear test cookies, history, and tokens when finished.",
+          ],
+        ),
+        section("Client boundaries", [
+          "Carteiro is an API client, not a secret vault or isolated browser. Security also depends on the local profile, exported files, and the endpoints you access.",
+        ]),
+      ],
+    ),
+    troubleshooting: page(
+      "Troubleshooting",
+      "Reference",
+      "Diagnose transport, variable, file, cookie, and preview issues.",
+      [
+        "error",
+        "troubleshooting",
+        "TLS",
+        "timeout",
+        "variable",
+        "cookie",
+        "PDF",
+        "preview",
+        "autosave",
+      ],
+      [
+        section(
+          "A request fails before a status is returned",
+          [],
+          [
+            "Check the URL scheme, hostname, and final URL after variable resolution.",
+            "Confirm network access and a valid TLS certificate.",
+            "Review manual Host, Accept-Encoding, or Content-Length headers; transport-managed conflicts are filtered.",
+            "Inspect the response error and the method/URL used.",
+          ],
+        ),
+        section(
+          "A variable was not resolved",
+          [],
+          [
+            "Confirm the correct environment is active.",
+            "Check exact key spelling, enabled state, and {{variable}} syntax.",
+            "Variables in headers, URL, body, and auth are resolved before sending.",
+            "Review pre-request scripts that may update environment values.",
+          ],
+        ),
+        section(
+          "Cookies or previews are missing",
+          [],
+          [],
+          [
+            "Confirm the response contains Set-Cookie or the expected Content-Type.",
+            "Check cookie domain, path, expiry, Secure, and enabled state.",
+            "Secure cookies require HTTPS; expired cookies are removed.",
+            "PDF preview depends on WebView support; use Download if needed.",
+            "For binary responses, inspect MIME and byte size before downloading.",
+          ],
+        ),
+        section(
+          "Autosave did not update a file",
+          [],
+          [
+            "Check the footer state: Auto-save or Memory only.",
+            "Wait for pending/writing to finish and check the last-saved time.",
+            "Confirm write permission and that the file is not read-only.",
+            "An autosaved workspace is rewritten after edits to any child request, environment, or flow.",
+          ],
+        ),
+      ],
+    ),
+  },
+};

@@ -1,71 +1,96 @@
-# PROGRESS.md
+# Progresso do Carteiro
 
-## Onde Estamos (Estado Atual do Projeto)
+## Estado atual
 
-- [x] **Estrutura base do app desktop**: Aplicação criada com Vue 3 + Tauri, com shell principal, layout multi-panel e tema escuro consistente.
-- [x] **Requisições HTTP funcionais**: suporte a métodos como `GET`, `POST`, `PUT`, `PATCH` e `DELETE`, com envio direto e tratamento de resposta/erro.
-- [x] **Parâmetros e headers dinâmicos**: tabela reativa para query params, headers e autenticação, com atualização em tempo real no fluxo da requisição.
-- [x] **Painel de resposta avançado**: status HTTP, tempo, preview HTML, body formatado e busca por conteúdo dentro da resposta.
-- [x] **Autenticação por requisição**: suporte a `Bearer Token`, `Basic Auth` e `API Key` com injeção automática dos cabeçalhos corretos.
-- [x] **Workspaces e organização local**: criação de workspaces, pastas, requests salvas e navegação por histórico e coleções.
-- [x] **Ambientes e variáveis de ambiente**: gerenciamento de variáveis persistidas por contexto, com reaproveitamento em requisições e exportações.
-- [x] **Histórico e reuso de cadastros**: seleção de requisições recentes e abertura de demandas salvas diretamente no fluxo principal do app.
-- [x] **Exportação de código**: geração de snippets para cURL, JavaScript e Python, com painel lateral dedicado para cópia rápida.
-- [x] **Gestão de abas rica**: adição, fechamento, duplicação, renomeação, rolagem e reordenação de abas por contexto menu.
-- [x] **Menu de contexto com submenus**: suporte a ações de mover abas para `before` e `after` outras abas abertas, com indicadores visuais e scroll interno quando necessário.
-- [x] **Menu contextual de workspaces e requests**: ações de mover, remover e reorganizar itens de request dentro de pastas ou entre elementos do workspace.
-- [x] **Experiência desktop refinada**: ícones personalizados, branding do app e cabeçalho do app com logo do projeto.
-- [x] **Ajustes de UX**: menus colapsáveis, overflow em contextos longos, layout responsivo e comportamento de fechamento mais consistente.
+O Carteiro já oferece um fluxo desktop funcional para configurar e enviar requests HTTP, inspecionar respostas, organizar trabalho por projeto e automatizar sequências de chamadas. Dados de trabalho e preferências ficam no perfil local da aplicação; arquivos do Carteiro podem ser abertos e, quando autorizado, atualizados por autosave.
 
----
+## Funcionalidades concluídas
 
-## O que foi adicionado recentemente
+### Cliente HTTP
 
-- **Reordenação de abas por contexto**: as abas agora podem ser movidas antes ou depois de outras abas abertas sem sair do menu de contexto.
-- **Submenus expansíveis em menus de contexto**: a experiência passou a suportar navegação mais clara em listas longas, com expansão por clique e scroll interno quando necessário.
-- **Workspaces e collection-like organization**: melhor organização de requests em estruturas de projeto e pastas.
-- **Indicadores visuais de coleção**: abas e itens com marcação visual quando vinculados a uma origem de coleção/save.
-- **Branding do app**: o logo do projeto foi incorporado ao cabeçalho e ao ícone do aplicativo.
-- **README e documentação**: descrição mais completa da aplicação, stack tecnológica e instruções de uso/download de binários.
+- [x] Envio de `GET`, `POST`, `PUT`, `PATCH` e `DELETE` por backend Rust com `reqwest`.
+- [x] Configuração de URL, query params, headers, autenticação e body JSON, texto ou URL-encoded.
+- [x] Resolução de variáveis `{{chave}}` do ambiente ativo na preparação de requests.
+- [x] Scripts pre-request e scripts de teste com acesso controlado a variáveis e resposta.
+- [x] Autenticação Bearer, JWT Bearer, OAuth 2.0 por token, Basic, API Key e Digest; há campos adicionais para outros esquemas que precisam ser validados contra os provedores de uso.
+- [x] Headers automáticos e gerados pelo transporte, com controles para evitar overrides incompatíveis.
 
----
+### Respostas e cookies
 
-## Próximos Passos Planejados
+- [x] Exibição de status, duração, headers e body, com formatação, cópia e busca.
+- [x] Preview HTML e de imagens, além de viewer PDF conforme suporte do WebView.
+- [x] Preservação de respostas binárias, identificação de MIME/tamanho e download de respostas.
+- [x] Cookie jar local com captura de `Set-Cookie` e envio conforme domínio, path, segurança e expiração.
 
-1. **Persistência real do estado do app**
-   - salvar workspaces, tabs, histórico e ambientes em disco
-   - restaurar automaticamente o estado ao abrir o aplicativo
+### Organização e automação
 
-2. **Melhor gerenciamento de collections e imports**
-   - exportação/serialização mais robusta de coleções
-   - importação de JSON/collection formats externos
-   - sincronização visual entre requisições salvas e abas ativas
+- [x] Workspaces com pastas, requests salvas, ambientes e flows.
+- [x] Sincronização de alterações entre requests salvas e abas vinculadas.
+- [x] Abas múltiplas, independentes e reordenáveis, com criação, duplicação, renomeação e ações de fechamento.
+- [x] Histórico persistido localmente com reabertura e remoção individual ou total.
+- [x] Ambientes persistidos localmente, seleção do ambiente ativo e edição de variáveis.
+- [x] Flows sequenciais baseados em requests da coleção, com delay, repetição, pausa, retomada, parada e resultados por etapa.
+- [x] Geração de snippets cURL, JavaScript Fetch, JavaScript Axios e Python Requests.
 
-3. **Expansão de autenticação e protocolos**
-   - suporte a OAuth, client credentials e cookies por requisição
-   - manutenção de sessões e tokens reutilizáveis
+### Arquivos, desktop e preferências
 
-4. **Tipagem e editor de payloads mais avançados**
-   - suporte a `multipart/form-data`, `x-www-form-urlencoded` e arquivos
-   - validação visual e formatação para JSON/XML/Texto
+- [x] Formatos próprios `.creq`, `.cwsk`, `.cenv` e `.cflw` para requests, workspaces, ambientes e flows.
+- [x] Autosave opcional no arquivo de origem importado, com estado de gravação indicado na interface.
+- [x] Exportação de resultados de flows em JSON e download de respostas.
+- [x] Preferências locais de tema claro, escuro ou do sistema e suporte de interface a seis idiomas.
+- [x] Menus de aplicação e menus nativos, métricas disponíveis na barra de status e integração desktop com Tauri 2.
 
-5. **Resposta e desenvolvimento de preview**
-   - download de arquivos retornados
-   - preview de imagens, PDFs e respostas binárias
-   - comparador de respostas e histórico de execução
+## Trabalho recente no repositório
 
-6. **Qualidade de vida e produtividade**
-   - atalhos de teclado para navegação entre abas e envio de requests
-   - filtros por workspace, método, status e texto
-   - melhorias nas ações de duplicação, organização e busca
+- [x] Extraída de `App.vue` a responsabilidade de importar/exportar workspaces e registrar sessões de arquivo para `useWorkspaceFileHandler`.
+- [x] Atualizado o contrato de `useFlowActions` para declarar o `workspaces` que já era usado na implementação.
+- [x] Adicionado `docs/source-tree.md` com as árvores das pastas `src` e `src-tauri`, sem os artefatos gerados de `target`.
+- [x] Ampliado o README para descrever funcionalidades atuais, formatos, armazenamento local, ressalvas de segurança e instruções de desenvolvimento.
 
-7. **Entrega e distribuição**
-   - preparação para releases mais estáveis
-   - geração de binários por plataforma com notas de versão
-   - revisão de compatibilidade e regressões antes do próximo release
+## Distribuição e releases\*\*
 
----
+- [x] Automatizar builds e empacotamento para macOS, Windows e Linux.
+- [x] Publicar notas de versão, instruções de atualização e matriz de compatibilidade.
 
-## Resumo
+## Próximas melhorias propostas
 
-O projeto já consolidou o fluxo principal de cliente HTTP desktop e passou a focar em organização, produtividade e estabilidade operacional. A próxima etapa é transformar a base funcional em uma ferramenta mais robusta, persistente e pronta para uso diário com melhor ergonomia, coleções e distribuição.
+Estas são sugestões para priorização, não funcionalidades já disponíveis.
+
+1. **Testes automatizados de interface e integração**
+   - Cobrir envio de requests, resolução de variáveis, autenticação, cookies, autosave e execução de flows.
+   - Criar fixtures e um servidor HTTP local controlado para os cenários de integração.
+   - Adicionar checagens de lint e tipos ao fluxo de contribuição.
+
+2. **Completar e validar autenticações avançadas**
+   - Verificar cobertura real de OAuth 1.0, Hawk, AWS Signature, NTLM e EdgeGrid contra implementações de referência.
+   - Melhorar validação dos campos e mensagens de erro por provedor.
+
+3. **Mais formatos de corpo e envio de arquivos**
+   - Avaliar `multipart/form-data`, upload de arquivos e edição de formulários URL-encoded mais rica.
+   - Adicionar validação de JSON e suporte de visualização para XML.
+
+4. **Interoperabilidade de coleções**
+   - Estudar importação e exportação de formatos externos populares, preservando scripts, ambientes e autenticação quando possível.
+   - Documentar claramente diferenças e dados que não possam ser convertidos.
+
+5. **Ferramentas de análise de respostas**
+   - Comparar respostas de execuções diferentes.
+   - Oferecer filtros adicionais para histórico e resultados de flows.
+   - Facilitar a exportação e revisão de resultados de testes.
+
+6. **Segurança e proteção de dados locais**
+   - Avaliar integração com o armazenamento seguro do sistema operacional para segredos.
+   - Oferecer avisos ou opções de limpeza de credenciais em histórico e arquivos exportados.
+
+7. **Manutenção arquitetural**
+   - Continuar reduzindo responsabilidades de `App.vue` e de componentes extensos, extraindo coordenação por domínio.
+   - Melhorar a tipagem de modelos que ainda usam `any`, especialmente requests salvas, scripts e resultados de flows.
+   - Manter a documentação da árvore e dos contratos atualizada com alterações estruturais.
+
+## Observações
+
+- Dados como requests, workspaces, ambientes, histórico e cookies são locais ao perfil da aplicação; não há sincronização em nuvem descrita como funcionalidade atual.
+- Cookies não são incluídos nos arquivos exportados.
+- Autosave altera diretamente o arquivo de origem quando habilitado; mantenha cópias de segurança de arquivos importantes.
+- O Carteiro não é um cofre de segredos. Revise credenciais antes de compartilhar arquivos, snippets ou histórico.
+- O projeto não declara atualmente uma suíte de testes automatizados de frontend ou um script dedicado de typecheck no `package.json`.

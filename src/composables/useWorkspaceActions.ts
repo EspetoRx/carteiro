@@ -1,10 +1,15 @@
-import { ref, computed } from "vue";
-import type { Workspace, SavedRequest, Folder } from "../types/sidebar";
+/* src/composables/useWorkspaceActions.ts */
+import { ref } from "vue";
+import type { Workspace } from "../types/sidebar";
 import type { HttpMethod } from "../types/http";
 
+// Estado compartilhado globalmente para evitar isolamento entre instâncias
+const isCreateWorkspaceModalOpen = ref(false);
+const workspaceToDelete = ref<Workspace | null>(null);
+
 export function useWorkspaceActions(
-  emit: (event: any, ...args: any[]) => void,
-  getActiveWorkspaceId: () => string,
+  emit?: (event: any, ...args: any[]) => void,
+  getActiveWorkspaceId?: () => string,
 ) {
   const showNewRequestInput = ref(false);
   const newRequestName = ref("New Request");
@@ -17,6 +22,24 @@ export function useWorkspaceActions(
 
   const folderToDelete = ref<{ id: string; name: string } | null>(null);
   const requestToDelete = ref<{ id: string; name: string } | null>(null);
+
+  function promptDeleteWorkspace(workspace: Workspace) {
+    closeAllInline();
+    workspaceToDelete.value = workspace;
+  }
+
+  function confirmDeleteWorkspace() {
+    if (workspaceToDelete.value) {
+      if (emit) {
+        emit("delete-workspace", workspaceToDelete.value.id);
+      }
+      workspaceToDelete.value = null;
+    }
+  }
+
+  function cancelDeleteWorkspace() {
+    workspaceToDelete.value = null;
+  }
 
   function closeAllInline() {
     showNewRequestInput.value = false;
@@ -44,11 +67,13 @@ export function useWorkspaceActions(
     const nameTrimmed = newFolderName.value.trim();
     if (!nameTrimmed) return;
 
-    emit("create-folder", {
-      workspaceId: getActiveWorkspaceId(),
-      parentId: pendingParentId.value,
-      name: nameTrimmed,
-    });
+    if (emit && getActiveWorkspaceId) {
+      emit("create-folder", {
+        workspaceId: getActiveWorkspaceId(),
+        parentId: pendingParentId.value,
+        name: nameTrimmed,
+      });
+    }
 
     cancelCreateFolder();
   }
@@ -80,12 +105,14 @@ export function useWorkspaceActions(
     const nameTrimmed = newRequestName.value.trim();
     if (!nameTrimmed) return;
 
-    emit("create-request", {
-      workspaceId: getActiveWorkspaceId(),
-      folderId: pendingFolderId.value,
-      name: nameTrimmed,
-      method: newRequestMethod.value,
-    });
+    if (emit && getActiveWorkspaceId) {
+      emit("create-request", {
+        workspaceId: getActiveWorkspaceId(),
+        folderId: pendingFolderId.value,
+        name: nameTrimmed,
+        method: newRequestMethod.value,
+      });
+    }
 
     cancelCreateRootRequest();
   }
@@ -102,7 +129,7 @@ export function useWorkspaceActions(
   }
 
   function confirmDeleteFolder() {
-    if (folderToDelete.value) {
+    if (folderToDelete.value && emit && getActiveWorkspaceId) {
       emit("delete-folder", {
         workspaceId: getActiveWorkspaceId(),
         folderId: folderToDelete.value.id,
@@ -121,7 +148,7 @@ export function useWorkspaceActions(
   }
 
   function confirmDeleteRequest() {
-    if (requestToDelete.value) {
+    if (requestToDelete.value && emit && getActiveWorkspaceId) {
       emit("delete-request", {
         workspaceId: getActiveWorkspaceId(),
         requestId: requestToDelete.value.id,
@@ -135,6 +162,7 @@ export function useWorkspaceActions(
   }
 
   return {
+    isCreateWorkspaceModalOpen,
     showNewRequestInput,
     newRequestName,
     newRequestMethod,
@@ -142,6 +170,10 @@ export function useWorkspaceActions(
     newFolderName,
     folderToDelete,
     requestToDelete,
+    workspaceToDelete,
+    promptDeleteWorkspace,
+    confirmDeleteWorkspace,
+    cancelDeleteWorkspace,
     handleCreateRootFolder,
     handleCreateSubfolder,
     confirmCreateFolder,

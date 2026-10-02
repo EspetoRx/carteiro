@@ -696,3 +696,12 @@ html[data-theme="light"] .about-dialog .about-action:hover {
   transform: translateY(-1px);
   filter: brightness(1.04);
 }
+
+/* Hover padrão dos botões de ícone dos painéis laterais */
+html[data-theme="light"] .workspace-actions-bar .action-btn:hover,
+html[data-theme="light"] .folder-actions .tiny-btn:not(.danger):hover,
+html[data-theme="light"] .icon-btn-danger:hover,
+html[data-theme="light"] .history-delete-btn:hover {
+  background: #e9eef2 !important;
+  color: var(--text-main) !important;
+}

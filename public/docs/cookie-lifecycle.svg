@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="230" viewBox="0 0 960 230" role="img" aria-labelledby="title desc">
+  <title id="title">Cookie lifecycle</title>
+  <desc id="desc">A response Set-Cookie is stored in the local jar, matched by URL rules, and sent as a Cookie header on a later request.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6" fill="none" stroke="#6a91b8" stroke-width="1.5"/></marker>
+    <style>
+      .bg{fill:#101923}.node{fill:#182635;stroke:#34516d;stroke-width:1.5}.jar{fill:#183331;stroke:#3a8176;stroke-width:1.5}.rule{fill:#30261b;stroke:#a27940;stroke-width:1.5}.title{font:600 15px system-ui,sans-serif;fill:#e7f0f7}.small{font:12px system-ui,sans-serif;fill:#aebfce}.line{stroke:#6a91b8;stroke-width:2;marker-end:url(#arrow)}.kicker{font:11px system-ui,sans-serif;letter-spacing:1px;fill:#77b4d9}
+    </style>
+  </defs>
+  <rect class="bg" width="960" height="230" rx="12"/>
+  <text class="kicker" x="28" y="34">COOKIE JAR</text>
+  <g transform="translate(40 66)"><rect class="node" width="200" height="112" rx="8"/><text class="title" x="16" y="33">HTTP response</text><text class="small" x="16" y="60">Set-Cookie: sid=...</text><text class="small" x="16" y="82">Domain · Path · Secure</text></g>
+  <path class="line" d="M246 122h56"/>
+  <g transform="translate(310 66)"><rect class="jar" width="190" height="112" rx="8"/><text class="title" x="16" y="33">Local cookie jar</text><text class="small" x="16" y="60">Persist · edit · disable</text><text class="small" x="16" y="82">Expires · SameSite</text></g>
+  <path class="line" d="M506 122h56"/>
+  <g transform="translate(570 66)"><rect class="rule" width="170" height="112" rx="8"/><text class="title" x="16" y="33">Match URL</text><text class="small" x="16" y="60">Host and Path</text><text class="small" x="16" y="82">HTTPS and expiry</text></g>
+  <path class="line" d="M746 122h42"/>
+  <g transform="translate(796 66)"><rect class="node" width="132" height="112" rx="8"/><text class="title" x="14" y="33">Next request</text><text class="small" x="14" y="62">Cookie: sid=...</text><text class="small" x="14" y="84">Manual or Flow</text></g>
+</svg>

@@ -1,19 +1,39 @@
 <!-- src/App.vue -->
 <script setup lang="ts">
-import AppHeader from "./components/AppHeader.vue";
-import TabBar from "./components/TabBar.vue";
-import RequestBar from "./components/RequestBar.vue";
-import RequestPanel from "./components/RequestPanel.vue";
-import ResponsePanel from "./components/ResponsePanel.vue";
-import ExportSidebar from "./components/ExportSidebar.vue";
-import LeftSidebar from "./components/LeftSidebar.vue";
-import FlowsPanel from "./components/sidebar/FlowsPanel.vue";
+import AppHeader from "./components/layout/AppHeader.vue";
+import TabBar from "./components/layout/TabBar.vue";
+import RequestBar from "./components/requests/RequestBar.vue";
+import RequestPanel from "./components/requests/RequestPanel.vue";
+import ResponsePanel from "./components/requests/ResponsePanel.vue";
+import ExportSidebar from "./components/layout/ExportSidebar.vue";
+import LeftSidebar from "./components/layout/LeftSidebar.vue";
+import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
+import AppStatusBar from "./components/layout/AppStatusBar.vue";
+import EmptyStateView from "./components/common/EmptyStateView.vue";
+
+// Importações dos modais que estavam faltando na raiz do DOM
+import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
+import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
+import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
+import AboutModal from "./components/modals/AboutModal.vue";
+import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
+import DocumentationView from "./components/layout/DocumentationView.vue";
+
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { useI18n, type Locale } from "./i18n";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
+import { useEnvironmentActions } from "./composables/useEnvironmentActions";
+import { useFlowActions } from "./composables/useFlowActions";
+import FlowDeleteModal from "./components/modals/FlowDeleteModal.vue";
+import { useWorkspaceActions } from "./composables/useWorkspaceActions";
+import { useSystemMetrics } from "./composables/useSystemMetrics";
+import { useAppTheme } from "./composables/useAppTheme";
+import AlertModal from "./components/modals/AlertModal.vue";
+import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
 
 const {
   tabs,
@@ -44,6 +64,7 @@ const {
   openFlow,
   handleSaveTabToCollection,
   clearHistory,
+  removeHistoryItem,
   history,
   handleSend,
   saveRequestToFile,
@@ -60,32 +81,77 @@ const {
   handleSaveRequest,
   confirmSaveRequest,
   activeRun,
-  isFlowRunning,
 } = useAppState();
-const { activeEnvironment } = useEnvironments();
+
+const {
+  activeEnvironment,
+  environments: globalEnvironments,
+  activeEnvId: globalActiveEnvId,
+} = useEnvironments();
+const {
+  openModal,
+  openDeleteActive,
+  openDeleteById,
+  exportActiveEnvironment,
+  exportEnvironmentById,
+  cycleEnvironment,
+  importEnvironmentFromFile,
+} = useEnvironmentActions();
+
+const {
+  flows,
+  flowToDelete,
+  createFlow,
+  importFlow,
+  exportFlowById,
+  promptDeleteFlow,
+  cancelDeleteFlow,
+  confirmDeleteFlow,
+} = useFlowActions({ workspaces, activeWorkspaceId, tabs, openFlow, closeTab });
+// Conectando com as ações e estados compartilhados do workspace
+const {
+  isCreateWorkspaceModalOpen,
+  workspaceToDelete,
+  promptDeleteWorkspace,
+  cancelDeleteWorkspace,
+} = useWorkspaceActions();
+
+const { themeMode, setTheme } = useAppTheme();
+const { t, locale, setLocale, nativeMenuLabels } = useI18n();
+const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
+const {
+  importWorkspaceFromFile: triggerImportFromHeader,
+  exportActiveWorkspace: triggerExportWorkspaceFromHeader,
+  handleWorkspaceImport,
+} = useWorkspaceFileHandler({
+  workspaces,
+  activeWorkspaceId,
+  environments,
+  activeEnvId,
+  importWorkspace: handleImportWorkspace,
+});
 
 let unlistenNativeMenu: UnlistenFn | undefined;
-const themeMode = ref<"dark" | "light" | "system">("system");
-const memoryUsage = ref<number | null>(null);
-const cpuUsage = ref<number | null>(null);
-const storageUsage = ref<number | null>(null);
 const isAboutOpen = ref(false);
-let memoryTimer: number | undefined;
-let systemThemeMedia: MediaQueryList | undefined;
+const isCookieManagerOpen = ref(false);
+const isDocumentationOpen = ref(false);
+const isAlertModalOpen = ref(false);
+const alertMessage = ref("");
+const alertTitle = ref("");
 
 const requestStatus = computed(() => {
   if (activeRun.value) {
     if (activeRun.value.status === "running") {
-      return { label: "Running flow...", state: "loading" };
+      return { label: t("status.flowRunning"), state: "loading" };
     }
     if (activeRun.value.status === "paused") {
-      return { label: "Flow paused", state: "loading" };
+      return { label: t("status.flowPaused"), state: "loading" };
     }
     if (activeRun.value.status === "completed") {
-      return { label: "Run completed", state: "success" };
+      return { label: t("status.runCompleted"), state: "success" };
     }
     if (activeRun.value.status === "stopped") {
-      return { label: "Run stopped", state: "error" };
+      return { label: t("status.runStopped"), state: "error" };
     }
   }
 
@@ -93,92 +159,37 @@ const requestStatus = computed(() => {
     activeTab.value?.loading ||
     activeTab.value?.progressState === "loading"
   ) {
-    return { label: "Sending request...", state: "loading" };
+    return { label: t("status.sending"), state: "loading" };
   }
   if (activeTab.value?.progressState === "error" || activeTab.value?.errorMsg) {
-    return { label: "Request failed", state: "error" };
+    return { label: t("status.failed"), state: "error" };
   }
   if (
     activeTab.value?.progressState === "success" ||
     activeTab.value?.response
   ) {
-    return { label: "Request completed", state: "success" };
+    return { label: t("status.completed"), state: "success" };
   }
-  return { label: "Ready", state: "ready" };
+  return { label: t("status.ready"), state: "ready" };
 });
 
-function applyTheme() {
-  const prefersLight = systemThemeMedia?.matches ?? false;
-  const theme =
-    themeMode.value === "system"
-      ? prefersLight
-        ? "light"
-        : "dark"
-      : themeMode.value;
-  document.documentElement.dataset.theme = theme;
+function executeDeleteWorkspace() {
+  if (workspaceToDelete.value) {
+    handleDeleteWorkspace(workspaceToDelete.value.id);
+    cancelDeleteWorkspace();
+  }
 }
 
-function setTheme(mode: "dark" | "light" | "system") {
-  themeMode.value = mode;
-  localStorage.setItem("carteiro-theme", mode);
-  applyTheme();
-}
-
-function handleSystemThemeChange() {
-  if (themeMode.value === "system") applyTheme();
+function executeCreateWorkspace(name: string) {
+  handleCreateWorkspace(name);
+  isCreateWorkspaceModalOpen.value = false; // Fecha o modal após criar
 }
 
 function openAbout() {
   isAboutOpen.value = true;
 }
 
-function getLocalStorageUsage(): number {
-  let total = 0;
-  for (let index = 0; index < localStorage.length; index += 1) {
-    const key = localStorage.key(index) || "";
-    total += new Blob([key, localStorage.getItem(key) || ""]).size;
-  }
-  return total;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
-
-async function updateResourceUsage() {
-  const [memoryResult, cpuResult, storageResult] = await Promise.allSettled([
-    invoke<number>("get_memory_usage"),
-    invoke<number>("get_cpu_usage"),
-    navigator.storage?.estimate?.(),
-  ]);
-
-  memoryUsage.value =
-    memoryResult.status === "fulfilled" ? memoryResult.value : null;
-  cpuUsage.value = cpuResult.status === "fulfilled" ? cpuResult.value : null;
-  storageUsage.value =
-    storageResult.status === "fulfilled" &&
-    storageResult.value?.usage !== undefined
-      ? storageResult.value.usage
-      : getLocalStorageUsage();
-}
-
 onMounted(async () => {
-  const storedTheme = localStorage.getItem("carteiro-theme");
-  if (
-    storedTheme === "dark" ||
-    storedTheme === "light" ||
-    storedTheme === "system"
-  ) {
-    themeMode.value = storedTheme;
-  }
-  systemThemeMedia = window.matchMedia("(prefers-color-scheme: light)");
-  systemThemeMedia.addEventListener("change", handleSystemThemeChange);
-  applyTheme();
-  await updateResourceUsage();
-  memoryTimer = window.setInterval(updateResourceUsage, 5000);
-
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
       switch (event.payload) {
@@ -203,8 +214,59 @@ onMounted(async () => {
         case "native-menu:save-to-collection":
           handleSaveTabToCollection(activeTabId.value);
           break;
+        case "native-menu:new-workspace":
+          isCreateWorkspaceModalOpen.value = true;
+          break;
+        case "native-menu:import-workspace":
+          triggerImportFromHeader();
+          break;
+        case "native-menu:export-workspace":
+          triggerExportWorkspaceFromHeader();
+          break;
+        case "native-menu:delete-workspace":
+          if (workspaces.value.length <= 1) {
+            alertTitle.value = "Cannot Delete Workspace";
+            alertMessage.value =
+              "You must have at least one workspace. The last workspace cannot be deleted.";
+            isAlertModalOpen.value = true;
+            return;
+          }
+          const activeWs = workspaces.value.find(
+            (w) => w.id === activeWorkspaceId.value,
+          );
+          if (activeWs) {
+            promptDeleteWorkspace(activeWs);
+          }
+          break;
         case "native-menu:about-carteiro":
           openAbout();
+          break;
+        case "native-menu:cookie-manager":
+          isCookieManagerOpen.value = true;
+          break;
+        case "native-menu:open-documentation":
+          isDocumentationOpen.value = true;
+          break;
+        case "native-menu:new-environment":
+          openModal("create");
+          break;
+        case "native-menu:add-variable":
+          openModal("add-variable");
+          break;
+        case "native-menu:import-environment":
+          importEnvironmentFromFile();
+          break;
+        case "native-menu:export-active-environment":
+          exportActiveEnvironment();
+          break;
+        case "native-menu:next-environment":
+          cycleEnvironment(1);
+          break;
+        case "native-menu:previous-environment":
+          cycleEnvironment(-1);
+          break;
+        case "native-menu:delete-active-environment":
+          openDeleteActive();
           break;
         case "native-menu:theme-dark":
           setTheme("dark");
@@ -215,32 +277,109 @@ onMounted(async () => {
         case "native-menu:theme-system":
           setTheme("system");
           break;
+        case "native-menu:new-flow":
+          createFlow();
+          break;
+        case "native-menu:import-flow":
+          importFlow();
+          break;
+        case "native-menu:clear-history":
+          clearHistory();
+          break;
+        default: {
+          const language = event.payload.match(/^native-menu:language-(.+)$/);
+          if (language) {
+            setLocale(language[1] as Locale);
+            break;
+          }
+          const [, action, id] =
+            event.payload.match(/^native-menu:([a-z-]+):(.+)$/) || [];
+          if (!id) break;
+          if (action === "export-environment") exportEnvironmentById(id);
+          else if (action === "delete-environment") openDeleteById(id);
+          else if (action === "export-flow") exportFlowById(id);
+          else if (action === "delete-flow") promptDeleteFlow(id);
+          else if (action === "delete-history") removeHistoryItem(id);
+          break;
+        }
       }
     });
   } catch {
-    // The web preview does not expose Tauri's native event bridge.
+    // Web preview fallback
   }
 });
 
 onUnmounted(() => {
   unlistenNativeMenu?.();
-  systemThemeMedia?.removeEventListener("change", handleSystemThemeChange);
-  if (memoryTimer) window.clearInterval(memoryTimer);
 });
 
-// No <script setup> do src/App.vue
+watch(
+  locale,
+  async () => {
+    try {
+      await invoke("set_native_menu_labels", { labels: nativeMenuLabels() });
+    } catch {
+      // Web preview fallback
+    }
+  },
+  { immediate: true },
+);
+
+watch(
+  () => [
+    flows.value.map((flow) => ({ id: flow.id, name: flow.name })),
+    history.value.slice(0, 20).map((item) => item.id),
+  ],
+  async () => {
+    try {
+      await invoke("update_flow_menus", {
+        flows: flows.value.map((flow) => ({ id: flow.id, name: flow.name })),
+      });
+      await invoke("update_history_menu", {
+        items: history.value.slice(0, 20).map((item) => ({
+          id: item.id,
+          name: `${item.method} ${item.title || item.url || "Untitled request"}`,
+        })),
+        total: history.value.length,
+      });
+    } catch {
+      // Web preview fallback
+    }
+  },
+  { immediate: true, deep: true },
+);
+
+watch(
+  () => [
+    globalEnvironments.value.map((env) => ({ id: env.id, name: env.name })),
+    globalActiveEnvId.value,
+  ],
+  async () => {
+    try {
+      await invoke("update_environment_menus", {
+        environments: globalEnvironments.value.map((env) => ({
+          id: env.id,
+          name: env.name,
+        })),
+        hasActive: Boolean(activeEnvironment.value),
+      });
+    } catch {
+      // Web preview fallback
+    }
+  },
+  { immediate: true, deep: true },
+);
+
 watch(
   activeTab,
   (newTab) => {
     if (!newTab) return;
 
-    // Se a aba for um Flow, muda o sidebar para 'flows'
     if (newTab.flowId) {
       leftSidebarTab.value = "flows";
       return;
     }
 
-    // Se a aba for uma requisição salva com workspace definido
     if (newTab.savedRequestId && newTab.workspaceId) {
       leftSidebarTab.value = "workspaces";
       if (newTab.workspaceId !== activeWorkspaceId.value) {
@@ -258,6 +397,29 @@ watch(
       :tab-count="tabs.length"
       :can-save-to-collection="Boolean(activeTab && !activeTab.savedRequestId)"
       :theme-mode="themeMode"
+      :workspaces="workspaces"
+      :active-workspace-id="activeWorkspaceId"
+      :environments="globalEnvironments"
+      :active-env-id="globalActiveEnvId"
+      @select-env="globalActiveEnvId = $event"
+      @create-env="openModal('create')"
+      @add-variable="openModal('add-variable')"
+      @import-env="importEnvironmentFromFile"
+      @export-active-env="exportActiveEnvironment"
+      @export-env="exportEnvironmentById"
+      @delete-active-env="openDeleteActive"
+      @delete-env="openDeleteById"
+      @next-env="cycleEnvironment(1)"
+      @previous-env="cycleEnvironment(-1)"
+      :flows="flows"
+      :history="history"
+      @create-flow="createFlow"
+      @import-flow="importFlow"
+      @export-flow="exportFlowById"
+      @delete-flow="promptDeleteFlow"
+      @select-history="onSelectHistory"
+      @delete-history="removeHistoryItem"
+      @clear-history="clearHistory"
       @new-tab="addNewTab()"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
@@ -265,70 +427,30 @@ watch(
       @save="handleSaveRequest()"
       @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
+      :current-url="activeTab?.url || ''"
+      @cookie-manager="isCookieManagerOpen = true"
+      @documentation="isDocumentationOpen = true"
       @about="openAbout"
       @set-theme="setTheme"
+      @create-workspace="isCreateWorkspaceModalOpen = true"
+      @select-workspace="activeWorkspaceId = $event"
+      @import-workspace="triggerImportFromHeader"
+      @export-workspace="triggerExportWorkspaceFromHeader"
+      @delete-workspace="
+        () => {
+          const activeWs = workspaces.find((w) => w.id === activeWorkspaceId);
+          if (activeWs) promptDeleteWorkspace(activeWs);
+        }
+      "
     />
 
-    <div
-      v-if="isAboutOpen"
-      class="about-overlay"
-      @click.self="isAboutOpen = false"
-    >
-      <section class="about-dialog" role="dialog" aria-modal="true">
-        <button
-          class="about-close"
-          type="button"
-          aria-label="Close About Carteiro"
-          title="Close"
-          @click="isAboutOpen = false"
-        >
-          x
-        </button>
-        <img class="about-logo" src="./assets/carteiro.png" alt="Carteiro" />
-        <h1>Carteiro</h1>
-        <span class="about-version">Version 0.2.1</span>
-        <p>
-          A desktop HTTP client for sending requests, managing environments, and
-          automating API checks with scripts.
-        </p>
-        <button class="about-action" type="button" @click="isAboutOpen = false">
-          Close
-        </button>
-      </section>
-    </div>
+    <DocumentationView
+      v-if="isDocumentationOpen"
+      @close="isDocumentationOpen = false"
+    />
 
-    <div
-      v-if="isSaveWithVariablesModalOpen"
-      class="save-choice-overlay"
-      @click="isSaveWithVariablesModalOpen = false"
-    >
-      <div class="save-choice-modal" @click.stop>
-        <div class="save-choice-header">
-          <h3>Environment variables detected</h3>
-          <p>
-            This request contains environment variables. Choose how to export
-            it.
-          </p>
-        </div>
-
-        <div class="save-choice-actions">
-          <button
-            class="save-choice-primary"
-            @click="confirmSaveRequest('preserve')"
-          >
-            Export keeping variables
-          </button>
-          <button
-            class="save-choice-secondary"
-            @click="confirmSaveRequest('values')"
-          >
-            Export with resolved values
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="main-body-container">
+    <div v-else class="main-body-container">
+      <!-- No template do src/App.vue -->
       <LeftSidebar
         v-model:active-tab="leftSidebarTab"
         v-model:is-open="isLeftSidebarOpen"
@@ -341,9 +463,10 @@ watch(
         :initial-flow-id="activeTab?.flowId"
         :initial-request-id="activeTab?.savedRequestId"
         @select-history="onSelectHistory"
+        @delete-history="removeHistoryItem"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
-        @create-workspace="handleCreateWorkspace"
+        @create-workspace="isCreateWorkspaceModalOpen = true"
         @delete-workspace="handleDeleteWorkspace"
         @create-folder="handleCreateFolder"
         @delete-folder="handleDeleteFolder"
@@ -352,12 +475,14 @@ watch(
         @delete-request="handleDeleteRequest"
         @select-env="activeEnvId = $event"
         @open-flow="openFlow"
-        @import-workspace="handleImportWorkspace"
+        @import-workspace="handleWorkspaceImport"
+        @export-workspace="triggerExportWorkspaceFromHeader"
         @close-tab="closeTab"
       />
 
       <div class="content-container">
         <TabBar
+          v-if="tabs.length > 0"
           :tabs="tabs"
           :active-tab-id="activeTabId"
           :get-tab-label="getTabLabel"
@@ -382,7 +507,13 @@ watch(
           @rename="({ id, name }) => renameTab(id, name)"
         />
 
-        <div class="workspace-wrapper">
+        <EmptyStateView
+          v-if="tabs.length === 0 || !activeTab"
+          @new-request="addNewTab()"
+          @open-request="openRequestFile(openRequestFromFile, true)"
+        />
+
+        <div v-else class="workspace-wrapper">
           <main class="main-content">
             <FlowsPanel
               v-if="activeTab.flowId"
@@ -409,8 +540,10 @@ watch(
                 v-model:preRequestScript="activeTab.preRequestScript"
                 v-model:testScript="activeTab.testScript"
                 :method="activeTab.method"
+                :url="activeTab.url"
                 :env-variables="activeEnvVariables"
                 :test-result="activeTab.testResult"
+                @cookie-manager="isCookieManagerOpen = true"
               />
 
               <ResponsePanel
@@ -432,35 +565,60 @@ watch(
       </div>
     </div>
 
-    <footer class="app-status-bar" aria-label="Application status">
-      <span class="status-item" :class="`status-item--${requestStatus.state}`">
-        <span class="status-indicator" aria-hidden="true"></span>
-        {{ requestStatus.label }}
-      </span>
-      <span class="status-item">
-        Workspace:
-        <strong>{{
-          workspaces.find((workspace) => workspace.id === activeWorkspaceId)
-            ?.name || "Default"
-        }}</strong>
-      </span>
-      <span class="status-item">
-        Environment:
-        <strong>{{ activeEnvironment?.name || "Default" }}</strong>
-      </span>
-      <span class="status-item status-item--right">
-        {{ tabs.length }} {{ tabs.length === 1 ? "Tab" : "Tabs" }}
-      </span>
-      <span v-if="memoryUsage !== null" class="status-item">
-        RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
-      </span>
-      <span v-if="cpuUsage !== null" class="status-item">
-        CPU: {{ cpuUsage.toFixed(1) }}%
-      </span>
-      <span v-if="storageUsage !== null" class="status-item">
-        Storage / Cache: {{ formatBytes(storageUsage) }}
-      </span>
-    </footer>
+    <AppStatusBar
+      :theme-mode="themeMode"
+      @set-theme="setTheme"
+      :request-status="requestStatus"
+      :workspaces="workspaces"
+      :active-workspace-id="activeWorkspaceId"
+      :active-environment-name="activeEnvironment?.name || t('status.default')"
+      :environments="globalEnvironments"
+      :active-env-id="globalActiveEnvId"
+      @select-env="globalActiveEnvId = $event"
+      :tab-count="tabs.length"
+      :memory-usage="memoryUsage"
+      :cpu-usage="cpuUsage"
+      :storage-usage="storageUsage"
+      :format-bytes="formatBytes"
+      @select-workspace="activeWorkspaceId = $event"
+    />
+
+    <!-- Insira este bloco logo antes do último </div> do template principal -->
+    <EnvironmentModals />
+
+    <AboutModal :is-open="isAboutOpen" @close="isAboutOpen = false" />
+    <CookieManagerModal
+      :is-open="isCookieManagerOpen"
+      :current-url="activeTab?.url || ''"
+      @close="isCookieManagerOpen = false"
+    />
+
+    <FlowDeleteModal
+      :flow-name="flowToDelete?.name ?? null"
+      @close="cancelDeleteFlow"
+      @confirm="confirmDeleteFlow"
+    />
+
+    <WorkspaceCreateModal
+      :is-open="isCreateWorkspaceModalOpen"
+      :workspaces="workspaces"
+      @close="isCreateWorkspaceModalOpen = false"
+      @confirm="executeCreateWorkspace"
+    />
+
+    <WorkspaceDeleteModal
+      :is-open="workspaceToDelete !== null"
+      :workspace="workspaceToDelete"
+      @close="cancelDeleteWorkspace"
+      @confirm="executeDeleteWorkspace"
+    />
+
+    <AlertModal
+      :is-open="isAlertModalOpen"
+      :title="alertTitle"
+      :message="alertMessage"
+      @close="isAlertModalOpen = false"
+    />
   </div>
 </template>
 

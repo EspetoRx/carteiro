@@ -4,11 +4,13 @@ import type { Tab } from "../types/tab";
 import { useHistory } from "./useHistory";
 import { useEnvironments } from "./useEnvironments";
 import { runPreRequestScript, runTests } from "./useTestRunner";
+import { useCookieJar } from "./useCookieJar";
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
   const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
     useEnvironments();
+  const { addCookieHeader, captureResponseCookies } = useCookieJar();
 
   async function handleSend(activeTab: Tab) {
     if (!activeTab) return;
@@ -57,7 +59,7 @@ export function useHttpSender() {
     // 3. Resolução das Variáveis nos Headers
     const activeHeaders: Record<string, string> = {};
     activeTab.headerParams?.forEach((h) => {
-      if (h.enabled && h.key && h.key.trim()) {
+      if (h.enabled && !h.managedByTransport && h.key && h.key.trim()) {
         const key = resolveVariables(h.key.trim());
         const val = resolveVariables(h.value || "");
         activeHeaders[key] = val;
@@ -122,6 +124,8 @@ export function useHttpSender() {
       }
     }
 
+    addCookieHeader(resolvedUrl, activeHeaders);
+
     const requestSnapshot = {
       reqBody: activeTab.reqBody || "",
       queryParams: activeTab.queryParams
@@ -160,6 +164,7 @@ export function useHttpSender() {
               : null,
         },
       });
+      captureResponseCookies(res.headers, res.set_cookies, resolvedUrl);
       activeTab.response = res;
       activeTab.progress = 100;
       activeTab.progressState = "success";

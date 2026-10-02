@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230" role="img" aria-labelledby="title desc">
+  <title id="title">Response content types</title>
+  <desc id="desc">Text and JSON are rendered in the body panel; images and PDFs are previewed inline; other binary files can be downloaded.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6" fill="none" stroke="#6a91b8" stroke-width="1.5"/></marker>
+    <style>
+      .bg{fill:#101923}.input{fill:#182635;stroke:#34516d;stroke-width:1.5}.text{fill:#1d313d;stroke:#49809b;stroke-width:1.5}.preview{fill:#183331;stroke:#3a8176;stroke-width:1.5}.download{fill:#30261b;stroke:#a27940;stroke-width:1.5}.title{font:600 15px system-ui,sans-serif;fill:#e7f0f7}.small{font:12px system-ui,sans-serif;fill:#aebfce}.line{stroke:#6a91b8;stroke-width:2;marker-end:url(#arrow)}.kicker{font:11px system-ui,sans-serif;letter-spacing:1px;fill:#77b4d9}
+    </style>
+  </defs>
+  <rect class="bg" width="900" height="230" rx="12"/>
+  <text class="kicker" x="28" y="34">RESPONSE CONTENT</text>
+  <g transform="translate(35 68)"><rect class="input" width="170" height="112" rx="8"/><text class="title" x="16" y="34">HTTP response</text><text class="small" x="16" y="61">Content-Type</text><text class="small" x="16" y="82">Body bytes</text></g>
+  <path class="line" d="M211 122h42"/>
+  <g transform="translate(260 68)"><rect class="text" width="180" height="112" rx="8"/><text class="title" x="16" y="34">Text · JSON · HTML</text><text class="small" x="16" y="61">Readable response body</text><text class="small" x="16" y="82">Format · search · copy</text></g>
+  <path class="line" d="M446 122h42"/>
+  <g transform="translate(495 68)"><rect class="preview" width="170" height="112" rx="8"/><text class="title" x="16" y="34">Image · PDF</text><text class="small" x="16" y="61">Inline preview</text><text class="small" x="16" y="82">When viewer supports it</text></g>
+  <path class="line" d="M671 122h42"/>
+  <g transform="translate(720 68)"><rect class="download" width="145" height="112" rx="8"/><text class="title" x="16" y="34">Binary file</text><text class="small" x="16" y="61">Original bytes</text><text class="small" x="16" y="82">Download</text></g>
+</svg>

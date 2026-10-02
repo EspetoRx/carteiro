@@ -109,6 +109,25 @@ export function useEnvironments() {
     });
   }
 
+  function addVariableToEnvironment(envId: string, key: string, value: string) {
+    const env = environments.value.find((e) => e.id === envId);
+    const normalizedKey = key.trim();
+    if (!env || !normalizedKey) return;
+
+    const existing = env.variables.find((v) => v.key.trim() === normalizedKey);
+    if (existing) {
+      existing.value = value;
+      existing.enabled = true;
+      return;
+    }
+    env.variables.push({
+      id: `var-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      key: normalizedKey,
+      value,
+      enabled: true,
+    });
+  }
+
   function updateVariable(
     envId: string,
     varId: string,
@@ -132,7 +151,10 @@ export function useEnvironments() {
     env.variables = env.variables.filter((v) => v.id !== varId);
   }
 
-  function importEnvironment(parsedData: any, customName?: string) {
+  function importEnvironment(
+    parsedData: any,
+    customName?: string,
+  ): Environment {
     const finalName =
       customName?.trim() || parsedData.name || "Imported Environment";
     const newEnv: Environment = {
@@ -149,6 +171,7 @@ export function useEnvironments() {
     };
     environments.value.push(newEnv);
     activeEnvId.value = newEnv.id;
+    return newEnv;
   }
 
   function resolveVariables(data: string): string;
@@ -238,6 +261,7 @@ export function useEnvironments() {
     addEnvironment,
     deleteEnvironment,
     addVariable,
+    addVariableToEnvironment,
     updateVariable,
     deleteVariable,
     importEnvironment,

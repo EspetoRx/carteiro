@@ -1,9 +1,15 @@
+/* src/composables/useFileOperations.ts */
 import { save, open } from "@tauri-apps/plugin-dialog";
 import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
 import { join } from "@tauri-apps/api/path";
 import type { Tab } from "../types/tab";
 import type { Environment } from "../types/sidebar";
 import { useEnvironments } from "./useEnvironments";
+import {
+  askFileAutoSave,
+  performFileOperation,
+  registerFileSession,
+} from "./useFileSessions";
 
 export function hasEnvironmentVariables(tab: Tab): boolean {
   const valuesToCheck = [
@@ -48,6 +54,8 @@ export function useFileOperations() {
       })),
       auth: shouldKeepVariables ? tab.auth : resolveVariables(tab.auth),
       body: shouldKeepVariables ? tab.reqBody : resolveVariables(tab.reqBody),
+      preRequestScript: tab.preRequestScript || "",
+      testScript: tab.testScript || "",
     };
   }
 
@@ -98,7 +106,11 @@ export function useFileOperations() {
         defaultPath: defaultFileName,
         filters: [{ name: "Carteiro Request", extensions: ["creq"] }],
       });
-      if (filePath) await writeTextFile(filePath, jsonData);
+      if (filePath) {
+        await performFileOperation(filePath, "writing", () =>
+          writeTextFile(filePath, jsonData),
+        );
+      }
     } catch (err: any) {
       alert(`Erro ao salvar: ${err?.message || String(err)}`);
     }
@@ -139,9 +151,9 @@ export function useFileOperations() {
           name: tab.name || "",
           request: createRequestPayload(tab, mode),
         };
-        await writeTextFile(
-          await join(directoryPath as string, fileName),
-          JSON.stringify(payload, null, 2),
+        const filePath = await join(directoryPath as string, fileName);
+        await performFileOperation(filePath, "writing", () =>
+          writeTextFile(filePath, JSON.stringify(payload, null, 2)),
         );
       }
     } catch (err: any) {
@@ -150,7 +162,7 @@ export function useFileOperations() {
   }
 
   async function openRequestFile(
-    addNewTab: (data: Partial<Tab>) => void,
+    addNewTab: (data: Partial<Tab>) => Tab | void,
     multiple = false,
   ) {
     try {
@@ -166,13 +178,20 @@ export function useFileOperations() {
 
         for (const selectedPathItem of selectedPaths) {
           const filePathStr = selectedPathItem as string;
-          const content = await readTextFile(filePathStr);
+          const content = await performFileOperation(
+            filePathStr,
+            "reading",
+            () => readTextFile(filePathStr),
+          );
           const parsed = JSON.parse(content);
           const requests = Array.isArray(parsed?.requests)
             ? parsed.requests
             : parsed?.request
               ? [parsed.request]
               : [];
+
+          const autoSave = askFileAutoSave(filePathStr);
+          const openedTabs: Tab[] = [];
 
           for (const req of requests) {
             // Nome do arquivo como fallback para o caso de arquivos sem título salvo
@@ -190,7 +209,7 @@ export function useFileOperations() {
               req.title ||
               fileNameFallback;
 
-            addNewTab({
+            const openedTab = addNewTab({
               name: req.name || parsed.name || tabName,
               method: req.method,
               url: req.url,
@@ -198,6 +217,52 @@ export function useFileOperations() {
               headerParams: req.headerParams,
               auth: req.auth,
               reqBody: req.body,
+              preRequestScript: req.preRequestScript,
+              testScript: req.testScript,
+            });
+            if (openedTab) openedTabs.push(openedTab);
+          }
+
+          if (openedTabs.length > 0) {
+            registerFileSession({
+              id: `request:${filePathStr}`,
+              path: filePathStr,
+              kind: "request",
+              autoSave,
+              source: () =>
+                openedTabs.map((tab) => ({
+                  name: tab.name,
+                  method: tab.method,
+                  url: tab.url,
+                  queryParams: tab.queryParams,
+                  headerParams: tab.headerParams,
+                  auth: tab.auth,
+                  body: tab.reqBody,
+                  preRequestScript: tab.preRequestScript,
+                  testScript: tab.testScript,
+                })),
+              serialize: () => {
+                const fileRequests = openedTabs.map((tab) =>
+                  createRequestPayload(tab),
+                );
+                const savedAt = new Date().toISOString();
+                return JSON.stringify(
+                  fileRequests.length === 1
+                    ? {
+                        version: parsed.version || "1.0",
+                        savedAt,
+                        name: openedTabs[0].name || "",
+                        request: fileRequests[0],
+                      }
+                    : {
+                        version: parsed.version || "1.0",
+                        savedAt,
+                        requests: fileRequests,
+                      },
+                  null,
+                  2,
+                );
+              },
             });
           }
         }
@@ -218,16 +283,18 @@ export function useFileOperations() {
     };
 
     const jsonData = JSON.stringify(exportData, null, 2);
-    const defaultFileName = `${env.name.toLowerCase().replace(/\s+/g, "_")}_env.json`;
+    const defaultFileName = `${env.name.toLowerCase().replace(/\s+/g, "_")}.cenv`;
 
     try {
       const filePath = await save({
         defaultPath: defaultFileName,
-        filters: [{ name: "JSON", extensions: ["json"] }],
+        filters: [{ name: "Carteiro Environment", extensions: ["cenv"] }],
       });
 
       if (filePath) {
-        await writeTextFile(filePath, jsonData);
+        await performFileOperation(filePath, "writing", () =>
+          writeTextFile(filePath, jsonData),
+        );
       }
     } catch (err: any) {
       alert(`Erro ao exportar ambiente: ${err?.message || String(err)}`);
