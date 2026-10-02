@@ -48,9 +48,14 @@ export function useHistory() {
     history.value = [];
   }
 
+  function removeHistoryItem(id: string) {
+    history.value = history.value.filter((item) => item.id !== id);
+  }
+
   return {
     history,
     addHistoryItem,
     clearHistory,
+    removeHistoryItem,
   };
 }

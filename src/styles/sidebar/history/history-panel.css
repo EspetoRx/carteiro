@@ -24,12 +24,14 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  font-size: 12px;
-  opacity: 0.7;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  opacity: 1;
 }
 
 .icon-btn-danger:hover {
-  opacity: 1;
+  background: #2a2d2e;
 }
 
 .search-box {
@@ -134,6 +136,28 @@
   gap: 6px;
   min-width: 0;
   flex: 1;
+}
+
+.history-delete-btn {
+  display: none;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.history-item:hover .history-delete-btn {
+  display: inline-block;
+}
+
+.history-delete-btn:hover {
+  background: #2a2d2e;
+  color: #e06c75;
 }
 
 .status-badge {

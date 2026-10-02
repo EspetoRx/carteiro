@@ -1,0 +1,633 @@
+<!-- src/components/AppStatusBar.vue -->
+<script setup lang="ts">
+import { useI18n } from "../../i18n";
+import { fileSessions } from "../../composables/useFileSessions";
+
+const { t, locale, locales, setLocale } = useI18n();
+import { ref, onMounted, onUnmounted } from "vue";
+
+type ThemeMode = "dark" | "light" | "system";
+
+defineProps<{
+  themeMode: ThemeMode;
+  requestStatus: { label: string; state: string };
+  workspaces: any[];
+  activeWorkspaceId: string;
+  activeEnvironmentName: string;
+  environments: Array<{ id: string; name: string }>;
+  activeEnvId: string;
+  tabCount: number;
+  memoryUsage: number | null;
+  cpuUsage: number | null;
+  storageUsage: number | null;
+  formatBytes: (bytes: number) => string;
+}>();
+
+const emit = defineEmits<{
+  (e: "select-workspace", workspaceId: string): void;
+  (e: "select-env", envId: string): void;
+  (e: "set-theme", mode: ThemeMode): void;
+}>();
+
+const themeOptions: Array<{ mode: ThemeMode; icon: string; key: any }> = [
+  { mode: "dark", icon: "☾", key: "view.dark" },
+  { mode: "light", icon: "☼", key: "view.light" },
+  { mode: "system", icon: "◑", key: "view.system" },
+];
+
+const isFooterWorkspaceMenuOpen = ref(false);
+const isFooterEnvMenuOpen = ref(false);
+const isFileSessionsMenuOpen = ref(false);
+const isThemeMenuOpen = ref(false);
+const isLangMenuOpen = ref(false);
+
+function closeFooterMenus() {
+  isFooterWorkspaceMenuOpen.value = false;
+  isFooterEnvMenuOpen.value = false;
+  isFileSessionsMenuOpen.value = false;
+  isThemeMenuOpen.value = false;
+  isLangMenuOpen.value = false;
+}
+
+function toggleFooterMenu(event: MouseEvent) {
+  event.stopPropagation();
+  const next = !isFooterWorkspaceMenuOpen.value;
+  closeFooterMenus();
+  isFooterWorkspaceMenuOpen.value = next;
+}
+
+function toggleEnvMenu(event: MouseEvent) {
+  event.stopPropagation();
+  const next = !isFooterEnvMenuOpen.value;
+  closeFooterMenus();
+  isFooterEnvMenuOpen.value = next;
+}
+
+function toggleFileSessionsMenu(event: MouseEvent) {
+  event.stopPropagation();
+  const next = !isFileSessionsMenuOpen.value;
+  closeFooterMenus();
+  isFileSessionsMenuOpen.value = next;
+}
+
+function toggleThemeMenu(event: MouseEvent) {
+  event.stopPropagation();
+  const next = !isThemeMenuOpen.value;
+  closeFooterMenus();
+  isThemeMenuOpen.value = next;
+}
+
+function toggleLangMenu(event: MouseEvent) {
+  event.stopPropagation();
+  const next = !isLangMenuOpen.value;
+  closeFooterMenus();
+  isLangMenuOpen.value = next;
+}
+
+function handleDocumentClick(event: MouseEvent) {
+  const target = event.target as HTMLElement;
+  if (
+    !target.closest(".app-menu") &&
+    !target.closest(".footer-workspace-selector")
+  ) {
+    closeFooterMenus();
+  }
+}
+
+onMounted(() => {
+  document.addEventListener("click", handleDocumentClick);
+});
+
+onUnmounted(() => {
+  document.removeEventListener("click", handleDocumentClick);
+});
+</script>
+
+<template>
+  <footer
+    class="app-status-bar"
+    aria-label="Application status"
+    style="overflow: visible !important; position: relative; z-index: 50"
+  >
+    <span class="status-item" :class="`status-item--${requestStatus.state}`">
+      <span class="status-indicator" aria-hidden="true"></span>
+      {{ requestStatus.label }}
+    </span>
+
+    <span
+      v-if="fileSessions.length"
+      class="status-item footer-workspace-selector footer-icon-menu file-sessions-menu"
+    >
+      <button
+        type="button"
+        class="footer-icon-btn file-sessions-trigger"
+        :title="t('file.openFiles')"
+        :aria-expanded="isFileSessionsMenuOpen"
+        @click="toggleFileSessionsMenu"
+      >
+        <span aria-hidden="true">▤</span>
+        <span>{{ t("file.openFiles") }}</span>
+        <span class="file-sessions-count">{{ fileSessions.length }}</span>
+        <span class="footer-icon-chevron">▴</span>
+      </button>
+      <div
+        v-if="isFileSessionsMenuOpen"
+        class="footer-dropup file-sessions-dropup"
+        role="list"
+      >
+        <div
+          v-for="session in [...fileSessions].sort(
+            (left, right) => right.lastActivity - left.lastActivity,
+          )"
+          :key="session.id"
+          class="file-session-entry"
+          :class="{ 'file-session-entry--dirty': session.dirty }"
+          role="listitem"
+          :title="session.path"
+        >
+          <span
+            class="file-session-entry__indicator"
+            :class="`file-session-entry__indicator--${session.operation}`"
+            aria-hidden="true"
+          ></span>
+          <span class="file-session-entry__details">
+            <strong class="file-session-entry__name">{{ session.name }}</strong>
+            <span class="file-session-entry__meta">
+              <template v-if="session.kind === 'workspace'">{{
+                t("file.kind.workspace")
+              }}</template>
+              <template v-else-if="session.kind === 'environment'">{{
+                t("file.kind.environment")
+              }}</template>
+              <template v-else-if="session.kind === 'flow'">{{
+                t("file.kind.flow")
+              }}</template>
+              <template v-else>{{ t("file.kind.request") }}</template>
+              <span aria-hidden="true">·</span>
+              {{ session.autoSave ? t("file.autoSave") : t("file.memory") }}
+            </span>
+            <span class="file-session-entry__saved-at">
+              {{
+                session.lastSavedAt
+                  ? t("file.lastSaved", {
+                      time: new Date(session.lastSavedAt).toLocaleString(
+                        locale,
+                      ),
+                    })
+                  : t("file.notSavedThisSession")
+              }}
+            </span>
+          </span>
+          <span class="file-session-entry__state">
+            <template v-if="session.operation === 'reading'">{{
+              t("file.readingState")
+            }}</template>
+            <template v-else-if="session.operation === 'pending'">{{
+              t("file.pendingState")
+            }}</template>
+            <template v-else-if="session.operation === 'writing'">{{
+              t("file.writingState")
+            }}</template>
+            <template v-else-if="session.operation === 'error'">{{
+              t("file.failedState")
+            }}</template>
+            <template v-else-if="session.dirty">{{
+              t("file.unsavedState")
+            }}</template>
+            <template v-else>{{ t("file.savedState") }}</template>
+          </span>
+        </div>
+      </div>
+    </span>
+
+    <!-- Workspace Interativo no Rodapé com Dropup corrigido -->
+    <span
+      class="status-item footer-workspace-selector"
+      style="
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        overflow: visible;
+      "
+    >
+      {{ t("status.workspace") }}
+      <button
+        type="button"
+        class="footer-workspace-btn"
+        @click="toggleFooterMenu"
+        style="
+          background: transparent;
+          border: none;
+          color: inherit;
+          cursor: pointer;
+          font-weight: bold;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 2px 6px;
+          border-radius: 4px;
+        "
+      >
+        <span>{{
+          workspaces.find((w: any) => w.id === activeWorkspaceId)?.name ||
+          t("status.default")
+        }}</span>
+        <span style="font-size: 10px">▾</span>
+      </button>
+
+      <!-- Menu Dropdown/Dropup Forçado -->
+      <div
+        v-if="isFooterWorkspaceMenuOpen"
+        style="
+          position: absolute;
+          bottom: calc(100% + 8px);
+          left: 0;
+          min-width: 180px;
+          z-index: 999999;
+          background: #252525;
+          border: 1px solid #3a3a3a;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+          border-radius: 6px;
+          padding: 4px 0;
+          display: block !important;
+        "
+      >
+        <button
+          v-for="ws in workspaces"
+          :key="ws.id"
+          type="button"
+          @click="
+            emit('select-workspace', ws.id);
+            isFooterWorkspaceMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background:
+              ws.id === activeWorkspaceId
+                ? 'rgba(255, 255, 255, 0.1)'
+                : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span>{{ ws.id === activeWorkspaceId ? "✓" : "📂" }}</span>
+          <span>{{ ws.name }}</span>
+        </button>
+      </div>
+    </span>
+
+    <span
+      class="status-item footer-workspace-selector"
+      style="
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        overflow: visible;
+      "
+    >
+      {{ t("status.environment") }}
+      <button
+        type="button"
+        class="footer-workspace-btn"
+        @click="toggleEnvMenu"
+        style="
+          background: transparent;
+          border: none;
+          color: inherit;
+          cursor: pointer;
+          font-weight: bold;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 2px 6px;
+          border-radius: 4px;
+        "
+      >
+        <span>{{ activeEnvironmentName }}</span>
+        <span style="font-size: 10px">▾</span>
+      </button>
+
+      <div
+        v-if="isFooterEnvMenuOpen"
+        style="
+          position: absolute;
+          bottom: calc(100% + 8px);
+          left: 0;
+          min-width: 180px;
+          z-index: 999999;
+          background: #252525;
+          border: 1px solid #3a3a3a;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+          border-radius: 6px;
+          padding: 4px 0;
+          display: block !important;
+        "
+      >
+        <button
+          type="button"
+          @click="
+            emit('select-env', '');
+            isFooterEnvMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background: !environments.some((e) => e.id === activeEnvId)
+              ? 'rgba(255, 255, 255, 0.1)'
+              : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span>{{
+            environments.some((e) => e.id === activeEnvId) ? "🌐" : "✓"
+          }}</span>
+          <span>{{ t("env.none") }}</span>
+        </button>
+        <button
+          v-for="env in environments"
+          :key="env.id"
+          type="button"
+          @click="
+            emit('select-env', env.id);
+            isFooterEnvMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background:
+              env.id === activeEnvId
+                ? 'rgba(255, 255, 255, 0.1)'
+                : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span>{{ env.id === activeEnvId ? "✓" : "🌐" }}</span>
+          <span>{{ env.name }}</span>
+        </button>
+      </div>
+    </span>
+    <span class="status-item status-item--right">
+      {{ tabCount }} {{ tabCount === 1 ? t("status.tab") : t("status.tabs") }}
+    </span>
+    <span v-if="memoryUsage !== null" class="status-item">
+      RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
+    </span>
+    <span v-if="cpuUsage !== null" class="status-item">
+      CPU: {{ cpuUsage.toFixed(1) }}%
+    </span>
+    <span v-if="storageUsage !== null" class="status-item">
+      Storage / Cache: {{ formatBytes(storageUsage) }}
+    </span>
+
+    <span class="status-item footer-workspace-selector footer-icon-menu">
+      <button
+        type="button"
+        class="footer-icon-btn"
+        :title="t('view.appearance')"
+        @click="toggleThemeMenu"
+      >
+        <span>◐</span>
+        <span class="footer-icon-chevron">▴</span>
+      </button>
+      <div v-if="isThemeMenuOpen" class="footer-dropup footer-dropup--right">
+        <button
+          v-for="option in themeOptions"
+          :key="option.mode"
+          type="button"
+          class="footer-dropup-item"
+          :class="{ selected: themeMode === option.mode }"
+          @click="
+            emit('set-theme', option.mode);
+            isThemeMenuOpen = false;
+          "
+        >
+          <span>{{ themeMode === option.mode ? "✓" : option.icon }}</span>
+          <span>{{ t(option.key) }}</span>
+        </button>
+      </div>
+    </span>
+
+    <span class="status-item footer-workspace-selector footer-icon-menu">
+      <button
+        type="button"
+        class="footer-icon-btn"
+        :title="t('view.language')"
+        @click="toggleLangMenu"
+      >
+        <span>🌐</span>
+        <span class="footer-icon-chevron">▴</span>
+      </button>
+      <div v-if="isLangMenuOpen" class="footer-dropup footer-dropup--right">
+        <button
+          v-for="option in locales"
+          :key="option.code"
+          type="button"
+          class="footer-dropup-item"
+          :class="{ selected: locale === option.code }"
+          @click="
+            setLocale(option.code);
+            isLangMenuOpen = false;
+          "
+        >
+          <span>{{ option.flag }}</span>
+          <span>{{ option.label }}</span>
+          <span v-if="locale === option.code" class="footer-dropup-check"
+            >✓</span
+          >
+        </button>
+      </div>
+    </span>
+  </footer>
+</template>
+
+<style scoped>
+.footer-icon-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: visible;
+}
+
+.file-sessions-menu {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.file-sessions-trigger {
+  gap: 6px;
+}
+
+.file-sessions-count {
+  min-width: 16px;
+  height: 16px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(97, 175, 239, 0.2);
+  color: var(--text-main);
+  line-height: 1;
+}
+
+.file-sessions-dropup {
+  left: 50%;
+  right: auto;
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+  transform: translateX(-50%);
+}
+
+.file-session-entry {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  color: #fff;
+}
+
+.file-session-entry + .file-session-entry {
+  border-top: 1px solid #3a3a3a;
+}
+
+.file-session-entry__indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #61afef;
+}
+
+.file-session-entry__indicator--pending,
+.file-session-entry__indicator--writing,
+.file-session-entry__indicator--reading {
+  background: #e5c07b;
+  animation: file-status-pulse 1s ease-in-out infinite alternate;
+}
+
+.file-session-entry__indicator--error {
+  background: #e06c75;
+}
+
+.file-session-entry__details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.file-session-entry__name {
+  overflow: hidden;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.file-session-entry__meta,
+.file-session-entry__state {
+  color: #b8b8b8;
+  font-size: 10px;
+}
+
+.file-session-entry__meta {
+  display: flex;
+  gap: 5px;
+}
+
+.file-session-entry__saved-at {
+  color: #8f8f8f;
+  font-size: 10px;
+}
+
+.file-session-entry__state {
+  flex: 0 0 auto;
+}
+
+@keyframes file-status-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.footer-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.footer-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.footer-icon-chevron {
+  font-size: 9px;
+}
+
+.footer-dropup {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  min-width: 190px;
+  z-index: 999999;
+  background: #252525;
+  border: 1px solid #3a3a3a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  border-radius: 6px;
+  padding: 4px 0;
+}
+
+.footer-dropup--right {
+  right: 0;
+}
+
+.footer-dropup-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.footer-dropup-item:hover,
+.footer-dropup-item.selected {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.footer-dropup-check {
+  margin-left: auto;
+}
+</style>

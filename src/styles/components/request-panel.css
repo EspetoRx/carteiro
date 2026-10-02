@@ -5,6 +5,32 @@
   padding: 12px;
 }
 
+.auto-headers-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.auto-headers-toolbar button {
+  padding: 4px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+
+.auto-headers-toolbar button:hover,
+.auto-headers-toolbar button[aria-pressed="true"] {
+  border-color: #0e639c;
+  background: rgba(14, 99, 156, 0.14);
+}
+
 .body-container {
   display: flex;
   flex-direction: column;

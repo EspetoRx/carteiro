@@ -5,6 +5,8 @@ import type { HttpResponsePayload } from "../types/http";
 import type { Flow, FlowRun, FlowStep } from "../types/flow";
 import type { SavedRequest, Workspace } from "../types/sidebar";
 import { useEnvironments } from "./useEnvironments";
+import { applyAuth } from "../utils/requestAuth";
+import { useCookieJar } from "./useCookieJar";
 import {
   runPreRequestScript,
   runTests,
@@ -32,6 +34,7 @@ function wait(milliseconds: number) {
 export function useFlowRunner() {
   const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
     useEnvironments();
+  const { addCookieHeader, captureResponseCookies } = useCookieJar();
 
   const ct: TestContext = {
     env: { get: getEnvironmentVariable, set: setEnvironmentVariable },
@@ -63,29 +66,20 @@ export function useFlowRunner() {
     let url = resolveVariables(request.url || "").trim();
     const headers: Record<string, string> = {};
     (request.headerParams || []).forEach((header) => {
-      if (header.enabled && header.key.trim()) {
+      if (header.enabled && !header.managedByTransport && header.key.trim()) {
         headers[resolveVariables(header.key.trim())] = resolveVariables(
           header.value || "",
         );
       }
     });
 
-    const auth = request.auth || { type: "none" };
-    if (auth.type === "bearer" && auth.bearerToken) {
-      headers.Authorization = `Bearer ${resolveVariables(auth.bearerToken)}`;
-    } else if (auth.type === "basic") {
-      const username = resolveVariables(auth.basicUsername || "");
-      const password = resolveVariables(auth.basicPassword || "");
-      headers.Authorization = `Basic ${btoa(`${username}:${password}`)}`;
-    } else if (auth.type === "apiKey" && auth.apiKeyKey && auth.apiKeyValue) {
-      const key = resolveVariables(auth.apiKeyKey);
-      const value = resolveVariables(auth.apiKeyValue);
-      if (auth.apiKeyAddTo === "query") {
-        url += `${url.includes("?") ? "&" : "?"}${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-      } else {
-        headers[key] = value;
-      }
-    }
+    const authResult = applyAuth(
+      request.auth,
+      (value) => resolveVariables(value),
+      url,
+      headers,
+    );
+    url = authResult.url;
 
     const queryParts = (request.queryParams || [])
       .filter((param) => param.enabled && param.key.trim())
@@ -97,7 +91,8 @@ export function useFlowRunner() {
       url += `${url.includes("?") ? "&" : "?"}${queryParts.join("&")}`;
 
     const method = request.method.toUpperCase();
-    return invoke<HttpResponsePayload>("send_request", {
+    addCookieHeader(url, headers);
+    const response = await invoke<HttpResponsePayload>("send_request", {
       request: {
         url,
         method,
@@ -105,9 +100,11 @@ export function useFlowRunner() {
         body: ["POST", "PUT", "PATCH", "DELETE"].includes(method)
           ? resolveVariables(request.reqBody || "")
           : null,
-        auth: null,
+        auth: authResult.digest,
       },
     });
+    captureResponseCookies(response.headers, response.set_cookies, url);
+    return response;
   }
 
   async function runStep(step: FlowStep, workspace: Workspace) {

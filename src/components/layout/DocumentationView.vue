@@ -1,0 +1,306 @@
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { useI18n } from "../../i18n";
+import { documentationPages } from "../../docs/content";
+import type { DocumentationSection } from "../../docs/content/types";
+import { documentationPageTranslations } from "../../docs/content/translations";
+import { additionalDocumentationTranslations } from "../../docs/content/translations-extra";
+import { localizedAdditionalPages } from "../../docs/content/translations-extra-locales";
+
+const emit = defineEmits<{ (event: "close"): void }>();
+const { t, locale } = useI18n();
+const searchQuery = ref("");
+const activePageId = ref(documentationPages[0]?.id || "");
+
+const localizedDocumentationPages = computed(() =>
+  documentationPages.map((sourcePage) => {
+    const translation =
+      documentationPageTranslations[sourcePage.id]?.[locale.value] ||
+      additionalDocumentationTranslations[locale.value]?.[sourcePage.id] ||
+      localizedAdditionalPages[locale.value]?.[sourcePage.id];
+    return translation ? { ...sourcePage, ...translation } : sourcePage;
+  }),
+);
+
+function searchableText(
+  page: (typeof localizedDocumentationPages.value)[number],
+) {
+  return [
+    page.title,
+    page.category,
+    page.summary,
+    ...page.keywords,
+    ...page.sections.flatMap((section) => [
+      section.title,
+      ...(section.paragraphs || []),
+      ...(section.bullets || []),
+      ...(section.steps || []),
+      ...(section.code || []).flatMap((snippet) => [
+        snippet.language,
+        snippet.content,
+      ]),
+      section.callout?.title || "",
+      section.callout?.content || "",
+    ]),
+  ]
+    .join(" ")
+    .toLocaleLowerCase();
+}
+
+const visiblePages = computed(() => {
+  const query = searchQuery.value.trim().toLocaleLowerCase();
+  if (!query) return localizedDocumentationPages.value;
+  return localizedDocumentationPages.value.filter((page) =>
+    searchableText(page).includes(query),
+  );
+});
+
+const groupedPages = computed(() => {
+  const groups = new Map<string, typeof localizedDocumentationPages.value>();
+  for (const page of visiblePages.value) {
+    const group = groups.get(page.category) || [];
+    group.push(page);
+    groups.set(page.category, group);
+  }
+  return [...groups.entries()];
+});
+
+const activePage = computed(
+  () =>
+    localizedDocumentationPages.value.find(
+      (page) => page.id === activePageId.value,
+    ) || localizedDocumentationPages.value[0],
+);
+
+const activeArtwork = computed(() => {
+  if (!activePage.value?.artwork) return null;
+  const artworkText =
+    activePage.value.id === "overview"
+      ? {
+          alt: t("docs.artwork.requestAlt"),
+          caption: t("docs.artwork.requestCaption"),
+        }
+      : activePage.value.id === "responses"
+        ? {
+            alt: t("docs.artwork.responseAlt"),
+            caption: t("docs.artwork.responseCaption"),
+          }
+        : {
+            alt: t("docs.artwork.cookieAlt"),
+            caption: t("docs.artwork.cookieCaption"),
+          };
+  return { ...activePage.value.artwork, ...artworkText };
+});
+
+watch(searchQuery, () => {
+  if (
+    visiblePages.value.length &&
+    !visiblePages.value.some((page) => page.id === activePageId.value)
+  ) {
+    activePageId.value = visiblePages.value[0].id;
+  }
+});
+
+watch(locale, () => {
+  searchQuery.value = "";
+  if (
+    !localizedDocumentationPages.value.some(
+      (page) => page.id === activePageId.value,
+    )
+  ) {
+    activePageId.value = localizedDocumentationPages.value[0]?.id || "overview";
+  }
+});
+
+function sectionId(title: string) {
+  return `doc-${title
+    .toLocaleLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")}`;
+}
+
+function selectPage(id: string) {
+  activePageId.value = id;
+  document.querySelector(".docs-article-scroll")?.scrollTo({ top: 0 });
+}
+
+function navigatePage(direction: -1 | 1) {
+  const index = visiblePages.value.findIndex(
+    (page) => page.id === activePageId.value,
+  );
+  const nextPage = visiblePages.value[index + direction];
+  if (nextPage) selectPage(nextPage.id);
+}
+
+function pageHasSectionContent(section: DocumentationSection) {
+  return Boolean(
+    section.paragraphs?.length ||
+    section.bullets?.length ||
+    section.steps?.length ||
+    section.code?.length ||
+    section.callout,
+  );
+}
+</script>
+
+<template>
+  <section class="documentation-view" :aria-label="t('docs.aria')">
+    <header class="docs-toolbar">
+      <div class="docs-brand">
+        <span class="docs-brand-mark" aria-hidden="true">C</span>
+        <div>
+          <span class="docs-eyebrow">{{ t("docs.eyebrow") }}</span>
+          <strong>{{ t("docs.title") }}</strong>
+        </div>
+      </div>
+
+      <label class="docs-search">
+        <span aria-hidden="true">⌕</span>
+        <input
+          v-model="searchQuery"
+          type="search"
+          :placeholder="t('docs.searchPlaceholder')"
+          :aria-label="t('docs.searchAria')"
+        />
+        <span class="docs-search-count">
+          {{ visiblePages.length }} / {{ localizedDocumentationPages.length }}
+        </span>
+      </label>
+
+      <button class="docs-back-button" type="button" @click="emit('close')">
+        <span aria-hidden="true">←</span>
+        {{ t("docs.back") }}
+      </button>
+    </header>
+
+    <div class="docs-layout">
+      <aside class="docs-sidebar">
+        <div class="docs-sidebar-label">{{ t("docs.contents") }}</div>
+        <nav v-if="visiblePages.length" :aria-label="t('docs.topicsAria')">
+          <section
+            v-for="[category, pages] in groupedPages"
+            :key="category"
+            class="docs-nav-group"
+          >
+            <h2>{{ category }}</h2>
+            <button
+              v-for="page in pages"
+              :key="page.id"
+              type="button"
+              :class="{ active: page.id === activePageId }"
+              @click="selectPage(page.id)"
+            >
+              <span class="docs-nav-dot" aria-hidden="true"></span>
+              <span>{{ page.title }}</span>
+            </button>
+          </section>
+        </nav>
+        <div v-else class="docs-no-results">
+          <span aria-hidden="true">⌕</span>
+          <p>{{ t("docs.noResults") }}</p>
+        </div>
+        <div class="docs-sidebar-footer">
+          {{ t("docs.topicCount", { count: visiblePages.length }) }}
+        </div>
+      </aside>
+
+      <main class="docs-article-scroll">
+        <article
+          v-if="
+            activePage && visiblePages.some((page) => page.id === activePage.id)
+          "
+          class="docs-article"
+        >
+          <header class="docs-page-heading">
+            <span class="docs-category-pill">{{ activePage.category }}</span>
+            <h1>{{ activePage.title }}</h1>
+            <p>{{ activePage.summary }}</p>
+          </header>
+
+          <figure v-if="activeArtwork" class="docs-figure">
+            <img :src="activeArtwork.src" :alt="activeArtwork.alt" />
+            <figcaption>{{ activeArtwork.caption }}</figcaption>
+          </figure>
+
+          <section
+            v-for="section in activePage.sections"
+            :id="sectionId(section.title)"
+            :key="section.title"
+            class="docs-section"
+          >
+            <h2>{{ section.title }}</h2>
+            <p v-for="paragraph in section.paragraphs" :key="paragraph">
+              {{ paragraph }}
+            </p>
+            <ul v-if="section.bullets?.length">
+              <li v-for="bullet in section.bullets" :key="bullet">
+                {{ bullet }}
+              </li>
+            </ul>
+            <ol v-if="section.steps?.length">
+              <li v-for="step in section.steps" :key="step">{{ step }}</li>
+            </ol>
+            <pre
+              v-for="snippet in section.code"
+              :key="snippet.content"
+              class="docs-code"
+            ><span>{{ snippet.language }}</span><code>{{ snippet.content }}</code></pre>
+            <aside
+              v-if="section.callout"
+              class="docs-callout"
+              :class="`docs-callout--${section.callout.kind}`"
+            >
+              <strong>{{ section.callout.title }}</strong>
+              <p>{{ section.callout.content }}</p>
+            </aside>
+            <hr v-if="pageHasSectionContent(section)" />
+          </section>
+
+          <footer class="docs-page-navigation">
+            <button
+              type="button"
+              :disabled="
+                visiblePages.findIndex((page) => page.id === activePage.id) <= 0
+              "
+              @click="navigatePage(-1)"
+            >
+              <span>← {{ t("docs.previous") }}</span>
+              <strong>{{
+                visiblePages[
+                  visiblePages.findIndex((page) => page.id === activePage.id) -
+                    1
+                ]?.title || ""
+              }}</strong>
+            </button>
+            <button
+              type="button"
+              :disabled="
+                visiblePages.findIndex((page) => page.id === activePage.id) >=
+                visiblePages.length - 1
+              "
+              @click="navigatePage(1)"
+            >
+              <span>{{ t("docs.next") }} →</span>
+              <strong>{{
+                visiblePages[
+                  visiblePages.findIndex((page) => page.id === activePage.id) +
+                    1
+                ]?.title || ""
+              }}</strong>
+            </button>
+          </footer>
+        </article>
+        <div v-else class="docs-empty-main">
+          <span aria-hidden="true">⌕</span>
+          <h1>{{ t("docs.noResults") }}</h1>
+          <p>{{ t("docs.clearSearch") }}</p>
+        </div>
+      </main>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+@import "../../styles/documentation.css";
+</style>
