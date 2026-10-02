@@ -15,6 +15,20 @@
 
 O Carteiro é um cliente desktop para criar, enviar e organizar requisições HTTP. A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
 
+## Instalação da aplicação
+
+### macOS
+
+Utilize o comando abaixo caso seja indicado que o APP não foi assinado ou que esteja corrompido.
+
+```bash
+xattr -cr /Applications/Carteiro.app
+```
+
+### Windows
+
+Não se esqueça de autorizar a execução da aplicação que foi baixada da internet.
+
 ## Funcionalidades
 
 ### Requests HTTP
