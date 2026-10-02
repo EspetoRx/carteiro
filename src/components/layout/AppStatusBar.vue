@@ -7,6 +7,8 @@ defineProps<{
   workspaces: any[];
   activeWorkspaceId: string;
   activeEnvironmentName: string;
+  environments: Array<{ id: string; name: string }>;
+  activeEnvId: string;
   tabCount: number;
   memoryUsage: number | null;
   cpuUsage: number | null;
@@ -16,13 +18,22 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: "select-workspace", workspaceId: string): void;
+  (e: "select-env", envId: string): void;
 }>();
 
 const isFooterWorkspaceMenuOpen = ref(false);
+const isFooterEnvMenuOpen = ref(false);
 
 function toggleFooterMenu(event: MouseEvent) {
   event.stopPropagation();
+  isFooterEnvMenuOpen.value = false;
   isFooterWorkspaceMenuOpen.value = !isFooterWorkspaceMenuOpen.value;
+}
+
+function toggleEnvMenu(event: MouseEvent) {
+  event.stopPropagation();
+  isFooterWorkspaceMenuOpen.value = false;
+  isFooterEnvMenuOpen.value = !isFooterEnvMenuOpen.value;
 }
 
 function handleDocumentClick(event: MouseEvent) {
@@ -32,6 +43,7 @@ function handleDocumentClick(event: MouseEvent) {
     !target.closest(".footer-workspace-selector")
   ) {
     isFooterWorkspaceMenuOpen.value = false;
+    isFooterEnvMenuOpen.value = false;
   }
 }
 
@@ -138,9 +150,109 @@ onUnmounted(() => {
       </div>
     </span>
 
-    <span class="status-item">
+    <span
+      class="status-item footer-workspace-selector"
+      style="
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        overflow: visible;
+      "
+    >
       Environment:
-      <strong>{{ activeEnvironmentName }}</strong>
+      <button
+        type="button"
+        class="footer-workspace-btn"
+        @click="toggleEnvMenu"
+        style="
+          background: transparent;
+          border: none;
+          color: inherit;
+          cursor: pointer;
+          font-weight: bold;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 2px 6px;
+          border-radius: 4px;
+        "
+      >
+        <span>{{ activeEnvironmentName }}</span>
+        <span style="font-size: 10px">▾</span>
+      </button>
+
+      <div
+        v-if="isFooterEnvMenuOpen"
+        style="
+          position: absolute;
+          bottom: calc(100% + 8px);
+          left: 0;
+          min-width: 180px;
+          z-index: 999999;
+          background: #252525;
+          border: 1px solid #3a3a3a;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+          border-radius: 6px;
+          padding: 4px 0;
+          display: block !important;
+        "
+      >
+        <button
+          type="button"
+          @click="
+            emit('select-env', '');
+            isFooterEnvMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background: !environments.some((e) => e.id === activeEnvId)
+              ? 'rgba(255, 255, 255, 0.1)'
+              : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span>{{
+            environments.some((e) => e.id === activeEnvId) ? "🌐" : "✓"
+          }}</span>
+          <span>No Environment</span>
+        </button>
+        <button
+          v-for="env in environments"
+          :key="env.id"
+          type="button"
+          @click="
+            emit('select-env', env.id);
+            isFooterEnvMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background:
+              env.id === activeEnvId
+                ? 'rgba(255, 255, 255, 0.1)'
+                : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span>{{ env.id === activeEnvId ? "✓" : "🌐" }}</span>
+          <span>{{ env.name }}</span>
+        </button>
+      </div>
     </span>
     <span class="status-item status-item--right">
       {{ tabCount }} {{ tabCount === 1 ? "Tab" : "Tabs" }}

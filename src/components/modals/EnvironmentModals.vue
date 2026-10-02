@@ -1,0 +1,214 @@
+<!-- src/components/modals/EnvironmentModals.vue -->
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { useEnvironments } from "../../composables/useEnvironments";
+import { useEnvironmentActions } from "../../composables/useEnvironmentActions";
+import { useFileOperations } from "../../composables/useFileOperations";
+
+const {
+  environments,
+  activeEnvId,
+  addEnvironment,
+  deleteEnvironment,
+  addVariableToEnvironment,
+} = useEnvironments();
+const { exportEnvironmentToFile } = useFileOperations();
+const { modalKind, lockedEnvId, closeModal } = useEnvironmentActions();
+
+const envName = ref("");
+const varKey = ref("");
+const varValue = ref("");
+const targetEnvId = ref("");
+
+const trimmedName = computed(() => envName.value.trim());
+const isDuplicateName = computed(() =>
+  environments.value.some(
+    (e) => e.name.trim().toLowerCase() === trimmedName.value.toLowerCase(),
+  ),
+);
+
+const targetEnv = computed(() =>
+  environments.value.find((e) => e.id === targetEnvId.value),
+);
+
+const canConfirm = computed(() => {
+  switch (modalKind.value) {
+    case "create":
+      return Boolean(trimmedName.value) && !isDuplicateName.value;
+    case "add-variable":
+      return Boolean(varKey.value.trim()) && Boolean(targetEnv.value);
+    case "export":
+    case "delete":
+      return Boolean(targetEnv.value);
+    default:
+      return false;
+  }
+});
+
+const title = computed(
+  () =>
+    ({
+      create: "New Environment",
+      "add-variable": "Add Variable",
+      export: "Export Environment",
+      delete: "Delete Environment",
+    })[modalKind.value ?? "create"],
+);
+
+const confirmLabel = computed(
+  () =>
+    ({
+      create: "Create",
+      "add-variable": "Save",
+      export: "Export",
+      delete: "Delete",
+    })[modalKind.value ?? "create"],
+);
+
+// Reinicia os campos e pré-seleciona o environment em uso a cada abertura.
+watch(modalKind, (kind) => {
+  if (!kind) return;
+  envName.value = "";
+  varKey.value = "";
+  varValue.value = "";
+  targetEnvId.value =
+    lockedEnvId.value ??
+    (environments.value.some((e) => e.id === activeEnvId.value)
+      ? activeEnvId.value
+      : (environments.value[0]?.id ?? ""));
+});
+
+async function confirm() {
+  if (!canConfirm.value) return;
+  switch (modalKind.value) {
+    case "create":
+      addEnvironment(trimmedName.value);
+      break;
+    case "add-variable":
+      addVariableToEnvironment(targetEnvId.value, varKey.value, varValue.value);
+      break;
+    case "export":
+      if (targetEnv.value) await exportEnvironmentToFile(targetEnv.value);
+      break;
+    case "delete":
+      deleteEnvironment(targetEnvId.value);
+      break;
+  }
+  closeModal();
+}
+</script>
+
+<template>
+  <div v-if="modalKind" class="save-choice-overlay" @click="closeModal">
+    <div class="save-choice-modal" @click.stop>
+      <div class="save-choice-header">
+        <h3>{{ title }}</h3>
+        <p v-if="modalKind === 'delete' && targetEnv">
+          Delete "{{ targetEnv.name }}" and all of its variables? This cannot be
+          undone.
+        </p>
+      </div>
+
+      <div class="env-modal-body">
+        <template v-if="modalKind === 'create'">
+          <input
+            v-model="envName"
+            class="env-modal-input"
+            type="text"
+            placeholder="Environment name..."
+            autofocus
+            @keyup.enter="confirm"
+          />
+          <span v-if="isDuplicateName" class="env-modal-error">
+            An environment with this name already exists.
+          </span>
+        </template>
+
+        <template v-else>
+          <template v-if="modalKind === 'add-variable'">
+            <input
+              v-model="varKey"
+              class="env-modal-input"
+              type="text"
+              placeholder="Key"
+              autofocus
+              @keyup.enter="confirm"
+            />
+            <input
+              v-model="varValue"
+              class="env-modal-input"
+              type="text"
+              placeholder="Value"
+              @keyup.enter="confirm"
+            />
+          </template>
+
+          <label v-if="!lockedEnvId" class="env-modal-label">
+            Environment
+            <select v-model="targetEnvId" class="env-modal-input">
+              <option v-for="env in environments" :key="env.id" :value="env.id">
+                {{ env.name }}
+              </option>
+            </select>
+          </label>
+        </template>
+      </div>
+
+      <div class="save-choice-actions">
+        <button class="save-choice-secondary" @click="closeModal">
+          Cancel
+        </button>
+        <button
+          class="save-choice-primary"
+          :class="{ 'env-modal-danger': modalKind === 'delete' }"
+          :disabled="!canConfirm"
+          @click="confirm"
+        >
+          {{ confirmLabel }}
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.env-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.env-modal-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.env-modal-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color, #ccc);
+  background: var(--bg-input, transparent);
+  color: var(--text-main, inherit);
+}
+
+.env-modal-error {
+  color: #e5484d;
+  font-size: 12px;
+}
+
+.env-modal-danger {
+  background: #c0392b;
+}
+
+.save-choice-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+</style>

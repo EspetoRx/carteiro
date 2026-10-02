@@ -145,7 +145,7 @@ export function useAppState() {
     { flush: "sync" },
   );
 
-  const { clearHistory } = useHistory();
+  const { clearHistory, removeHistoryItem } = useHistory();
   const { history, handleSend } = useHttpSender();
   const { saveRequestToFile, saveMultipleRequestsToFile, openRequestFile } =
     useFileOperations();
@@ -365,6 +365,7 @@ export function useAppState() {
     openFlow,
     handleSaveTabToCollection,
     clearHistory,
+    removeHistoryItem,
     history,
     handleSend,
     saveRequestToFile,

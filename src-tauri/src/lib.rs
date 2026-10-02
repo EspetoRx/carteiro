@@ -4,8 +4,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::Instant;
 use sysinfo::{get_current_pid, System};
-use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
-use tauri::{Emitter, Manager};
+use tauri::menu::{
+    MenuBuilder, MenuItem, MenuItemBuilder, PredefinedMenuItem, Submenu, SubmenuBuilder,
+};
+use tauri::{Emitter, Manager, Wry};
 
 #[derive(Debug, Deserialize)]
 pub struct HttpRequest {
@@ -224,6 +226,98 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
     })
 }
 
+struct EnvMenuState {
+    export_menu: Submenu<Wry>,
+    delete_menu: Submenu<Wry>,
+    export_active: MenuItem<Wry>,
+    delete_active: MenuItem<Wry>,
+    add_variable: MenuItem<Wry>,
+}
+
+struct FlowMenuState {
+    export_menu: Submenu<Wry>,
+    delete_menu: Submenu<Wry>,
+}
+
+struct HistoryMenuState {
+    clear: MenuItem<Wry>,
+    delete_menu: Submenu<Wry>,
+}
+
+#[derive(Deserialize)]
+pub struct EnvMenuEntry {
+    pub id: String,
+    pub name: String,
+}
+
+fn fill_env_submenu(
+    app: &tauri::AppHandle,
+    submenu: &Submenu<Wry>,
+    prefix: &str,
+    environments: &[EnvMenuEntry],
+) -> tauri::Result<()> {
+    for item in submenu.items()? {
+        submenu.remove(&item)?;
+    }
+    for env in environments {
+        let item =
+            MenuItemBuilder::with_id(format!("{prefix}:{}", env.id), &env.name).build(app)?;
+        submenu.append(&item)?;
+    }
+    submenu.set_enabled(!environments.is_empty())
+}
+
+#[tauri::command]
+fn update_environment_menus(
+    app: tauri::AppHandle,
+    state: tauri::State<EnvMenuState>,
+    environments: Vec<EnvMenuEntry>,
+    has_active: bool,
+) -> Result<(), String> {
+    let map = |e: tauri::Error| e.to_string();
+    fill_env_submenu(&app, &state.export_menu, "export-env", &environments).map_err(map)?;
+    fill_env_submenu(&app, &state.delete_menu, "delete-env", &environments).map_err(map)?;
+    state.export_active.set_enabled(has_active).map_err(map)?;
+    state.delete_active.set_enabled(has_active).map_err(map)?;
+    state
+        .add_variable
+        .set_enabled(!environments.is_empty())
+        .map_err(map)?;
+    Ok(())
+}
+
+#[tauri::command]
+fn update_flow_menus(
+    app: tauri::AppHandle,
+    state: tauri::State<FlowMenuState>,
+    flows: Vec<EnvMenuEntry>,
+) -> Result<(), String> {
+    let map = |e: tauri::Error| e.to_string();
+    fill_env_submenu(&app, &state.export_menu, "export-flow", &flows).map_err(map)?;
+    fill_env_submenu(&app, &state.delete_menu, "delete-flow", &flows).map_err(map)?;
+    Ok(())
+}
+
+#[tauri::command]
+fn update_history_menu(
+    app: tauri::AppHandle,
+    state: tauri::State<HistoryMenuState>,
+    items: Vec<EnvMenuEntry>,
+    total: usize,
+) -> Result<(), String> {
+    let map = |e: tauri::Error| e.to_string();
+    let items: Vec<EnvMenuEntry> = items
+        .into_iter()
+        .map(|item| EnvMenuEntry {
+            name: item.name.chars().take(60).collect(),
+            ..item
+        })
+        .collect();
+    fill_env_submenu(&app, &state.delete_menu, "delete-history", &items).map_err(map)?;
+    state.clear.set_enabled(total > 0).map_err(map)?;
+    Ok(())
+}
+
 #[tauri::command]
 fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
     // No macOS, a forma mais garantida de atualizar o estado do menu nativo global
@@ -387,6 +481,96 @@ pub fn run() {
                 ])
                 .build()?;
 
+            let env_add_variable = MenuItemBuilder::with_id("add-variable", "Add Variable...")
+                .accelerator("CmdOrCtrl+Alt+V")
+                .build(app)?;
+            let env_export_active =
+                MenuItemBuilder::with_id("export-active-environment", "Export Active Environment")
+                    .accelerator("CmdOrCtrl+Alt+E")
+                    .build(app)?;
+            let env_delete_active =
+                MenuItemBuilder::with_id("delete-active-environment", "Delete Active Environment")
+                    .accelerator("CmdOrCtrl+Alt+Backspace")
+                    .build(app)?;
+            let env_export_menu =
+                SubmenuBuilder::with_id(app, "export-environment-menu", "Export Environment")
+                    .build()?;
+            let env_delete_menu =
+                SubmenuBuilder::with_id(app, "delete-environment-menu", "Delete Environment")
+                    .build()?;
+
+            let environment_menu = SubmenuBuilder::new(app, "Environments")
+                .items(&[
+                    &MenuItemBuilder::with_id("new-environment", "New Environment...")
+                        .accelerator("CmdOrCtrl+Alt+N")
+                        .build(app)?,
+                    &env_add_variable,
+                    &PredefinedMenuItem::separator(app)?,
+                    &MenuItemBuilder::with_id("next-environment", "Next Environment")
+                        .accelerator("CmdOrCtrl+Alt+]")
+                        .build(app)?,
+                    &MenuItemBuilder::with_id("previous-environment", "Previous Environment")
+                        .accelerator("CmdOrCtrl+Alt+[")
+                        .build(app)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &MenuItemBuilder::with_id("import-environment", "Import Environment...")
+                        .accelerator("CmdOrCtrl+Alt+I")
+                        .build(app)?,
+                    &env_export_active,
+                    &env_export_menu,
+                    &PredefinedMenuItem::separator(app)?,
+                    &env_delete_active,
+                    &env_delete_menu,
+                ])
+                .build()?;
+
+            app.manage(EnvMenuState {
+                export_menu: env_export_menu,
+                delete_menu: env_delete_menu,
+                export_active: env_export_active,
+                delete_active: env_delete_active,
+                add_variable: env_add_variable,
+            });
+
+            let flow_export_menu =
+                SubmenuBuilder::with_id(app, "export-flow-menu", "Export Flow").build()?;
+            let flow_delete_menu =
+                SubmenuBuilder::with_id(app, "delete-flow-menu", "Delete Flow").build()?;
+            let flow_menu = SubmenuBuilder::new(app, "Flows")
+                .items(&[
+                    &MenuItemBuilder::with_id("new-flow", "New Flow")
+                        .accelerator("CmdOrCtrl+Alt+F")
+                        .build(app)?,
+                    &MenuItemBuilder::with_id("import-flow", "Import Flow...")
+                        .accelerator("CmdOrCtrl+Alt+Shift+I")
+                        .build(app)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &flow_export_menu,
+                    &flow_delete_menu,
+                ])
+                .build()?;
+            app.manage(FlowMenuState {
+                export_menu: flow_export_menu,
+                delete_menu: flow_delete_menu,
+            });
+
+            let history_clear = MenuItemBuilder::with_id("clear-history", "Clear History")
+                .accelerator("CmdOrCtrl+Alt+Shift+H")
+                .build(app)?;
+            let history_delete_menu =
+                SubmenuBuilder::with_id(app, "delete-history-menu", "Delete Entry").build()?;
+            let history_menu = SubmenuBuilder::new(app, "History")
+                .items(&[
+                    &history_clear,
+                    &PredefinedMenuItem::separator(app)?,
+                    &history_delete_menu,
+                ])
+                .build()?;
+            app.manage(HistoryMenuState {
+                clear: history_clear,
+                delete_menu: history_delete_menu,
+            });
+
             let edit_menu = SubmenuBuilder::new(app, "Edit")
                 .items(&[
                     &PredefinedMenuItem::undo(app, None)?,
@@ -437,6 +621,9 @@ pub fn run() {
                 &app_menu,
                 &file_menu,
                 &workspace_menu,
+                &environment_menu,
+                &flow_menu,
+                &history_menu,
                 &edit_menu,
                 &view_menu,
                 &window_menu,
@@ -445,6 +632,9 @@ pub fn run() {
             let menu_builder = menu_builder.items(&[
                 &file_menu,
                 &workspace_menu,
+                &environment_menu,
+                &flow_menu,
+                &history_menu,
                 &edit_menu,
                 &view_menu,
                 &window_menu,
@@ -453,7 +643,21 @@ pub fn run() {
 
             app.set_menu(menu)?;
             app.on_menu_event(|app, event| {
-                let event_name = match event.id().as_ref() {
+                let id = event.id().as_ref();
+                for (prefix, action) in [
+                    ("export-env:", "export-environment"),
+                    ("delete-env:", "delete-environment"),
+                    ("export-flow:", "export-flow"),
+                    ("delete-flow:", "delete-flow"),
+                    ("delete-history:", "delete-history"),
+                ] {
+                    if let Some(env_id) = id.strip_prefix(prefix) {
+                        let _ = app.emit("native-menu", format!("native-menu:{action}:{env_id}"));
+                        return;
+                    }
+                }
+
+                let event_name = match id {
                     "new-request" => "native-menu:new-request",
                     "close-request" => "native-menu:close-request",
                     "close-all-requests" => "native-menu:close-all-requests",
@@ -466,6 +670,16 @@ pub fn run() {
                     "export-workspace" => "native-menu:export-workspace", // Novo
                     "delete-workspace" => "native-menu:delete-workspace",
                     "about-carteiro" => "native-menu:about-carteiro",
+                    "new-flow" => "native-menu:new-flow",
+                    "import-flow" => "native-menu:import-flow",
+                    "clear-history" => "native-menu:clear-history",
+                    "new-environment" => "native-menu:new-environment",
+                    "add-variable" => "native-menu:add-variable",
+                    "import-environment" => "native-menu:import-environment",
+                    "export-active-environment" => "native-menu:export-active-environment",
+                    "next-environment" => "native-menu:next-environment",
+                    "previous-environment" => "native-menu:previous-environment",
+                    "delete-active-environment" => "native-menu:delete-active-environment",
                     "theme-dark" => "native-menu:theme-dark",
                     "theme-light" => "native-menu:theme-light",
                     "theme-system" => "native-menu:theme-system",
@@ -491,7 +705,10 @@ pub fn run() {
             hide_application,
             hide_other_applications,
             quit_application,
-            update_delete_workspace_menu
+            update_delete_workspace_menu,
+            update_environment_menus,
+            update_flow_menus,
+            update_history_menu
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

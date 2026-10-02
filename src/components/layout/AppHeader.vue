@@ -3,6 +3,7 @@
 import { onMounted, onUnmounted, ref, computed } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import type { HistoryItem } from "../../types/sidebar";
 
 const props = withDefaults(
   defineProps<{
@@ -11,6 +12,10 @@ const props = withDefaults(
     themeMode?: "dark" | "light" | "system";
     workspaces?: Array<{ id: string; name: string }>;
     activeWorkspaceId?: string;
+    environments?: Array<{ id: string; name: string }>;
+    activeEnvId?: string;
+    flows?: Array<{ id: string; name: string }>;
+    history?: HistoryItem[];
   }>(),
   {
     tabCount: 1,
@@ -18,6 +23,10 @@ const props = withDefaults(
     themeMode: "system",
     workspaces: () => [],
     activeWorkspaceId: "",
+    environments: () => [],
+    activeEnvId: "",
+    flows: () => [],
+    history: () => [],
   },
 );
 
@@ -36,10 +45,32 @@ const emit = defineEmits<{
   (e: "import-workspace"): void;
   (e: "export-workspace"): void; // <-- Novo evento de exportação adicionado
   (e: "select-workspace", id: string): void;
+  (e: "select-env", id: string): void;
+  (e: "create-env"): void;
+  (e: "import-env"): void;
+  (e: "export-env", id: string): void;
+  (e: "export-active-env"): void;
+  (e: "delete-env", id: string): void;
+  (e: "delete-active-env"): void;
+  (e: "next-env"): void;
+  (e: "previous-env"): void;
+  (e: "create-flow"): void;
+  (e: "import-flow"): void;
+  (e: "export-flow", id: string): void;
+  (e: "delete-flow", id: string): void;
+  (e: "select-history", item: HistoryItem): void;
+  (e: "delete-history", id: string): void;
+  (e: "clear-history"): void;
+  (e: "add-variable"): void;
 }>();
 
 const openMenu = ref<string | null>(null);
 const isAppearanceOpen = ref(false);
+const openEnvSubmenu = ref<string | null>(null);
+
+function toggleEnvSubmenu(name: string) {
+  openEnvSubmenu.value = openEnvSubmenu.value === name ? null : name;
+}
 
 const activeWorkspaceName = computed(() => {
   const current = props.workspaces.find(
@@ -48,15 +79,26 @@ const activeWorkspaceName = computed(() => {
   return current ? current.name : "Select Workspace";
 });
 
+const activeEnvName = computed(() => {
+  const current = props.environments.find((e) => e.id === props.activeEnvId);
+  return current ? current.name : "No Environment";
+});
+
+const hasActiveEnv = computed(() =>
+  props.environments.some((e) => e.id === props.activeEnvId),
+);
+
 function toggleMenu(menu: string) {
   const nextMenu = openMenu.value === menu ? null : menu;
   openMenu.value = nextMenu;
   if (nextMenu !== "view") isAppearanceOpen.value = false;
+  openEnvSubmenu.value = null;
 }
 
 function closeMenus() {
   openMenu.value = null;
   isAppearanceOpen.value = false;
+  openEnvSubmenu.value = null;
 }
 
 function toggleAppearance() {
@@ -283,6 +325,305 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
         <div class="app-menu">
           <button
             class="menu-btn"
+            :class="{ active: openMenu === 'environments' }"
+            type="button"
+            @click.stop="toggleMenu('environments')"
+          >
+            Environments
+          </button>
+          <div v-if="openMenu === 'environments'" class="dropdown-menu">
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('create-env'))"
+            >
+              <span class="menu-icon">＋</span>
+              <span>New Environment...</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+N</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              :disabled="environments.length === 0"
+              @click="run(() => emit('add-variable'))"
+            >
+              <span class="menu-icon">{ }</span>
+              <span>Add Variable...</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+V</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button
+              class="dropdown-item"
+              type="button"
+              :disabled="environments.length === 0"
+              @click="run(() => emit('next-env'))"
+            >
+              <span class="menu-icon">↓</span>
+              <span>Next Environment</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+]</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              :disabled="environments.length === 0"
+              @click="run(() => emit('previous-env'))"
+            >
+              <span class="menu-icon">↑</span>
+              <span>Previous Environment</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+[</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('import-env'))"
+            >
+              <span class="menu-icon">📥</span>
+              <span>Import Environment...</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+I</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              :disabled="!hasActiveEnv"
+              @click="run(() => emit('export-active-env'))"
+            >
+              <span class="menu-icon">📤</span>
+              <span>Export Active Environment</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+E</span>
+            </button>
+            <div class="dropdown-submenu">
+              <button
+                class="dropdown-submenu-toggle"
+                type="button"
+                :disabled="environments.length === 0"
+                :aria-expanded="openEnvSubmenu === 'export'"
+                @click.stop="toggleEnvSubmenu('export')"
+              >
+                <span class="menu-icon">📤</span>
+                <span>Export Environment</span>
+                <span class="submenu-chevron">{{
+                  openEnvSubmenu === "export" ? "▾" : "▸"
+                }}</span>
+              </button>
+              <div
+                v-if="openEnvSubmenu === 'export'"
+                class="dropdown-submenu-options"
+              >
+                <button
+                  v-for="env in environments"
+                  :key="env.id"
+                  class="dropdown-item"
+                  type="button"
+                  @click="run(() => emit('export-env', env.id))"
+                >
+                  <span>{{ env.name }}</span>
+                </button>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <button
+              class="dropdown-item delete-workspace-item"
+              type="button"
+              :disabled="!hasActiveEnv"
+              @click="run(() => emit('delete-active-env'))"
+            >
+              <span class="menu-icon">🗑️</span>
+              <span>Delete Active Environment</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+⌫</span>
+            </button>
+            <div class="dropdown-submenu">
+              <button
+                class="dropdown-submenu-toggle delete-workspace-item"
+                type="button"
+                :disabled="environments.length === 0"
+                :aria-expanded="openEnvSubmenu === 'delete'"
+                @click.stop="toggleEnvSubmenu('delete')"
+              >
+                <span class="menu-icon">🗑️</span>
+                <span>Delete Environment</span>
+                <span class="submenu-chevron">{{
+                  openEnvSubmenu === "delete" ? "▾" : "▸"
+                }}</span>
+              </button>
+              <div
+                v-if="openEnvSubmenu === 'delete'"
+                class="dropdown-submenu-options"
+              >
+                <button
+                  v-for="env in environments"
+                  :key="env.id"
+                  class="dropdown-item delete-workspace-item"
+                  type="button"
+                  @click="run(() => emit('delete-env', env.id))"
+                >
+                  <span>{{ env.name }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-menu">
+          <button
+            class="menu-btn"
+            :class="{ active: openMenu === 'flows' }"
+            type="button"
+            @click.stop="toggleMenu('flows')"
+          >
+            Flows
+          </button>
+          <div v-if="openMenu === 'flows'" class="dropdown-menu">
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('create-flow'))"
+            >
+              <span class="menu-icon">＋</span>
+              <span>New Flow</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+F</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('import-flow'))"
+            >
+              <span class="menu-icon">📥</span>
+              <span>Import Flow...</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+I</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-submenu">
+              <button
+                class="dropdown-submenu-toggle"
+                type="button"
+                :disabled="flows.length === 0"
+                :aria-expanded="openEnvSubmenu === 'flow-export'"
+                @click.stop="toggleEnvSubmenu('flow-export')"
+              >
+                <span class="menu-icon">📤</span>
+                <span>Export Flow</span>
+                <span class="submenu-chevron">{{
+                  openEnvSubmenu === "flow-export" ? "▾" : "▸"
+                }}</span>
+              </button>
+              <div
+                v-if="openEnvSubmenu === 'flow-export'"
+                class="dropdown-submenu-options"
+              >
+                <button
+                  v-for="flow in flows"
+                  :key="flow.id"
+                  class="dropdown-item"
+                  type="button"
+                  @click="run(() => emit('export-flow', flow.id))"
+                >
+                  <span>{{ flow.name }}</span>
+                </button>
+              </div>
+            </div>
+            <div class="dropdown-submenu">
+              <button
+                class="dropdown-submenu-toggle delete-workspace-item"
+                type="button"
+                :disabled="flows.length === 0"
+                :aria-expanded="openEnvSubmenu === 'flow-delete'"
+                @click.stop="toggleEnvSubmenu('flow-delete')"
+              >
+                <span class="menu-icon">🗑️</span>
+                <span>Delete Flow</span>
+                <span class="submenu-chevron">{{
+                  openEnvSubmenu === "flow-delete" ? "▾" : "▸"
+                }}</span>
+              </button>
+              <div
+                v-if="openEnvSubmenu === 'flow-delete'"
+                class="dropdown-submenu-options"
+              >
+                <button
+                  v-for="flow in flows"
+                  :key="flow.id"
+                  class="dropdown-item delete-workspace-item"
+                  type="button"
+                  @click="run(() => emit('delete-flow', flow.id))"
+                >
+                  <span>{{ flow.name }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-menu">
+          <button
+            class="menu-btn"
+            :class="{ active: openMenu === 'history' }"
+            type="button"
+            @click.stop="toggleMenu('history')"
+          >
+            History
+          </button>
+          <div
+            v-if="openMenu === 'history'"
+            class="dropdown-menu"
+            style="min-width: 340px; max-height: 360px; overflow-y: auto"
+          >
+            <button
+              class="dropdown-item delete-workspace-item"
+              type="button"
+              :disabled="history.length === 0"
+              @click="run(() => emit('clear-history'))"
+            >
+              <span class="menu-icon">🗑️</span>
+              <span>Clear History</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+H</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <div
+              v-if="history.length === 0"
+              class="dropdown-item"
+              aria-disabled="true"
+            >
+              <span>No recent history.</span>
+            </div>
+            <div
+              v-for="item in history"
+              :key="item.id"
+              style="display: flex; align-items: center"
+            >
+              <button
+                class="dropdown-item"
+                type="button"
+                style="flex: 1; min-width: 0"
+                :title="item.url"
+                @click="run(() => emit('select-history', item))"
+              >
+                <span class="menu-icon">{{ item.method }}</span>
+                <span
+                  style="
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                  >{{ item.title || item.url || "Untitled request" }}</span
+                >
+              </button>
+              <button
+                class="dropdown-item delete-workspace-item"
+                type="button"
+                style="width: auto; flex-shrink: 0"
+                title="Remove from history"
+                @click.stop="emit('delete-history', item.id)"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-menu">
+          <button
+            class="menu-btn"
             :class="{ active: openMenu === 'view' }"
             type="button"
             @click.stop="toggleMenu('view')"
@@ -357,6 +698,47 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
         padding-right: 12px;
       "
     >
+      <div class="app-menu workspace-selector-menu" style="margin-right: 8px">
+        <button
+          class="real-action-button"
+          :class="{ active: openMenu === 'env-selector' }"
+          type="button"
+          @click.stop="toggleMenu('env-selector')"
+        >
+          <span class="ws-icon">🌐</span>
+          <span class="ws-name">{{ activeEnvName }}</span>
+          <span class="ws-chevron">▾</span>
+        </button>
+        <div
+          v-if="openMenu === 'env-selector'"
+          class="dropdown-menu dropdown-menu-right"
+          style="right: 0; left: auto"
+        >
+          <button
+            class="dropdown-item"
+            type="button"
+            :class="{ selected: !hasActiveEnv }"
+            @click="run(() => emit('select-env', ''))"
+          >
+            <span class="menu-icon">{{ hasActiveEnv ? "🌐" : "✓" }}</span>
+            <span>No Environment</span>
+          </button>
+          <button
+            v-for="env in environments"
+            :key="env.id"
+            class="dropdown-item"
+            type="button"
+            :class="{ selected: env.id === activeEnvId }"
+            @click="run(() => emit('select-env', env.id))"
+          >
+            <span class="menu-icon">{{
+              env.id === activeEnvId ? "✓" : "🌐"
+            }}</span>
+            <span>{{ env.name }}</span>
+          </button>
+        </div>
+      </div>
+
       <div class="app-menu workspace-selector-menu">
         <button
           class="real-action-button"

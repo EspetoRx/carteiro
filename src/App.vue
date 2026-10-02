@@ -14,12 +14,17 @@ import EmptyStateView from "./components/common/EmptyStateView.vue";
 // Importações dos modais que estavam faltando na raiz do DOM
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
+import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
+import { useEnvironmentActions } from "./composables/useEnvironmentActions";
+import { useFlowActions } from "./composables/useFlowActions";
+import FlowDeleteModal from "./components/modals/FlowDeleteModal.vue";
 import { useWorkspaceActions } from "./composables/useWorkspaceActions";
 import { useSystemMetrics } from "./composables/useSystemMetrics";
 import { useAppTheme } from "./composables/useAppTheme";
@@ -54,6 +59,7 @@ const {
   openFlow,
   handleSaveTabToCollection,
   clearHistory,
+  removeHistoryItem,
   history,
   handleSend,
   saveRequestToFile,
@@ -72,7 +78,31 @@ const {
   activeRun,
 } = useAppState();
 
-const { activeEnvironment } = useEnvironments();
+const {
+  activeEnvironment,
+  environments: globalEnvironments,
+  activeEnvId: globalActiveEnvId,
+} = useEnvironments();
+const {
+  openModal,
+  openDeleteActive,
+  openDeleteById,
+  exportActiveEnvironment,
+  exportEnvironmentById,
+  cycleEnvironment,
+  importEnvironmentFromFile,
+} = useEnvironmentActions();
+
+const {
+  flows,
+  flowToDelete,
+  createFlow,
+  importFlow,
+  exportFlowById,
+  promptDeleteFlow,
+  cancelDeleteFlow,
+  confirmDeleteFlow,
+} = useFlowActions({ workspaces, activeWorkspaceId, tabs, openFlow, closeTab });
 // Conectando com as ações e estados compartilhados do workspace
 const {
   isCreateWorkspaceModalOpen,
@@ -282,6 +312,27 @@ onMounted(async () => {
         case "native-menu:about-carteiro":
           openAbout();
           break;
+        case "native-menu:new-environment":
+          openModal("create");
+          break;
+        case "native-menu:add-variable":
+          openModal("add-variable");
+          break;
+        case "native-menu:import-environment":
+          importEnvironmentFromFile();
+          break;
+        case "native-menu:export-active-environment":
+          exportActiveEnvironment();
+          break;
+        case "native-menu:next-environment":
+          cycleEnvironment(1);
+          break;
+        case "native-menu:previous-environment":
+          cycleEnvironment(-1);
+          break;
+        case "native-menu:delete-active-environment":
+          openDeleteActive();
+          break;
         case "native-menu:theme-dark":
           setTheme("dark");
           break;
@@ -291,6 +342,26 @@ onMounted(async () => {
         case "native-menu:theme-system":
           setTheme("system");
           break;
+        case "native-menu:new-flow":
+          createFlow();
+          break;
+        case "native-menu:import-flow":
+          importFlow();
+          break;
+        case "native-menu:clear-history":
+          clearHistory();
+          break;
+        default: {
+          const [, action, id] =
+            event.payload.match(/^native-menu:([a-z-]+):(.+)$/) || [];
+          if (!id) break;
+          if (action === "export-environment") exportEnvironmentById(id);
+          else if (action === "delete-environment") openDeleteById(id);
+          else if (action === "export-flow") exportFlowById(id);
+          else if (action === "delete-flow") promptDeleteFlow(id);
+          else if (action === "delete-history") removeHistoryItem(id);
+          break;
+        }
       }
     });
   } catch {
@@ -301,6 +372,51 @@ onMounted(async () => {
 onUnmounted(() => {
   unlistenNativeMenu?.();
 });
+
+watch(
+  () => [
+    flows.value.map((flow) => ({ id: flow.id, name: flow.name })),
+    history.value.slice(0, 20).map((item) => item.id),
+  ],
+  async () => {
+    try {
+      await invoke("update_flow_menus", {
+        flows: flows.value.map((flow) => ({ id: flow.id, name: flow.name })),
+      });
+      await invoke("update_history_menu", {
+        items: history.value.slice(0, 20).map((item) => ({
+          id: item.id,
+          name: `${item.method} ${item.title || item.url || "Untitled request"}`,
+        })),
+        total: history.value.length,
+      });
+    } catch {
+      // Web preview fallback
+    }
+  },
+  { immediate: true, deep: true },
+);
+
+watch(
+  () => [
+    globalEnvironments.value.map((env) => ({ id: env.id, name: env.name })),
+    globalActiveEnvId.value,
+  ],
+  async () => {
+    try {
+      await invoke("update_environment_menus", {
+        environments: globalEnvironments.value.map((env) => ({
+          id: env.id,
+          name: env.name,
+        })),
+        hasActive: Boolean(activeEnvironment.value),
+      });
+    } catch {
+      // Web preview fallback
+    }
+  },
+  { immediate: true, deep: true },
+);
 
 watch(
   activeTab,
@@ -331,6 +447,27 @@ watch(
       :theme-mode="themeMode"
       :workspaces="workspaces"
       :active-workspace-id="activeWorkspaceId"
+      :environments="globalEnvironments"
+      :active-env-id="globalActiveEnvId"
+      @select-env="globalActiveEnvId = $event"
+      @create-env="openModal('create')"
+      @add-variable="openModal('add-variable')"
+      @import-env="importEnvironmentFromFile"
+      @export-active-env="exportActiveEnvironment"
+      @export-env="exportEnvironmentById"
+      @delete-active-env="openDeleteActive"
+      @delete-env="openDeleteById"
+      @next-env="cycleEnvironment(1)"
+      @previous-env="cycleEnvironment(-1)"
+      :flows="flows"
+      :history="history"
+      @create-flow="createFlow"
+      @import-flow="importFlow"
+      @export-flow="exportFlowById"
+      @delete-flow="promptDeleteFlow"
+      @select-history="onSelectHistory"
+      @delete-history="removeHistoryItem"
+      @clear-history="clearHistory"
       @new-tab="addNewTab()"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
@@ -366,6 +503,7 @@ watch(
         :initial-flow-id="activeTab?.flowId"
         :initial-request-id="activeTab?.savedRequestId"
         @select-history="onSelectHistory"
+        @delete-history="removeHistoryItem"
         @clear-history="clearHistory"
         @select-workspace="activeWorkspaceId = $event"
         @create-workspace="isCreateWorkspaceModalOpen = true"
@@ -470,6 +608,9 @@ watch(
       :workspaces="workspaces"
       :active-workspace-id="activeWorkspaceId"
       :active-environment-name="activeEnvironment?.name || 'Default'"
+      :environments="globalEnvironments"
+      :active-env-id="globalActiveEnvId"
+      @select-env="globalActiveEnvId = $event"
       :tab-count="tabs.length"
       :memory-usage="memoryUsage"
       :cpu-usage="cpuUsage"
@@ -479,6 +620,14 @@ watch(
     />
 
     <!-- Insira este bloco logo antes do último </div> do template principal -->
+    <EnvironmentModals />
+
+    <FlowDeleteModal
+      :flow-name="flowToDelete?.name ?? null"
+      @close="cancelDeleteFlow"
+      @confirm="confirmDeleteFlow"
+    />
+
     <WorkspaceCreateModal
       :is-open="isCreateWorkspaceModalOpen"
       :workspaces="workspaces"

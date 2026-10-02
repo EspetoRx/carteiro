@@ -5,6 +5,7 @@ import type { HttpResponsePayload } from "../types/http";
 import type { Flow, FlowRun, FlowStep } from "../types/flow";
 import type { SavedRequest, Workspace } from "../types/sidebar";
 import { useEnvironments } from "./useEnvironments";
+import { applyAuth } from "../utils/requestAuth";
 import {
   runPreRequestScript,
   runTests,
@@ -70,22 +71,13 @@ export function useFlowRunner() {
       }
     });
 
-    const auth = request.auth || { type: "none" };
-    if (auth.type === "bearer" && auth.bearerToken) {
-      headers.Authorization = `Bearer ${resolveVariables(auth.bearerToken)}`;
-    } else if (auth.type === "basic") {
-      const username = resolveVariables(auth.basicUsername || "");
-      const password = resolveVariables(auth.basicPassword || "");
-      headers.Authorization = `Basic ${btoa(`${username}:${password}`)}`;
-    } else if (auth.type === "apiKey" && auth.apiKeyKey && auth.apiKeyValue) {
-      const key = resolveVariables(auth.apiKeyKey);
-      const value = resolveVariables(auth.apiKeyValue);
-      if (auth.apiKeyAddTo === "query") {
-        url += `${url.includes("?") ? "&" : "?"}${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-      } else {
-        headers[key] = value;
-      }
-    }
+    const authResult = applyAuth(
+      request.auth,
+      (value) => resolveVariables(value),
+      url,
+      headers,
+    );
+    url = authResult.url;
 
     const queryParts = (request.queryParams || [])
       .filter((param) => param.enabled && param.key.trim())
@@ -105,7 +97,7 @@ export function useFlowRunner() {
         body: ["POST", "PUT", "PATCH", "DELETE"].includes(method)
           ? resolveVariables(request.reqBody || "")
           : null,
-        auth: null,
+        auth: authResult.digest,
       },
     });
   }

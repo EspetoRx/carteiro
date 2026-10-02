@@ -31,6 +31,7 @@ const emit = defineEmits<{
   (e: "update:isOpen", isOpen: boolean): void;
   (e: "select-history", item: HistoryItem): void;
   (e: "clear-history"): void;
+  (e: "delete-history", id: string): void;
   (e: "select-workspace", id: string): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
@@ -154,6 +155,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         :history="history"
         @select="emit('select-history', $event)"
         @clear="emit('clear-history')"
+        @delete="emit('delete-history', $event)"
       />
     </div>
   </aside>

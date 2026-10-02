@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
 }
 
 .tiny-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #2a2d2e;
   color: var(--text-main);
 }
 

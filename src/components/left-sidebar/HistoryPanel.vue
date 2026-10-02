@@ -10,6 +10,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: "select", item: HistoryItem): void;
   (e: "clear"): void;
+  (e: "delete", id: string): void;
 }>();
 
 const searchQuery = ref("");
@@ -89,6 +90,13 @@ function formatTime(timestamp: number): string {
             </span>
           </div>
           <span class="time-text">{{ formatTime(item.timestamp) }}</span>
+          <button
+            class="history-delete-btn"
+            title="Remove from history"
+            @click.stop="emit('delete', item.id)"
+          >
+            ✕
+          </button>
         </div>
       </div>
     </div>
