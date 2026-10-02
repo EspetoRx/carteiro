@@ -1,6 +1,10 @@
 import type { ComputedRef, Ref } from "vue";
 import type { Environment, Workspace } from "../types/sidebar";
-import { askFileAutoSave, performFileOperation } from "./useFileSessions";
+import {
+  askFileAutoSave,
+  performFileOperation,
+  rejectIfFileAlreadyOpen,
+} from "./useFileSessions";
 import { registerWorkspaceFileSession } from "./useWorkspaceFileSession";
 
 interface WorkspaceFileHandlerOptions {
@@ -28,6 +32,7 @@ export function useWorkspaceFileHandler({
       });
 
       if (!selectedPath || Array.isArray(selectedPath)) return;
+      if (rejectIfFileAlreadyOpen(selectedPath)) return;
 
       const content = await performFileOperation(selectedPath, "reading", () =>
         readTextFile(selectedPath),
@@ -61,7 +66,7 @@ export function useWorkspaceFileHandler({
         registerWorkspaceFileSession(
           importedWorkspace,
           selectedPath,
-          askFileAutoSave(selectedPath),
+          await askFileAutoSave(selectedPath),
         );
       }
     } catch (err: any) {

@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from "vue";
 import type { Workspace, SavedRequest, Environment } from "../types/sidebar";
 import type { HttpMethod } from "../types/http";
 import { useEnvironments } from "./useEnvironments";
+import { unregisterFileSession } from "./useFileSessions";
 
 const STORAGE_KEY = "carteiro_workspaces_data";
 const ACTIVE_WORKSPACE_KEY = "carteiro_active_workspace_id";
@@ -133,6 +134,7 @@ export function useWorkspaces(
   function handleDeleteWorkspace(id: string) {
     if (workspaces.value.length <= 1) return;
     workspaces.value = workspaces.value.filter((w) => w.id !== id);
+    unregisterFileSession(`workspace:${id}`);
     if (activeWorkspaceId.value === id) {
       activeWorkspaceId.value = workspaces.value[0].id;
     }

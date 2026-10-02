@@ -129,7 +129,15 @@ const ja: Record<MessageKey, string> = {
   "file.autoSave": "自動保存",
   "file.memory": "メモリのみに保存",
   "file.autoSavePrompt":
-    "{name} を開きました。このファイルへの自動保存を有効にしますか？キャンセルを選ぶと、変更はアプリのメモリにのみ保存されます。",
+    "{name} を開きました。このファイルへの自動保存を有効にしますか？無効にすると、変更はアプリのメモリにのみ保存され、ファイルは変更されません。",
+  "file.autoSaveEnable": "自動保存を有効にする",
+  "file.autoSaveKeepMemory": "メモリのみに保持",
+  "file.autoSaveToggleOn": "{name} の自動保存を有効にする",
+  "file.autoSaveToggleOff": "{name} の自動保存を無効にする",
+  "file.saveNow": "{name} を今すぐ保存",
+  "file.alreadyOpen": "{name} はすでに開かれています。",
+  "file.alreadyOpenTitle": "ファイルはすでに開かれています",
+  "common.close": "閉じる",
 
   "file.openFiles": "ファイル",
   "file.kind.request": "HTTP リクエスト",

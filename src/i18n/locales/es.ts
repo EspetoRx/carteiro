@@ -131,7 +131,15 @@ const es: Record<MessageKey, string> = {
   "file.autoSave": "Guardado automático",
   "file.memory": "Solo en memoria",
   "file.autoSavePrompt":
-    "Se abrió {name}. ¿Quieres habilitar el guardado automático en este archivo? Elige Cancelar para mantener los cambios solo en la memoria de la aplicación.",
+    "Se abrió {name}. ¿Quieres habilitar el guardado automático en este archivo? Si se desactiva, los cambios quedan solo en la memoria de la aplicación y el archivo no se modifica.",
+  "file.autoSaveEnable": "Habilitar guardado automático",
+  "file.autoSaveKeepMemory": "Mantener solo en memoria",
+  "file.autoSaveToggleOn": "Habilitar guardado automático para {name}",
+  "file.autoSaveToggleOff": "Deshabilitar guardado automático para {name}",
+  "file.saveNow": "Guardar {name} ahora",
+  "file.alreadyOpen": "El archivo {name} ya está abierto.",
+  "file.alreadyOpenTitle": "Archivo ya abierto",
+  "common.close": "Cerrar",
 
   "file.openFiles": "Archivos",
   "file.kind.request": "Solicitud HTTP",

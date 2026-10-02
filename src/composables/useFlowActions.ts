@@ -2,6 +2,7 @@ import { computed, ref, type Ref } from "vue";
 import type { Flow } from "../types/flow";
 import type { Workspace } from "../types/sidebar";
 import type { Tab } from "../types/tab";
+import { unregisterFileSessionsByOwner } from "./useFileSessions";
 import {
   registerFlowFileSession,
   useFlowFileHandler,
@@ -81,6 +82,7 @@ export function useFlowActions(options: {
       .filter((tab) => tab.flowId === flow.id)
       .forEach((tab) => closeTab(tab.id));
     workspace.value.flows = flows.value.filter((f) => f.id !== flow.id);
+    unregisterFileSessionsByOwner(flow.id);
     flowToDelete.value = null;
   }
 

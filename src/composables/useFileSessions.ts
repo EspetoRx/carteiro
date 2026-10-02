@@ -1,6 +1,5 @@
-import { ref, watch } from "vue";
+import { reactive, ref, watch } from "vue";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
-import { useI18n } from "../i18n";
 
 export type FileSessionKind = "request" | "workspace" | "environment" | "flow";
 export type FileOperation =
@@ -19,6 +18,7 @@ export interface FileSessionView {
   autoSave: boolean;
   dirty: boolean;
   transient: boolean;
+  hidden: boolean;
   lastActivity: number;
   lastSavedAt: number | null;
 }
@@ -29,6 +29,10 @@ interface RegisteredSession {
   view: FileSessionView;
   stop?: () => void;
   timeout?: ReturnType<typeof setTimeout>;
+  schedule?: (delay?: number) => void;
+  isOpen?: () => boolean;
+  ownerId?: string;
+  saveNow?: () => Promise<void>;
   revision: number;
   writing: boolean;
   writeAgain: boolean;
@@ -51,10 +55,71 @@ function fileKind(path: string): FileSessionKind {
   return "request";
 }
 
-export function askFileAutoSave(path: string) {
-  return window.confirm(
-    useI18n().t("file.autoSavePrompt", { name: fileName(path) }),
+export const autoSavePrompt = ref<{
+  name: string;
+  resolve: (enabled: boolean) => void;
+} | null>(null);
+
+export function askFileAutoSave(path: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    autoSavePrompt.value?.resolve(false);
+    autoSavePrompt.value = { name: fileName(path), resolve };
+  });
+}
+
+export function answerAutoSavePrompt(enabled: boolean) {
+  const prompt = autoSavePrompt.value;
+  autoSavePrompt.value = null;
+  prompt?.resolve(enabled);
+}
+
+export function setFileSessionAutoSave(id: string, enabled: boolean) {
+  const session = registeredSessions.get(id);
+  if (!session || session.view.transient) return;
+  session.view.autoSave = enabled;
+  if (enabled && session.view.dirty) {
+    session.view.operation = "pending";
+    session.schedule?.(0);
+  } else if (!enabled) {
+    if (session.timeout) clearTimeout(session.timeout);
+    if (!session.writing) session.view.operation = "idle";
+  }
+}
+
+export async function saveFileSessionNow(id: string) {
+  const session = registeredSessions.get(id);
+  if (!session || session.view.transient) return;
+  if (session.timeout) clearTimeout(session.timeout);
+  await session.saveNow?.();
+}
+
+export function unregisterFileSession(id: string) {
+  const session = registeredSessions.get(id);
+  if (!session) return;
+  session.stop?.();
+  if (session.timeout) clearTimeout(session.timeout);
+  registeredSessions.delete(id);
+  fileSessions.value = fileSessions.value.filter((item) => item.id !== id);
+}
+
+export function unregisterFileSessionsByOwner(ownerId: string) {
+  for (const [id, session] of [...registeredSessions]) {
+    if (session.ownerId === ownerId) unregisterFileSession(id);
+  }
+}
+
+export const fileAlreadyOpenNotice = ref<{ name: string } | null>(null);
+
+// Avisa e devolve true quando o arquivo já está aberto na aplicação.
+export function rejectIfFileAlreadyOpen(path: string) {
+  const isOpen = [...registeredSessions.values()].some(
+    (session) =>
+      !session.view.transient &&
+      session.view.path === path &&
+      (session.isOpen?.() ?? true),
   );
+  if (isOpen) fileAlreadyOpenNotice.value = { name: fileName(path) };
+  return isOpen;
 }
 
 export async function performFileOperation<T>(
@@ -68,7 +133,7 @@ export async function performFileOperation<T>(
   const isTransient = !session;
 
   if (!session) {
-    const view: FileSessionView = {
+    const view: FileSessionView = reactive({
       id: `operation:${++operationSequence}`,
       path,
       name: fileName(path),
@@ -77,9 +142,10 @@ export async function performFileOperation<T>(
       autoSave: false,
       dirty: false,
       transient: true,
+      hidden: true,
       lastActivity: Date.now(),
       lastSavedAt: null,
-    };
+    });
     session = {
       view,
       revision: 0,
@@ -131,6 +197,8 @@ export function registerFileSession(options: {
   autoSave: boolean;
   source: () => unknown;
   serialize: () => string;
+  isOpen?: () => boolean;
+  ownerId?: string;
 }) {
   const previous = registeredSessions.get(options.id);
   if (previous) {
@@ -138,18 +206,21 @@ export function registerFileSession(options: {
     if (previous.timeout) clearTimeout(previous.timeout);
   }
 
-  const view: FileSessionView = previous?.view ?? {
-    id: options.id,
-    path: options.path,
-    name: fileName(options.path),
-    kind: options.kind,
-    operation: "idle",
-    autoSave: options.autoSave,
-    dirty: false,
-    transient: false,
-    lastActivity: Date.now(),
-    lastSavedAt: null,
-  };
+  const view: FileSessionView =
+    previous?.view ??
+    reactive({
+      id: options.id,
+      path: options.path,
+      name: fileName(options.path),
+      kind: options.kind,
+      operation: "idle",
+      autoSave: options.autoSave,
+      dirty: false,
+      transient: false,
+      hidden: false,
+      lastActivity: Date.now(),
+      lastSavedAt: null,
+    });
   Object.assign(view, {
     path: options.path,
     name: fileName(options.path),
@@ -157,6 +228,7 @@ export function registerFileSession(options: {
     operation: "idle",
     autoSave: options.autoSave,
     transient: false,
+    hidden: false,
     lastActivity: Date.now(),
   });
 
@@ -173,11 +245,12 @@ export function registerFileSession(options: {
     fileSessions.value.push(view);
   }
 
-  async function writeSession() {
+  async function writeSession(force = false) {
     if (session.writing) {
       session.writeAgain = true;
       return;
     }
+    if (!force && !view.autoSave) return;
 
     session.writing = true;
     session.writeAgain = false;
@@ -195,7 +268,10 @@ export function registerFileSession(options: {
       console.error(`Failed to autosave ${options.path}:`, error);
     } finally {
       session.writing = false;
-      if (session.writeAgain || session.revision !== revision) {
+      if (
+        view.autoSave &&
+        (session.writeAgain || session.revision !== revision)
+      ) {
         scheduleWrite(0);
       } else {
         view.operation = session.lastError ? "error" : "idle";
@@ -215,7 +291,7 @@ export function registerFileSession(options: {
       view.dirty = true;
       view.lastActivity = Date.now();
       session.lastError = false;
-      if (options.autoSave) {
+      if (view.autoSave) {
         view.operation = "pending";
         scheduleWrite();
       }
@@ -223,4 +299,8 @@ export function registerFileSession(options: {
     { deep: true },
   );
   session.stop = stop;
+  session.schedule = scheduleWrite;
+  session.isOpen = options.isOpen;
+  session.ownerId = options.ownerId;
+  session.saveNow = () => writeSession(true);
 }

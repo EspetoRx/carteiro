@@ -8,6 +8,7 @@ import { readTextFile } from "@tauri-apps/plugin-fs";
 import {
   askFileAutoSave,
   performFileOperation,
+  rejectIfFileAlreadyOpen,
 } from "../../../composables/useFileSessions";
 
 const props = defineProps<{
@@ -77,6 +78,7 @@ async function triggerImport() {
     if (!selectedPath) return;
 
     const filePathStr = selectedPath as string;
+    if (rejectIfFileAlreadyOpen(filePathStr)) return;
     const content = await performFileOperation(filePathStr, "reading", () =>
       readTextFile(filePathStr),
     );
@@ -99,7 +101,7 @@ async function triggerImport() {
     }
     const sourceFile = {
       path: filePathStr,
-      autoSave: askFileAutoSave(filePathStr),
+      autoSave: await askFileAutoSave(filePathStr),
     };
 
     const finalName = parsed.name;
