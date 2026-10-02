@@ -9,6 +9,7 @@ import {
 
 // Ações de flow acionadas pelo header e pelo menu nativo, fora do painel lateral.
 export function useFlowActions(options: {
+  workspaces: Ref<Workspace[]>;
   activeWorkspaceId: Ref<string>;
   tabs: Ref<Tab[]>;
   openFlow: (flowId: string) => void;
