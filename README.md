@@ -32,7 +32,7 @@ brew trust espetorx/casks
 brew install --cask carteiro
 ```
 
-### Via DMG
+#### Via DMG
 
 Baixe o arquivo e o copie para dentro da pasta de Applications.
 
