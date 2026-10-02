@@ -62,7 +62,11 @@ const emit = defineEmits<{
   ): void;
   (e: "select-env", id: string): void;
   (e: "open-flow", flowId: string): void;
-  (e: "import-workspace", workspace: Workspace): void;
+  (
+    e: "import-workspace",
+    workspace: Workspace,
+    sourceFile?: { path: string; autoSave: boolean },
+  ): void;
   (e: "close-tab", tabId: string): void;
 }>();
 
@@ -132,7 +136,10 @@ function handleIconClick(tab: LeftSidebarTab) {
         @create-request="emit('create-request', $event)"
         @open-request="emit('open-request', $event)"
         @delete-request="emit('delete-request', $event)"
-        @import-workspace="emit('import-workspace', $event)"
+        @import-workspace="
+          (workspace, sourceFile) =>
+            emit('import-workspace', workspace, sourceFile)
+        "
       />
 
       <EnvironmentsPanel

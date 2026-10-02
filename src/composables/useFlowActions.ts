@@ -2,11 +2,13 @@ import { computed, ref, type Ref } from "vue";
 import type { Flow } from "../types/flow";
 import type { Workspace } from "../types/sidebar";
 import type { Tab } from "../types/tab";
-import { useFlowFileHandler } from "./useFlowFileHandler";
+import {
+  registerFlowFileSession,
+  useFlowFileHandler,
+} from "./useFlowFileHandler";
 
 // Ações de flow acionadas pelo header e pelo menu nativo, fora do painel lateral.
 export function useFlowActions(options: {
-  workspaces: Ref<Workspace[]>;
   activeWorkspaceId: Ref<string>;
   tabs: Ref<Tab[]>;
   openFlow: (flowId: string) => void;
@@ -39,16 +41,21 @@ export function useFlowActions(options: {
   }
 
   async function importFlow() {
-    const imported = await importFlowFile();
-    if (!imported || !workspace.value) return;
+    const importedFile = await importFlowFile();
+    if (!importedFile || !workspace.value) return;
 
     const newFlow: Flow = {
-      ...imported,
+      ...importedFile.flow,
       id: `flow-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-      name: `${imported.name} (Imported)`,
+      name: `${importedFile.flow.name} (Imported)`,
       updatedAt: Date.now(),
     };
     workspace.value.flows = [...flows.value, newFlow];
+    registerFlowFileSession(
+      flows.value.find((flow) => flow.id === newFlow.id) || newFlow,
+      importedFile.path,
+      importedFile.autoSave,
+    );
     openFlow(newFlow.id);
   }
 

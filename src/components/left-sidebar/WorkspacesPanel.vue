@@ -32,7 +32,11 @@ const emit = defineEmits<{
   (e: "select-workspace", id: string): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
-  (e: "import-workspace", workspace: Workspace): void;
+  (
+    e: "import-workspace",
+    workspace: Workspace,
+    sourceFile?: { path: string; autoSave: boolean },
+  ): void;
   (e: "export-workspace"): void;
   (
     e: "create-folder",

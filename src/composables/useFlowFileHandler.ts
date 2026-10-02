@@ -2,6 +2,26 @@
 import { ref } from "vue";
 import type { Flow } from "../types/flow";
 import { pickTextFile } from "../utils/filePicker";
+import {
+  askFileAutoSave,
+  performFileOperation,
+  registerFileSession,
+} from "./useFileSessions";
+
+export function registerFlowFileSession(
+  flow: Flow,
+  path: string,
+  autoSave: boolean,
+) {
+  registerFileSession({
+    id: `flow:${path}`,
+    path,
+    kind: "flow",
+    autoSave,
+    source: () => flow,
+    serialize: () => JSON.stringify(flow, null, 2),
+  });
+}
 
 export function useFlowFileHandler() {
   const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -16,15 +36,22 @@ export function useFlowFileHandler() {
         defaultPath: `${safeName}.cflw`,
         filters: [{ name: "Carteiro Flow", extensions: ["cflw"] }],
       });
-      if (filePath)
-        await writeTextFile(filePath, JSON.stringify(flow, null, 2));
+      if (filePath) {
+        await performFileOperation(filePath, "writing", () =>
+          writeTextFile(filePath, JSON.stringify(flow, null, 2)),
+        );
+      }
     } catch (err: any) {
       alert(`Failed to export flow: ${err?.message || String(err)}`);
     }
   }
 
   // Abre o seletor de .cflw e devolve o flow lido, ou null se cancelado/inválido.
-  async function importFlowFile(): Promise<Flow | null> {
+  async function importFlowFile(): Promise<{
+    flow: Flow;
+    path: string;
+    autoSave: boolean;
+  } | null> {
     try {
       const picked = await pickTextFile("cflw");
       if (!picked) return null;
@@ -34,7 +61,11 @@ export function useFlowFileHandler() {
         alert("Invalid Flow file format.");
         return null;
       }
-      return imported as Flow;
+      return {
+        flow: imported as Flow,
+        path: picked.path,
+        autoSave: askFileAutoSave(picked.path),
+      };
     } catch (err: any) {
       alert(`Failed to import flow: ${err?.message || String(err)}`);
       return null;

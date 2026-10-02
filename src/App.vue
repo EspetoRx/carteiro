@@ -30,6 +30,11 @@ import { useWorkspaceActions } from "./composables/useWorkspaceActions";
 import { useSystemMetrics } from "./composables/useSystemMetrics";
 import { useAppTheme } from "./composables/useAppTheme";
 import AlertModal from "./components/modals/AlertModal.vue";
+import {
+  askFileAutoSave,
+  performFileOperation,
+} from "./composables/useFileSessions";
+import { registerWorkspaceFileSession } from "./composables/useWorkspaceFileSession";
 
 const {
   tabs,
@@ -185,7 +190,9 @@ async function triggerImportFromHeader() {
     if (!selectedPath) return;
 
     const filePathStr = selectedPath as string;
-    const content = await readTextFile(filePathStr);
+    const content = await performFileOperation(filePathStr, "reading", () =>
+      readTextFile(filePathStr),
+    );
     const parsed = JSON.parse(content);
 
     if (
@@ -204,6 +211,8 @@ async function triggerImportFromHeader() {
       parsed.activeEnvId = null;
     }
 
+    const autoSave = askFileAutoSave(filePathStr);
+
     const finalName = parsed.name;
     const newId = `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     parsed.id = newId;
@@ -211,6 +220,12 @@ async function triggerImportFromHeader() {
 
     handleImportWorkspace(parsed);
     activeWorkspaceId.value = newId;
+    const importedWorkspace = workspaces.value.find(
+      (item) => item.id === newId,
+    );
+    if (importedWorkspace) {
+      registerWorkspaceFileSession(importedWorkspace, filePathStr, autoSave);
+    }
   } catch (err: any) {
     if (err?.name !== "AbortError") {
       alert(
@@ -250,13 +265,34 @@ async function triggerExportWorkspaceFromHeader() {
     });
 
     if (filePath) {
-      await writeTextFile(filePath, fileContent);
+      await performFileOperation(filePath, "writing", () =>
+        writeTextFile(filePath, fileContent),
+      );
     }
   } catch (err: any) {
     if (err?.name !== "AbortError") {
       console.error("Erro ao exportar workspace:", err);
       alert(
         `Não foi possível salvar o arquivo: ${err?.message || String(err)}`,
+      );
+    }
+  }
+}
+
+function handleWorkspaceImport(
+  workspace: any,
+  sourceFile?: { path: string; autoSave: boolean },
+) {
+  handleImportWorkspace(workspace);
+  if (sourceFile) {
+    const importedWorkspace = workspaces.value.find(
+      (item) => item.id === workspace.id,
+    );
+    if (importedWorkspace) {
+      registerWorkspaceFileSession(
+        importedWorkspace,
+        sourceFile.path,
+        sourceFile.autoSave,
       );
     }
   }
@@ -534,7 +570,7 @@ watch(
         @delete-request="handleDeleteRequest"
         @select-env="activeEnvId = $event"
         @open-flow="openFlow"
-        @import-workspace="handleImportWorkspace"
+        @import-workspace="handleWorkspaceImport"
         @export-workspace="triggerExportWorkspaceFromHeader"
         @close-tab="closeTab"
       />
@@ -623,6 +659,8 @@ watch(
     </div>
 
     <AppStatusBar
+      :theme-mode="themeMode"
+      @set-theme="setTheme"
       :request-status="requestStatus"
       :workspaces="workspaces"
       :active-workspace-id="activeWorkspaceId"

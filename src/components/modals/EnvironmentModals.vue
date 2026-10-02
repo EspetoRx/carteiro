@@ -2,7 +2,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useEnvironments } from "../../composables/useEnvironments";
-import { useEnvironmentActions } from "../../composables/useEnvironmentActions";
+import {
+  registerEnvironmentFileSession,
+  useEnvironmentActions,
+} from "../../composables/useEnvironmentActions";
 import { useFileOperations } from "../../composables/useFileOperations";
 import { useI18n } from "../../i18n";
 
@@ -17,7 +20,7 @@ const {
   addVariableToEnvironment,
 } = useEnvironments();
 const { exportEnvironmentToFile } = useFileOperations();
-const { modalKind, lockedEnvId, pendingImport, closeModal } =
+const { modalKind, lockedEnvId, pendingImport, pendingImportFile, closeModal } =
   useEnvironmentActions();
 
 const envName = ref("");
@@ -94,8 +97,22 @@ async function confirm() {
       addEnvironment(trimmedName.value);
       break;
     case "import-rename":
-      importEnvironment(pendingImport.value, trimmedName.value);
+      {
+        const environment = importEnvironment(
+          pendingImport.value,
+          trimmedName.value,
+        );
+        const sourceFile = pendingImportFile.value;
+        if (sourceFile) {
+          registerEnvironmentFileSession(
+            environment,
+            sourceFile.path,
+            sourceFile.autoSave,
+          );
+        }
+      }
       pendingImport.value = null;
+      pendingImportFile.value = null;
       break;
     case "add-variable":
       addVariableToEnvironment(targetEnvId.value, varKey.value, varValue.value);

@@ -5,7 +5,10 @@ import type { Flow } from "../../types/flow.ts";
 import type { Workspace, SavedRequest } from "../../types/sidebar.ts";
 import type { Tab } from "../../types/tab.ts";
 import { useFlowRunner } from "../../composables/useFlowRunner.ts";
-import { useFlowFileHandler } from "../../composables/useFlowFileHandler.ts";
+import {
+  registerFlowFileSession,
+  useFlowFileHandler,
+} from "../../composables/useFlowFileHandler.ts";
 import FlowList from "./flows/FlowList.vue";
 import FlowEditor from "../../components/flows/FlowEditor.vue";
 
@@ -123,16 +126,21 @@ async function executeFlow() {
 }
 
 async function triggerImportFlow() {
-  const importedFlow = await importFlowFile();
-  if (!importedFlow || !workspace.value) return;
+  const importedFile = await importFlowFile();
+  if (!importedFile || !workspace.value) return;
 
   const newFlow: Flow = {
-    ...importedFlow,
+    ...importedFile.flow,
     id: `flow-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-    name: `${importedFlow.name} (Imported)`,
+    name: `${importedFile.flow.name} (Imported)`,
     updatedAt: Date.now(),
   };
   workspace.value.flows = [...flows.value, newFlow];
+  registerFlowFileSession(
+    flows.value.find((flow) => flow.id === newFlow.id) || newFlow,
+    importedFile.path,
+    importedFile.autoSave,
+  );
   selectedFlowId.value = newFlow.id;
   emit("open-flow", newFlow.id);
 }

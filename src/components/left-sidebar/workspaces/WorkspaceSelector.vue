@@ -5,6 +5,10 @@ import type { Workspace } from "../../../types/sidebar";
 import { useEnvironments } from "../../../composables/useEnvironments";
 import { open } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
+import {
+  askFileAutoSave,
+  performFileOperation,
+} from "../../../composables/useFileSessions";
 
 const props = defineProps<{
   workspaces: Workspace[];
@@ -15,7 +19,11 @@ const emit = defineEmits<{
   (e: "select-workspace", id: string): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
-  (e: "import-workspace", workspaceData: Workspace): void;
+  (
+    e: "import-workspace",
+    workspaceData: Workspace,
+    sourceFile: { path: string; autoSave: boolean },
+  ): void;
   (e: "export-workspace"): void; // <-- Evento emitido para exportar workspace ativo
 }>();
 
@@ -30,6 +38,7 @@ const importInputRef = ref<HTMLInputElement | null>(null);
 
 const isWorkspaceExportModalOpen = ref(false);
 const pendingWorkspaceExport = ref<Workspace | null>(null);
+const pendingImportFile = ref<{ path: string; autoSave: boolean } | null>(null);
 
 function handleSelect(id: string) {
   emit("select-workspace", id);
@@ -68,7 +77,9 @@ async function triggerImport() {
     if (!selectedPath) return;
 
     const filePathStr = selectedPath as string;
-    const content = await readTextFile(filePathStr);
+    const content = await performFileOperation(filePathStr, "reading", () =>
+      readTextFile(filePathStr),
+    );
     const parsed = JSON.parse(content);
 
     if (
@@ -86,6 +97,10 @@ async function triggerImport() {
     if (parsed.activeEnvId === undefined) {
       parsed.activeEnvId = null;
     }
+    const sourceFile = {
+      path: filePathStr,
+      autoSave: askFileAutoSave(filePathStr),
+    };
 
     const finalName = parsed.name;
     const nameExists = props.workspaces.some(
@@ -94,6 +109,7 @@ async function triggerImport() {
 
     if (nameExists) {
       conflictingParsedData.value = parsed;
+      pendingImportFile.value = sourceFile;
       importWorkspaceName.value = `${finalName} (Importado)`;
       isImportConflict.value = true;
       nextTick(() => {
@@ -102,7 +118,7 @@ async function triggerImport() {
       return;
     }
 
-    finalizeImport(parsed, finalName);
+    finalizeImport(parsed, finalName, sourceFile);
   } catch (err: any) {
     if (err?.name !== "AbortError") {
       alert(
@@ -130,7 +146,13 @@ function confirmImportConflict() {
   }
 
   if (conflictingParsedData.value) {
-    finalizeImport(conflictingParsedData.value, name);
+    if (pendingImportFile.value) {
+      finalizeImport(
+        conflictingParsedData.value,
+        name,
+        pendingImportFile.value,
+      );
+    }
   }
   cancelImportConflict();
 }
@@ -138,15 +160,20 @@ function confirmImportConflict() {
 function cancelImportConflict() {
   isImportConflict.value = false;
   conflictingParsedData.value = null;
+  pendingImportFile.value = null;
   importWorkspaceName.value = "";
 }
 
-function finalizeImport(parsed: Workspace, finalName: string) {
+function finalizeImport(
+  parsed: Workspace,
+  finalName: string,
+  sourceFile: { path: string; autoSave: boolean },
+) {
   const newId = `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   parsed.id = newId;
   parsed.name = finalName;
 
-  emit("import-workspace", parsed);
+  emit("import-workspace", parsed, sourceFile);
   emit("select-workspace", newId);
   isDropdownOpen.value = false;
 }

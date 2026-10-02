@@ -2,6 +2,8 @@ import { ref } from "vue";
 import { useEnvironments } from "./useEnvironments";
 import { useFileOperations } from "./useFileOperations";
 import { pickTextFile } from "../utils/filePicker";
+import type { Environment } from "../types/sidebar";
+import { askFileAutoSave, registerFileSession } from "./useFileSessions";
 
 export type EnvironmentModalKind =
   | "create"
@@ -16,6 +18,35 @@ const modalKind = ref<EnvironmentModalKind | null>(null);
 const lockedEnvId = ref<string | null>(null);
 // Environment lido do arquivo que aguarda um nome único.
 const pendingImport = ref<any>(null);
+const pendingImportFile = ref<{ path: string; autoSave: boolean } | null>(null);
+
+export function registerEnvironmentFileSession(
+  environment: Environment,
+  path: string,
+  autoSave: boolean,
+) {
+  const { environments } = useEnvironments();
+  registerFileSession({
+    id: `environment:${environment.id}`,
+    path,
+    kind: "environment",
+    autoSave,
+    source: () => environments.value.find((item) => item.id === environment.id),
+    serialize: () =>
+      JSON.stringify(
+        {
+          name: environment.name,
+          variables: environment.variables.map(({ key, value, enabled }) => ({
+            key,
+            value,
+            enabled,
+          })),
+        },
+        null,
+        2,
+      ),
+  });
+}
 
 export function useEnvironmentActions() {
   const { environments, activeEnvId, activeEnvironment, importEnvironment } =
@@ -77,6 +108,7 @@ export function useEnvironmentActions() {
         alert("Arquivo de environment inválido.");
         return;
       }
+      const autoSave = askFileAutoSave(picked.path);
 
       const baseName = data.name || "Imported Environment";
       const nameExists = environments.value.some(
@@ -84,10 +116,12 @@ export function useEnvironmentActions() {
       );
       if (nameExists) {
         pendingImport.value = data;
+        pendingImportFile.value = { path: picked.path, autoSave };
         openModal("import-rename");
         return;
       }
-      importEnvironment(data, baseName);
+      const environment = importEnvironment(data, baseName);
+      registerEnvironmentFileSession(environment, picked.path, autoSave);
     } catch (err: any) {
       alert(`Falha ao importar environment: ${err?.message || String(err)}`);
     }
@@ -99,6 +133,7 @@ export function useEnvironmentActions() {
     modalKind,
     lockedEnvId,
     pendingImport,
+    pendingImportFile,
     openModal,
     closeModal,
     openDeleteActive,

@@ -1,5 +1,7 @@
 // Abre o seletor sem filtro de extensão (no macOS extensões customizadas podem aparecer
 // desabilitadas) e valida a extensão depois da escolha.
+import { performFileOperation } from "../composables/useFileSessions";
+
 export async function pickTextFile(
   extension: string,
 ): Promise<{ path: string; text: string } | null> {
@@ -14,5 +16,8 @@ export async function pickTextFile(
     throw new Error(`Only .${extension} files are supported.`);
   }
 
-  return { path, text: await readTextFile(path) };
+  const text = await performFileOperation(path, "reading", () =>
+    readTextFile(path),
+  );
+  return { path, text };
 }

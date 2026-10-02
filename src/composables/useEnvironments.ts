@@ -151,7 +151,10 @@ export function useEnvironments() {
     env.variables = env.variables.filter((v) => v.id !== varId);
   }
 
-  function importEnvironment(parsedData: any, customName?: string) {
+  function importEnvironment(
+    parsedData: any,
+    customName?: string,
+  ): Environment {
     const finalName =
       customName?.trim() || parsedData.name || "Imported Environment";
     const newEnv: Environment = {
@@ -168,6 +171,7 @@ export function useEnvironments() {
     };
     environments.value.push(newEnv);
     activeEnvId.value = newEnv.id;
+    return newEnv;
   }
 
   function resolveVariables(data: string): string;

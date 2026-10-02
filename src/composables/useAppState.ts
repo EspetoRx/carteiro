@@ -116,6 +116,8 @@ export function useAppState() {
       queryParams: JSON.parse(JSON.stringify(tab.queryParams)),
       headerParams: JSON.parse(JSON.stringify(tab.headerParams)),
       auth: JSON.parse(JSON.stringify(tab.auth)),
+      preRequestScript: tab.preRequestScript,
+      testScript: tab.testScript,
     };
 
     workspace.requests = [...workspace.requests, newSavedRequest];
@@ -175,6 +177,8 @@ export function useAppState() {
             JSON.stringify(newTab.headerParams),
           );
           savedReq.auth = JSON.parse(JSON.stringify(newTab.auth));
+          savedReq.preRequestScript = newTab.preRequestScript;
+          savedReq.testScript = newTab.testScript;
           break;
         }
       }
@@ -269,6 +273,12 @@ export function useAppState() {
 
       if ((request.reqBody || "") !== (data.reqBody || "")) return false;
       if (
+        (request.preRequestScript || "") !== (data.preRequestScript || "") ||
+        (request.testScript || "") !== (data.testScript || "")
+      ) {
+        return false;
+      }
+      if (
         JSON.stringify(request.queryParams || []) !==
         JSON.stringify(data.queryParams || [])
       ) {
@@ -288,15 +298,15 @@ export function useAppState() {
     });
 
     if (workspaceRequest) {
-      onOpenSavedRequest(workspaceRequest);
-      return;
+      return onOpenSavedRequest(workspaceRequest);
     }
 
-    addNewTab(data);
+    const openedTab = addNewTab(data);
+    return tabs.value.find((tab) => tab.id === openedTab.id) || openedTab;
   }
 
   function onOpenSavedRequest(req: SavedRequest) {
-    addNewTab({
+    const openedTab = addNewTab({
       name: req.name,
       method: req.method as HttpMethod,
       url: req.url || "",
@@ -310,7 +320,10 @@ export function useAppState() {
         ? JSON.parse(JSON.stringify(req.headerParams))
         : [],
       auth: req.auth ? JSON.parse(JSON.stringify(req.auth)) : { type: "none" },
+      preRequestScript: req.preRequestScript || "",
+      testScript: req.testScript || "",
     });
+    return tabs.value.find((tab) => tab.id === openedTab.id) || openedTab;
   }
 
   function closeAllTabs() {
