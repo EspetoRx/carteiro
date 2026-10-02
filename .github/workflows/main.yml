@@ -57,8 +57,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # macOS Apple Silicon (M1/M2/M3/M4)
           - platform: macos-latest
-            args: ""
+            target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin"
+          # macOS Intel
+          - platform: macos-latest
+            target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin"
           - platform: ubuntu-latest
             args: ""
           - platform: windows-latest
