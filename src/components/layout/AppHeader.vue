@@ -44,6 +44,7 @@ const emit = defineEmits<{
   (e: "save-multiple"): void;
   (e: "save-to-collection"): void;
   (e: "cookie-manager"): void;
+  (e: "documentation"): void;
   (e: "about"): void;
   (e: "set-theme", mode: "dark" | "light" | "system"): void;
   (e: "create-workspace"): void;
@@ -193,6 +194,14 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           >
             <span class="menu-icon">ⓘ</span>
             <span>{{ t("app.about") }}</span>
+          </button>
+          <button
+            class="dropdown-item"
+            type="button"
+            @click="run(() => emit('documentation'))"
+          >
+            <span class="menu-icon">▤</span>
+            <span>{{ t("app.documentation") }}</span>
           </button>
           <div class="dropdown-divider"></div>
           <button

@@ -1,0 +1,68 @@
+import type { DocumentationPage } from "./types";
+
+const page: DocumentationPage = {
+  id: "overview",
+  title: "Carteiro de ponta a ponta",
+  category: "Comece aqui",
+  summary:
+    "Uma visão geral do fluxo de trabalho, dos dados que ficam na aplicação e de como as áreas se conectam.",
+  keywords: [
+    "início",
+    "interface",
+    "request",
+    "resposta",
+    "workspace",
+    "abas",
+    "layout",
+  ],
+  artwork: {
+    src: "/docs/request-lifecycle.svg",
+    alt: "Diagrama do caminho de uma request no Carteiro",
+    caption: "Da configuração da chamada à leitura da resposta e aos testes.",
+  },
+  sections: [
+    {
+      title: "O espaço de trabalho",
+      paragraphs: [
+        "O cabeçalho reúne os menus de Requisições, Workspaces, Ambientes, Flows, Histórico e Visualizar. A barra de abas mantém requests e flows abertos enquanto você alterna entre eles.",
+        "A barra lateral esquerda alterna entre coleção do workspace, ambientes, flows e histórico. O painel de código à direita gera exemplos cURL, Fetch, Axios e Python para a request ativa.",
+      ],
+      bullets: [
+        "Request Bar: método, URL e envio.",
+        "Request Panel: Params, Headers, Body, Auth, Pre-request e Tests.",
+        "Response Panel: status, duração, headers, body e previews.",
+        "Footer: estado da request, workspace, ambiente, abas e recursos da aplicação.",
+      ],
+    },
+    {
+      title: "Ciclo de uma chamada",
+      paragraphs: [
+        "O Carteiro resolve variáveis e configura autenticação antes de enviar a request pelo backend Rust. A resposta volta ao painel, alimenta os testes e pode entrar no histórico.",
+      ],
+      steps: [
+        "Configure URL, método, parâmetros, headers, body e autenticação.",
+        "Variáveis {{chave}} são resolvidas pelo ambiente ativo.",
+        "Scripts pre-request executam antes do envio; cookies compatíveis são anexados automaticamente.",
+        "O backend envia HTTP e devolve status, headers e corpo textual ou bytes preservados.",
+        "Test scripts recebem a resposta; o histórico registra a chamada e o resultado.",
+      ],
+    },
+    {
+      title: "Onde os dados ficam",
+      bullets: [
+        "Requests e abas abertas são guardadas localmente para restaurar o estado da aplicação.",
+        "Workspaces, ambientes e histórico também têm persistência local.",
+        "O cookie jar é local à instalação e não é incluído em exports de workspace.",
+        "Arquivos importados só recebem alterações quando você habilita autosave para aquele arquivo.",
+      ],
+      callout: {
+        kind: "note",
+        title: "Organização",
+        content:
+          "Use workspaces para separar projetos e ambientes para variar URLs e credenciais sem duplicar requests.",
+      },
+    },
+  ],
+};
+
+export default page;

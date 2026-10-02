@@ -8,6 +8,14 @@ import { useFlowRunner } from "../../composables/useFlowRunner";
 import { save, ask, message } from "@tauri-apps/plugin-dialog";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
+import type { HttpResponsePayload } from "../../types/http";
+import {
+  downloadResponseFile,
+  isBinaryResponse,
+  responseBytes,
+  responseFileName,
+  responseMimeType,
+} from "../../utils/responseFiles";
 
 const props = defineProps<{
   flow: Flow;
@@ -52,7 +60,6 @@ watch(
 
 function handleDragStart(event: any) {
   isDragging.value = true;
-  document.body.classList.add("flows-dragging");
 }
 
 function handleDragEnd(event: any) {
@@ -169,6 +176,37 @@ const enrichedResults = computed(() => {
     };
   });
 });
+
+function flowResponseName(result: any) {
+  const request = props.workspace.requests.find(
+    (item) => item.id === result.requestId,
+  );
+  return request?.name || `flow-response-${result.repeatIndex || 1}`;
+}
+
+function flowResponsePreviewUrl(response: HttpResponsePayload) {
+  if (!response.body_base64) return "";
+  return `data:${responseMimeType(response) || "application/octet-stream"};base64,${response.body_base64}`;
+}
+
+function flowResponseSize(response: HttpResponsePayload) {
+  const size = response.body_size ?? responseBytes(response).byteLength;
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / 1024 / 1024).toFixed(2)} MB`;
+}
+
+async function downloadFlowResponse(
+  response: HttpResponsePayload,
+  name: string,
+) {
+  try {
+    await downloadResponseFile(response, name);
+  } catch (error) {
+    console.error("Unable to download flow response:", error);
+    alert("Could not download the flow response file.");
+  }
+}
 
 async function handleSaveResultsCustom() {
   try {
@@ -578,6 +616,50 @@ watchEffect(() => {
                 }}
                 ms
               </div>
+              <div class="flow-response-file-toolbar">
+                <span>
+                  {{ responseMimeType(result.response) || "text/plain" }}
+                  · {{ flowResponseSize(result.response) }}
+                </span>
+                <button
+                  type="button"
+                  @click="
+                    downloadFlowResponse(
+                      result.response,
+                      flowResponseName(result),
+                    )
+                  "
+                >
+                  ↓ Download response
+                </button>
+              </div>
+              <div
+                v-if="isBinaryResponse(result.response)"
+                class="flow-binary-preview"
+              >
+                <img
+                  v-if="responseMimeType(result.response).startsWith('image/')"
+                  :src="flowResponsePreviewUrl(result.response)"
+                  :alt="
+                    responseFileName(result.response, flowResponseName(result))
+                  "
+                />
+                <iframe
+                  v-else-if="
+                    responseMimeType(result.response) === 'application/pdf'
+                  "
+                  :src="flowResponsePreviewUrl(result.response)"
+                  :title="
+                    responseFileName(result.response, flowResponseName(result))
+                  "
+                />
+                <div v-else class="flow-binary-file-label">
+                  {{
+                    responseFileName(result.response, flowResponseName(result))
+                  }}
+                  · binary response
+                </div>
+              </div>
               <div v-if="result.testResult" class="output-tests">
                 Tests passed:
                 {{
@@ -585,7 +667,11 @@ watchEffect(() => {
                     .length || 0
                 }}
               </div>
-              <pre class="response-body-pre">{{ result.response.body }}</pre>
+              <pre
+                v-else-if="!isBinaryResponse(result.response)"
+                class="response-body-pre"
+                >{{ result.response.body }}</pre
+              >
             </div>
           </div>
         </div>

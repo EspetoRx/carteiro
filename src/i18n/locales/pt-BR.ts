@@ -11,7 +11,31 @@ const ptBR: Record<MessageKey, string> = {
   "menu.window": "Janela",
 
   "app.about": "Sobre o Carteiro",
+  "app.documentation": "Documentação",
   "app.quit": "Sair do Carteiro",
+  "docs.title": "Documentação",
+  "docs.aria": "Documentação do Carteiro",
+  "docs.eyebrow": "CARTEIRO / GUIA",
+  "docs.artwork.requestAlt": "Diagrama do ciclo de uma request no Carteiro",
+  "docs.artwork.requestCaption":
+    "Da configuração da chamada à leitura da resposta e aos testes.",
+  "docs.artwork.responseAlt": "Diagrama dos tipos de conteúdo HTTP suportados",
+  "docs.artwork.responseCaption":
+    "Texto permanece legível; arquivos compatíveis podem ser visualizados ou baixados.",
+  "docs.artwork.cookieAlt": "Diagrama de captura e reutilização de cookies",
+  "docs.artwork.cookieCaption":
+    "Set-Cookie atualiza o jar local; regras da URL controlam envios posteriores.",
+  "docs.searchPlaceholder": "Pesquisar em toda a documentação",
+  "docs.searchAria": "Pesquisar documentação",
+  "docs.topicsAria": "Tópicos da documentação",
+  "docs.back": "Voltar ao trabalho",
+  "docs.contents": "Conteúdo",
+  "docs.noResults": "Nenhum tópico encontrado",
+  "docs.topicCount": "{count} tópicos",
+  "docs.previous": "Tópico anterior",
+  "docs.next": "Próximo tópico",
+  "docs.clearSearch":
+    "Altere a pesquisa ou limpe o filtro para navegar por todos os tópicos.",
 
   "file.newRequest": "Nova Requisição",
   "file.closeRequest": "Fechar Requisição",
@@ -210,6 +234,7 @@ const ptBR: Record<MessageKey, string> = {
   "native.export-workspace": "Exportar Workspace Ativo",
   "native.delete-workspace": "Excluir Workspace Ativo",
   "native.about-carteiro": "Sobre o Carteiro",
+  "native.open-documentation": "Documentação",
   "native.new-environment": "Novo Ambiente...",
   "native.add-variable": "Adicionar Variável...",
   "native.next-environment": "Próximo Ambiente",

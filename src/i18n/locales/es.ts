@@ -11,7 +11,32 @@ const es: Record<MessageKey, string> = {
   "menu.window": "Ventana",
 
   "app.about": "Acerca de Carteiro",
+  "app.documentation": "Documentación",
   "app.quit": "Salir de Carteiro",
+  "docs.title": "Documentación",
+  "docs.aria": "Documentación de Carteiro",
+  "docs.eyebrow": "CARTEIRO / GUÍA",
+  "docs.artwork.requestAlt": "Diagrama del ciclo de una solicitud en Carteiro",
+  "docs.artwork.requestCaption":
+    "Desde la configuración de la solicitud hasta la respuesta y las pruebas.",
+  "docs.artwork.responseAlt":
+    "Diagrama de los tipos de contenido HTTP compatibles",
+  "docs.artwork.responseCaption":
+    "El texto sigue siendo legible; los archivos compatibles se previsualizan o descargan.",
+  "docs.artwork.cookieAlt": "Diagrama de captura y reutilización de cookies",
+  "docs.artwork.cookieCaption":
+    "Set-Cookie actualiza el jar local; las reglas de URL controlan el envío posterior.",
+  "docs.searchPlaceholder": "Buscar en toda la documentación",
+  "docs.searchAria": "Buscar documentación",
+  "docs.topicsAria": "Temas de documentación",
+  "docs.back": "Volver al espacio de trabajo",
+  "docs.contents": "Contenido",
+  "docs.noResults": "No se encontraron temas",
+  "docs.topicCount": "{count} temas",
+  "docs.previous": "Tema anterior",
+  "docs.next": "Siguiente tema",
+  "docs.clearSearch":
+    "Cambia la búsqueda o borra el filtro para ver todos los temas.",
 
   "file.newRequest": "Nueva solicitud",
   "file.closeRequest": "Cerrar solicitud",
@@ -211,6 +236,7 @@ const es: Record<MessageKey, string> = {
   "native.export-workspace": "Exportar workspace activo",
   "native.delete-workspace": "Eliminar workspace activo",
   "native.about-carteiro": "Acerca de Carteiro",
+  "native.open-documentation": "Documentación",
   "native.new-environment": "Nuevo entorno...",
   "native.add-variable": "Añadir variable...",
   "native.next-environment": "Entorno siguiente",

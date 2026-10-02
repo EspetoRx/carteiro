@@ -17,6 +17,7 @@ import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
 import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
 import AboutModal from "./components/modals/AboutModal.vue";
 import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
+import DocumentationView from "./components/layout/DocumentationView.vue";
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -126,6 +127,7 @@ const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
 let unlistenNativeMenu: UnlistenFn | undefined;
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
+const isDocumentationOpen = ref(false);
 const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
 const alertTitle = ref("");
@@ -356,6 +358,9 @@ onMounted(async () => {
         case "native-menu:cookie-manager":
           isCookieManagerOpen.value = true;
           break;
+        case "native-menu:open-documentation":
+          isDocumentationOpen.value = true;
+          break;
         case "native-menu:new-environment":
           openModal("create");
           break;
@@ -538,6 +543,7 @@ watch(
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
       :current-url="activeTab?.url || ''"
       @cookie-manager="isCookieManagerOpen = true"
+      @documentation="isDocumentationOpen = true"
       @about="openAbout"
       @set-theme="setTheme"
       @create-workspace="isCreateWorkspaceModalOpen = true"
@@ -552,7 +558,12 @@ watch(
       "
     />
 
-    <div class="main-body-container">
+    <DocumentationView
+      v-if="isDocumentationOpen"
+      @close="isDocumentationOpen = false"
+    />
+
+    <div v-else class="main-body-container">
       <!-- No template do src/App.vue -->
       <LeftSidebar
         v-model:active-tab="leftSidebarTab"
@@ -643,6 +654,7 @@ watch(
                 v-model:preRequestScript="activeTab.preRequestScript"
                 v-model:testScript="activeTab.testScript"
                 :method="activeTab.method"
+                :url="activeTab.url"
                 :env-variables="activeEnvVariables"
                 :test-result="activeTab.testResult"
                 @cookie-manager="isCookieManagerOpen = true"

@@ -11,7 +11,31 @@ const fr: Record<MessageKey, string> = {
   "menu.window": "Fenêtre",
 
   "app.about": "À propos de Carteiro",
+  "app.documentation": "Documentation",
   "app.quit": "Quitter Carteiro",
+  "docs.title": "Documentation",
+  "docs.aria": "Documentation de Carteiro",
+  "docs.eyebrow": "CARTEIRO / GUIDE",
+  "docs.artwork.requestAlt": "Schéma du cycle d’une requête Carteiro",
+  "docs.artwork.requestCaption":
+    "De la configuration de la requête à l’inspection de la réponse et aux tests.",
+  "docs.artwork.responseAlt": "Schéma des types de contenu HTTP pris en charge",
+  "docs.artwork.responseCaption":
+    "Le texte reste lisible ; les fichiers compatibles peuvent être prévisualisés ou téléchargés.",
+  "docs.artwork.cookieAlt": "Schéma de capture et de réutilisation des cookies",
+  "docs.artwork.cookieCaption":
+    "Set-Cookie met à jour le jar local ; les règles d’URL contrôlent les envois suivants.",
+  "docs.searchPlaceholder": "Rechercher dans la documentation",
+  "docs.searchAria": "Rechercher dans la documentation",
+  "docs.topicsAria": "Rubriques de documentation",
+  "docs.back": "Retour à l’espace de travail",
+  "docs.contents": "Sommaire",
+  "docs.noResults": "Aucun sujet correspondant",
+  "docs.topicCount": "{count} sujets",
+  "docs.previous": "Sujet précédent",
+  "docs.next": "Sujet suivant",
+  "docs.clearSearch":
+    "Modifiez la recherche ou effacez le filtre pour parcourir tous les sujets.",
 
   "file.newRequest": "Nouvelle requête",
   "file.closeRequest": "Fermer la requête",
@@ -211,6 +235,7 @@ const fr: Record<MessageKey, string> = {
   "native.export-workspace": "Exporter le workspace actif",
   "native.delete-workspace": "Supprimer le workspace actif",
   "native.about-carteiro": "À propos de Carteiro",
+  "native.open-documentation": "Documentation",
   "native.new-environment": "Nouvel environnement...",
   "native.add-variable": "Ajouter une variable...",
   "native.next-environment": "Environnement suivant",

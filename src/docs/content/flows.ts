@@ -1,0 +1,69 @@
+import type { DocumentationPage } from "./types";
+
+const page: DocumentationPage = {
+  id: "flows",
+  title: "Flows e automação",
+  category: "Automação",
+  summary:
+    "Encadeie requests da coleção, aplique pausas e repetições e inspecione cada resposta.",
+  keywords: [
+    "flow",
+    "fluxo",
+    "steps",
+    "etapas",
+    "repeat",
+    "delay",
+    "pre-request",
+    "tests",
+    "execução",
+    ".cflw",
+  ],
+  sections: [
+    {
+      title: "Montar e executar um flow",
+      steps: [
+        "Abra Flows e crie um flow no workspace ativo.",
+        "Adicione steps e associe cada um a uma request da coleção.",
+        "Configure delay por step, delay global e repetições quando necessário.",
+        "Clique Run flow; use Hold/Resume ou Stop durante a execução.",
+        "Leia respostas, status, duração, testes e arquivos de cada step no painel de resultados.",
+      ],
+    },
+    {
+      title: "Scripts por etapa",
+      paragraphs: [
+        "Cada step pode ter um pre-request script e um test script. O pre-request executa antes do envio; os testes recebem o resultado daquele step.",
+      ],
+      code: [
+        {
+          language: "JavaScript",
+          content:
+            "// Pre-request\nconst runId = Date.now();\nenv.set('runId', runId);\n\n// Test\ntest('request succeeded', () => {\n  expect(response.status).toBe(200);\n});",
+        },
+      ],
+    },
+    {
+      title: "Respostas e arquivos",
+      paragraphs: [
+        "A execução é sequencial e cada resposta fica no resultado do step, inclusive Base64 para respostas binárias. Imagens e PDFs podem aparecer inline; cada step oferece Download response.",
+      ],
+      callout: {
+        kind: "note",
+        title: "Cookies compartilhados",
+        content:
+          "O cookie jar é global ao aplicativo. Um step pode capturar Set-Cookie e o step seguinte enviará cookies compatíveis com seu domínio e path.",
+      },
+    },
+    {
+      title: "Importar, exportar e resultados",
+      bullets: [
+        "Flows podem ser importados/exportados em .cflw.",
+        "A exportação pode preservar placeholders de ambiente ou substituí-los por valores atuais.",
+        "Salve os resultados de execução separadamente em JSON.",
+        "Se um flow .cflw foi aberto com autosave, as alterações do editor atualizam o arquivo original.",
+      ],
+    },
+  ],
+};
+
+export default page;

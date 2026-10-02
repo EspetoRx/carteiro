@@ -10,7 +10,32 @@ const en = {
   "menu.window": "Window",
 
   "app.about": "About Carteiro",
+  "app.documentation": "Documentation",
   "app.quit": "Quit Carteiro",
+  "docs.title": "Documentation",
+  "docs.aria": "Carteiro documentation",
+  "docs.eyebrow": "CARTEIRO / GUIDE",
+  "docs.artwork.requestAlt": "Diagram of a Carteiro request lifecycle",
+  "docs.artwork.requestCaption":
+    "From request setup to response inspection and tests.",
+  "docs.artwork.responseAlt":
+    "Diagram of supported HTTP response content types",
+  "docs.artwork.responseCaption":
+    "Text stays readable; supported files can be previewed or downloaded.",
+  "docs.artwork.cookieAlt": "Diagram of cookie capture and reuse",
+  "docs.artwork.cookieCaption":
+    "Set-Cookie updates the local jar; URL rules control later sending.",
+  "docs.searchPlaceholder": "Search all documentation",
+  "docs.searchAria": "Search documentation",
+  "docs.topicsAria": "Documentation topics",
+  "docs.back": "Back to workspace",
+  "docs.contents": "Contents",
+  "docs.noResults": "No matching topics",
+  "docs.topicCount": "{count} topics",
+  "docs.previous": "Previous topic",
+  "docs.next": "Next topic",
+  "docs.clearSearch":
+    "Change the search or clear the filter to browse all topics.",
 
   "file.newRequest": "New Request",
   "file.closeRequest": "Close Request",
@@ -207,6 +232,7 @@ const en = {
   "native.export-workspace": "Export Active Workspace",
   "native.delete-workspace": "Delete Active Workspace",
   "native.about-carteiro": "About Carteiro",
+  "native.open-documentation": "Documentation",
   "native.new-environment": "New Environment...",
   "native.add-variable": "Add Variable...",
   "native.next-environment": "Next Environment",

@@ -11,7 +11,31 @@ const ja: Record<MessageKey, string> = {
   "menu.window": "ウィンドウ",
 
   "app.about": "Carteiro について",
+  "app.documentation": "ドキュメント",
   "app.quit": "Carteiro を終了",
+  "docs.title": "ドキュメント",
+  "docs.aria": "Carteiro ドキュメント",
+  "docs.eyebrow": "CARTEIRO / ガイド",
+  "docs.artwork.requestAlt": "Carteiro のリクエスト処理フロー図",
+  "docs.artwork.requestCaption":
+    "リクエスト設定からレスポンス確認とテストまでの流れ。",
+  "docs.artwork.responseAlt": "対応する HTTP レスポンス形式の図",
+  "docs.artwork.responseCaption":
+    "テキストはそのまま表示し、対応ファイルはプレビューまたはダウンロードできます。",
+  "docs.artwork.cookieAlt": "Cookie の取得と再利用のフロー図",
+  "docs.artwork.cookieCaption":
+    "Set-Cookie がローカル jar を更新し、URL 条件が後続の送信を制御します。",
+  "docs.searchPlaceholder": "ドキュメント全体を検索",
+  "docs.searchAria": "ドキュメントを検索",
+  "docs.topicsAria": "ドキュメントのトピック",
+  "docs.back": "ワークスペースに戻る",
+  "docs.contents": "目次",
+  "docs.noResults": "該当するトピックがありません",
+  "docs.topicCount": "{count} 件のトピック",
+  "docs.previous": "前のトピック",
+  "docs.next": "次のトピック",
+  "docs.clearSearch":
+    "検索語を変更するか、フィルターを消してすべてのトピックを表示します。",
 
   "file.newRequest": "新規リクエスト",
   "file.closeRequest": "リクエストを閉じる",
@@ -209,6 +233,7 @@ const ja: Record<MessageKey, string> = {
   "native.export-workspace": "現在のワークスペースをエクスポート",
   "native.delete-workspace": "現在のワークスペースを削除",
   "native.about-carteiro": "Carteiro について",
+  "native.open-documentation": "ドキュメント",
   "native.new-environment": "新規環境...",
   "native.add-variable": "変数を追加...",
   "native.next-environment": "次の環境",

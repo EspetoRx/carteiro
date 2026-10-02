@@ -26,7 +26,8 @@ serde_json = "1"
 tokio = { version = "1", features = ["full"] }
 
 # Client HTTP em Rust
-reqwest = { version = "0.12", features = ["json"] }
+reqwest = { version = "0.12", features = ["json", "gzip", "brotli", "deflate"] }
+base64 = "0.22"
 md-5 = "0.10"
 sysinfo = "0.33"
 tauri-plugin-dialog = "2.7.2"

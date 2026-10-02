@@ -59,7 +59,7 @@ export function useHttpSender() {
     // 3. Resolução das Variáveis nos Headers
     const activeHeaders: Record<string, string> = {};
     activeTab.headerParams?.forEach((h) => {
-      if (h.enabled && h.key && h.key.trim()) {
+      if (h.enabled && !h.managedByTransport && h.key && h.key.trim()) {
         const key = resolveVariables(h.key.trim());
         const val = resolveVariables(h.value || "");
         activeHeaders[key] = val;

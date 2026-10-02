@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch, nextTick } from "vue";
+import { computed, ref, watch, nextTick, onUnmounted } from "vue";
 import type { HttpResponsePayload } from "../../types/http";
 import type { TestRunResult } from "../../types/tests";
+import {
+  downloadResponseFile,
+  isBinaryResponse,
+  isPreviewableBinary,
+  responseBytes,
+  responseFileName,
+  responseMimeType,
+} from "../../utils/responseFiles";
 
 const props = defineProps<{
   response: HttpResponsePayload | null;
@@ -17,6 +25,55 @@ const searchQuery = ref("");
 const currentMatchIndex = ref(0);
 const totalMatches = ref(0);
 const previewFrame = ref<HTMLIFrameElement | null>(null);
+const binaryPreviewUrl = ref("");
+const binaryMimeType = computed(() =>
+  props.response ? responseMimeType(props.response) : "",
+);
+const responseIsBinary = computed(() =>
+  props.response ? isBinaryResponse(props.response) : false,
+);
+const binaryCanPreview = computed(() =>
+  props.response ? isPreviewableBinary(props.response) : false,
+);
+
+watch(
+  () => props.response,
+  (response) => {
+    if (binaryPreviewUrl.value) URL.revokeObjectURL(binaryPreviewUrl.value);
+    binaryPreviewUrl.value = "";
+    activeTab.value = "body";
+    if (!response || !isPreviewableBinary(response)) return;
+
+    binaryPreviewUrl.value = URL.createObjectURL(
+      new Blob([responseBytes(response)], {
+        type: responseMimeType(response),
+      }),
+    );
+  },
+  { immediate: true },
+);
+
+onUnmounted(() => {
+  if (binaryPreviewUrl.value) URL.revokeObjectURL(binaryPreviewUrl.value);
+});
+
+function responseSizeLabel(response: HttpResponsePayload) {
+  const size =
+    response.body_size ?? response.body_base64?.length ?? response.body.length;
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / 1024 / 1024).toFixed(2)} MB`;
+}
+
+async function downloadCurrentResponse() {
+  if (!props.response) return;
+  try {
+    await downloadResponseFile(props.response, "response");
+  } catch (error) {
+    console.error("Unable to download response:", error);
+    alert("Não foi possível baixar o arquivo da resposta.");
+  }
+}
 
 // Estado do Dropdown de Busca
 const isSearchOpen = ref(false);
@@ -97,7 +154,7 @@ function escapeHtml(str: string) {
 
 // Injeta o highlight também no HTML do Preview
 const previewSrcDoc = computed(() => {
-  if (!props.response?.body) return "";
+  if (!props.response?.body || responseIsBinary.value) return "";
   let content = props.response.body;
   const savedTheme = localStorage.getItem("carteiro-theme");
   const isLightTheme =
@@ -234,6 +291,7 @@ const copyToClipboard = async () => {
             Body
           </button>
           <button
+            v-if="!responseIsBinary || binaryCanPreview"
             :class="{ active: activeTab === 'preview' }"
             @click="activeTab = 'preview'"
           >
@@ -311,14 +369,44 @@ const copyToClipboard = async () => {
           {{ response.status }} {{ response.status_text }}
         </span>
         <span class="time">{{ response.elapsed_ms }} ms</span>
-        <button class="copy-btn" @click="copyToClipboard" title="Copy response">
+        <button
+          v-if="!responseIsBinary"
+          class="copy-btn"
+          @click="copyToClipboard"
+          title="Copy response"
+        >
           {{ isCopied ? "Copied! ✓" : "Copy 📋" }}
+        </button>
+        <button
+          class="download-response-btn"
+          type="button"
+          title="Download response"
+          @click="downloadCurrentResponse"
+        >
+          ↓ Download
         </button>
       </div>
     </div>
 
     <div class="response-body">
       <div v-if="error" class="error-msg">{{ error }}</div>
+
+      <div
+        v-else-if="response && activeTab === 'body' && responseIsBinary"
+        class="response-binary-info"
+      >
+        <div class="response-file-icon" aria-hidden="true">⇩</div>
+        <strong>{{ responseFileName(response, "response") }}</strong>
+        <span>{{ binaryMimeType || "application/octet-stream" }}</span>
+        <span>{{ responseSizeLabel(response) }}</span>
+        <button
+          type="button"
+          class="download-response-btn"
+          @click="downloadCurrentResponse"
+        >
+          ↓ Download file
+        </button>
+      </div>
 
       <div
         v-else-if="response && activeTab === 'body'"
@@ -341,17 +429,33 @@ const copyToClipboard = async () => {
         v-else-if="response && activeTab === 'preview'"
         class="preview-container"
       >
-        <div class="preview-warning">
-          💡 <strong>Nota:</strong> O modo Preview renderiza o HTML retornado.
-          Sites externos complexos bloqueiam iframes ou falham ao carregar
-          assets externos.
-        </div>
-        <iframe
-          ref="previewFrame"
-          :src="previewSrcDoc"
-          class="preview-iframe"
-          sandbox="allow-scripts allow-same-origin"
-        />
+        <template v-if="responseIsBinary">
+          <img
+            v-if="binaryMimeType.startsWith('image/')"
+            :src="binaryPreviewUrl"
+            class="binary-image-preview"
+            :alt="responseFileName(response, 'response')"
+          />
+          <iframe
+            v-else-if="binaryMimeType === 'application/pdf'"
+            :src="binaryPreviewUrl"
+            class="binary-pdf-preview"
+            :title="responseFileName(response, 'response')"
+          />
+        </template>
+        <template v-else>
+          <div class="preview-warning">
+            💡 <strong>Nota:</strong> O modo Preview renderiza o HTML retornado.
+            Sites externos complexos bloqueiam iframes ou falham ao carregar
+            assets externos.
+          </div>
+          <iframe
+            ref="previewFrame"
+            :src="previewSrcDoc"
+            class="preview-iframe"
+            sandbox="allow-scripts allow-same-origin"
+          />
+        </template>
       </div>
 
       <div

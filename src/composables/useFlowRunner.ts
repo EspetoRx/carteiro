@@ -66,7 +66,7 @@ export function useFlowRunner() {
     let url = resolveVariables(request.url || "").trim();
     const headers: Record<string, string> = {};
     (request.headerParams || []).forEach((header) => {
-      if (header.enabled && header.key.trim()) {
+      if (header.enabled && !header.managedByTransport && header.key.trim()) {
         headers[resolveVariables(header.key.trim())] = resolveVariables(
           header.value || "",
         );

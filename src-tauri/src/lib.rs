@@ -1,3 +1,4 @@
+use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use md5::{Digest, Md5};
 use reqwest::RequestBuilder;
 use serde::{Deserialize, Serialize};
@@ -33,6 +34,83 @@ pub struct HttpResponse {
     pub headers: HashMap<String, String>,
     pub set_cookies: Vec<String>,
     pub body: String,
+    pub body_base64: Option<String>,
+    pub is_binary: bool,
+    pub body_size: usize,
+}
+
+fn is_binary_response(content_type: Option<&str>, bytes: &[u8]) -> bool {
+    let mime = content_type
+        .and_then(|value| value.split(';').next())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_ascii_lowercase);
+
+    if let Some(mime) = mime.as_deref() {
+        if mime.starts_with("image/")
+            || mime == "application/pdf"
+            || mime == "application/octet-stream"
+            || mime == "application/zip"
+            || mime.starts_with("audio/")
+            || mime.starts_with("video/")
+            || mime.starts_with("font/")
+        {
+            return true;
+        }
+
+        if mime.starts_with("text/")
+            || mime == "application/json"
+            || mime.ends_with("+json")
+            || mime == "application/xml"
+            || mime.ends_with("+xml")
+            || mime == "application/javascript"
+            || mime == "application/x-javascript"
+            || mime == "application/x-www-form-urlencoded"
+            || mime == "application/graphql"
+            || mime == "application/yaml"
+            || mime == "application/x-yaml"
+        {
+            return std::str::from_utf8(bytes).is_err();
+        }
+    }
+
+    std::str::from_utf8(bytes).is_err()
+}
+
+#[cfg(test)]
+mod response_body_tests {
+    use super::is_binary_response;
+
+    #[test]
+    fn declared_binary_mime_stays_binary_for_utf8_bytes() {
+        assert!(is_binary_response(
+            Some("application/octet-stream"),
+            b"valid utf8"
+        ));
+        assert!(is_binary_response(Some("image/png"), b"not a png"));
+        assert!(is_binary_response(Some("application/pdf; qs=0.9"), b"%PDF"));
+    }
+
+    #[test]
+    fn textual_mime_preserves_valid_utf8_as_text() {
+        assert!(!is_binary_response(
+            Some("application/json"),
+            br#"{"ok":true}"#
+        ));
+        assert!(!is_binary_response(
+            Some("text/html; charset=utf-8"),
+            b"<p>hi</p>"
+        ));
+    }
+
+    #[test]
+    fn invalid_utf8_is_binary_without_a_textual_mime() {
+        assert!(is_binary_response(
+            Some("application/x-custom"),
+            &[0xff, 0xfe]
+        ));
+        assert!(is_binary_response(None, &[0xff, 0xfe]));
+    }
 }
 
 #[tauri::command]
@@ -165,6 +243,11 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
     let build_request = |authorization: Option<&str>| {
         let mut builder: RequestBuilder = client.request(method.clone(), &request.url);
         for (key, value) in &request.headers {
+            if ["connection", "content-length", "transfer-encoding"]
+                .contains(&key.to_ascii_lowercase().as_str())
+            {
+                continue;
+            }
             builder = builder.header(key, value);
         }
         if let Some(value) = authorization {
@@ -223,7 +306,20 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
         .filter_map(|value| value.to_str().ok().map(str::to_string))
         .collect();
 
-    let body = response.text().await.map_err(|e| e.to_string())?;
+    let content_type = response
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string);
+    let body_bytes = response.bytes().await.map_err(|e| e.to_string())?;
+    let is_binary = is_binary_response(content_type.as_deref(), &body_bytes);
+    let body = if is_binary {
+        String::new()
+    } else {
+        String::from_utf8_lossy(&body_bytes).into_owned()
+    };
+    let body_base64 = is_binary.then(|| BASE64.encode(&body_bytes));
+    let body_size = body_bytes.len();
 
     Ok(HttpResponse {
         status,
@@ -232,6 +328,9 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
         headers: res_headers,
         set_cookies,
         body,
+        body_base64,
+        is_binary,
+        body_size,
     })
 }
 
@@ -650,8 +749,12 @@ pub fn run() {
                         .build()?,
                 ])
                 .build()?;
+            let documentation =
+                MenuItemBuilder::with_id("open-documentation", "Documentation").build(app)?;
             let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
+                    &documentation,
+                    &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::minimize(app, None)?,
                     &PredefinedMenuItem::close_window(app, None)?,
                 ])
@@ -722,6 +825,7 @@ pub fn run() {
                     "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",
                     "cookie-manager" => "native-menu:cookie-manager",
+                    "open-documentation" => "native-menu:open-documentation",
                     "new-workspace" => "native-menu:new-workspace",
                     "import-workspace" => "native-menu:import-workspace", // Novo
                     "export-workspace" => "native-menu:export-workspace", // Novo
