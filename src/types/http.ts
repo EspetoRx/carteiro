@@ -19,6 +19,7 @@ export interface HttpResponsePayload {
   status_text: string;
   elapsed_ms: number;
   headers: Record<string, string>;
+  set_cookies?: string[];
   body: string;
 }
 

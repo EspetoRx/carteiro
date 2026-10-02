@@ -20,6 +20,7 @@ const props = withDefaults(
     activeEnvId?: string;
     flows?: Array<{ id: string; name: string }>;
     history?: HistoryItem[];
+    currentUrl?: string;
   }>(),
   {
     tabCount: 1,
@@ -42,6 +43,7 @@ const emit = defineEmits<{
   (e: "save"): void;
   (e: "save-multiple"): void;
   (e: "save-to-collection"): void;
+  (e: "cookie-manager"): void;
   (e: "about"): void;
   (e: "set-theme", mode: "dark" | "light" | "system"): void;
   (e: "create-workspace"): void;
@@ -283,6 +285,15 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               <span class="menu-icon">▤</span>
               <span>{{ t("file.saveToCollection") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+S</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('cookie-manager'))"
+            >
+              <span class="menu-icon">◉</span>
+              <span>{{ t("cookies.open") }}</span>
             </button>
           </div>
         </div>

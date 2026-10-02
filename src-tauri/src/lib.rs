@@ -31,6 +31,7 @@ pub struct HttpResponse {
     pub status_text: String,
     pub elapsed_ms: u64,
     pub headers: HashMap<String, String>,
+    pub set_cookies: Vec<String>,
     pub body: String,
 }
 
@@ -215,6 +216,12 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
             res_headers.insert(k.as_str().to_string(), val.to_string());
         }
     }
+    let set_cookies = response
+        .headers()
+        .get_all(reqwest::header::SET_COOKIE)
+        .iter()
+        .filter_map(|value| value.to_str().ok().map(str::to_string))
+        .collect();
 
     let body = response.text().await.map_err(|e| e.to_string())?;
 
@@ -223,6 +230,7 @@ async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
         status_text,
         elapsed_ms: elapsed,
         headers: res_headers,
+        set_cookies,
         body,
     })
 }
@@ -469,6 +477,8 @@ pub fn run() {
                 MenuItemBuilder::with_id("save-to-collection", "Save to Collection")
                     .accelerator("CmdOrCtrl+Alt+S")
                     .build(app)?;
+            let cookie_manager =
+                MenuItemBuilder::with_id("cookie-manager", "Cookie Manager...").build(app)?;
 
             let new_workspace = MenuItemBuilder::with_id("new-workspace", "New Workspace...")
                 .accelerator("CmdOrCtrl+Shift+N")
@@ -500,6 +510,8 @@ pub fn run() {
                     &save_request,
                     &save_multiple_requests,
                     &save_to_collection,
+                    &PredefinedMenuItem::separator(app)?,
+                    &cookie_manager,
                 ])
                 .build()?;
 
@@ -709,6 +721,7 @@ pub fn run() {
                     "save-request" => "native-menu:save-request",
                     "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",
+                    "cookie-manager" => "native-menu:cookie-manager",
                     "new-workspace" => "native-menu:new-workspace",
                     "import-workspace" => "native-menu:import-workspace", // Novo
                     "export-workspace" => "native-menu:export-workspace", // Novo

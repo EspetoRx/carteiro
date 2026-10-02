@@ -16,6 +16,7 @@ import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
 import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
 import AboutModal from "./components/modals/AboutModal.vue";
+import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -124,6 +125,7 @@ const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
 
 let unlistenNativeMenu: UnlistenFn | undefined;
 const isAboutOpen = ref(false);
+const isCookieManagerOpen = ref(false);
 const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
 const alertTitle = ref("");
@@ -351,6 +353,9 @@ onMounted(async () => {
         case "native-menu:about-carteiro":
           openAbout();
           break;
+        case "native-menu:cookie-manager":
+          isCookieManagerOpen.value = true;
+          break;
         case "native-menu:new-environment":
           openModal("create");
           break;
@@ -531,6 +536,8 @@ watch(
       @save="handleSaveRequest()"
       @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
+      :current-url="activeTab?.url || ''"
+      @cookie-manager="isCookieManagerOpen = true"
       @about="openAbout"
       @set-theme="setTheme"
       @create-workspace="isCreateWorkspaceModalOpen = true"
@@ -638,6 +645,7 @@ watch(
                 :method="activeTab.method"
                 :env-variables="activeEnvVariables"
                 :test-result="activeTab.testResult"
+                @cookie-manager="isCookieManagerOpen = true"
               />
 
               <ResponsePanel
@@ -681,6 +689,11 @@ watch(
     <EnvironmentModals />
 
     <AboutModal :is-open="isAboutOpen" @close="isAboutOpen = false" />
+    <CookieManagerModal
+      :is-open="isCookieManagerOpen"
+      :current-url="activeTab?.url || ''"
+      @close="isCookieManagerOpen = false"
+    />
 
     <FlowDeleteModal
       :flow-name="flowToDelete?.name ?? null"

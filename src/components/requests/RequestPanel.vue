@@ -19,6 +19,8 @@ import type {
 import ParamTable from "./ParamTable.vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import { useEnvironments } from "../../composables/useEnvironments";
+import { useCookieJar } from "../../composables/useCookieJar";
+import { useI18n } from "../../i18n";
 import type { TestRunResult } from "../../types/tests";
 
 const props = defineProps<{
@@ -27,6 +29,12 @@ const props = defineProps<{
   /** Dicionário opcional de variáveis de ambiente passadas via prop */
   envVariables?: Record<string, string>;
 }>();
+
+const emit = defineEmits<{
+  (event: "cookie-manager"): void;
+}>();
+const { t } = useI18n();
+const { cookies } = useCookieJar();
 
 const { activeEnvironment } = useEnvironments();
 
@@ -483,6 +491,19 @@ const handleEditorMount = (editor: any, monaco: any) => {
           }}
         </span>
       </button>
+
+      <button
+        class="cookie-manager-shortcut"
+        type="button"
+        :title="t('cookies.open')"
+        :aria-label="t('cookies.open')"
+        @click="emit('cookie-manager')"
+      >
+        <span aria-hidden="true">🍪</span>
+        <span v-if="cookies.length" class="cookie-manager-shortcut__count">
+          {{ cookies.length }}
+        </span>
+      </button>
     </div>
 
     <div class="tab-content">
@@ -706,4 +727,27 @@ ct.env.set("accessToken", response.json().token)</pre
 
 <style scoped>
 @import "./../../styles/components/request-panel.css";
+
+.tabs .cookie-manager-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  min-width: 36px;
+  margin-left: auto;
+  padding: 4px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+
+.tabs .cookie-manager-shortcut:hover {
+  border-color: #0e639c !important;
+  color: var(--text-main);
+}
+
+.cookie-manager-shortcut__count {
+  font-size: 10px;
+}
 </style>

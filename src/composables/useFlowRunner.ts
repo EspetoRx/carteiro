@@ -6,6 +6,7 @@ import type { Flow, FlowRun, FlowStep } from "../types/flow";
 import type { SavedRequest, Workspace } from "../types/sidebar";
 import { useEnvironments } from "./useEnvironments";
 import { applyAuth } from "../utils/requestAuth";
+import { useCookieJar } from "./useCookieJar";
 import {
   runPreRequestScript,
   runTests,
@@ -33,6 +34,7 @@ function wait(milliseconds: number) {
 export function useFlowRunner() {
   const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
     useEnvironments();
+  const { addCookieHeader, captureResponseCookies } = useCookieJar();
 
   const ct: TestContext = {
     env: { get: getEnvironmentVariable, set: setEnvironmentVariable },
@@ -89,7 +91,8 @@ export function useFlowRunner() {
       url += `${url.includes("?") ? "&" : "?"}${queryParts.join("&")}`;
 
     const method = request.method.toUpperCase();
-    return invoke<HttpResponsePayload>("send_request", {
+    addCookieHeader(url, headers);
+    const response = await invoke<HttpResponsePayload>("send_request", {
       request: {
         url,
         method,
@@ -100,6 +103,8 @@ export function useFlowRunner() {
         auth: authResult.digest,
       },
     });
+    captureResponseCookies(response.headers, response.set_cookies, url);
+    return response;
   }
 
   async function runStep(step: FlowStep, workspace: Workspace) {

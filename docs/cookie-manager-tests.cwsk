@@ -1,0 +1,118 @@
+{
+  "id": "ws-1790968389296-dpkr1",
+  "name": "Cookie Manager Tests",
+  "folders": [
+    {
+      "id": "folder-cookie-tests",
+      "name": "Cookie capture sequence",
+      "parentId": null,
+      "order": 0
+    }
+  ],
+  "requests": [
+    {
+      "id": "request-cookie-capture-session",
+      "folderId": "folder-cookie-tests",
+      "order": 0,
+      "name": "1 - Capture session cookie",
+      "method": "GET",
+      "url": "https://httpbin.org/response-headers",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "param-session-cookie",
+          "key": "Set-Cookie",
+          "value": "carteiro_session=demo-session-42; Path=/; HttpOnly; SameSite=Lax",
+          "enabled": true
+        }
+      ],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": ""
+    },
+    {
+      "id": "request-cookie-capture-preferences",
+      "folderId": "folder-cookie-tests",
+      "order": 1,
+      "name": "2 - Capture secure preference cookie",
+      "method": "GET",
+      "url": "https://httpbin.org/response-headers",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "param-preference-cookie",
+          "key": "Set-Cookie",
+          "value": "carteiro_theme=dark; Path=/; Max-Age=3600; Secure; SameSite=None",
+          "enabled": true
+        }
+      ],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": ""
+    },
+    {
+      "id": "request-cookie-inspect",
+      "folderId": "folder-cookie-tests",
+      "order": 2,
+      "name": "3 - Inspect cookies sent to server",
+      "method": "GET",
+      "url": "https://httpbin.org/cookies",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": ""
+    },
+    {
+      "id": "request-cookie-expire-session",
+      "folderId": "folder-cookie-tests",
+      "order": 3,
+      "name": "4 - Expire session cookie",
+      "method": "GET",
+      "url": "https://httpbin.org/response-headers",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "param-expire-session-cookie",
+          "key": "Set-Cookie",
+          "value": "carteiro_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax",
+          "enabled": true
+        }
+      ],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": ""
+    },
+    {
+      "id": "request-cookie-inspect-after-expiry",
+      "folderId": "folder-cookie-tests",
+      "order": 4,
+      "name": "5 - Confirm session cookie expired",
+      "method": "GET",
+      "url": "https://httpbin.org/cookies",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": ""
+    }
+  ],
+  "environments": [],
+  "activeEnvId": null,
+  "flows": []
+}
