@@ -3,6 +3,10 @@
 import { ref } from "vue";
 import type { Environment } from "../../../types/sidebar";
 import { useEnvironments } from "../../../composables/useEnvironments";
+import { useI18n } from "../../../i18n";
+import { pickTextFile } from "../../../utils/filePicker";
+
+const { t } = useI18n();
 
 const props = defineProps<{
   environments: Environment[];
@@ -14,7 +18,6 @@ const isMenuOpen = ref(false);
 const isCreatingEnv = ref(false);
 const newEnvName = ref("");
 
-const fileInputRef = ref<HTMLInputElement | null>(null);
 const pendingImportData = ref<any>(null);
 const importEnvName = ref("");
 const isImportModalOpen = ref(false);
@@ -35,22 +38,16 @@ function openCreateForm() {
   isCreatingEnv.value = true;
 }
 
-function triggerFileInput() {
+async function triggerFileInput() {
   isMenuOpen.value = false;
-  fileInputRef.value?.click();
-}
-
-async function onFileSelected(event: Event) {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
 
   try {
-    const text = await file.text();
-    const data = JSON.parse(text);
+    const picked = await pickTextFile("cenv");
+    if (!picked) return;
 
+    const data = JSON.parse(picked.text);
     if (!data || typeof data !== "object") {
-      alert("Arquivo JSON inválido.");
+      alert("Arquivo .cenv inválido.");
       return;
     }
 
@@ -63,10 +60,8 @@ async function onFileSelected(event: Event) {
 
     importEnvName.value = nameExists ? `${baseName} (Cópia)` : baseName;
     isImportModalOpen.value = true;
-  } catch {
-    alert("Falha ao ler o arquivo de ambiente JSON.");
-  } finally {
-    target.value = "";
+  } catch (err: any) {
+    alert(`Falha ao importar o ambiente: ${err?.message || String(err)}`);
   }
 }
 
@@ -80,16 +75,8 @@ function confirmImport() {
 </script>
 
 <template>
-  <input
-    ref="fileInputRef"
-    type="file"
-    accept=".json"
-    style="display: none"
-    @change="onFileSelected"
-  />
-
   <div class="panel-header">
-    <span class="panel-title">Environments & Variables</span>
+    <span class="panel-title">{{ t("envPanel.title") }}</span>
 
     <div class="plus-dropdown-wrapper">
       <button

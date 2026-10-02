@@ -4,6 +4,10 @@ import { onMounted, onUnmounted, ref, computed } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { HistoryItem } from "../../types/sidebar";
+import { useI18n, type Locale } from "../../i18n";
+
+const { t, locale, locales, setLocale } = useI18n();
+const isLanguageOpen = ref(false);
 
 const props = withDefaults(
   defineProps<{
@@ -76,12 +80,12 @@ const activeWorkspaceName = computed(() => {
   const current = props.workspaces.find(
     (w) => w.id === props.activeWorkspaceId,
   );
-  return current ? current.name : "Select Workspace";
+  return current ? current.name : t("ws.select");
 });
 
 const activeEnvName = computed(() => {
   const current = props.environments.find((e) => e.id === props.activeEnvId);
-  return current ? current.name : "No Environment";
+  return current ? current.name : t("env.none");
 });
 
 const hasActiveEnv = computed(() =>
@@ -91,13 +95,17 @@ const hasActiveEnv = computed(() =>
 function toggleMenu(menu: string) {
   const nextMenu = openMenu.value === menu ? null : menu;
   openMenu.value = nextMenu;
-  if (nextMenu !== "view") isAppearanceOpen.value = false;
+  if (nextMenu !== "view") {
+    isAppearanceOpen.value = false;
+    isLanguageOpen.value = false;
+  }
   openEnvSubmenu.value = null;
 }
 
 function closeMenus() {
   openMenu.value = null;
   isAppearanceOpen.value = false;
+  isLanguageOpen.value = false;
   openEnvSubmenu.value = null;
 }
 
@@ -116,6 +124,11 @@ function handleCloseTab() {
 
 function handleCloseAllTabs() {
   if (props.tabCount > 1) emit("close-all-tabs");
+}
+
+function handleLocale(code: Locale) {
+  setLocale(code);
+  closeMenus();
 }
 
 function handleTheme(mode: "dark" | "light" | "system") {
@@ -177,7 +190,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             @click="run(() => emit('about'))"
           >
             <span class="menu-icon">ⓘ</span>
-            <span>About Carteiro</span>
+            <span>{{ t("app.about") }}</span>
           </button>
           <div class="dropdown-divider"></div>
           <button
@@ -186,7 +199,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             @click="run(quitCarteiro)"
           >
             <span class="menu-icon">⏻</span>
-            <span>Quit Carteiro</span>
+            <span>{{ t("app.quit") }}</span>
             <span class="menu-shortcut">Cmd/Ctrl+Q</span>
           </button>
         </div>
@@ -200,7 +213,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click.stop="toggleMenu('file')"
           >
-            File
+            {{ t("menu.file") }}
           </button>
           <div v-if="openMenu === 'file'" class="dropdown-menu">
             <button
@@ -209,7 +222,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('new-tab'))"
             >
               <span class="menu-icon">＋</span>
-              <span>New Request</span>
+              <span>{{ t("file.newRequest") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+N</span>
             </button>
             <button
@@ -219,7 +232,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(handleCloseTab)"
             >
               <span class="menu-icon">×</span>
-              <span>Close Request</span>
+              <span>{{ t("file.closeRequest") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+W</span>
             </button>
             <button
@@ -229,7 +242,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(handleCloseAllTabs)"
             >
               <span class="menu-icon">▣</span>
-              <span>Close All Other Requests</span>
+              <span>{{ t("file.closeAll") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+W</span>
             </button>
             <div class="dropdown-divider"></div>
@@ -239,7 +252,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('open'))"
             >
               <span class="menu-icon">▱</span>
-              <span>Open Request(s)...</span>
+              <span>{{ t("file.open") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+O</span>
             </button>
             <button
@@ -248,7 +261,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('save'))"
             >
               <span class="menu-icon">▣</span>
-              <span>Save Request</span>
+              <span>{{ t("file.save") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+S</span>
             </button>
             <button
@@ -258,7 +271,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('save-multiple'))"
             >
               <span class="menu-icon">▣+</span>
-              <span>Save Multiple Requests to Folder...</span>
+              <span>{{ t("file.saveMultiple") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Shift+S</span>
             </button>
             <button
@@ -268,7 +281,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('save-to-collection'))"
             >
               <span class="menu-icon">▤</span>
-              <span>Save to Collection</span>
+              <span>{{ t("file.saveToCollection") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+S</span>
             </button>
           </div>
@@ -282,7 +295,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click.stop="toggleMenu('workspaces')"
           >
-            Workspaces
+            {{ t("menu.workspaces") }}
           </button>
           <div v-if="openMenu === 'workspaces'" class="dropdown-menu">
             <button
@@ -291,7 +304,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('create-workspace'))"
             >
               <span class="menu-icon">＋</span>
-              <span>New Workspace...</span>
+              <span>{{ t("ws.new") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -299,7 +312,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('import-workspace'))"
             >
               <span class="menu-icon">📥</span>
-              <span>Import Workspace (.cwsk)</span>
+              <span>{{ t("ws.import") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -307,7 +320,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('export-workspace'))"
             >
               <span class="menu-icon">📤</span>
-              <span>Export Active Workspace (.cwsk)</span>
+              <span>{{ t("ws.export") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -317,7 +330,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('delete-workspace'))"
             >
               <span class="menu-icon">🗑️</span>
-              <span>Delete Active Workspace</span>
+              <span>{{ t("ws.delete") }}</span>
             </button>
           </div>
         </div>
@@ -329,7 +342,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click.stop="toggleMenu('environments')"
           >
-            Environments
+            {{ t("menu.environments") }}
           </button>
           <div v-if="openMenu === 'environments'" class="dropdown-menu">
             <button
@@ -338,7 +351,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('create-env'))"
             >
               <span class="menu-icon">＋</span>
-              <span>New Environment...</span>
+              <span>{{ t("env.new") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+N</span>
             </button>
             <button
@@ -348,7 +361,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('add-variable'))"
             >
               <span class="menu-icon">{ }</span>
-              <span>Add Variable...</span>
+              <span>{{ t("env.addVariable") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+V</span>
             </button>
             <div class="dropdown-divider"></div>
@@ -359,7 +372,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('next-env'))"
             >
               <span class="menu-icon">↓</span>
-              <span>Next Environment</span>
+              <span>{{ t("env.next") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+]</span>
             </button>
             <button
@@ -369,7 +382,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('previous-env'))"
             >
               <span class="menu-icon">↑</span>
-              <span>Previous Environment</span>
+              <span>{{ t("env.previous") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+[</span>
             </button>
             <div class="dropdown-divider"></div>
@@ -379,7 +392,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('import-env'))"
             >
               <span class="menu-icon">📥</span>
-              <span>Import Environment...</span>
+              <span>{{ t("env.import") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+I</span>
             </button>
             <button
@@ -389,7 +402,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('export-active-env'))"
             >
               <span class="menu-icon">📤</span>
-              <span>Export Active Environment</span>
+              <span>{{ t("env.exportActive") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+E</span>
             </button>
             <div class="dropdown-submenu">
@@ -401,7 +414,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 @click.stop="toggleEnvSubmenu('export')"
               >
                 <span class="menu-icon">📤</span>
-                <span>Export Environment</span>
+                <span>{{ t("env.export") }}</span>
                 <span class="submenu-chevron">{{
                   openEnvSubmenu === "export" ? "▾" : "▸"
                 }}</span>
@@ -429,7 +442,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('delete-active-env'))"
             >
               <span class="menu-icon">🗑️</span>
-              <span>Delete Active Environment</span>
+              <span>{{ t("env.deleteActive") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+⌫</span>
             </button>
             <div class="dropdown-submenu">
@@ -441,7 +454,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 @click.stop="toggleEnvSubmenu('delete')"
               >
                 <span class="menu-icon">🗑️</span>
-                <span>Delete Environment</span>
+                <span>{{ t("env.delete") }}</span>
                 <span class="submenu-chevron">{{
                   openEnvSubmenu === "delete" ? "▾" : "▸"
                 }}</span>
@@ -471,7 +484,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click.stop="toggleMenu('flows')"
           >
-            Flows
+            {{ t("menu.flows") }}
           </button>
           <div v-if="openMenu === 'flows'" class="dropdown-menu">
             <button
@@ -480,7 +493,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('create-flow'))"
             >
               <span class="menu-icon">＋</span>
-              <span>New Flow</span>
+              <span>{{ t("flow.new") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+F</span>
             </button>
             <button
@@ -489,7 +502,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('import-flow'))"
             >
               <span class="menu-icon">📥</span>
-              <span>Import Flow...</span>
+              <span>{{ t("flow.import") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+I</span>
             </button>
             <div class="dropdown-divider"></div>
@@ -502,7 +515,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 @click.stop="toggleEnvSubmenu('flow-export')"
               >
                 <span class="menu-icon">📤</span>
-                <span>Export Flow</span>
+                <span>{{ t("flow.export") }}</span>
                 <span class="submenu-chevron">{{
                   openEnvSubmenu === "flow-export" ? "▾" : "▸"
                 }}</span>
@@ -531,7 +544,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 @click.stop="toggleEnvSubmenu('flow-delete')"
               >
                 <span class="menu-icon">🗑️</span>
-                <span>Delete Flow</span>
+                <span>{{ t("flow.delete") }}</span>
                 <span class="submenu-chevron">{{
                   openEnvSubmenu === "flow-delete" ? "▾" : "▸"
                 }}</span>
@@ -561,7 +574,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click.stop="toggleMenu('history')"
           >
-            History
+            {{ t("menu.history") }}
           </button>
           <div
             v-if="openMenu === 'history'"
@@ -575,7 +588,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(() => emit('clear-history'))"
             >
               <span class="menu-icon">🗑️</span>
-              <span>Clear History</span>
+              <span>{{ t("history.clear") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+H</span>
             </button>
             <div class="dropdown-divider"></div>
@@ -584,7 +597,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               class="dropdown-item"
               aria-disabled="true"
             >
-              <span>No recent history.</span>
+              <span>{{ t("history.empty") }}</span>
             </div>
             <div
               v-for="item in history"
@@ -605,14 +618,14 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                     text-overflow: ellipsis;
                     white-space: nowrap;
                   "
-                  >{{ item.title || item.url || "Untitled request" }}</span
+                  >{{ item.title || item.url || t("history.untitled") }}</span
                 >
               </button>
               <button
                 class="dropdown-item delete-workspace-item"
                 type="button"
                 style="width: auto; flex-shrink: 0"
-                title="Remove from history"
+                :title="t('history.remove')"
                 @click.stop="emit('delete-history', item.id)"
               >
                 ✕
@@ -628,7 +641,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click.stop="toggleMenu('view')"
           >
-            View
+            {{ t("menu.view") }}
           </button>
           <div v-if="openMenu === 'view'" class="dropdown-menu">
             <button
@@ -637,7 +650,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               @click="run(toggleFullScreen)"
             >
               <span class="menu-icon">⛶</span>
-              <span>Enter Full Screen</span>
+              <span>{{ t("view.fullScreen") }}</span>
               <span class="menu-shortcut">Ctrl/Cmd+Enter</span>
             </button>
             <div class="dropdown-submenu">
@@ -648,7 +661,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 @click.stop="toggleAppearance"
               >
                 <span class="menu-icon">◐</span>
-                <span>Appearance</span>
+                <span>{{ t("view.appearance") }}</span>
                 <span class="submenu-chevron">{{
                   isAppearanceOpen ? "▾" : "▸"
                 }}</span>
@@ -661,7 +674,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   @click="handleTheme('dark')"
                 >
                   <span class="menu-icon">☾</span>
-                  <span>Dark Mode</span>
+                  <span>{{ t("view.dark") }}</span>
                 </button>
                 <button
                   class="dropdown-item"
@@ -670,7 +683,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   @click="handleTheme('light')"
                 >
                   <span class="menu-icon">☼</span>
-                  <span>White Mode</span>
+                  <span>{{ t("view.light") }}</span>
                 </button>
                 <button
                   class="dropdown-item"
@@ -679,7 +692,36 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   @click="handleTheme('system')"
                 >
                   <span class="menu-icon">◑</span>
-                  <span>Automatic</span>
+                  <span>{{ t("view.system") }}</span>
+                </button>
+              </div>
+            </div>
+            <div class="dropdown-submenu">
+              <button
+                class="dropdown-submenu-toggle"
+                type="button"
+                :aria-expanded="isLanguageOpen"
+                @click.stop="isLanguageOpen = !isLanguageOpen"
+              >
+                <span class="menu-icon">🌐</span>
+                <span>{{ t("view.language") }}</span>
+                <span class="submenu-chevron">{{
+                  isLanguageOpen ? "▾" : "▸"
+                }}</span>
+              </button>
+              <div v-if="isLanguageOpen" class="dropdown-submenu-options">
+                <button
+                  v-for="option in locales"
+                  :key="option.code"
+                  class="dropdown-item"
+                  type="button"
+                  :class="{ selected: locale === option.code }"
+                  @click="handleLocale(option.code)"
+                >
+                  <span class="menu-icon">{{
+                    locale === option.code ? "✓" : ""
+                  }}</span>
+                  <span>{{ option.label }}</span>
                 </button>
               </div>
             </div>
@@ -721,7 +763,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             @click="run(() => emit('select-env', ''))"
           >
             <span class="menu-icon">{{ hasActiveEnv ? "🌐" : "✓" }}</span>
-            <span>No Environment</span>
+            <span>{{ t("env.none") }}</span>
           </button>
           <button
             v-for="env in environments"

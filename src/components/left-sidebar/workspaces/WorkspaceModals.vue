@@ -1,6 +1,9 @@
 <!-- src/components/sidebar/workspaces/WorkspaceModals.vue -->
 <script setup lang="ts">
 import type { HttpMethod } from "../../../types/http";
+import { useI18n } from "../../../i18n";
+
+const { t } = useI18n();
 
 defineProps<{
   folderToDelete: { id: string; name: string } | null;
@@ -36,7 +39,7 @@ const emit = defineEmits<{
       @click.stop
     >
       <div class="conflict-msg delete-msg">
-        Delete folder "{{ folderToDelete.name }}"?
+        {{ t("modal.deleteFolder", { name: folderToDelete.name }) }}
       </div>
       <div class="create-actions">
         <button
@@ -44,11 +47,11 @@ const emit = defineEmits<{
           @click="emit('confirm-delete-folder')"
         >
           <span aria-hidden="true">&#128465;</span>
-          Delete
+          {{ t("common.delete") }}
         </button>
         <button class="btn-cancel" @click="emit('cancel-delete-folder')">
           <span aria-hidden="true">&#10005;</span>
-          Cancel
+          {{ t("common.cancel") }}
         </button>
       </div>
     </div>
@@ -60,7 +63,7 @@ const emit = defineEmits<{
       @click.stop
     >
       <div class="conflict-msg delete-msg">
-        Delete request "{{ requestToDelete.name }}"?
+        {{ t("modal.deleteRequest", { name: requestToDelete.name }) }}
       </div>
       <div class="create-actions">
         <button
@@ -68,11 +71,11 @@ const emit = defineEmits<{
           @click="emit('confirm-delete-request')"
         >
           <span aria-hidden="true">&#128465;</span>
-          Delete
+          {{ t("common.delete") }}
         </button>
         <button class="btn-cancel" @click="emit('cancel-delete-request')">
           <span aria-hidden="true">&#10005;</span>
-          Cancel
+          {{ t("common.cancel") }}
         </button>
       </div>
     </div>
@@ -105,7 +108,7 @@ const emit = defineEmits<{
               ($event.target as HTMLInputElement).value,
             )
           "
-          placeholder="Nome da requisição"
+          :placeholder="t('modal.requestNamePlaceholder')"
           class="name-input"
           @keyup.enter="emit('confirm-create-request')"
           @keyup.esc="emit('cancel-create-request')"
@@ -115,11 +118,11 @@ const emit = defineEmits<{
       <div class="inline-create-actions">
         <button class="btn-confirm" @click="emit('confirm-create-request')">
           <span aria-hidden="true">&#10003;</span>
-          Create
+          {{ t("common.create") }}
         </button>
         <button class="btn-cancel" @click="emit('cancel-create-request')">
           <span aria-hidden="true">&#10005;</span>
-          Cancel
+          {{ t("common.cancel") }}
         </button>
       </div>
     </div>
@@ -136,7 +139,7 @@ const emit = defineEmits<{
               ($event.target as HTMLInputElement).value,
             )
           "
-          placeholder="Nome da pasta"
+          :placeholder="t('modal.folderNamePlaceholder')"
           class="name-input"
           @keyup.enter="emit('confirm-create-folder')"
           @keyup.esc="emit('cancel-create-folder')"
@@ -146,11 +149,11 @@ const emit = defineEmits<{
       <div class="inline-create-actions">
         <button class="btn-confirm" @click="emit('confirm-create-folder')">
           <span aria-hidden="true">&#10003;</span>
-          Create
+          {{ t("common.create") }}
         </button>
         <button class="btn-cancel" @click="emit('cancel-create-folder')">
           <span aria-hidden="true">&#10005;</span>
-          Cancel
+          {{ t("common.cancel") }}
         </button>
       </div>
     </div>

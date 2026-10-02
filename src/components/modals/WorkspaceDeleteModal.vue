@@ -1,6 +1,9 @@
 <!-- src/components/modals/WorkspaceDeleteModal.vue -->
 <script setup lang="ts">
 import type { Workspace } from "../../types/sidebar";
+import { useI18n } from "../../i18n";
+
+const { t } = useI18n();
 
 defineProps<{
   isOpen: boolean;
@@ -21,23 +24,21 @@ const emit = defineEmits<{
   >
     <div class="save-choice-modal delete-confirm-box" @click.stop>
       <div class="save-choice-header">
-        <h3>Delete Workspace</h3>
+        <h3>{{ t("modal.deleteWorkspace") }}</h3>
         <p>
-          Are you sure you want to delete
-          <strong class="delete-msg">{{ workspace.name }}</strong
-          >? This action cannot be undone.
+          {{ t("modal.deleteWorkspaceMessage", { name: workspace.name }) }}
         </p>
       </div>
 
       <div class="save-choice-actions create-actions" style="margin-top: 20px">
         <button class="save-choice-secondary btn-cancel" @click="emit('close')">
-          <span>❌</span> Cancel
+          <span>❌</span> {{ t("common.cancel") }}
         </button>
         <button
           class="btn-delete-confirm save-choice-primary"
           @click="emit('confirm')"
         >
-          <span>🗑️</span> Delete
+          <span>🗑️</span> {{ t("common.delete") }}
         </button>
       </div>
     </div>

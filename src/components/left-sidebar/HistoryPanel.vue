@@ -2,6 +2,9 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type { HistoryItem } from "../../types/sidebar";
+import { useI18n } from "../../i18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{
   history: HistoryItem[];
@@ -35,11 +38,11 @@ function formatTime(timestamp: number): string {
 <template>
   <div class="panel-container">
     <div class="panel-header">
-      <span class="panel-title">History</span>
+      <span class="panel-title">{{ t("sidebar.history") }}</span>
       <button
         v-if="history.length > 0"
         class="icon-btn-danger"
-        title="Limpar Histórico"
+        :title="t('history.clear')"
         @click="emit('clear')"
       >
         🗑️
@@ -51,7 +54,7 @@ function formatTime(timestamp: number): string {
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Filter history..."
+        :placeholder="t('history.filter')"
         class="search-input"
       />
     </div>
@@ -59,7 +62,7 @@ function formatTime(timestamp: number): string {
     <!-- Lista de Requisições Passadas -->
     <div class="panel-list">
       <div v-if="filteredHistory.length === 0" class="empty-state">
-        {{ searchQuery ? "No results found." : "No recent history." }}
+        {{ searchQuery ? t("history.noResults") : t("history.emptyPanel") }}
       </div>
 
       <div
@@ -73,7 +76,7 @@ function formatTime(timestamp: number): string {
             {{ item.method }}
           </span>
           <span class="url-text" :title="item.url">{{
-            item.url || "No URL"
+            item.url || t("history.noUrl")
           }}</span>
         </div>
         <div class="item-meta">
@@ -86,13 +89,13 @@ function formatTime(timestamp: number): string {
               {{ item.status }}
             </span>
             <span class="history-title" :title="item.title || item.url">
-              {{ item.title || item.url || "Untitled request" }}
+              {{ item.title || item.url || t("history.untitled") }}
             </span>
           </div>
           <span class="time-text">{{ formatTime(item.timestamp) }}</span>
           <button
             class="history-delete-btn"
-            title="Remove from history"
+            :title="t('history.remove')"
             @click.stop="emit('delete', item.id)"
           >
             ✕

@@ -26,7 +26,8 @@ const selectedFlowId = ref<string | null>(props.initialFlowId || null);
 const localAvailableRequests = ref<SavedRequest[]>([]);
 
 const { activeRun, isRunning, runFlow, pauseOrResume, stop } = useFlowRunner();
-const { fileInputRef, exportFlowJson, saveResultsJson } = useFlowFileHandler();
+const { exportFlowJson, importFlowFile, saveResultsJson } =
+  useFlowFileHandler();
 
 const workspace = computed(() => {
   return (
@@ -121,57 +122,24 @@ async function executeFlow() {
   await runFlow(selectedFlow.value, workspace.value);
 }
 
-function triggerImportFlow() {
-  fileInputRef.value?.click();
-}
+async function triggerImportFlow() {
+  const importedFlow = await importFlowFile();
+  if (!importedFlow || !workspace.value) return;
 
-function handleImportFlow(event: Event) {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file || !workspace.value) return;
-
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const content = e.target?.result as string;
-      const importedFlow = JSON.parse(content) as Flow;
-      if (
-        !importedFlow.id ||
-        !importedFlow.name ||
-        !Array.isArray(importedFlow.steps)
-      ) {
-        alert("Invalid Flow JSON format.");
-        return;
-      }
-      const newFlow: Flow = {
-        ...importedFlow,
-        id: `flow-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-        name: `${importedFlow.name} (Imported)`,
-        updatedAt: Date.now(),
-      };
-      workspace.value.flows = [...flows.value, newFlow];
-      selectedFlowId.value = newFlow.id;
-      emit("open-flow", newFlow.id);
-    } catch (err) {
-      alert("Failed to parse JSON file.");
-    } finally {
-      target.value = "";
-    }
+  const newFlow: Flow = {
+    ...importedFlow,
+    id: `flow-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+    name: `${importedFlow.name} (Imported)`,
+    updatedAt: Date.now(),
   };
-  reader.readAsText(file);
+  workspace.value.flows = [...flows.value, newFlow];
+  selectedFlowId.value = newFlow.id;
+  emit("open-flow", newFlow.id);
 }
 </script>
 
 <template>
   <div class="flows-panel">
-    <input
-      ref="fileInputRef"
-      type="file"
-      accept=".json"
-      style="display: none"
-      @change="handleImportFlow"
-    />
-
     <FlowList
       v-if="compact"
       :flows="flows"

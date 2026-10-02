@@ -219,12 +219,12 @@ export function useFileOperations() {
     };
 
     const jsonData = JSON.stringify(exportData, null, 2);
-    const defaultFileName = `${env.name.toLowerCase().replace(/\s+/g, "_")}_env.json`;
+    const defaultFileName = `${env.name.toLowerCase().replace(/\s+/g, "_")}.cenv`;
 
     try {
       const filePath = await save({
         defaultPath: defaultFileName,
-        filters: [{ name: "JSON", extensions: ["json"] }],
+        filters: [{ name: "Carteiro Environment", extensions: ["cenv"] }],
       });
 
       if (filePath) {

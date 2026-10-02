@@ -12,6 +12,9 @@ import HistoryPanel from "../left-sidebar/HistoryPanel.vue";
 import WorkspacesPanel from "../left-sidebar/WorkspacesPanel.vue";
 import EnvironmentsPanel from "../left-sidebar/EnvironmentsPanel.vue";
 import FlowsPanel from "../left-sidebar/FlowsPanel.vue";
+import { useI18n } from "../../i18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{
   activeTab: LeftSidebarTab;
@@ -80,7 +83,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         class="icon-btn"
         :class="{ active: isOpen && activeTab === 'workspaces' }"
         :aria-pressed="isOpen && activeTab === 'workspaces'"
-        title="Workspaces"
+        :title="t('sidebar.workspaces')"
         @click="handleIconClick('workspaces')"
       >
         📂
@@ -89,7 +92,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         class="icon-btn"
         :class="{ active: isOpen && activeTab === 'environments' }"
         :aria-pressed="isOpen && activeTab === 'environments'"
-        title="Environments"
+        :title="t('sidebar.environments')"
         @click="handleIconClick('environments')"
       >
         🌍
@@ -98,7 +101,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         class="icon-btn"
         :class="{ active: isOpen && activeTab === 'flows' }"
         :aria-pressed="isOpen && activeTab === 'flows'"
-        title="Runs & Flows"
+        :title="t('sidebar.flows')"
         @click="handleIconClick('flows')"
       >
         ▶
@@ -107,7 +110,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         class="icon-btn"
         :class="{ active: isOpen && activeTab === 'history' }"
         :aria-pressed="isOpen && activeTab === 'history'"
-        title="History"
+        :title="t('sidebar.history')"
         @click="handleIconClick('history')"
       >
         🕒

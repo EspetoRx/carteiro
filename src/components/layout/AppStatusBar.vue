@@ -1,5 +1,8 @@
 <!-- src/components/AppStatusBar.vue -->
 <script setup lang="ts">
+import { useI18n } from "../../i18n";
+
+const { t } = useI18n();
 import { ref, onMounted, onUnmounted } from "vue";
 
 defineProps<{
@@ -77,7 +80,7 @@ onUnmounted(() => {
         overflow: visible;
       "
     >
-      Workspace:
+      {{ t("status.workspace") }}
       <button
         type="button"
         class="footer-workspace-btn"
@@ -97,7 +100,7 @@ onUnmounted(() => {
       >
         <span>{{
           workspaces.find((w: any) => w.id === activeWorkspaceId)?.name ||
-          "Default"
+          t("status.default")
         }}</span>
         <span style="font-size: 10px">▾</span>
       </button>
@@ -159,7 +162,7 @@ onUnmounted(() => {
         overflow: visible;
       "
     >
-      Environment:
+      {{ t("status.environment") }}
       <button
         type="button"
         class="footer-workspace-btn"
@@ -222,7 +225,7 @@ onUnmounted(() => {
           <span>{{
             environments.some((e) => e.id === activeEnvId) ? "🌐" : "✓"
           }}</span>
-          <span>No Environment</span>
+          <span>{{ t("env.none") }}</span>
         </button>
         <button
           v-for="env in environments"
@@ -255,7 +258,7 @@ onUnmounted(() => {
       </div>
     </span>
     <span class="status-item status-item--right">
-      {{ tabCount }} {{ tabCount === 1 ? "Tab" : "Tabs" }}
+      {{ tabCount }} {{ tabCount === 1 ? t("status.tab") : t("status.tabs") }}
     </span>
     <span v-if="memoryUsage !== null" class="status-item">
       RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB

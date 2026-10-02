@@ -1,23 +1,44 @@
 // src/composables/useFlowFileHandler.ts
 import { ref } from "vue";
 import type { Flow } from "../types/flow";
+import { pickTextFile } from "../utils/filePicker";
 
 export function useFlowFileHandler() {
   const fileInputRef = ref<HTMLInputElement | null>(null);
 
-  function exportFlowJson(flow: Flow) {
-    const dataStr =
-      "data:text/json;charset=utf-8," +
-      encodeURIComponent(JSON.stringify(flow, null, 2));
-    const downloadAnchor = document.createElement("a");
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute(
-      "download",
-      `${flow.name.toLowerCase().replace(/\s+/g, "-")}-flow.json`,
-    );
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
+  async function exportFlowJson(flow: Flow) {
+    try {
+      const { save } = await import("@tauri-apps/plugin-dialog");
+      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+      const safeName = flow.name.toLowerCase().replace(/\s+/g, "-");
+
+      const filePath = await save({
+        defaultPath: `${safeName}.cflw`,
+        filters: [{ name: "Carteiro Flow", extensions: ["cflw"] }],
+      });
+      if (filePath)
+        await writeTextFile(filePath, JSON.stringify(flow, null, 2));
+    } catch (err: any) {
+      alert(`Failed to export flow: ${err?.message || String(err)}`);
+    }
+  }
+
+  // Abre o seletor de .cflw e devolve o flow lido, ou null se cancelado/inválido.
+  async function importFlowFile(): Promise<Flow | null> {
+    try {
+      const picked = await pickTextFile("cflw");
+      if (!picked) return null;
+
+      const imported = JSON.parse(picked.text);
+      if (!imported.id || !imported.name || !Array.isArray(imported.steps)) {
+        alert("Invalid Flow file format.");
+        return null;
+      }
+      return imported as Flow;
+    } catch (err: any) {
+      alert(`Failed to import flow: ${err?.message || String(err)}`);
+      return null;
+    }
   }
 
   function saveResultsJson(currentRun: any, flowName?: string) {
@@ -44,6 +65,7 @@ export function useFlowFileHandler() {
   return {
     fileInputRef,
     exportFlowJson,
+    importFlowFile,
     saveResultsJson,
     importFlowJson,
   };

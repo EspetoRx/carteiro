@@ -1,5 +1,8 @@
 <!-- src/components/modals/FlowDeleteModal.vue -->
 <script setup lang="ts">
+import { useI18n } from "../../i18n";
+
+const { t } = useI18n();
 defineProps<{ flowName: string | null }>();
 defineEmits<{ (e: "close"): void; (e: "confirm"): void }>();
 </script>
@@ -12,19 +15,19 @@ defineEmits<{ (e: "close"): void; (e: "confirm"): void }>();
   >
     <div class="save-choice-modal" @click.stop>
       <div class="save-choice-header">
-        <h3>Delete Flow</h3>
-        <p>Delete "{{ flowName }}"? This cannot be undone.</p>
+        <h3>{{ t("flow.delete") }}</h3>
+        <p>{{ t("modal.deleteFlowMessage", { name: flowName ?? "" }) }}</p>
       </div>
       <div class="save-choice-actions">
         <button class="save-choice-secondary" @click="$emit('close')">
-          Cancel
+          {{ t("common.cancel") }}
         </button>
         <button
           class="save-choice-primary"
           style="background: #c0392b"
           @click="$emit('confirm')"
         >
-          Delete
+          {{ t("common.delete") }}
         </button>
       </div>
     </div>

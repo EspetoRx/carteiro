@@ -2,6 +2,9 @@
 import { computed } from "vue";
 import type { Environment } from "../../../types/sidebar";
 import { useEnvironments } from "../../../composables/useEnvironments";
+import { useI18n } from "../../../i18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{
   environments: Environment[];
@@ -20,8 +23,8 @@ const activeEnvironment = computed(() =>
     <template v-if="activeEnvironment">
       <div class="vars-header">
         <span></span>
-        <span>VARIABLE</span>
-        <span>VALUE</span>
+        <span>{{ t("envPanel.variable") }}</span>
+        <span>{{ t("envPanel.value") }}</span>
         <span></span>
       </div>
 
@@ -29,19 +32,19 @@ const activeEnvironment = computed(() =>
         <input type="checkbox" v-model="v.enabled" />
         <input
           type="text"
-          placeholder="key"
+          :placeholder="t('envPanel.keyPlaceholder')"
           v-model="v.key"
           class="var-input"
         />
         <input
           type="text"
-          placeholder="valor"
+          :placeholder="t('envPanel.valuePlaceholder')"
           v-model="v.value"
           class="var-input"
         />
         <button
           class="remove-var-btn"
-          title="Remover Variável"
+          :title="t('envPanel.removeVariable')"
           @click="deleteVariable(activeEnvironment.id, v.id)"
         >
           ✕
@@ -49,15 +52,12 @@ const activeEnvironment = computed(() =>
       </div>
 
       <button class="add-var-btn" @click="addVariable(activeEnvironment.id)">
-        + Add Variable
+        {{ t("envPanel.addVariable") }}
       </button>
     </template>
 
     <div v-else class="empty-state">
-      Select an environment to view and manage its variables. You can also set a
-      base URL for this environment using the
-      <code v-pre>{{ baseUrl }}</code
-      >.
+      {{ t("envPanel.empty") }}
     </div>
   </div>
 </template>

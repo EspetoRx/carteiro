@@ -4,6 +4,9 @@ import { ref } from "vue";
 import type { Flow } from "../../../types/flow";
 import type { Tab } from "../../../types/tab";
 import { getCollectionColor } from "../../../utils/collectionColors";
+import { useI18n } from "../../../i18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{
   flows: Flow[];
@@ -65,18 +68,18 @@ function closeDeleteModal() {
 <template>
   <div class="flows-list-container">
     <div class="flows-list-header">
-      <span class="flows-list-title">RUNS &amp; FLOWS</span>
+      <span class="flows-list-title">{{ t("flowList.title") }}</span>
       <div class="flows-header-actions">
         <button
           class="flow-action-button secondary"
-          title="Import Flow"
+          :title="t('flowList.import')"
           @click="$emit('import')"
         >
           📂
         </button>
         <button
           class="flow-action-button primary"
-          title="New Flow"
+          :title="t('flowList.new')"
           @click="$emit('create')"
         >
           +
@@ -104,7 +107,7 @@ function closeDeleteModal() {
 
         <button
           class="flow-delete-icon-btn"
-          title="Delete flow"
+          :title="t('flowList.deleteFlow')"
           @click.stop="promptDelete(flow)"
         >
           ✕
@@ -112,7 +115,7 @@ function closeDeleteModal() {
       </div>
 
       <div v-if="!flows || flows.length === 0" class="flows-empty-list">
-        No flows created yet.
+        {{ t("flowList.empty") }}
       </div>
     </div>
 
@@ -123,18 +126,16 @@ function closeDeleteModal() {
       @click.self="closeDeleteModal"
     >
       <div class="flow-modal-content">
-        <h3>Excluir Flow</h3>
+        <h3>{{ t("flow.delete") }}</h3>
         <p>
-          Tem certeza que deseja excluir o flow
-          <strong>{{ flowToDelete?.name }}</strong
-          >?
+          {{ t("modal.deleteFlowMessage", { name: flowToDelete?.name ?? "" }) }}
         </p>
         <div class="flow-modal-actions">
           <button class="flow-modal-btn secondary" @click="closeDeleteModal">
-            Cancelar
+            {{ t("common.cancel") }}
           </button>
           <button class="flow-modal-btn danger" @click="confirmDelete">
-            Excluir
+            {{ t("common.delete") }}
           </button>
         </div>
       </div>

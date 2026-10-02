@@ -200,7 +200,7 @@ async function handleExportFlowCustom() {
     const replaceEnv = await ask(
       "Do you want to export replacing environment variables with their current values?",
       {
-        title: "Export Flow (.clow)",
+        title: "Export Flow (.cflw)",
         kind: "info",
       },
     );
@@ -232,11 +232,11 @@ async function handleExportFlowCustom() {
 
     const filePath = await save({
       title: "Export Flow",
-      defaultPath: `${props.flow.name || "my-flow"}.clow`,
+      defaultPath: `${props.flow.name || "my-flow"}.cflw`,
       filters: [
         {
           name: "Carteiro Flow",
-          extensions: ["clow"],
+          extensions: ["cflw"],
         },
       ],
     });
@@ -244,8 +244,8 @@ async function handleExportFlowCustom() {
     if (!filePath) return;
 
     let finalPath = filePath;
-    if (!finalPath.toLowerCase().endsWith(".clow")) {
-      finalPath += ".clow";
+    if (!finalPath.toLowerCase().endsWith(".cflw")) {
+      finalPath += ".cflw";
     }
 
     const dataToSave = JSON.stringify(flowToExport, null, 2);

@@ -13,7 +13,7 @@ export function useFlowActions(options: {
   closeTab: (tabId: string) => void;
 }) {
   const { workspaces, activeWorkspaceId, tabs, openFlow, closeTab } = options;
-  const { exportFlowJson } = useFlowFileHandler();
+  const { exportFlowJson, importFlowFile } = useFlowFileHandler();
 
   const flowToDelete = ref<Flow | null>(null);
 
@@ -38,41 +38,18 @@ export function useFlowActions(options: {
     openFlow(flow.id);
   }
 
-  function importFlow() {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".json,.cflw";
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file || !workspace.value) return;
+  async function importFlow() {
+    const imported = await importFlowFile();
+    if (!imported || !workspace.value) return;
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target?.result as string) as Flow;
-          if (
-            !imported.id ||
-            !imported.name ||
-            !Array.isArray(imported.steps)
-          ) {
-            alert("Invalid Flow JSON format.");
-            return;
-          }
-          const newFlow: Flow = {
-            ...imported,
-            id: `flow-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-            name: `${imported.name} (Imported)`,
-            updatedAt: Date.now(),
-          };
-          workspace.value!.flows = [...flows.value, newFlow];
-          openFlow(newFlow.id);
-        } catch {
-          alert("Failed to parse JSON file.");
-        }
-      };
-      reader.readAsText(file);
+    const newFlow: Flow = {
+      ...imported,
+      id: `flow-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+      name: `${imported.name} (Imported)`,
+      updatedAt: Date.now(),
     };
-    input.click();
+    workspace.value.flows = [...flows.value, newFlow];
+    openFlow(newFlow.id);
   }
 
   function exportFlowById(flowId: string) {

@@ -4,6 +4,9 @@ import { computed, ref, watch } from "vue";
 import { useEnvironments } from "../../composables/useEnvironments";
 import { useEnvironmentActions } from "../../composables/useEnvironmentActions";
 import { useFileOperations } from "../../composables/useFileOperations";
+import { useI18n } from "../../i18n";
+
+const { t } = useI18n();
 
 const {
   environments,
@@ -48,20 +51,20 @@ const canConfirm = computed(() => {
 const title = computed(
   () =>
     ({
-      create: "New Environment",
-      "add-variable": "Add Variable",
-      export: "Export Environment",
-      delete: "Delete Environment",
+      create: t("modal.newEnvironment"),
+      "add-variable": t("modal.addVariable"),
+      export: t("modal.exportEnvironment"),
+      delete: t("modal.deleteEnvironment"),
     })[modalKind.value ?? "create"],
 );
 
 const confirmLabel = computed(
   () =>
     ({
-      create: "Create",
-      "add-variable": "Save",
-      export: "Export",
-      delete: "Delete",
+      create: t("common.create"),
+      "add-variable": t("common.save"),
+      export: t("common.export"),
+      delete: t("common.delete"),
     })[modalKind.value ?? "create"],
 );
 
@@ -104,8 +107,7 @@ async function confirm() {
       <div class="save-choice-header">
         <h3>{{ title }}</h3>
         <p v-if="modalKind === 'delete' && targetEnv">
-          Delete "{{ targetEnv.name }}" and all of its variables? This cannot be
-          undone.
+          {{ t("modal.deleteEnvironmentMessage", { name: targetEnv.name }) }}
         </p>
       </div>
 
@@ -115,12 +117,12 @@ async function confirm() {
             v-model="envName"
             class="env-modal-input"
             type="text"
-            placeholder="Environment name..."
+            :placeholder="t('modal.envNamePlaceholder')"
             autofocus
             @keyup.enter="confirm"
           />
           <span v-if="isDuplicateName" class="env-modal-error">
-            An environment with this name already exists.
+            {{ t("modal.envDuplicate") }}
           </span>
         </template>
 
@@ -130,7 +132,7 @@ async function confirm() {
               v-model="varKey"
               class="env-modal-input"
               type="text"
-              placeholder="Key"
+              :placeholder="t('modal.keyPlaceholder')"
               autofocus
               @keyup.enter="confirm"
             />
@@ -138,13 +140,13 @@ async function confirm() {
               v-model="varValue"
               class="env-modal-input"
               type="text"
-              placeholder="Value"
+              :placeholder="t('modal.valuePlaceholder')"
               @keyup.enter="confirm"
             />
           </template>
 
           <label v-if="!lockedEnvId" class="env-modal-label">
-            Environment
+            {{ t("modal.environment") }}
             <select v-model="targetEnvId" class="env-modal-input">
               <option v-for="env in environments" :key="env.id" :value="env.id">
                 {{ env.name }}
@@ -156,7 +158,7 @@ async function confirm() {
 
       <div class="save-choice-actions">
         <button class="save-choice-secondary" @click="closeModal">
-          Cancel
+          {{ t("common.cancel") }}
         </button>
         <button
           class="save-choice-primary"

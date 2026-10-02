@@ -5,7 +5,8 @@ use std::collections::HashMap;
 use std::time::Instant;
 use sysinfo::{get_current_pid, System};
 use tauri::menu::{
-    MenuBuilder, MenuItem, MenuItemBuilder, PredefinedMenuItem, Submenu, SubmenuBuilder,
+    MenuBuilder, MenuItem, MenuItemBuilder, MenuItemKind, PredefinedMenuItem, Submenu,
+    SubmenuBuilder,
 };
 use tauri::{Emitter, Manager, Wry};
 
@@ -318,6 +319,37 @@ fn update_history_menu(
     Ok(())
 }
 
+fn apply_menu_labels(items: Vec<MenuItemKind<Wry>>, labels: &HashMap<String, String>) {
+    for kind in items {
+        match &kind {
+            MenuItemKind::MenuItem(item) => {
+                if let Some(text) = labels.get(item.id().as_ref()) {
+                    let _ = item.set_text(text);
+                }
+            }
+            MenuItemKind::Submenu(submenu) => {
+                if let Some(text) = labels.get(submenu.id().as_ref()) {
+                    let _ = submenu.set_text(text);
+                }
+                if let Ok(children) = submenu.items() {
+                    apply_menu_labels(children, labels);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+// Troca o idioma dos itens fixos do menu nativo; itens dinâmicos já vêm com o nome do dado.
+#[tauri::command]
+fn set_native_menu_labels(app: tauri::AppHandle, labels: HashMap<String, String>) {
+    if let Some(menu) = app.menu() {
+        if let Ok(items) = menu.items() {
+            apply_menu_labels(items, &labels);
+        }
+    }
+}
+
 #[tauri::command]
 fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
     // No macOS, a forma mais garantida de atualizar o estado do menu nativo global
@@ -458,7 +490,7 @@ pub fn run() {
                 MenuItemBuilder::with_id("about-carteiro", "About Carteiro").build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
-            let file_menu = SubmenuBuilder::new(app, "File")
+            let file_menu = SubmenuBuilder::with_id(app, "menu-file", "File")
                 .items(&[
                     &new_request,
                     &close_request,
@@ -471,7 +503,7 @@ pub fn run() {
                 ])
                 .build()?;
 
-            let workspace_menu = SubmenuBuilder::new(app, "Workspace")
+            let workspace_menu = SubmenuBuilder::with_id(app, "menu-workspace", "Workspace")
                 .items(&[
                     &new_workspace,
                     &import_workspace,
@@ -499,30 +531,31 @@ pub fn run() {
                 SubmenuBuilder::with_id(app, "delete-environment-menu", "Delete Environment")
                     .build()?;
 
-            let environment_menu = SubmenuBuilder::new(app, "Environments")
-                .items(&[
-                    &MenuItemBuilder::with_id("new-environment", "New Environment...")
-                        .accelerator("CmdOrCtrl+Alt+N")
-                        .build(app)?,
-                    &env_add_variable,
-                    &PredefinedMenuItem::separator(app)?,
-                    &MenuItemBuilder::with_id("next-environment", "Next Environment")
-                        .accelerator("CmdOrCtrl+Alt+]")
-                        .build(app)?,
-                    &MenuItemBuilder::with_id("previous-environment", "Previous Environment")
-                        .accelerator("CmdOrCtrl+Alt+[")
-                        .build(app)?,
-                    &PredefinedMenuItem::separator(app)?,
-                    &MenuItemBuilder::with_id("import-environment", "Import Environment...")
-                        .accelerator("CmdOrCtrl+Alt+I")
-                        .build(app)?,
-                    &env_export_active,
-                    &env_export_menu,
-                    &PredefinedMenuItem::separator(app)?,
-                    &env_delete_active,
-                    &env_delete_menu,
-                ])
-                .build()?;
+            let environment_menu =
+                SubmenuBuilder::with_id(app, "menu-environments", "Environments")
+                    .items(&[
+                        &MenuItemBuilder::with_id("new-environment", "New Environment...")
+                            .accelerator("CmdOrCtrl+Alt+N")
+                            .build(app)?,
+                        &env_add_variable,
+                        &PredefinedMenuItem::separator(app)?,
+                        &MenuItemBuilder::with_id("next-environment", "Next Environment")
+                            .accelerator("CmdOrCtrl+Alt+]")
+                            .build(app)?,
+                        &MenuItemBuilder::with_id("previous-environment", "Previous Environment")
+                            .accelerator("CmdOrCtrl+Alt+[")
+                            .build(app)?,
+                        &PredefinedMenuItem::separator(app)?,
+                        &MenuItemBuilder::with_id("import-environment", "Import Environment...")
+                            .accelerator("CmdOrCtrl+Alt+I")
+                            .build(app)?,
+                        &env_export_active,
+                        &env_export_menu,
+                        &PredefinedMenuItem::separator(app)?,
+                        &env_delete_active,
+                        &env_delete_menu,
+                    ])
+                    .build()?;
 
             app.manage(EnvMenuState {
                 export_menu: env_export_menu,
@@ -536,7 +569,7 @@ pub fn run() {
                 SubmenuBuilder::with_id(app, "export-flow-menu", "Export Flow").build()?;
             let flow_delete_menu =
                 SubmenuBuilder::with_id(app, "delete-flow-menu", "Delete Flow").build()?;
-            let flow_menu = SubmenuBuilder::new(app, "Flows")
+            let flow_menu = SubmenuBuilder::with_id(app, "menu-flows", "Flows")
                 .items(&[
                     &MenuItemBuilder::with_id("new-flow", "New Flow")
                         .accelerator("CmdOrCtrl+Alt+F")
@@ -559,7 +592,7 @@ pub fn run() {
                 .build(app)?;
             let history_delete_menu =
                 SubmenuBuilder::with_id(app, "delete-history-menu", "Delete Entry").build()?;
-            let history_menu = SubmenuBuilder::new(app, "History")
+            let history_menu = SubmenuBuilder::with_id(app, "menu-history", "History")
                 .items(&[
                     &history_clear,
                     &PredefinedMenuItem::separator(app)?,
@@ -571,7 +604,7 @@ pub fn run() {
                 delete_menu: history_delete_menu,
             });
 
-            let edit_menu = SubmenuBuilder::new(app, "Edit")
+            let edit_menu = SubmenuBuilder::with_id(app, "menu-edit", "Edit")
                 .items(&[
                     &PredefinedMenuItem::undo(app, None)?,
                     &PredefinedMenuItem::redo(app, None)?,
@@ -582,19 +615,26 @@ pub fn run() {
                     &PredefinedMenuItem::select_all(app, None)?,
                 ])
                 .build()?;
-            let view_menu = SubmenuBuilder::new(app, "View")
+            let view_menu = SubmenuBuilder::with_id(app, "menu-view", "View")
                 .items(&[
                     &PredefinedMenuItem::fullscreen(app, None)?,
-                    &SubmenuBuilder::new(app, "Appearance")
+                    &SubmenuBuilder::with_id(app, "menu-appearance", "Appearance")
                         .items(&[
                             &MenuItemBuilder::with_id("theme-dark", "Dark Mode").build(app)?,
                             &MenuItemBuilder::with_id("theme-light", "White Mode").build(app)?,
                             &MenuItemBuilder::with_id("theme-system", "Automatic").build(app)?,
                         ])
                         .build()?,
+                    &SubmenuBuilder::with_id(app, "menu-language", "Language")
+                        .items(&[
+                            &MenuItemBuilder::with_id("lang-en", "English").build(app)?,
+                            &MenuItemBuilder::with_id("lang-pt-BR", "Português (Brasil)")
+                                .build(app)?,
+                        ])
+                        .build()?,
                 ])
                 .build()?;
-            let window_menu = SubmenuBuilder::new(app, "Window")
+            let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
                     &PredefinedMenuItem::minimize(app, None)?,
                     &PredefinedMenuItem::close_window(app, None)?,
@@ -683,6 +723,8 @@ pub fn run() {
                     "theme-dark" => "native-menu:theme-dark",
                     "theme-light" => "native-menu:theme-light",
                     "theme-system" => "native-menu:theme-system",
+                    "lang-en" => "native-menu:language-en",
+                    "lang-pt-BR" => "native-menu:language-pt-BR",
                     _ => return,
                 };
 
@@ -708,7 +750,8 @@ pub fn run() {
             update_delete_workspace_menu,
             update_environment_menus,
             update_flow_menus,
-            update_history_menu
+            update_history_menu,
+            set_native_menu_labels
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

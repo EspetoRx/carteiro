@@ -40,6 +40,12 @@
   text-transform: uppercase;
   color: var(--text-muted, #aaa);
 }
+.collection-empty-state {
+  padding: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
 .action-buttons {
   display: flex;
   gap: 4px;

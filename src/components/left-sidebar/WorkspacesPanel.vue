@@ -10,6 +10,9 @@ import WorkspaceModals from "./workspaces/WorkspaceModals.vue";
 import WorkspaceDeleteModal from "./../modals/WorkspaceDeleteModal.vue";
 import AlertModal from "./../modals/AlertModal.vue";
 import { useWorkspaceActions } from "../../composables/useWorkspaceActions";
+import { useI18n } from "../../i18n";
+
+const { t } = useI18n();
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 
 type SiblingEntry =
@@ -355,18 +358,18 @@ watch(
 <template>
   <div class="workspaces-panel">
     <div class="workspace-actions-bar">
-      <span class="panel-title">Collection</span>
+      <span class="panel-title">{{ t("collection.title") }}</span>
       <div class="action-buttons">
         <button
           class="action-btn"
-          title="New root folder"
+          :title="t('collection.newFolder')"
           @click="handleCreateRootFolder"
         >
           📁+
         </button>
         <button
           class="action-btn"
-          title="New root request"
+          :title="t('collection.newRequest')"
           @click="handleCreateRootRequest"
         >
           ⚡+
@@ -374,7 +377,7 @@ watch(
         <button
           v-if="copiedRequest"
           class="action-btn"
-          title="Paste request in root"
+          :title="t('collection.paste')"
           @click="pasteRequest(null)"
         >
           📋
@@ -415,6 +418,9 @@ watch(
     />
 
     <div class="workspace-tree" v-if="currentWorkspace">
+      <div v-if="rootEntries.length === 0" class="collection-empty-state">
+        {{ t("collection.empty") }}
+      </div>
       <Draggable
         class="draggable-list"
         data-parent-id=""

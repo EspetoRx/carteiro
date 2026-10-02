@@ -18,6 +18,7 @@ import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { useI18n } from "./i18n";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
@@ -112,6 +113,7 @@ const {
 } = useWorkspaceActions();
 
 const { themeMode, setTheme } = useAppTheme();
+const { t, locale, setLocale, nativeMenuLabels } = useI18n();
 const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
 
 let unlistenNativeMenu: UnlistenFn | undefined;
@@ -123,16 +125,16 @@ const alertTitle = ref("");
 const requestStatus = computed(() => {
   if (activeRun.value) {
     if (activeRun.value.status === "running") {
-      return { label: "Running flow...", state: "loading" };
+      return { label: t("status.flowRunning"), state: "loading" };
     }
     if (activeRun.value.status === "paused") {
-      return { label: "Flow paused", state: "loading" };
+      return { label: t("status.flowPaused"), state: "loading" };
     }
     if (activeRun.value.status === "completed") {
-      return { label: "Run completed", state: "success" };
+      return { label: t("status.runCompleted"), state: "success" };
     }
     if (activeRun.value.status === "stopped") {
-      return { label: "Run stopped", state: "error" };
+      return { label: t("status.runStopped"), state: "error" };
     }
   }
 
@@ -140,18 +142,18 @@ const requestStatus = computed(() => {
     activeTab.value?.loading ||
     activeTab.value?.progressState === "loading"
   ) {
-    return { label: "Sending request...", state: "loading" };
+    return { label: t("status.sending"), state: "loading" };
   }
   if (activeTab.value?.progressState === "error" || activeTab.value?.errorMsg) {
-    return { label: "Request failed", state: "error" };
+    return { label: t("status.failed"), state: "error" };
   }
   if (
     activeTab.value?.progressState === "success" ||
     activeTab.value?.response
   ) {
-    return { label: "Request completed", state: "success" };
+    return { label: t("status.completed"), state: "success" };
   }
-  return { label: "Ready", state: "ready" };
+  return { label: t("status.ready"), state: "ready" };
 });
 
 function executeDeleteWorkspace() {
@@ -342,6 +344,12 @@ onMounted(async () => {
         case "native-menu:theme-system":
           setTheme("system");
           break;
+        case "native-menu:language-en":
+          setLocale("en");
+          break;
+        case "native-menu:language-pt-BR":
+          setLocale("pt-BR");
+          break;
         case "native-menu:new-flow":
           createFlow();
           break;
@@ -372,6 +380,18 @@ onMounted(async () => {
 onUnmounted(() => {
   unlistenNativeMenu?.();
 });
+
+watch(
+  locale,
+  async () => {
+    try {
+      await invoke("set_native_menu_labels", { labels: nativeMenuLabels() });
+    } catch {
+      // Web preview fallback
+    }
+  },
+  { immediate: true },
+);
 
 watch(
   () => [
@@ -607,7 +627,7 @@ watch(
       :request-status="requestStatus"
       :workspaces="workspaces"
       :active-workspace-id="activeWorkspaceId"
-      :active-environment-name="activeEnvironment?.name || 'Default'"
+      :active-environment-name="activeEnvironment?.name || t('status.default')"
       :environments="globalEnvironments"
       :active-env-id="globalActiveEnvId"
       @select-env="globalActiveEnvId = $event"

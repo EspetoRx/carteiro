@@ -1,6 +1,7 @@
 import { ref } from "vue";
 import { useEnvironments } from "./useEnvironments";
 import { useFileOperations } from "./useFileOperations";
+import { pickTextFile } from "../utils/filePicker";
 
 export type EnvironmentModalKind =
   | "create"
@@ -65,16 +66,10 @@ export function useEnvironmentActions() {
 
   async function importEnvironmentFromFile() {
     try {
-      const { open } = await import("@tauri-apps/plugin-dialog");
-      const { readTextFile } = await import("@tauri-apps/plugin-fs");
+      const picked = await pickTextFile("cenv");
+      if (!picked) return;
 
-      const selectedPath = await open({
-        multiple: false,
-        filters: [{ name: "Environment", extensions: ["json"] }],
-      });
-      if (!selectedPath) return;
-
-      const data = JSON.parse(await readTextFile(selectedPath as string));
+      const data = JSON.parse(picked.text);
       if (!data || typeof data !== "object") {
         alert("Arquivo de environment inválido.");
         return;
