@@ -1,4 +1,4 @@
-# Carteiro 0.5.0
+# Carteiro 0.6.0
 
 Cliente desktop para criar, enviar e organizar requisições HTTP, construído com Vue 3 e Tauri 2.
 
@@ -31,6 +31,7 @@ Cliente desktop para criar, enviar e organizar requisições HTTP, construído c
 - Reordenação de requests e pastas na coleção.
 - Histórico com reabertura de chamadas.
 - Sincronização entre abas e itens salvos da coleção.
+- Trocar de workspace fecha requisições e flows da workspace antiga.
 
 ### Ambientes e flows
 

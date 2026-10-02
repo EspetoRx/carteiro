@@ -124,7 +124,15 @@ const zhCN: Record<MessageKey, string> = {
   "file.autoSave": "自动保存",
   "file.memory": "仅保存在内存中",
   "file.autoSavePrompt":
-    "已打开 {name}。要启用自动保存到此文件吗？选择取消可将更改仅保留在应用程序内存中。",
+    "已打开 {name}。要启用自动保存到此文件吗？若禁用，更改仅保留在应用程序内存中，文件不会被修改。",
+  "file.autoSaveEnable": "启用自动保存",
+  "file.autoSaveKeepMemory": "仅保留在内存中",
+  "file.autoSaveToggleOn": "为 {name} 启用自动保存",
+  "file.autoSaveToggleOff": "为 {name} 禁用自动保存",
+  "file.saveNow": "立即保存 {name}",
+  "file.alreadyOpen": "{name} 已经打开。",
+  "file.alreadyOpenTitle": "文件已打开",
+  "common.close": "关闭",
 
   "file.openFiles": "文件",
   "file.kind.request": "HTTP 请求",

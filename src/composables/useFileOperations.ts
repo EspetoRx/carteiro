@@ -9,7 +9,9 @@ import {
   askFileAutoSave,
   performFileOperation,
   registerFileSession,
+  rejectIfFileAlreadyOpen,
 } from "./useFileSessions";
+import { isTabOpen } from "./useTabs";
 
 export function hasEnvironmentVariables(tab: Tab): boolean {
   const valuesToCheck = [
@@ -178,6 +180,7 @@ export function useFileOperations() {
 
         for (const selectedPathItem of selectedPaths) {
           const filePathStr = selectedPathItem as string;
+          if (rejectIfFileAlreadyOpen(filePathStr)) continue;
           const content = await performFileOperation(
             filePathStr,
             "reading",
@@ -190,7 +193,7 @@ export function useFileOperations() {
               ? [parsed.request]
               : [];
 
-          const autoSave = askFileAutoSave(filePathStr);
+          const autoSave = await askFileAutoSave(filePathStr);
           const openedTabs: Tab[] = [];
 
           for (const req of requests) {
@@ -229,6 +232,7 @@ export function useFileOperations() {
               path: filePathStr,
               kind: "request",
               autoSave,
+              isOpen: () => openedTabs.some((tab) => isTabOpen(tab.id)),
               source: () =>
                 openedTabs.map((tab) => ({
                   name: tab.name,

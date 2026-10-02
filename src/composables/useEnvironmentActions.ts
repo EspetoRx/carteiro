@@ -3,7 +3,11 @@ import { useEnvironments } from "./useEnvironments";
 import { useFileOperations } from "./useFileOperations";
 import { pickTextFile } from "../utils/filePicker";
 import type { Environment } from "../types/sidebar";
-import { askFileAutoSave, registerFileSession } from "./useFileSessions";
+import {
+  askFileAutoSave,
+  registerFileSession,
+  rejectIfFileAlreadyOpen,
+} from "./useFileSessions";
 
 export type EnvironmentModalKind =
   | "create"
@@ -102,13 +106,14 @@ export function useEnvironmentActions() {
     try {
       const picked = await pickTextFile("cenv");
       if (!picked) return;
+      if (rejectIfFileAlreadyOpen(picked.path)) return;
 
       const data = JSON.parse(picked.text);
       if (!data || typeof data !== "object") {
         alert("Arquivo de environment inválido.");
         return;
       }
-      const autoSave = askFileAutoSave(picked.path);
+      const autoSave = await askFileAutoSave(picked.path);
 
       const baseName = data.name || "Imported Environment";
       const nameExists = environments.value.some(

@@ -1,8 +1,14 @@
 // src/composables/useTabs.ts
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, type Ref } from "vue";
 import type { Tab } from "../types/tab";
 
 const TABS_STORAGE_KEY = "carteiro_open_tabs";
+
+let sharedTabs: Ref<Tab[]> | null = null;
+
+export function isTabOpen(id: string) {
+  return !!sharedTabs?.value.some((tab) => tab.id === id);
+}
 
 export function createEmptyTab(name?: string): Tab {
   return {
@@ -79,6 +85,7 @@ export function useTabs() {
   const persistedState = loadPersistedTabs();
 
   const tabs = ref<Tab[]>(persistedState ? persistedState.tabs : []);
+  sharedTabs = tabs;
   const activeTabId = ref<string>(
     persistedState ? persistedState.activeTabId : "",
   );

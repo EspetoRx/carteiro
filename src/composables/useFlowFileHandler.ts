@@ -6,6 +6,7 @@ import {
   askFileAutoSave,
   performFileOperation,
   registerFileSession,
+  rejectIfFileAlreadyOpen,
 } from "./useFileSessions";
 
 export function registerFlowFileSession(
@@ -17,6 +18,7 @@ export function registerFlowFileSession(
     id: `flow:${path}`,
     path,
     kind: "flow",
+    ownerId: flow.id,
     autoSave,
     source: () => flow,
     serialize: () => JSON.stringify(flow, null, 2),
@@ -55,6 +57,7 @@ export function useFlowFileHandler() {
     try {
       const picked = await pickTextFile("cflw");
       if (!picked) return null;
+      if (rejectIfFileAlreadyOpen(picked.path)) return null;
 
       const imported = JSON.parse(picked.text);
       if (!imported.id || !imported.name || !Array.isArray(imported.steps)) {
@@ -64,7 +67,7 @@ export function useFlowFileHandler() {
       return {
         flow: imported as Flow,
         path: picked.path,
-        autoSave: askFileAutoSave(picked.path),
+        autoSave: await askFileAutoSave(picked.path),
       };
     } catch (err: any) {
       alert(`Failed to import flow: ${err?.message || String(err)}`);

@@ -10,6 +10,7 @@ import {
   useFlowFileHandler,
 } from "../../composables/useFlowFileHandler.ts";
 import FlowList from "./flows/FlowList.vue";
+import { unregisterFileSessionsByOwner } from "../../composables/useFileSessions.ts";
 import FlowEditor from "../../components/flows/FlowEditor.vue";
 
 const props = defineProps<{
@@ -117,6 +118,7 @@ function selectFlow(flowId: string) {
 function removeFlow(flowId: string) {
   if (!workspace.value) return;
   workspace.value.flows = flows.value.filter((flow) => flow.id !== flowId);
+  unregisterFileSessionsByOwner(flowId);
   selectedFlowId.value = workspace.value.flows[0]?.id || null;
 }
 
