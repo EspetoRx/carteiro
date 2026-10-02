@@ -129,7 +129,15 @@ const en = {
   "file.autoSave": "Auto-save",
   "file.memory": "Memory only",
   "file.autoSavePrompt":
-    "Opened {name}. Enable automatic saving to this file? Choose Cancel to keep changes only in application memory.",
+    "Opened {name}. Enable automatic saving to this file? If disabled, changes stay only in application memory and the file is not modified.",
+  "file.autoSaveEnable": "Enable auto-save",
+  "file.autoSaveKeepMemory": "Keep in memory only",
+  "file.autoSaveToggleOn": "Enable auto-save for {name}",
+  "file.autoSaveToggleOff": "Disable auto-save for {name}",
+  "file.saveNow": "Save {name} now",
+  "file.alreadyOpen": "{name} is already open.",
+  "file.alreadyOpenTitle": "File already open",
+  "common.close": "Close",
 
   "file.openFiles": "Files",
   "file.kind.request": "HTTP request",

@@ -1,4 +1,5 @@
 import { ref, watch, computed } from "vue";
+import { unregisterFileSession } from "./useFileSessions";
 import type { Environment } from "../types/sidebar";
 
 const ENVS_STORAGE_KEY = "carteiro_environments";
@@ -93,6 +94,7 @@ export function useEnvironments() {
 
   function deleteEnvironment(id: string) {
     environments.value = environments.value.filter((e) => e.id !== id);
+    unregisterFileSession(`environment:${id}`);
     if (activeEnvId.value === id) {
       activeEnvId.value = environments.value[0]?.id || "";
     }

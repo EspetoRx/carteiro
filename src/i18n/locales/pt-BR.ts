@@ -130,7 +130,15 @@ const ptBR: Record<MessageKey, string> = {
   "file.autoSave": "Salvamento automático",
   "file.memory": "Somente na memória",
   "file.autoSavePrompt":
-    "O arquivo {name} foi aberto. Deseja habilitar o salvamento automático neste arquivo? Escolha Cancelar para manter as alterações somente na memória da aplicação.",
+    "O arquivo {name} foi aberto. Deseja habilitar o salvamento automático neste arquivo? Se desabilitado, as alterações ficam somente na memória da aplicação e o arquivo não é modificado.",
+  "file.autoSaveEnable": "Habilitar salvamento automático",
+  "file.autoSaveKeepMemory": "Manter somente na memória",
+  "file.autoSaveToggleOn": "Habilitar salvamento automático para {name}",
+  "file.autoSaveToggleOff": "Desabilitar salvamento automático para {name}",
+  "file.saveNow": "Salvar {name} agora",
+  "file.alreadyOpen": "O arquivo {name} já está aberto.",
+  "file.alreadyOpenTitle": "Arquivo já aberto",
+  "common.close": "Fechar",
 
   "file.openFiles": "Arquivos",
   "file.kind.request": "Requisição HTTP",

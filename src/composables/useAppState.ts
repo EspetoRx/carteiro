@@ -129,16 +129,26 @@ export function useAppState() {
   watch(
     activeWorkspaceId,
     (newWorkspaceId) => {
-      const tabsToKeep = tabs.value.filter(
-        (tab) => !tab.workspaceId || tab.workspaceId === newWorkspaceId,
+      const newWorkspace = workspaces.value.find(
+        (workspace) => workspace.id === newWorkspaceId,
       );
-
-      if (tabsToKeep.length === 0) {
-        addNewTab({ workspaceId: newWorkspaceId });
-        return;
-      }
+      const tabsToKeep = tabs.value.filter((tab) => {
+        if (tab.workspaceId) return tab.workspaceId === newWorkspaceId;
+        // Abas sem workspaceId mas ligadas a uma requisição salva de outro workspace
+        if (tab.savedRequestId) {
+          return !!newWorkspace?.requests.some(
+            (request) => request.id === tab.savedRequestId,
+          );
+        }
+        return true;
+      });
 
       tabs.value = tabsToKeep;
+
+      if (tabsToKeep.length === 0) {
+        activeTabId.value = "";
+        return;
+      }
 
       if (!tabsToKeep.some((tab) => tab.id === activeTabId.value)) {
         activeTabId.value = tabsToKeep[tabsToKeep.length - 1].id;

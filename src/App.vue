@@ -14,6 +14,8 @@ import EmptyStateView from "./components/common/EmptyStateView.vue";
 // Importações dos modais que estavam faltando na raiz do DOM
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
+import AutoSavePromptModal from "./components/modals/AutoSavePromptModal.vue";
+import FileAlreadyOpenModal from "./components/modals/FileAlreadyOpenModal.vue";
 import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
 import AboutModal from "./components/modals/AboutModal.vue";
 import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
@@ -182,6 +184,7 @@ function executeDeleteWorkspace() {
 
 function executeCreateWorkspace(name: string) {
   handleCreateWorkspace(name);
+  addNewTab({ workspaceId: activeWorkspaceId.value });
   isCreateWorkspaceModalOpen.value = false; // Fecha o modal após criar
 }
 
@@ -533,6 +536,7 @@ watch(
               />
 
               <RequestPanel
+                :key="activeTab.id"
                 v-model:body="activeTab.reqBody"
                 v-model:queryParams="activeTab.queryParams"
                 v-model:headerParams="activeTab.headerParams"
@@ -605,6 +609,9 @@ watch(
       @close="isCreateWorkspaceModalOpen = false"
       @confirm="executeCreateWorkspace"
     />
+
+    <AutoSavePromptModal />
+    <FileAlreadyOpenModal />
 
     <WorkspaceDeleteModal
       :is-open="workspaceToDelete !== null"

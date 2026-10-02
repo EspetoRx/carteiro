@@ -130,7 +130,16 @@ const fr: Record<MessageKey, string> = {
   "file.autoSave": "Enregistrement automatique",
   "file.memory": "En mémoire uniquement",
   "file.autoSavePrompt":
-    "{name} a été ouvert. Activer l’enregistrement automatique dans ce fichier ? Choisissez Annuler pour conserver les modifications uniquement dans la mémoire de l’application.",
+    "{name} a été ouvert. Activer l’enregistrement automatique dans ce fichier ? Si désactivé, les modifications restent uniquement dans la mémoire de l’application et le fichier n’est pas modifié.",
+  "file.autoSaveEnable": "Activer l’enregistrement automatique",
+  "file.autoSaveKeepMemory": "Garder en mémoire uniquement",
+  "file.autoSaveToggleOn": "Activer l’enregistrement automatique pour {name}",
+  "file.autoSaveToggleOff":
+    "Désactiver l’enregistrement automatique pour {name}",
+  "file.saveNow": "Enregistrer {name} maintenant",
+  "file.alreadyOpen": "Le fichier {name} est déjà ouvert.",
+  "file.alreadyOpenTitle": "Fichier déjà ouvert",
+  "common.close": "Fermer",
 
   "file.openFiles": "Fichiers",
   "file.kind.request": "Requête HTTP",

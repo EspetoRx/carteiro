@@ -1,7 +1,16 @@
 <!-- src/components/AppStatusBar.vue -->
 <script setup lang="ts">
 import { useI18n } from "../../i18n";
-import { fileSessions } from "../../composables/useFileSessions";
+import {
+  fileSessions as allFileSessions,
+  setFileSessionAutoSave,
+  saveFileSessionNow,
+} from "../../composables/useFileSessions";
+import { computed } from "vue";
+
+const fileSessions = computed(() =>
+  allFileSessions.value.filter((session) => !session.hidden),
+);
 
 const { t, locale, locales, setLocale } = useI18n();
 import { ref, onMounted, onUnmounted } from "vue";
@@ -196,6 +205,34 @@ onUnmounted(() => {
             }}</template>
             <template v-else>{{ t("file.savedState") }}</template>
           </span>
+          <button
+            type="button"
+            class="file-session-entry__autosave"
+            :class="{ 'file-session-entry__autosave--on': session.autoSave }"
+            :aria-pressed="session.autoSave"
+            :title="
+              t(
+                session.autoSave
+                  ? 'file.autoSaveToggleOff'
+                  : 'file.autoSaveToggleOn',
+                { name: session.name },
+              )
+            "
+            @click.stop="setFileSessionAutoSave(session.id, !session.autoSave)"
+          >
+            <span v-if="!session.autoSave" aria-hidden="true">💾</span>
+            {{ t("file.autoSave") }}: {{ session.autoSave ? "ON" : "OFF" }}
+          </button>
+          <button
+            v-if="!session.autoSave"
+            type="button"
+            class="file-session-entry__autosave"
+            :title="t('file.saveNow', { name: session.name })"
+            :disabled="session.operation === 'writing'"
+            @click.stop="saveFileSessionNow(session.id)"
+          >
+            <span aria-hidden="true">💾</span>
+          </button>
         </div>
       </div>
     </span>
@@ -564,6 +601,22 @@ onUnmounted(() => {
 
 .file-session-entry__state {
   flex: 0 0 auto;
+}
+
+.file-session-entry__autosave {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: transparent;
+  color: #b8b8b8;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.file-session-entry__autosave--on {
+  border-color: #3fb950;
+  color: #3fb950;
 }
 
 @keyframes file-status-pulse {

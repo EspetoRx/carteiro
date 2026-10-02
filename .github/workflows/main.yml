@@ -135,7 +135,7 @@ jobs:
         with:
           owner: ${{ github.repository_owner }}
           repo: ${{ github.event.repository.name }}
-          targetCommitish: ${{ github.sha }}
+          releaseCommitish: ${{ github.sha }}
           args: ${{ matrix.args }}
           tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
