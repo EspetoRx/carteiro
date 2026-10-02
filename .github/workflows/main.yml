@@ -57,8 +57,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # macOS Apple Silicon (M1/M2/M3/M4)
           - platform: macos-latest
-            args: ""
+            target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin"
+          # macOS Intel
+          - platform: macos-latest
+            target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin"
           - platform: ubuntu-latest
             args: ""
           - platform: windows-latest
@@ -239,3 +245,82 @@ jobs:
             /tmp/carteiro_releases/*.deb
             /tmp/carteiro_releases/*.rpm
             /tmp/carteiro_releases/*.tar.gz
+
+  update-homebrew:
+    needs: [sync-releases]
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Homebrew Tap Repository
+        uses: actions/checkout@v4
+        with:
+          repository: "EspetoRx/homebrew-tap" # Substitua pelo seu usuário e nome do tap
+          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          path: /tmp/homebrew-tap
+
+      - name: Extract version from package.json
+        id: get_version
+        run: |
+          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')); console.log(pkg.version);")
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+
+      - name: Download DMG artifacts for checksum calculation
+        uses: actions/download-artifact@v4
+        with:
+          name: tauri-binaries-macos-latest
+          path: /tmp/macos-artifacts
+
+      - name: Calculate SHA256 and Update Cask Formula
+        run: |
+          VERSION="${{ steps.get_version.outputs.version }}"
+
+          # Encontra os DMGs gerados (AArch64 e x64)
+          DMG_ARM=$(find /tmp/macos-artifacts -name "*_aarch64.dmg" | head -n 1)
+          DMG_INTEL=$(find /tmp/macos-artifacts -name "*_x64.dmg" | head -n 1)
+
+          SHA_ARM=$(sha256sum "$DMG_ARM" | awk '{print $1}')
+          SHA_INTEL=$(sha256sum "$DMG_INTEL" | awk '{print $1}')
+
+          echo "ARM64 SHA: $SHA_ARM"
+          echo "Intel SHA: $SHA_INTEL"
+
+          cd /tmp/homebrew-tap
+
+          # Reescreve o arquivo Casks/carteiro.rb com os novos dados
+          cat << EOF > Casks/carteiro.rb
+          cask "carteiro" do
+            version "${VERSION}"
+
+            if Hardware::CPU.intel?
+              url "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v#{version}/Carteiro_#{version}_x64.dmg"
+              sha256 "${SHA_INTEL}"
+            else
+              url "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v#{version}/Carteiro_#{version}_aarch64.dmg"
+              sha256 "${SHA_ARM}"
+            end
+
+            name "Carteiro"
+            desc "API Tester feito com Tauri + Vue 3"
+            homepage "https://github.com/EspetoRx/carteiro_releases"
+
+            app "Carteiro.app"
+
+            zap trash: [
+              "~/Library/Application Support/com.carteiro.app",
+              "~/Library/Caches/com.carteiro.app",
+              "~/Library/Preferences/com.carteiro.app.plist",
+              "~/Library/Saved Application State/com.carteiro.app.savedState"
+            ]
+          end
+          EOF
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add Casks/carteiro.rb
+          if git diff --cached --quiet; then
+            echo "No changes to Cask formula."
+          else
+            git commit -m "Update carteiro cask to v${VERSION}"
+            git push origin HEAD:main
+          fi
