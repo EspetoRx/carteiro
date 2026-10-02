@@ -16,11 +16,6 @@ type SiblingEntry =
   | { kind: "folder"; folder: Folder }
   | { kind: "request"; request: SavedRequest };
 
-type DragChange = {
-  added?: { element: SiblingEntry; newIndex: number };
-  moved?: { element: SiblingEntry; newIndex: number };
-};
-
 const props = defineProps<{
   workspaces: Workspace[];
   activeWorkspaceId: string;
@@ -67,7 +62,6 @@ const emit = defineEmits<{
 const isAlertModalOpen = ref(false);
 const alertMessage = ref("");
 const selectedRequestId = ref<string | null>(props.initialRequestId || null);
-const rootEntries = ref<SiblingEntry[]>([]);
 const copiedRequest = ref<SavedRequest | null>(null);
 
 const {
@@ -112,25 +106,52 @@ const currentWorkspace = computed(() => {
   );
 });
 
-const expandedFolderIds = computed(() => {
-  const ws = currentWorkspace.value;
-  const targetId = props.activeRequestId || props.initialRequestId;
-  if (!ws || !targetId) return [];
+// Estado reativo persistente para guardar quais pastas estão abertas por ID
+const manualExpandedFolderIds = ref<string[]>([]);
 
-  const targetReq = ws.requests.find((r) => r.id === targetId);
-  if (!targetReq || !targetReq.folderId) return [];
+// Monitora se o usuário clicar em um arquivo vindo de fora e abre as pastas pai dele automaticamente
+watch(
+  () => [props.activeRequestId, props.initialRequestId],
+  () => {
+    const ws = currentWorkspace.value;
+    const targetId = props.activeRequestId || props.initialRequestId;
+    if (!ws || !targetId) return;
 
-  const folderIds: string[] = [];
-  let currentParentId: string | null | undefined = targetReq.folderId;
+    const targetReq = ws.requests.find((r) => r.id === targetId);
+    if (!targetReq || !targetReq.folderId) return;
 
-  while (currentParentId) {
-    folderIds.push(currentParentId);
-    const folder = ws.folders.find((f) => f.id === currentParentId);
-    currentParentId = folder ? folder.parentId : null;
+    let currentParentId: string | null | undefined = targetReq.folderId;
+    while (currentParentId) {
+      if (!manualExpandedFolderIds.value.includes(currentParentId)) {
+        manualExpandedFolderIds.value.push(currentParentId);
+      }
+      const folder = ws.folders.find((f) => f.id === currentParentId);
+      currentParentId = folder ? folder.parentId : null;
+    }
+  },
+  { immediate: true },
+);
+
+// A computed apenas expõe a referência limpa para o template
+const expandedFolderIds = computed(() => manualExpandedFolderIds.value);
+
+// Função corrigida com tipagem flexível (aceita string crua ou o objeto emitido pelo filho)
+function handleToggleExpand(payload: string | { folderId: string } | null) {
+  if (!payload) return;
+
+  // Extrai o ID da pasta seja do objeto payload ou se ele já for a string crua
+  const id =
+    typeof payload === "object" && "folderId" in payload
+      ? payload.folderId
+      : payload;
+
+  const index = manualExpandedFolderIds.value.indexOf(id);
+  if (index > -1) {
+    manualExpandedFolderIds.value.splice(index, 1);
+  } else {
+    manualExpandedFolderIds.value.push(id);
   }
-
-  return folderIds;
-});
+}
 
 function copyRequest(request: SavedRequest) {
   copiedRequest.value = JSON.parse(JSON.stringify(request));
@@ -194,25 +215,73 @@ function handleReorderRequest(payload: {
   ws.requests = [...remainingRequests, ...siblingRequests];
 }
 
-function handleReorderSiblings(payload: {
-  parentId: string | null;
-  entries: SiblingEntry[];
-  movedEntry?: SiblingEntry;
-}) {
-  if (payload.movedEntry) {
-    moveEntryToParent(payload.movedEntry, payload.parentId, payload.entries);
-    return;
+const rootEntries = computed(() => getOrderedSiblingEntries(null));
+
+function entryId(entry: SiblingEntry) {
+  return entry.kind === "folder" ? entry.folder.id : entry.request.id;
+}
+
+// Sortable move o DOM sozinho; reverte e aplica a mudança no estado para o Vue re-renderizar.
+type DragEndEvent = {
+  item: HTMLElement;
+  from: HTMLElement;
+  to: HTMLElement;
+  oldIndex?: number;
+  newIndex?: number;
+};
+
+function handleDragEnd(evt: DragEndEvent) {
+  const { item, from, to, oldIndex, newIndex } = evt;
+  if (oldIndex == null || newIndex == null) return;
+
+  if (item.parentNode) item.parentNode.removeChild(item);
+  from.insertBefore(item, from.children[oldIndex] ?? null);
+
+  const ws = currentWorkspace.value;
+  if (!ws) return;
+  if (from === to && oldIndex === newIndex) return;
+
+  const kind = item.dataset.entryKind;
+  const id = item.dataset.entryId;
+  if (!id) return;
+  const fromParent = from.dataset.parentId || null;
+  const toParent = to.dataset.parentId || null;
+
+  let moved: SiblingEntry | undefined;
+  if (kind === "folder") {
+    if (toParent && (toParent === id || isDescendantFolder(id, toParent))) {
+      return;
+    }
+    const folder = ws.folders.find((f) => f.id === id);
+    if (folder) moved = { kind: "folder", folder };
+  } else {
+    const request = ws.requests.find((r) => r.id === id);
+    if (request) moved = { kind: "request", request };
   }
-  writeOrderedSiblingEntries(payload.parentId, payload.entries);
+  if (!moved) return;
+
+  if (moved.kind === "folder") moved.folder.parentId = toParent;
+  else moved.request.folderId = toParent;
+
+  const destination = getOrderedSiblingEntries(toParent).filter(
+    (entry) => entryId(entry) !== id,
+  );
+  destination.splice(Math.min(newIndex, destination.length), 0, moved);
+  applyOrder(destination);
+
+  if (fromParent !== toParent) {
+    applyOrder(getOrderedSiblingEntries(fromParent));
+  }
+
+  ws.folders = [...ws.folders];
+  ws.requests = [...ws.requests];
 }
 
-function handleRootDragEnd() {
-  writeOrderedSiblingEntries(null, rootEntries.value);
-}
-
-function handleRootChange(change: DragChange) {
-  if (!change.added) return;
-  moveEntryToParent(change.added.element, null, rootEntries.value);
+function applyOrder(entries: SiblingEntry[]) {
+  entries.forEach((entry, index) => {
+    if (entry.kind === "folder") entry.folder.order = index;
+    else entry.request.order = index;
+  });
 }
 
 function isDescendantFolder(folderId: string, possibleParentId: string) {
@@ -229,49 +298,6 @@ function isDescendantFolder(folderId: string, possibleParentId: string) {
   }
 
   return false;
-}
-
-function moveEntryToParent(
-  entry: SiblingEntry,
-  targetParentId: string | null,
-  destinationEntries: SiblingEntry[],
-) {
-  const ws = currentWorkspace.value;
-  if (!ws) return;
-
-  const entryId = entry.kind === "folder" ? entry.folder.id : entry.request.id;
-  const sourceParentId =
-    entry.kind === "folder"
-      ? (entry.folder.parentId ?? null)
-      : entry.request.folderId;
-
-  if (
-    entry.kind === "folder" &&
-    targetParentId &&
-    isDescendantFolder(entryId, targetParentId)
-  ) {
-    return;
-  }
-
-  if (entry.kind === "folder") {
-    const targetFolder = ws.folders.find((f) => f.id === entryId);
-    if (targetFolder) {
-      targetFolder.parentId = targetParentId;
-    }
-  } else {
-    const targetReq = ws.requests.find((r) => r.id === entryId);
-    if (targetReq) {
-      targetReq.folderId = targetParentId;
-    }
-  }
-
-  writeOrderedSiblingEntries(targetParentId, destinationEntries);
-  if (sourceParentId !== targetParentId) {
-    writeOrderedSiblingEntries(
-      sourceParentId,
-      getOrderedSiblingEntries(sourceParentId),
-    );
-  }
 }
 
 function moveRequestToFolder(requestId: string, folderId: string | null) {
@@ -318,70 +344,11 @@ function pasteRequest(folderId: string | null) {
   ws.requests = [...ws.requests, pastedRequest];
 }
 
-function writeOrderedSiblingEntries(
-  parentId: string | null,
-  entries: SiblingEntry[],
-) {
-  const ws = currentWorkspace.value;
-  if (!ws) return;
-
-  const remainingFolders = ws.folders.filter(
-    (folder) => folder.parentId !== parentId,
-  );
-  const remainingRequests = ws.requests.filter(
-    (request) => request.folderId !== parentId,
-  );
-
-  entries.forEach((entry, index) => {
-    if (entry.kind === "folder") {
-      const f = ws.folders.find((item) => item.id === entry.folder.id);
-      if (f) f.order = index;
-    } else {
-      const r = ws.requests.find((item) => item.id === entry.request.id);
-      if (r) r.order = index;
-    }
-  });
-
-  const orderedFolders = entries
-    .filter(
-      (entry): entry is { kind: "folder"; folder: Folder } =>
-        entry.kind === "folder",
-    )
-    .map((entry) => ws.folders.find((f) => f.id === entry.folder.id)!)
-    .filter(Boolean);
-
-  const orderedRequests = entries
-    .filter(
-      (entry): entry is { kind: "request"; request: SavedRequest } =>
-        entry.kind === "request",
-    )
-    .map((entry) => ws.requests.find((r) => r.id === entry.request.id)!)
-    .filter(Boolean);
-
-  ws.folders = [...remainingFolders, ...orderedFolders];
-  ws.requests = [...remainingRequests, ...orderedRequests];
-}
-
 watch(
   () => [props.activeWorkspaceId, props.initialRequestId],
   ([, newRequestId]) => {
     selectedRequestId.value = newRequestId || null;
   },
-);
-
-watch(
-  () => {
-    const ws = currentWorkspace.value;
-    if (!ws) return "";
-    return JSON.stringify({
-      f: ws.folders.map((f) => ({ id: f.id, p: f.parentId, o: f.order })),
-      r: ws.requests.map((r) => ({ id: r.id, f: r.folderId, o: r.order })),
-    });
-  },
-  () => {
-    rootEntries.value = getOrderedSiblingEntries(null);
-  },
-  { immediate: true, deep: true },
 );
 </script>
 
@@ -402,7 +369,7 @@ watch(
           title="New root request"
           @click="handleCreateRootRequest"
         >
-          📄+
+          ⚡+
         </button>
         <button
           v-if="copiedRequest"
@@ -449,9 +416,8 @@ watch(
 
     <div class="workspace-tree" v-if="currentWorkspace">
       <Draggable
-        v-model="rootEntries"
         class="draggable-list"
-        item-key="id"
+        data-parent-id=""
         :animation="150"
         ghost-class="tree-item--ghost"
         chosen-class="tree-item--chosen"
@@ -460,14 +426,16 @@ watch(
         :force-fallback="true"
         :fallback-tolerance="3"
         :group="{ name: 'workspace-collection', pull: true, put: true }"
-        @change="handleRootChange"
-        @end="handleRootDragEnd"
+        @end="handleDragEnd"
       >
-        <template
+        <div
           v-for="entry in rootEntries"
-          :key="entry.kind === 'folder' ? entry.folder.id : entry.request.id"
+          :key="entryId(entry)"
+          class="tree-item-wrapper"
+          :data-entry-kind="entry.kind"
+          :data-entry-id="entryId(entry)"
         >
-          <div v-if="entry.kind === 'folder'" class="tree-item-wrapper">
+          <template v-if="entry.kind === 'folder'">
             <WorkspaceFolder
               :folder="entry.folder"
               :workspace="currentWorkspace"
@@ -490,14 +458,15 @@ watch(
                 moveRequestToFolder($event.requestId, $event.folderId)
               "
               @reorder-request="handleReorderRequest"
-              @reorder-siblings="handleReorderSiblings"
+              @drag-end="handleDragEnd($event as DragEndEvent)"
               :can-paste-request="Boolean(copiedRequest)"
               @copy-request="copyRequest"
               @paste-request="pasteRequest"
+              @toggle-expand="handleToggleExpand($event)"
             />
-          </div>
+          </template>
 
-          <div v-else class="tree-item-wrapper">
+          <template v-else>
             <WorkspaceItem
               :request="entry.request"
               :workspace="currentWorkspace"
@@ -528,8 +497,8 @@ watch(
               @copy-request="copyRequest"
               @paste-request="pasteRequest"
             />
-          </div>
-        </template>
+          </template>
+        </div>
       </Draggable>
     </div>
   </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type {
   Workspace,
   Folder,
@@ -11,10 +11,6 @@ import { VueDraggableNext as Draggable } from "vue-draggable-next";
 type SiblingEntry =
   | { kind: "folder"; folder: Folder }
   | { kind: "request"; request: SavedRequest };
-
-type DragChange = {
-  added?: { element: SiblingEntry };
-};
 
 const props = defineProps<{
   folder: Folder;
@@ -47,14 +43,8 @@ const emit = defineEmits<{
       parentId: string | null;
     },
   ): void;
-  (
-    e: "reorder-siblings",
-    payload: {
-      parentId: string;
-      entries: SiblingEntry[];
-      movedEntry?: SiblingEntry;
-    },
-  ): void;
+  (e: "drag-end", evt: unknown): void;
+  (e: "toggle-expand", payload: { folderId: string }): void;
 }>();
 
 const contextMenu = ref<{ x: number; y: number } | null>(null);
@@ -95,7 +85,9 @@ function getRequests(folderId: string) {
   return props.workspace.requests.filter((r) => r.folderId === folderId);
 }
 
-const siblingEntries = ref<SiblingEntry[]>([]);
+const siblingEntries = computed<SiblingEntry[]>(() =>
+  getOrderedSiblingEntries(),
+);
 
 function getOrderedSiblingEntries(): SiblingEntry[] {
   return [
@@ -116,53 +108,6 @@ function getOrderedSiblingEntries(): SiblingEntry[] {
       (leftOrder ?? Number.MAX_SAFE_INTEGER) -
       (rightOrder ?? Number.MAX_SAFE_INTEGER)
     );
-  });
-}
-
-watch(
-  () =>
-    getOrderedSiblingEntries()
-      .map(
-        (entry) =>
-          `${entry.kind}:${entry.kind === "folder" ? entry.folder.id : entry.request.id}`,
-      )
-      .join("|"),
-  () => {
-    siblingEntries.value = getOrderedSiblingEntries();
-  },
-  { immediate: true },
-);
-
-function handleDragEnd() {
-  emit("reorder-siblings", {
-    parentId: props.folder.id,
-    entries: siblingEntries.value,
-  });
-}
-
-function canMoveEntry(event: { draggedContext?: { element?: SiblingEntry } }) {
-  const entry = event.draggedContext?.element;
-  if (!entry || entry.kind !== "folder") return true;
-
-  let parentId: string | null | undefined = props.folder.id;
-  const visited = new Set<string>();
-  while (parentId && !visited.has(parentId)) {
-    if (parentId === entry.folder.id) return false;
-    visited.add(parentId);
-    parentId = props.workspace.folders.find(
-      (folder) => folder.id === parentId,
-    )?.parentId;
-  }
-
-  return true;
-}
-
-function handleChange(change: DragChange) {
-  if (!change.added) return;
-  emit("reorder-siblings", {
-    parentId: props.folder.id,
-    entries: siblingEntries.value,
-    movedEntry: change.added.element,
   });
 }
 
@@ -217,9 +162,8 @@ onBeforeUnmount(() => {
 
     <div v-if="isExpanded" class="folder-content">
       <Draggable
-        v-model="siblingEntries"
         class="folder-draggable-list"
-        item-key="id"
+        :data-parent-id="folder.id"
         :animation="150"
         ghost-class="tree-item--ghost"
         chosen-class="tree-item--chosen"
@@ -228,14 +172,16 @@ onBeforeUnmount(() => {
         :force-fallback="true"
         :fallback-tolerance="3"
         :group="{ name: 'workspace-collection', pull: true, put: true }"
-        :move="canMoveEntry"
-        @change="handleChange"
-        @end="handleDragEnd"
+        @end="emit('drag-end', $event)"
       >
         <div
           v-for="(entry, index) in siblingEntries"
           :key="entry.kind === 'folder' ? entry.folder.id : entry.request.id"
           class="tree-item-wrapper"
+          :data-entry-kind="entry.kind"
+          :data-entry-id="
+            entry.kind === 'folder' ? entry.folder.id : entry.request.id
+          "
         >
           <WorkspaceFolder
             v-if="entry.kind === 'folder'"
@@ -253,7 +199,7 @@ onBeforeUnmount(() => {
             @delete-request="emit('delete-request', $event)"
             @move-request-to-folder="emit('move-request-to-folder', $event)"
             @reorder-request="emit('reorder-request', $event)"
-            @reorder-siblings="emit('reorder-siblings', $event)"
+            @drag-end="emit('drag-end', $event)"
             @copy-request="emit('copy-request', $event)"
             @paste-request="emit('paste-request', $event)"
           />
@@ -376,6 +322,10 @@ onBeforeUnmount(() => {
 
 .tiny-btn.danger:hover {
   color: #e06c75;
+}
+
+.folder-draggable-list {
+  min-height: 6px;
 }
 
 .folder-content {
