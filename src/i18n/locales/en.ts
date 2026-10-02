@@ -114,6 +114,10 @@ const en = {
   "common.create": "Create",
   "common.save": "Save",
   "common.export": "Export",
+  "common.import": "Import",
+  "modal.renameEnvironment": "Rename Environment",
+  "modal.importConflict":
+    'An environment named "{name}" already exists. Choose a new name to import it.',
 
   "modal.newEnvironment": "New Environment",
   "modal.addVariable": "Add Variable",
@@ -175,8 +179,12 @@ const en = {
   "native.theme-dark": "Dark Mode",
   "native.theme-light": "White Mode",
   "native.theme-system": "Automatic",
-  "native.lang-en": "English",
-  "native.lang-pt-BR": "Português (Brasil)",
+  "native.lang-en": "🇺🇸 English",
+  "native.lang-pt-BR": "🇧🇷 Português (Brasil)",
+  "native.lang-es": "🇪🇸 Español",
+  "native.lang-fr": "🇫🇷 Français",
+  "native.lang-zh-CN": "🇨🇳 简体中文",
+  "native.lang-ja": "🇯🇵 日本語",
 } as const;
 
 export type MessageKey = keyof typeof en;

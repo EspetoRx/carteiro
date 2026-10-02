@@ -718,10 +718,11 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   :class="{ selected: locale === option.code }"
                   @click="handleLocale(option.code)"
                 >
-                  <span class="menu-icon">{{
+                  <span class="menu-icon">{{ option.flag }}</span>
+                  <span>{{ option.label }}</span>
+                  <span class="menu-shortcut">{{
                     locale === option.code ? "✓" : ""
                   }}</span>
-                  <span>{{ option.label }}</span>
                 </button>
               </div>
             </div>

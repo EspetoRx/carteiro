@@ -1,17 +1,35 @@
 import { ref } from "vue";
 import en, { type MessageKey } from "./locales/en";
 import ptBR from "./locales/pt-BR";
+import es from "./locales/es";
+import fr from "./locales/fr";
+import zhCN from "./locales/zh-CN";
+import ja from "./locales/ja";
 
 // Para adicionar uma língua: criar locales/<code>.ts e registrar abaixo.
-const messages = { en, "pt-BR": ptBR } as const;
+const messages = {
+  en,
+  "pt-BR": ptBR,
+  es,
+  fr,
+  "zh-CN": zhCN,
+  ja,
+} as const;
 
 export type Locale = keyof typeof messages;
 
-export const SUPPORTED_LOCALES: ReadonlyArray<{ code: Locale; label: string }> =
-  [
-    { code: "en", label: "English" },
-    { code: "pt-BR", label: "Português (Brasil)" },
-  ];
+export const SUPPORTED_LOCALES: ReadonlyArray<{
+  code: Locale;
+  label: string;
+  flag: string;
+}> = [
+  { code: "en", label: "English", flag: "🇺🇸" },
+  { code: "pt-BR", label: "Português (Brasil)", flag: "🇧🇷" },
+  { code: "es", label: "Español", flag: "🇪🇸" },
+  { code: "fr", label: "Français", flag: "🇫🇷" },
+  { code: "zh-CN", label: "简体中文", flag: "🇨🇳" },
+  { code: "ja", label: "日本語", flag: "🇯🇵" },
+];
 
 const STORAGE_KEY = "carteiro-locale";
 

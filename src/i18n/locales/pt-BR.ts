@@ -115,6 +115,10 @@ const ptBR: Record<MessageKey, string> = {
   "common.create": "Criar",
   "common.save": "Salvar",
   "common.export": "Exportar",
+  "common.import": "Importar",
+  "modal.renameEnvironment": "Renomear Ambiente",
+  "modal.importConflict":
+    'Já existe um ambiente chamado "{name}". Escolha um novo nome para importá-lo.',
 
   "modal.newEnvironment": "Novo Ambiente",
   "modal.addVariable": "Adicionar Variável",
@@ -177,8 +181,12 @@ const ptBR: Record<MessageKey, string> = {
   "native.theme-dark": "Modo Escuro",
   "native.theme-light": "Modo Claro",
   "native.theme-system": "Automático",
-  "native.lang-en": "English",
-  "native.lang-pt-BR": "Português (Brasil)",
+  "native.lang-en": "🇺🇸 English",
+  "native.lang-pt-BR": "🇧🇷 Português (Brasil)",
+  "native.lang-es": "🇪🇸 Español",
+  "native.lang-fr": "🇫🇷 Français",
+  "native.lang-zh-CN": "🇨🇳 简体中文",
+  "native.lang-ja": "🇯🇵 日本語",
 };
 
 export default ptBR;

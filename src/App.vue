@@ -18,7 +18,7 @@ import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
-import { useI18n } from "./i18n";
+import { useI18n, type Locale } from "./i18n";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
@@ -344,12 +344,6 @@ onMounted(async () => {
         case "native-menu:theme-system":
           setTheme("system");
           break;
-        case "native-menu:language-en":
-          setLocale("en");
-          break;
-        case "native-menu:language-pt-BR":
-          setLocale("pt-BR");
-          break;
         case "native-menu:new-flow":
           createFlow();
           break;
@@ -360,6 +354,11 @@ onMounted(async () => {
           clearHistory();
           break;
         default: {
+          const language = event.payload.match(/^native-menu:language-(.+)$/);
+          if (language) {
+            setLocale(language[1] as Locale);
+            break;
+          }
           const [, action, id] =
             event.payload.match(/^native-menu:([a-z-]+):(.+)$/) || [];
           if (!id) break;

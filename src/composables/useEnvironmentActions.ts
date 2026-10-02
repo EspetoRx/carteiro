@@ -7,12 +7,15 @@ export type EnvironmentModalKind =
   | "create"
   | "add-variable"
   | "export"
-  | "delete";
+  | "delete"
+  | "import-rename";
 
 // Estado compartilhado entre o header, o menu nativo e o modal.
 const modalKind = ref<EnvironmentModalKind | null>(null);
 // Quando definido, o modal opera nesse environment sem permitir escolher outro.
 const lockedEnvId = ref<string | null>(null);
+// Environment lido do arquivo que aguarda um nome único.
+const pendingImport = ref<any>(null);
 
 export function useEnvironmentActions() {
   const { environments, activeEnvId, activeEnvironment, importEnvironment } =
@@ -76,15 +79,15 @@ export function useEnvironmentActions() {
       }
 
       const baseName = data.name || "Imported Environment";
-      const names = new Set(
-        environments.value.map((e) => e.name.toLowerCase()),
+      const nameExists = environments.value.some(
+        (e) => e.name.trim().toLowerCase() === baseName.trim().toLowerCase(),
       );
-      let name = baseName;
-      let suffix = 2;
-      while (names.has(name.toLowerCase())) {
-        name = `${baseName} (${suffix++})`;
+      if (nameExists) {
+        pendingImport.value = data;
+        openModal("import-rename");
+        return;
       }
-      importEnvironment(data, name);
+      importEnvironment(data, baseName);
     } catch (err: any) {
       alert(`Falha ao importar environment: ${err?.message || String(err)}`);
     }
@@ -95,6 +98,7 @@ export function useEnvironmentActions() {
     activeEnvId,
     modalKind,
     lockedEnvId,
+    pendingImport,
     openModal,
     closeModal,
     openDeleteActive,

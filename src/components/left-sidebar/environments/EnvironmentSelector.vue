@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { Environment } from "../../../types/sidebar";
 import { useEnvironments } from "../../../composables/useEnvironments";
-import { useFileOperations } from "../../../composables/useFileOperations";
+import { useEnvironmentActions } from "../../../composables/useEnvironmentActions";
 
 const props = defineProps<{
   environments: Environment[];
@@ -14,15 +14,10 @@ const emit = defineEmits<{
 }>();
 
 const { deleteEnvironment } = useEnvironments();
-const { exportEnvironmentToFile } = useFileOperations();
+const { openModal } = useEnvironmentActions();
 
-async function handleExport() {
-  const currentEnv = props.environments.find(
-    (e) => String(e.id) === String(props.activeEnvId),
-  );
-  if (currentEnv) {
-    await exportEnvironmentToFile(currentEnv);
-  }
+function handleExport() {
+  openModal("export", props.activeEnvId || null);
 }
 </script>
 

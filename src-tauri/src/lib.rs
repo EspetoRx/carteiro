@@ -627,9 +627,13 @@ pub fn run() {
                         .build()?,
                     &SubmenuBuilder::with_id(app, "menu-language", "Language")
                         .items(&[
-                            &MenuItemBuilder::with_id("lang-en", "English").build(app)?,
-                            &MenuItemBuilder::with_id("lang-pt-BR", "Português (Brasil)")
+                            &MenuItemBuilder::with_id("lang-en", "🇺🇸 English").build(app)?,
+                            &MenuItemBuilder::with_id("lang-pt-BR", "🇧🇷 Português (Brasil)")
                                 .build(app)?,
+                            &MenuItemBuilder::with_id("lang-es", "🇪🇸 Español").build(app)?,
+                            &MenuItemBuilder::with_id("lang-fr", "🇫🇷 Français").build(app)?,
+                            &MenuItemBuilder::with_id("lang-zh-CN", "🇨🇳 简体中文").build(app)?,
+                            &MenuItemBuilder::with_id("lang-ja", "🇯🇵 日本語").build(app)?,
                         ])
                         .build()?,
                 ])
@@ -725,6 +729,10 @@ pub fn run() {
                     "theme-system" => "native-menu:theme-system",
                     "lang-en" => "native-menu:language-en",
                     "lang-pt-BR" => "native-menu:language-pt-BR",
+                    "lang-es" => "native-menu:language-es",
+                    "lang-fr" => "native-menu:language-fr",
+                    "lang-zh-CN" => "native-menu:language-zh-CN",
+                    "lang-ja" => "native-menu:language-ja",
                     _ => return,
                 };
 

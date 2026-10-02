@@ -24,7 +24,7 @@ function handleSelectEnv(id: string) {
 
 <template>
   <div class="panel-container">
-    <EnvironmentHeader :environments="environments" />
+    <EnvironmentHeader />
     <EnvironmentSelector
       :environments="environments"
       :active-env-id="activeEnvId"

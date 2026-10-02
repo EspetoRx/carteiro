@@ -12,11 +12,13 @@ const {
   environments,
   activeEnvId,
   addEnvironment,
+  importEnvironment,
   deleteEnvironment,
   addVariableToEnvironment,
 } = useEnvironments();
 const { exportEnvironmentToFile } = useFileOperations();
-const { modalKind, lockedEnvId, closeModal } = useEnvironmentActions();
+const { modalKind, lockedEnvId, pendingImport, closeModal } =
+  useEnvironmentActions();
 
 const envName = ref("");
 const varKey = ref("");
@@ -37,6 +39,7 @@ const targetEnv = computed(() =>
 const canConfirm = computed(() => {
   switch (modalKind.value) {
     case "create":
+    case "import-rename":
       return Boolean(trimmedName.value) && !isDuplicateName.value;
     case "add-variable":
       return Boolean(varKey.value.trim()) && Boolean(targetEnv.value);
@@ -55,6 +58,7 @@ const title = computed(
       "add-variable": t("modal.addVariable"),
       export: t("modal.exportEnvironment"),
       delete: t("modal.deleteEnvironment"),
+      "import-rename": t("modal.renameEnvironment"),
     })[modalKind.value ?? "create"],
 );
 
@@ -65,13 +69,15 @@ const confirmLabel = computed(
       "add-variable": t("common.save"),
       export: t("common.export"),
       delete: t("common.delete"),
+      "import-rename": t("common.import"),
     })[modalKind.value ?? "create"],
 );
 
 // Reinicia os campos e pré-seleciona o environment em uso a cada abertura.
 watch(modalKind, (kind) => {
   if (!kind) return;
-  envName.value = "";
+  envName.value =
+    kind === "import-rename" ? (pendingImport.value?.name ?? "") : "";
   varKey.value = "";
   varValue.value = "";
   targetEnvId.value =
@@ -86,6 +92,10 @@ async function confirm() {
   switch (modalKind.value) {
     case "create":
       addEnvironment(trimmedName.value);
+      break;
+    case "import-rename":
+      importEnvironment(pendingImport.value, trimmedName.value);
+      pendingImport.value = null;
       break;
     case "add-variable":
       addVariableToEnvironment(targetEnvId.value, varKey.value, varValue.value);
@@ -106,13 +116,18 @@ async function confirm() {
     <div class="save-choice-modal" @click.stop>
       <div class="save-choice-header">
         <h3>{{ title }}</h3>
+        <p v-if="modalKind === 'import-rename'">
+          {{ t("modal.importConflict", { name: pendingImport?.name ?? "" }) }}
+        </p>
         <p v-if="modalKind === 'delete' && targetEnv">
           {{ t("modal.deleteEnvironmentMessage", { name: targetEnv.name }) }}
         </p>
       </div>
 
       <div class="env-modal-body">
-        <template v-if="modalKind === 'create'">
+        <template
+          v-if="modalKind === 'create' || modalKind === 'import-rename'"
+        >
           <input
             v-model="envName"
             class="env-modal-input"
