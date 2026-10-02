@@ -1,6 +1,6 @@
 // Chaves planas; novas línguas precisam implementar todas as chaves de `en`.
 const en = {
-  "menu.file": "File",
+  "menu.file": "Requests",
   "menu.workspaces": "Workspaces",
   "menu.environments": "Environments",
   "menu.flows": "Flows",
@@ -159,7 +159,7 @@ const en = {
   "modal.requestNamePlaceholder": "Request name",
   "modal.folderNamePlaceholder": "Folder name",
 
-  "native.menu-file": "File",
+  "native.menu-file": "Requests",
   "native.menu-workspace": "Workspace",
   "native.menu-environments": "Environments",
   "native.menu-flows": "Flows",

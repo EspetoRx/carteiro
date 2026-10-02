@@ -490,7 +490,7 @@ pub fn run() {
                 MenuItemBuilder::with_id("about-carteiro", "About Carteiro").build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
-            let file_menu = SubmenuBuilder::with_id(app, "menu-file", "File")
+            let file_menu = SubmenuBuilder::with_id(app, "menu-file", "Requests")
                 .items(&[
                     &new_request,
                     &close_request,

@@ -1,7 +1,7 @@
 import type { MessageKey } from "./en";
 
 const fr: Record<MessageKey, string> = {
-  "menu.file": "Fichier",
+  "menu.file": "Requêtes",
   "menu.workspaces": "Workspaces",
   "menu.environments": "Environnements",
   "menu.flows": "Flux",
@@ -161,7 +161,7 @@ const fr: Record<MessageKey, string> = {
   "modal.requestNamePlaceholder": "Nom de la requête",
   "modal.folderNamePlaceholder": "Nom du dossier",
 
-  "native.menu-file": "Fichier",
+  "native.menu-file": "Requêtes",
   "native.menu-workspace": "Workspace",
   "native.menu-environments": "Environnements",
   "native.menu-flows": "Flux",

@@ -1,7 +1,7 @@
 import type { MessageKey } from "./en";
 
 const zhCN: Record<MessageKey, string> = {
-  "menu.file": "文件",
+  "menu.file": "请求",
   "menu.workspaces": "工作区",
   "menu.environments": "环境",
   "menu.flows": "流程",
@@ -154,7 +154,7 @@ const zhCN: Record<MessageKey, string> = {
   "modal.requestNamePlaceholder": "请求名称",
   "modal.folderNamePlaceholder": "文件夹名称",
 
-  "native.menu-file": "文件",
+  "native.menu-file": "请求",
   "native.menu-workspace": "工作区",
   "native.menu-environments": "环境",
   "native.menu-flows": "流程",

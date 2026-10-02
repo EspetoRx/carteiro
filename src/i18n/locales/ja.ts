@@ -1,7 +1,7 @@
 import type { MessageKey } from "./en";
 
 const ja: Record<MessageKey, string> = {
-  "menu.file": "ファイル",
+  "menu.file": "リクエスト",
   "menu.workspaces": "ワークスペース",
   "menu.environments": "環境",
   "menu.flows": "フロー",
@@ -161,7 +161,7 @@ const ja: Record<MessageKey, string> = {
   "modal.requestNamePlaceholder": "リクエスト名",
   "modal.folderNamePlaceholder": "フォルダ名",
 
-  "native.menu-file": "ファイル",
+  "native.menu-file": "リクエスト",
   "native.menu-workspace": "ワークスペース",
   "native.menu-environments": "環境",
   "native.menu-flows": "フロー",

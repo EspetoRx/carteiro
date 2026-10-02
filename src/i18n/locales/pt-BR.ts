@@ -1,7 +1,7 @@
 import type { MessageKey } from "./en";
 
 const ptBR: Record<MessageKey, string> = {
-  "menu.file": "Arquivo",
+  "menu.file": "Requisições",
   "menu.workspaces": "Workspaces",
   "menu.environments": "Ambientes",
   "menu.flows": "Flows",
@@ -161,7 +161,7 @@ const ptBR: Record<MessageKey, string> = {
   "modal.requestNamePlaceholder": "Nome da requisição",
   "modal.folderNamePlaceholder": "Nome da pasta",
 
-  "native.menu-file": "Arquivo",
+  "native.menu-file": "Requisições",
   "native.menu-workspace": "Workspace",
   "native.menu-environments": "Ambientes",
   "native.menu-flows": "Flows",

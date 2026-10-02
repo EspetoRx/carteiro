@@ -15,6 +15,7 @@ import EmptyStateView from "./components/common/EmptyStateView.vue";
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
 import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
+import AboutModal from "./components/modals/AboutModal.vue";
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -678,6 +679,8 @@ watch(
 
     <!-- Insira este bloco logo antes do último </div> do template principal -->
     <EnvironmentModals />
+
+    <AboutModal :is-open="isAboutOpen" @close="isAboutOpen = false" />
 
     <FlowDeleteModal
       :flow-name="flowToDelete?.name ?? null"
