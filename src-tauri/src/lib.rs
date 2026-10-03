@@ -547,6 +547,10 @@ fn build_digest_authorization(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Corrige o bug de tela preta em ambientes Linux (XFCE, GNOME com certas GPUs/drivers)
+    #[cfg(target_os = "linux")]
+    std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -611,6 +615,7 @@ pub fn run() {
                     &save_to_collection,
                     &PredefinedMenuItem::separator(app)?,
                     &cookie_manager,
+                    &about_carteiro,
                 ])
                 .build()?;
 
