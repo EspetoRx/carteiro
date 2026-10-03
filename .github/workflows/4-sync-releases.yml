@@ -60,12 +60,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         with:
           repository: EspetoRx/carteiro_releases
-          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           tag_name: app-v${{ inputs.version }}
           name: "App v${{ inputs.version }}"
           draft: false
           prerelease: false
           files: |
-            /tmp/carteiro_releases/*
-            excluding: /tmp/carteiro_releases/README.md
-            excluding: /tmp/carteiro_releases/carteiro.png
+            /tmp/carteior_releases/*.zip
+            /tmp/carteior_releases/*.exe
+            /tmp/carteior_releases/*-setup.exe
+            /tmp/carteior_releases/*.msi
+            /tmp/carteior_releases/*.AppImage
+            /tmp/carteior_releases/*.deb
+            /tmp/carteior_releases/*.rpm
+            /tmp/carteior_releases/*.tar.gz
+            /tmp/carteior_releases/*.dmg
