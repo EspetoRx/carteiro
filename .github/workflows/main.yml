@@ -199,6 +199,8 @@ jobs:
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/rpm/*.rpm
             src-tauri/target/release/bundle/tar/*.tar.gz
+            src-tauri/target/release/carteiro.exe
+            src-tauri/target/release/carteiro
 
   sync-releases:
     needs: [check-version, build-tauri]
@@ -231,11 +233,14 @@ jobs:
           cd /tmp/carteiro_releases
           git pull --rebase origin main || true
 
+          # Apaga tudo do repositório público, EXCETO o .git, o README.md e o carteiro.png
           find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
 
+          # Copia todos os instaladores, zip, appimage, deb, rpm, tar.gz e executáveis avulsos (.exe)
           find /tmp/all-artifacts -type f \( \
             -iname "*.dmg" -o \
             -iname "*.zip" -o \
+            -iname "*.exe" -o \
             -iname "*-setup.exe" -o \
             -iname "*.msi" -o \
             -iname "*.AppImage" -o \
@@ -260,12 +265,13 @@ jobs:
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           tag_name: app-v${{ needs.check-version.outputs.version }}
           name: "App v${{ needs.check-version.outputs.version }}"
-          body: "Lançamento oficial da versão ${{ needs.check-version.outputs.version }} do Carteiro (API Tester feito com Tauri + Vue 3)."
+          body_path: RELEASE_NOTES.md
           draft: false
           prerelease: false
           files: |
             /tmp/carteiro_releases/*.dmg
             /tmp/carteiro_releases/*.zip
+            /tmp/carteiro_releases/*.exe
             /tmp/carteiro_releases/*-setup.exe
             /tmp/carteiro_releases/*.msi
             /tmp/carteiro_releases/*.AppImage
@@ -274,8 +280,8 @@ jobs:
             /tmp/carteiro_releases/*.tar.gz
 
   update-homebrew:
-    needs: [check-version, sync-releases]
-    if: always() && needs.check-version.result == 'success' && (needs.sync-releases.result == 'success' || needs.sync-releases.result == 'skipped')
+    needs: [check-version]
+    if: always() && needs.check-version.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Homebrew Tap Repository
@@ -285,7 +291,7 @@ jobs:
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           path: homebrew-casks
 
-      - name: Fetch Release Data and Download DMGs dynamically
+      - name: Fetch Release Data and Compute Checksums Directly from Existing GitHub Release Assets
         env:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
@@ -293,7 +299,7 @@ jobs:
           VERSION="${{ needs.check-version.outputs.version }}"
           TAG="app-v${VERSION}"
 
-          echo "Aguardando e buscando URLs dos DMGs diretamente da release ${TAG}..."
+          echo "Buscando URLs e baixando DMGs diretamente da release ${TAG} para cálculo de SHA256..."
 
           ARM_URL=""
           INTEL_URL=""
