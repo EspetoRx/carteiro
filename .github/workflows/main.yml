@@ -200,7 +200,6 @@ jobs:
             src-tauri/target/release/bundle/rpm/*.rpm
             src-tauri/target/release/bundle/tar/*.tar.gz
             src-tauri/target/release/carteiro.exe
-            src-tauri/target/release/carteiro
 
   sync-releases:
     needs: [check-version, build-tauri]
@@ -233,10 +232,8 @@ jobs:
           cd /tmp/carteiro_releases
           git pull --rebase origin main || true
 
-          # Apaga tudo do repositório público, EXCETO o .git, o README.md e o carteiro.png
           find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
 
-          # Copia todos os instaladores, zip, appimage, deb, rpm, tar.gz e executáveis avulsos (.exe)
           find /tmp/all-artifacts -type f \( \
             -iname "*.dmg" -o \
             -iname "*.zip" -o \
@@ -280,8 +277,8 @@ jobs:
             /tmp/carteiro_releases/*.tar.gz
 
   update-homebrew:
-    needs: [check-version]
-    if: always() && needs.check-version.result == 'success'
+    needs: [sync-releases]
+    if: always() && needs.sync-releases.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Homebrew Tap Repository
