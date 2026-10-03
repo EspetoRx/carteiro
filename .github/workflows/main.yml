@@ -4,7 +4,43 @@ on:
   workflow_dispatch:
 
 jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Checkout private repository
+        uses: actions/checkout@v4
+
+      - name: Check if version exists in public releases
+        id: check
+        env:
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')); console.log(pkg.version);")
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "Checking if version v${VERSION} already exists in EspetoRx/carteiro_releases..."
+
+          TAG="app-v${VERSION}"
+
+          # Consulta a API do GitHub para ver se a tag/release já existe
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
+            "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")
+
+          if [ "$HTTP_STATUS" -eq 200 ]; then
+            echo "Release ${TAG} already exists. Skipping build."
+            echo "should_build=false" >> $GITHUB_OUTPUT
+          else
+            echo "Release ${TAG} does not exist. Proceeding with build."
+            echo "should_build=true" >> $GITHUB_OUTPUT
+          fi
+
   sync-readme:
+    needs: [check-version]
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     outputs:
@@ -49,8 +85,8 @@ jobs:
           echo "public_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build-tauri:
-    needs: [sync-readme]
-    if: always() && (needs.sync-readme.result == 'success' || needs.sync-readme.result == 'skipped')
+    needs: [check-version, sync-readme]
+    if: needs.check-version.outputs.should_build == 'true' && (needs.sync-readme.result == 'success' || needs.sync-readme.result == 'skipped')
     permissions:
       contents: write
     strategy:
@@ -90,7 +126,7 @@ jobs:
         id: pnpm-cache
         shell: bash
         run: |
-          echo "store_path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+          echo "store_path=$(pnpm store path --silent)" >> $GITHUB_OUTPUT
 
       - name: Setup pnpm cache
         uses: actions/cache@v4
@@ -165,24 +201,15 @@ jobs:
             src-tauri/target/release/bundle/tar/*.tar.gz
 
   sync-releases:
-    needs: [build-tauri]
-    if: github.ref_name == 'main'
+    needs: [check-version, build-tauri]
+    if: needs.check-version.outputs.should_build == 'true' && always() && (needs.build-tauri.result == 'success' || needs.build-tauri.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository (for package.json access)
-        uses: actions/checkout@v4
-
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
           path: /tmp/all-artifacts
           merge-multiple: true
-
-      - name: Extract version from package.json
-        id: get_version
-        run: |
-          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')); console.log(pkg.version);")
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
 
       - name: Sync clean build files and publish release to public repository
         env:
@@ -233,11 +260,10 @@ jobs:
         with:
           repository: EspetoRx/carteiro_releases
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
-          tag_name: app-v${{ steps.get_version.outputs.version }}
-          name: "App v${{ steps.get_version.outputs.version }}"
+          tag_name: app-v${{ needs.check-version.outputs.version }}
+          name: "App v${{ needs.check-version.outputs.version }}"
           draft: false
           prerelease: false
-          body_path: RELEASE_NOTES.md
           files: |
             /tmp/carteiro_releases/*.dmg
             /tmp/carteiro_releases/*.zip
@@ -249,22 +275,19 @@ jobs:
             /tmp/carteiro_releases/*.tar.gz
 
   update-homebrew:
-    needs: [sync-releases]
-    if: github.ref_name == 'main'
+    needs: [check-version, sync-releases]
+    if: always() && (needs.check-version.result == 'success') && (needs.sync-releases.result == 'success' || needs.sync-releases.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository (for package.json access)
+        uses: actions/checkout@v4
+
       - name: Checkout Homebrew Tap Repository
         uses: actions/checkout@v4
         with:
-          repository: "EspetoRx/homebrew-casks" # Nome corrigido do repositório
+          repository: "EspetoRx/homebrew-casks"
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
-          path: homebrew-casks # Caminho relativo dentro do workspace
-
-      - name: Extract version from package.json
-        id: get_version
-        run: |
-          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')); console.log(pkg.version);")
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          path: homebrew-casks
 
       - name: Download DMG artifacts for checksum calculation
         uses: actions/download-artifact@v4
@@ -274,7 +297,7 @@ jobs:
 
       - name: Calculate SHA256 and Update Cask Formula
         run: |
-          VERSION="${{ steps.get_version.outputs.version }}"
+          VERSION="${{ needs.check-version.outputs.version }}"
 
           # Encontra os DMGs gerados (AArch64 e x64)
           DMG_ARM=$(find /tmp/macos-artifacts -name "*_aarch64.dmg" | head -n 1)
@@ -286,7 +309,7 @@ jobs:
           echo "ARM64 SHA: $SHA_ARM"
           echo "Intel SHA: $SHA_INTEL"
 
-          # Aponta para o diretório relativo correto
+          # Entra na pasta do homebrew-casks que foi clonada em um subdiretório
           cd homebrew-casks
 
           # Reescreve o arquivo Casks/carteiro.rb com os novos dados
