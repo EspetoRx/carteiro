@@ -272,8 +272,8 @@ jobs:
             /tmp/carteiro_releases/*.tar.gz
 
   update-homebrew:
-    needs: [check-version]
-    if: always() && needs.check-version.result == 'success'
+    needs: [check-version, sync-releases]
+    if: always() && needs.check-version.result == 'success' && (needs.sync-releases.result == 'success' || needs.sync-releases.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Homebrew Tap Repository
@@ -291,30 +291,36 @@ jobs:
           VERSION="${{ needs.check-version.outputs.version }}"
           TAG="app-v${VERSION}"
 
-          echo "Buscando URLs dos DMGs diretamente da release ${TAG}..."
+          echo "Aguardando e buscando URLs dos DMGs diretamente da release ${TAG}..."
 
-          # Consulta a API do GitHub para obter a lista de assets da release
-          RELEASE_JSON=$(curl -s -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
-            "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")
+          ARM_URL=""
+          INTEL_URL=""
 
-          # Extrai a URL e o nome do arquivo DMG para ARM64 e x86_64 dinamicamente
-          ARM_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[]? | select(.name | endswith(".dmg") and (contains("aarch64") or contains("arm64"))) | .browser_download_url' | head -n 1)
-          INTEL_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[]? | select(.name | endswith(".dmg") and (contains("x64") or contains("x86_64"))) | .browser_download_url' | head -n 1)
+          # Loop para garantir que a release e os arquivos estejam disponíveis na API do GitHub
+          for i in {1..12}; do
+            RELEASE_JSON=$(curl -s -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
+              "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")
 
-          if [ -z "$ARM_URL" ] || [ "$ARM_URL" == "null" ]; then
-            echo "Erro: DMG ARM64 não encontrado na release ${TAG}."
-            exit 1
-          fi
+            ARM_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[]? | select(.name | endswith(".dmg") and (contains("aarch64") or contains("arm64"))) | .browser_download_url' | head -n 1)
+            INTEL_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[]? | select(.name | endswith(".dmg") and (contains("x64") or contains("x86_64"))) | .browser_download_url' | head -n 1)
 
-          if [ -z "$INTEL_URL" ] || [ "$INTEL_URL" == "null" ]; then
-            echo "Erro: DMG Intel não encontrado na release ${TAG}."
+            if [ -n "$ARM_URL" ] && [ "$ARM_URL" != "null" ] && [ -n "$INTEL_URL" ] && [ "$INTEL_URL" != "null" ]; then
+              echo "Assets encontrados com sucesso na tentativa $i!"
+              break
+            fi
+
+            echo "Tentativa $i/12: Assets ainda não disponíveis. Aguardando 5 segundos..."
+            sleep 5
+          done
+
+          if [ -z "$ARM_URL" ] || [ "$ARM_URL" == "null" ] || [ -z "$INTEL_URL" ] || [ "$INTEL_URL" == "null" ]; then
+            echo "Erro crítico: DMGs não encontrados na release ${TAG} após as tentativas."
             exit 1
           fi
 
           echo "ARM URL: $ARM_URL"
           echo "Intel URL: $INTEL_URL"
 
-          # Baixa os DMGs usando as URLs reais da API
           curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" "$ARM_URL" -o /tmp/arm.dmg
           curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" "$INTEL_URL" -o /tmp/intel.dmg
 
