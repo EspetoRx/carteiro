@@ -157,7 +157,7 @@ jobs:
           if ($IsWindows) {
             . .\.venv\Scripts\Activate.ps1
           } else {
-            . ./.venv/bin/Activate.ps1
+            . ././.venv/bin/Activate.ps1
           }
           python -m pip install --upgrade pip
           python -m pip install pillow
@@ -201,7 +201,7 @@ jobs:
 
   sync-releases:
     needs: [check-version, build-tauri]
-    if: needs.check-version.outputs.should_build == 'true' && (needs.build-tauri.result == 'success')
+    if: needs.check-version.outputs.should_build == 'true' && needs.build-tauri.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
@@ -273,7 +273,7 @@ jobs:
 
   update-homebrew:
     needs: [check-version, sync-releases]
-    if: needs.check-version.outputs.should_build == 'true' && (needs.sync-releases.result == 'success')
+    if: always() && needs.check-version.result == 'success' && (needs.check-version.outputs.should_build == 'true' || needs.check-version.outputs.should_build == 'false')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository (for package.json access)
@@ -286,24 +286,46 @@ jobs:
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           path: homebrew-casks
 
-      - name: Download ARM DMG artifact
+      - name: Download ARM DMG artifact (if built)
         uses: actions/download-artifact@v4
         with:
           name: tauri-binaries-aarch64-apple-darwin
           path: /tmp/macos-artifacts-arm
+        continue-on-error: true
 
-      - name: Download Intel DMG artifact
+      - name: Download Intel DMG artifact (if built)
         uses: actions/download-artifact@v4
         with:
           name: tauri-binaries-x86_64-apple-darwin
           path: /tmp/macos-artifacts-intel
+        continue-on-error: true
 
       - name: Calculate SHA256 and Update Cask Formula
+        env:
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
+          set -euo pipefail
           VERSION="${{ needs.check-version.outputs.version }}"
 
-          DMG_ARM=$(find /tmp/macos-artifacts-arm -name "*.dmg" | head -n 1)
-          DMG_INTEL=$(find /tmp/macos-artifacts-intel -name "*.dmg" | head -n 1)
+          DMG_ARM=$(find /tmp/macos-artifacts-arm -name "*.dmg" | head -n 1 || true)
+          DMG_INTEL=$(find /tmp/macos-artifacts-intel -name "*.dmg" | head -n 1 || true)
+
+          # Se os artefatos locais não existirem (porque o build foi pulado), baixa os DMGs da release existente
+          if [ -z "$DMG_ARM" ] || [ ! -f "$DMG_ARM" ]; then
+            echo "Artefato local ARM não encontrado. Baixando da release pública v${VERSION}..."
+            curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
+              "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v${VERSION}/Carteiro_${VERSION}_aarch64.dmg" \
+              -o /tmp/arm.dmg
+            DMG_ARM="/tmp/arm.dmg"
+          fi
+
+          if [ -z "$DMG_INTEL" ] || [ ! -f "$DMG_INTEL" ]; then
+            echo "Artefato local Intel não encontrado. Baixando da release pública v${VERSION}..."
+            curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
+              "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v${VERSION}/Carteiro_${VERSION}_x64.dmg" \
+              -o /tmp/intel.dmg
+            DMG_INTEL="/tmp/intel.dmg"
+          fi
 
           SHA_ARM=$(sha256sum "$DMG_ARM" | awk '{print $1}')
           SHA_INTEL=$(sha256sum "$DMG_INTEL" | awk '{print $1}')
