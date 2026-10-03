@@ -2,7 +2,7 @@
 name = "carteiro"
 version = "0.7.0"
 description = "A Postman copy"
-authors = ["you"]
+authors = ["Lucas Carvalho (EspetoRx)"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

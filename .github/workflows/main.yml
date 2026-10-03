@@ -201,7 +201,7 @@ jobs:
 
   sync-releases:
     needs: [check-version, build-tauri]
-    if: needs.check-version.outputs.should_build == 'true' && always() && (needs.build-tauri.result == 'success' || needs.build-tauri.result == 'skipped')
+    if: needs.check-version.outputs.should_build == 'true' && (needs.build-tauri.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
@@ -272,8 +272,8 @@ jobs:
             /tmp/carteiro_releases/*.tar.gz
 
   update-homebrew:
-    needs: [check-version]
-    if: always() && needs.check-version.result == 'success'
+    needs: [check-version, sync-releases]
+    if: needs.check-version.outputs.should_build == 'true' && (needs.sync-releases.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository (for package.json access)
@@ -291,30 +291,19 @@ jobs:
         with:
           name: tauri-binaries-aarch64-apple-darwin
           path: /tmp/macos-artifacts-arm
-        continue-on-error: true
 
       - name: Download Intel DMG artifact
         uses: actions/download-artifact@v4
         with:
           name: tauri-binaries-x86_64-apple-darwin
           path: /tmp/macos-artifacts-intel
-        continue-on-error: true
 
       - name: Calculate SHA256 and Update Cask Formula
         run: |
           VERSION="${{ needs.check-version.outputs.version }}"
 
-          # Procura pelos DMGs locais ou baixa da release pública se os artefatos locais não existirem (caso o build tenha sido pulado)
           DMG_ARM=$(find /tmp/macos-artifacts-arm -name "*.dmg" | head -n 1)
           DMG_INTEL=$(find /tmp/macos-artifacts-intel -name "*.dmg" | head -n 1)
-
-          if [ -z "$DMG_ARM" ] || [ -z "$DMG_INTEL" ]; then
-            echo "Artefatos locais não encontrados (build foi pulado). Baixando da release pública existente..."
-            curl -sL "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v${VERSION}/Carteiro_${VERSION}_aarch64.dmg" -o /tmp/arm.dmg
-            curl -sL "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v${VERSION}/Carteiro_${VERSION}_x64.dmg" -o /tmp/intel.dmg
-            DMG_ARM="/tmp/arm.dmg"
-            DMG_INTEL="/tmp/intel.dmg"
-          fi
 
           SHA_ARM=$(sha256sum "$DMG_ARM" | awk '{print $1}')
           SHA_INTEL=$(sha256sum "$DMG_INTEL" | awk '{print $1}')
