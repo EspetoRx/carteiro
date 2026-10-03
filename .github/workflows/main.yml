@@ -15,6 +15,8 @@ jobs:
 
   build:
     needs: [check, readme]
+    permissions:
+      contents: write
     uses: ./.github/workflows/3-build-tauri.yml
     with:
       should_build: ${{ needs.check.outputs.should_build }}
