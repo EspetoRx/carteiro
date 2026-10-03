@@ -272,13 +272,10 @@ jobs:
             /tmp/carteiro_releases/*.tar.gz
 
   update-homebrew:
-    needs: [check-version, sync-releases]
-    if: always() && needs.check-version.result == 'success' && (needs.check-version.outputs.should_build == 'true' || needs.check-version.outputs.should_build == 'false')
+    needs: [check-version]
+    if: always() && needs.check-version.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository (for package.json access)
-        uses: actions/checkout@v4
-
       - name: Checkout Homebrew Tap Repository
         uses: actions/checkout@v4
         with:
@@ -286,49 +283,43 @@ jobs:
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           path: homebrew-casks
 
-      - name: Download ARM DMG artifact (if built)
-        uses: actions/download-artifact@v4
-        with:
-          name: tauri-binaries-aarch64-apple-darwin
-          path: /tmp/macos-artifacts-arm
-        continue-on-error: true
-
-      - name: Download Intel DMG artifact (if built)
-        uses: actions/download-artifact@v4
-        with:
-          name: tauri-binaries-x86_64-apple-darwin
-          path: /tmp/macos-artifacts-intel
-        continue-on-error: true
-
-      - name: Calculate SHA256 and Update Cask Formula
+      - name: Fetch Release Data and Download DMGs dynamically
         env:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
           set -euo pipefail
           VERSION="${{ needs.check-version.outputs.version }}"
+          TAG="app-v${VERSION}"
 
-          DMG_ARM=$(find /tmp/macos-artifacts-arm -name "*.dmg" | head -n 1 || true)
-          DMG_INTEL=$(find /tmp/macos-artifacts-intel -name "*.dmg" | head -n 1 || true)
+          echo "Buscando URLs dos DMGs diretamente da release ${TAG}..."
 
-          # Se os artefatos locais não existirem (porque o build foi pulado), baixa os DMGs da release existente
-          if [ -z "$DMG_ARM" ] || [ ! -f "$DMG_ARM" ]; then
-            echo "Artefato local ARM não encontrado. Baixando da release pública v${VERSION}..."
-            curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
-              "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v${VERSION}/Carteiro_${VERSION}_aarch64.dmg" \
-              -o /tmp/arm.dmg
-            DMG_ARM="/tmp/arm.dmg"
+          # Consulta a API do GitHub para obter a lista de assets da release
+          RELEASE_JSON=$(curl -s -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
+            "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")
+
+          # Extrai a URL e o nome do arquivo DMG para ARM64 e x86_64 dinamicamente
+          ARM_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[]? | select(.name | endswith(".dmg") and (contains("aarch64") or contains("arm64"))) | .browser_download_url' | head -n 1)
+          INTEL_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[]? | select(.name | endswith(".dmg") and (contains("x64") or contains("x86_64"))) | .browser_download_url' | head -n 1)
+
+          if [ -z "$ARM_URL" ] || [ "$ARM_URL" == "null" ]; then
+            echo "Erro: DMG ARM64 não encontrado na release ${TAG}."
+            exit 1
           fi
 
-          if [ -z "$DMG_INTEL" ] || [ ! -f "$DMG_INTEL" ]; then
-            echo "Artefato local Intel não encontrado. Baixando da release pública v${VERSION}..."
-            curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
-              "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v${VERSION}/Carteiro_${VERSION}_x64.dmg" \
-              -o /tmp/intel.dmg
-            DMG_INTEL="/tmp/intel.dmg"
+          if [ -z "$INTEL_URL" ] || [ "$INTEL_URL" == "null" ]; then
+            echo "Erro: DMG Intel não encontrado na release ${TAG}."
+            exit 1
           fi
 
-          SHA_ARM=$(sha256sum "$DMG_ARM" | awk '{print $1}')
-          SHA_INTEL=$(sha256sum "$DMG_INTEL" | awk '{print $1}')
+          echo "ARM URL: $ARM_URL"
+          echo "Intel URL: $INTEL_URL"
+
+          # Baixa os DMGs usando as URLs reais da API
+          curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" "$ARM_URL" -o /tmp/arm.dmg
+          curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" "$INTEL_URL" -o /tmp/intel.dmg
+
+          SHA_ARM=$(sha256sum /tmp/arm.dmg | awk '{print $1}')
+          SHA_INTEL=$(sha256sum /tmp/intel.dmg | awk '{print $1}')
 
           echo "ARM64 SHA: $SHA_ARM"
           echo "Intel SHA: $SHA_INTEL"
@@ -340,10 +331,10 @@ jobs:
             version "${VERSION}"
 
             if Hardware::CPU.intel?
-              url "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v#{version}/Carteiro_#{version}_x64.dmg"
+              url "${INTEL_URL}"
               sha256 "${SHA_INTEL}"
             else
-              url "https://github.com/EspetoRx/carteiro_releases/releases/download/app-v#{version}/Carteiro_#{version}_aarch64.dmg"
+              url "${ARM_URL}"
               sha256 "${SHA_ARM}"
             end
 
