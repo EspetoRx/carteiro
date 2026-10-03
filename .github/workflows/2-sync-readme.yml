@@ -1,46 +1,48 @@
-name: 1. Check Version
+name: 2. Sync README and Assets
 
 on:
   workflow_call:
-    outputs:
+    inputs:
       should_build:
-        description: "Indica se deve prosseguir com o build"
-        value: ${{ jobs.check-version.outputs.should_build }}
-      version:
-        description: "Versão extraída do package.json"
-        value: ${{ jobs.check-version.outputs.version }}
+        required: true
+        type: string
 
 jobs:
-  check-version:
+  sync-readme:
+    if: github.ref_name == 'main' && inputs.should_build == 'true'
     runs-on: ubuntu-latest
-    outputs:
-      should_build: ${{ steps.check.outputs.should_build }}
-      version: ${{ steps.check.outputs.version }}
     steps:
       - name: Checkout private repository
         uses: actions/checkout@v4
 
-      - name: Check if version exists in public releases
-        id: check
+      - name: Push README and logo to public repository
+        id: sync
         env:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
-          set -euo pipefail
+          set -e
 
-          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')); console.log(pkg.version);")
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          echo "Checking if version v${VERSION} already exists in EspetoRx/carteiro_releases..."
-
-          TAG="app-v${VERSION}"
-
-          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
-            "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")
-
-          if [ "$HTTP_STATUS" -eq 200 ]; then
-            echo "Release ${TAG} already exists. Skipping build."
-            echo "should_build=false" >> $GITHUB_OUTPUT
-          else
-            echo "Release ${TAG} does not exist. Proceeding with build."
-            echo "should_build=true" >> $GITHUB_OUTPUT
+          if [ -z "$PUBLIC_REPO_TOKEN" ]; then
+            echo "PUBLIC_REPO_TOKEN not configured; skipping README sync."
+            exit 0
           fi
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          rm -rf /tmp/carteiro_releases
+          git clone "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/EspetoRx/carteiro_releases.git" /tmp/carteiro_releases
+
+          cp README.md /tmp/carteiro_releases/README.md
+          cp src/assets/carteiro.png /tmp/carteiro_releases/carteiro.png
+
+          cd /tmp/carteiro_releases
+          git add README.md carteiro.png
+
+          if git diff --cached --quiet; then
+            echo "README and logo already up to date; skipping push."
+            exit 0
+          fi
+
+          git commit -m "Update README and logo from private repository"
+          git push origin HEAD:main
