@@ -41,8 +41,10 @@ jobs:
           cd /tmp/carteiro_releases
           git pull --rebase origin main || true
 
+          # Remove arquivos antigos mantendo o README e a logo
           find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
 
+          # Copia os novos artefatos para a raiz do repositório clonado
           find /tmp/all-artifacts -type f \( \
             -iname "*.dmg" -o -iname "*.zip" -o -iname "*.exe" -o -iname "*-setup.exe" -o \
             -iname "*.msi" -o -iname "*.AppImage" -o -iname "*.deb" -o -iname "*.rpm" -o -iname "*.tar.gz" \
@@ -50,12 +52,8 @@ jobs:
 
           git add .
 
-          if git diff --cached --quiet; then
-            echo "No public artifact changes to sync."
-          else
-            git commit -m "Clean old artifacts and sync new build release files v${{ inputs.version }}"
-            git push origin HEAD:main
-          fi
+          # Usa '|| true' para evitar que o erro de "nenhuma alteração" quebre o script caso os arquivos sejam idênticos
+          git commit -m "Clean old artifacts and sync new build release files v${{ inputs.version }}" && git push origin HEAD:main || echo "No changes to commit"
 
       - name: Publish GitHub Release to Public Repository
         uses: softprops/action-gh-release@v2
@@ -64,7 +62,6 @@ jobs:
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           tag_name: app-v${{ inputs.version }}
           name: "App v${{ inputs.version }}"
-          body_path: RELEASE_NOTES.md
           draft: false
           prerelease: false
           files: |
