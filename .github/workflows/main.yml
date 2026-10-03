@@ -182,7 +182,7 @@ jobs:
           args: ${{ matrix.args }}
           tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
-          releaseDraft: true
+          releaseDraft: false
           prerelease: false
 
       - name: Upload build artifacts
@@ -193,6 +193,7 @@ jobs:
             src-tauri/target/release/bundle/dmg/*.dmg
             src-tauri/target/release/bundle/macos/*.app.tar.gz
             src-tauri/target/release/bundle/nsis/*-setup.exe
+            src-tauri/target/release/bundle/nsis/*.zip
             src-tauri/target/release/bundle/msi/*.msi
             src-tauri/target/release/bundle/appimage/*.AppImage
             src-tauri/target/release/bundle/deb/*.deb
@@ -248,7 +249,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No public artifact changes to sync."
           else
-            git commit -m "Clean old artifacts and sync new build release files"
+            git commit -m "Clean old artifacts and sync new build release files v${{ needs.check-version.outputs.version }}"
             git push origin HEAD:main
           fi
 
@@ -259,6 +260,7 @@ jobs:
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           tag_name: app-v${{ needs.check-version.outputs.version }}
           name: "App v${{ needs.check-version.outputs.version }}"
+          body: "Lançamento oficial da versão ${{ needs.check-version.outputs.version }} do Carteiro (API Tester feito com Tauri + Vue 3)."
           draft: false
           prerelease: false
           files: |
@@ -296,7 +298,6 @@ jobs:
           ARM_URL=""
           INTEL_URL=""
 
-          # Loop para garantir que a release e os arquivos estejam disponíveis na API do GitHub
           for i in {1..12}; do
             RELEASE_JSON=$(curl -s -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
               "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")

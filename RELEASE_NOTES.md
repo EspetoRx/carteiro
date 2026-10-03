@@ -1,4 +1,4 @@
-# Carteiro 0.8.0
+# Carteiro 0.9.0
 
 Cliente desktop para criar, enviar e organizar requisições HTTP, construído com Vue 3 e Tauri 2.
 
