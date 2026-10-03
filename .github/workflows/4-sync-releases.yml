@@ -52,11 +52,12 @@ jobs:
 
           git add .
 
-          # Usa '|| true' para evitar que o erro de "nenhuma alteração" quebre o script caso os arquivos sejam idênticos
           git commit -m "Clean old artifacts and sync new build release files v${{ inputs.version }}" && git push origin HEAD:main || echo "No changes to commit"
 
       - name: Publish GitHub Release to Public Repository
         uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         with:
           repository: EspetoRx/carteiro_releases
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
