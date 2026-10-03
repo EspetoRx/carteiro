@@ -1,0 +1,111 @@
+name: Update Homebrew Cask (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão opcional (ex: 0.8.0). Se vazio, lê do package.json"
+        required: false
+        default: ""
+
+jobs:
+  update-homebrew:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private repository to read package.json
+        uses: actions/checkout@v4
+        with:
+          path: private-repo
+
+      - name: Checkout Homebrew Tap Repository
+        uses: actions/checkout@v4
+        with:
+          repository: "EspetoRx/homebrew-casks"
+          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          path: homebrew-casks
+
+      - name: Fetch Release Data and Compute Checksums
+        env:
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          INPUT_VERSION="${{ github.event.inputs.version }}"
+          if [ -z "$INPUT_VERSION" ]; then
+            VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('private-repo/package.json', 'utf8')); console.log(pkg.version);")
+          else
+            VERSION="$INPUT_VERSION"
+          fi
+
+          TAG="app-v${VERSION}"
+          echo "Buscando URLs e baixando DMGs da release ${TAG} para cálculo de SHA256..."
+
+          ARM_URL=""
+          INTEL_URL=""
+
+          for i in {1..12}; do
+            RELEASE_JSON=$(curl -s -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
+              "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")
+
+            ARM_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[]? | select(.name | endswith(".dmg") and (contains("aarch64") or contains("arm64"))) | .browser_download_url' | head -n 1)
+            INTEL_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[]? | select(.name | endswith(".dmg") and (contains("x64") or contains("x86_64"))) | .browser_download_url' | head -n 1)
+
+            if [ -n "$ARM_URL" ] && [ "$ARM_URL" != "null" ] && [ -n "$INTEL_URL" ] && [ "$INTEL_URL" != "null" ]; then
+              echo "Assets encontrados com sucesso na tentativa $i!"
+              break
+            fi
+
+            echo "Tentativa $i/12: Assets ainda não disponíveis. Aguardando 5 segundos..."
+            sleep 5
+          done
+
+          if [ -z "$ARM_URL" ] || [ "$ARM_URL" == "null" ] || [ -z "$INTEL_URL" ] || [ "$INTEL_URL" == "null" ]; then
+            echo "Erro crítico: DMGs não encontrados na release ${TAG} após as tentativas."
+            exit 1
+          fi
+
+          curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" "$ARM_URL" -o /tmp/arm.dmg
+          curl -sL -H "Authorization: token ${PUBLIC_REPO_TOKEN}" "$INTEL_URL" -o /tmp/intel.dmg
+
+          SHA_ARM=$(sha256sum /tmp/arm.dmg | awk '{print $1}')
+          SHA_INTEL=$(sha256sum /tmp/intel.dmg | awk '{print $1}')
+
+          cd homebrew-casks
+
+          cat << EOF > Casks/carteiro.rb
+          cask "carteiro" do
+            version "${VERSION}"
+
+            if Hardware::CPU.intel?
+              url "${INTEL_URL}"
+              sha256 "${SHA_INTEL}"
+            else
+              url "${ARM_URL}"
+              sha256 "${SHA_ARM}"
+            end
+
+            name "Carteiro"
+            desc "API Tester feito com Tauri + Vue 3"
+            homepage "https://github.com/EspetoRx/carteiro_releases"
+
+            app "Carteiro.app"
+
+            zap trash: [
+              "~/Library/Application Support/com.carteiro.app",
+              "~/Library/Caches/com.carteiro.app",
+              "~/Library/Preferences/com.carteiro.app.plist",
+              "~/Library/Saved Application State/com.carteiro.app.savedState"
+            ]
+          end
+          EOF
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add Casks/carteiro.rb
+          if git diff --cached --quiet; then
+            echo "No changes to Cask formula."
+          else
+            git commit -m "Update carteiro cask to v${VERSION}"
+            git push origin HEAD:main
+          fi

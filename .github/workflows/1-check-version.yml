@@ -1,0 +1,46 @@
+name: 1. Check Version
+
+on:
+  workflow_call:
+    outputs:
+      should_build:
+        description: "Indica se deve prosseguir com o build"
+        value: ${{ jobs.check-version.outputs.should_build }}
+      version:
+        description: "Versão extraída do package.json"
+        value: ${{ jobs.check-version.outputs.version }}
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Checkout private repository
+        uses: actions/checkout@v4
+
+      - name: Check if version exists in public releases
+        id: check
+        env:
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')); console.log(pkg.version);")
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "Checking if version v${VERSION} already exists in EspetoRx/carteiro_releases..."
+
+          TAG="app-v${VERSION}"
+
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
+            "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")
+
+          if [ "$HTTP_STATUS" -eq 200 ]; then
+            echo "Release ${TAG} already exists. Skipping build."
+            echo "should_build=false" >> $GITHUB_OUTPUT
+          else
+            echo "Release ${TAG} does not exist. Proceeding with build."
+            echo "should_build=true" >> $GITHUB_OUTPUT
+          fi

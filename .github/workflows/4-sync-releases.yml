@@ -1,0 +1,79 @@
+name: 4. Sync Releases and Publish
+
+on:
+  workflow_call:
+    inputs:
+      should_build:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+
+jobs:
+  sync-releases:
+    if: inputs.should_build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/all-artifacts
+          merge-multiple: true
+
+      - name: Sync clean build files and push to public repository
+        env:
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${PUBLIC_REPO_TOKEN}" ]; then
+            echo "PUBLIC_REPO_TOKEN not configured; skipping artifact sync."
+            exit 0
+          fi
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          rm -rf /tmp/carteiro_releases
+          git clone "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/EspetoRx/carteiro_releases.git" /tmp/carteiro_releases
+
+          cd /tmp/carteiro_releases
+          git pull --rebase origin main || true
+
+          find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
+
+          find /tmp/all-artifacts -type f \( \
+            -iname "*.dmg" -o -iname "*.zip" -o -iname "*.exe" -o -iname "*-setup.exe" -o \
+            -iname "*.msi" -o -iname "*.AppImage" -o -iname "*.deb" -o -iname "*.rpm" -o -iname "*.tar.gz" \
+          \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} . \;
+
+          git add .
+
+          if git diff --cached --quiet; then
+            echo "No public artifact changes to sync."
+          else
+            git commit -m "Clean old artifacts and sync new build release files v${{ inputs.version }}"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish GitHub Release to Public Repository
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: EspetoRx/carteiro_releases
+          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          tag_name: app-v${{ inputs.version }}
+          name: "App v${{ inputs.version }}"
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: false
+          files: |
+            /tmp/carteiro_releases/*.dmg
+            /tmp/carteiro_releases/*.zip
+            /tmp/carteiro_releases/*.exe
+            /tmp/carteiro_releases/*-setup.exe
+            /tmp/carteiro_releases/*.msi
+            /tmp/carteiro_releases/*.AppImage
+            /tmp/carteiro_releases/*.deb
+            /tmp/carteiro_releases/*.rpm
+            /tmp/carteiro_releases/*.tar.gz

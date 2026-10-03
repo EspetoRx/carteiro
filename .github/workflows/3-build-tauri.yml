@@ -1,0 +1,114 @@
+name: 3. Build Tauri App
+
+on:
+  workflow_call:
+    inputs:
+      should_build:
+        required: true
+        type: string
+
+jobs:
+  build-tauri:
+    if: inputs.should_build == 'true'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin"
+          - platform: macos-latest
+            target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin"
+          - platform: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            args: ""
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: latest
+          run_install: false
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: |
+          echo "store_path=$(pnpm store path --silent)" >> $GITHUB_OUTPUT
+
+      - name: Setup pnpm cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.store_path }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install dependencies (Ubuntu only)
+        if: matrix.platform == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install frontend dependencies
+        run: pnpm install --unsafe-perm
+
+      - name: Ensure Tauri icon assets exist
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m venv .venv
+          if ($IsWindows) { . .\.venv\Scripts\Activate.ps1 } else { . ././.venv/bin/Activate.ps1 }
+          python -m pip install --upgrade pip pillow
+          python -c "import os; from PIL import Image; base='src/assets/carteiro.png'; out_dir='src-tauri/icons'; os.makedirs(out_dir, exist_ok=True); assert os.path.exists(base); img = Image.open(base).convert('RGBA'); [img.resize(size, Image.Resampling.LANCZOS).save(os.path.join(out_dir,name)) for name,size in [('32x32.png',(32,32)),('128x128.png',(128,128)),('128x128@2x.png',(256,256)),('icon.png',(1024,1024))]]; [img.resize(size, Image.Resampling.LANCZOS).save(os.path.join(out_dir,name), format='ICO') if name.endswith('.ico') else img.resize(size, Image.Resampling.LANCZOS).save(os.path.join(out_dir,name)) for name,size in [('StoreLogo.png',(50,50)),('icon.ico',(256,256))]]; print('Icons ready')"
+
+      - name: Run Tauri build
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          owner: ${{ github.repository_owner }}
+          repo: ${{ github.event.repository.name }}
+          releaseCommitish: ${{ github.sha }}
+          args: ${{ matrix.args }}
+          tagName: app-v__VERSION__
+          releaseName: "App v__VERSION__"
+          releaseDraft: false
+          prerelease: false
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tauri-binaries-${{ matrix.target }}
+          path: |
+            src-tauri/target/release/bundle/dmg/*.dmg
+            src-tauri/target/release/bundle/macos/*.app.tar.gz
+            src-tauri/target/release/bundle/nsis/*-setup.exe
+            src-tauri/target/release/bundle/nsis/*.zip
+            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/rpm/*.rpm
+            src-tauri/target/release/bundle/tar/*.tar.gz
+            src-tauri/target/release/carteiro.exe
+            src-tauri/target/release/carteiro
