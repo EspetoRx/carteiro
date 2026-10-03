@@ -200,6 +200,7 @@ jobs:
             src-tauri/target/release/bundle/rpm/*.rpm
             src-tauri/target/release/bundle/tar/*.tar.gz
             src-tauri/target/release/carteiro.exe
+            src-tauri/target/release/carteiro
 
   sync-releases:
     needs: [check-version, build-tauri]
@@ -277,10 +278,15 @@ jobs:
             /tmp/carteiro_releases/*.tar.gz
 
   update-homebrew:
-    needs: [sync-releases]
-    if: always() && needs.sync-releases.result == 'success'
+    needs: [check-version]
+    if: always() && needs.check-version.result == 'success'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout private repository to read package.json
+        uses: actions/checkout@v4
+        with:
+          path: private-repo
+
       - name: Checkout Homebrew Tap Repository
         uses: actions/checkout@v4
         with:
@@ -293,7 +299,9 @@ jobs:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
           set -euo pipefail
-          VERSION="${{ needs.check-version.outputs.version }}"
+
+          # Lê a versão diretamente da pasta do repositório privado clonado com segurança
+          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('private-repo/package.json', 'utf8')); console.log(pkg.version);")
           TAG="app-v${VERSION}"
 
           echo "Buscando URLs e baixando DMGs diretamente da release ${TAG} para cálculo de SHA256..."
