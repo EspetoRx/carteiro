@@ -27,3 +27,5 @@ jobs:
     with:
       should_build: ${{ needs.check.outputs.should_build }}
       version: ${{ needs.check.outputs.version }}
+    secrets:
+      PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}

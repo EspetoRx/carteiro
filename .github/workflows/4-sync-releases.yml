@@ -9,6 +9,9 @@ on:
       version:
         required: true
         type: string
+    secrets:
+      PUBLIC_REPO_TOKEN:
+        required: true
 
 jobs:
   sync-releases:
@@ -28,7 +31,7 @@ jobs:
           set -euo pipefail
 
           if [ -z "${PUBLIC_REPO_TOKEN}" ]; then
-            echo "ERRO CRÍTICO: PUBLIC_REPO_TOKEN não está configurado nas Secrets do repositório!"
+            echo "ERRO CRÍTICO: PUBLIC_REPO_TOKEN não foi repassado para o workflow reutilizável!"
             exit 1
           fi
 
@@ -60,11 +63,11 @@ jobs:
           TAG_NAME="app-v${{ inputs.version }}"
           RELEASE_TITLE="App v${{ inputs.version }}"
 
-          # Deleta a tag/release anterior se já existir para evitar conflito, ou ignora
+          # Deleta a tag/release anterior se já existir para evitar conflito
           gh release delete "${TAG_NAME}" --repo EspetoRx/carteiro_releases --yes || true
           git push origin --delete "${TAG_NAME}" || true
 
-          # Cria o Release e anexa automaticamente TODOS os arquivos que estão na pasta atual
+          # Cria o Release e anexa automaticamente TODOS os arquivos presentes na pasta atual
           gh release create "${TAG_NAME}" \
             --repo EspetoRx/carteiro_releases \
             --title "${RELEASE_TITLE}" \
