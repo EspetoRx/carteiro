@@ -599,7 +599,7 @@ pub fn run() {
                     .accelerator("CmdOrCtrl+Shift+D")
                     .build(app)?;
 
-            let _about_carteiro =
+            let about_carteiro =
                 MenuItemBuilder::with_id("about-carteiro", "About Carteiro").build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
@@ -615,6 +615,7 @@ pub fn run() {
                     &save_to_collection,
                     &PredefinedMenuItem::separator(app)?,
                     &cookie_manager,
+                    &about_carteiro,
                 ])
                 .build()?;
 

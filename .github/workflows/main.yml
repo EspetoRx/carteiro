@@ -256,9 +256,9 @@ jobs:
       - name: Checkout Homebrew Tap Repository
         uses: actions/checkout@v4
         with:
-          repository: "EspetoRx/homebrew-tap" # Substitua pelo seu usuário e nome do tap
+          repository: "EspetoRx/homebrew-casks" # Nome corrigido do repositório
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
-          path: /tmp/homebrew-tap
+          path: homebrew-casks # Caminho relativo dentro do workspace
 
       - name: Extract version from package.json
         id: get_version
@@ -286,7 +286,8 @@ jobs:
           echo "ARM64 SHA: $SHA_ARM"
           echo "Intel SHA: $SHA_INTEL"
 
-          cd /tmp/homebrew-tap
+          # Aponta para o diretório relativo correto
+          cd homebrew-casks
 
           # Reescreve o arquivo Casks/carteiro.rb com os novos dados
           cat << EOF > Casks/carteiro.rb
