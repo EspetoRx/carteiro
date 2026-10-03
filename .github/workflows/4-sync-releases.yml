@@ -18,6 +18,9 @@ jobs:
     if: inputs.should_build == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
@@ -48,11 +51,16 @@ jobs:
           # Remove arquivos antigos mantendo o README e a logo
           find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
 
-          # Copia TUDO o que veio dos artefatos (exceto scripts de build) para a raiz do repo público
+          # Copia TUDO o que veio dos artefatos para a raiz do repo público
           find /tmp/all-artifacts -type f \
             -not -name "*build-script*" \
             -not -name "*build_script*" \
             -exec cp -f {} . \;
+
+          # Copia o RELEASE_NOTES.md para o repositório público se existir no projeto
+          if [ -f "$GITHUB_WORKSPACE/RELEASE_NOTES.md" ]; then
+            cp -f "$GITHUB_WORKSPACE/RELEASE_NOTES.md" ./RELEASE_NOTES.md
+          fi
 
           git add .
           git commit -m "Clean old artifacts and sync new build release files v${{ inputs.version }}" && git push origin HEAD:main || echo "No changes to commit"
@@ -67,9 +75,17 @@ jobs:
           gh release delete "${TAG_NAME}" --repo EspetoRx/carteiro_releases --yes || true
           git push origin --delete "${TAG_NAME}" || true
 
-          # Cria o Release e anexa automaticamente TODOS os arquivos presentes na pasta atual
+          # Define a origem das notas da release (arquivo RELEASE_NOTES.md ou texto padrão)
+          NOTES_ARG=()
+          if [ -f "$GITHUB_WORKSPACE/RELEASE_NOTES.md" ]; then
+            NOTES_ARG=(--notes-file "$GITHUB_WORKSPACE/RELEASE_NOTES.md")
+          else
+            NOTES_ARG=(--notes "Release automático da versão v${{ inputs.version }}")
+          fi
+
+          # Cria o Release e anexa automaticamente todos os arquivos
           gh release create "${TAG_NAME}" \
             --repo EspetoRx/carteiro_releases \
             --title "${RELEASE_TITLE}" \
-            --notes "Release automático da versão v${{ inputs.version }}" \
+            "${NOTES_ARG[@]}" \
             ./*
