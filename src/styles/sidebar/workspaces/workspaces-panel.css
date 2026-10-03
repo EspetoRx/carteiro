@@ -59,6 +59,12 @@
   padding: 2px 6px;
   border-radius: 3px;
 }
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 3px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
 .action-btn {
   color: var(--text-main);
   font-size: 14px;
@@ -169,4 +175,8 @@
   background-color: rgba(255, 255, 255, 0.06);
   border-top-left-radius: 3px;
   border-bottom-left-radius: 3px;
+}
+
+.text-title {
+  font-weight: bolder;
 }

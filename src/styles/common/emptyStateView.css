@@ -100,3 +100,24 @@
   border-radius: 4px;
   font-weight: 500;
 }
+
+.shortcut-white {
+  margin-left: auto;
+  font-size: 0.75rem;
+  /* Fundo sutil adaptável ao tema atual */
+  background-color: var(--bg-surface-hover);
+  /* Cor do texto principal para garantir leitura e contraste */
+  color: var(--text-white);
+  /* Borda leve para destacar o botão de atalho em ambos os modos */
+  border: 1px solid var(--border-color);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: top; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 10px; /* Cria um espaço de 10px entre a imagem e o texto */
+}

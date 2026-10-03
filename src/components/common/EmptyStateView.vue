@@ -1,6 +1,7 @@
 <!-- src/components/common/EmptyStateView.vue -->
 <script setup lang="ts">
 import { useI18n } from "../../i18n";
+import { PhPlus, PhFolderOpen } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 defineEmits<{
@@ -22,11 +23,17 @@ defineEmits<{
 
       <div class="empty-actions">
         <button class="btn-primary" @click="$emit('new-request')">
-          <span>＋</span> {{ t("empty.newRequest") }}
-          <span class="shortcut">Ctrl+N</span>
+          <span class="linha-alinhada">
+            <span><PhPlus :size="18" weight="regular" /></span>
+            {{ t("empty.newRequest") }}</span
+          >
+          <span class="shortcut-white">Ctrl+N</span>
         </button>
         <button class="btn-secondary" @click="$emit('open-request')">
-          <span>📂</span> {{ t("empty.openRequest") }}
+          <span class="linha-alinhada">
+            <span><PhFolderOpen :size="18" weight="regular" /></span>
+            {{ t("empty.openRequest") }}</span
+          >
           <span class="shortcut">Ctrl+O</span>
         </button>
       </div>

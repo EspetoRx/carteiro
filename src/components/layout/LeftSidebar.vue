@@ -13,6 +13,15 @@ import WorkspacesPanel from "../left-sidebar/WorkspacesPanel.vue";
 import EnvironmentsPanel from "../left-sidebar/EnvironmentsPanel.vue";
 import FlowsPanel from "../left-sidebar/FlowsPanel.vue";
 import { useI18n } from "../../i18n";
+import {
+  PhClock,
+  PhEnvelopeSimple,
+  PhFolderOpen,
+  PhPassword,
+  PhPlanet,
+  PhPlay,
+  PhPlaylist,
+} from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -90,7 +99,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         :title="t('sidebar.workspaces')"
         @click="handleIconClick('workspaces')"
       >
-        📂
+        <PhFolderOpen :size="22" weight="bold"></PhFolderOpen>
       </button>
       <button
         class="icon-btn"
@@ -99,7 +108,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         :title="t('sidebar.environments')"
         @click="handleIconClick('environments')"
       >
-        🌍
+        <PhPassword :size="22" weight="bold"></PhPassword>
       </button>
       <button
         class="icon-btn"
@@ -108,7 +117,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         :title="t('sidebar.flows')"
         @click="handleIconClick('flows')"
       >
-        ▶
+        <PhPlay :size="22" weight="bold"></PhPlay>
       </button>
       <button
         class="icon-btn"
@@ -117,7 +126,7 @@ function handleIconClick(tab: LeftSidebarTab) {
         :title="t('sidebar.history')"
         @click="handleIconClick('history')"
       >
-        🕒
+        <PhClock :size="22" weight="bold"></PhClock>
       </button>
     </div>
 
