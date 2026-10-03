@@ -44,7 +44,7 @@ jobs:
           # Remove arquivos antigos mantendo o README e a logo
           find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
 
-          # Copia os novos artefatos para a raiz do repositório clonado
+          # Copia todos os binários válidos encontrados nos artefatos baixados
           find /tmp/all-artifacts -type f \( \
             -iname "*.dmg" -o -iname "*.zip" -o -iname "*.exe" -o -iname "*-setup.exe" -o \
             -iname "*.msi" -o -iname "*.AppImage" -o -iname "*.deb" -o -iname "*.rpm" -o -iname "*.tar.gz" \
@@ -66,12 +66,6 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            /tmp/carteiro_releases/*.dmg
-            /tmp/carteiro_releases/*.zip
-            /tmp/carteiro_releases/*.exe
-            /tmp/carteiro_releases/*-setup.exe
-            /tmp/carteiro_releases/*.msi
-            /tmp/carteiro_releases/*.AppImage
-            /tmp/carteiro_releases/*.deb
-            /tmp/carteiro_releases/*.rpm
-            /tmp/carteiro_releases/*.tar.gz
+            /tmp/carteiro_releases/*
+            excluding: /tmp/carteiro_releases/README.md
+            excluding: /tmp/carteiro_releases/carteiro.png
