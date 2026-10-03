@@ -21,20 +21,21 @@ jobs:
           path: /tmp/all-artifacts
           merge-multiple: true
 
-      - name: Sync clean build files and push to public repository
+      - name: Sync and Publish Release via GitHub CLI
         env:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
           set -euo pipefail
 
           if [ -z "${PUBLIC_REPO_TOKEN}" ]; then
-            echo "PUBLIC_REPO_TOKEN not configured; skipping artifact sync."
-            exit 0
+            echo "ERRO CRÍTICO: PUBLIC_REPO_TOKEN não está configurado nas Secrets do repositório!"
+            exit 1
           fi
 
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
+          # Prepara o repositório público de releases
           rm -rf /tmp/carteiro_releases
           git clone "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/EspetoRx/carteiro_releases.git" /tmp/carteiro_releases
 
@@ -44,33 +45,28 @@ jobs:
           # Remove arquivos antigos mantendo o README e a logo
           find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
 
-          # Copia todos os binários válidos encontrados nos artefatos baixados
-          find /tmp/all-artifacts -type f \( \
-            -iname "*.dmg" -o -iname "*.zip" -o -iname "*.exe" -o -iname "*-setup.exe" -o \
-            -iname "*.msi" -o -iname "*.AppImage" -o -iname "*.deb" -o -iname "*.rpm" -o -iname "*.tar.gz" \
-          \) -not -name "*build-script*" -not -name "*build_script*" -exec cp -f {} . \;
+          # Copia TUDO o que veio dos artefatos (exceto scripts de build) para a raiz do repo público
+          find /tmp/all-artifacts -type f \
+            -not -name "*build-script*" \
+            -not -name "*build_script*" \
+            -exec cp -f {} . \;
 
           git add .
-
           git commit -m "Clean old artifacts and sync new build release files v${{ inputs.version }}" && git push origin HEAD:main || echo "No changes to commit"
 
-      - name: Publish GitHub Release to Public Repository
-        uses: softprops/action-gh-release@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
-        with:
-          repository: EspetoRx/carteiro_releases
-          tag_name: app-v${{ inputs.version }}
-          name: "App v${{ inputs.version }}"
-          draft: false
-          prerelease: false
-          files: |
-            /tmp/carteior_releases/*.zip
-            /tmp/carteior_releases/*.exe
-            /tmp/carteior_releases/*-setup.exe
-            /tmp/carteior_releases/*.msi
-            /tmp/carteior_releases/*.AppImage
-            /tmp/carteior_releases/*.deb
-            /tmp/carteior_releases/*.rpm
-            /tmp/carteior_releases/*.tar.gz
-            /tmp/carteior_releases/*.dmg
+          # Autentica o GitHub CLI com o token do repositório público
+          echo "${PUBLIC_REPO_TOKEN}" | gh auth login --with-token
+
+          TAG_NAME="app-v${{ inputs.version }}"
+          RELEASE_TITLE="App v${{ inputs.version }}"
+
+          # Deleta a tag/release anterior se já existir para evitar conflito, ou ignora
+          gh release delete "${TAG_NAME}" --repo EspetoRx/carteiro_releases --yes || true
+          git push origin --delete "${TAG_NAME}" || true
+
+          # Cria o Release e anexa automaticamente TODOS os arquivos que estão na pasta atual
+          gh release create "${TAG_NAME}" \
+            --repo EspetoRx/carteiro_releases \
+            --title "${RELEASE_TITLE}" \
+            --notes "Release automático da versão v${{ inputs.version }}" \
+            ./*
