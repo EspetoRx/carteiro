@@ -26,7 +26,6 @@ jobs:
 
           TAG="app-v${VERSION}"
 
-          # Consulta a API do GitHub para ver se a tag/release já existe
           HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
             -H "Authorization: token ${PUBLIC_REPO_TOKEN}" \
             "https://api.github.com/repos/EspetoRx/carteiro_releases/releases/tags/${TAG}")
@@ -41,7 +40,7 @@ jobs:
 
   sync-readme:
     needs: [check-version]
-    if: github.ref_name == 'main'
+    if: github.ref_name == 'main' && needs.check-version.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     outputs:
       public_sha: ${{ steps.sync.outputs.public_sha }}
@@ -93,17 +92,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # macOS Apple Silicon (M1/M2/M3/M4)
           - platform: macos-latest
             target: aarch64-apple-darwin
             args: "--target aarch64-apple-darwin"
-          # macOS Intel
           - platform: macos-latest
             target: x86_64-apple-darwin
             args: "--target x86_64-apple-darwin"
           - platform: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
             args: ""
           - platform: windows-latest
+            target: x86_64-pc-windows-msvc
             args: ""
 
     runs-on: ${{ matrix.platform }}
@@ -189,7 +188,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: tauri-binaries-${{ matrix.platform }}
+          name: tauri-binaries-${{ matrix.target }}
           path: |
             src-tauri/target/release/bundle/dmg/*.dmg
             src-tauri/target/release/bundle/macos/*.app.tar.gz
@@ -231,10 +230,8 @@ jobs:
           cd /tmp/carteiro_releases
           git pull --rebase origin main || true
 
-          # Apaga tudo do repositório público, EXCETO o .git, o README.md e o carteiro.png
           find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
 
-          # Copia apenas os instaladores válidos para o diretório atual do repositório público
           find /tmp/all-artifacts -type f \( \
             -iname "*.dmg" -o \
             -iname "*.zip" -o \
@@ -276,7 +273,7 @@ jobs:
 
   update-homebrew:
     needs: [check-version, sync-releases]
-    if: always() && (needs.check-version.result == 'success') && (needs.sync-releases.result == 'success' || needs.sync-releases.result == 'skipped')
+    if: needs.check-version.outputs.should_build == 'true' && (needs.sync-releases.result == 'success' || needs.sync-releases.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository (for package.json access)
@@ -289,19 +286,24 @@ jobs:
           token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           path: homebrew-casks
 
-      - name: Download DMG artifacts for checksum calculation
+      - name: Download ARM DMG artifact
         uses: actions/download-artifact@v4
         with:
-          name: tauri-binaries-macos-latest
-          path: /tmp/macos-artifacts
+          name: tauri-binaries-aarch64-apple-darwin
+          path: /tmp/macos-artifacts-arm
+
+      - name: Download Intel DMG artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tauri-binaries-x86_64-apple-darwin
+          path: /tmp/macos-artifacts-intel
 
       - name: Calculate SHA256 and Update Cask Formula
         run: |
           VERSION="${{ needs.check-version.outputs.version }}"
 
-          # Encontra os DMGs gerados (AArch64 e x64)
-          DMG_ARM=$(find /tmp/macos-artifacts -name "*_aarch64.dmg" | head -n 1)
-          DMG_INTEL=$(find /tmp/macos-artifacts -name "*_x64.dmg" | head -n 1)
+          DMG_ARM=$(find /tmp/macos-artifacts-arm -name "*.dmg" | head -n 1)
+          DMG_INTEL=$(find /tmp/macos-artifacts-intel -name "*.dmg" | head -n 1)
 
           SHA_ARM=$(sha256sum "$DMG_ARM" | awk '{print $1}')
           SHA_INTEL=$(sha256sum "$DMG_INTEL" | awk '{print $1}')
@@ -309,10 +311,8 @@ jobs:
           echo "ARM64 SHA: $SHA_ARM"
           echo "Intel SHA: $SHA_INTEL"
 
-          # Entra na pasta do homebrew-casks que foi clonada em um subdiretório
           cd homebrew-casks
 
-          # Reescreve o arquivo Casks/carteiro.rb com os novos dados
           cat << EOF > Casks/carteiro.rb
           cask "carteiro" do
             version "${VERSION}"
