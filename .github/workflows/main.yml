@@ -233,10 +233,8 @@ jobs:
           cd /tmp/carteiro_releases
           git pull --rebase origin main || true
 
-          # Apaga tudo do repositório público, EXCETO o .git, o README.md e o carteiro.png
           find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name 'README.md' ! -name 'carteiro.png' -exec rm -rf {} +
 
-          # Copia todos os instaladores, zip, appimage, deb, rpm, tar.gz e executáveis avulsos (.exe)
           find /tmp/all-artifacts -type f \( \
             -iname "*.dmg" -o \
             -iname "*.zip" -o \
@@ -284,6 +282,11 @@ jobs:
     if: always() && needs.check-version.result == 'success'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout private repository to read package.json
+        uses: actions/checkout@v4
+        with:
+          path: private-repo
+
       - name: Checkout Homebrew Tap Repository
         uses: actions/checkout@v4
         with:
@@ -296,7 +299,9 @@ jobs:
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |
           set -euo pipefail
-          VERSION="${{ needs.check-version.outputs.version }}"
+
+          # Lê a versão diretamente da pasta do repositório privado clonado com segurança
+          VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('private-repo/package.json', 'utf8')); console.log(pkg.version);")
           TAG="app-v${VERSION}"
 
           echo "Buscando URLs e baixando DMGs diretamente da release ${TAG} para cálculo de SHA256..."
