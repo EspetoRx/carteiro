@@ -78,13 +78,14 @@
   vertical-align: middle;
 }
 
-.test-badge-success {
-  background: #2e7d32;
-  color: #ffffff;
-}
-
+.test-badge-success,
 .test-badge-error {
-  background: #c62828;
+  background: rgba(
+    230,
+    40,
+    40,
+    1
+  ); /* Changed from #c62828 to rgba for better customization */
   color: #ffffff;
 }
 
@@ -215,4 +216,26 @@
   color: #ef4444 !important; /* Vermelho para variáveis não encontradas ou desabilitadas */
   font-weight: bold !important;
   text-decoration: underline wavy #ef4444 !important;
+}
+
+.tabs .cookie-manager-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  min-width: 36px;
+  margin-left: auto;
+  padding: 4px !important;
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+
+.tabs .cookie-manager-shortcut:hover {
+  border-color: #0e639c !important;
+  color: var(--text-main);
+}
+
+.cookie-manager-shortcut__count {
+  font-size: 10px;
 }

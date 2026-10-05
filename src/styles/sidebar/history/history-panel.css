@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -206,4 +206,14 @@
   width: 100%;
   overflow-x: hidden; /* Evita rolagem horizontal indesejada */
   box-sizing: border-box;
+}
+
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 5px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
+.text-title {
+  font-weight: bolder;
 }

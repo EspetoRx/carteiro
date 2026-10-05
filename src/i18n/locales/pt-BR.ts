@@ -155,7 +155,7 @@ const ptBR: Record<MessageKey, string> = {
   "file.notSavedThisSession": "Nenhum salvamento nesta sessão",
   "sidebar.workspaces": "Workspaces",
   "sidebar.environments": "Ambientes",
-  "sidebar.flows": "Execuções e Flows",
+  "sidebar.flows": "Flows",
   "sidebar.history": "Histórico",
 
   "collection.title": "Coleção",
@@ -165,7 +165,7 @@ const ptBR: Record<MessageKey, string> = {
   "collection.empty":
     "Sua coleção está vazia. Crie uma nova requisição ou importe uma para começar.",
 
-  "envPanel.title": "Ambientes e Variáveis",
+  "envPanel.title": "Variáveis",
   "envPanel.variable": "VARIÁVEL",
   "envPanel.value": "VALOR",
   "envPanel.keyPlaceholder": "chave",
@@ -175,7 +175,7 @@ const ptBR: Record<MessageKey, string> = {
   "envPanel.empty":
     "Selecione um ambiente para ver e gerenciar suas variáveis. Você também pode definir uma URL base para este ambiente usando {{ baseUrl }}.",
 
-  "flowList.title": "EXECUÇÕES E FLOWS",
+  "flowList.title": "FLOWS",
   "flowList.import": "Importar Flow",
   "flowList.new": "Novo Flow",
   "flowList.deleteFlow": "Excluir flow",

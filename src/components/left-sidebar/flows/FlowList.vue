@@ -5,6 +5,7 @@ import type { Flow } from "../../../types/flow";
 import type { Tab } from "../../../types/tab";
 import { getCollectionColor } from "../../../utils/collectionColors";
 import { useI18n } from "../../../i18n";
+import { PhDownload, PhPlay, PhPlus } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -68,21 +69,27 @@ function closeDeleteModal() {
 <template>
   <div class="flows-list-container">
     <div class="flows-list-header">
-      <span class="flows-list-title">{{ t("flowList.title") }}</span>
+      <span class="panel-title">
+        <span class="linha-alinhada text-title"
+          ><PhPlay :size="20" weight="bold"></PhPlay>
+          <span class="flows-list-title">{{ t("flowList.title") }}</span></span
+        ></span
+      >
+
       <div class="flows-header-actions">
         <button
           class="flow-action-button secondary"
           :title="t('flowList.import')"
           @click="$emit('import')"
         >
-          📂
+          <PhDownload :size="18" weight="bold"></PhDownload>
         </button>
         <button
           class="flow-action-button primary"
           :title="t('flowList.new')"
           @click="$emit('create')"
         >
-          +
+          <PhPlus :size="18" weight="bold"></PhPlus>
         </button>
       </div>
     </div>
@@ -145,133 +152,4 @@ function closeDeleteModal() {
 
 <style>
 @import "../../../styles/sidebar/flows-panel.css";
-
-.flows-list-items {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  overflow-y: auto;
-  padding: 4px;
-}
-
-.flow-list-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px;
-  cursor: pointer;
-  border-left: 3px solid transparent;
-  transition: background-color 0.15s ease;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.flow-item-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow: hidden;
-  flex: 1;
-  min-width: 0;
-}
-
-.flow-item-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1;
-  min-width: 0;
-}
-
-.flow-delete-icon-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  opacity: 0.7;
-  font-size: 12px;
-  font-weight: bold;
-  padding: 4px 8px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: inherit;
-}
-
-.flow-delete-icon-btn:hover {
-  opacity: 1;
-  background-color: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-}
-
-/* Estilos do Modal de Confirmação */
-.flow-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.flow-modal-content {
-  background-color: #1e1e1e;
-  border: 1px solid #333;
-  border-radius: 6px;
-  padding: 20px;
-  width: 320px;
-  max-width: 90%;
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-}
-
-.flow-modal-content h3 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.flow-modal-content p {
-  margin-bottom: 20px;
-  font-size: 14px;
-  color: #ccc;
-  word-break: break-word;
-}
-
-.flow-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.flow-modal-btn {
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
-  border: none;
-}
-
-.flow-modal-btn.secondary {
-  background-color: #333;
-  color: #ccc;
-}
-
-.flow-modal-btn.secondary:hover {
-  background-color: #444;
-  color: #fff;
-}
-
-.flow-modal-btn.danger {
-  background-color: #ef4444;
-  color: #fff;
-}
-
-.flow-modal-btn.danger:hover {
-  background-color: #dc2626;
-}
 </style>

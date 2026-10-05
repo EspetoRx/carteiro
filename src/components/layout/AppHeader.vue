@@ -7,7 +7,6 @@ import type { HistoryItem } from "../../types/sidebar";
 import { useI18n, type Locale } from "../../i18n";
 import {
   PhCookie,
-  PhDesk,
   PhExport,
   PhFile,
   PhFileDoc,
@@ -35,6 +34,7 @@ import {
   PhGlobe,
   PhCheck,
   PhFolderOpen,
+  PhDesk,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
 
@@ -848,7 +848,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           @click.stop="toggleMenu('env-selector')"
         >
           <span class="linha-alinhada-2">
-            <span class="ws-icon"><PhDesk :size="18"></PhDesk></span>
+            <span class="ws-icon"><PhPassword :size="18"></PhPassword></span>
             <span class="ws-name">{{ activeEnvName }}</span>
           </span>
           <span class="ws-chevron">▾</span>
@@ -865,7 +865,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             @click="run(() => emit('select-env', ''))"
           >
             <span class="menu-icon" v-if="hasActiveEnv"
-              ><PhDesk :size="18"></PhDesk
+              ><PhPassword :size="18"></PhPassword
             ></span>
             <span v-else><PhCheck :size="18"></PhCheck></span>
             <span>{{ t("env.none") }}</span>
@@ -879,7 +879,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             @click="run(() => emit('select-env', env.id))"
           >
             <span class="menu-icon" v-if="env.id != activeEnvId"
-              ><PhDesk :size="18"></PhDesk
+              ><PhPassword :size="18"></PhPassword
             ></span>
             <span v-else class="menu-icon"><PhCheck :size="18"></PhCheck></span>
             <span>{{ env.name }}</span>
@@ -894,7 +894,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           type="button"
           @click.stop="toggleMenu('workspace-selector')"
         >
-          <span class="ws-icon"><PhFolderOpen :size="18"></PhFolderOpen></span>
+          <span class="ws-icon"><PhDesk :size="18"></PhDesk></span>
           <span class="ws-name">{{ activeWorkspaceName }}</span>
           <span class="ws-chevron">▾</span>
         </button>
@@ -914,9 +914,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             <span class="menu-icon" v-if="ws.id === activeWorkspaceId"
               ><PhCheck :size="18"></PhCheck
             ></span>
-            <span v-else class="menu-icon"
-              ><PhFolderOpen :size="18"></PhFolderOpen
-            ></span>
+            <span v-else class="menu-icon"><PhDesk :size="18"></PhDesk></span>
             <span>{{ ws.name }}</span>
           </button>
         </div>

@@ -3,6 +3,7 @@
 import { ref } from "vue";
 import { useEnvironmentActions } from "../../../composables/useEnvironmentActions";
 import { useI18n } from "../../../i18n";
+import { PhBracketsCurly, PhPassword, PhPlus } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 const { openModal, importEnvironmentFromFile } = useEnvironmentActions();
@@ -18,19 +19,43 @@ function triggerFileInput() {
   isMenuOpen.value = false;
   importEnvironmentFromFile();
 }
+
+const emit = defineEmits<{
+  (e: "add-variable"): void;
+}>();
 </script>
 
 <template>
   <div class="panel-header">
-    <span class="panel-title">{{ t("envPanel.title") }}</span>
+    <span class="panel-title">
+      <span class="linha-alinhada text-title"
+        ><PhBracketsCurly :size="20" weight="bold"></PhBracketsCurly
+        >{{ t("envPanel.title") }}</span
+      >
+    </span>
 
-    <div class="plus-dropdown-wrapper">
+    <div class="action-buttons">
+      <button
+        class="action-btn"
+        :title="t('env.addVariable')"
+        @click="$emit('add-variable')"
+      >
+        <span class="linha-alinhada">
+          <PhBracketsCurly :size="18" weight="regular"></PhBracketsCurly>
+          <PhPlus :size="14" weight="regular"></PhPlus>
+        </span>
+      </button>
+    </div>
+    <!-- <div class="plus-dropdown-wrapper">
       <button
         class="icon-btn"
         title="Opções de Ambiente"
         @click="isMenuOpen = !isMenuOpen"
       >
-        +
+        <span class="linha-alinhada">
+          <PhPassword :size="18" weight="bold"></PhPassword>
+          <PhPlus :size="14" weight="bold"></PhPlus>
+        </span>
       </button>
 
       <div
@@ -71,7 +96,7 @@ function triggerFileInput() {
           <span>{{ t("env.import") }}</span>
         </button>
       </div>
-    </div>
+    </div> -->
   </div>
 </template>
 

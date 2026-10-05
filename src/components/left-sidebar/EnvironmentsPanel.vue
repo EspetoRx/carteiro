@@ -2,8 +2,8 @@
 import type { Environment } from "../../types/sidebar";
 import { useEnvironments } from "../../composables/useEnvironments";
 import EnvironmentHeader from "./environments/EnvironmentHeader.vue";
-import EnvironmentSelector from "./environments/EnvironmentSelector.vue";
 import EnvironmentVariablesList from "./environments/EnvironmentVariablesList.vue";
+import { ref } from "vue";
 
 defineProps<{
   environments?: Environment[];
@@ -20,19 +20,24 @@ function handleSelectEnv(id: string) {
   activeEnvId.value = id;
   emit("select-env", id);
 }
+
+const isAddVariableTouched = ref(false);
+
+function handleAddVariable() {
+  isAddVariableTouched.value = true;
+  setTimeout(() => {
+    isAddVariableTouched.value = false;
+  }, 100);
+}
 </script>
 
 <template>
   <div class="panel-container">
-    <EnvironmentHeader />
-    <EnvironmentSelector
-      :environments="environments"
-      :active-env-id="activeEnvId"
-      @select-env="handleSelectEnv"
-    />
+    <EnvironmentHeader @add-variable="handleAddVariable" />
     <EnvironmentVariablesList
       :environments="environments"
       :active-env-id="activeEnvId"
+      :dispatch-add-variable="isAddVariableTouched"
     />
   </div>
 </template>

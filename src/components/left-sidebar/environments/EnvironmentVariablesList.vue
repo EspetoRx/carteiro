@@ -1,20 +1,34 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import type { Environment } from "../../../types/sidebar";
 import { useEnvironments } from "../../../composables/useEnvironments";
 import { useI18n } from "../../../i18n";
+import { PhTrashSimple } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
 const props = defineProps<{
   environments: Environment[];
   activeEnvId: string;
+  dispatchAddVariable: boolean;
 }>();
 
 const { addVariable, deleteVariable } = useEnvironments();
 
 const activeEnvironment = computed(() =>
   props.environments.find((e) => e.id === props.activeEnvId),
+);
+
+watch(
+  () => props.dispatchAddVariable,
+  (newDispatchVariable) => {
+    if (newDispatchVariable) {
+      var value = props.environments.find((e) => e.id === props.activeEnvId);
+      if (value) {
+        addVariable(value.id);
+      }
+    }
+  },
 );
 </script>
 
@@ -47,7 +61,7 @@ const activeEnvironment = computed(() =>
           :title="t('envPanel.removeVariable')"
           @click="deleteVariable(activeEnvironment.id, v.id)"
         >
-          ✕
+          <PhTrashSimple :size="14" weight="regular"></PhTrashSimple>
         </button>
       </div>
 

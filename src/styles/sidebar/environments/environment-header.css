@@ -1,14 +1,18 @@
 /* src/styles/sidebar/environments/environment-header.css */
 .panel-header {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border-color);
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-color, #3c3c3c);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted, #aaa);
+  height: 22px;
 }
 .panel-title {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -108,7 +112,7 @@ html[data-theme="light"] .form-box {
 html[data-theme="light"] .select-input {
   background: #ffffff !important;
 }
-.action-btn {
+/* .action-btn {
   flex-shrink: 0;
   background: #0e639c;
   color: white;
@@ -125,7 +129,7 @@ html[data-theme="light"] .select-input {
 }
 .action-btn:not(:disabled):hover {
   background: #1177bb;
-}
+} */
 .cancel-btn {
   flex-shrink: 0;
   background: transparent;
@@ -148,4 +152,37 @@ html[data-theme="light"] .cancel-btn:hover {
   background: #e9eef2 !important;
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
+}
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 5px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
+.text-title {
+  font-weight: bolder;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+}
+.action-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #aaa);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.action-btn {
+  color: var(--text-main);
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.action-btn:hover {
+  background: #2a2d2e;
+  color: var(--text-main);
 }

@@ -154,7 +154,7 @@ const ja: Record<MessageKey, string> = {
   "file.notSavedThisSession": "このセッションでは未保存",
   "sidebar.workspaces": "ワークスペース",
   "sidebar.environments": "環境",
-  "sidebar.flows": "実行とフロー",
+  "sidebar.flows": "フロー",
   "sidebar.history": "履歴",
 
   "collection.title": "コレクション",
@@ -164,7 +164,7 @@ const ja: Record<MessageKey, string> = {
   "collection.empty":
     "コレクションは空です。新しいリクエストを作成するか、インポートして始めましょう。",
 
-  "envPanel.title": "環境と変数",
+  "envPanel.title": "変数",
   "envPanel.variable": "変数",
   "envPanel.value": "値",
   "envPanel.keyPlaceholder": "キー",
@@ -174,7 +174,7 @@ const ja: Record<MessageKey, string> = {
   "envPanel.empty":
     "環境を選択すると、その変数を表示・管理できます。{{ baseUrl }} を使って、この環境のベース URL を設定することもできます。",
 
-  "flowList.title": "実行とフロー",
+  "flowList.title": "フロー",
   "flowList.import": "フローをインポート",
   "flowList.new": "新規フロー",
   "flowList.deleteFlow": "フローを削除",

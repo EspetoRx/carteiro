@@ -149,7 +149,7 @@ const zhCN: Record<MessageKey, string> = {
   "file.notSavedThisSession": "本次会话尚未保存",
   "sidebar.workspaces": "工作区",
   "sidebar.environments": "环境",
-  "sidebar.flows": "运行与流程",
+  "sidebar.flows": "流程",
   "sidebar.history": "历史记录",
 
   "collection.title": "集合",
@@ -158,7 +158,7 @@ const zhCN: Record<MessageKey, string> = {
   "collection.paste": "在根目录粘贴请求",
   "collection.empty": "您的集合为空。新建或导入一个请求即可开始。",
 
-  "envPanel.title": "环境与变量",
+  "envPanel.title": "变量",
   "envPanel.variable": "变量",
   "envPanel.value": "值",
   "envPanel.keyPlaceholder": "键",
@@ -168,7 +168,7 @@ const zhCN: Record<MessageKey, string> = {
   "envPanel.empty":
     "选择一个环境以查看和管理其变量。您也可以使用 {{ baseUrl }} 为该环境设置基础 URL。",
 
-  "flowList.title": "运行与流程",
+  "flowList.title": "流程",
   "flowList.import": "导入流程",
   "flowList.new": "新建流程",
   "flowList.deleteFlow": "删除流程",
