@@ -554,6 +554,17 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .on_window_event(|_window, _event| {
+            #[cfg(target_os = "linux")]
+            if matches!(
+                _event,
+                tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(true)
+            ) {
+                if let Err(error) = _window.set_decorations(false) {
+                    eprintln!("Unable to disable Linux window decorations: {error}");
+                }
+            }
+        })
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
                 window.set_decorations(false)?;
