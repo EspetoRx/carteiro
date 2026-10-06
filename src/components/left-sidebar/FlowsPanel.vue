@@ -86,11 +86,9 @@ watch(
 
 watch(
   () => [props.activeWorkspaceId, props.initialFlowId],
-  ([, newFlowId]) => {
+  ([, activeFlowId]) => {
     selectedFlowId.value =
-      flows.value.find((flow) => flow.id === newFlowId)?.id ||
-      flows.value[0]?.id ||
-      null;
+      flows.value.find((flow) => flow.id === activeFlowId)?.id ?? null;
   },
   { immediate: true },
 );
@@ -119,7 +117,9 @@ function removeFlow(flowId: string) {
   if (!workspace.value) return;
   workspace.value.flows = flows.value.filter((flow) => flow.id !== flowId);
   unregisterFileSessionsByOwner(flowId);
-  selectedFlowId.value = workspace.value.flows[0]?.id || null;
+  selectedFlowId.value =
+    workspace.value.flows.find((flow) => flow.id === props.initialFlowId)?.id ??
+    null;
 }
 
 async function executeFlow() {
@@ -142,6 +142,8 @@ async function triggerImportFlow() {
     flows.value.find((flow) => flow.id === newFlow.id) || newFlow,
     importedFile.path,
     importedFile.autoSave,
+    undefined,
+    workspace.value.id,
   );
   selectedFlowId.value = newFlow.id;
   emit("open-flow", newFlow.id);

@@ -1,4 +1,5 @@
 .tabs-shell {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -27,7 +28,9 @@
 }
 
 .tabs-progress {
-  position: relative;
+  position: absolute;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 2px;
   background: rgba(255, 255, 255, 0.04);
@@ -405,4 +408,15 @@ html[data-theme="light"] .tab-title-input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.tab-method-badge.environment {
+  color: #c792ea;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+html[data-theme="light"] .tab-method-badge.environment {
+  color: #7e22ce;
 }

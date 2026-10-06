@@ -3,7 +3,7 @@
 import { ref, computed } from "vue";
 import type { HistoryItem } from "../../types/sidebar";
 import { useI18n } from "../../i18n";
-import { PhTrashSimple, PhClock } from "@phosphor-icons/vue";
+import { PhTrashSimple, PhClock, PhX } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -25,6 +25,7 @@ const filteredHistory = computed(() => {
   return props.history.filter(
     (item) =>
       (item.title || "").toLowerCase().includes(q) ||
+      (item.flowName || "").toLowerCase().includes(q) ||
       item.url.toLowerCase().includes(q) ||
       item.method.toLowerCase().includes(q),
   );
@@ -99,6 +100,9 @@ function formatTime(timestamp: number): string {
             <span class="history-title" :title="item.title || item.url">
               {{ item.title || item.url || t("history.untitled") }}
             </span>
+            <span v-if="item.flowName" class="history-flow">
+              {{ t("history.fromFlow", { name: item.flowName }) }}
+            </span>
           </div>
           <span class="time-text">{{ formatTime(item.timestamp) }}</span>
           <button
@@ -106,7 +110,7 @@ function formatTime(timestamp: number): string {
             :title="t('history.remove')"
             @click.stop="emit('delete', item.id)"
           >
-            ✕
+            <PhX :size="12" weight="bold" aria-hidden="true" />
           </button>
         </div>
       </div>

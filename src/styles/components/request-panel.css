@@ -218,24 +218,125 @@
   text-decoration: underline wavy #ef4444 !important;
 }
 
-.tabs .cookie-manager-shortcut {
+.tabs-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.tabs .cookie-manager-shortcut,
+.tabs .panel-layout-toggle,
+.tabs .tabs-expand-shortcut {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   width: 36px;
   min-width: 36px;
-  margin-left: auto;
   padding: 4px !important;
   border-radius: 4px;
   color: var(--text-muted);
 }
 
-.tabs .cookie-manager-shortcut:hover {
+.tabs .cookie-manager-shortcut:hover,
+.tabs .panel-layout-toggle:hover,
+.tabs .panel-layout-toggle[aria-pressed="true"],
+.tabs .tabs-expand-shortcut:hover {
   border-color: #0e639c !important;
   color: var(--text-main);
 }
 
 .cookie-manager-shortcut__count {
   font-size: 10px;
+}
+
+.tabs-list {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  overflow-y: hidden;
+}
+
+.tabs-measure-list {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tabs-list > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.tabs-measure-list > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.tabs-actions {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.tabs .tabs-expand-shortcut {
+  flex: 0 0 30px;
+  width: 30px;
+  min-width: 30px;
+}
+
+.tabs {
+  position: relative;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.tabs-expand-menu {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-card);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.tabs-expand-menu--left {
+  right: auto;
+  left: 0;
+}
+
+.tabs .tabs-expand-menu > button {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-main);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabs .tabs-expand-menu > button:hover,
+.tabs .tabs-expand-menu > button.active {
+  background: rgba(14, 99, 156, 0.2);
+  color: var(--text-main);
 }

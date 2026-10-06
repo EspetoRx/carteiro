@@ -1,5 +1,6 @@
 <!-- src/components/layout/LeftSidebar.vue -->
 <script setup lang="ts">
+import { onUnmounted, ref } from "vue";
 import type {
   LeftSidebarTab,
   HistoryItem,
@@ -23,6 +24,12 @@ import {
 } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
+
+const sidebarContentWidth = ref(260);
+const minimumSidebarContentWidth = 180;
+const maximumSidebarContentWidth = 480;
+let resizeStartX = 0;
+let resizeStartWidth = sidebarContentWidth.value;
 
 const props = defineProps<{
   activeTab: LeftSidebarTab;
@@ -69,6 +76,7 @@ const emit = defineEmits<{
     payload: { workspaceId: string; requestId: string },
   ): void;
   (e: "select-env", id: string): void;
+  (e: "open-environment", id: string): void;
   (e: "open-flow", flowId: string): void;
   (
     e: "import-workspace",
@@ -90,10 +98,70 @@ function handleIconClick(tab: LeftSidebarTab) {
 function toggleSidebar() {
   emit("update:isOpen", !props.isOpen);
 }
+
+function clampSidebarWidth(width: number) {
+  return Math.min(
+    getMaximumSidebarContentWidth(),
+    Math.max(minimumSidebarContentWidth, width),
+  );
+}
+
+function getMaximumSidebarContentWidth() {
+  return Math.min(
+    maximumSidebarContentWidth,
+    Math.max(minimumSidebarContentWidth, window.innerWidth - 60),
+  );
+}
+
+function resizeSidebar(event: PointerEvent) {
+  sidebarContentWidth.value = clampSidebarWidth(
+    resizeStartWidth + event.clientX - resizeStartX,
+  );
+}
+
+function stopResizing() {
+  window.removeEventListener("pointermove", resizeSidebar);
+  window.removeEventListener("pointerup", stopResizing);
+  window.removeEventListener("pointercancel", stopResizing);
+}
+
+function startResizing(event: PointerEvent) {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  resizeStartX = event.clientX;
+  resizeStartWidth = sidebarContentWidth.value;
+  window.addEventListener("pointermove", resizeSidebar);
+  window.addEventListener("pointerup", stopResizing);
+  window.addEventListener("pointercancel", stopResizing);
+}
+
+function handleResizeKeydown(event: KeyboardEvent) {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  const delta = event.key === "ArrowRight" ? 16 : -16;
+  sidebarContentWidth.value = clampSidebarWidth(
+    sidebarContentWidth.value + delta,
+  );
+}
+
+function handleViewportResize() {
+  sidebarContentWidth.value = clampSidebarWidth(sidebarContentWidth.value);
+}
+
+window.addEventListener("resize", handleViewportResize);
+
+onUnmounted(() => {
+  stopResizing();
+  window.removeEventListener("resize", handleViewportResize);
+});
 </script>
 
 <template>
-  <aside class="left-sidebar-container" :class="{ collapsed: !isOpen }">
+  <aside
+    class="left-sidebar-container"
+    :class="{ collapsed: !isOpen }"
+    :style="{ '--sidebar-content-width': `${sidebarContentWidth}px` }"
+  >
     <div class="sidebar-icon-bar">
       <div class="icon-bar-top">
         <button
@@ -151,6 +219,18 @@ function toggleSidebar() {
     </div>
 
     <div v-if="isOpen" class="sidebar-content-panel">
+      <div
+        class="sidebar-resize-handle"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize sidebar"
+        :aria-valuenow="sidebarContentWidth"
+        aria-valuemin="180"
+        :aria-valuemax="getMaximumSidebarContentWidth()"
+        tabindex="0"
+        @pointerdown="startResizing"
+        @keydown="handleResizeKeydown"
+      ></div>
       <WorkspacesPanel
         v-if="activeTab === 'workspaces'"
         :workspaces="workspaces"
@@ -176,6 +256,7 @@ function toggleSidebar() {
         :environments="environments"
         :active-env-id="activeEnvId"
         @select-env="emit('select-env', $event)"
+        @open-environment="emit('open-environment', $event)"
       />
 
       <FlowsPanel

@@ -13,6 +13,8 @@ export interface HistoryItem {
   method: HttpMethod;
   url: string;
   title?: string;
+  flowName?: string;
+  flowId?: string;
   timestamp: number;
   status?: number;
   duration?: number;
@@ -51,6 +53,7 @@ export interface EnvironmentVariable {
   key: string;
   value: string;
   enabled: boolean;
+  show?: boolean;
 }
 
 export interface Environment {

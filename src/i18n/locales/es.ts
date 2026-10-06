@@ -37,15 +37,50 @@ const es: Record<MessageKey, string> = {
   "docs.next": "Siguiente tema",
   "docs.clearSearch":
     "Cambia la búsqueda o borra el filtro para ver todos los temas.",
+  "docs.testsDownloadsTitle": "Descargar ejemplos de solicitudes y workspaces",
+  "docs.testsDownloadsDescription":
+    "Elige un ejemplo para abrir el diálogo de guardado. El conjunto incluye 10 solicitudes .creq independientes con APIs públicas, un entorno .cenv con variables compartidas y workspaces de prueba .cwsk.",
+  "docs.testsDownloads.httpMethods": "Métodos HTTP y flujo secuencial",
+  "docs.testsDownloads.environment": "Métodos HTTP con variables de entorno",
+  "docs.testsDownloads.cookieManager": "Workspace de prueba de Cookie Manager",
+  "docs.testsDownloads.responseFiles": "Pruebas de archivos de respuesta",
+  "docs.downloads.jsonPlaceholder":
+    "JSONPlaceholder - Consultar una publicación",
+  "docs.downloads.httpbin": "httpbin - Inspeccionar parámetros",
+  "docs.downloads.postmanEcho": "Postman Echo - Enviar JSON",
+  "docs.downloads.dummyJson": "DummyJSON - Consultar producto",
+  "docs.downloads.github": "GitHub API - Consultar repositorio",
+  "docs.downloads.openMeteo": "Open-Meteo - Pronóstico actual",
+  "docs.downloads.dogCeo": "Dog CEO - Imagen aleatoria",
+  "docs.downloads.agify": "Agify - Estimar edad por nombre",
+  "docs.downloads.pokeApi": "PokéAPI - Consultar Pokémon",
+  "docs.downloads.catFact": "Cat Fact - Dato aleatorio",
+  "docs.downloads.environment":
+    "Entorno para ejemplos de APIs públicas (.cenv)",
+  "docs.downloadError": "No se pudo descargar el archivo de documentación.",
 
   "file.newRequest": "Nueva solicitud",
+  "file.pasteRequest": "Pegar solicitud desde código...",
+  "request.pasteCode.title": "Pegar código de solicitud",
+  "request.pasteCode.description":
+    "Pega un fragmento de cURL, HTTPie, wget o cualquier lenguaje y biblioteca compatible.",
+  "request.pasteCode.placeholder": "Pega aquí el código de la solicitud...",
+  "request.pasteCode.detected": "Formato detectado: {language}",
+  "request.pasteCode.error":
+    "No se encontró una URL HTTP o HTTPS en este código.",
+  "request.pasteCode.cancel": "Cancelar",
+  "request.pasteCode.create": "Crear solicitud",
   "file.closeRequest": "Cerrar solicitud",
-  "file.closeAll": "Cerrar las demás solicitudes",
+  "file.closeAll": "Cerrar Todas las Solicitudes",
+  "tabs.closeAll": "Cerrar todas las pestañas",
   "file.open": "Abrir solicitud(es)...",
   "file.save": "Guardar solicitud",
   "file.saveMultiple": "Guardar varias solicitudes en una carpeta...",
   "file.saveToCollection": "Guardar en la colección",
   "cookies.open": "Administrador de cookies...",
+  "tabs.expand": "Mostrar todas las pestañas de la solicitud",
+  "layout.switchToHorizontal": "Mostrar solicitud y respuesta en paralelo",
+  "layout.switchToVertical": "Apilar paneles de solicitud y respuesta",
   "cookies.title": "Administrador de cookies",
   "cookies.subtitle":
     "Consulta y administra las cookies capturadas en respuestas HTTP.",
@@ -76,6 +111,10 @@ const es: Record<MessageKey, string> = {
   "ws.import": "Importar workspace (.cwsk)",
   "ws.export": "Exportar workspace activo (.cwsk)",
   "ws.delete": "Eliminar workspace activo",
+  "ws.next": "Workspace siguiente",
+  "ws.previous": "Workspace anterior",
+  "ws.exportAny": "Exportar workspace",
+  "ws.deleteAny": "Eliminar workspace",
   "ws.select": "Seleccionar workspace",
 
   "env.new": "Nuevo entorno...",
@@ -103,6 +142,7 @@ const es: Record<MessageKey, string> = {
   "history.noResults": "No se encontraron resultados.",
   "history.filter": "Filtrar historial...",
   "history.untitled": "Solicitud sin título",
+  "history.fromFlow": "Flujo: {name}",
   "history.noUrl": "Sin URL",
 
   "view.fullScreen": "Entrar en pantalla completa",
@@ -133,10 +173,33 @@ const es: Record<MessageKey, string> = {
   "file.autoSavePrompt":
     "Se abrió {name}. ¿Quieres habilitar el guardado automático en este archivo? Si se desactiva, los cambios quedan solo en la memoria de la aplicación y el archivo no se modifica.",
   "file.autoSaveEnable": "Habilitar guardado automático",
+  "fileRecovery.title": "No se pudieron reabrir algunos archivos",
+  "fileRecovery.description":
+    "Elige si deseas mantener cada estructura en la memoria interna de Carteiro o descartarla.",
+  "fileRecovery.keep": "Mantener en memoria",
+  "fileRecovery.discard": "Descartar",
+  "fileRecovery.kind.request": "Solicitud",
+  "fileRecovery.kind.workspace": "Workspace",
+  "fileRecovery.kind.environment": "Entorno",
+  "fileRecovery.kind.flow": "Flow",
   "file.autoSaveKeepMemory": "Mantener solo en memoria",
   "file.autoSaveToggleOn": "Habilitar guardado automático para {name}",
   "file.autoSaveToggleOff": "Deshabilitar guardado automático para {name}",
   "file.saveNow": "Guardar {name} ahora",
+  "file.closeFile": "Cerrar {name}",
+  "file.closeTitle": "Cerrar archivo",
+  "file.closeSavePrompt":
+    "{name} tiene cambios sin guardar. ¿Quieres guardarlos en el archivo antes de cerrar?",
+  "file.closeMemoryPrompt":
+    "¿Quieres quitar {name} de la memoria de la aplicación o mantenerlo en memoria?",
+  "file.closeSaveChanges": "Guardar cambios",
+  "file.closeWithoutSaving": "No guardar",
+  "file.removeFromMemory": "Quitar de la memoria",
+  "file.keepInMemory": "Mantener en memoria",
+  "file.closeSaveFailed":
+    "No se pudieron guardar los cambios. Inténtalo de nuevo o elige no guardar.",
+  "file.closeRemoveFailed":
+    "Este elemento no se puede quitar de la memoria ahora.",
   "file.alreadyOpen": "El archivo {name} ya está abierto.",
   "file.alreadyOpenTitle": "Archivo ya abierto",
   "common.close": "Cerrar",
@@ -173,6 +236,9 @@ const es: Record<MessageKey, string> = {
   "envPanel.valuePlaceholder": "valor",
   "envPanel.removeVariable": "Quitar variable",
   "envPanel.addVariable": "+ Añadir variable",
+  "envPanel.hideValue": "Ocultar valor",
+  "envPanel.showValue": "Mostrar valor",
+  "envPanel.openInTab": "Abrir las variables del entorno en una pestaña",
   "envPanel.empty":
     "Selecciona un entorno para ver y gestionar sus variables. También puedes definir una URL base para este entorno usando {{ baseUrl }}.",
 
@@ -198,6 +264,23 @@ const es: Record<MessageKey, string> = {
   "modal.renameEnvironment": "Renombrar entorno",
   "modal.importConflict":
     'Ya existe un entorno llamado "{name}". Elige un nuevo nombre para importarlo.',
+  "modal.renameBeforeImport": "Renombrar antes de importar",
+  "modal.workspaceImportConflict":
+    "Ya existe un workspace o entorno con el mismo nombre. Elige nombres nuevos para continuar.",
+  "modal.workspaceNameLabel": "Nombre del workspace",
+  "modal.environmentNameLabel": 'Nuevo nombre para el entorno "{name}"',
+  "modal.workspaceDuplicate": "Ya existe un workspace con este nombre.",
+  "modal.createWorkspace": "Crear workspace",
+  "modal.createWorkspaceDescription":
+    "Escribe un nombre para tu nueva colección de solicitudes.",
+  "modal.workspaceNamePlaceholder": "Nombre del workspace...",
+  "modal.duplicateNamesTitle": "Se encontraron nombres duplicados",
+  "modal.duplicateNamesMessage":
+    "La aplicación encontró nombres repetidos. Cambia el nombre de todos los elementos indicados para continuar.",
+  "modal.duplicateWorkspaceLabel": 'Nuevo nombre para el workspace "{name}"',
+  "modal.duplicateEnvironmentLabel": 'Nuevo nombre para el entorno "{name}"',
+  "modal.duplicateNameRequired":
+    "Este nombre sigue duplicado. Introduce un nombre único.",
 
   "modal.newEnvironment": "Nuevo entorno",
   "modal.addVariable": "Añadir variable",
@@ -231,6 +314,7 @@ const es: Record<MessageKey, string> = {
   "native.menu-appearance": "Apariencia",
   "native.menu-language": "Idioma",
   "native.new-request": "Nueva solicitud",
+  "native.paste-request": "Pegar solicitud desde código...",
   "native.close-request": "Cerrar solicitud",
   "native.close-all-requests": "Cerrar las demás solicitudes",
   "native.open-request": "Abrir solicitud(es)...",

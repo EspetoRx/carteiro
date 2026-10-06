@@ -15,6 +15,8 @@ import {
   PhFolderOpen,
   PhLightning,
   PhTrash,
+  PhX,
+  PhPlus,
 } from "@phosphor-icons/vue";
 
 type SiblingEntry =
@@ -160,7 +162,7 @@ onBeforeUnmount(() => {
           @click="emit('create-folder', folder.id)"
         >
           <span class="linha-alinhada-3">
-            <PhFolder :size="14"></PhFolder>+</span
+            <PhFolder :size="14"></PhFolder><PhPlus :size="12" aria-hidden="true" /></span
           >
         </button>
         <button
@@ -169,7 +171,7 @@ onBeforeUnmount(() => {
           @click="emit('create-request', folder.id)"
         >
           <span class="linha-alinhada-3">
-            <PhLightning :size="14"></PhLightning>+</span
+            <PhLightning :size="14"></PhLightning><PhPlus :size="12" aria-hidden="true" /></span
           >
         </button>
         <button
@@ -179,7 +181,7 @@ onBeforeUnmount(() => {
             emit('delete-folder', { folderId: folder.id, name: folder.name })
           "
         >
-          ×
+          <PhX :size="12" weight="bold" aria-hidden="true" />
         </button>
       </div>
     </div>

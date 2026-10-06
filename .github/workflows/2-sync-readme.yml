@@ -35,9 +35,10 @@ jobs:
 
           cp README.md /tmp/carteiro_releases/README.md
           cp src/assets/carteiro.png /tmp/carteiro_releases/carteiro.png
+          cp carteiro-wordmark.png /tmp/carteiro_releases/carteiro-wordmark.png
 
           cd /tmp/carteiro_releases
-          git add README.md carteiro.png
+          git add README.md carteiro.png carteiro-wordmark.png
 
           if git diff --cached --quiet; then
             echo "README and logo already up to date; skipping push."

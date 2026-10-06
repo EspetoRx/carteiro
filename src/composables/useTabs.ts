@@ -132,6 +132,16 @@ export function useTabs() {
       }
     }
 
+    if (overrides?.environmentId) {
+      const existingEnvironmentTab = tabs.value.find(
+        (tab) => tab.environmentId === overrides.environmentId,
+      );
+      if (existingEnvironmentTab) {
+        activeTabId.value = existingEnvironmentTab.id;
+        return existingEnvironmentTab;
+      }
+    }
+
     const newTab = { ...createEmptyTab(), ...overrides };
     tabs.value.push(newTab);
     activeTabId.value = newTab.id;

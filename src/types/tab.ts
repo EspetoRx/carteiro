@@ -29,4 +29,5 @@ export interface Tab {
   workspaceId?: string; // Workspace ao qual a aba pertence, quando originada da collection
   savedRequestId?: string; // ID da requisição salva na Collection, se houver
   flowId?: string;
+  environmentId?: string;
 }

@@ -2,13 +2,21 @@
 import { ref, computed } from "vue";
 import type { Tab } from "../../types/tab";
 import {
+  CODE_TARGETS,
   generateCodeSnippet,
+  generateFlowCodeSnippet,
+  type CodeRequest,
   type CodeLanguage,
 } from "../../utils/codeGenerators";
 import { useEnvironments } from "../../composables/useEnvironments";
+import type { Flow } from "../../types/flow";
+import { PhCheck, PhCode, PhX } from "@phosphor-icons/vue";
 
 const props = defineProps<{
   tab: Tab;
+  flow?: Flow | null;
+  flowRequests?: CodeRequest[];
+  missingFlowRequestIds?: string[];
   isOpen: boolean;
   envVariables?: Record<string, string>;
 }>();
@@ -36,6 +44,15 @@ const currentEnvVariables = computed<Record<string, string>>(() => {
 });
 
 const selectedLang = ref<CodeLanguage>("curl");
+const targetGroups = computed(() => {
+  const groups = new Map<string, typeof CODE_TARGETS[number][]>();
+  for (const target of CODE_TARGETS) {
+    const options = groups.get(target.group) || [];
+    options.push(target);
+    groups.set(target.group, options);
+  }
+  return [...groups.entries()];
+});
 const copied = ref(false);
 const resolveVars = ref(false); // Alterna entre mostrar {{nome}} e os valores reais
 
@@ -54,6 +71,15 @@ function resolveVariable(str: string): string {
 
 const codeSnippet = computed(() => {
   const resolver = resolveVars.value ? resolveVariable : undefined;
+  if (props.flow) {
+    return generateFlowCodeSnippet(
+      props.flowRequests || [],
+      selectedLang.value,
+      resolver,
+      props.flow.name,
+      props.missingFlowRequestIds,
+    );
+  }
   return generateCodeSnippet(props.tab, selectedLang.value, resolver);
 });
 
@@ -75,24 +101,11 @@ async function copyToClipboard() {
     <div class="sidebar-content-wrapper">
       <div class="sidebar-header">
         <div class="header-title">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="16 18 22 12 16 6"></polyline>
-            <polyline points="8 6 2 12 8 18"></polyline>
-          </svg>
+          <PhCode :size="16" aria-hidden="true" />
           <span>Code Snippet</span>
         </div>
         <button class="close-btn" @click="emit('close')" title="Fechar Sidebar">
-          ✕
+          <PhX :size="16" weight="bold" aria-hidden="true" />
         </button>
       </div>
 
@@ -101,10 +114,19 @@ async function copyToClipboard() {
         <div class="lang-selector">
           <label for="lang-select">Language / Library:</label>
           <select id="lang-select" v-model="selectedLang" class="select-input">
-            <option value="curl">cURL</option>
-            <option value="fetch">JavaScript (Fetch)</option>
-            <option value="axios">JavaScript (Axios)</option>
-            <option value="python">Python (Requests)</option>
+            <optgroup
+              v-for="[group, targets] in targetGroups"
+              :key="group"
+              :label="group"
+            >
+              <option
+                v-for="target in targets"
+                :key="target.value"
+                :value="target.value"
+              >
+                {{ target.label }}
+              </option>
+            </optgroup>
           </select>
         </div>
 
@@ -129,7 +151,8 @@ async function copyToClipboard() {
               :class="{ success: copied }"
               @click="copyToClipboard"
             >
-              {{ copied ? "✓ Copied!" : "Copy" }}
+              <PhCheck v-if="copied" :size="14" aria-hidden="true" />
+              {{ copied ? "Copied!" : "Copy" }}
             </button>
           </div>
           <pre class="code-block"><code>{{ codeSnippet }}</code></pre>

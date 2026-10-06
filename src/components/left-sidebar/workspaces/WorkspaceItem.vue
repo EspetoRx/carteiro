@@ -13,6 +13,8 @@ import {
   PhFile,
   PhFolder,
   PhTrash,
+  PhX,
+  PhArrowBendUpLeft,
 } from "@phosphor-icons/vue";
 
 const props = defineProps<{
@@ -187,7 +189,7 @@ onBeforeUnmount(() => {
         emit('delete-request', { requestId: request.id, name: request.name })
       "
     >
-      ×
+      <PhX :size="12" weight="bold" aria-hidden="true" />
     </button>
   </div>
 
@@ -338,7 +340,11 @@ onBeforeUnmount(() => {
           @click="handleMoveToFolder(null)"
         >
           <span class="context-menu-label">
-            <span class="context-menu-icon" aria-hidden="true">↩</span>
+            <PhArrowBendUpLeft
+              class="context-menu-icon"
+              :size="14"
+              aria-hidden="true"
+            />
             <span>Root</span>
           </span>
         </button>

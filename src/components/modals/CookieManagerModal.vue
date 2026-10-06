@@ -5,6 +5,13 @@ import {
   useCookieJar,
   type ManagedCookie,
 } from "../../composables/useCookieJar";
+import {
+  PhCookie,
+  PhMagnifyingGlass,
+  PhPencilSimple,
+  PhPlus,
+  PhX,
+} from "@phosphor-icons/vue";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -151,13 +158,13 @@ function close() {
           :title="t('cookies.close')"
           @click="close"
         >
-          ×
+          <PhX :size="16" weight="bold" aria-hidden="true" />
         </button>
       </header>
 
       <div class="cookie-manager__toolbar">
         <label class="cookie-manager__search">
-          <span aria-hidden="true">⌕</span>
+          <PhMagnifyingGlass :size="16" aria-hidden="true" />
           <input
             v-model="search"
             type="search"
@@ -165,7 +172,7 @@ function close() {
           />
         </label>
         <button class="cookie-manager__primary" type="button" @click="beginAdd">
-          ＋ {{ t("cookies.add") }}
+          <PhPlus :size="16" aria-hidden="true" /> {{ t("cookies.add") }}
         </button>
       </div>
 
@@ -203,7 +210,7 @@ function close() {
                 :title="t('cookies.close')"
                 @click="draft = null"
               >
-                ×
+                <PhX :size="16" weight="bold" aria-hidden="true" />
               </button>
             </div>
             <form class="cookie-manager__form" @submit.prevent="saveDraft">
@@ -336,14 +343,14 @@ function close() {
                       :title="t('cookies.edit')"
                       @click="beginEdit(cookie)"
                     >
-                      ✎
+                      <PhPencilSimple :size="16" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       :title="t('cookies.delete')"
                       @click="removeCookie(cookie.id)"
                     >
-                      ×
+                      <PhX :size="14" weight="bold" aria-hidden="true" />
                     </button>
                   </td>
                 </tr>
@@ -351,7 +358,7 @@ function close() {
             </table>
           </div>
           <div v-else class="cookie-manager__empty">
-            <span aria-hidden="true">◉</span>
+            <PhCookie :size="28" aria-hidden="true" />
             <strong>{{ t("cookies.emptyTitle") }}</strong>
             <span>{{ t("cookies.emptyDescription") }}</span>
           </div>

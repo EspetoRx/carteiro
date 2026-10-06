@@ -94,7 +94,7 @@ async function confirm() {
   if (!canConfirm.value) return;
   switch (modalKind.value) {
     case "create":
-      addEnvironment(trimmedName.value);
+      if (!addEnvironment(trimmedName.value)) return;
       break;
     case "import-rename":
       {
@@ -102,6 +102,7 @@ async function confirm() {
           pendingImport.value,
           trimmedName.value,
         );
+        if (!environment) return;
         const sourceFile = pendingImportFile.value;
         if (sourceFile) {
           registerEnvironmentFileSession(

@@ -36,15 +36,52 @@ const fr: Record<MessageKey, string> = {
   "docs.next": "Sujet suivant",
   "docs.clearSearch":
     "Modifiez la recherche ou effacez le filtre pour parcourir tous les sujets.",
+  "docs.testsDownloadsTitle":
+    "Télécharger des exemples de requêtes et workspaces",
+  "docs.testsDownloadsDescription":
+    "Choisissez un exemple pour ouvrir la boîte de dialogue d’enregistrement. L’ensemble comprend 10 requêtes .creq utilisant des API publiques, un environnement .cenv avec les variables partagées et des workspaces de test .cwsk.",
+  "docs.testsDownloads.httpMethods": "Méthodes HTTP et flux séquentiel",
+  "docs.testsDownloads.environment":
+    "Méthodes HTTP avec variables d’environnement",
+  "docs.testsDownloads.cookieManager": "Workspace de test du Cookie Manager",
+  "docs.testsDownloads.responseFiles": "Tests de fichiers de réponse",
+  "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Obtenir un post",
+  "docs.downloads.httpbin": "httpbin - Examiner les paramètres",
+  "docs.downloads.postmanEcho": "Postman Echo - Envoyer du JSON",
+  "docs.downloads.dummyJson": "DummyJSON - Obtenir un produit",
+  "docs.downloads.github": "GitHub API - Obtenir un dépôt",
+  "docs.downloads.openMeteo": "Open-Meteo - Prévisions actuelles",
+  "docs.downloads.dogCeo": "Dog CEO - Image aléatoire",
+  "docs.downloads.agify": "Agify - Estimer l’âge à partir du nom",
+  "docs.downloads.pokeApi": "PokéAPI - Obtenir un Pokémon",
+  "docs.downloads.catFact": "Cat Fact - Fait aléatoire",
+  "docs.downloads.environment":
+    "Environnement des exemples d’API publiques (.cenv)",
+  "docs.downloadError":
+    "Impossible de télécharger le fichier de documentation.",
 
   "file.newRequest": "Nouvelle requête",
+  "file.pasteRequest": "Coller une requête depuis du code...",
+  "request.pasteCode.title": "Coller le code de la requête",
+  "request.pasteCode.description":
+    "Collez un extrait cURL, HTTPie, wget ou tout langage et bibliothèque pris en charge.",
+  "request.pasteCode.placeholder": "Collez le code de la requête ici...",
+  "request.pasteCode.detected": "Format détecté : {language}",
+  "request.pasteCode.error":
+    "Aucune URL HTTP ou HTTPS n’a été trouvée dans ce code.",
+  "request.pasteCode.cancel": "Annuler",
+  "request.pasteCode.create": "Créer la requête",
   "file.closeRequest": "Fermer la requête",
-  "file.closeAll": "Fermer les autres requêtes",
+  "file.closeAll": "Fermer Toutes Les Requêtes",
+  "tabs.closeAll": "Fermer tous les onglets",
   "file.open": "Ouvrir des requêtes...",
   "file.save": "Enregistrer la requête",
   "file.saveMultiple": "Enregistrer plusieurs requêtes dans un dossier...",
   "file.saveToCollection": "Enregistrer dans la collection",
   "cookies.open": "Gestionnaire de cookies...",
+  "tabs.expand": "Afficher tous les onglets de la requête",
+  "layout.switchToHorizontal": "Afficher la requête et la réponse côte à côte",
+  "layout.switchToVertical": "Empiler les panneaux de requête et de réponse",
   "cookies.title": "Gestionnaire de cookies",
   "cookies.subtitle":
     "Consultez et gérez les cookies capturés dans les réponses HTTP.",
@@ -75,6 +112,10 @@ const fr: Record<MessageKey, string> = {
   "ws.import": "Importer un workspace (.cwsk)",
   "ws.export": "Exporter le workspace actif (.cwsk)",
   "ws.delete": "Supprimer le workspace actif",
+  "ws.next": "Workspace suivant",
+  "ws.previous": "Workspace précédent",
+  "ws.exportAny": "Exporter le workspace",
+  "ws.deleteAny": "Supprimer le workspace",
   "ws.select": "Sélectionner un workspace",
 
   "env.new": "Nouvel environnement...",
@@ -102,6 +143,7 @@ const fr: Record<MessageKey, string> = {
   "history.noResults": "Aucun résultat.",
   "history.filter": "Filtrer l'historique...",
   "history.untitled": "Requête sans titre",
+  "history.fromFlow": "Flux : {name}",
   "history.noUrl": "Aucune URL",
 
   "view.fullScreen": "Passer en plein écran",
@@ -132,11 +174,34 @@ const fr: Record<MessageKey, string> = {
   "file.autoSavePrompt":
     "{name} a été ouvert. Activer l’enregistrement automatique dans ce fichier ? Si désactivé, les modifications restent uniquement dans la mémoire de l’application et le fichier n’est pas modifié.",
   "file.autoSaveEnable": "Activer l’enregistrement automatique",
+  "fileRecovery.title": "Certains fichiers n’ont pas pu être rouverts",
+  "fileRecovery.description":
+    "Choisissez de conserver chaque structure dans la mémoire interne de Carteiro ou de la supprimer.",
+  "fileRecovery.keep": "Garder en mémoire",
+  "fileRecovery.discard": "Supprimer",
+  "fileRecovery.kind.request": "Requête",
+  "fileRecovery.kind.workspace": "Workspace",
+  "fileRecovery.kind.environment": "Environnement",
+  "fileRecovery.kind.flow": "Flow",
   "file.autoSaveKeepMemory": "Garder en mémoire uniquement",
   "file.autoSaveToggleOn": "Activer l’enregistrement automatique pour {name}",
   "file.autoSaveToggleOff":
     "Désactiver l’enregistrement automatique pour {name}",
   "file.saveNow": "Enregistrer {name} maintenant",
+  "file.closeFile": "Fermer {name}",
+  "file.closeTitle": "Fermer le fichier",
+  "file.closeSavePrompt":
+    "{name} contient des modifications non enregistrées. Voulez-vous les enregistrer avant de fermer ?",
+  "file.closeMemoryPrompt":
+    "Voulez-vous supprimer {name} de la mémoire de l’application ou le conserver en mémoire ?",
+  "file.closeSaveChanges": "Enregistrer les modifications",
+  "file.closeWithoutSaving": "Ne pas enregistrer",
+  "file.removeFromMemory": "Supprimer de la mémoire",
+  "file.keepInMemory": "Conserver en mémoire",
+  "file.closeSaveFailed":
+    "Impossible d’enregistrer les modifications. Réessayez ou choisissez de ne pas enregistrer.",
+  "file.closeRemoveFailed":
+    "Cet élément ne peut pas être supprimé de la mémoire pour le moment.",
   "file.alreadyOpen": "Le fichier {name} est déjà ouvert.",
   "file.alreadyOpenTitle": "Fichier déjà ouvert",
   "common.close": "Fermer",
@@ -173,6 +238,10 @@ const fr: Record<MessageKey, string> = {
   "envPanel.valuePlaceholder": "valeur",
   "envPanel.removeVariable": "Supprimer la variable",
   "envPanel.addVariable": "+ Ajouter une variable",
+  "envPanel.hideValue": "Masquer la valeur",
+  "envPanel.showValue": "Afficher la valeur",
+  "envPanel.openInTab":
+    "Ouvrir les variables de l’environnement dans un onglet",
   "envPanel.empty":
     "Sélectionnez un environnement pour afficher et gérer ses variables. Vous pouvez aussi définir une URL de base pour cet environnement avec {{ baseUrl }}.",
 
@@ -198,6 +267,24 @@ const fr: Record<MessageKey, string> = {
   "modal.renameEnvironment": "Renommer l'environnement",
   "modal.importConflict":
     "Un environnement nommé « {name} » existe déjà. Choisissez un nouveau nom pour l'importer.",
+  "modal.renameBeforeImport": "Renommer avant l'importation",
+  "modal.workspaceImportConflict":
+    "Un workspace ou un environnement portant le même nom existe déjà. Choisissez de nouveaux noms pour continuer.",
+  "modal.workspaceNameLabel": "Nom du workspace",
+  "modal.environmentNameLabel": "Nouveau nom pour l'environnement « {name} »",
+  "modal.workspaceDuplicate": "Un workspace portant ce nom existe déjà.",
+  "modal.createWorkspace": "Créer un workspace",
+  "modal.createWorkspaceDescription":
+    "Saisissez un nom pour votre nouvelle collection de requêtes.",
+  "modal.workspaceNamePlaceholder": "Nom du workspace...",
+  "modal.duplicateNamesTitle": "Noms en double détectés",
+  "modal.duplicateNamesMessage":
+    "L'application a détecté des noms en double. Renommez tous les éléments indiqués pour continuer.",
+  "modal.duplicateWorkspaceLabel": "Nouveau nom du workspace « {name} »",
+  "modal.duplicateEnvironmentLabel":
+    "Nouveau nom de l'environnement « {name} »",
+  "modal.duplicateNameRequired":
+    "Ce nom est toujours en double. Saisissez un nom unique.",
 
   "modal.newEnvironment": "Nouvel environnement",
   "modal.addVariable": "Ajouter une variable",
@@ -231,6 +318,7 @@ const fr: Record<MessageKey, string> = {
   "native.menu-appearance": "Apparence",
   "native.menu-language": "Langue",
   "native.new-request": "Nouvelle requête",
+  "native.paste-request": "Coller une requête depuis du code...",
   "native.close-request": "Fermer la requête",
   "native.close-all-requests": "Fermer les autres requêtes",
   "native.open-request": "Ouvrir des requêtes...",

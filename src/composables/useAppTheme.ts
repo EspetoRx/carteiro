@@ -14,7 +14,7 @@ export function useAppTheme() {
 
     try {
       await getCurrentWindow().setBackgroundColor(
-        theme === "light" ? [244, 246, 248, 255] : [30, 30, 30, 255],
+        theme === "light" ? [244, 246, 248, 0] : [30, 30, 30, 0],
       );
     } catch (error) {
       console.error(

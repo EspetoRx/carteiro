@@ -29,22 +29,27 @@ export function registerEnvironmentFileSession(
   path: string,
   autoSave: boolean,
 ) {
-  const { environments } = useEnvironments();
+  const { environments, deleteEnvironment } = useEnvironments();
   registerFileSession({
     id: `environment:${environment.id}`,
     path,
     kind: "environment",
     autoSave,
+    entityId: environment.id,
+    removeFromMemory: () => deleteEnvironment(environment.id),
     source: () => environments.value.find((item) => item.id === environment.id),
     serialize: () =>
       JSON.stringify(
         {
           name: environment.name,
-          variables: environment.variables.map(({ key, value, enabled }) => ({
-            key,
-            value,
-            enabled,
-          })),
+          variables: environment.variables.map(
+            ({ key, value, enabled, show }) => ({
+              key,
+              value,
+              enabled,
+              show: show !== false,
+            }),
+          ),
         },
         null,
         2,

@@ -8,6 +8,16 @@ import { useFlowRunner } from "../../composables/useFlowRunner";
 import { save, ask, message } from "@tauri-apps/plugin-dialog";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
+import {
+  PhArrowDown,
+  PhCopy,
+  PhDotsSixVertical,
+  PhExport,
+  PhFloppyDisk,
+  PhPlus,
+  PhTrash,
+  PhX,
+} from "@phosphor-icons/vue";
 import type { HttpResponsePayload } from "../../types/http";
 import {
   downloadResponseFile,
@@ -178,10 +188,20 @@ const enrichedResults = computed(() => {
 });
 
 function flowResponseName(result: any) {
-  const request = props.workspace.requests.find(
+  const request = flowResponseRequest(result);
+  return request?.name || `flow-response-${result.repeatIndex || 1}`;
+}
+
+function flowResponseRequest(result: any) {
+  return props.workspace.requests.find(
     (item) => item.id === result.requestId,
   );
-  return request?.name || `flow-response-${result.repeatIndex || 1}`;
+}
+
+function requestForStep(step: FlowStep) {
+  return enhancedAvailableRequests.value.find(
+    (request) => request.id === step.requestId,
+  );
 }
 
 function flowResponsePreviewUrl(response: HttpResponsePayload) {
@@ -340,42 +360,31 @@ watchEffect(() => {
 
       <button
         class="flow-icon-button"
-        style="
-          width: 28px;
-          height: 28px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-        "
+        aria-label="Export flow"
         title="Export Flow as .clow"
         @click="handleExportFlowCustom"
       >
-        📤
+        <PhExport :size="16" weight="regular" />
       </button>
 
       <button
         v-if="currentRun && currentRun.results && currentRun.results.length > 0"
         class="flow-icon-button"
-        style="
-          width: 28px;
-          height: 28px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-        "
+        aria-label="Save flow results"
         title="Save results as JSON"
         @click="handleSaveResultsCustom"
       >
-        💾
+        <PhFloppyDisk :size="16" weight="regular" />
       </button>
 
       <button
         v-if="currentRun && currentRun.results && currentRun.results.length > 0"
         class="flow-icon-button danger"
+        aria-label="Clear run results"
         title="Clear run results"
         @click="$emit('clear-results')"
       >
-        x
+        <PhX :size="16" weight="regular" />
       </button>
     </div>
 
@@ -386,7 +395,8 @@ watchEffect(() => {
             Flow Steps ({{ draggableSteps.length || 0 }})
           </div>
           <button class="flow-action-button" title="Add Step" @click="addStep">
-            + Add Step
+            <PhPlus :size="14" weight="regular" />
+            Add Step
           </button>
         </div>
 
@@ -431,8 +441,17 @@ watchEffect(() => {
             }"
           >
             <div class="flow-step-header">
-              <span class="step-drag-handle" title="Drag to reorder">⋮⋮</span>
+              <span class="step-drag-handle" title="Drag to reorder">
+                <PhDotsSixVertical :size="16" weight="regular" />
+              </span>
               <span class="step-index">#{{ index + 1 }}</span>
+              <span
+                v-if="requestForStep(step)"
+                class="flow-method-badge"
+                :class="(requestForStep(step)?.method || 'GET').toLowerCase()"
+              >
+                {{ requestForStep(step)?.method || "GET" }}
+              </span>
               <select
                 v-model="step.requestId"
                 class="flow-request-select"
@@ -454,17 +473,19 @@ watchEffect(() => {
               </select>
               <button
                 class="flow-step-action"
+                aria-label="Duplicate step"
                 title="Duplicate step"
                 @click="duplicateStep(index)"
               >
-                📋
+                <PhCopy :size="14" weight="regular" />
               </button>
               <button
                 class="flow-step-action danger"
+                aria-label="Remove step"
                 title="Remove step"
                 @click="removeStep(index)"
               >
-                🗑️
+                <PhTrash :size="14" weight="regular" />
               </button>
             </div>
 
@@ -555,7 +576,9 @@ watchEffect(() => {
       </div>
 
       <div class="flow-builder-column responses-column">
-        <div class="flow-builder-title">Execution Responses &amp; Logs</div>
+        <div class="flow-builder-header-row">
+          <div class="flow-builder-title">Execution Responses &amp; Logs</div>
+        </div>
         <div class="force-visible-list response-output-container">
           <div
             v-if="
@@ -591,6 +614,16 @@ watchEffect(() => {
           >
             <div class="output-card-header">
               <span class="output-step-name">
+                <span
+                  v-if="flowResponseRequest(result)"
+                  class="flow-method-badge"
+                  :class="
+                    (flowResponseRequest(result)?.method || 'GET').toLowerCase()
+                  "
+                >
+                  {{ flowResponseRequest(result)?.method || "GET" }}
+                </span>
+                {{ flowResponseRequest(result)?.name || `Step ${result.stepId}` }}
                 Step ID: {{ result.stepId }}
                 <span v-if="result.repeatIndex" class="repeat-tag"
                   >#repeat {{ result.repeatIndex }}</span
@@ -630,7 +663,8 @@ watchEffect(() => {
                     )
                   "
                 >
-                  ↓ Download response
+                  <PhArrowDown :size="14" weight="regular" />
+                  Download response
                 </button>
               </div>
               <div
@@ -668,7 +702,7 @@ watchEffect(() => {
                 }}
               </div>
               <pre
-                v-else-if="!isBinaryResponse(result.response)"
+                v-if="!isBinaryResponse(result.response)"
                 class="response-body-pre"
                 >{{ result.response.body }}</pre
               >

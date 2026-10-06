@@ -4,6 +4,7 @@ import type { HttpResponsePayload } from "../../types/http";
 import type { TestRunResult } from "../../types/tests";
 import {
   downloadResponseFile,
+  isHtmlResponse,
   isBinaryResponse,
   isPreviewableBinary,
   responseBytes,
@@ -16,6 +17,7 @@ import {
   PhCheck,
   PhClipboard,
   PhMagnifyingGlass,
+  PhDownloadSimple,
   PhX,
 } from "@phosphor-icons/vue";
 
@@ -42,6 +44,9 @@ const responseIsBinary = computed(() =>
 );
 const binaryCanPreview = computed(() =>
   props.response ? isPreviewableBinary(props.response) : false,
+);
+const htmlCanPreview = computed(() =>
+  props.response ? isHtmlResponse(props.response) : false,
 );
 
 watch(
@@ -162,8 +167,12 @@ function escapeHtml(str: string) {
 
 // Injeta o highlight também no HTML do Preview
 const previewSrcDoc = computed(() => {
-  if (!props.response?.body || responseIsBinary.value) return "";
-  let content = props.response.body;
+  if (!props.response) return "";
+  if (responseIsBinary.value && !htmlCanPreview.value) return "";
+  let content = responseIsBinary.value
+    ? new TextDecoder().decode(responseBytes(props.response))
+    : props.response.body;
+  if (!content) return "";
   const savedTheme = localStorage.getItem("carteiro-theme");
   const isLightTheme =
     savedTheme === "light" ||
@@ -299,7 +308,7 @@ const copyToClipboard = async () => {
             Body
           </button>
           <button
-            v-if="!responseIsBinary || binaryCanPreview"
+            v-if="!responseIsBinary || binaryCanPreview || htmlCanPreview"
             :class="{ active: activeTab === 'preview' }"
             @click="activeTab = 'preview'"
           >
@@ -382,21 +391,26 @@ const copyToClipboard = async () => {
           class="copy-btn"
           @click="copyToClipboard"
           title="Copy response"
+          aria-label="Copy response"
         >
-          <span v-if="!isCopied" class="linha-alinhada"
-            >Copy <PhClipboard :size="16" weight="bold"></PhClipboard
-          ></span>
-          <span v-else
-            >Copied! <PhCheck :size="14" weigh="bold"></PhCheck
-          ></span>
+          <span v-if="!isCopied" class="response-action-content">
+            <span class="response-action-label">Copy</span>
+            <PhClipboard :size="16" weight="bold" />
+          </span>
+          <span v-else class="response-action-content">
+            <span class="response-action-label">Copied!</span>
+            <PhCheck :size="14" weight="bold" />
+          </span>
         </button>
         <button
           class="download-response-btn"
           type="button"
           title="Download response"
+          aria-label="Download response"
           @click="downloadCurrentResponse"
         >
-          <PhArrowDown :size="16" weight="bold"></PhArrowDown> Download
+          <PhArrowDown :size="16" weight="bold" />
+          <span class="response-action-label">Download</span>
         </button>
       </div>
     </div>
@@ -408,7 +422,7 @@ const copyToClipboard = async () => {
         v-else-if="response && activeTab === 'body' && responseIsBinary"
         class="response-binary-info"
       >
-        <div class="response-file-icon" aria-hidden="true">⇩</div>
+        <PhDownloadSimple class="response-file-icon" :size="32" aria-hidden="true" />
         <strong>{{ responseFileName(response, "response") }}</strong>
         <span>{{ binaryMimeType || "application/octet-stream" }}</span>
         <span>{{ responseSizeLabel(response) }}</span>
@@ -417,7 +431,8 @@ const copyToClipboard = async () => {
           class="download-response-btn"
           @click="downloadCurrentResponse"
         >
-          ↓ Download file
+          <PhDownloadSimple :size="16" aria-hidden="true" />
+          Download file
         </button>
       </div>
 
@@ -442,7 +457,7 @@ const copyToClipboard = async () => {
         v-else-if="response && activeTab === 'preview'"
         class="preview-container"
       >
-        <template v-if="responseIsBinary">
+        <template v-if="responseIsBinary && !htmlCanPreview">
           <img
             v-if="binaryMimeType.startsWith('image/')"
             :src="binaryPreviewUrl"
