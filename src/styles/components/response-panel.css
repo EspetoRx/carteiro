@@ -2,18 +2,29 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
 }
 .sub-tabs {
   display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
   gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sub-tabs::-webkit-scrollbar {
+  display: none;
 }
 .sub-tabs button {
   all: unset;
+  flex: 0 0 auto;
   font-size: 11px;
   color: #888;
   padding: 2px 8px;
   cursor: pointer;
   border-radius: 3px;
+  white-space: nowrap;
 }
 .sub-tabs button:hover {
   color: #fff;
@@ -81,6 +92,8 @@
   right: 0;
   z-index: 100;
   display: flex;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
   align-items: center;
   background: #1e1e1e;
   border: 1px solid #3c3c3c;
@@ -90,6 +103,8 @@
 }
 
 .search-input {
+  min-width: 0;
+  max-width: 42vw;
   background: #252526;
   border: 1px solid #3c3c3c;
   border-radius: 4px;
@@ -160,11 +175,15 @@
 .preview-container {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   height: 100%;
   gap: 8px;
 }
 
 .preview-warning {
+  overflow-wrap: anywhere;
   background: #2d2d2d;
   border: 1px solid #3c3c3c;
   color: #cccccc;
@@ -175,6 +194,8 @@
 }
 
 .preview-iframe {
+  min-width: 0;
+  min-height: 0;
   width: 100%;
   flex: 1;
   border: none;
@@ -187,12 +208,15 @@
   display: block;
   max-width: 100%;
   max-height: 100%;
+  min-width: 0;
+  min-height: 0;
   margin: auto;
   object-fit: contain;
 }
 
 .binary-pdf-preview {
   width: 100%;
+  max-width: 100%;
   height: 100%;
   min-height: 360px;
   border: 0;
@@ -242,8 +266,12 @@
 
 .response-header {
   display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
   padding: 8px 12px;
   background: #1e1e1e;
   border-bottom: 1px solid #3c3c3c;
@@ -260,8 +288,12 @@
 
 .metrics {
   display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 10px;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .status-badge {
@@ -295,6 +327,7 @@
   border-radius: 6px;
   overflow: auto;
   min-height: 0;
+  min-width: 0;
   height: 100%;
   margin: 0;
   padding: 0;
@@ -331,6 +364,8 @@
 
 .line-content {
   display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0 10px;
   white-space: pre-wrap;
   word-break: break-word;
@@ -365,6 +400,13 @@
   transition: all 0.2s ease;
 }
 
+.response-action-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
 .copy-btn:hover {
   background-color: #3c3c3c;
   color: #ffffff;
@@ -373,6 +415,7 @@
 
 /* No ResponsePanel.vue */
 .response-panel {
+  container-type: inline-size;
   background: #252526;
   border: 1px solid #3c3c3c;
   border-radius: 6px;
@@ -382,11 +425,15 @@
   flex: 1; /* Permite esticar e preencher o espaço restante */
   height: 100%; /* Preenche todo o container pai */
   min-height: 0; /* Evita estouro em flexbox */
+  min-width: 0;
 }
 
 .response-body {
+  box-sizing: border-box;
   padding: 12px 12px 0;
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   max-height: none;
   overflow: hidden;
@@ -396,6 +443,9 @@
 
 .response-test-results {
   display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   flex-direction: column;
   height: 100%;
   overflow: auto;
@@ -406,6 +456,8 @@
 
 .response-test-results-header,
 .response-test-assertion {
+  min-width: 0;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -433,6 +485,7 @@
 }
 
 .response-test-assertion-message {
+  min-width: 0;
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
@@ -451,4 +504,99 @@
   justify-content: center; /* Centraliza horizontalmente na tela/bloco */
   align-items: top; /* Alinha a imagem e o texto perfeitamente no meio da linha */
   gap: 3px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
+
+@container (max-width: 520px) {
+  .response-header {
+    align-items: flex-start;
+    gap: 6px;
+    padding: 7px 8px;
+  }
+
+  .header-left {
+    flex: 1 1 100%;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .header-left .title {
+    flex: 0 0 auto;
+  }
+
+  .metrics {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .status-badge {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .response-body {
+    padding: 8px 8px 0;
+  }
+
+  .preview-warning {
+    padding: 6px 8px;
+  }
+}
+
+@container (max-width: 360px) {
+  .response-header {
+    padding: 6px;
+  }
+
+  .header-left {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .metrics {
+    gap: 5px;
+  }
+
+  .metrics .status-badge,
+  .metrics .time {
+    font-size: 10px;
+  }
+
+  .metrics .copy-btn,
+  .metrics .download-response-btn {
+    min-width: 28px;
+    min-height: 26px;
+    padding: 4px;
+  }
+
+  .response-action-label {
+    display: none;
+  }
+
+  .search-dropdown {
+    right: -6px;
+    padding: 3px;
+  }
+
+  .search-input {
+    width: 90px;
+    max-width: 28cqi;
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+
+  .search-controls {
+    gap: 2px;
+    margin-left: 3px;
+    padding-right: 1px;
+  }
+
+  .preview-iframe {
+    min-height: 160px;
+  }
+
+  .binary-pdf-preview {
+    min-height: 220px;
+  }
 }

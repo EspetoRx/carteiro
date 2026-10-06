@@ -5,6 +5,7 @@ import type { HttpResponsePayload } from "../types/http";
 import type { Flow, FlowRun, FlowStep } from "../types/flow";
 import type { SavedRequest, Workspace } from "../types/sidebar";
 import { useEnvironments } from "./useEnvironments";
+import { useHistory } from "./useHistory";
 import { applyAuth } from "../utils/requestAuth";
 import { useCookieJar } from "./useCookieJar";
 import {
@@ -32,6 +33,7 @@ function wait(milliseconds: number) {
 }
 
 export function useFlowRunner() {
+  const { addHistoryItem } = useHistory();
   const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
     useEnvironments();
   const { addCookieHeader, captureResponseCookies } = useCookieJar();
@@ -107,7 +109,7 @@ export function useFlowRunner() {
     return response;
   }
 
-  async function runStep(step: FlowStep, workspace: Workspace) {
+  async function runStep(step: FlowStep, workspace: Workspace, flow: Flow) {
     const request = workspace.requests.find(
       (item) => item.id === step.requestId,
     );
@@ -139,6 +141,23 @@ export function useFlowRunner() {
 
     try {
       const response = await sendRequest(request);
+      addHistoryItem({
+        id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        method: request.method,
+        url: request.url,
+        title: request.name || request.url || "Untitled request",
+        flowId: flow.id,
+        flowName: flow.name,
+        timestamp: Date.now(),
+        status: response.status,
+        duration: response.elapsed_ms,
+        reqBody: request.reqBody || "",
+        queryParams: JSON.parse(JSON.stringify(request.queryParams || [])),
+        headerParams: JSON.parse(JSON.stringify(request.headerParams || [])),
+        auth: request.auth
+          ? JSON.parse(JSON.stringify(request.auth))
+          : { type: "none" },
+      });
       return {
         stepId: step.id,
         requestId: step.requestId,
@@ -149,6 +168,21 @@ export function useFlowRunner() {
         durationMs: performance.now() - startedAt,
       };
     } catch (error) {
+      addHistoryItem({
+        id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        method: request.method,
+        url: request.url,
+        title: request.name || request.url || "Untitled request",
+        flowId: flow.id,
+        flowName: flow.name,
+        timestamp: Date.now(),
+        reqBody: request.reqBody || "",
+        queryParams: JSON.parse(JSON.stringify(request.queryParams || [])),
+        headerParams: JSON.parse(JSON.stringify(request.headerParams || [])),
+        auth: request.auth
+          ? JSON.parse(JSON.stringify(request.auth))
+          : { type: "none" },
+      });
       return {
         stepId: step.id,
         requestId: step.requestId,
@@ -184,7 +218,7 @@ export function useFlowRunner() {
         }
         if (isStopped.value) break;
 
-        activeRun.value.results.push(await runStep(step, workspace));
+        activeRun.value.results.push(await runStep(step, workspace, flow));
         flow.lastRun = { ...activeRun.value };
 
         const isLastStep = stepIndex === flow.steps.length - 1;

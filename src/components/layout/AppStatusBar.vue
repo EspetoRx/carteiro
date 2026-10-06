@@ -197,7 +197,7 @@ onUnmounted(() => {
         @click="toggleFileSessionsMenu"
       >
         <span aria-hidden="true">▤</span>
-        <span>{{ t("file.openFiles") }}</span>
+        <span class="file-sessions-label">{{ t("file.openFiles") }}</span>
         <span class="file-sessions-count">{{ fileSessions.length }}</span>
         <span class="footer-icon-chevron">▴</span>
       </button>
@@ -743,9 +743,9 @@ onUnmounted(() => {
 }
 
 .file-sessions-menu {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 .file-sessions-trigger {
@@ -764,12 +764,12 @@ onUnmounted(() => {
 }
 
 .file-sessions-dropup {
-  left: 50%;
+  left: 0;
   right: auto;
   width: min(420px, calc(100vw - 32px));
   max-height: min(420px, 70vh);
   overflow-y: auto;
-  transform: translateX(-50%);
+  transform: none;
 }
 
 .file-session-entry {
@@ -1011,5 +1011,17 @@ onUnmounted(() => {
 
 .footer-dropup-check {
   margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .file-sessions-label {
+    display: none;
+  }
+
+  .file-sessions-trigger {
+    gap: 4px;
+    padding-right: 4px;
+    padding-left: 4px;
+  }
 }
 </style>

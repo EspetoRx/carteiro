@@ -290,6 +290,7 @@ export function useFileOperations(options: {
         key: v.key,
         value: v.value,
         enabled: v.enabled,
+        show: v.show !== false,
       })),
     };
 

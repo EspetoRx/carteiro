@@ -41,11 +41,14 @@ export function registerEnvironmentFileSession(
       JSON.stringify(
         {
           name: environment.name,
-          variables: environment.variables.map(({ key, value, enabled }) => ({
-            key,
-            value,
-            enabled,
-          })),
+          variables: environment.variables.map(
+            ({ key, value, enabled, show }) => ({
+              key,
+              value,
+              enabled,
+              show: show !== false,
+            }),
+          ),
         },
         null,
         2,

@@ -61,6 +61,9 @@ const zhCN: Record<MessageKey, string> = {
   "file.saveMultiple": "将多个请求保存到文件夹...",
   "file.saveToCollection": "保存到集合",
   "cookies.open": "Cookie 管理器...",
+  "tabs.expand": "显示请求的所有标签页",
+  "layout.switchToHorizontal": "并排显示请求和响应",
+  "layout.switchToVertical": "上下排列请求和响应面板",
   "cookies.title": "Cookie 管理器",
   "cookies.subtitle": "查看和管理从 HTTP 响应中捕获的 Cookie。",
   "cookies.add": "添加 Cookie",
@@ -115,6 +118,7 @@ const zhCN: Record<MessageKey, string> = {
   "history.noResults": "未找到结果。",
   "history.filter": "筛选历史记录...",
   "history.untitled": "未命名请求",
+  "history.fromFlow": "流程：{name}",
   "history.noUrl": "无 URL",
 
   "view.fullScreen": "进入全屏",

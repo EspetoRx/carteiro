@@ -64,6 +64,9 @@ const ptBR: Record<MessageKey, string> = {
   "file.saveMultiple": "Salvar Várias Requisições na Collection",
   "file.saveToCollection": "Salvar na Coleção",
   "cookies.open": "Gerenciador de Cookies...",
+  "tabs.expand": "Mostrar todas as abas da requisição",
+  "layout.switchToHorizontal": "Exibir requisição e resposta lado a lado",
+  "layout.switchToVertical": "Empilhar painéis de requisição e resposta",
   "cookies.title": "Gerenciador de Cookies",
   "cookies.subtitle":
     "Visualize e gerencie cookies capturados das respostas HTTP.",
@@ -121,6 +124,7 @@ const ptBR: Record<MessageKey, string> = {
   "history.noResults": "Nenhum resultado encontrado.",
   "history.filter": "Filtrar histórico...",
   "history.untitled": "Requisição sem título",
+  "history.fromFlow": "Flow: {name}",
   "history.noUrl": "Sem URL",
 
   "view.fullScreen": "Entrar em Tela Cheia",

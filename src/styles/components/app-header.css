@@ -506,12 +506,17 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
   }
 
   .header-left {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
     gap: 4px;
   }
 
-  .titlebar-drag-region,
+  .titlebar-drag-region {
+    display: block;
+    min-width: 12px;
+    cursor: move;
+  }
+
   .app-title {
     display: none;
   }

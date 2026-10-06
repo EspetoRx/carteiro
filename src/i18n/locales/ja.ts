@@ -64,6 +64,9 @@ const ja: Record<MessageKey, string> = {
   "file.saveMultiple": "複数のリクエストをフォルダに保存...",
   "file.saveToCollection": "コレクションに保存",
   "cookies.open": "Cookie マネージャー...",
+  "tabs.expand": "リクエストのすべてのタブを表示",
+  "layout.switchToHorizontal": "リクエストとレスポンスを横に並べる",
+  "layout.switchToVertical": "リクエストとレスポンスを縦に並べる",
   "cookies.title": "Cookie マネージャー",
   "cookies.subtitle": "HTTP レスポンスから取得した Cookie を表示・管理します。",
   "cookies.add": "Cookie を追加",
@@ -120,6 +123,7 @@ const ja: Record<MessageKey, string> = {
   "history.noResults": "結果が見つかりません。",
   "history.filter": "履歴を絞り込む...",
   "history.untitled": "無題のリクエスト",
+  "history.fromFlow": "フロー: {name}",
   "history.noUrl": "URL なし",
 
   "view.fullScreen": "フルスクリーンにする",

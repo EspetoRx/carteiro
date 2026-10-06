@@ -192,6 +192,7 @@ export function useEnvironments() {
             key: v.key || "",
             value: v.value || "",
             enabled: typeof v.enabled === "boolean" ? v.enabled : true,
+            show: typeof v.show === "boolean" ? v.show : true,
           }))
         : [],
     };

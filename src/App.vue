@@ -335,6 +335,10 @@ const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
 const isAlertModalOpen = ref(false);
+const isPanelsHorizontal = ref(false);
+const isCompactViewport = ref(
+  typeof window !== "undefined" && window.innerWidth <= 640,
+);
 const alertMessage = ref("");
 const alertTitle = ref("");
 
@@ -562,7 +566,9 @@ onUnmounted(() => {
 function closeSidebarOnCompactViewport() {
   if (window.innerWidth <= 640) {
     isLeftSidebarOpen.value = false;
+    isPanelsHorizontal.value = false;
   }
+  isCompactViewport.value = window.innerWidth <= 640;
 }
 
 watch(
@@ -791,27 +797,36 @@ watch(
                 @send="handleSend(activeTab)"
               />
 
-              <RequestPanel
-                :key="activeTab.id"
-                v-model:body="activeTab.reqBody"
-                v-model:queryParams="activeTab.queryParams"
-                v-model:headerParams="activeTab.headerParams"
-                v-model:auth="activeTab.auth"
-                v-model:preRequestScript="activeTab.preRequestScript"
-                v-model:testScript="activeTab.testScript"
-                :method="activeTab.method"
-                :url="activeTab.url"
-                :env-variables="activeEnvVariables"
-                :test-result="activeTab.testResult"
-                @cookie-manager="isCookieManagerOpen = true"
-              />
-
-              <ResponsePanel
-                class="flex-response-panel"
-                :response="activeTab.response"
-                :error="activeTab.errorMsg"
-                :test-result="activeTab.testResult"
-              />
+              <div
+                class="request-response-panels"
+                :class="{
+                  'request-response-panels--horizontal': isPanelsHorizontal,
+                }"
+              >
+                <RequestPanel
+                  :key="activeTab.id"
+                  v-model:body="activeTab.reqBody"
+                  v-model:queryParams="activeTab.queryParams"
+                  v-model:headerParams="activeTab.headerParams"
+                  v-model:auth="activeTab.auth"
+                  v-model:preRequestScript="activeTab.preRequestScript"
+                  v-model:testScript="activeTab.testScript"
+                  :method="activeTab.method"
+                  :url="activeTab.url"
+                  :env-variables="activeEnvVariables"
+                  :test-result="activeTab.testResult"
+                  :horizontal-layout="isPanelsHorizontal"
+                  :show-layout-toggle="!isCompactViewport"
+                  @cookie-manager="isCookieManagerOpen = true"
+                  @toggle-panel-layout="isPanelsHorizontal = !isPanelsHorizontal"
+                />
+                <ResponsePanel
+                  class="flex-response-panel"
+                  :response="activeTab.response"
+                  :error="activeTab.errorMsg"
+                  :test-result="activeTab.testResult"
+                />
+              </div>
             </template>
           </main>
 

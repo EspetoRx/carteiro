@@ -13,6 +13,8 @@ export interface HistoryItem {
   method: HttpMethod;
   url: string;
   title?: string;
+  flowName?: string;
+  flowId?: string;
   timestamp: number;
   status?: number;
   duration?: number;

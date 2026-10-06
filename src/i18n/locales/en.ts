@@ -64,6 +64,9 @@ const en = {
   "file.saveMultiple": "Save Multiple Requests to Folder...",
   "file.saveToCollection": "Save to Collection",
   "cookies.open": "Cookie Manager...",
+  "tabs.expand": "Show all request tabs",
+  "layout.switchToHorizontal": "Show request and response side by side",
+  "layout.switchToVertical": "Stack request and response panels",
   "cookies.title": "Cookie Manager",
   "cookies.subtitle": "View and manage cookies captured from HTTP responses.",
   "cookies.add": "Add cookie",
@@ -120,6 +123,7 @@ const en = {
   "history.noResults": "No results found.",
   "history.filter": "Filter history...",
   "history.untitled": "Untitled request",
+  "history.fromFlow": "Flow: {name}",
   "history.noUrl": "No URL",
 
   "view.fullScreen": "Enter Full Screen",

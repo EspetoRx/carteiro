@@ -65,6 +65,9 @@ const es: Record<MessageKey, string> = {
   "file.saveMultiple": "Guardar varias solicitudes en una carpeta...",
   "file.saveToCollection": "Guardar en la colección",
   "cookies.open": "Administrador de cookies...",
+  "tabs.expand": "Mostrar todas las pestañas de la solicitud",
+  "layout.switchToHorizontal": "Mostrar solicitud y respuesta en paralelo",
+  "layout.switchToVertical": "Apilar paneles de solicitud y respuesta",
   "cookies.title": "Administrador de cookies",
   "cookies.subtitle":
     "Consulta y administra las cookies capturadas en respuestas HTTP.",
@@ -122,6 +125,7 @@ const es: Record<MessageKey, string> = {
   "history.noResults": "No se encontraron resultados.",
   "history.filter": "Filtrar historial...",
   "history.untitled": "Solicitud sin título",
+  "history.fromFlow": "Flujo: {name}",
   "history.noUrl": "Sin URL",
 
   "view.fullScreen": "Entrar en pantalla completa",

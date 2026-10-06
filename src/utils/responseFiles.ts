@@ -23,6 +23,11 @@ export function isPreviewableBinary(response: HttpResponsePayload) {
   return mime.startsWith("image/") || mime === "application/pdf";
 }
 
+export function isHtmlResponse(response: HttpResponsePayload) {
+  const mime = responseMimeType(response);
+  return mime === "text/html" || mime === "application/xhtml+xml";
+}
+
 export function responseBytes(response: HttpResponsePayload) {
   if (isBinaryResponse(response) && response.body_base64) {
     const binary = atob(response.body_base64);

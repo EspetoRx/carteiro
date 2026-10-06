@@ -25,6 +25,7 @@ const filteredHistory = computed(() => {
   return props.history.filter(
     (item) =>
       (item.title || "").toLowerCase().includes(q) ||
+      (item.flowName || "").toLowerCase().includes(q) ||
       item.url.toLowerCase().includes(q) ||
       item.method.toLowerCase().includes(q),
   );
@@ -98,6 +99,9 @@ function formatTime(timestamp: number): string {
             </span>
             <span class="history-title" :title="item.title || item.url">
               {{ item.title || item.url || t("history.untitled") }}
+            </span>
+            <span v-if="item.flowName" class="history-flow">
+              {{ t("history.fromFlow", { name: item.flowName }) }}
             </span>
           </div>
           <span class="time-text">{{ formatTime(item.timestamp) }}</span>
