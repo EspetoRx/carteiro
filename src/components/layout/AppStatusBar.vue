@@ -476,7 +476,7 @@ onUnmounted(() => {
         :title="t('view.appearance')"
         @click="toggleThemeMenu"
       >
-        <span><PhPaintRoller :size="12" weight="regular"></PhPaintRoller></span>
+        <span><PhPaintRoller :size="18" weight="regular"></PhPaintRoller></span>
         <span class="footer-icon-chevron"
           ><PhCaretUp :size="12" weight="regular"></PhCaretUp
         ></span>
