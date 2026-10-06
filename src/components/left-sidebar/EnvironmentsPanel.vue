@@ -2,10 +2,13 @@
 <script setup lang="ts">
 import type { Environment } from "../../types/sidebar";
 import { useEnvironments } from "../../composables/useEnvironments";
+import { useI18n } from "../../i18n";
 import EnvironmentHeader from "./environments/EnvironmentHeader.vue";
 import EnvironmentVariablesList from "./environments/EnvironmentVariablesList.vue";
 import { ref } from "vue";
-import { PhArrowsOutSimple, PhArrowsInSimple } from "@phosphor-icons/vue";
+import { PhArrowSquareOut } from "@phosphor-icons/vue";
+
+const { t } = useI18n();
 
 defineProps<{
   environments?: Environment[];
@@ -14,6 +17,7 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: "select-env", id: string): void;
+  (e: "open-environment", id: string): void;
 }>();
 
 const { environments, activeEnvId } = useEnvironments();
@@ -24,7 +28,6 @@ function handleSelectEnv(id: string) {
 }
 
 const isAddVariableTouched = ref(false);
-const isExpanded = ref(false);
 
 function handleAddVariable() {
   isAddVariableTouched.value = true;
@@ -33,22 +36,25 @@ function handleAddVariable() {
   }, 100);
 }
 
-function toggleExpand() {
-  isExpanded.value = !isExpanded.value;
+function openEnvironmentVariables() {
+  if (activeEnvId.value) {
+    emit("open-environment", activeEnvId.value);
+  }
 }
 </script>
 
 <template>
-  <div class="panel-container" :class="{ 'expanded-overlay': isExpanded }">
+  <div class="panel-container">
     <div class="panel-top-bar">
       <EnvironmentHeader @add-variable="handleAddVariable" />
       <button
         class="expand-toggle-btn action-btn"
-        :title="isExpanded ? 'Recolher área' : 'Expandir área de variáveis'"
-        @click="toggleExpand"
+        :disabled="!activeEnvId"
+        :title="t('envPanel.openInTab')"
+        :aria-label="t('envPanel.openInTab')"
+        @click="openEnvironmentVariables"
       >
-        <PhArrowsInSimple v-if="isExpanded" :size="18" weight="regular" />
-        <PhArrowsOutSimple v-else :size="18" weight="regular" />
+        <PhArrowSquareOut :size="18" weight="regular" />
       </button>
     </div>
 
@@ -82,6 +88,7 @@ function toggleExpand() {
 }
 
 .expand-toggle-btn {
+  margin-right: 6px;
   background: var(--text-main, #fff);
   border: none;
   color: var(--text-muted, #888);
@@ -98,20 +105,6 @@ function toggleExpand() {
 .expand-toggle-btn:hover {
   color: var(--text-main, #fff);
   background-color: var(--bg-hover, rgba(255, 255, 255, 0.05));
-}
-
-/* FIX: position: fixed garante que cubra a área principal da aplicação */
-.panel-container.expanded-overlay {
-  position: fixed;
-  top: 50px; /* Mantém o AppHeader visível se desejar; mude para 0px se quiser cobrir a janela toda */
-  bottom: 24px; /* Preserva a AppStatusBar no rodapé */
-  left: 48px; /* Fica logo ao lado da barra de ícones da LeftSidebar */
-  right: 0;
-  width: auto;
-  height: auto;
-  z-index: 9999;
-  background-color: var(--bg-secondary, #1e1e1e);
-  border-left: #1e1e1e 1px solid;
 }
 
 .action-btn {

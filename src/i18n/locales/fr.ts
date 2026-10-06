@@ -180,6 +180,9 @@ const fr: Record<MessageKey, string> = {
   "envPanel.valuePlaceholder": "valeur",
   "envPanel.removeVariable": "Supprimer la variable",
   "envPanel.addVariable": "+ Ajouter une variable",
+  "envPanel.hideValue": "Masquer la valeur",
+  "envPanel.showValue": "Afficher la valeur",
+  "envPanel.openInTab": "Ouvrir les variables de l’environnement dans un onglet",
   "envPanel.empty":
     "Sélectionnez un environnement pour afficher et gérer ses variables. Vous pouvez aussi définir une URL de base pour cet environnement avec {{ baseUrl }}.",
 

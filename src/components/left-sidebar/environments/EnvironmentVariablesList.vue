@@ -4,7 +4,7 @@ import { computed, watch } from "vue";
 import type { Environment } from "../../../types/sidebar";
 import { useEnvironments } from "../../../composables/useEnvironments";
 import { useI18n } from "../../../i18n";
-import { PhTrashSimple } from "@phosphor-icons/vue";
+import { PhEye, PhEyeSlash, PhTrashSimple } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -51,12 +51,24 @@ watch(
           v-model="v.key"
           class="var-input"
         />
-        <input
-          type="text"
-          :placeholder="t('envPanel.valuePlaceholder')"
-          v-model="v.value"
-          class="var-input"
-        />
+        <div class="var-value-cell">
+          <input
+            :type="v.show !== false ? 'text' : 'password'"
+            :placeholder="t('envPanel.valuePlaceholder')"
+            v-model="v.value"
+            class="var-input"
+          />
+          <button
+            type="button"
+            class="toggle-value-btn"
+            :title="v.show !== false ? t('envPanel.hideValue') : t('envPanel.showValue')"
+            :aria-label="v.show !== false ? t('envPanel.hideValue') : t('envPanel.showValue')"
+            @click="v.show = v.show === false"
+          >
+            <PhEye v-if="v.show !== false" :size="15" weight="regular" />
+            <PhEyeSlash v-else :size="15" weight="regular" />
+          </button>
+        </div>
         <button
           class="remove-var-btn"
           :title="t('envPanel.removeVariable')"

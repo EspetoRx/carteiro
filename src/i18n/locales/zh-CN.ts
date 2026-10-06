@@ -172,6 +172,9 @@ const zhCN: Record<MessageKey, string> = {
   "envPanel.valuePlaceholder": "值",
   "envPanel.removeVariable": "移除变量",
   "envPanel.addVariable": "+ 添加变量",
+  "envPanel.hideValue": "隐藏值",
+  "envPanel.showValue": "显示值",
+  "envPanel.openInTab": "在标签页中打开环境变量",
   "envPanel.empty":
     "选择一个环境以查看和管理其变量。您也可以使用 {{ baseUrl }} 为该环境设置基础 URL。",
 

@@ -179,6 +179,9 @@ const ptBR: Record<MessageKey, string> = {
   "envPanel.valuePlaceholder": "valor",
   "envPanel.removeVariable": "Remover Variável",
   "envPanel.addVariable": "+ Adicionar Variável",
+  "envPanel.hideValue": "Ocultar valor",
+  "envPanel.showValue": "Mostrar valor",
+  "envPanel.openInTab": "Abrir variáveis do ambiente em uma aba",
   "envPanel.empty":
     "Selecione um ambiente para ver e gerenciar suas variáveis. Você também pode definir uma URL base para este ambiente usando {{ baseUrl }}.",
 

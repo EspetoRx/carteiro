@@ -394,7 +394,13 @@ watch(
             ></span>
 
             <span
-              v-if="!tab.flowId"
+              v-if="tab.environmentId"
+              class="tab-method-badge environment"
+            >
+              VARS
+            </span>
+            <span
+              v-else-if="!tab.flowId"
               class="tab-method-badge"
               :class="tab.method.toLowerCase()"
             >
@@ -478,7 +484,11 @@ watch(
           <span>Rename tab</span>
         </button>
 
-        <button class="context-menu-item" @click="handleSaveTab">
+        <button
+          v-if="!currentContextTab?.environmentId"
+          class="context-menu-item"
+          @click="handleSaveTab"
+        >
           <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M15 3h3.5A1.5 1.5 0 0 1 20 4.5v15A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3H9v6h6V3Zm-1 0v6H10V3h4ZM8 13h8v7H8v-7Zm1 1.5v4h6v-4H9Z"
@@ -494,8 +504,9 @@ watch(
 
         <button
           v-if="
-            !props.tabs.find((tab) => tab.id === contextMenu.tabId)
-              ?.savedRequestId
+            currentContextTab &&
+            !currentContextTab.environmentId &&
+            !currentContextTab.savedRequestId
           "
           class="context-menu-item"
           @click="handleSaveToCollection"
@@ -509,7 +520,11 @@ watch(
           <span>Save to Collection</span>
         </button>
 
-        <button class="context-menu-item" @click="handleDuplicateTab">
+        <button
+          v-if="!currentContextTab?.environmentId"
+          class="context-menu-item"
+          @click="handleDuplicateTab"
+        >
           <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M7 7.5A2.5 2.5 0 0 1 9.5 5h7A2.5 2.5 0 0 1 19 7.5v7A2.5 2.5 0 0 1 16.5 17h-7A2.5 2.5 0 0 1 7 14.5v-7Zm2 0v7h7v-7h-7Zm-3 8.5A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5H9.5A3.5 3.5 0 0 0 6 10v6.5A2.5 2.5 0 0 1 3.5 19H2v-3h1v.5Z"
@@ -612,6 +627,12 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
+                      v-if="tab.environmentId"
+                      class="tab-method-badge environment small"
+                      >VARS</span
+                    >
+                    <span
+                      v-else
                       class="tab-method-badge small"
                       :class="tab.method.toLowerCase()"
                     >
@@ -655,6 +676,12 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
+                      v-if="tab.environmentId"
+                      class="tab-method-badge environment small"
+                      >VARS</span
+                    >
+                    <span
+                      v-else
                       class="tab-method-badge small"
                       :class="tab.method.toLowerCase()"
                     >
@@ -685,6 +712,7 @@ watch(
 
       <div class="tabs-right-actions">
         <button
+          v-if="!activeTab?.environmentId"
           class="code-export-btn"
           :class="{ active: isSidebarOpen }"
           @click="emit('toggle-sidebar')"

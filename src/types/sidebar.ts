@@ -51,6 +51,7 @@ export interface EnvironmentVariable {
   key: string;
   value: string;
   enabled: boolean;
+  show?: boolean;
 }
 
 export interface Environment {

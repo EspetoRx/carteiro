@@ -180,6 +180,9 @@ const es: Record<MessageKey, string> = {
   "envPanel.valuePlaceholder": "valor",
   "envPanel.removeVariable": "Quitar variable",
   "envPanel.addVariable": "+ Añadir variable",
+  "envPanel.hideValue": "Ocultar valor",
+  "envPanel.showValue": "Mostrar valor",
+  "envPanel.openInTab": "Abrir las variables del entorno en una pestaña",
   "envPanel.empty":
     "Selecciona un entorno para ver y gestionar sus variables. También puedes definir una URL base para este entorno usando {{ baseUrl }}.",
 

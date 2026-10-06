@@ -10,6 +10,7 @@ import LeftSidebar from "./components/layout/LeftSidebar.vue";
 import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
 import AppStatusBar from "./components/layout/AppStatusBar.vue";
 import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
+import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
 
 // Importações dos modais que estavam faltando na raiz do DOM
@@ -386,6 +387,18 @@ function openAbout() {
   isAboutOpen.value = true;
 }
 
+function openEnvironmentVariables(environmentId: string) {
+  const environment = globalEnvironments.value.find(
+    (item) => item.id === environmentId,
+  );
+  if (!environment) return;
+
+  addNewTab({
+    name: environment.name,
+    environmentId: environment.id,
+  });
+}
+
 onMounted(async () => {
   window.addEventListener("keydown", handleLinuxMenuShortcut);
   window.addEventListener("resize", closeSidebarOnCompactViewport);
@@ -683,6 +696,7 @@ watch(
         @open-request="onOpenSavedRequest"
         @delete-request="handleDeleteRequest"
         @select-env="activeEnvId = $event"
+        @open-environment="openEnvironmentVariables"
         @open-flow="openFlow"
         @import-workspace="handleWorkspaceImport"
         @export-workspace="triggerExportWorkspaceFromHeader"
@@ -724,8 +738,14 @@ watch(
 
         <div v-else class="workspace-wrapper">
           <main class="main-content">
+            <EnvironmentVariablesTab
+              v-if="activeTab.environmentId"
+              :environments="globalEnvironments"
+              :environment-id="activeTab.environmentId"
+            />
+
             <FlowsPanel
-              v-if="activeTab.flowId"
+              v-else-if="activeTab.flowId"
               class="flow-workspace"
               :workspaces="workspaces"
               :active-workspace-id="activeWorkspaceId"
@@ -766,6 +786,7 @@ watch(
           </main>
 
           <ExportSidebar
+            v-if="!activeTab.environmentId"
             :tab="activeTab"
             :is-open="isSidebarOpen"
             :env-variables="activeEnvVariables"

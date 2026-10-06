@@ -178,6 +178,9 @@ const en = {
   "envPanel.valuePlaceholder": "value",
   "envPanel.removeVariable": "Remove Variable",
   "envPanel.addVariable": "+ Add Variable",
+  "envPanel.hideValue": "Hide value",
+  "envPanel.showValue": "Show value",
+  "envPanel.openInTab": "Open environment variables in a tab",
   "envPanel.empty":
     "Select an environment to view and manage its variables. You can also set a base URL for this environment using the {{ baseUrl }}.",
 

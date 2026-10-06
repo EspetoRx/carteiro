@@ -178,6 +178,9 @@ const ja: Record<MessageKey, string> = {
   "envPanel.valuePlaceholder": "値",
   "envPanel.removeVariable": "変数を削除",
   "envPanel.addVariable": "+ 変数を追加",
+  "envPanel.hideValue": "値を非表示",
+  "envPanel.showValue": "値を表示",
+  "envPanel.openInTab": "環境変数をタブで開く",
   "envPanel.empty":
     "環境を選択すると、その変数を表示・管理できます。{{ baseUrl }} を使って、この環境のベース URL を設定することもできます。",
 
