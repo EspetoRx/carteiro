@@ -897,7 +897,7 @@ onUnmounted(() => {
 
 .file-close-overlay {
   position: fixed;
-  z-index: 10001;
+  z-index: 1000000;
   inset: 0;
   display: grid;
   place-items: center;
