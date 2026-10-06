@@ -1,7 +1,15 @@
+@font-face {
+  font-family: "Pacifico";
+  src: url("../../assets/fonts/Pacifico-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 .app-header {
   min-height: 44px;
   box-sizing: border-box;
-  padding: 6px 10px 6px 16px;
+  padding: 8px 10px 8px 16px;
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
   display: flex;
@@ -76,9 +84,11 @@
 }
 
 .app-title {
-  font-weight: 600;
-  font-size: 14px;
+  font-family: "Pacifico", cursive;
+  font-weight: 400;
+  font-size: 20px;
   color: var(--text-main);
+  line-height: 1.2;
 }
 
 .menu-dropdown-container {
@@ -105,9 +115,10 @@
 .icon-menu-btn {
   background: transparent;
   border: none;
-  color: var(--text-muted);
+  color: var(--text-main);
   font-size: 13px;
-  padding: 4px 8px;
+  font-weight: 600;
+  padding: 5px 8px;
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s;

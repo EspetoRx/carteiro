@@ -1,7 +1,7 @@
 # Carteiro
 
 <p align="center">
-  <img src="carteiro.png" alt="Carteiro" width="120" />
+  <img src="carteiro-wordmark.png" alt="Carteiro" width="400" />
 </p>
 
 <p align="center">
