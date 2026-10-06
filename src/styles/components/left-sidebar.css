@@ -91,3 +91,11 @@
   width: 100%;
   height: 40px;
 }
+
+.sidebar-content-panel {
+  position: relative; /* Garante o alinhamento da sobreposição expandida */
+  width: 260px;
+  height: 100%;
+  overflow-y: auto;
+  background-color: var(--bg-secondary, #1e1e1e);
+}

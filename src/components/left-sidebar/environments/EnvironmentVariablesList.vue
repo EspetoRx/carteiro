@@ -1,3 +1,4 @@
+/** src/components/left-sidebar/environments/EnvironmentVariablesList.vue */
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import type { Environment } from "../../../types/sidebar";
