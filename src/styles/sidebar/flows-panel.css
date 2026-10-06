@@ -48,8 +48,13 @@
 }
 
 .flow-icon-button {
-  width: 24px;
-  height: 24px;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
   font-size: 16px;
 }
 
@@ -221,6 +226,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex: 0 0 auto;
   margin-bottom: 6px;
 }
 
@@ -276,7 +282,7 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
   flex: 1;
   overflow-y: auto;
   background: var(--bg-secondary);
-  border: 1px dashed var(--border-color);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px;
   min-height: 100px;
@@ -321,6 +327,7 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  width: 100%;
 }
 
 .step-drag-handle {
@@ -342,8 +349,38 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
   min-width: 24px;
 }
 
+.flow-method-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.flow-method-badge.get {
+  color: #61afef;
+}
+
+.flow-method-badge.post {
+  color: #98c379;
+}
+
+.flow-method-badge.put {
+  color: #e5c07b;
+}
+
+.flow-method-badge.delete {
+  color: #e06c75;
+}
+
+.flow-method-badge.patch {
+  color: #d19a66;
+}
+
 .flow-request-select {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: var(--bg-input, var(--bg-secondary));
   color: var(--text-main);
   border: 1px solid var(--border-color);

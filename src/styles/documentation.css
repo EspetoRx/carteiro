@@ -30,17 +30,10 @@
 }
 
 .docs-brand-mark {
-  display: grid;
   width: 34px;
   height: 34px;
-  place-items: center;
-  border: 1px solid #287cb0;
   border-radius: 8px;
-  background: #15374b;
-  color: #9bd8f6;
-  font-family: Georgia, serif;
-  font-size: 19px;
-  font-weight: 700;
+  object-fit: cover;
 }
 
 .docs-brand > div {

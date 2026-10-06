@@ -13,6 +13,10 @@ import EmptyStateView from "./components/common/EmptyStateView.vue";
 
 // Importações dos modais que estavam faltando na raiz do DOM
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
+import WorkspaceImportRenameModal from "./components/modals/WorkspaceImportRenameModal.vue";
+import DuplicateNamesModal, {
+  type DuplicateNameEntry,
+} from "./components/modals/DuplicateNamesModal.vue";
 import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
 import AutoSavePromptModal from "./components/modals/AutoSavePromptModal.vue";
 import FileAlreadyOpenModal from "./components/modals/FileAlreadyOpenModal.vue";
@@ -121,6 +125,147 @@ const {
 const { themeMode, setTheme } = useAppTheme();
 const { t, locale, setLocale, nativeMenuLabels } = useI18n();
 const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
+
+const pendingImportRenames = ref<{
+  workspaceName: string;
+  workspaceNameConflict: boolean;
+  existingWorkspaceNames: string[];
+  environmentNames: string[];
+  conflictingEnvironments: { index: number; name: string }[];
+  existingEnvironmentNames: string[];
+  resolve: (
+    value: {
+      workspaceName: string;
+      environmentNames: Record<number, string>;
+    } | null,
+  ) => void;
+} | null>(null);
+
+function requestImportRenames(details: {
+  workspaceName: string;
+  workspaceNameConflict: boolean;
+  existingWorkspaceNames: string[];
+  environmentNames: string[];
+  conflictingEnvironments: { index: number; name: string }[];
+  existingEnvironmentNames: string[];
+}): Promise<{
+  workspaceName: string;
+  environmentNames: Record<number, string>;
+} | null> {
+  return new Promise((resolve) => {
+    pendingImportRenames.value?.resolve(null);
+    pendingImportRenames.value = { ...details, resolve };
+  });
+}
+
+function finishImportRenames(
+  value: {
+    workspaceName: string;
+    environmentNames: Record<number, string>;
+  } | null,
+) {
+  const pending = pendingImportRenames.value;
+  if (!pending) return;
+  pendingImportRenames.value = null;
+  pending.resolve(value);
+}
+
+const pendingDuplicateNames = ref<{
+  duplicates: DuplicateNameEntry[];
+  allEntries: DuplicateNameEntry[];
+} | null>(null);
+
+function collectNamedEntities(): DuplicateNameEntry[] {
+  const entries: DuplicateNameEntry[] = workspaces.value.map((workspace) => ({
+    key: `workspace:${workspace.id}`,
+    id: workspace.id,
+    kind: "workspace",
+    name: workspace.name,
+  }));
+  const environmentById = new Map<string, DuplicateNameEntry>();
+
+  for (const environment of globalEnvironments.value) {
+    environmentById.set(environment.id, {
+      key: `environment:${environment.id}`,
+      id: environment.id,
+      kind: "environment",
+      name: environment.name,
+    });
+  }
+  for (const workspace of workspaces.value) {
+    for (const environment of workspace.environments ?? []) {
+      if (!environmentById.has(environment.id)) {
+        environmentById.set(environment.id, {
+          key: `environment:${environment.id}`,
+          id: environment.id,
+          kind: "environment",
+          name: environment.name,
+        });
+      }
+    }
+  }
+
+  return [...entries, ...environmentById.values()];
+}
+
+function findDuplicateNameEntries(entries: DuplicateNameEntry[]) {
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    const key = `${entry.kind}:${entry.name.trim().toLowerCase()}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return entries.filter(
+    (entry) =>
+      counts.get(`${entry.kind}:${entry.name.trim().toLowerCase()}`)! > 1,
+  );
+}
+
+watch(
+  () => {
+    const entries = collectNamedEntities();
+    return {
+      signature: entries
+        .map((entry) => `${entry.key}:${entry.name}`)
+        .join("|"),
+      importModalOpen: pendingImportRenames.value !== null,
+    };
+  },
+  ({ importModalOpen }) => {
+    if (importModalOpen) return;
+    const allEntries = collectNamedEntities();
+    const duplicates = findDuplicateNameEntries(allEntries);
+    pendingDuplicateNames.value = duplicates.length
+      ? { duplicates, allEntries }
+      : null;
+  },
+  { immediate: true, flush: "post" },
+);
+
+function applyDuplicateNameRenames(names: Record<string, string>) {
+  const duplicates = pendingDuplicateNames.value?.duplicates ?? [];
+  for (const entry of duplicates) {
+    const name = names[entry.key]?.trim();
+    if (!name) continue;
+    if (entry.kind === "workspace") {
+      const workspace = workspaces.value.find((item) => item.id === entry.id);
+      if (workspace) workspace.name = name;
+      continue;
+    }
+
+    const globalEnvironment = globalEnvironments.value.find(
+      (item) => item.id === entry.id,
+    );
+    if (globalEnvironment) globalEnvironment.name = name;
+    for (const workspace of workspaces.value) {
+      const environment = workspace.environments?.find(
+        (item) => item.id === entry.id,
+      );
+      if (environment) environment.name = name;
+    }
+  }
+  pendingDuplicateNames.value = null;
+}
+
 const {
   importWorkspaceFromFile: triggerImportFromHeader,
   exportActiveWorkspace: triggerExportWorkspaceFromHeader,
@@ -131,6 +276,7 @@ const {
   environments,
   activeEnvId,
   importWorkspace: handleImportWorkspace,
+  requestImportRenames,
 });
 
 let unlistenNativeMenu: UnlistenFn | undefined;
@@ -147,6 +293,9 @@ const linuxMenuShortcuts: Record<string, string> = {
   "ctrl+shift+i": "native-menu:import-workspace",
   "ctrl+shift+e": "native-menu:export-workspace",
   "ctrl+shift+d": "native-menu:delete-workspace",
+  "ctrl+shift+f1": "native-menu:open-documentation",
+  "ctrl+shift+f2": "native-menu:about-carteiro",
+  "ctrl+shift+f3": "native-menu:cookie-manager",
   "ctrl+alt+n": "native-menu:new-environment",
   "ctrl+alt+v": "native-menu:add-variable",
   "ctrl+alt+]": "native-menu:next-environment",
@@ -227,7 +376,7 @@ function executeDeleteWorkspace() {
 }
 
 function executeCreateWorkspace(name: string) {
-  handleCreateWorkspace(name);
+  if (!handleCreateWorkspace(name)) return;
   addNewTab({ workspaceId: activeWorkspaceId.value });
   isCreateWorkspaceModalOpen.value = false; // Fecha o modal após criar
 }
@@ -655,6 +804,33 @@ watch(
       :workspaces="workspaces"
       @close="isCreateWorkspaceModalOpen = false"
       @confirm="executeCreateWorkspace"
+    />
+
+    <WorkspaceImportRenameModal
+      :is-open="pendingImportRenames !== null"
+      :workspace-name="pendingImportRenames?.workspaceName ?? ''"
+      :workspace-name-conflict="
+        pendingImportRenames?.workspaceNameConflict ?? false
+      "
+      :existing-workspace-names="
+        pendingImportRenames?.existingWorkspaceNames ?? []
+      "
+      :environment-names="pendingImportRenames?.environmentNames ?? []"
+      :conflicting-environments="
+        pendingImportRenames?.conflictingEnvironments ?? []
+      "
+      :existing-environment-names="
+        pendingImportRenames?.existingEnvironmentNames ?? []
+      "
+      @close="finishImportRenames(null)"
+      @confirm="finishImportRenames"
+    />
+
+    <DuplicateNamesModal
+      v-if="pendingDuplicateNames && !pendingImportRenames"
+      :duplicates="pendingDuplicateNames.duplicates"
+      :all-entries="pendingDuplicateNames.allEntries"
+      @confirm="applyDuplicateNameRenames"
     />
 
     <AutoSavePromptModal />

@@ -121,6 +121,10 @@ export function useFlowRunner() {
       };
     }
 
+    const testScript = step.testScript.trim()
+      ? step.testScript
+      : request.testScript || "";
+
     const preError = step.preRequestScript.trim()
       ? runPreRequestScript(step.preRequestScript, ct)
       : undefined;
@@ -139,8 +143,8 @@ export function useFlowRunner() {
         stepId: step.id,
         requestId: step.requestId,
         response,
-        testResult: step.testScript.trim()
-          ? runTests(step.testScript, response, ct)
+        testResult: testScript.trim()
+          ? runTests(testScript, response, ct)
           : undefined,
         durationMs: performance.now() - startedAt,
       };

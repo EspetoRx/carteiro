@@ -36,6 +36,13 @@ const ja: Record<MessageKey, string> = {
   "docs.next": "次のトピック",
   "docs.clearSearch":
     "検索語を変更するか、フィルターを消してすべてのトピックを表示します。",
+  "docs.testsDownloadsTitle": "テスト用ワークスペースをダウンロード",
+  "docs.testsDownloadsDescription":
+    "ワークスペースをダウンロードし、.cwsk ファイルを Carteiro にインポートして、含まれるリクエストとフローを試します。",
+  "docs.testsDownloads.httpMethods": "HTTP メソッドと順次フロー",
+  "docs.testsDownloads.environment": "環境変数を使った HTTP メソッド",
+  "docs.testsDownloads.cookieManager": "Cookie Manager テスト用ワークスペース",
+  "docs.testsDownloads.responseFiles": "レスポンスファイルのテスト",
 
   "file.newRequest": "新規リクエスト",
   "file.closeRequest": "リクエストを閉じる",
@@ -196,6 +203,24 @@ const ja: Record<MessageKey, string> = {
   "modal.renameEnvironment": "環境名を変更",
   "modal.importConflict":
     "「{name}」という名前の環境はすでに存在します。インポートするには新しい名前を選んでください。",
+  "modal.renameBeforeImport": "インポート前に名前を変更",
+  "modal.workspaceImportConflict":
+    "同じ名前のワークスペースまたは環境がすでに存在します。名前を変更して続行してください。",
+  "modal.workspaceNameLabel": "ワークスペース名",
+  "modal.environmentNameLabel": "環境「{name}」の新しい名前",
+  "modal.workspaceDuplicate": "同じ名前のワークスペースがすでに存在します。",
+  "modal.createWorkspace": "ワークスペースを作成",
+  "modal.createWorkspaceDescription":
+    "新しいリクエストコレクションの名前を入力してください。",
+  "modal.workspaceNamePlaceholder": "ワークスペース名...",
+  "modal.duplicateNamesTitle": "重複した名前が見つかりました",
+  "modal.duplicateNamesMessage":
+    "重複した名前があります。続行するには、表示されたすべての項目の名前を変更してください。",
+  "modal.duplicateWorkspaceLabel":
+    "ワークスペース「{name}」の新しい名前",
+  "modal.duplicateEnvironmentLabel": "環境「{name}」の新しい名前",
+  "modal.duplicateNameRequired":
+    "この名前はまだ重複しています。一意の名前を入力してください。",
 
   "modal.newEnvironment": "新規環境",
   "modal.addVariable": "変数を追加",

@@ -6,6 +6,7 @@ import {
   rejectIfFileAlreadyOpen,
 } from "./useFileSessions";
 import { registerWorkspaceFileSession } from "./useWorkspaceFileSession";
+import { useEnvironments } from "./useEnvironments";
 
 interface WorkspaceFileHandlerOptions {
   workspaces: Ref<Workspace[]>;
@@ -13,6 +14,17 @@ interface WorkspaceFileHandlerOptions {
   environments: ComputedRef<Environment[]>;
   activeEnvId: ComputedRef<string>;
   importWorkspace: (workspace: Workspace) => void;
+  requestImportRenames: (details: {
+    workspaceName: string;
+    workspaceNameConflict: boolean;
+    existingWorkspaceNames: string[];
+    environmentNames: string[];
+    conflictingEnvironments: { index: number; name: string }[];
+    existingEnvironmentNames: string[];
+  }) => Promise<{
+    workspaceName: string;
+    environmentNames: Record<number, string>;
+  } | null>;
 }
 
 export function useWorkspaceFileHandler({
@@ -21,7 +33,74 @@ export function useWorkspaceFileHandler({
   environments,
   activeEnvId,
   importWorkspace,
+  requestImportRenames,
 }: WorkspaceFileHandlerOptions) {
+  const { environments: globalEnvironments } = useEnvironments();
+
+  async function prepareWorkspaceImport(source: Workspace) {
+    const workspace: Workspace = {
+      ...source,
+      id: `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      name: source.name.trim(),
+      environments: (source.environments ?? []).map((environment) => ({
+        ...environment,
+        variables: (environment.variables ?? []).map((variable) => ({
+          ...variable,
+        })),
+      })),
+    };
+    const existingWorkspaceNames = workspaces.value.map((item) => item.name);
+    const workspaceNameConflict = existingWorkspaceNames.some(
+      (name) =>
+        name.trim().toLowerCase() === workspace.name.trim().toLowerCase(),
+    );
+    const existingEnvironmentNames = globalEnvironments.value.map(
+      (environment) => environment.name,
+    );
+    const seenEnvironmentNames = new Set(
+      existingEnvironmentNames.map((name) => name.trim().toLowerCase()),
+    );
+    const conflictingEnvironments: { index: number; name: string }[] = [];
+    workspace.environments.forEach((environment, index) => {
+      const normalizedName = environment.name.trim().toLowerCase();
+      if (!normalizedName || seenEnvironmentNames.has(normalizedName)) {
+        conflictingEnvironments.push({ index, name: environment.name });
+      }
+      seenEnvironmentNames.add(normalizedName);
+    });
+
+    if (workspaceNameConflict || conflictingEnvironments.length > 0) {
+      const renames = await requestImportRenames({
+        workspaceName: workspace.name,
+        workspaceNameConflict,
+        existingWorkspaceNames,
+        environmentNames: workspace.environments.map((item) => item.name),
+        conflictingEnvironments,
+        existingEnvironmentNames,
+      });
+      if (!renames) return null;
+      workspace.name = renames.workspaceName.trim();
+      workspace.environments.forEach((environment, index) => {
+        const renamed = renames.environmentNames[index];
+        if (renamed) environment.name = renamed.trim();
+      });
+    }
+
+    const originalActiveEnvironmentId = workspace.activeEnvId;
+    const activeEnvironmentIndex = workspace.environments.findIndex(
+      (environment) => environment.id === originalActiveEnvironmentId,
+    );
+    workspace.environments = workspace.environments.map((environment) => ({
+      ...environment,
+      id: `env-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+    }));
+    workspace.activeEnvId =
+      activeEnvironmentIndex >= 0
+        ? workspace.environments[activeEnvironmentIndex]?.id ?? null
+        : null;
+    return workspace;
+  }
+
   async function importWorkspaceFromFile() {
     try {
       const { open } = await import("@tauri-apps/plugin-dialog");
@@ -41,6 +120,7 @@ export function useWorkspaceFileHandler({
 
       if (
         !parsed.name ||
+        !String(parsed.name).trim() ||
         !Array.isArray(parsed.folders) ||
         !Array.isArray(parsed.requests)
       ) {
@@ -50,17 +130,18 @@ export function useWorkspaceFileHandler({
 
       const workspace = {
         ...parsed,
-        id: `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         environments: Array.isArray(parsed.environments)
           ? parsed.environments
           : [],
         activeEnvId: parsed.activeEnvId ?? null,
       } as Workspace;
+      const preparedWorkspace = await prepareWorkspaceImport(workspace);
+      if (!preparedWorkspace) return;
 
-      importWorkspace(workspace);
-      activeWorkspaceId.value = workspace.id;
+      importWorkspace(preparedWorkspace);
+      activeWorkspaceId.value = preparedWorkspace.id;
       const importedWorkspace = workspaces.value.find(
-        (item) => item.id === workspace.id,
+        (item) => item.id === preparedWorkspace.id,
       );
       if (importedWorkspace) {
         registerWorkspaceFileSession(
@@ -119,19 +200,22 @@ export function useWorkspaceFileHandler({
     }
   }
 
-  function handleWorkspaceImport(
+  async function handleWorkspaceImport(
     workspace: Workspace,
     sourceFile?: { path: string; autoSave: boolean },
   ) {
-    importWorkspace(workspace);
+    const importedWorkspace = await prepareWorkspaceImport(workspace);
+    if (!importedWorkspace) return;
+
+    importWorkspace(importedWorkspace);
     if (!sourceFile) return;
 
-    const importedWorkspace = workspaces.value.find(
-      (item) => item.id === workspace.id,
+    const registeredWorkspace = workspaces.value.find(
+      (item) => item.id === importedWorkspace.id,
     );
-    if (importedWorkspace) {
+    if (registeredWorkspace) {
       registerWorkspaceFileSession(
-        importedWorkspace,
+        registeredWorkspace,
         sourceFile.path,
         sourceFile.autoSave,
       );

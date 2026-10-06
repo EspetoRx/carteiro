@@ -83,13 +83,25 @@ export function useEnvironments() {
   );
 
   function addEnvironment(name: string) {
+    const normalizedName = name.trim().toLowerCase();
+    if (
+      !normalizedName ||
+      environments.value.some(
+        (environment) =>
+          environment.name.trim().toLowerCase() === normalizedName,
+      )
+    ) {
+      return null;
+    }
+
     const newEnv: Environment = {
       id: `env-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      name: name.trim() || "New Environment",
+      name: name.trim(),
       variables: [],
     };
     environments.value.push(newEnv);
     activeEnvId.value = newEnv.id;
+    return newEnv;
   }
 
   function deleteEnvironment(id: string) {
@@ -156,9 +168,21 @@ export function useEnvironments() {
   function importEnvironment(
     parsedData: any,
     customName?: string,
-  ): Environment {
-    const finalName =
-      customName?.trim() || parsedData.name || "Imported Environment";
+  ): Environment | null {
+    const parsedName =
+      typeof parsedData?.name === "string" ? parsedData.name.trim() : "";
+    const finalName = customName?.trim() || parsedName || "Imported Environment";
+    const normalizedName = finalName.trim().toLowerCase();
+    if (
+      !normalizedName ||
+      environments.value.some(
+        (environment) =>
+          environment.name.trim().toLowerCase() === normalizedName,
+      )
+    ) {
+      return null;
+    }
+
     const newEnv: Environment = {
       id: `env-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       name: finalName,

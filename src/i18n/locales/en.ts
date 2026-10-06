@@ -36,6 +36,13 @@ const en = {
   "docs.next": "Next topic",
   "docs.clearSearch":
     "Change the search or clear the filter to browse all topics.",
+  "docs.testsDownloadsTitle": "Download test workspaces",
+  "docs.testsDownloadsDescription":
+    "Download a workspace and import the .cwsk file into Carteiro to try the included requests and flows.",
+  "docs.testsDownloads.httpMethods": "HTTP methods and sequential flow",
+  "docs.testsDownloads.environment": "HTTP methods with environment variables",
+  "docs.testsDownloads.cookieManager": "Cookie Manager test workspace",
+  "docs.testsDownloads.responseFiles": "Response file tests",
 
   "file.newRequest": "New Request",
   "file.closeRequest": "Close Request",
@@ -196,6 +203,23 @@ const en = {
   "modal.renameEnvironment": "Rename Environment",
   "modal.importConflict":
     'An environment named "{name}" already exists. Choose a new name to import it.',
+  "modal.renameBeforeImport": "Rename before importing",
+  "modal.workspaceImportConflict":
+    "A workspace or environment with the same name already exists. Choose new names to continue.",
+  "modal.workspaceNameLabel": "Workspace name",
+  "modal.environmentNameLabel": 'New name for environment "{name}"',
+  "modal.workspaceDuplicate": "A workspace with this name already exists.",
+  "modal.createWorkspace": "Create Workspace",
+  "modal.createWorkspaceDescription":
+    "Enter a name for your new request collection.",
+  "modal.workspaceNamePlaceholder": "Workspace name...",
+  "modal.duplicateNamesTitle": "Duplicate names found",
+  "modal.duplicateNamesMessage":
+    "The application found duplicate names. Rename all listed items to continue.",
+  "modal.duplicateWorkspaceLabel": 'New name for workspace "{name}"',
+  "modal.duplicateEnvironmentLabel": 'New name for environment "{name}"',
+  "modal.duplicateNameRequired":
+    "This name is still duplicated. Enter a unique name.",
 
   "modal.newEnvironment": "New Environment",
   "modal.addVariable": "Add Variable",

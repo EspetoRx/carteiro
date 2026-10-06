@@ -118,9 +118,19 @@ export function useWorkspaces(
   });
 
   function handleCreateWorkspace(name: string) {
+    const normalizedName = name.trim().toLowerCase();
+    if (
+      !normalizedName ||
+      workspaces.value.some(
+        (workspace) => workspace.name.trim().toLowerCase() === normalizedName,
+      )
+    ) {
+      return false;
+    }
+
     const newWs: Workspace = {
       id: `ws-${Date.now()}`,
-      name,
+      name: name.trim(),
       folders: [],
       requests: [],
       activeEnvId: null,
@@ -129,6 +139,7 @@ export function useWorkspaces(
     };
     workspaces.value.push(newWs);
     activeWorkspaceId.value = newWs.id;
+    return true;
   }
 
   function handleDeleteWorkspace(id: string) {

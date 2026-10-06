@@ -147,6 +147,14 @@ function toggleMenu(menu: string) {
   openEnvSubmenu.value = null;
 }
 
+function activateMenuOnHover(menu: string) {
+  if (openMenu.value === null || openMenu.value === menu) return;
+  openMenu.value = menu;
+  isAppearanceOpen.value = false;
+  isLanguageOpen.value = false;
+  openEnvSubmenu.value = null;
+}
+
 function closeMenus() {
   openMenu.value = null;
   isAppearanceOpen.value = false;
@@ -179,6 +187,16 @@ function handleLocale(code: Locale) {
 function handleTheme(mode: "dark" | "light" | "system") {
   emit("set-theme", mode);
   closeMenus();
+}
+
+function historyEntryTitle(item: HistoryItem) {
+  const title = item.title || item.url || t("history.untitled");
+  const methodPrefix = new RegExp(
+    `^\\s*\\[?${item.method}\\]?\\s*(?::|[-–])?\\s+`,
+    "i",
+  );
+  const strippedTitle = title.replace(methodPrefix, "").trim();
+  return strippedTitle || item.url || t("history.untitled");
 }
 
 async function toggleFullScreen() {
@@ -255,7 +273,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 <template>
   <header class="app-header" :class="`platform-${platform}`">
     <div class="header-left">
-      <div class="app-menu app-brand-menu">
+      <div
+        class="app-menu app-brand-menu"
+        @mouseenter="activateMenuOnHover('app')"
+      >
         <button
           class="brand-menu-trigger"
           :class="{ active: openMenu === 'app' }"
@@ -273,12 +294,13 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 
         <div v-if="openMenu === 'app'" class="dropdown-menu">
           <button
-            class="dropdown-item"
+            class="dropdown-item history-entry"
             type="button"
             @click="run(() => emit('about'))"
           >
             <span class="menu-icon"><PhInfo :size="18"></PhInfo></span>
             <span>{{ t("app.about") }}</span>
+            <span class="menu-shortcut">Cmd/Ctrl+Shift+F2</span>
           </button>
           <button
             class="dropdown-item"
@@ -287,6 +309,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           >
             <span class="menu-icon"><PhFileDoc :size="18"></PhFileDoc></span>
             <span>{{ t("app.documentation") }}</span>
+            <span class="menu-shortcut">Cmd/Ctrl+Shift+F1</span>
           </button>
           <div class="dropdown-divider"></div>
           <button
@@ -302,7 +325,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
       </div>
 
       <nav class="app-menu-bar" aria-label="Application menu">
-        <div class="app-menu">
+        <div class="app-menu" @mouseenter="activateMenuOnHover('file')">
           <button
             class="icon-menu-btn"
             :class="{ active: openMenu === 'file' }"
@@ -389,12 +412,13 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             >
               <span class="menu-icon"><PhCookie :size="18"></PhCookie></span>
               <span>{{ t("cookies.open") }}</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Shift+F3</span>
             </button>
           </div>
         </div>
 
         <!-- Menu Workspaces (Gerenciamento: Novo, Importar, Exportar e Deletar) -->
-        <div class="app-menu">
+        <div class="app-menu" @mouseenter="activateMenuOnHover('workspaces')">
           <button
             class="icon-menu-btn"
             :class="{ active: openMenu === 'workspaces' }"
@@ -446,7 +470,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           </div>
         </div>
 
-        <div class="app-menu">
+        <div
+          class="app-menu"
+          @mouseenter="activateMenuOnHover('environments')"
+        >
           <button
             class="icon-menu-btn"
             :class="{ active: openMenu === 'environments' }"
@@ -603,7 +630,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           </div>
         </div>
 
-        <div class="app-menu">
+        <div class="app-menu" @mouseenter="activateMenuOnHover('flows')">
           <button
             class="icon-menu-btn"
             :class="{ active: openMenu === 'flows' }"
@@ -702,7 +729,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           </div>
         </div>
 
-        <div class="app-menu">
+        <div class="app-menu" @mouseenter="activateMenuOnHover('history')">
           <button
             class="icon-menu-btn"
             :class="{ active: openMenu === 'history' }"
@@ -749,17 +776,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 :title="item.url"
                 @click="run(() => emit('select-history', item))"
               >
-                <span class="linha-alinhada-2">
-                  <PhFile :size="18"></PhFile>
-                  <span class="menu-icon">{{ item.method }}</span>
-                </span>
+                <span class="history-method">{{ item.method }}</span>
                 <span
-                  style="
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                  "
-                  >{{ item.title || item.url || t("history.untitled") }}</span
+                  class="history-entry-title"
+                  >{{ historyEntryTitle(item) }}</span
                 >
               </button>
               <button
@@ -775,7 +795,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           </div>
         </div>
 
-        <div class="app-menu">
+        <div class="app-menu" @mouseenter="activateMenuOnHover('view')">
           <button
             class="icon-menu-btn"
             :class="{ active: openMenu === 'view' }"
@@ -889,7 +909,11 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 
     <!-- Botão de Seleção de Workspace robusto e alinhado à direita -->
     <div class="header-right">
-      <div class="app-menu workspace-selector-menu" style="margin-right: 8px">
+      <div
+        class="app-menu workspace-selector-menu"
+        style="margin-right: 8px"
+        @mouseenter="activateMenuOnHover('env-selector')"
+      >
         <button
           class="real-action-button"
           :class="{ active: openMenu === 'env-selector' }"
@@ -936,7 +960,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
         </div>
       </div>
 
-      <div class="app-menu workspace-selector-menu">
+      <div
+        class="app-menu workspace-selector-menu"
+        @mouseenter="activateMenuOnHover('workspace-selector')"
+      >
         <button
           class="real-action-button"
           :class="{ active: openMenu === 'workspace-selector' }"

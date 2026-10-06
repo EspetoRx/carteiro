@@ -596,7 +596,9 @@ pub fn run() {
                     .accelerator("CmdOrCtrl+Alt+S")
                     .build(app)?;
             let cookie_manager =
-                MenuItemBuilder::with_id("cookie-manager", "Cookie Manager...").build(app)?;
+                MenuItemBuilder::with_id("cookie-manager", "Cookie Manager...")
+                    .accelerator("CmdOrCtrl+Shift+F3")
+                    .build(app)?;
 
             let new_workspace = MenuItemBuilder::with_id("new-workspace", "New Workspace...")
                 .accelerator("CmdOrCtrl+Shift+N")
@@ -615,7 +617,9 @@ pub fn run() {
                     .build(app)?;
 
             let about_carteiro =
-                MenuItemBuilder::with_id("about-carteiro", "About Carteiro").build(app)?;
+                MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
+                    .accelerator("CmdOrCtrl+Shift+F2")
+                    .build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
             let file_menu = SubmenuBuilder::with_id(app, "menu-file", "Requests")
@@ -770,7 +774,9 @@ pub fn run() {
                 ])
                 .build()?;
             let documentation =
-                MenuItemBuilder::with_id("open-documentation", "Documentation").build(app)?;
+                MenuItemBuilder::with_id("open-documentation", "Documentation")
+                    .accelerator("CmdOrCtrl+Shift+F1")
+                    .build(app)?;
             let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
                     &documentation,

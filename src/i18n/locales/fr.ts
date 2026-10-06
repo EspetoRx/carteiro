@@ -36,6 +36,13 @@ const fr: Record<MessageKey, string> = {
   "docs.next": "Sujet suivant",
   "docs.clearSearch":
     "Modifiez la recherche ou effacez le filtre pour parcourir tous les sujets.",
+  "docs.testsDownloadsTitle": "Télécharger les workspaces de test",
+  "docs.testsDownloadsDescription":
+    "Téléchargez un workspace et importez le fichier .cwsk dans Carteiro pour essayer les requêtes et les flux inclus.",
+  "docs.testsDownloads.httpMethods": "Méthodes HTTP et flux séquentiel",
+  "docs.testsDownloads.environment": "Méthodes HTTP avec variables d’environnement",
+  "docs.testsDownloads.cookieManager": "Workspace de test du Cookie Manager",
+  "docs.testsDownloads.responseFiles": "Tests de fichiers de réponse",
 
   "file.newRequest": "Nouvelle requête",
   "file.closeRequest": "Fermer la requête",
@@ -198,6 +205,25 @@ const fr: Record<MessageKey, string> = {
   "modal.renameEnvironment": "Renommer l'environnement",
   "modal.importConflict":
     "Un environnement nommé « {name} » existe déjà. Choisissez un nouveau nom pour l'importer.",
+  "modal.renameBeforeImport": "Renommer avant l'importation",
+  "modal.workspaceImportConflict":
+    "Un workspace ou un environnement portant le même nom existe déjà. Choisissez de nouveaux noms pour continuer.",
+  "modal.workspaceNameLabel": "Nom du workspace",
+  "modal.environmentNameLabel": "Nouveau nom pour l'environnement « {name} »",
+  "modal.workspaceDuplicate":
+    "Un workspace portant ce nom existe déjà.",
+  "modal.createWorkspace": "Créer un workspace",
+  "modal.createWorkspaceDescription":
+    "Saisissez un nom pour votre nouvelle collection de requêtes.",
+  "modal.workspaceNamePlaceholder": "Nom du workspace...",
+  "modal.duplicateNamesTitle": "Noms en double détectés",
+  "modal.duplicateNamesMessage":
+    "L'application a détecté des noms en double. Renommez tous les éléments indiqués pour continuer.",
+  "modal.duplicateWorkspaceLabel": "Nouveau nom du workspace « {name} »",
+  "modal.duplicateEnvironmentLabel":
+    "Nouveau nom de l'environnement « {name} »",
+  "modal.duplicateNameRequired":
+    "Ce nom est toujours en double. Saisissez un nom unique.",
 
   "modal.newEnvironment": "Nouvel environnement",
   "modal.addVariable": "Ajouter une variable",

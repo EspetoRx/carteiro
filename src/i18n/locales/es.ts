@@ -37,6 +37,13 @@ const es: Record<MessageKey, string> = {
   "docs.next": "Siguiente tema",
   "docs.clearSearch":
     "Cambia la búsqueda o borra el filtro para ver todos los temas.",
+  "docs.testsDownloadsTitle": "Descargar workspaces de prueba",
+  "docs.testsDownloadsDescription":
+    "Descarga un workspace e importa el archivo .cwsk en Carteiro para probar las solicitudes y los flujos incluidos.",
+  "docs.testsDownloads.httpMethods": "Métodos HTTP y flujo secuencial",
+  "docs.testsDownloads.environment": "Métodos HTTP con variables de entorno",
+  "docs.testsDownloads.cookieManager": "Workspace de prueba de Cookie Manager",
+  "docs.testsDownloads.responseFiles": "Pruebas de archivos de respuesta",
 
   "file.newRequest": "Nueva solicitud",
   "file.closeRequest": "Cerrar solicitud",
@@ -198,6 +205,23 @@ const es: Record<MessageKey, string> = {
   "modal.renameEnvironment": "Renombrar entorno",
   "modal.importConflict":
     'Ya existe un entorno llamado "{name}". Elige un nuevo nombre para importarlo.',
+  "modal.renameBeforeImport": "Renombrar antes de importar",
+  "modal.workspaceImportConflict":
+    "Ya existe un workspace o entorno con el mismo nombre. Elige nombres nuevos para continuar.",
+  "modal.workspaceNameLabel": "Nombre del workspace",
+  "modal.environmentNameLabel": 'Nuevo nombre para el entorno "{name}"',
+  "modal.workspaceDuplicate": "Ya existe un workspace con este nombre.",
+  "modal.createWorkspace": "Crear workspace",
+  "modal.createWorkspaceDescription":
+    "Escribe un nombre para tu nueva colección de solicitudes.",
+  "modal.workspaceNamePlaceholder": "Nombre del workspace...",
+  "modal.duplicateNamesTitle": "Se encontraron nombres duplicados",
+  "modal.duplicateNamesMessage":
+    "La aplicación encontró nombres repetidos. Cambia el nombre de todos los elementos indicados para continuar.",
+  "modal.duplicateWorkspaceLabel": 'Nuevo nombre para el workspace "{name}"',
+  "modal.duplicateEnvironmentLabel": 'Nuevo nombre para el entorno "{name}"',
+  "modal.duplicateNameRequired":
+    "Este nombre sigue duplicado. Introduce un nombre único.",
 
   "modal.newEnvironment": "Nuevo entorno",
   "modal.addVariable": "Añadir variable",

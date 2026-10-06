@@ -6,11 +6,40 @@ import type { DocumentationSection } from "../../docs/content/types";
 import { documentationPageTranslations } from "../../docs/content/translations";
 import { additionalDocumentationTranslations } from "../../docs/content/translations-extra";
 import { localizedAdditionalPages } from "../../docs/content/translations-extra-locales";
+import carteiroLogo from "../../assets/carteiro.png";
 
 const emit = defineEmits<{ (event: "close"): void }>();
 const { t, locale } = useI18n();
 const searchQuery = ref("");
 const activePageId = ref(documentationPages[0]?.id || "");
+const testWorkspaceDownloads = [
+  {
+    label: "docs.testsDownloads.httpMethods",
+    href: new URL("../../../docs/http-methods-test-workspace.cwsk", import.meta.url)
+      .href,
+    fileName: "http-methods-test-workspace.cwsk",
+  },
+  {
+    label: "docs.testsDownloads.environment",
+    href: new URL(
+      "../../../docs/http-methods-environment-tests.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "http-methods-environment-tests.cwsk",
+  },
+  {
+    label: "docs.testsDownloads.cookieManager",
+    href: new URL("../../../docs/cookie-manager-tests.cwsk", import.meta.url)
+      .href,
+    fileName: "cookie-manager-tests.cwsk",
+  },
+  {
+    label: "docs.testsDownloads.responseFiles",
+    href: new URL("../../../docs/response-file-tests.cwsk", import.meta.url)
+      .href,
+    fileName: "response-file-tests.cwsk",
+  },
+];
 
 const localizedDocumentationPages = computed(() =>
   documentationPages.map((sourcePage) => {
@@ -41,6 +70,13 @@ function searchableText(
       ]),
       section.callout?.title || "",
       section.callout?.content || "",
+      ...(page.id === "workspaces"
+        ? [
+            t("docs.testsDownloadsTitle"),
+            t("docs.testsDownloadsDescription"),
+            ...testWorkspaceDownloads.map((download) => t(download.label)),
+          ]
+        : []),
     ]),
   ]
     .join(" ")
@@ -148,7 +184,7 @@ function pageHasSectionContent(section: DocumentationSection) {
   <section class="documentation-view" :aria-label="t('docs.aria')">
     <header class="docs-toolbar">
       <div class="docs-brand">
-        <span class="docs-brand-mark" aria-hidden="true">C</span>
+        <img class="docs-brand-mark" :src="carteiroLogo" alt="Carteiro" />
         <div>
           <span class="docs-eyebrow">{{ t("docs.eyebrow") }}</span>
           <strong>{{ t("docs.title") }}</strong>
@@ -257,6 +293,25 @@ function pageHasSectionContent(section: DocumentationSection) {
             <hr v-if="pageHasSectionContent(section)" />
           </section>
 
+          <section
+            v-if="activePage.id === 'workspaces'"
+            class="docs-section docs-test-downloads"
+          >
+            <h2>{{ t("docs.testsDownloadsTitle") }}</h2>
+            <p>{{ t("docs.testsDownloadsDescription") }}</p>
+            <ul>
+              <li
+                v-for="download in testWorkspaceDownloads"
+                :key="download.fileName"
+              >
+                <a :href="download.href" :download="download.fileName">
+                  {{ t(download.label) }}
+                </a>
+                <code>docs/{{ download.fileName }}</code>
+              </li>
+            </ul>
+          </section>
+
           <footer class="docs-page-navigation">
             <button
               type="button"
@@ -303,4 +358,25 @@ function pageHasSectionContent(section: DocumentationSection) {
 
 <style scoped>
 @import "../../styles/documentation.css";
+
+.docs-test-downloads ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+}
+
+.docs-test-downloads a {
+  color: var(--accent-color, #67bbce);
+  text-decoration: none;
+}
+
+.docs-test-downloads a:hover {
+  text-decoration: underline;
+}
+
+.docs-test-downloads code {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
 </style>
