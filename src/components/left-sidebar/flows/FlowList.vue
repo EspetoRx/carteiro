@@ -82,14 +82,14 @@ function closeDeleteModal() {
           :title="t('flowList.import')"
           @click="$emit('import')"
         >
-          <PhDownload :size="18" weight="bold"></PhDownload>
+          <PhDownload :size="18" weight="regular"></PhDownload>
         </button>
         <button
           class="flow-action-button primary"
           :title="t('flowList.new')"
           @click="$emit('create')"
         >
-          <PhPlus :size="18" weight="bold"></PhPlus>
+          <PhPlus :size="18" weight="regular"></PhPlus>
         </button>
       </div>
     </div>

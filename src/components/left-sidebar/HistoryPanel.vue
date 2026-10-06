@@ -3,7 +3,7 @@
 import { ref, computed } from "vue";
 import type { HistoryItem } from "../../types/sidebar";
 import { useI18n } from "../../i18n";
-import { PhTrash, PhClock } from "@phosphor-icons/vue";
+import { PhTrashSimple, PhClock } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -45,14 +45,16 @@ function formatTime(timestamp: number): string {
           >{{ t("sidebar.history") }}</span
         ></span
       >
-      <button
-        v-if="history.length > 0"
-        class="icon-btn-danger"
-        :title="t('history.clear')"
-        @click="emit('clear')"
-      >
-        <PhTrash :size="15" weight="bold"></PhTrash>
-      </button>
+      <div class="flows-header-actions">
+        <button
+          v-if="history.length > 0"
+          class="action-btn"
+          :title="t('history.clear')"
+          @click="emit('clear')"
+        >
+          <PhTrashSimple :size="18" weight="regular"></PhTrashSimple>
+        </button>
+      </div>
     </div>
 
     <!-- Busca no Histórico -->

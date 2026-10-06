@@ -50,6 +50,12 @@
   display: flex;
   gap: 4px;
 }
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 3px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
 .action-btn {
   background: transparent;
   border: none;
@@ -58,12 +64,6 @@
   font-size: 13px;
   padding: 2px 6px;
   border-radius: 3px;
-}
-.linha-alinhada {
-  display: flex;
-  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
-  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
-  gap: 3px; /* Cria um espaço de 10px entre a imagem e o texto */
 }
 .action-btn {
   color: var(--text-main);

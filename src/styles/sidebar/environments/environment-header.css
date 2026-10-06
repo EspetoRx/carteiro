@@ -31,9 +31,6 @@
 .icon-btn:hover {
   background: #2a2d2e;
 }
-html[data-theme="light"] .icon-btn:hover {
-  background: #e9eef2 !important;
-}
 .dropdown-menu {
   position: absolute;
   right: 0;
@@ -112,24 +109,6 @@ html[data-theme="light"] .form-box {
 html[data-theme="light"] .select-input {
   background: #ffffff !important;
 }
-/* .action-btn {
-  flex-shrink: 0;
-  background: #0e639c;
-  color: white;
-  border: none;
-  padding: 5px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-.action-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.action-btn:not(:disabled):hover {
-  background: #1177bb;
-} */
 .cancel-btn {
   flex-shrink: 0;
   background: transparent;
@@ -185,4 +164,8 @@ html[data-theme="light"] .cancel-btn:hover {
 .action-btn:hover {
   background: #2a2d2e;
   color: var(--text-main);
+}
+html[data-theme="light"] .action-btn:hover {
+  background: #e9eef2 !important;
+  color: var(--text-main) !important;
 }
