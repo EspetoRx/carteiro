@@ -497,3 +497,142 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
   filter: brightness(0.92);
   color: #4d1a17;
 }
+
+@media (max-width: 1180px) {
+  .app-header {
+    gap: 4px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .header-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .titlebar-drag-region,
+  .app-title {
+    display: none;
+  }
+
+  .header-right {
+    gap: 2px;
+  }
+
+  .header-right > .workspace-selector-menu {
+    margin-right: 0 !important;
+  }
+
+  .workspace-selector-menu .real-action-button {
+    display: inline-flex;
+    width: 32px;
+    min-width: 0;
+    height: 32px;
+    padding: 4px;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .workspace-selector-menu .ws-name,
+  .workspace-selector-menu .ws-chevron {
+    display: none;
+  }
+
+  .workspace-selector-menu .linha-alinhada-2 {
+    justify-content: center;
+  }
+
+  .workspace-selector-menu .ws-icon {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  .app-menu-bar {
+    gap: 0;
+  }
+
+  .icon-menu-btn {
+    width: auto;
+    height: 32px;
+    padding: 4px 6px;
+    font-size: 12px;
+    gap: 3px;
+  }
+
+  .icon-menu-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-menu-bar {
+    gap: 0;
+  }
+
+  .icon-menu-btn {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    font-size: 0;
+  }
+
+  .icon-menu-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    min-height: 40px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .workspace-selector-menu .real-action-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .window-controls {
+    margin-left: auto;
+  }
+
+  .platform-macos .window-controls {
+    gap: 7px;
+    margin: 0 6px 0 4px;
+  }
+
+  .platform-windows .window-control,
+  .platform-linux .window-control {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 400px) {
+  .app-logo {
+    width: 24px;
+    height: 24px;
+  }
+
+  .icon-menu-btn {
+    width: 26px;
+    height: 28px;
+  }
+
+  .workspace-selector-menu .real-action-button {
+    width: 26px;
+    height: 28px;
+  }
+
+  .platform-windows .window-control,
+  .platform-linux .window-control {
+    width: 24px;
+    height: 26px;
+  }
+}

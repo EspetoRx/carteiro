@@ -6,7 +6,7 @@ import {
   setFileSessionAutoSave,
   saveFileSessionNow,
 } from "../../composables/useFileSessions";
-import { computed } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
 import {
   PhCaretUp,
   PhCheck,
@@ -18,6 +18,10 @@ import {
   PhSun,
   PhComputerTower,
   PhGlobe,
+  PhCpu,
+  PhMemory,
+  PhDatabase,
+  PhFiles,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
 
@@ -26,11 +30,10 @@ const fileSessions = computed(() =>
 );
 
 const { t, locale, locales, setLocale } = useI18n();
-import { ref, onMounted, onUnmounted } from "vue";
 
 type ThemeMode = "dark" | "light" | "system";
 
-defineProps<{
+const props = defineProps<{
   themeMode: ThemeMode;
   requestStatus: { label: string; state: string };
   workspaces: any[];
@@ -44,6 +47,13 @@ defineProps<{
   storageUsage: number | null;
   formatBytes: (bytes: number) => string;
 }>();
+
+const activeWorkspaceName = computed(
+  () =>
+    props.workspaces.find(
+      (workspace) => workspace.id === props.activeWorkspaceId,
+    )?.name ?? t("status.default"),
+);
 
 const emit = defineEmits<{
   (e: "select-workspace", workspaceId: string): void;
@@ -133,7 +143,7 @@ onUnmounted(() => {
   >
     <span class="status-item" :class="`status-item--${requestStatus.state}`">
       <span class="status-indicator" aria-hidden="true"></span>
-      {{ requestStatus.label }}
+      <span class="status-label">{{ requestStatus.label }}</span>
     </span>
 
     <span
@@ -263,10 +273,12 @@ onUnmounted(() => {
         overflow: visible;
       "
     >
-      {{ t("status.environment") }}
+      <span class="footer-selector-label">{{ t("status.environment") }}</span>
       <button
         type="button"
         class="footer-workspace-btn"
+        :title="`${t('status.environment')} ${activeEnvironmentName}`"
+        :aria-label="`${t('status.environment')} ${activeEnvironmentName}`"
         @click="toggleEnvMenu"
         style="
           background: transparent;
@@ -282,12 +294,17 @@ onUnmounted(() => {
           font-size: 11px;
         "
       >
-        <span>{{
+        <PhPassword
+          class="footer-selector-icon"
+          :size="14"
+          aria-hidden="true"
+        />
+        <span class="footer-selector-value">{{
           activeEnvironmentName == "Default"
             ? "No Environment"
             : activeEnvironmentName
         }}</span>
-        <span style="font-size: 10px">▾</span>
+        <span class="footer-selector-chevron" style="font-size: 10px">▾</span>
       </button>
 
       <div
@@ -385,14 +402,16 @@ onUnmounted(() => {
         overflow: visible;
       "
     >
-      {{
+      <span class="footer-selector-label">{{
         t("status.workspace") != "Default"
           ? t("status.workspace")
           : "No Workspace"
-      }}
+      }}</span>
       <button
         type="button"
         class="footer-workspace-btn"
+        :title="`${t('status.workspace')} ${activeWorkspaceName}`"
+        :aria-label="`${t('status.workspace')} ${activeWorkspaceName}`"
         @click="toggleFooterMenu"
         style="
           background: transparent;
@@ -408,16 +427,13 @@ onUnmounted(() => {
           font-size: 11px;
         "
       >
-        <span>{{
-          workspaces.find((w: any) => w.id === activeWorkspaceId)?.name ||
-          t("status.default")
-            ? workspaces.find((w: any) => w.id === activeWorkspaceId)?.name !=
-              "Default"
-              ? workspaces.find((w: any) => w.id === activeWorkspaceId)?.name
-              : "No Workspace"
+        <PhDesk class="footer-selector-icon" :size="14" aria-hidden="true" />
+        <span class="footer-selector-value">{{
+          activeWorkspaceName !== "Default"
+            ? activeWorkspaceName
             : "No Workspace"
         }}</span>
-        <span style="font-size: 10px">▾</span>
+        <span class="footer-selector-chevron" style="font-size: 10px">▾</span>
       </button>
 
       <!-- Menu Dropdown/Dropup Forçado -->
@@ -474,16 +490,40 @@ onUnmounted(() => {
     </span>
 
     <span class="status-item status-item--right">
-      {{ tabCount }} {{ tabCount === 1 ? t("status.tab") : t("status.tabs") }}
+      <PhFiles class="status-compact-icon" :size="14" aria-hidden="true" />
+      <span class="status-metric-value">{{ tabCount }}</span>
+      <span class="status-metric-label">{{
+        tabCount === 1 ? t("status.tab") : t("status.tabs")
+      }}</span>
     </span>
-    <span v-if="memoryUsage !== null" class="status-item">
-      RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
+    <span
+      v-if="memoryUsage !== null"
+      class="status-item status-resource status-resource--memory"
+      :title="`RAM: ${(memoryUsage / 1024 / 1024).toFixed(1)} MB`"
+    >
+      <PhMemory class="status-compact-icon" :size="14" aria-hidden="true" />
+      <span class="status-metric-label">RAM: </span
+      ><span class="status-metric-value"
+        >{{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB</span
+      >
     </span>
-    <span v-if="cpuUsage !== null" class="status-item">
-      CPU: {{ cpuUsage.toFixed(1) }}%
+    <span
+      v-if="cpuUsage !== null"
+      class="status-item status-resource status-resource--cpu"
+      :title="`CPU: ${cpuUsage.toFixed(1)}%`"
+    >
+      <PhCpu class="status-compact-icon" :size="14" aria-hidden="true" />
+      <span class="status-metric-label">CPU: </span
+      ><span class="status-metric-value">{{ cpuUsage.toFixed(1) }}%</span>
     </span>
-    <span v-if="storageUsage !== null" class="status-item">
-      Storage / Cache: {{ formatBytes(storageUsage) }}
+    <span
+      v-if="storageUsage !== null"
+      class="status-item status-resource status-resource--storage"
+      :title="`Storage / Cache: ${formatBytes(storageUsage)}`"
+    >
+      <PhDatabase class="status-compact-icon" :size="14" aria-hidden="true" />
+      <span class="status-metric-label">Storage / Cache: </span
+      ><span class="status-metric-value">{{ formatBytes(storageUsage) }}</span>
     </span>
 
     <span class="status-item footer-workspace-selector footer-icon-menu">

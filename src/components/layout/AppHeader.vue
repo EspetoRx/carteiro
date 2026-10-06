@@ -912,12 +912,13 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
       <div
         class="app-menu workspace-selector-menu"
         style="margin-right: 8px"
-        @mouseenter="activateMenuOnHover('env-selector')"
       >
         <button
           class="real-action-button"
           :class="{ active: openMenu === 'env-selector' }"
           type="button"
+          :aria-label="t('menu.environments')"
+          :title="t('menu.environments')"
           @click.stop="toggleMenu('env-selector')"
         >
           <span class="linha-alinhada-2">
@@ -962,12 +963,13 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 
       <div
         class="app-menu workspace-selector-menu"
-        @mouseenter="activateMenuOnHover('workspace-selector')"
       >
         <button
           class="real-action-button"
           :class="{ active: openMenu === 'workspace-selector' }"
           type="button"
+          :aria-label="t('menu.workspaces')"
+          :title="t('menu.workspaces')"
           @click.stop="toggleMenu('workspace-selector')"
         >
           <span class="ws-icon"><PhDesk :size="18"></PhDesk></span>

@@ -9,6 +9,7 @@ import ExportSidebar from "./components/layout/ExportSidebar.vue";
 import LeftSidebar from "./components/layout/LeftSidebar.vue";
 import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
 import AppStatusBar from "./components/layout/AppStatusBar.vue";
+import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
 
 // Importações dos modais que estavam faltando na raiz do DOM
@@ -387,6 +388,8 @@ function openAbout() {
 
 onMounted(async () => {
   window.addEventListener("keydown", handleLinuxMenuShortcut);
+  window.addEventListener("resize", closeSidebarOnCompactViewport);
+  closeSidebarOnCompactViewport();
 
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
@@ -509,8 +512,15 @@ onMounted(async () => {
 
 onUnmounted(() => {
   window.removeEventListener("keydown", handleLinuxMenuShortcut);
+  window.removeEventListener("resize", closeSidebarOnCompactViewport);
   unlistenNativeMenu?.();
 });
+
+function closeSidebarOnCompactViewport() {
+  if (window.innerWidth <= 640) {
+    isLeftSidebarOpen.value = false;
+  }
+}
 
 watch(
   locale,
@@ -849,6 +859,8 @@ watch(
       :message="alertMessage"
       @close="isAlertModalOpen = false"
     />
+
+    <WindowResizeHandles />
   </div>
 </template>
 
