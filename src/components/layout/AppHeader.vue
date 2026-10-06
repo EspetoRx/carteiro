@@ -5,9 +5,49 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { HistoryItem } from "../../types/sidebar";
 import { useI18n, type Locale } from "../../i18n";
+import {
+  PhCookie,
+  PhExport,
+  PhFile,
+  PhFileDoc,
+  PhInfo,
+  PhPlus,
+  PhPower,
+  PhX,
+  PhXCircle,
+  PhFiles,
+  PhDownloadSimple,
+  PhTrashSimple,
+  PhTrash,
+  PhPassword,
+  PhBracketsCurly,
+  PhArrowDown,
+  PhArrowUp,
+  PhPlay,
+  PhClock,
+  PhEye,
+  PhMinus,
+  PhSquare,
+  PhBracketsSquare,
+  PhPaintRoller,
+  PhMoon,
+  PhSun,
+  PhComputerTower,
+  PhGlobe,
+  PhCheck,
+  PhFolderOpen,
+  PhDesk,
+} from "@phosphor-icons/vue";
+import { Icon } from "@iconify/vue";
 
 const { t, locale, locales, setLocale } = useI18n();
 const isLanguageOpen = ref(false);
+const platform = (() => {
+  const value = navigator.platform.toLowerCase();
+  if (value.startsWith("mac")) return "macos";
+  if (value.startsWith("win")) return "windows";
+  return "linux";
+})();
 
 const props = withDefaults(
   defineProps<{
@@ -74,6 +114,8 @@ const emit = defineEmits<{
 const openMenu = ref<string | null>(null);
 const isAppearanceOpen = ref(false);
 const openEnvSubmenu = ref<string | null>(null);
+const isMaximized = ref(false);
+let isChangingWindowSize = false;
 
 function toggleEnvSubmenu(name: string) {
   openEnvSubmenu.value = openEnvSubmenu.value === name ? null : name;
@@ -122,11 +164,11 @@ async function run(action: () => void | Promise<void>) {
 }
 
 function handleCloseTab() {
-  if (props.tabCount > 1) emit("close-tab");
+  if (props.tabCount > 0) emit("close-tab");
 }
 
 function handleCloseAllTabs() {
-  if (props.tabCount > 1) emit("close-all-tabs");
+  if (props.tabCount > 0) emit("close-all-tabs");
 }
 
 function handleLocale(code: Locale) {
@@ -150,6 +192,49 @@ async function toggleFullScreen() {
   }
 }
 
+async function minimizeWindow() {
+  try {
+    await getCurrentWindow().minimize();
+  } catch (error) {
+    console.error("Unable to minimize the application window.", error);
+  }
+}
+
+async function startWindowDragging(event: MouseEvent) {
+  if (event.button !== 0) return;
+
+  try {
+    await getCurrentWindow().startDragging();
+  } catch (error) {
+    console.error("Unable to drag the application window.", error);
+  }
+}
+
+async function toggleMaximizeWindow() {
+  if (isChangingWindowSize) return;
+  isChangingWindowSize = true;
+
+  try {
+    const appWindow = getCurrentWindow();
+    const shouldMaximize = !(await appWindow.isMaximized());
+    if (shouldMaximize) await appWindow.maximize();
+    else await appWindow.unmaximize();
+    isMaximized.value = shouldMaximize;
+  } catch (error) {
+    console.error("Unable to toggle the application window size.", error);
+  } finally {
+    isChangingWindowSize = false;
+  }
+}
+
+async function closeWindow() {
+  try {
+    await getCurrentWindow().close();
+  } catch (error) {
+    console.error("Unable to close the application window.", error);
+  }
+}
+
 async function quitCarteiro() {
   try {
     await invoke("quit_application");
@@ -168,7 +253,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 </script>
 
 <template>
-  <header class="app-header">
+  <header class="app-header" :class="`platform-${platform}`">
     <div class="header-left">
       <div class="app-menu app-brand-menu">
         <button
@@ -192,7 +277,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click="run(() => emit('about'))"
           >
-            <span class="menu-icon">ⓘ</span>
+            <span class="menu-icon"><PhInfo :size="18"></PhInfo></span>
             <span>{{ t("app.about") }}</span>
           </button>
           <button
@@ -200,7 +285,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click="run(() => emit('documentation'))"
           >
-            <span class="menu-icon">▤</span>
+            <span class="menu-icon"><PhFileDoc :size="18"></PhFileDoc></span>
             <span>{{ t("app.documentation") }}</span>
           </button>
           <div class="dropdown-divider"></div>
@@ -209,7 +294,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             type="button"
             @click="run(quitCarteiro)"
           >
-            <span class="menu-icon">⏻</span>
+            <span class="menu-icon"><PhPower :size="18"></PhPower></span>
             <span>{{ t("app.quit") }}</span>
             <span class="menu-shortcut">Cmd/Ctrl+Q</span>
           </button>
@@ -219,11 +304,12 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
       <nav class="app-menu-bar" aria-label="Application menu">
         <div class="app-menu">
           <button
-            class="menu-btn"
+            class="icon-menu-btn"
             :class="{ active: openMenu === 'file' }"
             type="button"
             @click.stop="toggleMenu('file')"
           >
+            <PhFile :size="18"></PhFile>
             {{ t("menu.file") }}
           </button>
           <div v-if="openMenu === 'file'" class="dropdown-menu">
@@ -232,27 +318,27 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('new-tab'))"
             >
-              <span class="menu-icon">＋</span>
+              <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("file.newRequest") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+N</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
-              :disabled="tabCount <= 1"
+              :disabled="tabCount == 0"
               @click="run(handleCloseTab)"
             >
-              <span class="menu-icon">×</span>
+              <span class="menu-icon"><PhX :size="18"></PhX></span>
               <span>{{ t("file.closeRequest") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+W</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
-              :disabled="tabCount <= 1"
+              :disabled="tabCount == 0"
               @click="run(handleCloseAllTabs)"
             >
-              <span class="menu-icon">▣</span>
+              <span class="menu-icon"><PhXCircle :size="18"></PhXCircle></span>
               <span>{{ t("file.closeAll") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+W</span>
             </button>
@@ -262,7 +348,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('open'))"
             >
-              <span class="menu-icon">▱</span>
+              <span class="menu-icon"><PhFile :size="18"></PhFile></span>
               <span>{{ t("file.open") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+O</span>
             </button>
@@ -271,7 +357,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('save'))"
             >
-              <span class="menu-icon">▣</span>
+              <span class="menu-icon"><PhExport :size="18"></PhExport></span>
               <span>{{ t("file.save") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+S</span>
             </button>
@@ -281,7 +367,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               :disabled="tabCount === 0"
               @click="run(() => emit('save-multiple'))"
             >
-              <span class="menu-icon">▣+</span>
+              <span class="menu-icon"><PhFiles :size="18"></PhFiles></span>
               <span>{{ t("file.saveMultiple") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Shift+S</span>
             </button>
@@ -301,7 +387,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('cookie-manager'))"
             >
-              <span class="menu-icon">◉</span>
+              <span class="menu-icon"><PhCookie :size="18"></PhCookie></span>
               <span>{{ t("cookies.open") }}</span>
             </button>
           </div>
@@ -310,11 +396,12 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
         <!-- Menu Workspaces (Gerenciamento: Novo, Importar, Exportar e Deletar) -->
         <div class="app-menu">
           <button
-            class="menu-btn"
+            class="icon-menu-btn"
             :class="{ active: openMenu === 'workspaces' }"
             type="button"
             @click.stop="toggleMenu('workspaces')"
           >
+            <PhDesk :size="20"></PhDesk>
             {{ t("menu.workspaces") }}
           </button>
           <div v-if="openMenu === 'workspaces'" class="dropdown-menu">
@@ -323,7 +410,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('create-workspace'))"
             >
-              <span class="menu-icon">＋</span>
+              <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("ws.new") }}</span>
             </button>
             <button
@@ -331,7 +418,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('import-workspace'))"
             >
-              <span class="menu-icon">📥</span>
+              <span class="menu-icon"
+                ><PhDownloadSimple :size="18"></PhDownloadSimple
+              ></span>
               <span>{{ t("ws.import") }}</span>
             </button>
             <button
@@ -339,7 +428,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('export-workspace'))"
             >
-              <span class="menu-icon">📤</span>
+              <span class="menu-icon"><PhExport :size="18"></PhExport></span>
               <span>{{ t("ws.export") }}</span>
             </button>
             <div class="dropdown-divider"></div>
@@ -349,7 +438,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               :disabled="workspaces.length <= 1"
               @click="run(() => emit('delete-workspace'))"
             >
-              <span class="menu-icon">🗑️</span>
+              <span class="menu-icon"
+                ><PhTrashSimple :size="18"></PhTrashSimple
+              ></span>
               <span>{{ t("ws.delete") }}</span>
             </button>
           </div>
@@ -357,11 +448,12 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 
         <div class="app-menu">
           <button
-            class="menu-btn"
+            class="icon-menu-btn"
             :class="{ active: openMenu === 'environments' }"
             type="button"
             @click.stop="toggleMenu('environments')"
           >
+            <PhPassword :size="20"></PhPassword>
             {{ t("menu.environments") }}
           </button>
           <div v-if="openMenu === 'environments'" class="dropdown-menu">
@@ -370,7 +462,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('create-env'))"
             >
-              <span class="menu-icon">＋</span>
+              <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("env.new") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+N</span>
             </button>
@@ -380,7 +472,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               :disabled="environments.length === 0"
               @click="run(() => emit('add-variable'))"
             >
-              <span class="menu-icon">{ }</span>
+              <span class="menu-icon"
+                ><PhBracketsCurly :size="18"></PhBracketsCurly
+              ></span>
               <span>{{ t("env.addVariable") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+V</span>
             </button>
@@ -388,20 +482,22 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             <button
               class="dropdown-item"
               type="button"
-              :disabled="environments.length === 0"
+              :disabled="environments.length === 0 || environments.length == 1"
               @click="run(() => emit('next-env'))"
             >
-              <span class="menu-icon">↓</span>
+              <span class="menu-icon"
+                ><PhArrowDown :size="18"></PhArrowDown
+              ></span>
               <span>{{ t("env.next") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+]</span>
             </button>
             <button
               class="dropdown-item"
               type="button"
-              :disabled="environments.length === 0"
+              :disabled="environments.length === 0 || environments.length == 1"
               @click="run(() => emit('previous-env'))"
             >
-              <span class="menu-icon">↑</span>
+              <span class="menu-icon"><PhArrowUp :size="18"></PhArrowUp></span>
               <span>{{ t("env.previous") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+[</span>
             </button>
@@ -411,7 +507,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('import-env'))"
             >
-              <span class="menu-icon">📥</span>
+              <span class="menu-icon"
+                ><PhDownloadSimple :size="18"></PhDownloadSimple
+              ></span>
               <span>{{ t("env.import") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+I</span>
             </button>
@@ -421,7 +519,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               :disabled="!hasActiveEnv"
               @click="run(() => emit('export-active-env'))"
             >
-              <span class="menu-icon">📤</span>
+              <span class="menu-icon"><PhExport :size="18"></PhExport></span>
               <span>{{ t("env.exportActive") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+E</span>
             </button>
@@ -433,7 +531,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 :aria-expanded="openEnvSubmenu === 'export'"
                 @click.stop="toggleEnvSubmenu('export')"
               >
-                <span class="menu-icon">📤</span>
+                <span class="menu-icon"><PhExport :size="18"></PhExport></span>
                 <span>{{ t("env.export") }}</span>
                 <span class="submenu-chevron">{{
                   openEnvSubmenu === "export" ? "▾" : "▸"
@@ -450,7 +548,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   type="button"
                   @click="run(() => emit('export-env', env.id))"
                 >
-                  <span>{{ env.name }}</span>
+                  <span class="linha-alinhada"
+                    ><PhPassword :size="18"></PhPassword>{{ env.name }}</span
+                  >
                 </button>
               </div>
             </div>
@@ -458,10 +558,12 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             <button
               class="dropdown-item delete-workspace-item"
               type="button"
-              :disabled="!hasActiveEnv"
+              :disabled="environments.length <= 1"
               @click="run(() => emit('delete-active-env'))"
             >
-              <span class="menu-icon">🗑️</span>
+              <span class="menu-icon"
+                ><PhTrashSimple :size="18"></PhTrashSimple
+              ></span>
               <span>{{ t("env.deleteActive") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+⌫</span>
             </button>
@@ -469,11 +571,13 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               <button
                 class="dropdown-submenu-toggle delete-workspace-item"
                 type="button"
-                :disabled="environments.length === 0"
+                :disabled="environments.length <= 1"
                 :aria-expanded="openEnvSubmenu === 'delete'"
                 @click.stop="toggleEnvSubmenu('delete')"
               >
-                <span class="menu-icon">🗑️</span>
+                <span class="menu-icon"
+                  ><PhTrashSimple :size="18"></PhTrashSimple
+                ></span>
                 <span>{{ t("env.delete") }}</span>
                 <span class="submenu-chevron">{{
                   openEnvSubmenu === "delete" ? "▾" : "▸"
@@ -490,7 +594,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   type="button"
                   @click="run(() => emit('delete-env', env.id))"
                 >
-                  <span>{{ env.name }}</span>
+                  <span class="linha-alinhada"
+                    ><PhPassword :size="18"></PhPassword>{{ env.name }}</span
+                  >
                 </button>
               </div>
             </div>
@@ -499,11 +605,12 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 
         <div class="app-menu">
           <button
-            class="menu-btn"
+            class="icon-menu-btn"
             :class="{ active: openMenu === 'flows' }"
             type="button"
             @click.stop="toggleMenu('flows')"
           >
+            <PhPlay :size="18"></PhPlay>
             {{ t("menu.flows") }}
           </button>
           <div v-if="openMenu === 'flows'" class="dropdown-menu">
@@ -512,7 +619,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('create-flow'))"
             >
-              <span class="menu-icon">＋</span>
+              <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("flow.new") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+F</span>
             </button>
@@ -521,7 +628,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(() => emit('import-flow'))"
             >
-              <span class="menu-icon">📥</span>
+              <span class="menu-icon"
+                ><PhDownloadSimple :size="18"></PhDownloadSimple
+              ></span>
               <span>{{ t("flow.import") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+I</span>
             </button>
@@ -534,7 +643,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 :aria-expanded="openEnvSubmenu === 'flow-export'"
                 @click.stop="toggleEnvSubmenu('flow-export')"
               >
-                <span class="menu-icon">📤</span>
+                <span class="menu-icon"><PhExport :size="18"></PhExport></span>
                 <span>{{ t("flow.export") }}</span>
                 <span class="submenu-chevron">{{
                   openEnvSubmenu === "flow-export" ? "▾" : "▸"
@@ -551,7 +660,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   type="button"
                   @click="run(() => emit('export-flow', flow.id))"
                 >
-                  <span>{{ flow.name }}</span>
+                  <span class="linha-alinhada"
+                    ><PhPlay :size="18"></PhPlay>{{ flow.name }}</span
+                  >
                 </button>
               </div>
             </div>
@@ -563,7 +674,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 :aria-expanded="openEnvSubmenu === 'flow-delete'"
                 @click.stop="toggleEnvSubmenu('flow-delete')"
               >
-                <span class="menu-icon">🗑️</span>
+                <span class="menu-icon"
+                  ><PhTrashSimple :size="18"></PhTrashSimple
+                ></span>
                 <span>{{ t("flow.delete") }}</span>
                 <span class="submenu-chevron">{{
                   openEnvSubmenu === "flow-delete" ? "▾" : "▸"
@@ -580,7 +693,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   type="button"
                   @click="run(() => emit('delete-flow', flow.id))"
                 >
-                  <span>{{ flow.name }}</span>
+                  <span class="linha-alinhada"
+                    ><PhPlay :size="18"></PhPlay>{{ flow.name }}</span
+                  >
                 </button>
               </div>
             </div>
@@ -589,11 +704,12 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 
         <div class="app-menu">
           <button
-            class="menu-btn"
+            class="icon-menu-btn"
             :class="{ active: openMenu === 'history' }"
             type="button"
             @click.stop="toggleMenu('history')"
           >
+            <PhClock :size="20"></PhClock>
             {{ t("menu.history") }}
           </button>
           <div
@@ -607,7 +723,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               :disabled="history.length === 0"
               @click="run(() => emit('clear-history'))"
             >
-              <span class="menu-icon">🗑️</span>
+              <span class="menu-icon"
+                ><PhTrashSimple :size="18"></PhTrashSimple
+              ></span>
               <span>{{ t("history.clear") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+H</span>
             </button>
@@ -631,7 +749,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 :title="item.url"
                 @click="run(() => emit('select-history', item))"
               >
-                <span class="menu-icon">{{ item.method }}</span>
+                <span class="linha-alinhada-2">
+                  <PhFile :size="18"></PhFile>
+                  <span class="menu-icon">{{ item.method }}</span>
+                </span>
                 <span
                   style="
                     overflow: hidden;
@@ -648,7 +769,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 :title="t('history.remove')"
                 @click.stop="emit('delete-history', item.id)"
               >
-                ✕
+                <PhX :size="18"></PhX>
               </button>
             </div>
           </div>
@@ -656,11 +777,12 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 
         <div class="app-menu">
           <button
-            class="menu-btn"
+            class="icon-menu-btn"
             :class="{ active: openMenu === 'view' }"
             type="button"
             @click.stop="toggleMenu('view')"
           >
+            <PhEye :size="18"></PhEye>
             {{ t("menu.view") }}
           </button>
           <div v-if="openMenu === 'view'" class="dropdown-menu">
@@ -669,7 +791,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               type="button"
               @click="run(toggleFullScreen)"
             >
-              <span class="menu-icon">⛶</span>
+              <span class="menu-icon"
+                ><PhBracketsSquare :size="18"></PhBracketsSquare
+              ></span>
               <span>{{ t("view.fullScreen") }}</span>
               <span class="menu-shortcut">Ctrl/Cmd+Enter</span>
             </button>
@@ -680,7 +804,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 :aria-expanded="isAppearanceOpen"
                 @click.stop="toggleAppearance"
               >
-                <span class="menu-icon">◐</span>
+                <span class="menu-icon"
+                  ><PhPaintRoller :size="18"></PhPaintRoller
+                ></span>
                 <span>{{ t("view.appearance") }}</span>
                 <span class="submenu-chevron">{{
                   isAppearanceOpen ? "▾" : "▸"
@@ -693,7 +819,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   :class="{ selected: themeMode === 'dark' }"
                   @click="handleTheme('dark')"
                 >
-                  <span class="menu-icon">☾</span>
+                  <span class="menu-icon"><PhMoon :size="18"></PhMoon></span>
                   <span>{{ t("view.dark") }}</span>
                 </button>
                 <button
@@ -702,7 +828,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   :class="{ selected: themeMode === 'light' }"
                   @click="handleTheme('light')"
                 >
-                  <span class="menu-icon">☼</span>
+                  <span class="menu-icon"><PhSun :size="18"></PhSun></span>
                   <span>{{ t("view.light") }}</span>
                 </button>
                 <button
@@ -711,7 +837,9 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   :class="{ selected: themeMode === 'system' }"
                   @click="handleTheme('system')"
                 >
-                  <span class="menu-icon">◑</span>
+                  <span class="menu-icon"
+                    ><PhComputerTower :size="18"></PhComputerTower
+                  ></span>
                   <span>{{ t("view.system") }}</span>
                 </button>
               </div>
@@ -723,7 +851,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                 :aria-expanded="isLanguageOpen"
                 @click.stop="isLanguageOpen = !isLanguageOpen"
               >
-                <span class="menu-icon">🌐</span>
+                <span class="menu-icon"><PhGlobe :size="18"></PhGlobe></span>
                 <span>{{ t("view.language") }}</span>
                 <span class="submenu-chevron">{{
                   isLanguageOpen ? "▾" : "▸"
@@ -735,10 +863,12 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   :key="option.code"
                   class="dropdown-item"
                   type="button"
-                  :class="{ selected: locale === option.code }"
+                  :class="{ selected: locale === option.code } + 'flag-wraper'"
                   @click="handleLocale(option.code)"
                 >
-                  <span class="menu-icon">{{ option.flag }}</span>
+                  <span class="menu-icon"
+                    ><Icon :icon="option.flag" width="24"
+                  /></span>
                   <span>{{ option.label }}</span>
                   <span class="menu-shortcut">{{
                     locale === option.code ? "✓" : ""
@@ -751,16 +881,14 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
       </nav>
     </div>
 
-    <!-- Botão de Seleção de Workspace robusto e alinhado à direita -->
     <div
-      class="header-right"
-      style="
-        margin-left: auto;
-        display: flex;
-        align-items: center;
-        padding-right: 12px;
-      "
-    >
+      class="titlebar-drag-region"
+      @mousedown.left="startWindowDragging"
+      @dblclick.prevent.stop="toggleMaximizeWindow"
+    ></div>
+
+    <!-- Botão de Seleção de Workspace robusto e alinhado à direita -->
+    <div class="header-right">
       <div class="app-menu workspace-selector-menu" style="margin-right: 8px">
         <button
           class="real-action-button"
@@ -768,8 +896,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           type="button"
           @click.stop="toggleMenu('env-selector')"
         >
-          <span class="ws-icon">🌐</span>
-          <span class="ws-name">{{ activeEnvName }}</span>
+          <span class="linha-alinhada-2">
+            <span class="ws-icon"><PhPassword :size="18"></PhPassword></span>
+            <span class="ws-name">{{ activeEnvName }}</span>
+          </span>
           <span class="ws-chevron">▾</span>
         </button>
         <div
@@ -783,7 +913,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             :class="{ selected: !hasActiveEnv }"
             @click="run(() => emit('select-env', ''))"
           >
-            <span class="menu-icon">{{ hasActiveEnv ? "🌐" : "✓" }}</span>
+            <span class="menu-icon" v-if="hasActiveEnv"
+              ><PhPassword :size="18"></PhPassword
+            ></span>
+            <span v-else><PhCheck :size="18"></PhCheck></span>
             <span>{{ t("env.none") }}</span>
           </button>
           <button
@@ -794,9 +927,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             :class="{ selected: env.id === activeEnvId }"
             @click="run(() => emit('select-env', env.id))"
           >
-            <span class="menu-icon">{{
-              env.id === activeEnvId ? "✓" : "🌐"
-            }}</span>
+            <span class="menu-icon" v-if="env.id != activeEnvId"
+              ><PhPassword :size="18"></PhPassword
+            ></span>
+            <span v-else class="menu-icon"><PhCheck :size="18"></PhCheck></span>
             <span>{{ env.name }}</span>
           </button>
         </div>
@@ -809,7 +943,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           type="button"
           @click.stop="toggleMenu('workspace-selector')"
         >
-          <span class="ws-icon">📂</span>
+          <span class="ws-icon"><PhDesk :size="18"></PhDesk></span>
           <span class="ws-name">{{ activeWorkspaceName }}</span>
           <span class="ws-chevron">▾</span>
         </button>
@@ -826,13 +960,45 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
             :class="{ selected: ws.id === activeWorkspaceId }"
             @click="run(() => emit('select-workspace', ws.id))"
           >
-            <span class="menu-icon">{{
-              ws.id === activeWorkspaceId ? "✓" : "📂"
-            }}</span>
+            <span class="menu-icon" v-if="ws.id === activeWorkspaceId"
+              ><PhCheck :size="18"></PhCheck
+            ></span>
+            <span v-else class="menu-icon"><PhDesk :size="18"></PhDesk></span>
             <span>{{ ws.name }}</span>
           </button>
         </div>
       </div>
+
+    </div>
+
+    <div class="window-controls" aria-label="Window controls">
+      <button
+        class="window-control window-control-minimize"
+        type="button"
+        aria-label="Minimize window"
+        title="Minimize"
+        @click="minimizeWindow"
+      >
+        <PhMinus :size="16" />
+      </button>
+      <button
+        class="window-control window-control-maximize"
+        type="button"
+        :aria-label="isMaximized ? 'Restore window' : 'Maximize window'"
+        :title="isMaximized ? 'Restore' : 'Maximize'"
+        @click="toggleMaximizeWindow"
+      >
+        <PhSquare :size="13" />
+      </button>
+      <button
+        class="window-control window-control-close"
+        type="button"
+        aria-label="Close window"
+        title="Close"
+        @click="closeWindow"
+      >
+        <PhX :size="16" />
+      </button>
     </div>
   </header>
 </template>

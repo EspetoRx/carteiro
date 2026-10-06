@@ -10,6 +10,14 @@ import {
   responseFileName,
   responseMimeType,
 } from "../../utils/responseFiles";
+import {
+  PhArrowDown,
+  PhArrowUp,
+  PhCheck,
+  PhClipboard,
+  PhMagnifyingGlass,
+  PhX,
+} from "@phosphor-icons/vue";
 
 const props = defineProps<{
   response: HttpResponsePayload | null;
@@ -323,7 +331,7 @@ const copyToClipboard = async () => {
           @click="toggleSearch"
           title="Buscar na resposta"
         >
-          🔍
+          <PhMagnifyingGlass :size="16" weight="bold"></PhMagnifyingGlass>
           <span v-if="searchQuery" class="search-badge"></span>
         </button>
 
@@ -346,17 +354,17 @@ const copyToClipboard = async () => {
               }}
             </span>
             <button class="nav-arrow" @click="prevMatch" title="Anterior">
-              ▲
+              <PhArrowUp size="14" weight="bold"></PhArrowUp>
             </button>
             <button class="nav-arrow" @click="nextMatch" title="Próximo">
-              ▼
+              <PhArrowDown size="14" weight="bold"></PhArrowDown>
             </button>
             <span
               class="clear-search"
               @click="searchQuery = ''"
               title="Limpar busca"
             >
-              ✕
+              <PhX :size="14" weight="bold"></PhX>
             </span>
           </div>
         </div>
@@ -375,7 +383,12 @@ const copyToClipboard = async () => {
           @click="copyToClipboard"
           title="Copy response"
         >
-          {{ isCopied ? "Copied! ✓" : "Copy 📋" }}
+          <span v-if="!isCopied" class="linha-alinhada"
+            >Copy <PhClipboard :size="16" weight="bold"></PhClipboard
+          ></span>
+          <span v-else
+            >Copied! <PhCheck :size="14" weigh="bold"></PhCheck
+          ></span>
         </button>
         <button
           class="download-response-btn"
@@ -383,7 +396,7 @@ const copyToClipboard = async () => {
           title="Download response"
           @click="downloadCurrentResponse"
         >
-          ↓ Download
+          <PhArrowDown :size="16" weight="bold"></PhArrowDown> Download
         </button>
       </div>
     </div>

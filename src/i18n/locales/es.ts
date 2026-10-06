@@ -156,7 +156,7 @@ const es: Record<MessageKey, string> = {
   "file.notSavedThisSession": "Sin guardados en esta sesión",
   "sidebar.workspaces": "Workspaces",
   "sidebar.environments": "Entornos",
-  "sidebar.flows": "Ejecuciones y flujos",
+  "sidebar.flows": "Flujos",
   "sidebar.history": "Historial",
 
   "collection.title": "Colección",
@@ -166,7 +166,7 @@ const es: Record<MessageKey, string> = {
   "collection.empty":
     "Tu colección está vacía. Crea una nueva solicitud o importa una para empezar.",
 
-  "envPanel.title": "Entornos y variables",
+  "envPanel.title": "Variables",
   "envPanel.variable": "VARIABLE",
   "envPanel.value": "VALOR",
   "envPanel.keyPlaceholder": "clave",
@@ -176,7 +176,7 @@ const es: Record<MessageKey, string> = {
   "envPanel.empty":
     "Selecciona un entorno para ver y gestionar sus variables. También puedes definir una URL base para este entorno usando {{ baseUrl }}.",
 
-  "flowList.title": "EJECUCIONES Y FLUJOS",
+  "flowList.title": "FLUJOS",
   "flowList.import": "Importar flujo",
   "flowList.new": "Nuevo flujo",
   "flowList.deleteFlow": "Eliminar flujo",

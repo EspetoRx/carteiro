@@ -7,6 +7,19 @@ import {
   saveFileSessionNow,
 } from "../../composables/useFileSessions";
 import { computed } from "vue";
+import {
+  PhCaretUp,
+  PhCheck,
+  PhDesk,
+  PhFloppyDisk,
+  PhPaintRoller,
+  PhPassword,
+  PhMoon,
+  PhSun,
+  PhComputerTower,
+  PhGlobe,
+} from "@phosphor-icons/vue";
+import { Icon } from "@iconify/vue";
 
 const fileSessions = computed(() =>
   allFileSessions.value.filter((session) => !session.hidden),
@@ -38,10 +51,10 @@ const emit = defineEmits<{
   (e: "set-theme", mode: ThemeMode): void;
 }>();
 
-const themeOptions: Array<{ mode: ThemeMode; icon: string; key: any }> = [
-  { mode: "dark", icon: "☾", key: "view.dark" },
-  { mode: "light", icon: "☼", key: "view.light" },
-  { mode: "system", icon: "◑", key: "view.system" },
+const themeOptions: Array<{ mode: ThemeMode; icon: object; key: any }> = [
+  { mode: "dark", icon: PhMoon, key: "view.dark" },
+  { mode: "light", icon: PhSun, key: "view.light" },
+  { mode: "system", icon: PhComputerTower, key: "view.system" },
 ];
 
 const isFooterWorkspaceMenuOpen = ref(false);
@@ -220,7 +233,9 @@ onUnmounted(() => {
             "
             @click.stop="setFileSessionAutoSave(session.id, !session.autoSave)"
           >
-            <span v-if="!session.autoSave" aria-hidden="true">💾</span>
+            <span v-if="!session.autoSave" aria-hidden="true"
+              ><PhFloppyDisk :size="18" weight="regular"></PhFloppyDisk
+            ></span>
             {{ t("file.autoSave") }}: {{ session.autoSave ? "ON" : "OFF" }}
           </button>
           <button
@@ -231,7 +246,9 @@ onUnmounted(() => {
             :disabled="session.operation === 'writing'"
             @click.stop="saveFileSessionNow(session.id)"
           >
-            <span aria-hidden="true">💾</span>
+            <span aria-hidden="true"
+              ><PhFloppyDisk :size="18" weight="regular"></PhFloppyDisk
+            ></span>
           </button>
         </div>
       </div>
@@ -263,6 +280,7 @@ onUnmounted(() => {
           gap: 4px;
           padding: 2px 6px;
           border-radius: 4px;
+          font-size: 11px;
         "
       >
         <span>{{
@@ -314,7 +332,12 @@ onUnmounted(() => {
             fontSize: '13px',
           }"
         >
-          <span>{{ ws.id === activeWorkspaceId ? "✓" : "📂" }}</span>
+          <span v-if="ws.id === activeWorkspaceId">
+            <PhCheck :size="18" weight="regular"></PhCheck>
+          </span>
+          <span v-else>
+            <PhDesk :size="18" weight="regular"></PhDesk>
+          </span>
           <span>{{ ws.name }}</span>
         </button>
       </div>
@@ -345,6 +368,7 @@ onUnmounted(() => {
           gap: 4px;
           padding: 2px 6px;
           border-radius: 4px;
+          font-size: 11px;
         "
       >
         <span>{{ activeEnvironmentName }}</span>
@@ -389,9 +413,12 @@ onUnmounted(() => {
             fontSize: '13px',
           }"
         >
-          <span>{{
-            environments.some((e) => e.id === activeEnvId) ? "🌐" : "✓"
-          }}</span>
+          <span v-if="environments.some((e) => e.id === activeEnvId)">
+            <PhPassword :size="18" weigth="regular"></PhPassword>
+          </span>
+          <span v-else>
+            <PhCheck :size="18" weight="regular"></PhCheck>
+          </span>
           <span>{{ t("env.none") }}</span>
         </button>
         <button
@@ -419,7 +446,12 @@ onUnmounted(() => {
             fontSize: '13px',
           }"
         >
-          <span>{{ env.id === activeEnvId ? "✓" : "🌐" }}</span>
+          <span v-if="env.id === activeEnvId">
+            <PhCheck :size="18" weight="regular"></PhCheck>
+          </span>
+          <span v-else
+            ><PhPassword :size="18" weight="regular"></PhPassword
+          ></span>
           <span>{{ env.name }}</span>
         </button>
       </div>
@@ -444,8 +476,10 @@ onUnmounted(() => {
         :title="t('view.appearance')"
         @click="toggleThemeMenu"
       >
-        <span>◐</span>
-        <span class="footer-icon-chevron">▴</span>
+        <span><PhPaintRoller :size="18" weight="regular"></PhPaintRoller></span>
+        <span class="footer-icon-chevron"
+          ><PhCaretUp :size="12" weight="regular"></PhCaretUp
+        ></span>
       </button>
       <div v-if="isThemeMenuOpen" class="footer-dropup footer-dropup--right">
         <button
@@ -459,7 +493,10 @@ onUnmounted(() => {
             isThemeMenuOpen = false;
           "
         >
-          <span>{{ themeMode === option.mode ? "✓" : option.icon }}</span>
+          <span v-if="themeMode === option.mode">
+            <PhCheck :size="18"></PhCheck>
+          </span>
+          <component v-else :is="option.icon"></component>
           <span>{{ t(option.key) }}</span>
         </button>
       </div>
@@ -472,8 +509,10 @@ onUnmounted(() => {
         :title="t('view.language')"
         @click="toggleLangMenu"
       >
-        <span>🌐</span>
-        <span class="footer-icon-chevron">▴</span>
+        <span><PhGlobe :size="18"></PhGlobe></span>
+        <span class="footer-icon-chevron"
+          ><PhCaretUp :size="12"></PhCaretUp
+        ></span>
       </button>
       <div v-if="isLangMenuOpen" class="footer-dropup footer-dropup--right">
         <button
@@ -487,7 +526,7 @@ onUnmounted(() => {
             isLangMenuOpen = false;
           "
         >
-          <span>{{ option.flag }}</span>
+          <span><Icon :icon="option.flag"></Icon></span>
           <span>{{ option.label }}</span>
           <span v-if="locale === option.code" class="footer-dropup-check"
             >✓</span

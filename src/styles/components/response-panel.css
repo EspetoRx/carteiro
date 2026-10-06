@@ -445,3 +445,10 @@
 .response-test-empty {
   color: var(--text-muted);
 }
+
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: top; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 3px; /* Cria um espaço de 10px entre a imagem e o texto */
+}

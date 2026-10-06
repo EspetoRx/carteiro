@@ -1,5 +1,7 @@
 .app-header {
-  padding: 8px 16px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 6px 10px 6px 16px;
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
   display: flex;
@@ -11,6 +13,24 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  flex: 0 0 auto;
+  order: 0;
+}
+
+.titlebar-drag-region {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 12px;
+  cursor: default;
+  user-select: none;
+  order: 1;
+}
+
+.header-right {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  order: 2;
 }
 
 .app-menu-bar {
@@ -82,6 +102,27 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
+.icon-menu-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 3px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
+
+.icon-menu-btn:hover,
+.icon-menu-btn.active {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .dropdown-menu {
   position: absolute;
   top: 100%;
@@ -112,6 +153,17 @@
 }
 
 .menu-icon {
+  display: inline-flex;
+  width: 18px;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.menu-icon-selectable {
   display: inline-flex;
   width: 18px;
   flex: 0 0 18px;
@@ -156,9 +208,19 @@
   text-align: left;
 }
 
-.dropdown-submenu-toggle:hover {
-  background: #0e639c;
-  color: #fff;
+.dropdown-submenu-toggle:not(:disabled):hover {
+  background: #2563eb;
+  color: white;
+}
+
+.dropdown-submenu-toggle:not(:disabled):hover > .menu-icon {
+  color: white;
+  cursor: pointer;
+}
+
+.dropdown-submenu-toggle:not(:disabled):hover > .menu-icon-selectable {
+  color: white;
+  cursor: pointer;
 }
 
 .submenu-chevron {
@@ -193,12 +255,28 @@
 }
 
 .dropdown-item:not(:disabled):hover {
-  background: #0e639c;
+  background: #2563eb;
+  color: white;
+}
+
+.dropdown-item:not(:disabled):hover > .menu-icon {
+  color: white;
 }
 
 .dropdown-item:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.dropdown-submenu-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dropdown-submenu-toggle:disabled:hover {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background-color: none !important;
 }
 
 .dropdown-divider {
@@ -240,4 +318,129 @@
   font-size: 10px;
   opacity: 0.7;
   margin-left: 2px;
+}
+
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 3px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
+
+.linha-alinhada-2 {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 8px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
+
+.linha-alinhada-3 {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: top; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 8px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
+
+.flag-icon {
+  width: 24px;
+  height: auto;
+  display: inline-flex;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.flags-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  margin-left: 12px;
+  -webkit-app-region: no-drag;
+  order: 3;
+}
+
+.window-control {
+  display: inline-flex;
+  width: 32px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.platform-windows .window-control:hover {
+  background: rgba(128, 128, 128, 0.2);
+  color: var(--text-main);
+}
+
+.platform-windows .window-control-close:hover {
+  background: #dc2626;
+  color: white;
+}
+
+.platform-linux .window-control {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.platform-linux .window-control:hover {
+  background: rgba(128, 128, 128, 0.18);
+  color: var(--text-main);
+}
+
+.platform-linux .window-control-close:hover {
+  background: #dc2626;
+  color: white;
+}
+
+.platform-macos .window-controls {
+  order: -1;
+  gap: 8px;
+  margin: 0 12px 0 2px;
+}
+
+.platform-macos .window-control {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  color: transparent;
+}
+
+.platform-macos .window-control svg {
+  opacity: 0;
+  width: 8px;
+  height: 8px;
+}
+
+.platform-macos .window-controls:hover .window-control svg {
+  opacity: 1;
+}
+
+.platform-macos .window-control-minimize {
+  background: #febc2e;
+}
+
+.platform-macos .window-control-maximize {
+  background: #28c840;
+}
+
+.platform-macos .window-control-close {
+  order: -1;
+  background: #ff5f57;
+}
+
+.platform-macos .window-control:hover {
+  filter: brightness(0.92);
+  color: #4d1a17;
 }

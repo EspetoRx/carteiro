@@ -1,4 +1,4 @@
-<!-- src/components/LeftSidebar.vue -->
+<!-- src/components/layout/LeftSidebar.vue -->
 <script setup lang="ts">
 import type {
   LeftSidebarTab,
@@ -6,13 +6,21 @@ import type {
   Workspace,
   Environment,
   SavedRequest,
-} from "../../types/sidebar.ts";
-import type { Tab } from "../../types/tab.ts";
+} from "../../types/sidebar";
+import type { Tab } from "../../types/tab";
 import HistoryPanel from "../left-sidebar/HistoryPanel.vue";
 import WorkspacesPanel from "../left-sidebar/WorkspacesPanel.vue";
 import EnvironmentsPanel from "../left-sidebar/EnvironmentsPanel.vue";
 import FlowsPanel from "../left-sidebar/FlowsPanel.vue";
 import { useI18n } from "../../i18n";
+import {
+  PhClock,
+  PhFolderOpen,
+  PhPassword,
+  PhPlay,
+  PhCaretLeft,
+  PhCaretRight,
+} from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -78,47 +86,68 @@ function handleIconClick(tab: LeftSidebarTab) {
     emit("update:isOpen", true);
   }
 }
+
+function toggleSidebar() {
+  emit("update:isOpen", !props.isOpen);
+}
 </script>
 
 <template>
-  <aside class="left-sidebar-container">
+  <aside class="left-sidebar-container" :class="{ collapsed: !isOpen }">
     <div class="sidebar-icon-bar">
-      <button
-        class="icon-btn"
-        :class="{ active: isOpen && activeTab === 'workspaces' }"
-        :aria-pressed="isOpen && activeTab === 'workspaces'"
-        :title="t('sidebar.workspaces')"
-        @click="handleIconClick('workspaces')"
-      >
-        📂
-      </button>
-      <button
-        class="icon-btn"
-        :class="{ active: isOpen && activeTab === 'environments' }"
-        :aria-pressed="isOpen && activeTab === 'environments'"
-        :title="t('sidebar.environments')"
-        @click="handleIconClick('environments')"
-      >
-        🌍
-      </button>
-      <button
-        class="icon-btn"
-        :class="{ active: isOpen && activeTab === 'flows' }"
-        :aria-pressed="isOpen && activeTab === 'flows'"
-        :title="t('sidebar.flows')"
-        @click="handleIconClick('flows')"
-      >
-        ▶
-      </button>
-      <button
-        class="icon-btn"
-        :class="{ active: isOpen && activeTab === 'history' }"
-        :aria-pressed="isOpen && activeTab === 'history'"
-        :title="t('sidebar.history')"
-        @click="handleIconClick('history')"
-      >
-        🕒
-      </button>
+      <div class="icon-bar-top">
+        <button
+          class="icon-btn"
+          :class="{ active: isOpen && activeTab === 'workspaces' }"
+          :aria-pressed="isOpen && activeTab === 'workspaces'"
+          :title="t('sidebar.workspaces')"
+          @click="handleIconClick('workspaces')"
+        >
+          <PhFolderOpen :size="22" weight="bold" />
+        </button>
+
+        <button
+          class="icon-btn"
+          :class="{ active: isOpen && activeTab === 'environments' }"
+          :aria-pressed="isOpen && activeTab === 'environments'"
+          :title="t('sidebar.environments')"
+          @click="handleIconClick('environments')"
+        >
+          <PhPassword :size="22" weight="bold" />
+        </button>
+
+        <button
+          class="icon-btn"
+          :class="{ active: isOpen && activeTab === 'flows' }"
+          :aria-pressed="isOpen && activeTab === 'flows'"
+          :title="t('sidebar.flows')"
+          @click="handleIconClick('flows')"
+        >
+          <PhPlay :size="22" weight="bold" />
+        </button>
+
+        <button
+          class="icon-btn"
+          :class="{ active: isOpen && activeTab === 'history' }"
+          :aria-pressed="isOpen && activeTab === 'history'"
+          :title="t('sidebar.history')"
+          @click="handleIconClick('history')"
+        >
+          <PhClock :size="22" weight="bold" />
+        </button>
+      </div>
+
+      <div class="icon-bar-bottom">
+        <button
+          class="icon-btn toggle-sidebar-btn"
+          :title="isOpen ? 'Hide Sidebar' : 'Show Sidebar'"
+          :aria-label="isOpen ? 'Hide Sidebar' : 'Show Sidebar'"
+          @click="toggleSidebar"
+        >
+          <PhCaretLeft v-if="isOpen" :size="20" weight="bold" />
+          <PhCaretRight v-else :size="20" weight="bold" />
+        </button>
+      </div>
     </div>
 
     <div v-if="isOpen" class="sidebar-content-panel">

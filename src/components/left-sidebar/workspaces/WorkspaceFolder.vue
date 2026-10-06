@@ -7,6 +7,15 @@ import type {
 } from "../../../types/sidebar.ts";
 import WorkspaceItem from "./WorkspaceItem.vue";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
+import {
+  PhCaretDown,
+  PhCaretRight,
+  PhClipboard,
+  PhFolder,
+  PhFolderOpen,
+  PhLightning,
+  PhTrash,
+} from "@phosphor-icons/vue";
 
 type SiblingEntry =
   | { kind: "folder"; folder: Folder }
@@ -129,24 +138,39 @@ onBeforeUnmount(() => {
       @click="toggle"
       @contextmenu.prevent="openContextMenu($event)"
     >
-      <span class="folder-arrow">{{ isExpanded ? "▼" : "▶" }}</span>
-      <span class="folder-icon">📁</span>
+      <span class="linha-alinhada">
+        <span class="folder-arrow" v-if="!isExpanded"
+          ><PhCaretRight :size="18"></PhCaretRight
+        ></span>
+        <span class="folder-arrow" v-else
+          ><PhCaretDown :size="18"></PhCaretDown
+        ></span>
+        <span class="folder-icon" v-if="!isExpanded"
+          ><PhFolder :size="18"></PhFolder
+        ></span>
+        <span class="folder-icon" v-else
+          ><PhFolderOpen :size="18"></PhFolderOpen
+        ></span>
+      </span>
       <span class="folder-name" :title="folder.name">{{ folder.name }}</span>
-
       <div class="folder-actions" @click.stop>
         <button
           class="tiny-btn"
           title="New Subfolder"
           @click="emit('create-folder', folder.id)"
         >
-          📁+
+          <span class="linha-alinhada-3">
+            <PhFolder :size="14"></PhFolder>+</span
+          >
         </button>
         <button
           class="tiny-btn"
           title="New Request"
           @click="emit('create-request', folder.id)"
         >
-          ⚡+
+          <span class="linha-alinhada-3">
+            <PhLightning :size="14"></PhLightning>+</span
+          >
         </button>
         <button
           class="tiny-btn danger"
@@ -241,7 +265,9 @@ onBeforeUnmount(() => {
       "
     >
       <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">🗑️</span>
+        <span class="context-menu-icon" aria-hidden="true"
+          ><PhTrash :size="14"></PhTrash
+        ></span>
         <span>Delete folder</span>
       </span>
     </button>
@@ -254,7 +280,9 @@ onBeforeUnmount(() => {
       "
     >
       <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">📋</span>
+        <span class="context-menu-icon" aria-hidden="true"
+          ><PhClipboard :size="18"></PhClipboard
+        ></span>
         <span>Paste request here</span>
       </span>
     </button>
@@ -262,130 +290,5 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.folder-container {
-  display: flex;
-  flex-direction: column;
-  border-radius: 4px;
-}
-
-.folder-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.folder-header:hover {
-  background: #2a2d2e;
-}
-
-.folder-arrow {
-  font-size: 9px;
-  color: var(--text-muted);
-  width: 10px;
-}
-
-.folder-name {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text-main);
-}
-
-.folder-actions {
-  display: none;
-  gap: 2px;
-}
-
-.folder-header:hover .folder-actions {
-  display: flex;
-}
-
-.tiny-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-size: 11px;
-  cursor: pointer;
-  padding: 1px 4px;
-  border-radius: 3px;
-}
-
-.tiny-btn:hover {
-  background: #2a2d2e;
-  color: var(--text-main);
-}
-
-.tiny-btn.danger:hover {
-  color: #e06c75;
-}
-
-.folder-draggable-list {
-  min-height: 6px;
-}
-
-.folder-content {
-  padding-left: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 2px;
-}
-
-.collection-context-menu {
-  position: fixed;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  min-width: 170px;
-  max-height: calc(100vh - 16px);
-  background: #1f1f1f;
-  border: 1px solid #3a3a3a;
-  border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-.context-menu-subsection {
-  display: flex;
-  flex-direction: column;
-  max-height: 240px;
-  overflow: hidden;
-}
-
-.context-menu-item {
-  background: transparent;
-  color: #e7e7e7;
-  border: none;
-  text-align: left;
-  padding: 8px 12px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.context-menu-item:hover {
-  background: #2b2b2b;
-}
-
-.context-menu-item.danger {
-  color: #f4a5ad;
-}
-
-.context-menu-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.context-menu-icon {
-  display: inline-flex;
-  width: 14px;
-  justify-content: center;
-  font-size: 12px;
-}
+@import "./../../../styles/sidebar/workspaces/workspaces-folder.css";
 </style>

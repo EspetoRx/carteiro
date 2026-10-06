@@ -3,6 +3,17 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { SavedRequest, Workspace } from "../../../types/sidebar";
 import { getCollectionColor } from "../../../utils/collectionColors";
+import {
+  PhArrowElbowDownRight,
+  PhArrowElbowRightDown,
+  PhArrowElbowRightUp,
+  PhCaretUpDown,
+  PhClipboard,
+  PhCopy,
+  PhFile,
+  PhFolder,
+  PhTrash,
+} from "@phosphor-icons/vue";
 
 const props = defineProps<{
   request: SavedRequest;
@@ -164,7 +175,7 @@ onBeforeUnmount(() => {
       }"
       title="Requisição aberta em aba"
     ></span>
-
+    <PhFile :size="18"></PhFile>
     <span class="method-badge" :class="request.method.toLowerCase()">
       {{ request.method }}
     </span>
@@ -189,7 +200,9 @@ onBeforeUnmount(() => {
   >
     <button class="context-menu-item danger" @click="handleDelete">
       <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">🗑️</span>
+        <span class="context-menu-icon" aria-hidden="true"
+          ><PhTrash :size="14"></PhTrash
+        ></span>
         <span>Delete request</span>
       </span>
     </button>
@@ -202,7 +215,9 @@ onBeforeUnmount(() => {
       "
     >
       <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">⧉</span>
+        <span class="context-menu-icon" aria-hidden="true"
+          ><PhCopy :size="14"></PhCopy
+        ></span>
         <span>Copy request</span>
       </span>
     </button>
@@ -216,7 +231,9 @@ onBeforeUnmount(() => {
       "
     >
       <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true">📋</span>
+        <span class="context-menu-icon" aria-hidden="true"
+          ><PhClipboard :size="14"></PhClipboard
+        ></span>
         <span>Paste request</span>
       </span>
     </button>
@@ -227,7 +244,9 @@ onBeforeUnmount(() => {
         @click="showMoveToMenu = !showMoveToMenu"
       >
         <span class="context-menu-label">
-          <span class="context-menu-icon" aria-hidden="true">↕️</span>
+          <span class="context-menu-icon" aria-hidden="true"
+            ><PhCaretUpDown :size="14"></PhCaretUpDown
+          ></span>
           <span>Move to...</span>
         </span>
       </button>
@@ -238,7 +257,9 @@ onBeforeUnmount(() => {
           @click="showBeforeMenu = !showBeforeMenu"
         >
           <span class="context-menu-label">
-            <span class="context-menu-icon" aria-hidden="true">⤴️</span>
+            <span class="context-menu-icon" aria-hidden="true"
+              ><PhArrowElbowRightUp></PhArrowElbowRightUp
+            ></span>
             <span>Before</span>
           </span>
         </button>
@@ -265,7 +286,9 @@ onBeforeUnmount(() => {
           @click="showAfterMenu = !showAfterMenu"
         >
           <span class="context-menu-label">
-            <span class="context-menu-icon" aria-hidden="true">⤵️</span>
+            <span class="context-menu-icon" aria-hidden="true"
+              ><PhArrowElbowRightDown></PhArrowElbowRightDown
+            ></span>
             <span>After</span>
           </span>
         </button>
@@ -301,7 +324,9 @@ onBeforeUnmount(() => {
         @click="showMoveToFolderMenu = !showMoveToFolderMenu"
       >
         <span class="context-menu-label">
-          <span class="context-menu-icon" aria-hidden="true">📁</span>
+          <span class="context-menu-icon" aria-hidden="true"
+            ><PhFolder :size="14"></PhFolder
+          ></span>
           <span>Move to folder</span>
         </span>
       </button>
@@ -325,7 +350,9 @@ onBeforeUnmount(() => {
           @click="handleMoveToFolder(folderOption.id)"
         >
           <span class="context-menu-label">
-            <span class="context-menu-icon" aria-hidden="true">📁</span>
+            <span class="context-menu-icon" aria-hidden="true"
+              ><PhFolder :size="14"></PhFolder
+            ></span>
             <span>{{ folderOption.label }}</span>
           </span>
         </button>
