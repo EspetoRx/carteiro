@@ -611,6 +611,14 @@ pub fn run() {
             let import_workspace = MenuItemBuilder::with_id("import-workspace", "Import Workspace")
                 .accelerator("CmdOrCtrl+Shift+I")
                 .build(app)?;
+            let next_workspace =
+                MenuItemBuilder::with_id("next-workspace", "Next Workspace")
+                    .accelerator("CmdOrCtrl+Shift+]")
+                    .build(app)?;
+            let previous_workspace =
+                MenuItemBuilder::with_id("previous-workspace", "Previous Workspace")
+                    .accelerator("CmdOrCtrl+Shift+[")
+                    .build(app)?;
             let export_workspace =
                 MenuItemBuilder::with_id("export-workspace", "Export Active Workspace")
                     .accelerator("CmdOrCtrl+Shift+E")
@@ -647,6 +655,9 @@ pub fn run() {
                 .items(&[
                     &new_workspace,
                     &import_workspace,
+                    &next_workspace,
+                    &previous_workspace,
+                    &PredefinedMenuItem::separator(app)?,
                     &export_workspace,
                     &PredefinedMenuItem::separator(app)?,
                     &delete_workspace,
@@ -865,6 +876,8 @@ pub fn run() {
                     "open-documentation" => "native-menu:open-documentation",
                     "new-workspace" => "native-menu:new-workspace",
                     "import-workspace" => "native-menu:import-workspace", // Novo
+                    "next-workspace" => "native-menu:next-workspace",
+                    "previous-workspace" => "native-menu:previous-workspace",
                     "export-workspace" => "native-menu:export-workspace", // Novo
                     "delete-workspace" => "native-menu:delete-workspace",
                     "about-carteiro" => "native-menu:about-carteiro",

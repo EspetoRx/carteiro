@@ -11,6 +11,7 @@ import {
 import { computed, ref, onMounted, onUnmounted } from "vue";
 import {
   PhCaretUp,
+  PhCaretDown,
   PhCheck,
   PhDesk,
   PhFloppyDisk,
@@ -196,10 +197,10 @@ onUnmounted(() => {
         :aria-expanded="isFileSessionsMenuOpen"
         @click="toggleFileSessionsMenu"
       >
-        <span aria-hidden="true">▤</span>
+        <PhFiles :size="16" aria-hidden="true" />
         <span class="file-sessions-label">{{ t("file.openFiles") }}</span>
         <span class="file-sessions-count">{{ fileSessions.length }}</span>
-        <span class="footer-icon-chevron">▴</span>
+        <PhCaretUp :size="14" class="footer-icon-chevron" aria-hidden="true" />
       </button>
       <div
         v-if="isFileSessionsMenuOpen"
@@ -358,7 +359,7 @@ onUnmounted(() => {
             ? "No Environment"
             : activeEnvironmentName
         }}</span>
-        <span class="footer-selector-chevron" style="font-size: 10px">▾</span>
+        <PhCaretDown class="footer-selector-chevron" :size="12" aria-hidden="true" />
       </button>
 
       <div
@@ -487,7 +488,7 @@ onUnmounted(() => {
             ? activeWorkspaceName
             : "No Workspace"
         }}</span>
-        <span class="footer-selector-chevron" style="font-size: 10px">▾</span>
+        <PhCaretDown class="footer-selector-chevron" :size="12" aria-hidden="true" />
       </button>
 
       <!-- Menu Dropdown/Dropup Forçado -->
@@ -639,9 +640,12 @@ onUnmounted(() => {
         >
           <span><Icon :icon="option.flag"></Icon></span>
           <span>{{ option.label }}</span>
-          <span v-if="locale === option.code" class="footer-dropup-check"
-            >✓</span
-          >
+          <PhCheck
+            v-if="locale === option.code"
+            :size="16"
+            class="footer-dropup-check"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </span>

@@ -30,7 +30,7 @@ import DocumentationView from "./components/layout/DocumentationView.vue";
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n, type Locale } from "./i18n";
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
@@ -43,8 +43,23 @@ import { useAppTheme } from "./composables/useAppTheme";
 import AlertModal from "./components/modals/AlertModal.vue";
 import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
 import PasteRequestModal from "./components/modals/PasteRequestModal.vue";
+import FileSessionRecoveryModal from "./components/modals/FileSessionRecoveryModal.vue";
 import type { ParsedRequestCode } from "./utils/requestCodeParser";
 import { getEffectiveHeaders } from "./utils/codeGenerators";
+import {
+  completeFileSessionRecovery,
+  forgetPersistedFileSession,
+  pendingFileSessionRecoveries,
+  registerFileSession,
+  unregisterFileSessionsByOwner,
+  type PersistedFileSession,
+} from "./composables/useFileSessions";
+import { registerWorkspaceFileSession } from "./composables/useWorkspaceFileSession";
+import { registerEnvironmentFileSession } from "./composables/useEnvironmentActions";
+import { registerFlowFileSession } from "./composables/useFlowFileHandler";
+import type { Flow } from "./types/flow";
+import type { Environment, Workspace } from "./types/sidebar";
+import type { Tab } from "./types/tab";
 
 const {
   tabs,
@@ -95,11 +110,13 @@ const {
 } = useAppState();
 
 const isPasteRequestModalOpen = ref(false);
+const fileRecoveryIssues = ref<PersistedFileSession[]>([]);
 
 const {
   activeEnvironment,
   environments: globalEnvironments,
   activeEnvId: globalActiveEnvId,
+  deleteEnvironment,
 } = useEnvironments();
 const {
   openModal,
@@ -300,7 +317,9 @@ function applyDuplicateNameRenames(names: Record<string, string>) {
 const {
   importWorkspaceFromFile: triggerImportFromHeader,
   exportActiveWorkspace: triggerExportWorkspaceFromHeader,
+  exportWorkspaceById: triggerExportWorkspaceById,
   handleWorkspaceImport,
+  removeWorkspaceFromMemory,
 } = useWorkspaceFileHandler({
   workspaces,
   tabs,
@@ -325,6 +344,8 @@ const linuxMenuShortcuts: Record<string, string> = {
   "ctrl+alt+s": "native-menu:save-to-collection",
   "ctrl+shift+n": "native-menu:new-workspace",
   "ctrl+shift+i": "native-menu:import-workspace",
+  "ctrl+shift+]": "native-menu:next-workspace",
+  "ctrl+shift+[": "native-menu:previous-workspace",
   "ctrl+shift+e": "native-menu:export-workspace",
   "ctrl+shift+d": "native-menu:delete-workspace",
   "ctrl+shift+f1": "native-menu:open-documentation",
@@ -347,11 +368,17 @@ function handleLinuxMenuShortcut(event: KeyboardEvent) {
     return;
   }
 
+  const key =
+    event.code === "BracketRight"
+      ? "]"
+      : event.code === "BracketLeft"
+        ? "["
+        : event.key.toLowerCase();
   const shortcut = [
     "ctrl",
     ...(event.altKey ? ["alt"] : []),
     ...(event.shiftKey ? ["shift"] : []),
-    event.key.toLowerCase(),
+    key,
   ].join("+");
   const menuEvent = linuxMenuShortcuts[shortcut];
   if (!menuEvent) return;
@@ -424,6 +451,237 @@ function openPastedRequest(parsed: ParsedRequestCode) {
     });
   }
   isPasteRequestModalOpen.value = false;
+}
+
+function registerRecoveredRequestSession(
+  session: PersistedFileSession,
+  recoveredTabs: typeof tabs.value,
+) {
+  registerFileSession({
+    id: session.id,
+    path: session.path,
+    kind: "request",
+    autoSave: session.autoSave,
+    relatedIds: recoveredTabs.map((tab) => tab.id),
+    isOpen: () => recoveredTabs.some((tab) => tabs.value.includes(tab)),
+    removeFromMemory: () => {
+      recoveredTabs.forEach((tab) => closeTab(tab.id));
+    },
+    source: () =>
+      recoveredTabs.map((tab) => ({
+        name: tab.name,
+        method: tab.method,
+        url: tab.url,
+        queryParams: tab.queryParams,
+        headerParams: tab.headerParams,
+        auth: tab.auth,
+        body: tab.reqBody,
+        preRequestScript: tab.preRequestScript,
+        testScript: tab.testScript,
+      })),
+    serialize: () => {
+      const requests = recoveredTabs.map((tab) => ({
+        name: tab.name,
+        method: tab.method,
+        url: tab.url,
+        queryParams: tab.queryParams,
+        headerParams: tab.headerParams,
+        auth: tab.auth,
+        body: tab.reqBody,
+        preRequestScript: tab.preRequestScript || "",
+        testScript: tab.testScript || "",
+      }));
+      return JSON.stringify(
+        requests.length === 1
+          ? {
+              version: "1.0",
+              savedAt: new Date().toISOString(),
+              name: requests[0].name,
+              request: requests[0],
+            }
+          : { version: "1.0", savedAt: new Date().toISOString(), requests },
+        null,
+        2,
+      );
+    },
+  });
+}
+
+function removeRecoveredFlow(session: PersistedFileSession) {
+  const workspace = workspaces.value.find(
+    (item) => item.id === session.workspaceId,
+  );
+  if (workspace) {
+    workspace.flows = workspace.flows?.filter(
+      (flow) => flow.id !== session.entityId,
+    );
+  }
+  tabs.value
+    .filter((tab) => tab.flowId === session.entityId)
+    .forEach((tab) => closeTab(tab.id));
+  if (session.entityId) unregisterFileSessionsByOwner(session.entityId);
+}
+
+function discardRecoveredStructure(session: PersistedFileSession) {
+  if (session.kind === "request") {
+    session.relatedIds?.forEach((id) => closeTab(id));
+  } else if (session.kind === "workspace" && session.entityId) {
+    if (!removeWorkspaceFromMemory(session.entityId)) {
+      alert("The workspace could not be removed from application memory.");
+      return false;
+    }
+  } else if (session.kind === "environment" && session.entityId) {
+    deleteEnvironment(session.entityId);
+  } else if (session.kind === "flow") {
+    removeRecoveredFlow(session);
+  }
+  forgetPersistedFileSession(session.id);
+  fileRecoveryIssues.value = fileRecoveryIssues.value.filter(
+    (item) => item.id !== session.id,
+  );
+  return true;
+}
+
+function keepRecoveredStructure(session: PersistedFileSession) {
+  forgetPersistedFileSession(session.id);
+  fileRecoveryIssues.value = fileRecoveryIssues.value.filter(
+    (item) => item.id !== session.id,
+  );
+}
+
+async function restorePersistedFileSessions() {
+  if (!pendingFileSessionRecoveries.value.length) return;
+
+  const { readTextFile } = await import("@tauri-apps/plugin-fs");
+  for (const session of [...pendingFileSessionRecoveries.value]) {
+    try {
+      const fileContent = await readTextFile(session.path);
+      const fileData = JSON.parse(fileContent);
+
+      if (session.kind === "request") {
+        const fileRequests: Array<Record<string, any>> = Array.isArray(fileData.requests)
+          ? fileData.requests
+          : fileData.request
+            ? [fileData.request]
+            : [];
+        if (!fileRequests.length) throw new Error("Request file is empty.");
+        let recoveredTabs: Tab[] = (session.relatedIds || [])
+          .map((id) => tabs.value.find((tab) => tab.id === id))
+          .filter((tab): tab is Tab => Boolean(tab));
+        if (!recoveredTabs.length) {
+          recoveredTabs = fileRequests.map((request) =>
+            addNewTab({
+              name: request.name || fileData.name || "Recovered Request",
+              method: request.method || "GET",
+              url: request.url || "",
+              queryParams: request.queryParams || [],
+              headerParams: request.headerParams || [],
+              auth: request.auth || { type: "none" },
+              reqBody: request.body || "",
+              preRequestScript: request.preRequestScript || "",
+              testScript: request.testScript || "",
+            }),
+          );
+        }
+        registerRecoveredRequestSession(session, recoveredTabs);
+      } else if (session.kind === "workspace") {
+        if (
+          !fileData.name ||
+          !Array.isArray(fileData.folders) ||
+          !Array.isArray(fileData.requests)
+        ) {
+          throw new Error("Workspace file is invalid.");
+        }
+        let workspace: Workspace | undefined = workspaces.value.find(
+          (item) => item.id === session.entityId,
+        );
+        if (!workspace) {
+          if (!session.entityId) throw new Error("Workspace identity is missing.");
+          const recoveredWorkspace: Workspace = {
+            ...fileData,
+            id: session.entityId,
+            environments: Array.isArray(fileData.environments)
+              ? fileData.environments
+              : [],
+            flows: Array.isArray(fileData.flows) ? fileData.flows : [],
+          };
+          workspace = recoveredWorkspace;
+          workspaces.value.push(recoveredWorkspace);
+        }
+        if (!workspace) throw new Error("Workspace could not be recovered.");
+        registerWorkspaceFileSession(
+          workspace,
+          session.path,
+          session.autoSave,
+          () => removeWorkspaceFromMemory(workspace!.id),
+        );
+      } else if (session.kind === "environment") {
+        if (!fileData.name || !Array.isArray(fileData.variables)) {
+          throw new Error("Environment file is invalid.");
+        }
+        let environment: Environment | undefined = globalEnvironments.value.find(
+          (item) => item.id === session.entityId,
+        );
+        if (!environment) {
+          if (!session.entityId) throw new Error("Environment identity is missing.");
+          environment = {
+            id: session.entityId,
+            name: fileData.name,
+            variables: fileData.variables.map((variable: any, index: number) => ({
+              id: variable.id || `recovered-variable-${index}`,
+              ...variable,
+            })),
+          };
+          globalEnvironments.value.push(environment);
+        }
+        registerEnvironmentFileSession(
+          environment,
+          session.path,
+          session.autoSave,
+        );
+      } else {
+        if (!fileData.id || !fileData.name || !Array.isArray(fileData.steps)) {
+          throw new Error("Flow file is invalid.");
+        }
+        let workspace: Workspace | undefined = workspaces.value.find(
+          (item) => item.id === session.workspaceId,
+        );
+        if (!workspace) {
+          workspace = workspaces.value.find((item) =>
+            item.flows?.some((flow) => flow.id === session.entityId),
+          );
+        }
+        if (!workspace) throw new Error("Flow workspace is not available.");
+        let flow: Flow | undefined = workspace.flows?.find(
+          (item) => item.id === session.entityId,
+        );
+        if (!flow) {
+          if (!session.entityId) throw new Error("Flow identity is missing.");
+          const recoveredFlow: Flow = { ...fileData, id: session.entityId };
+          flow = recoveredFlow;
+          workspace.flows = [...(workspace.flows || []), recoveredFlow];
+        }
+        if (!flow) throw new Error("Flow could not be recovered.");
+        registerFlowFileSession(
+          flow,
+          session.path,
+          session.autoSave,
+          () => {
+            removeRecoveredFlow(session);
+          },
+          workspace.id,
+        );
+        if (!tabs.value.some((tab) => tab.flowId === flow.id)) {
+          openFlow(flow.id);
+        }
+      }
+
+      completeFileSessionRecovery(session.id);
+    } catch (error) {
+      console.warn(`Unable to restore file session ${session.path}:`, error);
+      fileRecoveryIssues.value.push(session);
+    }
+  }
 }
 
 const isAboutOpen = ref(false);
@@ -515,6 +773,23 @@ function changeEnvironment(step: 1 | -1) {
   cycleEnvironment(step);
 }
 
+function changeWorkspace(step: 1 | -1) {
+  if (workspaces.value.length <= 1) return;
+  const index = workspaces.value.findIndex(
+    (workspace) => workspace.id === activeWorkspaceId.value,
+  );
+  if (index < 0) return;
+  const next = index + step;
+  if (next < 0 || next >= workspaces.value.length) return;
+  activeWorkspaceId.value = workspaces.value[next].id;
+}
+
+function promptDeleteWorkspaceById(id: string) {
+  if (workspaces.value.length <= 1) return;
+  const workspace = workspaces.value.find((item) => item.id === id);
+  if (workspace) promptDeleteWorkspace(workspace);
+}
+
 watch(
   globalActiveEnvId,
   (environmentId, previousEnvironmentId) => {
@@ -565,6 +840,12 @@ onMounted(async () => {
           break;
         case "native-menu:import-workspace":
           triggerImportFromHeader();
+          break;
+        case "native-menu:next-workspace":
+          changeWorkspace(1);
+          break;
+        case "native-menu:previous-workspace":
+          changeWorkspace(-1);
           break;
         case "native-menu:export-workspace":
           triggerExportWorkspaceFromHeader();
@@ -652,6 +933,14 @@ onMounted(async () => {
     });
   } catch {
     // Web preview fallback
+  }
+
+  await nextTick();
+  try {
+    await restorePersistedFileSessions();
+  } catch (error) {
+    console.error("Unable to restore persisted file sessions:", error);
+    fileRecoveryIssues.value = [...pendingFileSessionRecoveries.value];
   }
 });
 
@@ -793,6 +1082,10 @@ watch(
       @select-workspace="activeWorkspaceId = $event"
       @import-workspace="triggerImportFromHeader"
       @export-workspace="triggerExportWorkspaceFromHeader"
+      @next-workspace="changeWorkspace(1)"
+      @previous-workspace="changeWorkspace(-1)"
+      @export-workspace-by-id="triggerExportWorkspaceById"
+      @delete-workspace-by-id="promptDeleteWorkspaceById"
       @delete-workspace="
         () => {
           const activeWs = workspaces.find((w) => w.id === activeWorkspaceId);
@@ -1027,6 +1320,18 @@ watch(
       :title="alertTitle"
       :message="alertMessage"
       @close="isAlertModalOpen = false"
+    />
+
+    <FileSessionRecoveryModal
+      :sessions="fileRecoveryIssues"
+      @keep="(id) => {
+        const session = fileRecoveryIssues.find((item) => item.id === id);
+        if (session) keepRecoveredStructure(session);
+      }"
+      @discard="(id) => {
+        const session = fileRecoveryIssues.find((item) => item.id === id);
+        if (session) discardRecoveredStructure(session);
+      }"
     />
 
     <PasteRequestModal

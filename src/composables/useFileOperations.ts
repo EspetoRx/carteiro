@@ -234,6 +234,7 @@ export function useFileOperations(options: {
               path: filePathStr,
               kind: "request",
               autoSave,
+              relatedIds: openedTabs.map((tab) => tab.id),
               isOpen: () => openedTabs.some((tab) => isTabOpen(tab.id)),
               removeFromMemory: () => {
                 options.removeTabsFromMemory?.(

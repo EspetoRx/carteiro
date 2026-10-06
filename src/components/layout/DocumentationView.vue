@@ -8,6 +8,7 @@ import { documentationPageTranslations } from "../../docs/content/translations";
 import { additionalDocumentationTranslations } from "../../docs/content/translations-extra";
 import { localizedAdditionalPages } from "../../docs/content/translations-extra-locales";
 import carteiroLogo from "../../assets/carteiro.png";
+import { PhArrowLeft, PhArrowRight, PhMagnifyingGlass } from "@phosphor-icons/vue";
 
 const emit = defineEmits<{ (event: "close"): void }>();
 const { t, locale } = useI18n();
@@ -361,7 +362,7 @@ function pageHasSectionContent(section: DocumentationSection) {
       </div>
 
       <label class="docs-search">
-        <span aria-hidden="true">⌕</span>
+        <PhMagnifyingGlass :size="16" aria-hidden="true" />
         <input
           v-model="searchQuery"
           type="search"
@@ -374,7 +375,7 @@ function pageHasSectionContent(section: DocumentationSection) {
       </label>
 
       <button class="docs-back-button" type="button" @click="emit('close')">
-        <span aria-hidden="true">←</span>
+        <PhArrowLeft :size="16" aria-hidden="true" />
         {{ t("docs.back") }}
       </button>
     </header>
@@ -402,7 +403,7 @@ function pageHasSectionContent(section: DocumentationSection) {
           </section>
         </nav>
         <div v-else class="docs-no-results">
-          <span aria-hidden="true">⌕</span>
+          <PhMagnifyingGlass :size="24" aria-hidden="true" />
           <p>{{ t("docs.noResults") }}</p>
         </div>
         <div class="docs-sidebar-footer">
@@ -493,7 +494,7 @@ function pageHasSectionContent(section: DocumentationSection) {
               "
               @click="navigatePage(-1)"
             >
-              <span>← {{ t("docs.previous") }}</span>
+              <span><PhArrowLeft :size="14" aria-hidden="true" /> {{ t("docs.previous") }}</span>
               <strong>{{
                 visiblePages[
                   visiblePages.findIndex((page) => page.id === activePage.id) -
@@ -509,7 +510,7 @@ function pageHasSectionContent(section: DocumentationSection) {
               "
               @click="navigatePage(1)"
             >
-              <span>{{ t("docs.next") }} →</span>
+              <span>{{ t("docs.next") }} <PhArrowRight :size="14" aria-hidden="true" /></span>
               <strong>{{
                 visiblePages[
                   visiblePages.findIndex((page) => page.id === activePage.id) +
@@ -520,7 +521,7 @@ function pageHasSectionContent(section: DocumentationSection) {
           </footer>
         </article>
         <div v-else class="docs-empty-main">
-          <span aria-hidden="true">⌕</span>
+          <PhMagnifyingGlass :size="24" aria-hidden="true" />
           <h1>{{ t("docs.noResults") }}</h1>
           <p>{{ t("docs.clearSearch") }}</p>
         </div>

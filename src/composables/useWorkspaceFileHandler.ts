@@ -167,12 +167,12 @@ export function useWorkspaceFileHandler({
     }
   }
 
-  async function exportActiveWorkspace() {
+  async function exportWorkspaceById(workspaceId: string) {
     const workspace = workspaces.value.find(
-      (item) => item.id === activeWorkspaceId.value,
+      (item) => item.id === workspaceId,
     );
     if (!workspace) {
-      alert("Nenhum workspace ativo encontrado para exportar.");
+      console.error(`Workspace ${workspaceId} was not found for export.`);
       return;
     }
 
@@ -197,6 +197,7 @@ export function useWorkspaceFileHandler({
           writeTextFile(filePath, fileContent),
         );
       }
+
     } catch (err: any) {
       if (err?.name !== "AbortError") {
         console.error("Erro ao exportar workspace:", err);
@@ -205,6 +206,10 @@ export function useWorkspaceFileHandler({
         );
       }
     }
+  }
+
+  async function exportActiveWorkspace() {
+    await exportWorkspaceById(activeWorkspaceId.value);
   }
 
   async function handleWorkspaceImport(
@@ -232,7 +237,18 @@ export function useWorkspaceFileHandler({
 
   function removeWorkspaceFromMemory(workspaceId: string) {
     const workspace = workspaces.value.find((item) => item.id === workspaceId);
-    if (!workspace || workspaces.value.length <= 1) return false;
+    if (!workspace) return false;
+    if (workspaces.value.length <= 1) {
+      workspaces.value.push({
+        id: `default-ws-${Date.now()}`,
+        name: "Default Workspace",
+        folders: [],
+        requests: [],
+        activeEnvId: null,
+        flows: [],
+        environments: [],
+      });
+    }
     tabs.value
       .filter((tab) => tab.workspaceId === workspaceId)
       .forEach((tab) => closeTab(tab.id));
@@ -251,6 +267,8 @@ export function useWorkspaceFileHandler({
   return {
     importWorkspaceFromFile,
     exportActiveWorkspace,
+    exportWorkspaceById,
     handleWorkspaceImport,
+    removeWorkspaceFromMemory,
   };
 }

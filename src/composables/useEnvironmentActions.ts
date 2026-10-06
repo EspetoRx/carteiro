@@ -35,6 +35,7 @@ export function registerEnvironmentFileSession(
     path,
     kind: "environment",
     autoSave,
+    entityId: environment.id,
     removeFromMemory: () => deleteEnvironment(environment.id),
     source: () => environments.value.find((item) => item.id === environment.id),
     serialize: () =>

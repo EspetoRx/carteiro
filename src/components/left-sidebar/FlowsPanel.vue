@@ -142,6 +142,8 @@ async function triggerImportFlow() {
     flows.value.find((flow) => flow.id === newFlow.id) || newFlow,
     importedFile.path,
     importedFile.autoSave,
+    undefined,
+    workspace.value.id,
   );
   selectedFlowId.value = newFlow.id;
   emit("open-flow", newFlow.id);

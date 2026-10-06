@@ -3,7 +3,7 @@
 import { ref, computed } from "vue";
 import type { HistoryItem } from "../../types/sidebar";
 import { useI18n } from "../../i18n";
-import { PhTrashSimple, PhClock } from "@phosphor-icons/vue";
+import { PhTrashSimple, PhClock, PhX } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -110,7 +110,7 @@ function formatTime(timestamp: number): string {
             :title="t('history.remove')"
             @click.stop="emit('delete', item.id)"
           >
-            ✕
+            <PhX :size="12" weight="bold" aria-hidden="true" />
           </button>
         </div>
       </div>

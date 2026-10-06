@@ -1,5 +1,7 @@
 <!-- src/components/modals/AlertModal.vue -->
 <script setup lang="ts">
+import { PhCheck } from "@phosphor-icons/vue";
+
 defineProps<{
   isOpen: boolean;
   title?: string;
@@ -23,7 +25,7 @@ const emit = defineEmits<{
 
       <div class="save-choice-actions create-actions" style="margin-top: 20px">
         <button class="save-choice-primary" @click="emit('close')">
-          <span>✔️</span> OK
+          <PhCheck :size="16" aria-hidden="true" /> OK
         </button>
       </div>
     </div>

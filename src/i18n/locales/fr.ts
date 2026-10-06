@@ -106,6 +106,10 @@ const fr: Record<MessageKey, string> = {
   "ws.import": "Importer un workspace (.cwsk)",
   "ws.export": "Exporter le workspace actif (.cwsk)",
   "ws.delete": "Supprimer le workspace actif",
+  "ws.next": "Workspace suivant",
+  "ws.previous": "Workspace précédent",
+  "ws.exportAny": "Exporter le workspace",
+  "ws.deleteAny": "Supprimer le workspace",
   "ws.select": "Sélectionner un workspace",
 
   "env.new": "Nouvel environnement...",
@@ -164,6 +168,14 @@ const fr: Record<MessageKey, string> = {
   "file.autoSavePrompt":
     "{name} a été ouvert. Activer l’enregistrement automatique dans ce fichier ? Si désactivé, les modifications restent uniquement dans la mémoire de l’application et le fichier n’est pas modifié.",
   "file.autoSaveEnable": "Activer l’enregistrement automatique",
+  "fileRecovery.title": "Certains fichiers n’ont pas pu être rouverts",
+  "fileRecovery.description": "Choisissez de conserver chaque structure dans la mémoire interne de Carteiro ou de la supprimer.",
+  "fileRecovery.keep": "Garder en mémoire",
+  "fileRecovery.discard": "Supprimer",
+  "fileRecovery.kind.request": "Requête",
+  "fileRecovery.kind.workspace": "Workspace",
+  "fileRecovery.kind.environment": "Environnement",
+  "fileRecovery.kind.flow": "Flow",
   "file.autoSaveKeepMemory": "Garder en mémoire uniquement",
   "file.autoSaveToggleOn": "Activer l’enregistrement automatique pour {name}",
   "file.autoSaveToggleOff":

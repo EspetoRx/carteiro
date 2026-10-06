@@ -17,6 +17,7 @@ import {
   PhCheck,
   PhClipboard,
   PhMagnifyingGlass,
+  PhDownloadSimple,
   PhX,
 } from "@phosphor-icons/vue";
 
@@ -421,7 +422,7 @@ const copyToClipboard = async () => {
         v-else-if="response && activeTab === 'body' && responseIsBinary"
         class="response-binary-info"
       >
-        <div class="response-file-icon" aria-hidden="true">⇩</div>
+        <PhDownloadSimple class="response-file-icon" :size="32" aria-hidden="true" />
         <strong>{{ responseFileName(response, "response") }}</strong>
         <span>{{ binaryMimeType || "application/octet-stream" }}</span>
         <span>{{ responseSizeLabel(response) }}</span>
@@ -430,7 +431,8 @@ const copyToClipboard = async () => {
           class="download-response-btn"
           @click="downloadCurrentResponse"
         >
-          ↓ Download file
+          <PhDownloadSimple :size="16" aria-hidden="true" />
+          Download file
         </button>
       </div>
 

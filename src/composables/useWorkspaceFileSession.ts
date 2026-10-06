@@ -12,6 +12,7 @@ export function registerWorkspaceFileSession(
     path,
     kind: "workspace",
     autoSave,
+    entityId: workspace.id,
     removeFromMemory,
     source: () => workspace,
     serialize: () => JSON.stringify(workspace, null, 2),

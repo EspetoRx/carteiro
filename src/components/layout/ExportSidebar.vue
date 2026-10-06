@@ -10,6 +10,7 @@ import {
 } from "../../utils/codeGenerators";
 import { useEnvironments } from "../../composables/useEnvironments";
 import type { Flow } from "../../types/flow";
+import { PhCheck, PhCode, PhX } from "@phosphor-icons/vue";
 
 const props = defineProps<{
   tab: Tab;
@@ -100,24 +101,11 @@ async function copyToClipboard() {
     <div class="sidebar-content-wrapper">
       <div class="sidebar-header">
         <div class="header-title">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="16 18 22 12 16 6"></polyline>
-            <polyline points="8 6 2 12 8 18"></polyline>
-          </svg>
+          <PhCode :size="16" aria-hidden="true" />
           <span>Code Snippet</span>
         </div>
         <button class="close-btn" @click="emit('close')" title="Fechar Sidebar">
-          ✕
+          <PhX :size="16" weight="bold" aria-hidden="true" />
         </button>
       </div>
 
@@ -163,7 +151,8 @@ async function copyToClipboard() {
               :class="{ success: copied }"
               @click="copyToClipboard"
             >
-              {{ copied ? "✓ Copied!" : "Copy" }}
+              <PhCheck v-if="copied" :size="14" aria-hidden="true" />
+              {{ copied ? "Copied!" : "Copy" }}
             </button>
           </div>
           <pre class="code-block"><code>{{ codeSnippet }}</code></pre>

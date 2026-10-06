@@ -67,6 +67,7 @@ export function useFlowActions(options: {
           (flow) => flow.id !== newFlow.id,
         );
       },
+      importedWorkspace.id,
     );
     openFlow(newFlow.id);
   }
