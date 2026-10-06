@@ -28,7 +28,7 @@ import {
   PhEye,
   PhBracketsSquare,
   PhPaintRoller,
-  PhCloudMoon,
+  PhMoon,
   PhSun,
   PhComputerTower,
   PhGlobe,
@@ -766,9 +766,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
                   :class="{ selected: themeMode === 'dark' }"
                   @click="handleTheme('dark')"
                 >
-                  <span class="menu-icon"
-                    ><PhCloudMoon :size="18"></PhCloudMoon
-                  ></span>
+                  <span class="menu-icon"><PhMoon :size="18"></PhMoon></span>
                   <span>{{ t("view.dark") }}</span>
                 </button>
                 <button
