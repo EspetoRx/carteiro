@@ -254,6 +254,127 @@ onUnmounted(() => {
       </div>
     </span>
 
+    <span
+      class="status-item footer-workspace-selector"
+      style="
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        overflow: visible;
+      "
+    >
+      {{ t("status.environment") }}
+      <button
+        type="button"
+        class="footer-workspace-btn"
+        @click="toggleEnvMenu"
+        style="
+          background: transparent;
+          border: none;
+          color: inherit;
+          cursor: pointer;
+          font-weight: bold;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 2px 6px;
+          border-radius: 4px;
+          font-size: 11px;
+        "
+      >
+        <span>{{
+          activeEnvironmentName == "Default"
+            ? "No Environment"
+            : activeEnvironmentName
+        }}</span>
+        <span style="font-size: 10px">▾</span>
+      </button>
+
+      <div
+        v-if="isFooterEnvMenuOpen"
+        style="
+          position: absolute;
+          bottom: calc(100% + 8px);
+          left: 0;
+          min-width: 180px;
+          z-index: 999999;
+          background: #252525;
+          border: 1px solid #3a3a3a;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+          border-radius: 6px;
+          padding: 4px 0;
+          display: block !important;
+        "
+      >
+        <button
+          type="button"
+          @click="
+            emit('select-env', '');
+            isFooterEnvMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background: !environments.some((e) => e.id === activeEnvId)
+              ? 'rgba(255, 255, 255, 0.1)'
+              : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span v-if="environments.some((e) => e.id === activeEnvId)">
+            <PhPassword :size="18" weigth="regular"></PhPassword>
+          </span>
+          <span v-else>
+            <PhCheck :size="18" weight="regular"></PhCheck>
+          </span>
+          <span>{{
+            t("env.none") != "Default" ? t("env.none") : "No Environment"
+          }}</span>
+        </button>
+        <button
+          v-for="env in environments"
+          :key="env.id"
+          type="button"
+          @click="
+            emit('select-env', env.id);
+            isFooterEnvMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background:
+              env.id === activeEnvId
+                ? 'rgba(255, 255, 255, 0.1)'
+                : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span v-if="env.id === activeEnvId">
+            <PhCheck :size="18" weight="regular"></PhCheck>
+          </span>
+          <span v-else
+            ><PhPassword :size="18" weight="regular"></PhPassword
+          ></span>
+          <span v-if="env.name != 'Default'">{{ env.name }}</span>
+          <span v-else>No environment</span>
+        </button>
+      </div>
+    </span>
+
     <!-- Workspace Interativo no Rodapé com Dropup corrigido -->
     <span
       class="status-item footer-workspace-selector"
@@ -264,7 +385,11 @@ onUnmounted(() => {
         overflow: visible;
       "
     >
-      {{ t("status.workspace") }}
+      {{
+        t("status.workspace") != "Default"
+          ? t("status.workspace")
+          : "No Workspace"
+      }}
       <button
         type="button"
         class="footer-workspace-btn"
@@ -286,6 +411,11 @@ onUnmounted(() => {
         <span>{{
           workspaces.find((w: any) => w.id === activeWorkspaceId)?.name ||
           t("status.default")
+            ? workspaces.find((w: any) => w.id === activeWorkspaceId)?.name !=
+              "Default"
+              ? workspaces.find((w: any) => w.id === activeWorkspaceId)?.name
+              : "No Workspace"
+            : "No Workspace"
         }}</span>
         <span style="font-size: 10px">▾</span>
       </button>
@@ -338,124 +468,11 @@ onUnmounted(() => {
           <span v-else>
             <PhDesk :size="18" weight="regular"></PhDesk>
           </span>
-          <span>{{ ws.name }}</span>
+          <span>{{ ws.name != "Default" ? ws.name : "No Workspace" }}</span>
         </button>
       </div>
     </span>
 
-    <span
-      class="status-item footer-workspace-selector"
-      style="
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        overflow: visible;
-      "
-    >
-      {{ t("status.environment") }}
-      <button
-        type="button"
-        class="footer-workspace-btn"
-        @click="toggleEnvMenu"
-        style="
-          background: transparent;
-          border: none;
-          color: inherit;
-          cursor: pointer;
-          font-weight: bold;
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          padding: 2px 6px;
-          border-radius: 4px;
-          font-size: 11px;
-        "
-      >
-        <span>{{ activeEnvironmentName }}</span>
-        <span style="font-size: 10px">▾</span>
-      </button>
-
-      <div
-        v-if="isFooterEnvMenuOpen"
-        style="
-          position: absolute;
-          bottom: calc(100% + 8px);
-          left: 0;
-          min-width: 180px;
-          z-index: 999999;
-          background: #252525;
-          border: 1px solid #3a3a3a;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-          border-radius: 6px;
-          padding: 4px 0;
-          display: block !important;
-        "
-      >
-        <button
-          type="button"
-          @click="
-            emit('select-env', '');
-            isFooterEnvMenuOpen = false;
-          "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background: !environments.some((e) => e.id === activeEnvId)
-              ? 'rgba(255, 255, 255, 0.1)'
-              : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
-        >
-          <span v-if="environments.some((e) => e.id === activeEnvId)">
-            <PhPassword :size="18" weigth="regular"></PhPassword>
-          </span>
-          <span v-else>
-            <PhCheck :size="18" weight="regular"></PhCheck>
-          </span>
-          <span>{{ t("env.none") }}</span>
-        </button>
-        <button
-          v-for="env in environments"
-          :key="env.id"
-          type="button"
-          @click="
-            emit('select-env', env.id);
-            isFooterEnvMenuOpen = false;
-          "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background:
-              env.id === activeEnvId
-                ? 'rgba(255, 255, 255, 0.1)'
-                : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
-        >
-          <span v-if="env.id === activeEnvId">
-            <PhCheck :size="18" weight="regular"></PhCheck>
-          </span>
-          <span v-else
-            ><PhPassword :size="18" weight="regular"></PhPassword
-          ></span>
-          <span>{{ env.name }}</span>
-        </button>
-      </div>
-    </span>
     <span class="status-item status-item--right">
       {{ tabCount }} {{ tabCount === 1 ? t("status.tab") : t("status.tabs") }}
     </span>

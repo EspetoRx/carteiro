@@ -944,7 +944,11 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           @click.stop="toggleMenu('workspace-selector')"
         >
           <span class="ws-icon"><PhDesk :size="18"></PhDesk></span>
-          <span class="ws-name">{{ activeWorkspaceName }}</span>
+          <span class="ws-name">{{
+            activeWorkspaceName != "Default"
+              ? activeWorkspaceName
+              : "No Workspace"
+          }}</span>
           <span class="ws-chevron">▾</span>
         </button>
         <div
@@ -964,11 +968,10 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               ><PhCheck :size="18"></PhCheck
             ></span>
             <span v-else class="menu-icon"><PhDesk :size="18"></PhDesk></span>
-            <span>{{ ws.name }}</span>
+            <span>{{ ws.name != "Default" ? ws.name : "No Workspace" }}</span>
           </button>
         </div>
       </div>
-
     </div>
 
     <div class="window-controls" aria-label="Window controls">
