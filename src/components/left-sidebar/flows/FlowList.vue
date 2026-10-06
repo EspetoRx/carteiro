@@ -5,7 +5,7 @@ import type { Flow } from "../../../types/flow";
 import type { Tab } from "../../../types/tab";
 import { getCollectionColor } from "../../../utils/collectionColors";
 import { useI18n } from "../../../i18n";
-import { PhDownload, PhPlay, PhPlus } from "@phosphor-icons/vue";
+import { PhDownload, PhPlay, PhPlus, PhX } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -117,7 +117,7 @@ function closeDeleteModal() {
           :title="t('flowList.deleteFlow')"
           @click.stop="promptDelete(flow)"
         >
-          ✕
+          <PhX :size="12" weight="bold" aria-hidden="true" />
         </button>
       </div>
 

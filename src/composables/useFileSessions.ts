@@ -23,6 +23,43 @@ export interface FileSessionView {
   lastSavedAt: number | null;
 }
 
+export interface PersistedFileSession {
+  id: string;
+  path: string;
+  kind: FileSessionKind;
+  autoSave: boolean;
+  entityId?: string;
+  workspaceId?: string;
+  relatedIds?: string[];
+}
+
+const PERSISTED_FILE_SESSIONS_KEY = "carteiro_file_sessions";
+
+function loadPersistedFileSessions(): PersistedFileSession[] {
+  try {
+    const parsed = JSON.parse(
+      localStorage.getItem(PERSISTED_FILE_SESSIONS_KEY) || "[]",
+    );
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is PersistedFileSession =>
+        item &&
+        typeof item.id === "string" &&
+        typeof item.path === "string" &&
+        ["request", "workspace", "environment", "flow"].includes(item.kind),
+    );
+  } catch (error) {
+    console.error("Unable to load persisted file sessions:", error);
+    return [];
+  }
+}
+
+const persistedFileSessions = ref<PersistedFileSession[]>(
+  loadPersistedFileSessions(),
+);
+export const pendingFileSessionRecoveries = ref<PersistedFileSession[]>([
+  ...persistedFileSessions.value,
+]);
 export const fileSessions = ref<FileSessionView[]>([]);
 
 interface RegisteredSession {
@@ -32,16 +69,51 @@ interface RegisteredSession {
   schedule?: (delay?: number) => void;
   isOpen?: () => boolean;
   ownerId?: string;
+  removeFromMemory?: () => boolean | void;
   saveNow?: () => Promise<void>;
   revision: number;
   writing: boolean;
   writeAgain: boolean;
   operationCount: number;
   lastError: boolean;
+  persisted?: PersistedFileSession;
 }
 
 const registeredSessions = new Map<string, RegisteredSession>();
 let operationSequence = 0;
+
+function persistFileSessions() {
+  try {
+    localStorage.setItem(
+      PERSISTED_FILE_SESSIONS_KEY,
+      JSON.stringify(persistedFileSessions.value),
+    );
+  } catch (error) {
+    console.error("Unable to persist file session references:", error);
+  }
+}
+
+function updatePersistedSession(session: PersistedFileSession) {
+  const index = persistedFileSessions.value.findIndex(
+    (item) => item.id === session.id,
+  );
+  if (index >= 0) persistedFileSessions.value[index] = session;
+  else persistedFileSessions.value.push(session);
+  persistFileSessions();
+}
+
+export function completeFileSessionRecovery(id: string) {
+  pendingFileSessionRecoveries.value =
+    pendingFileSessionRecoveries.value.filter((item) => item.id !== id);
+}
+
+export function forgetPersistedFileSession(id: string) {
+  persistedFileSessions.value = persistedFileSessions.value.filter(
+    (item) => item.id !== id,
+  );
+  completeFileSessionRecovery(id);
+  persistFileSessions();
+}
 
 function fileName(path: string) {
   return path.split(/[\\/]/).pop() || path;
@@ -77,6 +149,10 @@ export function setFileSessionAutoSave(id: string, enabled: boolean) {
   const session = registeredSessions.get(id);
   if (!session || session.view.transient) return;
   session.view.autoSave = enabled;
+  if (session.persisted) {
+    session.persisted.autoSave = enabled;
+    updatePersistedSession(session.persisted);
+  }
   if (enabled && session.view.dirty) {
     session.view.operation = "pending";
     session.schedule?.(0);
@@ -88,9 +164,20 @@ export function setFileSessionAutoSave(id: string, enabled: boolean) {
 
 export async function saveFileSessionNow(id: string) {
   const session = registeredSessions.get(id);
-  if (!session || session.view.transient) return;
+  if (!session || session.view.transient) return false;
   if (session.timeout) clearTimeout(session.timeout);
   await session.saveNow?.();
+  return !session.view.dirty && session.view.operation !== "error";
+}
+
+export function closeFileSession(id: string, removeFromMemory: boolean) {
+  const session = registeredSessions.get(id);
+  if (!session || session.view.transient) return false;
+  if (removeFromMemory && session.removeFromMemory?.() === false) {
+    return false;
+  }
+  unregisterFileSession(id);
+  return true;
 }
 
 export function unregisterFileSession(id: string) {
@@ -100,6 +187,7 @@ export function unregisterFileSession(id: string) {
   if (session.timeout) clearTimeout(session.timeout);
   registeredSessions.delete(id);
   fileSessions.value = fileSessions.value.filter((item) => item.id !== id);
+  forgetPersistedFileSession(id);
 }
 
 export function unregisterFileSessionsByOwner(ownerId: string) {
@@ -195,10 +283,14 @@ export function registerFileSession(options: {
   path: string;
   kind: FileSessionKind;
   autoSave: boolean;
+  entityId?: string;
+  workspaceId?: string;
+  relatedIds?: string[];
   source: () => unknown;
   serialize: () => string;
   isOpen?: () => boolean;
   ownerId?: string;
+  removeFromMemory?: () => boolean | void;
 }) {
   const previous = registeredSessions.get(options.id);
   if (previous) {
@@ -234,6 +326,15 @@ export function registerFileSession(options: {
 
   const session: RegisteredSession = {
     view,
+    persisted: {
+      id: options.id,
+      path: options.path,
+      kind: options.kind,
+      autoSave: options.autoSave,
+      entityId: options.entityId,
+      workspaceId: options.workspaceId,
+      relatedIds: options.relatedIds,
+    },
     revision: 0,
     writing: false,
     writeAgain: false,
@@ -241,6 +342,8 @@ export function registerFileSession(options: {
     lastError: false,
   };
   registeredSessions.set(options.id, session);
+  updatePersistedSession(session.persisted!);
+  completeFileSessionRecovery(options.id);
   if (!fileSessions.value.some((item) => item.id === options.id)) {
     fileSessions.value.push(view);
   }
@@ -302,5 +405,6 @@ export function registerFileSession(options: {
   session.schedule = scheduleWrite;
   session.isOpen = options.isOpen;
   session.ownerId = options.ownerId;
+  session.removeFromMemory = options.removeFromMemory;
   session.saveNow = () => writeSession(true);
 }

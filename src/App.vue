@@ -9,10 +9,16 @@ import ExportSidebar from "./components/layout/ExportSidebar.vue";
 import LeftSidebar from "./components/layout/LeftSidebar.vue";
 import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
 import AppStatusBar from "./components/layout/AppStatusBar.vue";
+import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
+import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
 
 // Importações dos modais que estavam faltando na raiz do DOM
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
+import WorkspaceImportRenameModal from "./components/modals/WorkspaceImportRenameModal.vue";
+import DuplicateNamesModal, {
+  type DuplicateNameEntry,
+} from "./components/modals/DuplicateNamesModal.vue";
 import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
 import AutoSavePromptModal from "./components/modals/AutoSavePromptModal.vue";
 import FileAlreadyOpenModal from "./components/modals/FileAlreadyOpenModal.vue";
@@ -21,10 +27,10 @@ import AboutModal from "./components/modals/AboutModal.vue";
 import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
 import DocumentationView from "./components/layout/DocumentationView.vue";
 
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n, type Locale } from "./i18n";
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
@@ -36,6 +42,24 @@ import { useSystemMetrics } from "./composables/useSystemMetrics";
 import { useAppTheme } from "./composables/useAppTheme";
 import AlertModal from "./components/modals/AlertModal.vue";
 import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
+import PasteRequestModal from "./components/modals/PasteRequestModal.vue";
+import FileSessionRecoveryModal from "./components/modals/FileSessionRecoveryModal.vue";
+import type { ParsedRequestCode } from "./utils/requestCodeParser";
+import { getEffectiveHeaders } from "./utils/codeGenerators";
+import {
+  completeFileSessionRecovery,
+  forgetPersistedFileSession,
+  pendingFileSessionRecoveries,
+  registerFileSession,
+  unregisterFileSessionsByOwner,
+  type PersistedFileSession,
+} from "./composables/useFileSessions";
+import { registerWorkspaceFileSession } from "./composables/useWorkspaceFileSession";
+import { registerEnvironmentFileSession } from "./composables/useEnvironmentActions";
+import { registerFlowFileSession } from "./composables/useFlowFileHandler";
+import type { Flow } from "./types/flow";
+import type { Environment, Workspace } from "./types/sidebar";
+import type { Tab } from "./types/tab";
 
 const {
   tabs,
@@ -85,10 +109,14 @@ const {
   activeRun,
 } = useAppState();
 
+const isPasteRequestModalOpen = ref(false);
+const fileRecoveryIssues = ref<PersistedFileSession[]>([]);
+
 const {
   activeEnvironment,
   environments: globalEnvironments,
   activeEnvId: globalActiveEnvId,
+  deleteEnvironment,
 } = useEnvironments();
 const {
   openModal,
@@ -110,6 +138,30 @@ const {
   cancelDeleteFlow,
   confirmDeleteFlow,
 } = useFlowActions({ workspaces, activeWorkspaceId, tabs, openFlow, closeTab });
+
+const activeFlowCode = computed(() => {
+  const tab = activeTab.value;
+  if (!tab?.flowId) return null;
+  const workspace =
+    workspaces.value.find(
+      (item) => item.id === (tab.workspaceId || activeWorkspaceId.value),
+    ) || workspaces.value.find((item) => item.flows?.some((flow) => flow.id === tab.flowId));
+  const flow = workspace?.flows?.find((item) => item.id === tab.flowId);
+  if (!workspace || !flow) return null;
+
+  const requests: Array<
+    (typeof workspace.requests)[number] & { flowStepNumber: number }
+  > = [];
+  const missingRequestIds: string[] = [];
+  flow.steps.forEach((step, index) => {
+    const request = workspace.requests.find(
+      (item) => item.id === step.requestId,
+    );
+    if (request) requests.push({ ...request, flowStepNumber: index + 1 });
+    else missingRequestIds.push(step.requestId);
+  });
+  return { flow, requests, missingRequestIds };
+});
 // Conectando com as ações e estados compartilhados do workspace
 const {
   isCreateWorkspaceModalOpen,
@@ -121,23 +173,525 @@ const {
 const { themeMode, setTheme } = useAppTheme();
 const { t, locale, setLocale, nativeMenuLabels } = useI18n();
 const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
+
+const pendingImportRenames = ref<{
+  workspaceName: string;
+  workspaceNameConflict: boolean;
+  existingWorkspaceNames: string[];
+  environmentNames: string[];
+  conflictingEnvironments: { index: number; name: string }[];
+  existingEnvironmentNames: string[];
+  resolve: (
+    value: {
+      workspaceName: string;
+      environmentNames: Record<number, string>;
+    } | null,
+  ) => void;
+} | null>(null);
+
+function requestImportRenames(details: {
+  workspaceName: string;
+  workspaceNameConflict: boolean;
+  existingWorkspaceNames: string[];
+  environmentNames: string[];
+  conflictingEnvironments: { index: number; name: string }[];
+  existingEnvironmentNames: string[];
+}): Promise<{
+  workspaceName: string;
+  environmentNames: Record<number, string>;
+} | null> {
+  return new Promise((resolve) => {
+    pendingImportRenames.value?.resolve(null);
+    pendingImportRenames.value = { ...details, resolve };
+  });
+}
+
+function finishImportRenames(
+  value: {
+    workspaceName: string;
+    environmentNames: Record<number, string>;
+  } | null,
+) {
+  const pending = pendingImportRenames.value;
+  if (!pending) return;
+  pendingImportRenames.value = null;
+  pending.resolve(value);
+}
+
+const pendingDuplicateNames = ref<{
+  duplicates: DuplicateNameEntry[];
+  allEntries: DuplicateNameEntry[];
+} | null>(null);
+
+function collectNamedEntities(): DuplicateNameEntry[] {
+  const entries: DuplicateNameEntry[] = workspaces.value.map((workspace) => ({
+    key: `workspace:${workspace.id}`,
+    id: workspace.id,
+    kind: "workspace",
+    name: workspace.name,
+  }));
+  const environmentById = new Map<string, DuplicateNameEntry>();
+
+  for (const environment of globalEnvironments.value) {
+    environmentById.set(environment.id, {
+      key: `environment:${environment.id}`,
+      id: environment.id,
+      kind: "environment",
+      name: environment.name,
+    });
+  }
+  for (const workspace of workspaces.value) {
+    for (const environment of workspace.environments ?? []) {
+      if (!environmentById.has(environment.id)) {
+        environmentById.set(environment.id, {
+          key: `environment:${environment.id}`,
+          id: environment.id,
+          kind: "environment",
+          name: environment.name,
+        });
+      }
+    }
+  }
+
+  return [...entries, ...environmentById.values()];
+}
+
+function findDuplicateNameEntries(entries: DuplicateNameEntry[]) {
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    const key = `${entry.kind}:${entry.name.trim().toLowerCase()}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return entries.filter(
+    (entry) =>
+      counts.get(`${entry.kind}:${entry.name.trim().toLowerCase()}`)! > 1,
+  );
+}
+
+watch(
+  () => {
+    const entries = collectNamedEntities();
+    return {
+      signature: entries
+        .map((entry) => `${entry.key}:${entry.name}`)
+        .join("|"),
+      importModalOpen: pendingImportRenames.value !== null,
+    };
+  },
+  ({ importModalOpen }) => {
+    if (importModalOpen) return;
+    const allEntries = collectNamedEntities();
+    const duplicates = findDuplicateNameEntries(allEntries);
+    pendingDuplicateNames.value = duplicates.length
+      ? { duplicates, allEntries }
+      : null;
+  },
+  { immediate: true, flush: "post" },
+);
+
+function applyDuplicateNameRenames(names: Record<string, string>) {
+  const duplicates = pendingDuplicateNames.value?.duplicates ?? [];
+  for (const entry of duplicates) {
+    const name = names[entry.key]?.trim();
+    if (!name) continue;
+    if (entry.kind === "workspace") {
+      const workspace = workspaces.value.find((item) => item.id === entry.id);
+      if (workspace) workspace.name = name;
+      continue;
+    }
+
+    const globalEnvironment = globalEnvironments.value.find(
+      (item) => item.id === entry.id,
+    );
+    if (globalEnvironment) globalEnvironment.name = name;
+    for (const workspace of workspaces.value) {
+      const environment = workspace.environments?.find(
+        (item) => item.id === entry.id,
+      );
+      if (environment) environment.name = name;
+    }
+  }
+  pendingDuplicateNames.value = null;
+}
+
 const {
   importWorkspaceFromFile: triggerImportFromHeader,
   exportActiveWorkspace: triggerExportWorkspaceFromHeader,
+  exportWorkspaceById: triggerExportWorkspaceById,
   handleWorkspaceImport,
+  removeWorkspaceFromMemory,
 } = useWorkspaceFileHandler({
   workspaces,
+  tabs,
+  closeTab,
   activeWorkspaceId,
   environments,
   activeEnvId,
   importWorkspace: handleImportWorkspace,
+  requestImportRenames,
 });
 
 let unlistenNativeMenu: UnlistenFn | undefined;
+
+const linuxMenuShortcuts: Record<string, string> = {
+  "ctrl+n": "native-menu:new-request",
+  "ctrl+shift+v": "native-menu:paste-request",
+  "ctrl+w": "native-menu:close-request",
+  "ctrl+alt+w": "native-menu:close-all-requests",
+  "ctrl+o": "native-menu:open-request",
+  "ctrl+s": "native-menu:save-request",
+  "ctrl+shift+s": "native-menu:save-multiple-requests",
+  "ctrl+alt+s": "native-menu:save-to-collection",
+  "ctrl+shift+n": "native-menu:new-workspace",
+  "ctrl+shift+i": "native-menu:import-workspace",
+  "ctrl+shift+]": "native-menu:next-workspace",
+  "ctrl+shift+[": "native-menu:previous-workspace",
+  "ctrl+shift+e": "native-menu:export-workspace",
+  "ctrl+shift+d": "native-menu:delete-workspace",
+  "ctrl+shift+f1": "native-menu:open-documentation",
+  "ctrl+shift+f2": "native-menu:about-carteiro",
+  "ctrl+shift+f3": "native-menu:cookie-manager",
+  "ctrl+alt+n": "native-menu:new-environment",
+  "ctrl+alt+v": "native-menu:add-variable",
+  "ctrl+alt+]": "native-menu:next-environment",
+  "ctrl+alt+[": "native-menu:previous-environment",
+  "ctrl+alt+i": "native-menu:import-environment",
+  "ctrl+alt+e": "native-menu:export-active-environment",
+  "ctrl+alt+backspace": "native-menu:delete-active-environment",
+  "ctrl+alt+f": "native-menu:new-flow",
+  "ctrl+alt+shift+i": "native-menu:import-flow",
+  "ctrl+alt+shift+h": "native-menu:clear-history",
+};
+
+function handleLinuxMenuShortcut(event: KeyboardEvent) {
+  if (!navigator.platform.toLowerCase().includes("linux") || !event.ctrlKey) {
+    return;
+  }
+
+  const key =
+    event.code === "BracketRight"
+      ? "]"
+      : event.code === "BracketLeft"
+        ? "["
+        : event.key.toLowerCase();
+  const shortcut = [
+    "ctrl",
+    ...(event.altKey ? ["alt"] : []),
+    ...(event.shiftKey ? ["shift"] : []),
+    key,
+  ].join("+");
+  const menuEvent = linuxMenuShortcuts[shortcut];
+  if (!menuEvent) return;
+
+  event.preventDefault();
+  void emit("native-menu", menuEvent).catch((error) => {
+    console.error("Unable to run the application menu shortcut.", error);
+  });
+}
+
+function comparableUrl(tab: {
+  url: string;
+  queryParams?: Array<{ key: string; value: string; enabled: boolean }>;
+}) {
+  try {
+    const url = new URL(tab.url);
+    tab.queryParams?.forEach((param) => {
+      if (param.enabled && param.key.trim()) {
+        url.searchParams.append(param.key.trim(), param.value || "");
+      }
+    });
+    url.hash = "";
+    url.searchParams.sort();
+    return url.toString();
+  } catch {
+    return tab.url.trim();
+  }
+}
+
+function comparableBody(body: string) {
+  try {
+    return JSON.stringify(JSON.parse(body));
+  } catch {
+    return body.trim();
+  }
+}
+
+function comparableHeaders(tab: Parameters<typeof getEffectiveHeaders>[0]) {
+  return Object.entries(getEffectiveHeaders(tab))
+    .map(([key, value]) => [key.toLowerCase(), value.trim()] as const)
+    .sort(([keyA, valueA], [keyB, valueB]) =>
+      keyA === keyB ? valueA.localeCompare(valueB) : keyA.localeCompare(keyB),
+    );
+}
+
+function openPastedRequest(parsed: ParsedRequestCode) {
+  const { request } = parsed;
+  const existingTab = tabs.value.find(
+    (tab) =>
+      !tab.environmentId &&
+      !tab.flowId &&
+      tab.method === request.method &&
+      comparableUrl(tab) === comparableUrl(request) &&
+      comparableBody(tab.reqBody) === comparableBody(request.reqBody) &&
+      JSON.stringify(comparableHeaders(tab)) ===
+        JSON.stringify(comparableHeaders(request)),
+  );
+  if (existingTab) {
+    activeTabId.value = existingTab.id;
+  } else {
+    addNewTab({
+      name: "Pasted Request",
+      workspaceId: activeWorkspaceId.value,
+      method: request.method,
+      url: request.url,
+      reqBody: request.reqBody,
+      headerParams: request.headerParams,
+      queryParams: request.queryParams,
+      auth: { type: "none" },
+    });
+  }
+  isPasteRequestModalOpen.value = false;
+}
+
+function registerRecoveredRequestSession(
+  session: PersistedFileSession,
+  recoveredTabs: typeof tabs.value,
+) {
+  registerFileSession({
+    id: session.id,
+    path: session.path,
+    kind: "request",
+    autoSave: session.autoSave,
+    relatedIds: recoveredTabs.map((tab) => tab.id),
+    isOpen: () => recoveredTabs.some((tab) => tabs.value.includes(tab)),
+    removeFromMemory: () => {
+      recoveredTabs.forEach((tab) => closeTab(tab.id));
+    },
+    source: () =>
+      recoveredTabs.map((tab) => ({
+        name: tab.name,
+        method: tab.method,
+        url: tab.url,
+        queryParams: tab.queryParams,
+        headerParams: tab.headerParams,
+        auth: tab.auth,
+        body: tab.reqBody,
+        preRequestScript: tab.preRequestScript,
+        testScript: tab.testScript,
+      })),
+    serialize: () => {
+      const requests = recoveredTabs.map((tab) => ({
+        name: tab.name,
+        method: tab.method,
+        url: tab.url,
+        queryParams: tab.queryParams,
+        headerParams: tab.headerParams,
+        auth: tab.auth,
+        body: tab.reqBody,
+        preRequestScript: tab.preRequestScript || "",
+        testScript: tab.testScript || "",
+      }));
+      return JSON.stringify(
+        requests.length === 1
+          ? {
+              version: "1.0",
+              savedAt: new Date().toISOString(),
+              name: requests[0].name,
+              request: requests[0],
+            }
+          : { version: "1.0", savedAt: new Date().toISOString(), requests },
+        null,
+        2,
+      );
+    },
+  });
+}
+
+function removeRecoveredFlow(session: PersistedFileSession) {
+  const workspace = workspaces.value.find(
+    (item) => item.id === session.workspaceId,
+  );
+  if (workspace) {
+    workspace.flows = workspace.flows?.filter(
+      (flow) => flow.id !== session.entityId,
+    );
+  }
+  tabs.value
+    .filter((tab) => tab.flowId === session.entityId)
+    .forEach((tab) => closeTab(tab.id));
+  if (session.entityId) unregisterFileSessionsByOwner(session.entityId);
+}
+
+function discardRecoveredStructure(session: PersistedFileSession) {
+  if (session.kind === "request") {
+    session.relatedIds?.forEach((id) => closeTab(id));
+  } else if (session.kind === "workspace" && session.entityId) {
+    if (!removeWorkspaceFromMemory(session.entityId)) {
+      alert("The workspace could not be removed from application memory.");
+      return false;
+    }
+  } else if (session.kind === "environment" && session.entityId) {
+    deleteEnvironment(session.entityId);
+  } else if (session.kind === "flow") {
+    removeRecoveredFlow(session);
+  }
+  forgetPersistedFileSession(session.id);
+  fileRecoveryIssues.value = fileRecoveryIssues.value.filter(
+    (item) => item.id !== session.id,
+  );
+  return true;
+}
+
+function keepRecoveredStructure(session: PersistedFileSession) {
+  forgetPersistedFileSession(session.id);
+  fileRecoveryIssues.value = fileRecoveryIssues.value.filter(
+    (item) => item.id !== session.id,
+  );
+}
+
+async function restorePersistedFileSessions() {
+  if (!pendingFileSessionRecoveries.value.length) return;
+
+  const { readTextFile } = await import("@tauri-apps/plugin-fs");
+  for (const session of [...pendingFileSessionRecoveries.value]) {
+    try {
+      const fileContent = await readTextFile(session.path);
+      const fileData = JSON.parse(fileContent);
+
+      if (session.kind === "request") {
+        const fileRequests: Array<Record<string, any>> = Array.isArray(fileData.requests)
+          ? fileData.requests
+          : fileData.request
+            ? [fileData.request]
+            : [];
+        if (!fileRequests.length) throw new Error("Request file is empty.");
+        let recoveredTabs: Tab[] = (session.relatedIds || [])
+          .map((id) => tabs.value.find((tab) => tab.id === id))
+          .filter((tab): tab is Tab => Boolean(tab));
+        if (!recoveredTabs.length) {
+          recoveredTabs = fileRequests.map((request) =>
+            addNewTab({
+              name: request.name || fileData.name || "Recovered Request",
+              method: request.method || "GET",
+              url: request.url || "",
+              queryParams: request.queryParams || [],
+              headerParams: request.headerParams || [],
+              auth: request.auth || { type: "none" },
+              reqBody: request.body || "",
+              preRequestScript: request.preRequestScript || "",
+              testScript: request.testScript || "",
+            }),
+          );
+        }
+        registerRecoveredRequestSession(session, recoveredTabs);
+      } else if (session.kind === "workspace") {
+        if (
+          !fileData.name ||
+          !Array.isArray(fileData.folders) ||
+          !Array.isArray(fileData.requests)
+        ) {
+          throw new Error("Workspace file is invalid.");
+        }
+        let workspace: Workspace | undefined = workspaces.value.find(
+          (item) => item.id === session.entityId,
+        );
+        if (!workspace) {
+          if (!session.entityId) throw new Error("Workspace identity is missing.");
+          const recoveredWorkspace: Workspace = {
+            ...fileData,
+            id: session.entityId,
+            environments: Array.isArray(fileData.environments)
+              ? fileData.environments
+              : [],
+            flows: Array.isArray(fileData.flows) ? fileData.flows : [],
+          };
+          workspace = recoveredWorkspace;
+          workspaces.value.push(recoveredWorkspace);
+        }
+        if (!workspace) throw new Error("Workspace could not be recovered.");
+        registerWorkspaceFileSession(
+          workspace,
+          session.path,
+          session.autoSave,
+          () => removeWorkspaceFromMemory(workspace!.id),
+        );
+      } else if (session.kind === "environment") {
+        if (!fileData.name || !Array.isArray(fileData.variables)) {
+          throw new Error("Environment file is invalid.");
+        }
+        let environment: Environment | undefined = globalEnvironments.value.find(
+          (item) => item.id === session.entityId,
+        );
+        if (!environment) {
+          if (!session.entityId) throw new Error("Environment identity is missing.");
+          environment = {
+            id: session.entityId,
+            name: fileData.name,
+            variables: fileData.variables.map((variable: any, index: number) => ({
+              id: variable.id || `recovered-variable-${index}`,
+              ...variable,
+            })),
+          };
+          globalEnvironments.value.push(environment);
+        }
+        registerEnvironmentFileSession(
+          environment,
+          session.path,
+          session.autoSave,
+        );
+      } else {
+        if (!fileData.id || !fileData.name || !Array.isArray(fileData.steps)) {
+          throw new Error("Flow file is invalid.");
+        }
+        let workspace: Workspace | undefined = workspaces.value.find(
+          (item) => item.id === session.workspaceId,
+        );
+        if (!workspace) {
+          workspace = workspaces.value.find((item) =>
+            item.flows?.some((flow) => flow.id === session.entityId),
+          );
+        }
+        if (!workspace) throw new Error("Flow workspace is not available.");
+        let flow: Flow | undefined = workspace.flows?.find(
+          (item) => item.id === session.entityId,
+        );
+        if (!flow) {
+          if (!session.entityId) throw new Error("Flow identity is missing.");
+          const recoveredFlow: Flow = { ...fileData, id: session.entityId };
+          flow = recoveredFlow;
+          workspace.flows = [...(workspace.flows || []), recoveredFlow];
+        }
+        if (!flow) throw new Error("Flow could not be recovered.");
+        registerFlowFileSession(
+          flow,
+          session.path,
+          session.autoSave,
+          () => {
+            removeRecoveredFlow(session);
+          },
+          workspace.id,
+        );
+        if (!tabs.value.some((tab) => tab.flowId === flow.id)) {
+          openFlow(flow.id);
+        }
+      }
+
+      completeFileSessionRecovery(session.id);
+    } catch (error) {
+      console.warn(`Unable to restore file session ${session.path}:`, error);
+      fileRecoveryIssues.value.push(session);
+    }
+  }
+}
+
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
 const isAlertModalOpen = ref(false);
+const isPanelsHorizontal = ref(false);
+const isCompactViewport = ref(
+  typeof window !== "undefined" && window.innerWidth <= 640,
+);
 const alertMessage = ref("");
 const alertTitle = ref("");
 
@@ -183,7 +737,7 @@ function executeDeleteWorkspace() {
 }
 
 function executeCreateWorkspace(name: string) {
-  handleCreateWorkspace(name);
+  if (!handleCreateWorkspace(name)) return;
   addNewTab({ workspaceId: activeWorkspaceId.value });
   isCreateWorkspaceModalOpen.value = false; // Fecha o modal após criar
 }
@@ -192,12 +746,76 @@ function openAbout() {
   isAboutOpen.value = true;
 }
 
+function openEnvironmentVariables(environmentId: string) {
+  const environment = globalEnvironments.value.find(
+    (item) => item.id === environmentId,
+  );
+  if (!environment) return;
+
+  addNewTab({
+    name: environment.name,
+    environmentId: environment.id,
+  });
+}
+
+function closeEnvironmentVariableTabs() {
+  tabs.value
+    .filter((tab) => Boolean(tab.environmentId))
+    .forEach((tab) => closeTab(tab.id));
+}
+
+function selectEnvironment(environmentId: string) {
+  globalActiveEnvId.value = environmentId;
+  activeEnvId.value = environmentId;
+}
+
+function changeEnvironment(step: 1 | -1) {
+  cycleEnvironment(step);
+}
+
+function changeWorkspace(step: 1 | -1) {
+  if (workspaces.value.length <= 1) return;
+  const index = workspaces.value.findIndex(
+    (workspace) => workspace.id === activeWorkspaceId.value,
+  );
+  if (index < 0) return;
+  const next = index + step;
+  if (next < 0 || next >= workspaces.value.length) return;
+  activeWorkspaceId.value = workspaces.value[next].id;
+}
+
+function promptDeleteWorkspaceById(id: string) {
+  if (workspaces.value.length <= 1) return;
+  const workspace = workspaces.value.find((item) => item.id === id);
+  if (workspace) promptDeleteWorkspace(workspace);
+}
+
+watch(
+  globalActiveEnvId,
+  (environmentId, previousEnvironmentId) => {
+    if (
+      previousEnvironmentId !== undefined &&
+      environmentId !== previousEnvironmentId
+    ) {
+      closeEnvironmentVariableTabs();
+    }
+  },
+  { flush: "sync" },
+);
+
 onMounted(async () => {
+  window.addEventListener("keydown", handleLinuxMenuShortcut);
+  window.addEventListener("resize", closeSidebarOnCompactViewport);
+  closeSidebarOnCompactViewport();
+
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
       switch (event.payload) {
         case "native-menu:new-request":
           addNewTab();
+          break;
+        case "native-menu:paste-request":
+          isPasteRequestModalOpen.value = true;
           break;
         case "native-menu:close-request":
           closeTab(activeTabId.value);
@@ -222,6 +840,12 @@ onMounted(async () => {
           break;
         case "native-menu:import-workspace":
           triggerImportFromHeader();
+          break;
+        case "native-menu:next-workspace":
+          changeWorkspace(1);
+          break;
+        case "native-menu:previous-workspace":
+          changeWorkspace(-1);
           break;
         case "native-menu:export-workspace":
           triggerExportWorkspaceFromHeader();
@@ -263,10 +887,10 @@ onMounted(async () => {
           exportActiveEnvironment();
           break;
         case "native-menu:next-environment":
-          cycleEnvironment(1);
+          changeEnvironment(1);
           break;
         case "native-menu:previous-environment":
-          cycleEnvironment(-1);
+          changeEnvironment(-1);
           break;
         case "native-menu:delete-active-environment":
           openDeleteActive();
@@ -310,11 +934,29 @@ onMounted(async () => {
   } catch {
     // Web preview fallback
   }
+
+  await nextTick();
+  try {
+    await restorePersistedFileSessions();
+  } catch (error) {
+    console.error("Unable to restore persisted file sessions:", error);
+    fileRecoveryIssues.value = [...pendingFileSessionRecoveries.value];
+  }
 });
 
 onUnmounted(() => {
+  window.removeEventListener("keydown", handleLinuxMenuShortcut);
+  window.removeEventListener("resize", closeSidebarOnCompactViewport);
   unlistenNativeMenu?.();
 });
+
+function closeSidebarOnCompactViewport() {
+  if (window.innerWidth <= 640) {
+    isLeftSidebarOpen.value = false;
+    isPanelsHorizontal.value = false;
+  }
+  isCompactViewport.value = window.innerWidth <= 640;
+}
 
 watch(
   locale,
@@ -404,7 +1046,7 @@ watch(
       :active-workspace-id="activeWorkspaceId"
       :environments="globalEnvironments"
       :active-env-id="globalActiveEnvId"
-      @select-env="globalActiveEnvId = $event"
+      @select-env="selectEnvironment"
       @create-env="openModal('create')"
       @add-variable="openModal('add-variable')"
       @import-env="importEnvironmentFromFile"
@@ -412,8 +1054,8 @@ watch(
       @export-env="exportEnvironmentById"
       @delete-active-env="openDeleteActive"
       @delete-env="openDeleteById"
-      @next-env="cycleEnvironment(1)"
-      @previous-env="cycleEnvironment(-1)"
+      @next-env="changeEnvironment(1)"
+      @previous-env="changeEnvironment(-1)"
       :flows="flows"
       :history="history"
       @create-flow="createFlow"
@@ -424,6 +1066,7 @@ watch(
       @delete-history="removeHistoryItem"
       @clear-history="clearHistory"
       @new-tab="addNewTab()"
+      @paste-request="isPasteRequestModalOpen = true"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
       @open="openRequestFile(openRequestFromFile, true)"
@@ -439,6 +1082,10 @@ watch(
       @select-workspace="activeWorkspaceId = $event"
       @import-workspace="triggerImportFromHeader"
       @export-workspace="triggerExportWorkspaceFromHeader"
+      @next-workspace="changeWorkspace(1)"
+      @previous-workspace="changeWorkspace(-1)"
+      @export-workspace-by-id="triggerExportWorkspaceById"
+      @delete-workspace-by-id="promptDeleteWorkspaceById"
       @delete-workspace="
         () => {
           const activeWs = workspaces.find((w) => w.id === activeWorkspaceId);
@@ -476,7 +1123,8 @@ watch(
         @create-request="handleCreateRequest"
         @open-request="onOpenSavedRequest"
         @delete-request="handleDeleteRequest"
-        @select-env="activeEnvId = $event"
+        @select-env="selectEnvironment"
+        @open-environment="openEnvironmentVariables"
         @open-flow="openFlow"
         @import-workspace="handleWorkspaceImport"
         @export-workspace="triggerExportWorkspaceFromHeader"
@@ -495,6 +1143,7 @@ watch(
           @close-other-tabs="closeTabsExcept"
           @close-tabs-left="closeTabsToLeft"
           @close-tabs-right="closeTabsToRight"
+          @close-all-tabs="closeAllTabs"
           @move-tab="moveTab"
           @reorder-tabs="reorderTabs"
           @save-tab="
@@ -518,8 +1167,14 @@ watch(
 
         <div v-else class="workspace-wrapper">
           <main class="main-content">
+            <EnvironmentVariablesTab
+              v-if="activeTab.environmentId"
+              :environments="globalEnvironments"
+              :environment-id="activeTab.environmentId"
+            />
+
             <FlowsPanel
-              v-if="activeTab.flowId"
+              v-else-if="activeTab.flowId"
               class="flow-workspace"
               :workspaces="workspaces"
               :active-workspace-id="activeWorkspaceId"
@@ -535,32 +1190,45 @@ watch(
                 @send="handleSend(activeTab)"
               />
 
-              <RequestPanel
-                :key="activeTab.id"
-                v-model:body="activeTab.reqBody"
-                v-model:queryParams="activeTab.queryParams"
-                v-model:headerParams="activeTab.headerParams"
-                v-model:auth="activeTab.auth"
-                v-model:preRequestScript="activeTab.preRequestScript"
-                v-model:testScript="activeTab.testScript"
-                :method="activeTab.method"
-                :url="activeTab.url"
-                :env-variables="activeEnvVariables"
-                :test-result="activeTab.testResult"
-                @cookie-manager="isCookieManagerOpen = true"
-              />
-
-              <ResponsePanel
-                class="flex-response-panel"
-                :response="activeTab.response"
-                :error="activeTab.errorMsg"
-                :test-result="activeTab.testResult"
-              />
+              <div
+                class="request-response-panels"
+                :class="{
+                  'request-response-panels--horizontal': isPanelsHorizontal,
+                }"
+              >
+                <RequestPanel
+                  :key="activeTab.id"
+                  v-model:body="activeTab.reqBody"
+                  v-model:queryParams="activeTab.queryParams"
+                  v-model:headerParams="activeTab.headerParams"
+                  v-model:auth="activeTab.auth"
+                  v-model:preRequestScript="activeTab.preRequestScript"
+                  v-model:testScript="activeTab.testScript"
+                  :method="activeTab.method"
+                  :url="activeTab.url"
+                  :env-variables="activeEnvVariables"
+                  :test-result="activeTab.testResult"
+                  :horizontal-layout="isPanelsHorizontal"
+                  :show-layout-toggle="!isCompactViewport"
+                  @cookie-manager="isCookieManagerOpen = true"
+                  @toggle-panel-layout="isPanelsHorizontal = !isPanelsHorizontal"
+                />
+                <ResponsePanel
+                  class="flex-response-panel"
+                  :response="activeTab.response"
+                  :error="activeTab.errorMsg"
+                  :test-result="activeTab.testResult"
+                />
+              </div>
             </template>
           </main>
 
           <ExportSidebar
+            v-if="!activeTab.environmentId"
             :tab="activeTab"
+            :flow="activeFlowCode?.flow"
+            :flow-requests="activeFlowCode?.requests"
+            :missing-flow-request-ids="activeFlowCode?.missingRequestIds"
             :is-open="isSidebarOpen"
             :env-variables="activeEnvVariables"
             @close="isSidebarOpen = false"
@@ -578,7 +1246,7 @@ watch(
       :active-environment-name="activeEnvironment?.name || t('status.default')"
       :environments="globalEnvironments"
       :active-env-id="globalActiveEnvId"
-      @select-env="globalActiveEnvId = $event"
+      @select-env="selectEnvironment"
       :tab-count="tabs.length"
       :memory-usage="memoryUsage"
       :cpu-usage="cpuUsage"
@@ -610,6 +1278,33 @@ watch(
       @confirm="executeCreateWorkspace"
     />
 
+    <WorkspaceImportRenameModal
+      :is-open="pendingImportRenames !== null"
+      :workspace-name="pendingImportRenames?.workspaceName ?? ''"
+      :workspace-name-conflict="
+        pendingImportRenames?.workspaceNameConflict ?? false
+      "
+      :existing-workspace-names="
+        pendingImportRenames?.existingWorkspaceNames ?? []
+      "
+      :environment-names="pendingImportRenames?.environmentNames ?? []"
+      :conflicting-environments="
+        pendingImportRenames?.conflictingEnvironments ?? []
+      "
+      :existing-environment-names="
+        pendingImportRenames?.existingEnvironmentNames ?? []
+      "
+      @close="finishImportRenames(null)"
+      @confirm="finishImportRenames"
+    />
+
+    <DuplicateNamesModal
+      v-if="pendingDuplicateNames && !pendingImportRenames"
+      :duplicates="pendingDuplicateNames.duplicates"
+      :all-entries="pendingDuplicateNames.allEntries"
+      @confirm="applyDuplicateNameRenames"
+    />
+
     <AutoSavePromptModal />
     <FileAlreadyOpenModal />
 
@@ -626,6 +1321,26 @@ watch(
       :message="alertMessage"
       @close="isAlertModalOpen = false"
     />
+
+    <FileSessionRecoveryModal
+      :sessions="fileRecoveryIssues"
+      @keep="(id) => {
+        const session = fileRecoveryIssues.find((item) => item.id === id);
+        if (session) keepRecoveredStructure(session);
+      }"
+      @discard="(id) => {
+        const session = fileRecoveryIssues.find((item) => item.id === id);
+        if (session) discardRecoveredStructure(session);
+      }"
+    />
+
+    <PasteRequestModal
+      :is-open="isPasteRequestModalOpen"
+      @close="isPasteRequestModalOpen = false"
+      @import="openPastedRequest"
+    />
+
+    <WindowResizeHandles />
   </div>
 </template>
 

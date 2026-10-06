@@ -11,6 +11,27 @@ import {
 import type { Tab } from "../../types/tab";
 import { getCollectionColor } from "../../utils/collectionColors";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
+import { useI18n } from "../../i18n";
+import {
+  PhArrowBendDownRight,
+  PhArrowBendUpLeft,
+  PhCaretDoubleLeft,
+  PhCaretDoubleRight,
+  PhCaretLeft,
+  PhCaretRight,
+  PhCode,
+  PhCopy,
+  PhFloppyDisk,
+  PhListBullets,
+  PhPencilSimple,
+  PhPlus,
+  PhSquare,
+  PhTrashSimple,
+  PhX,
+  PhBookmarkSimple,
+} from "@phosphor-icons/vue";
+
+const { t } = useI18n();
 
 const props = defineProps<{
   tabs: Tab[];
@@ -25,6 +46,7 @@ const emit = defineEmits<{
   (e: "close-other-tabs", id: string): void;
   (e: "close-tabs-left", id: string): void;
   (e: "close-tabs-right", id: string): void;
+  (e: "close-all-tabs"): void;
   (
     e: "move-tab",
     id: string,
@@ -242,6 +264,11 @@ function handleCloseTab() {
   closeContextMenu();
 }
 
+function handleCloseAllTabs() {
+  emit("close-all-tabs");
+  closeContextMenu();
+}
+
 function handleMoveTab(targetId: string, position: "before" | "after") {
   if (!contextMenu.value.tabId) return;
   emit("move-tab", contextMenu.value.tabId, targetId, position);
@@ -342,7 +369,7 @@ watch(
         aria-label="Scroll tabs left"
         @click="scrollTabs('left')"
       >
-        ‹
+        <PhCaretLeft :size="16" aria-hidden="true" />
       </button>
 
       <div
@@ -394,7 +421,13 @@ watch(
             ></span>
 
             <span
-              v-if="!tab.flowId"
+              v-if="tab.environmentId"
+              class="tab-method-badge environment"
+            >
+              VARS
+            </span>
+            <span
+              v-else-if="!tab.flowId"
               class="tab-method-badge"
               :class="tab.method.toLowerCase()"
             >
@@ -437,13 +470,13 @@ watch(
               @click.stop="emit('close', tab.id, $event)"
               title="Close tab"
             >
-              ✕
+              <PhX :size="12" weight="bold" aria-hidden="true" />
             </button>
           </div>
         </Draggable>
 
         <button class="add-tab-btn" @click="emit('add')" title="New tab">
-          +
+          <PhPlus :size="16" weight="bold" aria-hidden="true" />
         </button>
       </div>
 
@@ -454,7 +487,7 @@ watch(
         aria-label="Scroll tabs right"
         @click="scrollTabs('right')"
       >
-        ›
+        <PhCaretRight :size="16" aria-hidden="true" />
       </button>
 
       <div
@@ -465,57 +498,38 @@ watch(
         @contextmenu.prevent="closeContextMenu"
       >
         <button class="context-menu-item" @click="handleRenameTab">
-          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="m4 16.5-.75 3.25L6.5 19 17.75 7.75a1.77 1.77 0 0 0 0-2.5l-1-1a1.77 1.77 0 0 0-2.5 0L3 14.5v2Zm10.75-11 2.75 2.75M13 19h7"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <PhPencilSimple class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Rename tab</span>
         </button>
 
-        <button class="context-menu-item" @click="handleSaveTab">
-          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M15 3h3.5A1.5 1.5 0 0 1 20 4.5v15A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3H9v6h6V3Zm-1 0v6H10V3h4ZM8 13h8v7H8v-7Zm1 1.5v4h6v-4H9Z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+        <button
+          v-if="!currentContextTab?.environmentId"
+          class="context-menu-item"
+          @click="handleSaveTab"
+        >
+          <PhFloppyDisk class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Save JSON</span>
         </button>
 
         <button
           v-if="
-            !props.tabs.find((tab) => tab.id === contextMenu.tabId)
-              ?.savedRequestId
+            currentContextTab &&
+            !currentContextTab.environmentId &&
+            !currentContextTab.savedRequestId
           "
           class="context-menu-item"
           @click="handleSaveToCollection"
         >
-          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M16 3.5v6.75A1.75 1.75 0 0 1 14.25 12H8.75A1.75 1.75 0 0 1 7 10.25V3.5h9Zm-8.5 0h.5v7.75A3.25 3.25 0 0 0 10.25 14h3.5A3.25 3.25 0 0 0 17 10.75V3.5h.5A1.5 1.5 0 0 1 19 5v15A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3.5Z"
-              fill="currentColor"
-            />
-          </svg>
+          <PhBookmarkSimple class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Save to Collection</span>
         </button>
 
-        <button class="context-menu-item" @click="handleDuplicateTab">
-          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M7 7.5A2.5 2.5 0 0 1 9.5 5h7A2.5 2.5 0 0 1 19 7.5v7A2.5 2.5 0 0 1 16.5 17h-7A2.5 2.5 0 0 1 7 14.5v-7Zm2 0v7h7v-7h-7Zm-3 8.5A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5H9.5A3.5 3.5 0 0 0 6 10v6.5A2.5 2.5 0 0 1 3.5 19H2v-3h1v.5Z"
-              fill="currentColor"
-            />
-          </svg>
+        <button
+          v-if="!currentContextTab?.environmentId"
+          class="context-menu-item"
+          @click="handleDuplicateTab"
+        >
+          <PhCopy class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Duplicate tab</span>
         </button>
 
@@ -524,12 +538,7 @@ watch(
           class="context-menu-item"
           @click="handleCloseOtherTabs"
         >
-          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M5 7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v9A2.5 2.5 0 0 1 16.5 19h-9A2.5 2.5 0 0 1 5 16.5v-9Zm2.5-.5a.5.5 0 0 0-.5.5v9c0 .28.22.5.5.5h9a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-9Zm1.5 6.5h6v-1.5h-6v1.5Z"
-              fill="currentColor"
-            />
-          </svg>
+          <PhSquare class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Close other tabs</span>
         </button>
 
@@ -538,12 +547,7 @@ watch(
           class="context-menu-item"
           @click="handleCloseTabsLeft"
         >
-          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M14.5 7.5 9.5 12l5 4.5-1.05 1.05L7.4 12l6.05-6.55L14.5 7.5Zm-4 0L5.5 12l5 4.5-1.05 1.05L3.4 12l6.05-6.55L10.5 7.5Z"
-              fill="currentColor"
-            />
-          </svg>
+          <PhCaretDoubleLeft class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Close tabs to left</span>
         </button>
 
@@ -552,30 +556,13 @@ watch(
           class="context-menu-item"
           @click="handleCloseTabsRight"
         >
-          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M9.5 7.5 14.5 12l-5 4.5 1.05 1.05L16.6 12l-6.05-6.55L9.5 7.5Zm4 0L18.5 12l-5 4.5 1.05 1.05L20.6 12l-6.05-6.55L13.5 7.5Z"
-              fill="currentColor"
-            />
-          </svg>
+          <PhCaretDoubleRight class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Close tabs to right</span>
         </button>
 
         <div v-if="otherTabs.length > 0" class="context-menu-subsection">
           <button class="context-menu-item" @click="toggleMoveTabMenu">
-            <svg
-              class="context-menu-icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                d="M8 7h8M8 12h8M8 17h5M4 7h.01M4 12h.01M4 17h.01"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              />
-            </svg>
+            <PhListBullets class="context-menu-icon" :size="16" aria-hidden="true" />
             <span>Move tab</span>
           </button>
 
@@ -586,7 +573,7 @@ watch(
                 @click.stop="toggleBeforeMenu"
               >
                 <span class="context-menu-label">
-                  <span class="context-menu-icon">⤴️</span>
+                  <PhArrowBendUpLeft class="context-menu-icon" :size="16" aria-hidden="true" />
                   <span>Before</span>
                 </span>
               </button>
@@ -612,6 +599,12 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
+                      v-if="tab.environmentId"
+                      class="tab-method-badge environment small"
+                      >VARS</span
+                    >
+                    <span
+                      v-else
                       class="tab-method-badge small"
                       :class="tab.method.toLowerCase()"
                     >
@@ -629,7 +622,7 @@ watch(
                 @click.stop="toggleAfterMenu"
               >
                 <span class="context-menu-label">
-                  <span class="context-menu-icon">⤵️</span>
+                  <PhArrowBendDownRight class="context-menu-icon" :size="16" aria-hidden="true" />
                   <span>After</span>
                 </span>
               </button>
@@ -655,6 +648,12 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
+                      v-if="tab.environmentId"
+                      class="tab-method-badge environment small"
+                      >VARS</span
+                    >
+                    <span
+                      v-else
                       class="tab-method-badge small"
                       :class="tab.method.toLowerCase()"
                     >
@@ -673,37 +672,29 @@ watch(
           class="context-menu-item"
           @click="handleCloseTab"
         >
-          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M18.3 5.71 13.41 10.6l4.89 4.89a1 1 0 1 1-1.41 1.41L12 12l-4.89 4.89a1 1 0 1 1-1.41-1.41L10.59 10.6 5.7 5.71A1 1 0 0 1 7.11 4.3L12 9.19l4.89-4.89a1 1 0 0 1 1.41 1.41Z"
-              fill="currentColor"
-            />
-          </svg>
+          <PhX class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Close tab</span>
+        </button>
+
+        <button
+          v-if="props.tabs.length"
+          class="context-menu-item"
+          @click="handleCloseAllTabs"
+        >
+          <PhTrashSimple class="context-menu-icon" :size="16" aria-hidden="true" />
+          <span>{{ t("tabs.closeAll") }}</span>
         </button>
       </div>
 
-      <div class="tabs-right-actions">
+      <div v-if="activeTab && !activeTab.environmentId" class="tabs-right-actions">
         <button
+          v-if="!activeTab?.environmentId"
           class="code-export-btn"
           :class="{ active: isSidebarOpen }"
           @click="emit('toggle-sidebar')"
           title="Export Code / cURL"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="16 18 22 12 16 6"></polyline>
-            <polyline points="8 6 2 12 8 18"></polyline>
-          </svg>
+          <PhCode :size="13" aria-hidden="true" />
           <span>&lt;/&gt; Code</span>
         </button>
       </div>

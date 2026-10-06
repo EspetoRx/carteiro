@@ -5,10 +5,13 @@ import {
   fileSessions as allFileSessions,
   setFileSessionAutoSave,
   saveFileSessionNow,
+  closeFileSession,
+  type FileSessionView,
 } from "../../composables/useFileSessions";
-import { computed } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
 import {
   PhCaretUp,
+  PhCaretDown,
   PhCheck,
   PhDesk,
   PhFloppyDisk,
@@ -18,6 +21,11 @@ import {
   PhSun,
   PhComputerTower,
   PhGlobe,
+  PhCpu,
+  PhMemory,
+  PhDatabase,
+  PhFiles,
+  PhX,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
 
@@ -26,11 +34,10 @@ const fileSessions = computed(() =>
 );
 
 const { t, locale, locales, setLocale } = useI18n();
-import { ref, onMounted, onUnmounted } from "vue";
 
 type ThemeMode = "dark" | "light" | "system";
 
-defineProps<{
+const props = defineProps<{
   themeMode: ThemeMode;
   requestStatus: { label: string; state: string };
   workspaces: any[];
@@ -44,6 +51,13 @@ defineProps<{
   storageUsage: number | null;
   formatBytes: (bytes: number) => string;
 }>();
+
+const activeWorkspaceName = computed(
+  () =>
+    props.workspaces.find(
+      (workspace) => workspace.id === props.activeWorkspaceId,
+    )?.name ?? t("status.default"),
+);
 
 const emit = defineEmits<{
   (e: "select-workspace", workspaceId: string): void;
@@ -62,6 +76,11 @@ const isFooterEnvMenuOpen = ref(false);
 const isFileSessionsMenuOpen = ref(false);
 const isThemeMenuOpen = ref(false);
 const isLangMenuOpen = ref(false);
+const fileClosePrompt = ref<{
+  session: FileSessionView;
+  step: "save" | "memory";
+  error: string;
+} | null>(null);
 
 function closeFooterMenus() {
   isFooterWorkspaceMenuOpen.value = false;
@@ -106,6 +125,37 @@ function toggleLangMenu(event: MouseEvent) {
   isLangMenuOpen.value = next;
 }
 
+function requestCloseFileSession(session: FileSessionView) {
+  if (["reading", "pending", "writing"].includes(session.operation)) return;
+  fileClosePrompt.value = {
+    session,
+    step: session.dirty ? "save" : "memory",
+    error: "",
+  };
+}
+
+async function saveFileBeforeClose() {
+  const prompt = fileClosePrompt.value;
+  if (!prompt) return;
+  const saved = await saveFileSessionNow(prompt.session.id);
+  if (saved) {
+    prompt.step = "memory";
+    prompt.error = "";
+  } else {
+    prompt.error = t("file.closeSaveFailed");
+  }
+}
+
+function closeFileFromMemory(removeFromMemory: boolean) {
+  const prompt = fileClosePrompt.value;
+  if (!prompt) return;
+  if (!closeFileSession(prompt.session.id, removeFromMemory)) {
+    prompt.error = t("file.closeRemoveFailed");
+    return;
+  }
+  fileClosePrompt.value = null;
+}
+
 function handleDocumentClick(event: MouseEvent) {
   const target = event.target as HTMLElement;
   if (
@@ -133,7 +183,7 @@ onUnmounted(() => {
   >
     <span class="status-item" :class="`status-item--${requestStatus.state}`">
       <span class="status-indicator" aria-hidden="true"></span>
-      {{ requestStatus.label }}
+      <span class="status-label">{{ requestStatus.label }}</span>
     </span>
 
     <span
@@ -147,10 +197,10 @@ onUnmounted(() => {
         :aria-expanded="isFileSessionsMenuOpen"
         @click="toggleFileSessionsMenu"
       >
-        <span aria-hidden="true">▤</span>
-        <span>{{ t("file.openFiles") }}</span>
+        <PhFiles :size="16" aria-hidden="true" />
+        <span class="file-sessions-label">{{ t("file.openFiles") }}</span>
         <span class="file-sessions-count">{{ fileSessions.length }}</span>
-        <span class="footer-icon-chevron">▴</span>
+        <PhCaretUp :size="14" class="footer-icon-chevron" aria-hidden="true" />
       </button>
       <div
         v-if="isFileSessionsMenuOpen"
@@ -233,24 +283,167 @@ onUnmounted(() => {
             "
             @click.stop="setFileSessionAutoSave(session.id, !session.autoSave)"
           >
-            <span v-if="!session.autoSave" aria-hidden="true"
-              ><PhFloppyDisk :size="18" weight="regular"></PhFloppyDisk
-            ></span>
+            <PhFloppyDisk
+              v-if="!session.autoSave"
+              :size="16"
+              weight="regular"
+              aria-hidden="true"
+            />
             {{ t("file.autoSave") }}: {{ session.autoSave ? "ON" : "OFF" }}
           </button>
-          <button
-            v-if="!session.autoSave"
-            type="button"
-            class="file-session-entry__autosave"
-            :title="t('file.saveNow', { name: session.name })"
-            :disabled="session.operation === 'writing'"
-            @click.stop="saveFileSessionNow(session.id)"
-          >
-            <span aria-hidden="true"
-              ><PhFloppyDisk :size="18" weight="regular"></PhFloppyDisk
-            ></span>
-          </button>
+          <span class="file-session-entry__actions">
+            <button
+              v-if="!session.autoSave"
+              type="button"
+              class="file-session-entry__autosave file-session-entry__save-now"
+              :title="t('file.saveNow', { name: session.name })"
+              :disabled="session.operation === 'writing'"
+              @click.stop="saveFileSessionNow(session.id)"
+            >
+              <PhFloppyDisk :size="16" weight="regular" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="file-session-entry__close"
+              :title="t('file.closeFile', { name: session.name })"
+              :aria-label="t('file.closeFile', { name: session.name })"
+              :disabled="
+                ['reading', 'pending', 'writing'].includes(session.operation)
+              "
+              @click.stop="requestCloseFileSession(session)"
+            >
+              <PhX :size="16" weight="bold" />
+            </button>
+          </span>
         </div>
+      </div>
+    </span>
+
+    <span
+      class="status-item footer-workspace-selector"
+      style="
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        overflow: visible;
+      "
+    >
+      <span class="footer-selector-label">{{ t("status.environment") }}</span>
+      <button
+        type="button"
+        class="footer-workspace-btn"
+        :title="`${t('status.environment')} ${activeEnvironmentName}`"
+        :aria-label="`${t('status.environment')} ${activeEnvironmentName}`"
+        @click="toggleEnvMenu"
+        style="
+          background: transparent;
+          border: none;
+          color: inherit;
+          cursor: pointer;
+          font-weight: bold;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 2px 6px;
+          border-radius: 4px;
+          font-size: 11px;
+        "
+      >
+        <PhPassword
+          class="footer-selector-icon"
+          :size="14"
+          aria-hidden="true"
+        />
+        <span class="footer-selector-value">{{
+          activeEnvironmentName == "Default"
+            ? "No Environment"
+            : activeEnvironmentName
+        }}</span>
+        <PhCaretDown class="footer-selector-chevron" :size="12" aria-hidden="true" />
+      </button>
+
+      <div
+        v-if="isFooterEnvMenuOpen"
+        style="
+          position: absolute;
+          bottom: calc(100% + 8px);
+          left: 0;
+          min-width: 180px;
+          z-index: 999999;
+          background: #252525;
+          border: 1px solid #3a3a3a;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+          border-radius: 6px;
+          padding: 4px 0;
+          display: block !important;
+        "
+      >
+        <button
+          type="button"
+          @click="
+            emit('select-env', '');
+            isFooterEnvMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background: !environments.some((e) => e.id === activeEnvId)
+              ? 'rgba(255, 255, 255, 0.1)'
+              : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span v-if="environments.some((e) => e.id === activeEnvId)">
+            <PhPassword :size="18" weigth="regular"></PhPassword>
+          </span>
+          <span v-else>
+            <PhCheck :size="18" weight="regular"></PhCheck>
+          </span>
+          <span>{{
+            t("env.none") != "Default" ? t("env.none") : "No Environment"
+          }}</span>
+        </button>
+        <button
+          v-for="env in environments"
+          :key="env.id"
+          type="button"
+          @click="
+            emit('select-env', env.id);
+            isFooterEnvMenuOpen = false;
+          "
+          :style="{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%',
+            padding: '8px 12px',
+            background:
+              env.id === activeEnvId
+                ? 'rgba(255, 255, 255, 0.1)'
+                : 'transparent',
+            border: 'none',
+            color: '#ffffff',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }"
+        >
+          <span v-if="env.id === activeEnvId">
+            <PhCheck :size="18" weight="regular"></PhCheck>
+          </span>
+          <span v-else
+            ><PhPassword :size="18" weight="regular"></PhPassword
+          ></span>
+          <span v-if="env.name != 'Default'">{{ env.name }}</span>
+          <span v-else>No environment</span>
+        </button>
       </div>
     </span>
 
@@ -264,10 +457,16 @@ onUnmounted(() => {
         overflow: visible;
       "
     >
-      {{ t("status.workspace") }}
+      <span class="footer-selector-label">{{
+        t("status.workspace") != "Default"
+          ? t("status.workspace")
+          : "No Workspace"
+      }}</span>
       <button
         type="button"
         class="footer-workspace-btn"
+        :title="`${t('status.workspace')} ${activeWorkspaceName}`"
+        :aria-label="`${t('status.workspace')} ${activeWorkspaceName}`"
         @click="toggleFooterMenu"
         style="
           background: transparent;
@@ -283,11 +482,13 @@ onUnmounted(() => {
           font-size: 11px;
         "
       >
-        <span>{{
-          workspaces.find((w: any) => w.id === activeWorkspaceId)?.name ||
-          t("status.default")
+        <PhDesk class="footer-selector-icon" :size="14" aria-hidden="true" />
+        <span class="footer-selector-value">{{
+          activeWorkspaceName !== "Default"
+            ? activeWorkspaceName
+            : "No Workspace"
         }}</span>
-        <span style="font-size: 10px">▾</span>
+        <PhCaretDown class="footer-selector-chevron" :size="12" aria-hidden="true" />
       </button>
 
       <!-- Menu Dropdown/Dropup Forçado -->
@@ -338,135 +539,46 @@ onUnmounted(() => {
           <span v-else>
             <PhDesk :size="18" weight="regular"></PhDesk>
           </span>
-          <span>{{ ws.name }}</span>
+          <span>{{ ws.name != "Default" ? ws.name : "No Workspace" }}</span>
         </button>
       </div>
     </span>
 
-    <span
-      class="status-item footer-workspace-selector"
-      style="
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        overflow: visible;
-      "
-    >
-      {{ t("status.environment") }}
-      <button
-        type="button"
-        class="footer-workspace-btn"
-        @click="toggleEnvMenu"
-        style="
-          background: transparent;
-          border: none;
-          color: inherit;
-          cursor: pointer;
-          font-weight: bold;
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          padding: 2px 6px;
-          border-radius: 4px;
-          font-size: 11px;
-        "
-      >
-        <span>{{ activeEnvironmentName }}</span>
-        <span style="font-size: 10px">▾</span>
-      </button>
-
-      <div
-        v-if="isFooterEnvMenuOpen"
-        style="
-          position: absolute;
-          bottom: calc(100% + 8px);
-          left: 0;
-          min-width: 180px;
-          z-index: 999999;
-          background: #252525;
-          border: 1px solid #3a3a3a;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-          border-radius: 6px;
-          padding: 4px 0;
-          display: block !important;
-        "
-      >
-        <button
-          type="button"
-          @click="
-            emit('select-env', '');
-            isFooterEnvMenuOpen = false;
-          "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background: !environments.some((e) => e.id === activeEnvId)
-              ? 'rgba(255, 255, 255, 0.1)'
-              : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
-        >
-          <span v-if="environments.some((e) => e.id === activeEnvId)">
-            <PhPassword :size="18" weigth="regular"></PhPassword>
-          </span>
-          <span v-else>
-            <PhCheck :size="18" weight="regular"></PhCheck>
-          </span>
-          <span>{{ t("env.none") }}</span>
-        </button>
-        <button
-          v-for="env in environments"
-          :key="env.id"
-          type="button"
-          @click="
-            emit('select-env', env.id);
-            isFooterEnvMenuOpen = false;
-          "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background:
-              env.id === activeEnvId
-                ? 'rgba(255, 255, 255, 0.1)'
-                : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
-        >
-          <span v-if="env.id === activeEnvId">
-            <PhCheck :size="18" weight="regular"></PhCheck>
-          </span>
-          <span v-else
-            ><PhPassword :size="18" weight="regular"></PhPassword
-          ></span>
-          <span>{{ env.name }}</span>
-        </button>
-      </div>
-    </span>
     <span class="status-item status-item--right">
-      {{ tabCount }} {{ tabCount === 1 ? t("status.tab") : t("status.tabs") }}
+      <PhFiles class="status-compact-icon" :size="14" aria-hidden="true" />
+      <span class="status-metric-value">{{ tabCount }}</span>
+      <span class="status-metric-label">{{
+        tabCount === 1 ? t("status.tab") : t("status.tabs")
+      }}</span>
     </span>
-    <span v-if="memoryUsage !== null" class="status-item">
-      RAM: {{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB
+    <span
+      v-if="memoryUsage !== null"
+      class="status-item status-resource status-resource--memory"
+      :title="`RAM: ${(memoryUsage / 1024 / 1024).toFixed(1)} MB`"
+    >
+      <PhMemory class="status-compact-icon" :size="14" aria-hidden="true" />
+      <span class="status-metric-label">RAM: </span
+      ><span class="status-metric-value"
+        >{{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB</span
+      >
     </span>
-    <span v-if="cpuUsage !== null" class="status-item">
-      CPU: {{ cpuUsage.toFixed(1) }}%
+    <span
+      v-if="cpuUsage !== null"
+      class="status-item status-resource status-resource--cpu"
+      :title="`CPU: ${cpuUsage.toFixed(1)}%`"
+    >
+      <PhCpu class="status-compact-icon" :size="14" aria-hidden="true" />
+      <span class="status-metric-label">CPU: </span
+      ><span class="status-metric-value">{{ cpuUsage.toFixed(1) }}%</span>
     </span>
-    <span v-if="storageUsage !== null" class="status-item">
-      Storage / Cache: {{ formatBytes(storageUsage) }}
+    <span
+      v-if="storageUsage !== null"
+      class="status-item status-resource status-resource--storage"
+      :title="`Storage / Cache: ${formatBytes(storageUsage)}`"
+    >
+      <PhDatabase class="status-compact-icon" :size="14" aria-hidden="true" />
+      <span class="status-metric-label">Storage / Cache: </span
+      ><span class="status-metric-value">{{ formatBytes(storageUsage) }}</span>
     </span>
 
     <span class="status-item footer-workspace-selector footer-icon-menu">
@@ -528,12 +640,101 @@ onUnmounted(() => {
         >
           <span><Icon :icon="option.flag"></Icon></span>
           <span>{{ option.label }}</span>
-          <span v-if="locale === option.code" class="footer-dropup-check"
-            >✓</span
-          >
+          <PhCheck
+            v-if="locale === option.code"
+            :size="16"
+            class="footer-dropup-check"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </span>
+
+    <div
+      v-if="fileClosePrompt"
+      class="file-close-overlay"
+      role="presentation"
+      @click.self="fileClosePrompt = null"
+    >
+      <section
+        class="file-close-dialog"
+        role="dialog"
+        aria-modal="true"
+        :aria-labelledby="'file-close-title'"
+      >
+        <h2 id="file-close-title">{{ t("file.closeTitle") }}</h2>
+        <p v-if="fileClosePrompt.step === 'save'">
+          {{
+            t("file.closeSavePrompt", {
+              name: fileClosePrompt.session.name,
+            })
+          }}
+        </p>
+        <p v-else>
+          {{
+            t("file.closeMemoryPrompt", {
+              name: fileClosePrompt.session.name,
+            })
+          }}
+        </p>
+        <p
+          v-if="fileClosePrompt.error"
+          class="file-close-dialog__error"
+          role="alert"
+        >
+          {{ fileClosePrompt.error }}
+        </p>
+        <div class="file-close-dialog__actions">
+          <template v-if="fileClosePrompt.step === 'save'">
+            <button
+              type="button"
+              class="save-choice-secondary"
+              @click="fileClosePrompt = null"
+            >
+              {{ t("common.cancel") }}
+            </button>
+            <button
+              type="button"
+              class="save-choice-secondary"
+              @click="fileClosePrompt.step = 'memory'"
+            >
+              {{ t("file.closeWithoutSaving") }}
+            </button>
+            <button
+              type="button"
+              class="save-choice-primary"
+              :disabled="fileClosePrompt.session.operation === 'writing'"
+              @click="saveFileBeforeClose"
+            >
+              {{ t("file.closeSaveChanges") }}
+            </button>
+          </template>
+          <template v-else>
+            <button
+              type="button"
+              class="save-choice-secondary"
+              @click="fileClosePrompt = null"
+            >
+              {{ t("common.cancel") }}
+            </button>
+            <button
+              type="button"
+              class="save-choice-secondary file-close-dialog__remove"
+              @click="closeFileFromMemory(true)"
+            >
+              {{ t("file.removeFromMemory") }}
+            </button>
+            <button
+              type="button"
+              class="save-choice-primary"
+              @click="closeFileFromMemory(false)"
+            >
+              {{ t("file.keepInMemory") }}
+            </button>
+          </template>
+        </div>
+      </section>
+    </div>
   </footer>
 </template>
 
@@ -546,9 +747,9 @@ onUnmounted(() => {
 }
 
 .file-sessions-menu {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 .file-sessions-trigger {
@@ -567,12 +768,12 @@ onUnmounted(() => {
 }
 
 .file-sessions-dropup {
-  left: 50%;
+  left: 0;
   right: auto;
   width: min(420px, calc(100vw - 32px));
   max-height: min(420px, 70vh);
   overflow-y: auto;
-  transform: translateX(-50%);
+  transform: none;
 }
 
 .file-session-entry {
@@ -651,11 +852,104 @@ onUnmounted(() => {
   color: #b8b8b8;
   font-size: 10px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 16px;
+}
+
+.file-session-entry__actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
 }
 
 .file-session-entry__autosave--on {
   border-color: #3fb950;
   color: #3fb950;
+}
+
+.file-session-entry__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: transparent;
+  color: #b8b8b8;
+  cursor: pointer;
+}
+
+.file-session-entry__close:hover:not(:disabled) {
+  border-color: #e06c75;
+  color: #e06c75;
+}
+
+.file-session-entry__close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.file-close-overlay {
+  position: fixed;
+  z-index: 1000000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.file-close-dialog {
+  width: min(460px, 100%);
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.38);
+}
+
+.file-close-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.file-close-dialog p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.file-close-dialog .file-close-dialog__error {
+  margin-top: 10px;
+  color: #e06c75;
+}
+
+.file-close-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.file-close-dialog__actions button {
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.file-close-dialog__remove {
+  border-color: rgba(224, 108, 117, 0.55) !important;
+  color: #e06c75 !important;
 }
 
 @keyframes file-status-pulse {
@@ -721,5 +1015,17 @@ onUnmounted(() => {
 
 .footer-dropup-check {
   margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .file-sessions-label {
+    display: none;
+  }
+
+  .file-sessions-trigger {
+    gap: 4px;
+    padding-right: 4px;
+    padding-left: 4px;
+  }
 }
 </style>

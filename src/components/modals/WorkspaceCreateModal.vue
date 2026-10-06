@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type { Workspace } from "../../types/sidebar";
+import { useI18n } from "../../i18n";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -13,6 +14,7 @@ const emit = defineEmits<{
   (e: "confirm", name: string): void;
 }>();
 
+const { t } = useI18n();
 const workspaceName = ref("");
 
 const trimmedName = computed(() => workspaceName.value.trim());
@@ -42,15 +44,15 @@ function handleClose() {
   <div v-if="isOpen" class="save-choice-overlay" @click="handleClose">
     <div class="save-choice-modal" @click.stop>
       <div class="save-choice-header">
-        <h3>Create New Workspace</h3>
-        <p>Enter a name for your new workspace collection.</p>
+        <h3>{{ t("modal.createWorkspace") }}</h3>
+        <p>{{ t("modal.createWorkspaceDescription") }}</p>
       </div>
 
       <div class="modal-body" style="margin: 16px 0">
         <input
           v-model="workspaceName"
           type="text"
-          placeholder="Workspace name..."
+          :placeholder="t('modal.workspaceNamePlaceholder')"
           class="workspace-input"
           autofocus
           @keyup.enter="handleConfirm"
@@ -72,20 +74,20 @@ function handleClose() {
             display: block;
           "
         >
-          A workspace with this name already exists.
+          {{ t("modal.workspaceDuplicate") }}
         </span>
       </div>
 
       <div class="save-choice-actions">
         <button class="save-choice-secondary" @click="handleClose">
-          Cancel
+          {{ t("common.cancel") }}
         </button>
         <button
           class="save-choice-primary"
           @click="handleConfirm"
           :disabled="isInvalid"
         >
-          Create
+          {{ t("common.create") }}
         </button>
       </div>
     </div>

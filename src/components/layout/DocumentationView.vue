@@ -1,16 +1,215 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
+import { isTauri } from "@tauri-apps/api/core";
 import { documentationPages } from "../../docs/content";
 import type { DocumentationSection } from "../../docs/content/types";
 import { documentationPageTranslations } from "../../docs/content/translations";
 import { additionalDocumentationTranslations } from "../../docs/content/translations-extra";
 import { localizedAdditionalPages } from "../../docs/content/translations-extra-locales";
+import carteiroLogo from "../../assets/carteiro.png";
+import { PhArrowLeft, PhArrowRight, PhMagnifyingGlass } from "@phosphor-icons/vue";
 
 const emit = defineEmits<{ (event: "close"): void }>();
 const { t, locale } = useI18n();
 const searchQuery = ref("");
 const activePageId = ref(documentationPages[0]?.id || "");
+const documentationDownloads = [
+  {
+    label: "docs.testsDownloads.httpMethods",
+    href: new URL("../../../docs/http-methods-test-workspace.cwsk", import.meta.url)
+      .href,
+    fileName: "http-methods-test-workspace.cwsk",
+  },
+  {
+    label: "docs.testsDownloads.environment",
+    href: new URL(
+      "../../../docs/http-methods-environment-tests.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "http-methods-environment-tests.cwsk",
+  },
+  {
+    label: "docs.testsDownloads.cookieManager",
+    href: new URL("../../../docs/cookie-manager-tests.cwsk", import.meta.url)
+      .href,
+    fileName: "cookie-manager-tests.cwsk",
+  },
+  {
+    label: "docs.testsDownloads.responseFiles",
+    href: new URL("../../../docs/response-file-tests.cwsk", import.meta.url)
+      .href,
+    fileName: "response-file-tests.cwsk",
+  },
+  {
+    label: "docs.downloads.jsonPlaceholder",
+    href: new URL(
+      "../../../docs/samples-jsonplaceholder-post.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-jsonplaceholder-post.creq",
+  },
+  {
+    label: "docs.downloads.httpbin",
+    href: new URL(
+      "../../../docs/samples-httpbin-get.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-httpbin-get.creq",
+  },
+  {
+    label: "docs.downloads.postmanEcho",
+    href: new URL(
+      "../../../docs/samples-postman-echo-post.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-postman-echo-post.creq",
+  },
+  {
+    label: "docs.downloads.dummyJson",
+    href: new URL(
+      "../../../docs/samples-dummyjson-product.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-dummyjson-product.creq",
+  },
+  {
+    label: "docs.downloads.github",
+    href: new URL(
+      "../../../docs/samples-github-repository.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-github-repository.creq",
+  },
+  {
+    label: "docs.downloads.openMeteo",
+    href: new URL(
+      "../../../docs/samples-open-meteo-current.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-open-meteo-current.creq",
+  },
+  {
+    label: "docs.downloads.dogCeo",
+    href: new URL(
+      "../../../docs/samples-dog-ceo-random-image.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-dog-ceo-random-image.creq",
+  },
+  {
+    label: "docs.downloads.agify",
+    href: new URL(
+      "../../../docs/samples-agify-name-age.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-agify-name-age.creq",
+  },
+  {
+    label: "docs.downloads.pokeApi",
+    href: new URL(
+      "../../../docs/samples-pokeapi-pokemon.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-pokeapi-pokemon.creq",
+  },
+  {
+    label: "docs.downloads.catFact",
+    href: new URL(
+      "../../../docs/samples-catfact-random.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-catfact-random.creq",
+  },
+  {
+    label: "docs.downloads.environment",
+    href: new URL(
+      "../../../docs/samples-public-apis.cenv",
+      import.meta.url,
+    ).href,
+    fileName: "samples-public-apis.cenv",
+  },
+];
+
+type BrowserSaveFileHandle = {
+  createWritable(): Promise<{
+    write(data: string): Promise<void>;
+    close(): Promise<void>;
+  }>;
+};
+
+type WindowWithSavePicker = Window & {
+  showSaveFilePicker?: (options: {
+    suggestedName: string;
+    types: {
+      description: string;
+      accept: Record<string, string[]>;
+    }[];
+  }) => Promise<BrowserSaveFileHandle>;
+};
+
+async function downloadDocumentationFile(
+  download: (typeof documentationDownloads)[number],
+) {
+  const extension = download.fileName.split(".").pop() || "json";
+  const description =
+    extension === "cwsk"
+      ? "Carteiro Workspace"
+      : extension === "creq"
+        ? "Carteiro Request"
+        : "Carteiro Environment";
+
+  try {
+    if (isTauri()) {
+      const { save } = await import("@tauri-apps/plugin-dialog");
+      const filePath = await save({
+        defaultPath: download.fileName,
+        filters: [{ name: description, extensions: [extension] }],
+      });
+      if (!filePath) return;
+
+      const response = await fetch(download.href);
+      if (!response.ok) {
+        throw new Error(
+          `Unable to load documentation file (${response.status}).`,
+        );
+      }
+      const contents = await response.text();
+      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+      await writeTextFile(filePath, contents);
+      return;
+    }
+
+    const browserWindow = window as WindowWithSavePicker;
+    if (browserWindow.showSaveFilePicker) {
+      const fileHandle = await browserWindow.showSaveFilePicker({
+        suggestedName: download.fileName,
+        types: [
+          {
+            description,
+            accept: { "application/json": [`.${extension}`] },
+          },
+        ],
+      });
+      const response = await fetch(download.href);
+      if (!response.ok) {
+        throw new Error(
+          `Unable to load documentation file (${response.status}).`,
+        );
+      }
+      const writable = await fileHandle.createWritable();
+      await writable.write(await response.text());
+      await writable.close();
+      return;
+    }
+
+    throw new Error("A save dialog is not available in this browser.");
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    console.error("Unable to download documentation file.", error);
+    window.alert(t("docs.downloadError"));
+  }
+}
 
 const localizedDocumentationPages = computed(() =>
   documentationPages.map((sourcePage) => {
@@ -41,6 +240,13 @@ function searchableText(
       ]),
       section.callout?.title || "",
       section.callout?.content || "",
+      ...(page.id === "workspaces"
+        ? [
+            t("docs.testsDownloadsTitle"),
+            t("docs.testsDownloadsDescription"),
+            ...documentationDownloads.map((download) => t(download.label)),
+          ]
+        : []),
     ]),
   ]
     .join(" ")
@@ -148,7 +354,7 @@ function pageHasSectionContent(section: DocumentationSection) {
   <section class="documentation-view" :aria-label="t('docs.aria')">
     <header class="docs-toolbar">
       <div class="docs-brand">
-        <span class="docs-brand-mark" aria-hidden="true">C</span>
+        <img class="docs-brand-mark" :src="carteiroLogo" alt="Carteiro" />
         <div>
           <span class="docs-eyebrow">{{ t("docs.eyebrow") }}</span>
           <strong>{{ t("docs.title") }}</strong>
@@ -156,7 +362,7 @@ function pageHasSectionContent(section: DocumentationSection) {
       </div>
 
       <label class="docs-search">
-        <span aria-hidden="true">⌕</span>
+        <PhMagnifyingGlass :size="16" aria-hidden="true" />
         <input
           v-model="searchQuery"
           type="search"
@@ -169,7 +375,7 @@ function pageHasSectionContent(section: DocumentationSection) {
       </label>
 
       <button class="docs-back-button" type="button" @click="emit('close')">
-        <span aria-hidden="true">←</span>
+        <PhArrowLeft :size="16" aria-hidden="true" />
         {{ t("docs.back") }}
       </button>
     </header>
@@ -197,7 +403,7 @@ function pageHasSectionContent(section: DocumentationSection) {
           </section>
         </nav>
         <div v-else class="docs-no-results">
-          <span aria-hidden="true">⌕</span>
+          <PhMagnifyingGlass :size="24" aria-hidden="true" />
           <p>{{ t("docs.noResults") }}</p>
         </div>
         <div class="docs-sidebar-footer">
@@ -257,6 +463,29 @@ function pageHasSectionContent(section: DocumentationSection) {
             <hr v-if="pageHasSectionContent(section)" />
           </section>
 
+          <section
+            v-if="activePage.id === 'workspaces'"
+            class="docs-section docs-test-downloads"
+          >
+            <h2>{{ t("docs.testsDownloadsTitle") }}</h2>
+            <p>{{ t("docs.testsDownloadsDescription") }}</p>
+            <ul>
+              <li
+                v-for="download in documentationDownloads"
+                :key="download.fileName"
+              >
+                <button
+                  type="button"
+                  class="docs-download-link"
+                  @click="downloadDocumentationFile(download)"
+                >
+                  {{ t(download.label) }}
+                </button>
+                <code>docs/{{ download.fileName }}</code>
+              </li>
+            </ul>
+          </section>
+
           <footer class="docs-page-navigation">
             <button
               type="button"
@@ -265,7 +494,7 @@ function pageHasSectionContent(section: DocumentationSection) {
               "
               @click="navigatePage(-1)"
             >
-              <span>← {{ t("docs.previous") }}</span>
+              <span><PhArrowLeft :size="14" aria-hidden="true" /> {{ t("docs.previous") }}</span>
               <strong>{{
                 visiblePages[
                   visiblePages.findIndex((page) => page.id === activePage.id) -
@@ -281,7 +510,7 @@ function pageHasSectionContent(section: DocumentationSection) {
               "
               @click="navigatePage(1)"
             >
-              <span>{{ t("docs.next") }} →</span>
+              <span>{{ t("docs.next") }} <PhArrowRight :size="14" aria-hidden="true" /></span>
               <strong>{{
                 visiblePages[
                   visiblePages.findIndex((page) => page.id === activePage.id) +
@@ -292,7 +521,7 @@ function pageHasSectionContent(section: DocumentationSection) {
           </footer>
         </article>
         <div v-else class="docs-empty-main">
-          <span aria-hidden="true">⌕</span>
+          <PhMagnifyingGlass :size="24" aria-hidden="true" />
           <h1>{{ t("docs.noResults") }}</h1>
           <p>{{ t("docs.clearSearch") }}</p>
         </div>
@@ -303,4 +532,30 @@ function pageHasSectionContent(section: DocumentationSection) {
 
 <style scoped>
 @import "../../styles/documentation.css";
+
+.docs-test-downloads ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+}
+
+.docs-test-downloads .docs-download-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-color, #67bbce);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+
+.docs-test-downloads .docs-download-link:hover {
+  text-decoration: underline;
+}
+
+.docs-test-downloads code {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
 </style>

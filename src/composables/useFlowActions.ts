@@ -52,11 +52,22 @@ export function useFlowActions(options: {
       name: `${importedFile.flow.name} (Imported)`,
       updatedAt: Date.now(),
     };
+    const importedWorkspace = workspace.value;
     workspace.value.flows = [...flows.value, newFlow];
     registerFlowFileSession(
       flows.value.find((flow) => flow.id === newFlow.id) || newFlow,
       importedFile.path,
       importedFile.autoSave,
+      () => {
+        if (!importedWorkspace) return false;
+        tabs.value
+          .filter((tab) => tab.flowId === newFlow.id)
+          .forEach((tab) => closeTab(tab.id));
+        importedWorkspace.flows = importedWorkspace.flows?.filter(
+          (flow) => flow.id !== newFlow.id,
+        );
+      },
+      importedWorkspace.id,
     );
     openFlow(newFlow.id);
   }

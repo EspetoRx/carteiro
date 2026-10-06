@@ -573,6 +573,10 @@ pub fn run() {
             let new_request = MenuItemBuilder::with_id("new-request", "New Request")
                 .accelerator("CmdOrCtrl+N")
                 .build(app)?;
+            let paste_request =
+                MenuItemBuilder::with_id("paste-request", "Paste Request from Code...")
+                    .accelerator("CmdOrCtrl+Shift+V")
+                    .build(app)?;
             let close_request = MenuItemBuilder::with_id("close-request", "Close Request")
                 .accelerator("CmdOrCtrl+W")
                 .build(app)?;
@@ -596,7 +600,9 @@ pub fn run() {
                     .accelerator("CmdOrCtrl+Alt+S")
                     .build(app)?;
             let cookie_manager =
-                MenuItemBuilder::with_id("cookie-manager", "Cookie Manager...").build(app)?;
+                MenuItemBuilder::with_id("cookie-manager", "Cookie Manager...")
+                    .accelerator("CmdOrCtrl+Shift+F3")
+                    .build(app)?;
 
             let new_workspace = MenuItemBuilder::with_id("new-workspace", "New Workspace...")
                 .accelerator("CmdOrCtrl+Shift+N")
@@ -605,6 +611,14 @@ pub fn run() {
             let import_workspace = MenuItemBuilder::with_id("import-workspace", "Import Workspace")
                 .accelerator("CmdOrCtrl+Shift+I")
                 .build(app)?;
+            let next_workspace =
+                MenuItemBuilder::with_id("next-workspace", "Next Workspace")
+                    .accelerator("CmdOrCtrl+Shift+]")
+                    .build(app)?;
+            let previous_workspace =
+                MenuItemBuilder::with_id("previous-workspace", "Previous Workspace")
+                    .accelerator("CmdOrCtrl+Shift+[")
+                    .build(app)?;
             let export_workspace =
                 MenuItemBuilder::with_id("export-workspace", "Export Active Workspace")
                     .accelerator("CmdOrCtrl+Shift+E")
@@ -615,12 +629,15 @@ pub fn run() {
                     .build(app)?;
 
             let about_carteiro =
-                MenuItemBuilder::with_id("about-carteiro", "About Carteiro").build(app)?;
+                MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
+                    .accelerator("CmdOrCtrl+Shift+F2")
+                    .build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
             let file_menu = SubmenuBuilder::with_id(app, "menu-file", "Requests")
                 .items(&[
                     &new_request,
+                    &paste_request,
                     &close_request,
                     &close_all,
                     &file_separator,
@@ -638,6 +655,9 @@ pub fn run() {
                 .items(&[
                     &new_workspace,
                     &import_workspace,
+                    &next_workspace,
+                    &previous_workspace,
+                    &PredefinedMenuItem::separator(app)?,
                     &export_workspace,
                     &PredefinedMenuItem::separator(app)?,
                     &delete_workspace,
@@ -770,7 +790,9 @@ pub fn run() {
                 ])
                 .build()?;
             let documentation =
-                MenuItemBuilder::with_id("open-documentation", "Documentation").build(app)?;
+                MenuItemBuilder::with_id("open-documentation", "Documentation")
+                    .accelerator("CmdOrCtrl+Shift+F1")
+                    .build(app)?;
             let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
                     &documentation,
@@ -820,7 +842,12 @@ pub fn run() {
             ]);
             let menu = menu_builder.build()?;
 
+            #[cfg(target_os = "linux")]
+            drop(menu);
+
+            #[cfg(not(target_os = "linux"))]
             app.set_menu(menu)?;
+
             app.on_menu_event(|app, event| {
                 let id = event.id().as_ref();
                 for (prefix, action) in [
@@ -838,6 +865,7 @@ pub fn run() {
 
                 let event_name = match id {
                     "new-request" => "native-menu:new-request",
+                    "paste-request" => "native-menu:paste-request",
                     "close-request" => "native-menu:close-request",
                     "close-all-requests" => "native-menu:close-all-requests",
                     "open-request" => "native-menu:open-request",
@@ -848,6 +876,8 @@ pub fn run() {
                     "open-documentation" => "native-menu:open-documentation",
                     "new-workspace" => "native-menu:new-workspace",
                     "import-workspace" => "native-menu:import-workspace", // Novo
+                    "next-workspace" => "native-menu:next-workspace",
+                    "previous-workspace" => "native-menu:previous-workspace",
                     "export-workspace" => "native-menu:export-workspace", // Novo
                     "delete-workspace" => "native-menu:delete-workspace",
                     "about-carteiro" => "native-menu:about-carteiro",

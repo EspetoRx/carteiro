@@ -28,7 +28,9 @@ export function hasEnvironmentVariables(tab: Tab): boolean {
   );
 }
 
-export function useFileOperations() {
+export function useFileOperations(options: {
+  removeTabsFromMemory?: (tabIds: string[]) => void;
+} = {}) {
   function createRequestPayload(
     tab: Tab,
     mode: "preserve" | "values" = "preserve",
@@ -232,7 +234,13 @@ export function useFileOperations() {
               path: filePathStr,
               kind: "request",
               autoSave,
+              relatedIds: openedTabs.map((tab) => tab.id),
               isOpen: () => openedTabs.some((tab) => isTabOpen(tab.id)),
+              removeFromMemory: () => {
+                options.removeTabsFromMemory?.(
+                  openedTabs.map((tab) => tab.id),
+                );
+              },
               source: () =>
                 openedTabs.map((tab) => ({
                   name: tab.name,
@@ -283,6 +291,7 @@ export function useFileOperations() {
         key: v.key,
         value: v.value,
         enabled: v.enabled,
+        show: v.show !== false,
       })),
     };
 

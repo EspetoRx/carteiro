@@ -1,0 +1,18 @@
+{
+  "name": "Public API Samples",
+  "variables": [
+    { "key": "jsonPlaceholderBaseUrl", "value": "https://jsonplaceholder.typicode.com", "enabled": true },
+    { "key": "postId", "value": "1", "enabled": true },
+    { "key": "httpbinBaseUrl", "value": "https://httpbin.org", "enabled": true },
+    { "key": "source", "value": "carteiro-docs", "enabled": true },
+    { "key": "demoName", "value": "Carteiro", "enabled": true },
+    { "key": "demoMessage", "value": "Exemplo de request publica", "enabled": true },
+    { "key": "productId", "value": "1", "enabled": true },
+    { "key": "githubOwner", "value": "EspetoRx", "enabled": true },
+    { "key": "githubRepo", "value": "carteiro", "enabled": true },
+    { "key": "latitude", "value": "-23.5505", "enabled": true },
+    { "key": "longitude", "value": "-46.6333", "enabled": true },
+    { "key": "personName", "value": "Maria", "enabled": true },
+    { "key": "pokemonName", "value": "pikachu", "enabled": true }
+  ]
+}
