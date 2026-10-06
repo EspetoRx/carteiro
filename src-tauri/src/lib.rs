@@ -555,6 +555,10 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .setup(|app| {
+            if let Some(window) = app.get_webview_window("main") {
+                window.set_decorations(false)?;
+            }
+
             let new_request = MenuItemBuilder::with_id("new-request", "New Request")
                 .accelerator("CmdOrCtrl+N")
                 .build(app)?;
