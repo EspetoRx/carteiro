@@ -59,14 +59,16 @@ const en = {
   "file.newRequest": "New Request",
   "file.pasteRequest": "Paste Request from Code...",
   "request.pasteCode.title": "Paste request code",
-  "request.pasteCode.description": "Paste a request snippet from cURL, HTTPie, wget, or any supported language and library.",
+  "request.pasteCode.description":
+    "Paste a request snippet from cURL, HTTPie, wget, or any supported language and library.",
   "request.pasteCode.placeholder": "Paste the request code here...",
   "request.pasteCode.detected": "Detected format: {language}",
-  "request.pasteCode.error": "Could not find an HTTP or HTTPS URL in this code.",
+  "request.pasteCode.error":
+    "Could not find an HTTP or HTTPS URL in this code.",
   "request.pasteCode.cancel": "Cancel",
   "request.pasteCode.create": "Create request",
   "file.closeRequest": "Close Request",
-  "file.closeAll": "Close All Other Requests",
+  "file.closeAll": "Close All Requests",
   "tabs.closeAll": "Close all tabs",
   "file.open": "Open Request(s)...",
   "file.save": "Save Request",
@@ -168,7 +170,8 @@ const en = {
     "Opened {name}. Enable automatic saving to this file? If disabled, changes stay only in application memory and the file is not modified.",
   "file.autoSaveEnable": "Enable auto-save",
   "fileRecovery.title": "Some files could not be reopened",
-  "fileRecovery.description": "Choose whether to keep each structure in Carteiro's internal memory or discard it.",
+  "fileRecovery.description":
+    "Choose whether to keep each structure in Carteiro's internal memory or discard it.",
   "fileRecovery.keep": "Keep in memory",
   "fileRecovery.discard": "Discard",
   "fileRecovery.kind.request": "Request",
@@ -181,14 +184,18 @@ const en = {
   "file.saveNow": "Save {name} now",
   "file.closeFile": "Close {name}",
   "file.closeTitle": "Close file",
-  "file.closeSavePrompt": "{name} has unsaved changes. Save them to the file before closing?",
-  "file.closeMemoryPrompt": "Should {name} be removed from application memory or kept in memory?",
+  "file.closeSavePrompt":
+    "{name} has unsaved changes. Save them to the file before closing?",
+  "file.closeMemoryPrompt":
+    "Should {name} be removed from application memory or kept in memory?",
   "file.closeSaveChanges": "Save changes",
   "file.closeWithoutSaving": "Don't save",
   "file.removeFromMemory": "Remove from memory",
   "file.keepInMemory": "Keep in memory",
-  "file.closeSaveFailed": "Could not save changes. Retry or choose not to save.",
-  "file.closeRemoveFailed": "This item cannot be removed from memory right now.",
+  "file.closeSaveFailed":
+    "Could not save changes. Retry or choose not to save.",
+  "file.closeRemoveFailed":
+    "This item cannot be removed from memory right now.",
   "file.alreadyOpen": "{name} is already open.",
   "file.alreadyOpenTitle": "File already open",
   "common.close": "Close",

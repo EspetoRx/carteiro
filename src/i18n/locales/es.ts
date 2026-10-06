@@ -44,7 +44,8 @@ const es: Record<MessageKey, string> = {
   "docs.testsDownloads.environment": "Métodos HTTP con variables de entorno",
   "docs.testsDownloads.cookieManager": "Workspace de prueba de Cookie Manager",
   "docs.testsDownloads.responseFiles": "Pruebas de archivos de respuesta",
-  "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Consultar una publicación",
+  "docs.downloads.jsonPlaceholder":
+    "JSONPlaceholder - Consultar una publicación",
   "docs.downloads.httpbin": "httpbin - Inspeccionar parámetros",
   "docs.downloads.postmanEcho": "Postman Echo - Enviar JSON",
   "docs.downloads.dummyJson": "DummyJSON - Consultar producto",
@@ -54,20 +55,23 @@ const es: Record<MessageKey, string> = {
   "docs.downloads.agify": "Agify - Estimar edad por nombre",
   "docs.downloads.pokeApi": "PokéAPI - Consultar Pokémon",
   "docs.downloads.catFact": "Cat Fact - Dato aleatorio",
-  "docs.downloads.environment": "Entorno para ejemplos de APIs públicas (.cenv)",
+  "docs.downloads.environment":
+    "Entorno para ejemplos de APIs públicas (.cenv)",
   "docs.downloadError": "No se pudo descargar el archivo de documentación.",
 
   "file.newRequest": "Nueva solicitud",
   "file.pasteRequest": "Pegar solicitud desde código...",
   "request.pasteCode.title": "Pegar código de solicitud",
-  "request.pasteCode.description": "Pega un fragmento de cURL, HTTPie, wget o cualquier lenguaje y biblioteca compatible.",
+  "request.pasteCode.description":
+    "Pega un fragmento de cURL, HTTPie, wget o cualquier lenguaje y biblioteca compatible.",
   "request.pasteCode.placeholder": "Pega aquí el código de la solicitud...",
   "request.pasteCode.detected": "Formato detectado: {language}",
-  "request.pasteCode.error": "No se encontró una URL HTTP o HTTPS en este código.",
+  "request.pasteCode.error":
+    "No se encontró una URL HTTP o HTTPS en este código.",
   "request.pasteCode.cancel": "Cancelar",
   "request.pasteCode.create": "Crear solicitud",
   "file.closeRequest": "Cerrar solicitud",
-  "file.closeAll": "Cerrar las demás solicitudes",
+  "file.closeAll": "Cerrar Todas las Solicitudes",
   "tabs.closeAll": "Cerrar todas las pestañas",
   "file.open": "Abrir solicitud(es)...",
   "file.save": "Guardar solicitud",
@@ -170,7 +174,8 @@ const es: Record<MessageKey, string> = {
     "Se abrió {name}. ¿Quieres habilitar el guardado automático en este archivo? Si se desactiva, los cambios quedan solo en la memoria de la aplicación y el archivo no se modifica.",
   "file.autoSaveEnable": "Habilitar guardado automático",
   "fileRecovery.title": "No se pudieron reabrir algunos archivos",
-  "fileRecovery.description": "Elige si deseas mantener cada estructura en la memoria interna de Carteiro o descartarla.",
+  "fileRecovery.description":
+    "Elige si deseas mantener cada estructura en la memoria interna de Carteiro o descartarla.",
   "fileRecovery.keep": "Mantener en memoria",
   "fileRecovery.discard": "Descartar",
   "fileRecovery.kind.request": "Solicitud",
@@ -183,14 +188,18 @@ const es: Record<MessageKey, string> = {
   "file.saveNow": "Guardar {name} ahora",
   "file.closeFile": "Cerrar {name}",
   "file.closeTitle": "Cerrar archivo",
-  "file.closeSavePrompt": "{name} tiene cambios sin guardar. ¿Quieres guardarlos en el archivo antes de cerrar?",
-  "file.closeMemoryPrompt": "¿Quieres quitar {name} de la memoria de la aplicación o mantenerlo en memoria?",
+  "file.closeSavePrompt":
+    "{name} tiene cambios sin guardar. ¿Quieres guardarlos en el archivo antes de cerrar?",
+  "file.closeMemoryPrompt":
+    "¿Quieres quitar {name} de la memoria de la aplicación o mantenerlo en memoria?",
   "file.closeSaveChanges": "Guardar cambios",
   "file.closeWithoutSaving": "No guardar",
   "file.removeFromMemory": "Quitar de la memoria",
   "file.keepInMemory": "Mantener en memoria",
-  "file.closeSaveFailed": "No se pudieron guardar los cambios. Inténtalo de nuevo o elige no guardar.",
-  "file.closeRemoveFailed": "Este elemento no se puede quitar de la memoria ahora.",
+  "file.closeSaveFailed":
+    "No se pudieron guardar los cambios. Inténtalo de nuevo o elige no guardar.",
+  "file.closeRemoveFailed":
+    "Este elemento no se puede quitar de la memoria ahora.",
   "file.alreadyOpen": "El archivo {name} ya está abierto.",
   "file.alreadyOpenTitle": "Archivo ya abierto",
   "common.close": "Cerrar",

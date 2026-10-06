@@ -36,7 +36,8 @@ const ja: Record<MessageKey, string> = {
   "docs.next": "次のトピック",
   "docs.clearSearch":
     "検索語を変更するか、フィルターを消してすべてのトピックを表示します。",
-  "docs.testsDownloadsTitle": "リクエストとワークスペースのサンプルをダウンロード",
+  "docs.testsDownloadsTitle":
+    "リクエストとワークスペースのサンプルをダウンロード",
   "docs.testsDownloadsDescription":
     "サンプルを選ぶと保存ダイアログが開きます。公開 API を使う10個の .creq リクエスト、共有変数を含む .cenv 環境、テスト用 .cwsk ワークスペースを用意しています。",
   "docs.testsDownloads.httpMethods": "HTTP メソッドと順次フロー",
@@ -59,14 +60,16 @@ const ja: Record<MessageKey, string> = {
   "file.newRequest": "新規リクエスト",
   "file.pasteRequest": "コードからリクエストを貼り付け...",
   "request.pasteCode.title": "リクエストコードを貼り付け",
-  "request.pasteCode.description": "cURL、HTTPie、wget、または対応する言語・ライブラリのリクエストコードを貼り付けます。",
+  "request.pasteCode.description":
+    "cURL、HTTPie、wget、または対応する言語・ライブラリのリクエストコードを貼り付けます。",
   "request.pasteCode.placeholder": "ここにリクエストコードを貼り付け...",
   "request.pasteCode.detected": "検出された形式: {language}",
-  "request.pasteCode.error": "コード内に HTTP または HTTPS URL が見つかりません。",
+  "request.pasteCode.error":
+    "コード内に HTTP または HTTPS URL が見つかりません。",
   "request.pasteCode.cancel": "キャンセル",
   "request.pasteCode.create": "リクエストを作成",
   "file.closeRequest": "リクエストを閉じる",
-  "file.closeAll": "他のリクエストをすべて閉じる",
+  "file.closeAll": "すべてのリクエストを閉じる",
   "tabs.closeAll": "すべてのタブを閉じる",
   "file.open": "リクエストを開く...",
   "file.save": "リクエストを保存",
@@ -168,7 +171,8 @@ const ja: Record<MessageKey, string> = {
     "{name} を開きました。このファイルへの自動保存を有効にしますか？無効にすると、変更はアプリのメモリにのみ保存され、ファイルは変更されません。",
   "file.autoSaveEnable": "自動保存を有効にする",
   "fileRecovery.title": "一部のファイルを再度開けませんでした",
-  "fileRecovery.description": "各構造をCarteiroの内部メモリに保持するか、破棄するか選択してください。",
+  "fileRecovery.description":
+    "各構造をCarteiroの内部メモリに保持するか、破棄するか選択してください。",
   "fileRecovery.keep": "メモリに保持",
   "fileRecovery.discard": "破棄",
   "fileRecovery.kind.request": "リクエスト",
@@ -181,13 +185,16 @@ const ja: Record<MessageKey, string> = {
   "file.saveNow": "{name} を今すぐ保存",
   "file.closeFile": "{name} を閉じる",
   "file.closeTitle": "ファイルを閉じる",
-  "file.closeSavePrompt": "{name} に未保存の変更があります。閉じる前にファイルへ保存しますか？",
-  "file.closeMemoryPrompt": "{name} をアプリのメモリから削除しますか、それともメモリに残しますか？",
+  "file.closeSavePrompt":
+    "{name} に未保存の変更があります。閉じる前にファイルへ保存しますか？",
+  "file.closeMemoryPrompt":
+    "{name} をアプリのメモリから削除しますか、それともメモリに残しますか？",
   "file.closeSaveChanges": "変更を保存",
   "file.closeWithoutSaving": "保存しない",
   "file.removeFromMemory": "メモリから削除",
   "file.keepInMemory": "メモリに保持",
-  "file.closeSaveFailed": "変更を保存できませんでした。再試行するか、保存しないを選んでください。",
+  "file.closeSaveFailed":
+    "変更を保存できませんでした。再試行するか、保存しないを選んでください。",
   "file.closeRemoveFailed": "この項目は現在メモリから削除できません。",
   "file.alreadyOpen": "{name} はすでに開かれています。",
   "file.alreadyOpenTitle": "ファイルはすでに開かれています",
@@ -266,8 +273,7 @@ const ja: Record<MessageKey, string> = {
   "modal.duplicateNamesTitle": "重複した名前が見つかりました",
   "modal.duplicateNamesMessage":
     "重複した名前があります。続行するには、表示されたすべての項目の名前を変更してください。",
-  "modal.duplicateWorkspaceLabel":
-    "ワークスペース「{name}」の新しい名前",
+  "modal.duplicateWorkspaceLabel": "ワークスペース「{name}」の新しい名前",
   "modal.duplicateEnvironmentLabel": "環境「{name}」の新しい名前",
   "modal.duplicateNameRequired":
     "この名前はまだ重複しています。一意の名前を入力してください。",
