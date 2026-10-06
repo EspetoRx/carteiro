@@ -1,11 +1,28 @@
 // src/composables/useAppTheme.ts
 import { ref, onMounted, onUnmounted } from "vue";
+import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 
 export type ThemeMode = "dark" | "light" | "system";
 
 export function useAppTheme() {
   const themeMode = ref<ThemeMode>("system");
   let systemThemeMedia: MediaQueryList | undefined;
+
+  async function syncWindowBackground(theme: "dark" | "light") {
+    if (!isTauri()) return;
+
+    try {
+      await getCurrentWindow().setBackgroundColor(
+        theme === "light" ? [244, 246, 248, 255] : [30, 30, 30, 255],
+      );
+    } catch (error) {
+      console.error(
+        "Unable to synchronize the application window background.",
+        error,
+      );
+    }
+  }
 
   function applyTheme() {
     const prefersLight = systemThemeMedia?.matches ?? false;
@@ -16,6 +33,7 @@ export function useAppTheme() {
           : "dark"
         : themeMode.value;
     document.documentElement.dataset.theme = theme;
+    void syncWindowBackground(theme);
   }
 
   function setTheme(mode: ThemeMode) {

@@ -39,10 +39,10 @@ const ptBR: Record<MessageKey, string> = {
 
   "file.newRequest": "Nova Requisição",
   "file.closeRequest": "Fechar Requisição",
-  "file.closeAll": "Fechar Todas as Outras Requisições",
+  "file.closeAll": "Fechar Todas Requisições",
   "file.open": "Abrir Requisição(ões)...",
   "file.save": "Salvar Requisição",
-  "file.saveMultiple": "Salvar Várias Requisições em Pasta...",
+  "file.saveMultiple": "Salvar Várias Requisições na Collection",
   "file.saveToCollection": "Salvar na Coleção",
   "cookies.open": "Gerenciador de Cookies...",
   "cookies.title": "Gerenciador de Cookies",
@@ -155,7 +155,7 @@ const ptBR: Record<MessageKey, string> = {
   "file.notSavedThisSession": "Nenhum salvamento nesta sessão",
   "sidebar.workspaces": "Workspaces",
   "sidebar.environments": "Ambientes",
-  "sidebar.flows": "Execuções e Flows",
+  "sidebar.flows": "Flows",
   "sidebar.history": "Histórico",
 
   "collection.title": "Coleção",
@@ -165,7 +165,7 @@ const ptBR: Record<MessageKey, string> = {
   "collection.empty":
     "Sua coleção está vazia. Crie uma nova requisição ou importe uma para começar.",
 
-  "envPanel.title": "Ambientes e Variáveis",
+  "envPanel.title": "Variáveis",
   "envPanel.variable": "VARIÁVEL",
   "envPanel.value": "VALOR",
   "envPanel.keyPlaceholder": "chave",
@@ -175,7 +175,7 @@ const ptBR: Record<MessageKey, string> = {
   "envPanel.empty":
     "Selecione um ambiente para ver e gerenciar suas variáveis. Você também pode definir uma URL base para este ambiente usando {{ baseUrl }}.",
 
-  "flowList.title": "EXECUÇÕES E FLOWS",
+  "flowList.title": "FLOWS",
   "flowList.import": "Importar Flow",
   "flowList.new": "Novo Flow",
   "flowList.deleteFlow": "Excluir flow",
@@ -231,10 +231,10 @@ const ptBR: Record<MessageKey, string> = {
   "native.menu-language": "Idioma",
   "native.new-request": "Nova Requisição",
   "native.close-request": "Fechar Requisição",
-  "native.close-all-requests": "Fechar Todas as Outras Requisições",
+  "native.close-all-requests": "Fechar Todas Requisições",
   "native.open-request": "Abrir Requisição(ões)...",
   "native.save-request": "Salvar Requisição",
-  "native.save-multiple-requests": "Salvar Várias Requisições em Pasta...",
+  "native.save-multiple-requests": "Salvar Várias Requisições na Collection...",
   "native.save-to-collection": "Salvar na Coleção",
   "native.cookie-manager": "Gerenciador de Cookies...",
   "native.new-workspace": "Novo Workspace...",

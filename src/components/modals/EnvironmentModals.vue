@@ -179,7 +179,10 @@ async function confirm() {
 
           <label v-if="!lockedEnvId" class="env-modal-label">
             {{ t("modal.environment") }}
-            <select v-model="targetEnvId" class="env-modal-input">
+            <select
+              v-model="targetEnvId"
+              class="env-modal-input env-modal-input-select"
+            >
               <option v-for="env in environments" :key="env.id" :value="env.id">
                 {{ env.name }}
               </option>
@@ -244,5 +247,9 @@ async function confirm() {
   opacity: 0.5;
   cursor: not-allowed;
   pointer-events: none;
+}
+
+.env-modal-input-select {
+  height: 30px;
 }
 </style>

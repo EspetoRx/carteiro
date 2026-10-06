@@ -23,12 +23,12 @@ export const SUPPORTED_LOCALES: ReadonlyArray<{
   label: string;
   flag: string;
 }> = [
-  { code: "en", label: "English", flag: "🇺🇸" },
-  { code: "pt-BR", label: "Português (Brasil)", flag: "🇧🇷" },
-  { code: "es", label: "Español", flag: "🇪🇸" },
-  { code: "fr", label: "Français", flag: "🇫🇷" },
-  { code: "zh-CN", label: "简体中文", flag: "🇨🇳" },
-  { code: "ja", label: "日本語", flag: "🇯🇵" },
+  { code: "en", label: "English", flag: "flag:us-4x3" },
+  { code: "pt-BR", label: "Português (Brasil)", flag: "flag:br-4x3" },
+  { code: "es", label: "Español", flag: "flag:es-4x3" },
+  { code: "fr", label: "Français", flag: "flag:fr-4x3" },
+  { code: "zh-CN", label: "简体中文", flag: "flag:ch-4x3" },
+  { code: "ja", label: "日本語", flag: "flag:jp-4x3" },
 ];
 
 const STORAGE_KEY = "carteiro-locale";

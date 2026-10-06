@@ -229,7 +229,7 @@ function close() {
               </label>
               <label>
                 {{ t("cookies.sameSite") }}
-                <select v-model="draft.sameSite">
+                <select v-model="draft.sameSite" class="augmented-select">
                   <option value="">{{ t("cookies.unspecified") }}</option>
                   <option value="Strict">Strict</option>
                   <option value="Lax">Lax</option>
@@ -729,5 +729,9 @@ function close() {
   .cookie-manager__form {
     grid-template-columns: 1fr;
   }
+}
+
+.augmented-select {
+  height: 32px;
 }
 </style>

@@ -199,6 +199,9 @@
   border-radius: 3px;
   outline: none;
 }
+html[data-theme="light"] .tab-title-input {
+  background: #e9eef2 !important;
+}
 
 .tab-method-badge {
   font-size: 10px;

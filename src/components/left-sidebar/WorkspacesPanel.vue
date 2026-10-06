@@ -11,6 +11,13 @@ import WorkspaceDeleteModal from "./../modals/WorkspaceDeleteModal.vue";
 import AlertModal from "./../modals/AlertModal.vue";
 import { useWorkspaceActions } from "../../composables/useWorkspaceActions";
 import { useI18n } from "../../i18n";
+import {
+  PhFolder,
+  PhPlus,
+  PhLightning,
+  PhFiles,
+  PhClipboard,
+} from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
@@ -362,21 +369,31 @@ watch(
 <template>
   <div class="workspaces-panel">
     <div class="workspace-actions-bar">
-      <span class="panel-title">{{ t("collection.title") }}</span>
+      <span class="panel-title"
+        ><span class="linha-alinhada text-title"
+          ><PhFiles :size="20"></PhFiles>{{ t("collection.title") }}</span
+        ></span
+      >
       <div class="action-buttons">
         <button
           class="action-btn"
           :title="t('collection.newFolder')"
           @click="handleCreateRootFolder"
         >
-          📁+
+          <span class="linha-alinhada">
+            <PhFolder :size="18" weight="regular"></PhFolder
+            ><PhPlus :size="14" weight="regular"></PhPlus>
+          </span>
         </button>
         <button
           class="action-btn"
           :title="t('collection.newRequest')"
           @click="handleCreateRootRequest"
         >
-          ⚡+
+          <span class="linha-alinhada">
+            <PhLightning :size="18" weight="regular"></PhLightning>
+            <PhPlus :size="14" weight="regular"></PhPlus
+          ></span>
         </button>
         <button
           v-if="copiedRequest"
@@ -384,7 +401,7 @@ watch(
           :title="t('collection.paste')"
           @click="pasteRequest(null)"
         >
-          📋
+          <PhClipboard :size="18"></PhClipboard>
         </button>
       </div>
     </div>

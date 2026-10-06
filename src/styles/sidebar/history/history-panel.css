@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -206,4 +206,53 @@
   width: 100%;
   overflow-x: hidden; /* Evita rolagem horizontal indesejada */
   box-sizing: border-box;
+}
+
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: center; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 5px; /* Cria um espaço de 10px entre a imagem e o texto */
+}
+.text-title {
+  font-weight: bolder;
+}
+
+.action-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #aaa);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.action-btn {
+  color: var(--text-main);
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.action-btn:hover {
+  background: #2a2d2e;
+  color: var(--text-main);
+}
+html[data-theme="light"] .action-btn:hover {
+  background: #e9eef2 !important;
+  color: var(--text-main) !important;
+}
+
+.flows-header-actions .flow-action-button {
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  padding: 2px 6px;
+}
+
+.flows-header-actions .flow-action-button:hover {
+  background: #2a2d2e;
+}
+
+html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
+  background: #e9eef2 !important;
 }

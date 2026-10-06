@@ -154,7 +154,7 @@ const en = {
   "file.notSavedThisSession": "No saves during this session",
   "sidebar.workspaces": "Workspaces",
   "sidebar.environments": "Environments",
-  "sidebar.flows": "Runs & Flows",
+  "sidebar.flows": "Flows",
   "sidebar.history": "History",
 
   "collection.title": "Collection",
@@ -164,7 +164,7 @@ const en = {
   "collection.empty":
     "Your collection is empty. Create a new request or import one to get started.",
 
-  "envPanel.title": "Environments & Variables",
+  "envPanel.title": "Variables",
   "envPanel.variable": "VARIABLE",
   "envPanel.value": "VALUE",
   "envPanel.keyPlaceholder": "key",
@@ -174,7 +174,7 @@ const en = {
   "envPanel.empty":
     "Select an environment to view and manage its variables. You can also set a base URL for this environment using the {{ baseUrl }}.",
 
-  "flowList.title": "RUNS & FLOWS",
+  "flowList.title": "FLOWS",
   "flowList.import": "Import Flow",
   "flowList.new": "New Flow",
   "flowList.deleteFlow": "Delete flow",
