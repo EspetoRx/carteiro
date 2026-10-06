@@ -21,7 +21,7 @@ import AboutModal from "./components/modals/AboutModal.vue";
 import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
 import DocumentationView from "./components/layout/DocumentationView.vue";
 
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n, type Locale } from "./i18n";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -134,6 +134,50 @@ const {
 });
 
 let unlistenNativeMenu: UnlistenFn | undefined;
+
+const linuxMenuShortcuts: Record<string, string> = {
+  "ctrl+n": "native-menu:new-request",
+  "ctrl+w": "native-menu:close-request",
+  "ctrl+alt+w": "native-menu:close-all-requests",
+  "ctrl+o": "native-menu:open-request",
+  "ctrl+s": "native-menu:save-request",
+  "ctrl+shift+s": "native-menu:save-multiple-requests",
+  "ctrl+alt+s": "native-menu:save-to-collection",
+  "ctrl+shift+n": "native-menu:new-workspace",
+  "ctrl+shift+i": "native-menu:import-workspace",
+  "ctrl+shift+e": "native-menu:export-workspace",
+  "ctrl+shift+d": "native-menu:delete-workspace",
+  "ctrl+alt+n": "native-menu:new-environment",
+  "ctrl+alt+v": "native-menu:add-variable",
+  "ctrl+alt+]": "native-menu:next-environment",
+  "ctrl+alt+[": "native-menu:previous-environment",
+  "ctrl+alt+i": "native-menu:import-environment",
+  "ctrl+alt+e": "native-menu:export-active-environment",
+  "ctrl+alt+backspace": "native-menu:delete-active-environment",
+  "ctrl+alt+f": "native-menu:new-flow",
+  "ctrl+alt+shift+i": "native-menu:import-flow",
+  "ctrl+alt+shift+h": "native-menu:clear-history",
+};
+
+function handleLinuxMenuShortcut(event: KeyboardEvent) {
+  if (!navigator.platform.toLowerCase().includes("linux") || !event.ctrlKey) {
+    return;
+  }
+
+  const shortcut = [
+    "ctrl",
+    ...(event.altKey ? ["alt"] : []),
+    ...(event.shiftKey ? ["shift"] : []),
+    event.key.toLowerCase(),
+  ].join("+");
+  const menuEvent = linuxMenuShortcuts[shortcut];
+  if (!menuEvent) return;
+
+  event.preventDefault();
+  void emit("native-menu", menuEvent).catch((error) => {
+    console.error("Unable to run the application menu shortcut.", error);
+  });
+}
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
@@ -193,6 +237,8 @@ function openAbout() {
 }
 
 onMounted(async () => {
+  window.addEventListener("keydown", handleLinuxMenuShortcut);
+
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
       switch (event.payload) {
@@ -313,6 +359,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  window.removeEventListener("keydown", handleLinuxMenuShortcut);
   unlistenNativeMenu?.();
 });
 

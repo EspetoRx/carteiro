@@ -820,7 +820,12 @@ pub fn run() {
             ]);
             let menu = menu_builder.build()?;
 
+            #[cfg(target_os = "linux")]
+            drop(menu);
+
+            #[cfg(not(target_os = "linux"))]
             app.set_menu(menu)?;
+
             app.on_menu_event(|app, event| {
                 let id = event.id().as_ref();
                 for (prefix, action) in [
