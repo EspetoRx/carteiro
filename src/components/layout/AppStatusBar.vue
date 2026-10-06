@@ -263,6 +263,7 @@ onUnmounted(() => {
           gap: 4px;
           padding: 2px 6px;
           border-radius: 4px;
+          font-size: 11px;
         "
       >
         <span>{{
@@ -345,6 +346,7 @@ onUnmounted(() => {
           gap: 4px;
           padding: 2px 6px;
           border-radius: 4px;
+          font-size: 11px;
         "
       >
         <span>{{ activeEnvironmentName }}</span>
