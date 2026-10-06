@@ -1,6 +1,6 @@
 <!-- src/components/AppHeader.vue -->
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, computed } from "vue";
+import { onMounted, onUnmounted, ref, computed } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { HistoryItem } from "../../types/sidebar";
@@ -122,8 +122,6 @@ const emit = defineEmits<{
 const openMenu = ref<string | null>(null);
 const isAppearanceOpen = ref(false);
 const openEnvSubmenu = ref<string | null>(null);
-const workspaceExportOptions = ref<HTMLElement | null>(null);
-const workspaceDeleteOptions = ref<HTMLElement | null>(null);
 const isMaximized = ref(false);
 let isChangingWindowSize = false;
 
@@ -291,48 +289,9 @@ function handleDocumentClick(event: MouseEvent) {
   if (!target.closest(".app-menu")) closeMenus();
 }
 
-async function handleWorkspaceListShortcut(event: KeyboardEvent) {
-  if (
-    !(event.metaKey || event.ctrlKey) ||
-    !event.altKey ||
-    !event.shiftKey ||
-    event.repeat
-  ) {
-    return;
-  }
-
-  const submenu =
-    event.key.toLowerCase() === "e"
-      ? "workspace-export-any"
-      : event.key.toLowerCase() === "d"
-        ? "workspace-delete-any"
-        : null;
-  if (
-    !submenu ||
-    (submenu === "workspace-export-any" && !props.workspaces.length) ||
-    (submenu === "workspace-delete-any" && props.workspaces.length <= 1)
-  ) {
-    return;
-  }
-
-  event.preventDefault();
-  openMenu.value = "workspaces";
-  openEnvSubmenu.value = submenu;
-  await nextTick();
-  const options =
-    submenu === "workspace-export-any"
-      ? workspaceExportOptions.value
-      : workspaceDeleteOptions.value;
-  options?.querySelector<HTMLButtonElement>("button")?.focus();
-}
-
 onMounted(() => document.addEventListener("click", handleDocumentClick));
-onMounted(() =>
-  window.addEventListener("keydown", handleWorkspaceListShortcut),
-);
 onUnmounted(() => {
   document.removeEventListener("click", handleDocumentClick);
-  window.removeEventListener("keydown", handleWorkspaceListShortcut);
 });
 </script>
 
@@ -573,12 +532,10 @@ onUnmounted(() => {
                   />
                   <PhCaretRight v-else :size="14" aria-hidden="true" />
                 </span>
-                <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+E</span>
               </button>
               <div
                 v-if="openEnvSubmenu === 'workspace-export-any'"
                 class="dropdown-submenu-options"
-                ref="workspaceExportOptions"
               >
                 <button
                   v-for="workspace in workspaces"
@@ -623,12 +580,10 @@ onUnmounted(() => {
                   />
                   <PhCaretRight v-else :size="14" aria-hidden="true" />
                 </span>
-                <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+D</span>
               </button>
               <div
                 v-if="openEnvSubmenu === 'workspace-delete-any'"
                 class="dropdown-submenu-options"
-                ref="workspaceDeleteOptions"
               >
                 <button
                   v-for="workspace in workspaces"
