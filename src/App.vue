@@ -42,6 +42,9 @@ import { useSystemMetrics } from "./composables/useSystemMetrics";
 import { useAppTheme } from "./composables/useAppTheme";
 import AlertModal from "./components/modals/AlertModal.vue";
 import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
+import PasteRequestModal from "./components/modals/PasteRequestModal.vue";
+import type { ParsedRequestCode } from "./utils/requestCodeParser";
+import { getEffectiveHeaders } from "./utils/codeGenerators";
 
 const {
   tabs,
@@ -91,6 +94,8 @@ const {
   activeRun,
 } = useAppState();
 
+const isPasteRequestModalOpen = ref(false);
+
 const {
   activeEnvironment,
   environments: globalEnvironments,
@@ -116,6 +121,30 @@ const {
   cancelDeleteFlow,
   confirmDeleteFlow,
 } = useFlowActions({ workspaces, activeWorkspaceId, tabs, openFlow, closeTab });
+
+const activeFlowCode = computed(() => {
+  const tab = activeTab.value;
+  if (!tab?.flowId) return null;
+  const workspace =
+    workspaces.value.find(
+      (item) => item.id === (tab.workspaceId || activeWorkspaceId.value),
+    ) || workspaces.value.find((item) => item.flows?.some((flow) => flow.id === tab.flowId));
+  const flow = workspace?.flows?.find((item) => item.id === tab.flowId);
+  if (!workspace || !flow) return null;
+
+  const requests: Array<
+    (typeof workspace.requests)[number] & { flowStepNumber: number }
+  > = [];
+  const missingRequestIds: string[] = [];
+  flow.steps.forEach((step, index) => {
+    const request = workspace.requests.find(
+      (item) => item.id === step.requestId,
+    );
+    if (request) requests.push({ ...request, flowStepNumber: index + 1 });
+    else missingRequestIds.push(step.requestId);
+  });
+  return { flow, requests, missingRequestIds };
+});
 // Conectando com as ações e estados compartilhados do workspace
 const {
   isCreateWorkspaceModalOpen,
@@ -287,6 +316,7 @@ let unlistenNativeMenu: UnlistenFn | undefined;
 
 const linuxMenuShortcuts: Record<string, string> = {
   "ctrl+n": "native-menu:new-request",
+  "ctrl+shift+v": "native-menu:paste-request",
   "ctrl+w": "native-menu:close-request",
   "ctrl+alt+w": "native-menu:close-all-requests",
   "ctrl+o": "native-menu:open-request",
@@ -331,6 +361,71 @@ function handleLinuxMenuShortcut(event: KeyboardEvent) {
     console.error("Unable to run the application menu shortcut.", error);
   });
 }
+
+function comparableUrl(tab: {
+  url: string;
+  queryParams?: Array<{ key: string; value: string; enabled: boolean }>;
+}) {
+  try {
+    const url = new URL(tab.url);
+    tab.queryParams?.forEach((param) => {
+      if (param.enabled && param.key.trim()) {
+        url.searchParams.append(param.key.trim(), param.value || "");
+      }
+    });
+    url.hash = "";
+    url.searchParams.sort();
+    return url.toString();
+  } catch {
+    return tab.url.trim();
+  }
+}
+
+function comparableBody(body: string) {
+  try {
+    return JSON.stringify(JSON.parse(body));
+  } catch {
+    return body.trim();
+  }
+}
+
+function comparableHeaders(tab: Parameters<typeof getEffectiveHeaders>[0]) {
+  return Object.entries(getEffectiveHeaders(tab))
+    .map(([key, value]) => [key.toLowerCase(), value.trim()] as const)
+    .sort(([keyA, valueA], [keyB, valueB]) =>
+      keyA === keyB ? valueA.localeCompare(valueB) : keyA.localeCompare(keyB),
+    );
+}
+
+function openPastedRequest(parsed: ParsedRequestCode) {
+  const { request } = parsed;
+  const existingTab = tabs.value.find(
+    (tab) =>
+      !tab.environmentId &&
+      !tab.flowId &&
+      tab.method === request.method &&
+      comparableUrl(tab) === comparableUrl(request) &&
+      comparableBody(tab.reqBody) === comparableBody(request.reqBody) &&
+      JSON.stringify(comparableHeaders(tab)) ===
+        JSON.stringify(comparableHeaders(request)),
+  );
+  if (existingTab) {
+    activeTabId.value = existingTab.id;
+  } else {
+    addNewTab({
+      name: "Pasted Request",
+      workspaceId: activeWorkspaceId.value,
+      method: request.method,
+      url: request.url,
+      reqBody: request.reqBody,
+      headerParams: request.headerParams,
+      queryParams: request.queryParams,
+      auth: { type: "none" },
+    });
+  }
+  isPasteRequestModalOpen.value = false;
+}
+
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
@@ -443,6 +538,9 @@ onMounted(async () => {
       switch (event.payload) {
         case "native-menu:new-request":
           addNewTab();
+          break;
+        case "native-menu:paste-request":
+          isPasteRequestModalOpen.value = true;
           break;
         case "native-menu:close-request":
           closeTab(activeTabId.value);
@@ -679,6 +777,7 @@ watch(
       @delete-history="removeHistoryItem"
       @clear-history="clearHistory"
       @new-tab="addNewTab()"
+      @paste-request="isPasteRequestModalOpen = true"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
       @open="openRequestFile(openRequestFromFile, true)"
@@ -751,6 +850,7 @@ watch(
           @close-other-tabs="closeTabsExcept"
           @close-tabs-left="closeTabsToLeft"
           @close-tabs-right="closeTabsToRight"
+          @close-all-tabs="closeAllTabs"
           @move-tab="moveTab"
           @reorder-tabs="reorderTabs"
           @save-tab="
@@ -833,6 +933,9 @@ watch(
           <ExportSidebar
             v-if="!activeTab.environmentId"
             :tab="activeTab"
+            :flow="activeFlowCode?.flow"
+            :flow-requests="activeFlowCode?.requests"
+            :missing-flow-request-ids="activeFlowCode?.missingRequestIds"
             :is-open="isSidebarOpen"
             :env-variables="activeEnvVariables"
             @close="isSidebarOpen = false"
@@ -924,6 +1027,12 @@ watch(
       :title="alertTitle"
       :message="alertMessage"
       @close="isAlertModalOpen = false"
+    />
+
+    <PasteRequestModal
+      :is-open="isPasteRequestModalOpen"
+      @close="isPasteRequestModalOpen = false"
+      @import="openPastedRequest"
     />
 
     <WindowResizeHandles />

@@ -2,13 +2,20 @@
 import { ref, computed } from "vue";
 import type { Tab } from "../../types/tab";
 import {
+  CODE_TARGETS,
   generateCodeSnippet,
+  generateFlowCodeSnippet,
+  type CodeRequest,
   type CodeLanguage,
 } from "../../utils/codeGenerators";
 import { useEnvironments } from "../../composables/useEnvironments";
+import type { Flow } from "../../types/flow";
 
 const props = defineProps<{
   tab: Tab;
+  flow?: Flow | null;
+  flowRequests?: CodeRequest[];
+  missingFlowRequestIds?: string[];
   isOpen: boolean;
   envVariables?: Record<string, string>;
 }>();
@@ -36,6 +43,15 @@ const currentEnvVariables = computed<Record<string, string>>(() => {
 });
 
 const selectedLang = ref<CodeLanguage>("curl");
+const targetGroups = computed(() => {
+  const groups = new Map<string, typeof CODE_TARGETS[number][]>();
+  for (const target of CODE_TARGETS) {
+    const options = groups.get(target.group) || [];
+    options.push(target);
+    groups.set(target.group, options);
+  }
+  return [...groups.entries()];
+});
 const copied = ref(false);
 const resolveVars = ref(false); // Alterna entre mostrar {{nome}} e os valores reais
 
@@ -54,6 +70,15 @@ function resolveVariable(str: string): string {
 
 const codeSnippet = computed(() => {
   const resolver = resolveVars.value ? resolveVariable : undefined;
+  if (props.flow) {
+    return generateFlowCodeSnippet(
+      props.flowRequests || [],
+      selectedLang.value,
+      resolver,
+      props.flow.name,
+      props.missingFlowRequestIds,
+    );
+  }
   return generateCodeSnippet(props.tab, selectedLang.value, resolver);
 });
 
@@ -101,10 +126,19 @@ async function copyToClipboard() {
         <div class="lang-selector">
           <label for="lang-select">Language / Library:</label>
           <select id="lang-select" v-model="selectedLang" class="select-input">
-            <option value="curl">cURL</option>
-            <option value="fetch">JavaScript (Fetch)</option>
-            <option value="axios">JavaScript (Axios)</option>
-            <option value="python">Python (Requests)</option>
+            <optgroup
+              v-for="[group, targets] in targetGroups"
+              :key="group"
+              :label="group"
+            >
+              <option
+                v-for="target in targets"
+                :key="target.value"
+                :value="target.value"
+              >
+                {{ target.label }}
+              </option>
+            </optgroup>
           </select>
         </div>
 

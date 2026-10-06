@@ -77,6 +77,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: "new-tab"): void;
+  (e: "paste-request"): void;
   (e: "close-tab"): void;
   (e: "close-all-tabs"): void;
   (e: "open"): void;
@@ -344,6 +345,15 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("file.newRequest") }}</span>
               <span class="menu-shortcut">Cmd/Ctrl+N</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('paste-request'))"
+            >
+              <span class="menu-icon"><PhBracketsCurly :size="18"></PhBracketsCurly></span>
+              <span>{{ t("file.pasteRequest") }}</span>
+              <span class="menu-shortcut">Cmd/Ctrl+Shift+V</span>
             </button>
             <button
               class="dropdown-item"

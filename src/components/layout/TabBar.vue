@@ -11,6 +11,9 @@ import {
 import type { Tab } from "../../types/tab";
 import { getCollectionColor } from "../../utils/collectionColors";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
+import { useI18n } from "../../i18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{
   tabs: Tab[];
@@ -25,6 +28,7 @@ const emit = defineEmits<{
   (e: "close-other-tabs", id: string): void;
   (e: "close-tabs-left", id: string): void;
   (e: "close-tabs-right", id: string): void;
+  (e: "close-all-tabs"): void;
   (
     e: "move-tab",
     id: string,
@@ -239,6 +243,11 @@ function handleCloseTabsRight() {
 function handleCloseTab() {
   if (!contextMenu.value.tabId) return;
   emit("close", contextMenu.value.tabId, new Event("context-menu-close"));
+  closeContextMenu();
+}
+
+function handleCloseAllTabs() {
+  emit("close-all-tabs");
   closeContextMenu();
 }
 
@@ -708,9 +717,23 @@ watch(
           </svg>
           <span>Close tab</span>
         </button>
+
+        <button
+          v-if="props.tabs.length"
+          class="context-menu-item"
+          @click="handleCloseAllTabs"
+        >
+          <svg class="context-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 5h16v2H4zm2 4h12v10H6zm3 2v6h2v-6zm4 0v6h2v-6z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>{{ t("tabs.closeAll") }}</span>
+        </button>
       </div>
 
-      <div class="tabs-right-actions">
+      <div v-if="activeTab && !activeTab.environmentId" class="tabs-right-actions">
         <button
           v-if="!activeTab?.environmentId"
           class="code-export-btn"

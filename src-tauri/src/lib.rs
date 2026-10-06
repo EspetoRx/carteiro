@@ -573,6 +573,10 @@ pub fn run() {
             let new_request = MenuItemBuilder::with_id("new-request", "New Request")
                 .accelerator("CmdOrCtrl+N")
                 .build(app)?;
+            let paste_request =
+                MenuItemBuilder::with_id("paste-request", "Paste Request from Code...")
+                    .accelerator("CmdOrCtrl+Shift+V")
+                    .build(app)?;
             let close_request = MenuItemBuilder::with_id("close-request", "Close Request")
                 .accelerator("CmdOrCtrl+W")
                 .build(app)?;
@@ -625,6 +629,7 @@ pub fn run() {
             let file_menu = SubmenuBuilder::with_id(app, "menu-file", "Requests")
                 .items(&[
                     &new_request,
+                    &paste_request,
                     &close_request,
                     &close_all,
                     &file_separator,
@@ -849,6 +854,7 @@ pub fn run() {
 
                 let event_name = match id {
                     "new-request" => "native-menu:new-request",
+                    "paste-request" => "native-menu:paste-request",
                     "close-request" => "native-menu:close-request",
                     "close-all-requests" => "native-menu:close-all-requests",
                     "open-request" => "native-menu:open-request",
