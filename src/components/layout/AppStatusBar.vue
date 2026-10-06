@@ -5,6 +5,8 @@ import {
   fileSessions as allFileSessions,
   setFileSessionAutoSave,
   saveFileSessionNow,
+  closeFileSession,
+  type FileSessionView,
 } from "../../composables/useFileSessions";
 import { computed, ref, onMounted, onUnmounted } from "vue";
 import {
@@ -22,6 +24,7 @@ import {
   PhMemory,
   PhDatabase,
   PhFiles,
+  PhX,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
 
@@ -72,6 +75,11 @@ const isFooterEnvMenuOpen = ref(false);
 const isFileSessionsMenuOpen = ref(false);
 const isThemeMenuOpen = ref(false);
 const isLangMenuOpen = ref(false);
+const fileClosePrompt = ref<{
+  session: FileSessionView;
+  step: "save" | "memory";
+  error: string;
+} | null>(null);
 
 function closeFooterMenus() {
   isFooterWorkspaceMenuOpen.value = false;
@@ -114,6 +122,37 @@ function toggleLangMenu(event: MouseEvent) {
   const next = !isLangMenuOpen.value;
   closeFooterMenus();
   isLangMenuOpen.value = next;
+}
+
+function requestCloseFileSession(session: FileSessionView) {
+  if (["reading", "pending", "writing"].includes(session.operation)) return;
+  fileClosePrompt.value = {
+    session,
+    step: session.dirty ? "save" : "memory",
+    error: "",
+  };
+}
+
+async function saveFileBeforeClose() {
+  const prompt = fileClosePrompt.value;
+  if (!prompt) return;
+  const saved = await saveFileSessionNow(prompt.session.id);
+  if (saved) {
+    prompt.step = "memory";
+    prompt.error = "";
+  } else {
+    prompt.error = t("file.closeSaveFailed");
+  }
+}
+
+function closeFileFromMemory(removeFromMemory: boolean) {
+  const prompt = fileClosePrompt.value;
+  if (!prompt) return;
+  if (!closeFileSession(prompt.session.id, removeFromMemory)) {
+    prompt.error = t("file.closeRemoveFailed");
+    return;
+  }
+  fileClosePrompt.value = null;
 }
 
 function handleDocumentClick(event: MouseEvent) {
@@ -243,23 +282,38 @@ onUnmounted(() => {
             "
             @click.stop="setFileSessionAutoSave(session.id, !session.autoSave)"
           >
-            <span v-if="!session.autoSave" aria-hidden="true"
-              ><PhFloppyDisk :size="18" weight="regular"></PhFloppyDisk
-            ></span>
+            <PhFloppyDisk
+              v-if="!session.autoSave"
+              :size="16"
+              weight="regular"
+              aria-hidden="true"
+            />
             {{ t("file.autoSave") }}: {{ session.autoSave ? "ON" : "OFF" }}
           </button>
-          <button
-            v-if="!session.autoSave"
-            type="button"
-            class="file-session-entry__autosave"
-            :title="t('file.saveNow', { name: session.name })"
-            :disabled="session.operation === 'writing'"
-            @click.stop="saveFileSessionNow(session.id)"
-          >
-            <span aria-hidden="true"
-              ><PhFloppyDisk :size="18" weight="regular"></PhFloppyDisk
-            ></span>
-          </button>
+          <span class="file-session-entry__actions">
+            <button
+              v-if="!session.autoSave"
+              type="button"
+              class="file-session-entry__autosave file-session-entry__save-now"
+              :title="t('file.saveNow', { name: session.name })"
+              :disabled="session.operation === 'writing'"
+              @click.stop="saveFileSessionNow(session.id)"
+            >
+              <PhFloppyDisk :size="16" weight="regular" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="file-session-entry__close"
+              :title="t('file.closeFile', { name: session.name })"
+              :aria-label="t('file.closeFile', { name: session.name })"
+              :disabled="
+                ['reading', 'pending', 'writing'].includes(session.operation)
+              "
+              @click.stop="requestCloseFileSession(session)"
+            >
+              <PhX :size="16" weight="bold" />
+            </button>
+          </span>
         </div>
       </div>
     </span>
@@ -591,6 +645,92 @@ onUnmounted(() => {
         </button>
       </div>
     </span>
+
+    <div
+      v-if="fileClosePrompt"
+      class="file-close-overlay"
+      role="presentation"
+      @click.self="fileClosePrompt = null"
+    >
+      <section
+        class="file-close-dialog"
+        role="dialog"
+        aria-modal="true"
+        :aria-labelledby="'file-close-title'"
+      >
+        <h2 id="file-close-title">{{ t("file.closeTitle") }}</h2>
+        <p v-if="fileClosePrompt.step === 'save'">
+          {{
+            t("file.closeSavePrompt", {
+              name: fileClosePrompt.session.name,
+            })
+          }}
+        </p>
+        <p v-else>
+          {{
+            t("file.closeMemoryPrompt", {
+              name: fileClosePrompt.session.name,
+            })
+          }}
+        </p>
+        <p
+          v-if="fileClosePrompt.error"
+          class="file-close-dialog__error"
+          role="alert"
+        >
+          {{ fileClosePrompt.error }}
+        </p>
+        <div class="file-close-dialog__actions">
+          <template v-if="fileClosePrompt.step === 'save'">
+            <button
+              type="button"
+              class="save-choice-secondary"
+              @click="fileClosePrompt = null"
+            >
+              {{ t("common.cancel") }}
+            </button>
+            <button
+              type="button"
+              class="save-choice-secondary"
+              @click="fileClosePrompt.step = 'memory'"
+            >
+              {{ t("file.closeWithoutSaving") }}
+            </button>
+            <button
+              type="button"
+              class="save-choice-primary"
+              :disabled="fileClosePrompt.session.operation === 'writing'"
+              @click="saveFileBeforeClose"
+            >
+              {{ t("file.closeSaveChanges") }}
+            </button>
+          </template>
+          <template v-else>
+            <button
+              type="button"
+              class="save-choice-secondary"
+              @click="fileClosePrompt = null"
+            >
+              {{ t("common.cancel") }}
+            </button>
+            <button
+              type="button"
+              class="save-choice-secondary file-close-dialog__remove"
+              @click="closeFileFromMemory(true)"
+            >
+              {{ t("file.removeFromMemory") }}
+            </button>
+            <button
+              type="button"
+              class="save-choice-primary"
+              @click="closeFileFromMemory(false)"
+            >
+              {{ t("file.keepInMemory") }}
+            </button>
+          </template>
+        </div>
+      </section>
+    </div>
   </footer>
 </template>
 
@@ -708,11 +848,104 @@ onUnmounted(() => {
   color: #b8b8b8;
   font-size: 10px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 16px;
+}
+
+.file-session-entry__actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
 }
 
 .file-session-entry__autosave--on {
   border-color: #3fb950;
   color: #3fb950;
+}
+
+.file-session-entry__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: transparent;
+  color: #b8b8b8;
+  cursor: pointer;
+}
+
+.file-session-entry__close:hover:not(:disabled) {
+  border-color: #e06c75;
+  color: #e06c75;
+}
+
+.file-session-entry__close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.file-close-overlay {
+  position: fixed;
+  z-index: 10001;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.file-close-dialog {
+  width: min(460px, 100%);
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.38);
+}
+
+.file-close-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.file-close-dialog p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.file-close-dialog .file-close-dialog__error {
+  margin-top: 10px;
+  color: #e06c75;
+}
+
+.file-close-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.file-close-dialog__actions button {
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.file-close-dialog__remove {
+  border-color: rgba(224, 108, 117, 0.55) !important;
+  color: #e06c75 !important;
 }
 
 @keyframes file-status-pulse {

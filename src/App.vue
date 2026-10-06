@@ -274,6 +274,8 @@ const {
   handleWorkspaceImport,
 } = useWorkspaceFileHandler({
   workspaces,
+  tabs,
+  closeTab,
   activeWorkspaceId,
   environments,
   activeEnvId,
@@ -399,6 +401,34 @@ function openEnvironmentVariables(environmentId: string) {
   });
 }
 
+function closeEnvironmentVariableTabs() {
+  tabs.value
+    .filter((tab) => Boolean(tab.environmentId))
+    .forEach((tab) => closeTab(tab.id));
+}
+
+function selectEnvironment(environmentId: string) {
+  globalActiveEnvId.value = environmentId;
+  activeEnvId.value = environmentId;
+}
+
+function changeEnvironment(step: 1 | -1) {
+  cycleEnvironment(step);
+}
+
+watch(
+  globalActiveEnvId,
+  (environmentId, previousEnvironmentId) => {
+    if (
+      previousEnvironmentId !== undefined &&
+      environmentId !== previousEnvironmentId
+    ) {
+      closeEnvironmentVariableTabs();
+    }
+  },
+  { flush: "sync" },
+);
+
 onMounted(async () => {
   window.addEventListener("keydown", handleLinuxMenuShortcut);
   window.addEventListener("resize", closeSidebarOnCompactViewport);
@@ -474,10 +504,10 @@ onMounted(async () => {
           exportActiveEnvironment();
           break;
         case "native-menu:next-environment":
-          cycleEnvironment(1);
+          changeEnvironment(1);
           break;
         case "native-menu:previous-environment":
-          cycleEnvironment(-1);
+          changeEnvironment(-1);
           break;
         case "native-menu:delete-active-environment":
           openDeleteActive();
@@ -623,7 +653,7 @@ watch(
       :active-workspace-id="activeWorkspaceId"
       :environments="globalEnvironments"
       :active-env-id="globalActiveEnvId"
-      @select-env="globalActiveEnvId = $event"
+      @select-env="selectEnvironment"
       @create-env="openModal('create')"
       @add-variable="openModal('add-variable')"
       @import-env="importEnvironmentFromFile"
@@ -631,8 +661,8 @@ watch(
       @export-env="exportEnvironmentById"
       @delete-active-env="openDeleteActive"
       @delete-env="openDeleteById"
-      @next-env="cycleEnvironment(1)"
-      @previous-env="cycleEnvironment(-1)"
+      @next-env="changeEnvironment(1)"
+      @previous-env="changeEnvironment(-1)"
       :flows="flows"
       :history="history"
       @create-flow="createFlow"
@@ -695,7 +725,7 @@ watch(
         @create-request="handleCreateRequest"
         @open-request="onOpenSavedRequest"
         @delete-request="handleDeleteRequest"
-        @select-env="activeEnvId = $event"
+        @select-env="selectEnvironment"
         @open-environment="openEnvironmentVariables"
         @open-flow="openFlow"
         @import-workspace="handleWorkspaceImport"
@@ -805,7 +835,7 @@ watch(
       :active-environment-name="activeEnvironment?.name || t('status.default')"
       :environments="globalEnvironments"
       :active-env-id="globalActiveEnvId"
-      @select-env="globalActiveEnvId = $event"
+      @select-env="selectEnvironment"
       :tab-count="tabs.length"
       :memory-usage="memoryUsage"
       :cpu-usage="cpuUsage"

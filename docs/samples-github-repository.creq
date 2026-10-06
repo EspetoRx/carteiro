@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T00:00:00.000Z",
+  "name": "GitHub API - Consultar repositorio",
+  "request": {
+    "name": "GitHub API - Consultar repositorio",
+    "method": "GET",
+    "url": "https://api.github.com/repos/{{githubOwner}}/{{githubRepo}}",
+    "queryParams": [],
+    "headerParams": [
+      { "id": "accept", "key": "Accept", "value": "application/vnd.github+json", "enabled": true, "show": true }
+    ],
+    "auth": { "type": "none" },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": ""
+  }
+}

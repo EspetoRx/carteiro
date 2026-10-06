@@ -29,12 +29,13 @@ export function registerEnvironmentFileSession(
   path: string,
   autoSave: boolean,
 ) {
-  const { environments } = useEnvironments();
+  const { environments, deleteEnvironment } = useEnvironments();
   registerFileSession({
     id: `environment:${environment.id}`,
     path,
     kind: "environment",
     autoSave,
+    removeFromMemory: () => deleteEnvironment(environment.id),
     source: () => environments.value.find((item) => item.id === environment.id),
     serialize: () =>
       JSON.stringify(

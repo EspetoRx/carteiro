@@ -13,6 +13,7 @@ export function registerFlowFileSession(
   flow: Flow,
   path: string,
   autoSave: boolean,
+  removeFromMemory?: () => boolean | void,
 ) {
   registerFileSession({
     id: `flow:${path}`,
@@ -20,6 +21,7 @@ export function registerFlowFileSession(
     kind: "flow",
     ownerId: flow.id,
     autoSave,
+    removeFromMemory,
     source: () => flow,
     serialize: () => JSON.stringify(flow, null, 2),
   });

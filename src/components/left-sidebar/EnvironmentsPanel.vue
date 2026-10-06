@@ -23,8 +23,8 @@ const emit = defineEmits<{
 const { environments, activeEnvId } = useEnvironments();
 
 function handleSelectEnv(id: string) {
-  activeEnvId.value = id;
   emit("select-env", id);
+  activeEnvId.value = id;
 }
 
 const isAddVariableTouched = ref(false);

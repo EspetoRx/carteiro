@@ -32,6 +32,7 @@ interface RegisteredSession {
   schedule?: (delay?: number) => void;
   isOpen?: () => boolean;
   ownerId?: string;
+  removeFromMemory?: () => boolean | void;
   saveNow?: () => Promise<void>;
   revision: number;
   writing: boolean;
@@ -88,9 +89,20 @@ export function setFileSessionAutoSave(id: string, enabled: boolean) {
 
 export async function saveFileSessionNow(id: string) {
   const session = registeredSessions.get(id);
-  if (!session || session.view.transient) return;
+  if (!session || session.view.transient) return false;
   if (session.timeout) clearTimeout(session.timeout);
   await session.saveNow?.();
+  return !session.view.dirty && session.view.operation !== "error";
+}
+
+export function closeFileSession(id: string, removeFromMemory: boolean) {
+  const session = registeredSessions.get(id);
+  if (!session || session.view.transient) return false;
+  if (removeFromMemory && session.removeFromMemory?.() === false) {
+    return false;
+  }
+  unregisterFileSession(id);
+  return true;
 }
 
 export function unregisterFileSession(id: string) {
@@ -199,6 +211,7 @@ export function registerFileSession(options: {
   serialize: () => string;
   isOpen?: () => boolean;
   ownerId?: string;
+  removeFromMemory?: () => boolean | void;
 }) {
   const previous = registeredSessions.get(options.id);
   if (previous) {
@@ -302,5 +315,6 @@ export function registerFileSession(options: {
   session.schedule = scheduleWrite;
   session.isOpen = options.isOpen;
   session.ownerId = options.ownerId;
+  session.removeFromMemory = options.removeFromMemory;
   session.saveNow = () => writeSession(true);
 }

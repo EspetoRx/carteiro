@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
+import { isTauri } from "@tauri-apps/api/core";
 import { documentationPages } from "../../docs/content";
 import type { DocumentationSection } from "../../docs/content/types";
 import { documentationPageTranslations } from "../../docs/content/translations";
@@ -12,7 +13,7 @@ const emit = defineEmits<{ (event: "close"): void }>();
 const { t, locale } = useI18n();
 const searchQuery = ref("");
 const activePageId = ref(documentationPages[0]?.id || "");
-const testWorkspaceDownloads = [
+const documentationDownloads = [
   {
     label: "docs.testsDownloads.httpMethods",
     href: new URL("../../../docs/http-methods-test-workspace.cwsk", import.meta.url)
@@ -39,7 +40,175 @@ const testWorkspaceDownloads = [
       .href,
     fileName: "response-file-tests.cwsk",
   },
+  {
+    label: "docs.downloads.jsonPlaceholder",
+    href: new URL(
+      "../../../docs/samples-jsonplaceholder-post.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-jsonplaceholder-post.creq",
+  },
+  {
+    label: "docs.downloads.httpbin",
+    href: new URL(
+      "../../../docs/samples-httpbin-get.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-httpbin-get.creq",
+  },
+  {
+    label: "docs.downloads.postmanEcho",
+    href: new URL(
+      "../../../docs/samples-postman-echo-post.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-postman-echo-post.creq",
+  },
+  {
+    label: "docs.downloads.dummyJson",
+    href: new URL(
+      "../../../docs/samples-dummyjson-product.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-dummyjson-product.creq",
+  },
+  {
+    label: "docs.downloads.github",
+    href: new URL(
+      "../../../docs/samples-github-repository.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-github-repository.creq",
+  },
+  {
+    label: "docs.downloads.openMeteo",
+    href: new URL(
+      "../../../docs/samples-open-meteo-current.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-open-meteo-current.creq",
+  },
+  {
+    label: "docs.downloads.dogCeo",
+    href: new URL(
+      "../../../docs/samples-dog-ceo-random-image.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-dog-ceo-random-image.creq",
+  },
+  {
+    label: "docs.downloads.agify",
+    href: new URL(
+      "../../../docs/samples-agify-name-age.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-agify-name-age.creq",
+  },
+  {
+    label: "docs.downloads.pokeApi",
+    href: new URL(
+      "../../../docs/samples-pokeapi-pokemon.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-pokeapi-pokemon.creq",
+  },
+  {
+    label: "docs.downloads.catFact",
+    href: new URL(
+      "../../../docs/samples-catfact-random.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-catfact-random.creq",
+  },
+  {
+    label: "docs.downloads.environment",
+    href: new URL(
+      "../../../docs/samples-public-apis.cenv",
+      import.meta.url,
+    ).href,
+    fileName: "samples-public-apis.cenv",
+  },
 ];
+
+type BrowserSaveFileHandle = {
+  createWritable(): Promise<{
+    write(data: string): Promise<void>;
+    close(): Promise<void>;
+  }>;
+};
+
+type WindowWithSavePicker = Window & {
+  showSaveFilePicker?: (options: {
+    suggestedName: string;
+    types: {
+      description: string;
+      accept: Record<string, string[]>;
+    }[];
+  }) => Promise<BrowserSaveFileHandle>;
+};
+
+async function downloadDocumentationFile(
+  download: (typeof documentationDownloads)[number],
+) {
+  const extension = download.fileName.split(".").pop() || "json";
+  const description =
+    extension === "cwsk"
+      ? "Carteiro Workspace"
+      : extension === "creq"
+        ? "Carteiro Request"
+        : "Carteiro Environment";
+
+  try {
+    if (isTauri()) {
+      const { save } = await import("@tauri-apps/plugin-dialog");
+      const filePath = await save({
+        defaultPath: download.fileName,
+        filters: [{ name: description, extensions: [extension] }],
+      });
+      if (!filePath) return;
+
+      const response = await fetch(download.href);
+      if (!response.ok) {
+        throw new Error(
+          `Unable to load documentation file (${response.status}).`,
+        );
+      }
+      const contents = await response.text();
+      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+      await writeTextFile(filePath, contents);
+      return;
+    }
+
+    const browserWindow = window as WindowWithSavePicker;
+    if (browserWindow.showSaveFilePicker) {
+      const fileHandle = await browserWindow.showSaveFilePicker({
+        suggestedName: download.fileName,
+        types: [
+          {
+            description,
+            accept: { "application/json": [`.${extension}`] },
+          },
+        ],
+      });
+      const response = await fetch(download.href);
+      if (!response.ok) {
+        throw new Error(
+          `Unable to load documentation file (${response.status}).`,
+        );
+      }
+      const writable = await fileHandle.createWritable();
+      await writable.write(await response.text());
+      await writable.close();
+      return;
+    }
+
+    throw new Error("A save dialog is not available in this browser.");
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    console.error("Unable to download documentation file.", error);
+    window.alert(t("docs.downloadError"));
+  }
+}
 
 const localizedDocumentationPages = computed(() =>
   documentationPages.map((sourcePage) => {
@@ -74,7 +243,7 @@ function searchableText(
         ? [
             t("docs.testsDownloadsTitle"),
             t("docs.testsDownloadsDescription"),
-            ...testWorkspaceDownloads.map((download) => t(download.label)),
+            ...documentationDownloads.map((download) => t(download.label)),
           ]
         : []),
     ]),
@@ -301,12 +470,16 @@ function pageHasSectionContent(section: DocumentationSection) {
             <p>{{ t("docs.testsDownloadsDescription") }}</p>
             <ul>
               <li
-                v-for="download in testWorkspaceDownloads"
+                v-for="download in documentationDownloads"
                 :key="download.fileName"
               >
-                <a :href="download.href" :download="download.fileName">
+                <button
+                  type="button"
+                  class="docs-download-link"
+                  @click="downloadDocumentationFile(download)"
+                >
                   {{ t(download.label) }}
-                </a>
+                </button>
                 <code>docs/{{ download.fileName }}</code>
               </li>
             </ul>
@@ -365,12 +538,17 @@ function pageHasSectionContent(section: DocumentationSection) {
   padding-left: 20px;
 }
 
-.docs-test-downloads a {
+.docs-test-downloads .docs-download-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--accent-color, #67bbce);
+  cursor: pointer;
+  font: inherit;
   text-decoration: none;
 }
 
-.docs-test-downloads a:hover {
+.docs-test-downloads .docs-download-link:hover {
   text-decoration: underline;
 }
 

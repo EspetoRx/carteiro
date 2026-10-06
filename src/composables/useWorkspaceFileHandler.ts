@@ -1,15 +1,19 @@
 import type { ComputedRef, Ref } from "vue";
 import type { Environment, Workspace } from "../types/sidebar";
+import type { Tab } from "../types/tab";
 import {
   askFileAutoSave,
   performFileOperation,
   rejectIfFileAlreadyOpen,
+  unregisterFileSessionsByOwner,
 } from "./useFileSessions";
 import { registerWorkspaceFileSession } from "./useWorkspaceFileSession";
 import { useEnvironments } from "./useEnvironments";
 
 interface WorkspaceFileHandlerOptions {
   workspaces: Ref<Workspace[]>;
+  tabs: Ref<Tab[]>;
+  closeTab: (tabId: string) => void;
   activeWorkspaceId: Ref<string>;
   environments: ComputedRef<Environment[]>;
   activeEnvId: ComputedRef<string>;
@@ -29,6 +33,8 @@ interface WorkspaceFileHandlerOptions {
 
 export function useWorkspaceFileHandler({
   workspaces,
+  tabs,
+  closeTab,
   activeWorkspaceId,
   environments,
   activeEnvId,
@@ -148,6 +154,7 @@ export function useWorkspaceFileHandler({
           importedWorkspace,
           selectedPath,
           await askFileAutoSave(selectedPath),
+          () => removeWorkspaceFromMemory(importedWorkspace.id),
         );
       }
     } catch (err: any) {
@@ -218,8 +225,27 @@ export function useWorkspaceFileHandler({
         registeredWorkspace,
         sourceFile.path,
         sourceFile.autoSave,
+        () => removeWorkspaceFromMemory(registeredWorkspace.id),
       );
     }
+  }
+
+  function removeWorkspaceFromMemory(workspaceId: string) {
+    const workspace = workspaces.value.find((item) => item.id === workspaceId);
+    if (!workspace || workspaces.value.length <= 1) return false;
+    tabs.value
+      .filter((tab) => tab.workspaceId === workspaceId)
+      .forEach((tab) => closeTab(tab.id));
+    workspace.flows?.forEach((flow) =>
+      unregisterFileSessionsByOwner(flow.id),
+    );
+    workspaces.value = workspaces.value.filter(
+      (workspace) => workspace.id !== workspaceId,
+    );
+    if (activeWorkspaceId.value === workspaceId) {
+      activeWorkspaceId.value = workspaces.value[0].id;
+    }
+    return true;
   }
 
   return {

@@ -159,8 +159,13 @@ export function useAppState() {
 
   const { clearHistory, removeHistoryItem } = useHistory();
   const { history, handleSend } = useHttpSender();
-  const { saveRequestToFile, saveMultipleRequestsToFile, openRequestFile } =
-    useFileOperations();
+  const {
+    saveRequestToFile,
+    saveMultipleRequestsToFile,
+    openRequestFile,
+  } = useFileOperations({
+    removeTabsFromMemory: (tabIds) => tabIds.forEach(closeTab),
+  });
 
   const isSidebarOpen = ref(false);
   const isLeftSidebarOpen = ref(true);

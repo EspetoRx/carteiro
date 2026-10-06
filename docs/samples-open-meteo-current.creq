@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T00:00:00.000Z",
+  "name": "Open-Meteo - Previsao atual",
+  "request": {
+    "name": "Open-Meteo - Previsao atual",
+    "method": "GET",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "queryParams": [
+      { "id": "latitude", "key": "latitude", "value": "{{latitude}}", "enabled": true },
+      { "id": "longitude", "key": "longitude", "value": "{{longitude}}", "enabled": true },
+      { "id": "current", "key": "current", "value": "temperature_2m,wind_speed_10m", "enabled": true }
+    ],
+    "headerParams": [],
+    "auth": { "type": "none" },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": ""
+  }
+}

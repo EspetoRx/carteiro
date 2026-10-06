@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T00:00:00.000Z",
+  "name": "httpbin - Consultar parametros",
+  "request": {
+    "name": "httpbin - Consultar parametros",
+    "method": "GET",
+    "url": "{{httpbinBaseUrl}}/get",
+    "queryParams": [
+      { "id": "source", "key": "source", "value": "{{source}}", "enabled": true },
+      { "id": "sample", "key": "sample", "value": "carteiro", "enabled": true }
+    ],
+    "headerParams": [],
+    "auth": { "type": "none" },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": ""
+  }
+}

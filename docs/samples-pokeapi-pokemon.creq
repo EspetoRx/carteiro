@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T00:00:00.000Z",
+  "name": "PokéAPI - Consultar Pokémon",
+  "request": {
+    "name": "PokéAPI - Consultar Pokémon",
+    "method": "GET",
+    "url": "https://pokeapi.co/api/v2/pokemon/{{pokemonName}}",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": { "type": "none" },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": ""
+  }
+}
