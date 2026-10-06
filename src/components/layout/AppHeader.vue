@@ -26,6 +26,8 @@ import {
   PhPlay,
   PhClock,
   PhEye,
+  PhMinus,
+  PhSquare,
   PhBracketsSquare,
   PhPaintRoller,
   PhMoon,
@@ -40,6 +42,12 @@ import { Icon } from "@iconify/vue";
 
 const { t, locale, locales, setLocale } = useI18n();
 const isLanguageOpen = ref(false);
+const platform = (() => {
+  const value = navigator.platform.toLowerCase();
+  if (value.startsWith("mac")) return "macos";
+  if (value.startsWith("win")) return "windows";
+  return "linux";
+})();
 
 const props = withDefaults(
   defineProps<{
@@ -106,6 +114,8 @@ const emit = defineEmits<{
 const openMenu = ref<string | null>(null);
 const isAppearanceOpen = ref(false);
 const openEnvSubmenu = ref<string | null>(null);
+const isMaximized = ref(false);
+let isChangingWindowSize = false;
 
 function toggleEnvSubmenu(name: string) {
   openEnvSubmenu.value = openEnvSubmenu.value === name ? null : name;
@@ -182,6 +192,49 @@ async function toggleFullScreen() {
   }
 }
 
+async function minimizeWindow() {
+  try {
+    await getCurrentWindow().minimize();
+  } catch (error) {
+    console.error("Unable to minimize the application window.", error);
+  }
+}
+
+async function startWindowDragging(event: MouseEvent) {
+  if (event.button !== 0) return;
+
+  try {
+    await getCurrentWindow().startDragging();
+  } catch (error) {
+    console.error("Unable to drag the application window.", error);
+  }
+}
+
+async function toggleMaximizeWindow() {
+  if (isChangingWindowSize) return;
+  isChangingWindowSize = true;
+
+  try {
+    const appWindow = getCurrentWindow();
+    const shouldMaximize = !(await appWindow.isMaximized());
+    if (shouldMaximize) await appWindow.maximize();
+    else await appWindow.unmaximize();
+    isMaximized.value = shouldMaximize;
+  } catch (error) {
+    console.error("Unable to toggle the application window size.", error);
+  } finally {
+    isChangingWindowSize = false;
+  }
+}
+
+async function closeWindow() {
+  try {
+    await getCurrentWindow().close();
+  } catch (error) {
+    console.error("Unable to close the application window.", error);
+  }
+}
+
 async function quitCarteiro() {
   try {
     await invoke("quit_application");
@@ -200,7 +253,7 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
 </script>
 
 <template>
-  <header class="app-header">
+  <header class="app-header" :class="`platform-${platform}`">
     <div class="header-left">
       <div class="app-menu app-brand-menu">
         <button
@@ -828,16 +881,14 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
       </nav>
     </div>
 
-    <!-- Botão de Seleção de Workspace robusto e alinhado à direita -->
     <div
-      class="header-right"
-      style="
-        margin-left: auto;
-        display: flex;
-        align-items: center;
-        padding-right: 12px;
-      "
-    >
+      class="titlebar-drag-region"
+      @mousedown.left="startWindowDragging"
+      @dblclick.prevent.stop="toggleMaximizeWindow"
+    ></div>
+
+    <!-- Botão de Seleção de Workspace robusto e alinhado à direita -->
+    <div class="header-right">
       <div class="app-menu workspace-selector-menu" style="margin-right: 8px">
         <button
           class="real-action-button"
@@ -917,6 +968,37 @@ onUnmounted(() => document.removeEventListener("click", handleDocumentClick));
           </button>
         </div>
       </div>
+
+    </div>
+
+    <div class="window-controls" aria-label="Window controls">
+      <button
+        class="window-control window-control-minimize"
+        type="button"
+        aria-label="Minimize window"
+        title="Minimize"
+        @click="minimizeWindow"
+      >
+        <PhMinus :size="16" />
+      </button>
+      <button
+        class="window-control window-control-maximize"
+        type="button"
+        :aria-label="isMaximized ? 'Restore window' : 'Maximize window'"
+        :title="isMaximized ? 'Restore' : 'Maximize'"
+        @click="toggleMaximizeWindow"
+      >
+        <PhSquare :size="13" />
+      </button>
+      <button
+        class="window-control window-control-close"
+        type="button"
+        aria-label="Close window"
+        title="Close"
+        @click="closeWindow"
+      >
+        <PhX :size="16" />
+      </button>
     </div>
   </header>
 </template>

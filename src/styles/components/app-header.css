@@ -1,5 +1,7 @@
 .app-header {
-  padding: 8px 16px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 6px 10px 6px 16px;
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
   display: flex;
@@ -11,6 +13,24 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  flex: 0 0 auto;
+  order: 0;
+}
+
+.titlebar-drag-region {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 12px;
+  cursor: default;
+  user-select: none;
+  order: 1;
+}
+
+.header-right {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  order: 2;
 }
 
 .app-menu-bar {
@@ -334,4 +354,93 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  margin-left: 12px;
+  -webkit-app-region: no-drag;
+  order: 3;
+}
+
+.window-control {
+  display: inline-flex;
+  width: 32px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.platform-windows .window-control:hover {
+  background: rgba(128, 128, 128, 0.2);
+  color: var(--text-main);
+}
+
+.platform-windows .window-control-close:hover {
+  background: #dc2626;
+  color: white;
+}
+
+.platform-linux .window-control {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.platform-linux .window-control:hover {
+  background: rgba(128, 128, 128, 0.18);
+  color: var(--text-main);
+}
+
+.platform-linux .window-control-close:hover {
+  background: #dc2626;
+  color: white;
+}
+
+.platform-macos .window-controls {
+  order: -1;
+  gap: 8px;
+  margin: 0 12px 0 2px;
+}
+
+.platform-macos .window-control {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  color: transparent;
+}
+
+.platform-macos .window-control svg {
+  opacity: 0;
+  width: 8px;
+  height: 8px;
+}
+
+.platform-macos .window-controls:hover .window-control svg {
+  opacity: 1;
+}
+
+.platform-macos .window-control-minimize {
+  background: #febc2e;
+}
+
+.platform-macos .window-control-maximize {
+  background: #28c840;
+}
+
+.platform-macos .window-control-close {
+  order: -1;
+  background: #ff5f57;
+}
+
+.platform-macos .window-control:hover {
+  filter: brightness(0.92);
+  color: #4d1a17;
 }
