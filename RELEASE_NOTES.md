@@ -1,4 +1,4 @@
-# Carteiro 1.0.2
+# Carteiro 1.0.3
 
 Cliente desktop para criar, enviar e organizar requisições HTTP, construído com Vue 3 e Tauri 2.
 
@@ -9,7 +9,7 @@ Cliente desktop para criar, enviar e organizar requisições HTTP, construído c
 - Arraste da janela pela área livre do cabeçalho e maximização/restauração por duplo clique.
 - Remoção da barra nativa da janela, com ajustes específicos para manter esse comportamento no Linux.
 - Fundo da janela sincronizado com os temas claro, escuro e do sistema, evitando diferenças de cor ao maximizar.
-- Versão do aplicativo atualizada para 1.0.2 nos metadados, na interface e no User-Agent das requisições.
+- Versão do aplicativo atualizada para 1.0.3 nos metadados, na interface e no User-Agent das requisições.
 
 ## Funcionalidades
 
