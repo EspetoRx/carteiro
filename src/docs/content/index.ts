@@ -12,6 +12,7 @@ import codeSnippets from "./code-snippets";
 import preferences from "./preferences";
 import security from "./security";
 import troubleshooting from "./troubleshooting";
+import releaseNotes from "./release-notes";
 
 export const documentationPages = [
   overview,
@@ -28,4 +29,5 @@ export const documentationPages = [
   preferences,
   security,
   troubleshooting,
+  releaseNotes,
 ];

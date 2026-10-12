@@ -23,6 +23,43 @@ const page = (
 export const additionalDocumentationTranslations: Partial<
   Record<Locale, Record<string, LocalizedDocPage>>
 > = {
+  "pt-BR": {
+    "release-notes": page(
+      "Notas de versão",
+      "Referência",
+      "Resumo acumulado das novidades até a versão 1.0.5.",
+      ["versão", "atualizações", "release", "1.0.5"],
+      [
+        section("Versão 1.0.5 — 12 de outubro de 2026", [], [
+          "Redimensionamento dos painéis de Requisição e Resposta nos modos vertical e horizontal, com ajuste pelo teclado, restauração por duplo clique e persistência das proporções.",
+          "Redimensionamento do painel Terminal integrado, com ajuste das sessões de shell, restauração por duplo clique e persistência da altura.",
+          "Correções nas interações de redimensionamento com editores e conteúdo incorporado, além de ajuste visual do painel Terminal.",
+        ]),
+        section("Versão 1.0.4", [], [
+          "Adicionados os métodos HTTP OPTIONS, HEAD, TRACE e CONNECT, além de métodos personalizados.",
+          "Adicionados os temas Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.",
+          "Adicionado Terminal integrado ao aplicativo desktop, com sessões interativas de shell acessíveis pelo menu View e pela barra de status.",
+        ]),
+        section("Versão 1.0.3", [], [
+          "Adicionada barra de título integrada com controles de minimizar, maximizar/restaurar e fechar, adaptados a macOS, Windows e Linux.",
+          "Adicionados arraste da janela pelo cabeçalho e maximização/restauração por duplo clique.",
+          "Refinados o comportamento da janela e dos temas, incluindo sincronização do fundo e ajustes específicos para Linux.",
+        ]),
+        section("Versão 1.0.2", [], [
+          "Melhorias na seleção de workspaces e ambientes, edição e resolução de variáveis e responsividade do painel de requisição.",
+          "Adicionada criação de requests ao colar conteúdo; aprimoradas operações com arquivos e exemplos.",
+          "Refinados atalhos de teclado, visibilidade de modais, ações para fechar requests e detalhes da interface.",
+        ]),
+        section("Versão 1.0.1", [], [
+          "Introduzida barra de título integrada com controles de janela específicos por sistema operacional, arraste pelo cabeçalho e maximização/restauração por duplo clique.",
+          "Sincronizado o fundo da janela com o tema selecionado e ajustado o comportamento da janela sem moldura, incluindo refinamentos para Linux.",
+        ]),
+        section("Versão 1.0.0", [
+          "Primeira versão estável da série 1.x, reunindo o cliente HTTP desktop e seus recursos de workspaces, ambientes, histórico de requests e flows.",
+        ]),
+      ],
+    ),
+  },
   en: {
     responses: page(
       "Responses, previews, and files",
