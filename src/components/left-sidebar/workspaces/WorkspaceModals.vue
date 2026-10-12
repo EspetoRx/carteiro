@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { HttpMethod } from "../../../types/http";
 import { useI18n } from "../../../i18n";
+import HttpMethodSelect from "../../requests/HttpMethodSelect.vue";
 
 const { t } = useI18n();
 
@@ -83,22 +84,12 @@ const emit = defineEmits<{
     <!-- Input Inline Criar Requisição -->
     <div v-if="showNewRequestInput" class="inline-create-box">
       <div class="inline-create-row">
-        <select
-          :value="newRequestMethod"
-          @change="
-            emit(
-              'update:newRequestMethod',
-              ($event.target as HTMLSelectElement).value as HttpMethod,
-            )
+        <HttpMethodSelect
+          :model-value="newRequestMethod"
+          @update:model-value="
+            emit('update:newRequestMethod', $event)
           "
-          class="method-select"
-        >
-          <option value="GET">GET</option>
-          <option value="POST">POST</option>
-          <option value="PUT">PUT</option>
-          <option value="DELETE">DELETE</option>
-          <option value="PATCH">PATCH</option>
-        </select>
+        />
         <input
           type="text"
           :value="newRequestName"

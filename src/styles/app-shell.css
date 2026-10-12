@@ -1404,3 +1404,13 @@ html[data-theme-name] :is(
 html[data-theme-name] .tabs button.active {
   border-bottom-color: var(--accent-color);
 }
+
+html[data-theme="light"][data-theme-name] .request-bar .method-select:not(:focus) {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+html[data-theme="light"][data-theme-name] .request-bar .method-select:focus {
+  background-color: #ffffff !important;
+  border-color: var(--accent-color) !important;
+}

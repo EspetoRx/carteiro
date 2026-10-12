@@ -40,6 +40,7 @@ const en = {
   "docs.testsDownloadsDescription":
     "Choose any example to open a save dialog. The set includes 10 standalone .creq requests using public APIs, a .cenv environment for their shared variables, and .cwsk test workspaces.",
   "docs.testsDownloads.httpMethods": "HTTP methods and sequential flow",
+  "docs.testsDownloads.additionalMethods": "OPTIONS, HEAD, TRACE, CONNECT, and custom methods",
   "docs.testsDownloads.environment": "HTTP methods with environment variables",
   "docs.testsDownloads.cookieManager": "Cookie Manager test workspace",
   "docs.testsDownloads.responseFiles": "Response file tests",
@@ -67,6 +68,10 @@ const en = {
     "Could not find an HTTP or HTTPS URL in this code.",
   "request.pasteCode.cancel": "Cancel",
   "request.pasteCode.create": "Create request",
+  "request.method.select": "HTTP method",
+  "request.method.addCustom": "Add Custom...",
+  "request.method.custom": "Custom HTTP method",
+  "request.method.customPlaceholder": "Method",
   "file.closeRequest": "Close Request",
   "file.closeAll": "Close All Requests",
   "tabs.closeAll": "Close all tabs",

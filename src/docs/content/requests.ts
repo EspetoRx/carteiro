@@ -22,7 +22,7 @@ const page: DocumentationPage = {
       title: "Criar e enviar",
       steps: [
         "Use Requisições > Nova Requisição ou o botão de request vazio.",
-        "Selecione GET, POST, PUT, PATCH ou DELETE e informe a URL.",
+        "Selecione GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD, TRACE, CONNECT ou informe um método personalizado e a URL.",
         "Preencha Params e Headers quando necessário; os checkboxes controlam o envio de cada linha.",
         "Clique em Send. A barra de progresso e o painel Response exibem o resultado.",
       ],
@@ -30,7 +30,7 @@ const page: DocumentationPage = {
         kind: "note",
         title: "Métodos com body",
         content:
-          "POST, PUT, PATCH e DELETE podem enviar o body configurado. GET não envia body pelo fluxo normal do Carteiro.",
+          "POST, PUT, PATCH, DELETE, OPTIONS e métodos personalizados podem enviar body. GET, HEAD, TRACE e CONNECT não enviam body pelo fluxo normal do Carteiro.",
       },
     },
     {

@@ -8,6 +8,7 @@ import { useEnvironments } from "./useEnvironments";
 import { useHistory } from "./useHistory";
 import { applyAuth } from "../utils/requestAuth";
 import { useCookieJar } from "./useCookieJar";
+import { supportsRequestBody } from "../types/http";
 import {
   runPreRequestScript,
   runTests,
@@ -99,7 +100,7 @@ export function useFlowRunner() {
         url,
         method,
         headers,
-        body: ["POST", "PUT", "PATCH", "DELETE"].includes(method)
+        body: supportsRequestBody(method)
           ? resolveVariables(request.reqBody || "")
           : null,
         auth: authResult.digest,

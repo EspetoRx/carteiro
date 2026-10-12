@@ -41,6 +41,8 @@ const fr: Record<MessageKey, string> = {
   "docs.testsDownloadsDescription":
     "Choisissez un exemple pour ouvrir la boîte de dialogue d’enregistrement. L’ensemble comprend 10 requêtes .creq utilisant des API publiques, un environnement .cenv avec les variables partagées et des workspaces de test .cwsk.",
   "docs.testsDownloads.httpMethods": "Méthodes HTTP et flux séquentiel",
+  "docs.testsDownloads.additionalMethods":
+    "OPTIONS, HEAD, TRACE, CONNECT et méthodes personnalisées",
   "docs.testsDownloads.environment":
     "Méthodes HTTP avec variables d’environnement",
   "docs.testsDownloads.cookieManager": "Workspace de test du Cookie Manager",
@@ -71,6 +73,10 @@ const fr: Record<MessageKey, string> = {
     "Aucune URL HTTP ou HTTPS n’a été trouvée dans ce code.",
   "request.pasteCode.cancel": "Annuler",
   "request.pasteCode.create": "Créer la requête",
+  "request.method.select": "Méthode HTTP",
+  "request.method.addCustom": "Ajouter une méthode personnalisée...",
+  "request.method.custom": "Méthode HTTP personnalisée",
+  "request.method.customPlaceholder": "Méthode",
   "file.closeRequest": "Fermer la requête",
   "file.closeAll": "Fermer Toutes Les Requêtes",
   "tabs.closeAll": "Fermer tous les onglets",

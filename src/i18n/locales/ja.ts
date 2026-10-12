@@ -41,6 +41,8 @@ const ja: Record<MessageKey, string> = {
   "docs.testsDownloadsDescription":
     "サンプルを選ぶと保存ダイアログが開きます。公開 API を使う10個の .creq リクエスト、共有変数を含む .cenv 環境、テスト用 .cwsk ワークスペースを用意しています。",
   "docs.testsDownloads.httpMethods": "HTTP メソッドと順次フロー",
+  "docs.testsDownloads.additionalMethods":
+    "OPTIONS、HEAD、TRACE、CONNECT、カスタムメソッド",
   "docs.testsDownloads.environment": "環境変数を使った HTTP メソッド",
   "docs.testsDownloads.cookieManager": "Cookie Manager テスト用ワークスペース",
   "docs.testsDownloads.responseFiles": "レスポンスファイルのテスト",
@@ -68,6 +70,10 @@ const ja: Record<MessageKey, string> = {
     "コード内に HTTP または HTTPS URL が見つかりません。",
   "request.pasteCode.cancel": "キャンセル",
   "request.pasteCode.create": "リクエストを作成",
+  "request.method.select": "HTTP メソッド",
+  "request.method.addCustom": "カスタムを追加...",
+  "request.method.custom": "カスタム HTTP メソッド",
+  "request.method.customPlaceholder": "メソッド",
   "file.closeRequest": "リクエストを閉じる",
   "file.closeAll": "すべてのリクエストを閉じる",
   "tabs.closeAll": "すべてのタブを閉じる",

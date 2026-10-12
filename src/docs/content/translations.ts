@@ -604,7 +604,7 @@ export const documentationPageTranslations: Record<
           title: "Create and send",
           steps: [
             "Choose Requests > New Request or create a request from the empty state.",
-            "Select GET, POST, PUT, PATCH, or DELETE and enter a URL.",
+            "Select GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD, TRACE, CONNECT, or enter a custom method and URL.",
             "Fill Params and Headers; enabled checkboxes control what is sent.",
             "Click Send. Progress and the Response panel show the result.",
           ],
@@ -612,7 +612,7 @@ export const documentationPageTranslations: Record<
             kind: "note",
             title: "Methods with a body",
             content:
-              "POST, PUT, PATCH, and DELETE can send a configured body. GET does not send a body through the normal request path.",
+              "POST, PUT, PATCH, DELETE, OPTIONS, and custom methods can send a body. GET, HEAD, TRACE, and CONNECT do not send a body through the normal request path.",
           },
         },
         {
@@ -670,7 +670,7 @@ export const documentationPageTranslations: Record<
           title: "Crear y enviar",
           steps: [
             "Elige Solicitudes > Nueva solicitud o crea una desde el estado vacío.",
-            "Selecciona GET, POST, PUT, PATCH o DELETE e introduce una URL.",
+            "Selecciona GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD, TRACE, CONNECT o introduce un método personalizado y una URL.",
             "Completa Params y Headers; las casillas habilitadas controlan el envío.",
             "Pulsa Send. El progreso y Response muestran el resultado.",
           ],
@@ -678,7 +678,7 @@ export const documentationPageTranslations: Record<
             kind: "note",
             title: "Métodos con body",
             content:
-              "POST, PUT, PATCH y DELETE pueden enviar un body configurado. GET no envía body por el flujo normal.",
+              "POST, PUT, PATCH, DELETE, OPTIONS y los métodos personalizados pueden enviar body. GET, HEAD, TRACE y CONNECT no envían body por el flujo normal.",
           },
         },
         {
@@ -737,7 +737,7 @@ export const documentationPageTranslations: Record<
           title: "Créer et envoyer",
           steps: [
             "Choisissez Requêtes > Nouvelle requête ou créez-en une depuis l’écran vide.",
-            "Sélectionnez GET, POST, PUT, PATCH ou DELETE et saisissez une URL.",
+            "Sélectionnez GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD, TRACE, CONNECT ou saisissez une méthode personnalisée et une URL.",
             "Renseignez Params et Headers ; les cases activées définissent l’envoi.",
             "Cliquez sur Send. La progression et Response affichent le résultat.",
           ],
@@ -745,7 +745,7 @@ export const documentationPageTranslations: Record<
             kind: "note",
             title: "Méthodes avec body",
             content:
-              "POST, PUT, PATCH et DELETE peuvent envoyer un body configuré. GET n’envoie pas de body par le flux normal.",
+              "POST, PUT, PATCH, DELETE, OPTIONS et les méthodes personnalisées peuvent envoyer un body. GET, HEAD, TRACE et CONNECT n’envoient pas de body dans le flux normal.",
           },
         },
         {
@@ -803,7 +803,7 @@ export const documentationPageTranslations: Record<
           title: "作成して送信",
           steps: [
             "リクエスト > 新規リクエストを選ぶか、空の画面から作成します。",
-            "GET、POST、PUT、PATCH、DELETE を選び URL を入力します。",
+            "GET、POST、PUT、PATCH、DELETE、OPTIONS、HEAD、TRACE、CONNECT、またはカスタムメソッドを選び URL を入力します。",
             "Params と Headers を設定します。有効チェックが送信対象を決めます。",
             "Send を押すと、進行状況と Response に結果が表示されます。",
           ],
@@ -811,7 +811,7 @@ export const documentationPageTranslations: Record<
             kind: "note",
             title: "body を送るメソッド",
             content:
-              "POST、PUT、PATCH、DELETE は設定した body を送れます。通常の GET は body を送りません。",
+              "POST、PUT、PATCH、DELETE、OPTIONS、カスタムメソッドは body を送信できます。通常の GET、HEAD、TRACE、CONNECT は body を送信しません。",
           },
         },
         {
@@ -869,7 +869,7 @@ export const documentationPageTranslations: Record<
           title: "创建并发送",
           steps: [
             "选择“请求 > 新建请求”，或在空白页创建请求。",
-            "选择 GET、POST、PUT、PATCH 或 DELETE 并填写 URL。",
+            "选择 GET、POST、PUT、PATCH、DELETE、OPTIONS、HEAD、TRACE、CONNECT 或输入自定义方法和 URL。",
             "配置 Params 和 Headers；复选框控制是否发送对应行。",
             "点击 Send，通过进度和 Response 查看结果。",
           ],
@@ -877,7 +877,7 @@ export const documentationPageTranslations: Record<
             kind: "note",
             title: "支持 body 的方法",
             content:
-              "POST、PUT、PATCH 和 DELETE 可以发送已配置的 body。正常请求流程不会为 GET 发送 body。",
+              "POST、PUT、PATCH、DELETE、OPTIONS 和自定义方法可以发送 body。正常请求流程不会为 GET、HEAD、TRACE、CONNECT 发送 body。",
           },
         },
         {

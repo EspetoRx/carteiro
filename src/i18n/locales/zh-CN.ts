@@ -37,6 +37,8 @@ const zhCN: Record<MessageKey, string> = {
   "docs.testsDownloadsDescription":
     "选择示例后会打开保存对话框。示例包含 10 个调用公共 API 的独立 .creq 请求、含共享变量的 .cenv 环境，以及 .cwsk 测试工作区。",
   "docs.testsDownloads.httpMethods": "HTTP 方法和顺序流程",
+  "docs.testsDownloads.additionalMethods":
+    "OPTIONS、HEAD、TRACE、CONNECT 和自定义方法",
   "docs.testsDownloads.environment": "使用环境变量的 HTTP 方法",
   "docs.testsDownloads.cookieManager": "Cookie Manager 测试工作区",
   "docs.testsDownloads.responseFiles": "响应文件测试",
@@ -63,6 +65,10 @@ const zhCN: Record<MessageKey, string> = {
   "request.pasteCode.error": "未能在此代码中找到 HTTP 或 HTTPS URL。",
   "request.pasteCode.cancel": "取消",
   "request.pasteCode.create": "创建请求",
+  "request.method.select": "HTTP 方法",
+  "request.method.addCustom": "添加自定义...",
+  "request.method.custom": "自定义 HTTP 方法",
+  "request.method.customPlaceholder": "方法",
   "file.closeRequest": "关闭请求",
   "file.closeAll": "关闭所有请求",
   "tabs.closeAll": "关闭所有标签页",

@@ -111,6 +111,16 @@
 .method-badge.patch {
   color: #d19a66;
 }
+.method-badge.options,
+.method-badge.head {
+  color: #56b6c2;
+}
+.method-badge.trace {
+  color: #c678dd;
+}
+.method-badge.connect {
+  color: #d19a66;
+}
 
 .url-text {
   font-size: 12px;

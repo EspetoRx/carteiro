@@ -41,6 +41,8 @@ const es: Record<MessageKey, string> = {
   "docs.testsDownloadsDescription":
     "Elige un ejemplo para abrir el diálogo de guardado. El conjunto incluye 10 solicitudes .creq independientes con APIs públicas, un entorno .cenv con variables compartidas y workspaces de prueba .cwsk.",
   "docs.testsDownloads.httpMethods": "Métodos HTTP y flujo secuencial",
+  "docs.testsDownloads.additionalMethods":
+    "OPTIONS, HEAD, TRACE, CONNECT y métodos personalizados",
   "docs.testsDownloads.environment": "Métodos HTTP con variables de entorno",
   "docs.testsDownloads.cookieManager": "Workspace de prueba de Cookie Manager",
   "docs.testsDownloads.responseFiles": "Pruebas de archivos de respuesta",
@@ -70,6 +72,10 @@ const es: Record<MessageKey, string> = {
     "No se encontró una URL HTTP o HTTPS en este código.",
   "request.pasteCode.cancel": "Cancelar",
   "request.pasteCode.create": "Crear solicitud",
+  "request.method.select": "Método HTTP",
+  "request.method.addCustom": "Agregar personalizado...",
+  "request.method.custom": "Método HTTP personalizado",
+  "request.method.customPlaceholder": "Método",
   "file.closeRequest": "Cerrar solicitud",
   "file.closeAll": "Cerrar Todas las Solicitudes",
   "tabs.closeAll": "Cerrar todas las pestañas",

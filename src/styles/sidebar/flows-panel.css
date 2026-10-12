@@ -375,6 +375,19 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
   color: #d19a66;
 }
 
+.flow-method-badge.options,
+.flow-method-badge.head {
+  color: #56b6c2;
+}
+
+.flow-method-badge.trace {
+  color: #c678dd;
+}
+
+.flow-method-badge.connect {
+  color: #d19a66;
+}
+
 .flow-request-select {
   flex: 1 1 0;
   width: 0;

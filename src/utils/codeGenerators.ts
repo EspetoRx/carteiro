@@ -1,4 +1,9 @@
-import type { HttpMethod, AuthConfig, ParamItem } from "../types/http";
+import {
+  supportsRequestBody,
+  type HttpMethod,
+  type AuthConfig,
+  type ParamItem,
+} from "../types/http";
 import type { SavedRequest } from "../types/sidebar";
 import type { Tab } from "../types/tab";
 
@@ -237,7 +242,7 @@ export function generateFlowCodeSnippet(
       const headers = getEffectiveHeaders(request, resolveFn);
       const url = getRequestUrl(request, resolveFn);
       const method = request.method.toUpperCase();
-      const body = ["POST", "PUT", "PATCH"].includes(method)
+      const body = supportsRequestBody(method)
         ? jsonValueOrString(resolve(request.reqBody || "", resolveFn))
         : null;
       lines.push(`  // ${flowStepTitle(request, index)}`);
@@ -284,7 +289,7 @@ export function generateFlowCodeSnippet(
       const headers = getEffectiveHeaders(request, resolveFn);
       const url = getRequestUrl(request, resolveFn);
       const method = request.method.toLowerCase();
-      const body = ["post", "put", "patch"].includes(method)
+      const body = supportsRequestBody(method)
         ? jsonValueOrString(resolve(request.reqBody || "", resolveFn))
         : null;
       lines.push(`  // ${flowStepTitle(request, index)}`);
@@ -319,7 +324,7 @@ export function generateFlowCodeSnippet(
     const headers = getEffectiveHeaders(request, resolveFn);
     const rawBody = resolve(request.reqBody || "", resolveFn);
     let bodyArgument = "";
-    if (["post", "put", "patch"].includes(method) && rawBody) {
+    if (supportsRequestBody(method) && rawBody) {
       try {
         JSON.parse(rawBody);
         bodyArgument = `, json=json.loads(${JSON.stringify(rawBody)})`;
@@ -363,7 +368,7 @@ export function generateCurl(
     curl += ` \\\n  --header ${shellQuote(`${key}: ${value}`)}`;
   });
 
-  if (["POST", "PUT", "PATCH"].includes(method) && body) {
+  if (supportsRequestBody(method) && body) {
     curl += ` \\\n  --data ${shellQuote(body)}`;
   }
 
@@ -390,7 +395,7 @@ export function generateFetch(
     code += `  },\n`;
   }
 
-  if (["POST", "PUT", "PATCH"].includes(method) && body) {
+  if (supportsRequestBody(method) && body) {
     code += `  body: JSON.stringify(${body.trim()})\n`;
   }
 
@@ -424,7 +429,7 @@ export function generateAxios(
     code += `  },\n`;
   }
 
-  if (["post", "put", "patch"].includes(method) && body) {
+  if (supportsRequestBody(method) && body) {
     code += `  data: ${body.trim()}\n`;
   }
 
@@ -458,11 +463,11 @@ export function generatePython(
     code += `headers = {}\n\n`;
   }
 
-  if (["post", "put", "patch"].includes(method) && body) {
+  if (supportsRequestBody(method) && body) {
     code += `payload = ${body.trim()}\n\n`;
-    code += `response = requests.${method}(url, headers=headers, json=payload)\n\n`;
+    code += `response = requests.request(${JSON.stringify(method.toUpperCase())}, url, headers=headers, json=payload)\n\n`;
   } else {
-    code += `response = requests.${method}(url, headers=headers)\n\n`;
+    code += `response = requests.request(${JSON.stringify(method.toUpperCase())}, url, headers=headers)\n\n`;
   }
 
   code += `print(response.status_code)\n`;
@@ -481,7 +486,7 @@ function requestDetails(
     method,
     url: getRequestUrl(request, resolveFn),
     headers: getEffectiveHeaders(request, resolveFn),
-    body: ["POST", "PUT", "PATCH"].includes(method) && body ? body : null,
+    body: supportsRequestBody(method) && body ? body : null,
   };
 }
 
@@ -601,7 +606,7 @@ puts response.body`;
 using System.Text;
 
 using var client = new HttpClient();
-using var request = new HttpRequestMessage(HttpMethod.${method[0]}${method.slice(1).toLowerCase()}, ${JSON.stringify(url)});
+using var request = new HttpRequestMessage(new HttpMethod(${JSON.stringify(method)}), ${JSON.stringify(url)});
 ${csharpHeaders}
 ${body ? `request.Content = new StringContent(${JSON.stringify(body)}, Encoding.UTF8, "application/json");\n` : ""}using var response = await client.SendAsync(request);
 Console.WriteLine(await response.Content.ReadAsStringAsync());`;
@@ -670,7 +675,7 @@ try (Response response = client.newCall(request).execute()) {
     case "java-unirest":
       return `import kong.unirest.Unirest;
 
-var response = Unirest.${method.toLowerCase()}(${JSON.stringify(url)})
+var response = Unirest.request(${JSON.stringify(method)}, ${JSON.stringify(url)})
 ${headerLines.map(([key, value]) => `    .header(${JSON.stringify(key)}, ${JSON.stringify(value)})`).join("\n")}${body ? `\n    .body(${JSON.stringify(body)})` : ""}
     .asString();
 System.out.println(response.getBody());`;

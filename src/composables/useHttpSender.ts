@@ -5,6 +5,7 @@ import { useHistory } from "./useHistory";
 import { useEnvironments } from "./useEnvironments";
 import { runPreRequestScript, runTests } from "./useTestRunner";
 import { useCookieJar } from "./useCookieJar";
+import { supportsRequestBody } from "../types/http";
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
@@ -140,9 +141,7 @@ export function useHttpSender() {
     };
 
     // Determina se o método HTTP suporta/permite envio de corpo
-    const supportsBody = ["POST", "PUT", "PATCH", "DELETE"].includes(
-      methodUpper,
-    );
+    const supportsBody = supportsRequestBody(methodUpper);
 
     try {
       const res = await invoke<HttpResponsePayload>("send_request", {

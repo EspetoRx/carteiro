@@ -40,6 +40,8 @@ const ptBR: Record<MessageKey, string> = {
   "docs.testsDownloadsDescription":
     "Selecione um exemplo para abrir a caixa de diálogo de salvamento. O conjunto inclui 10 requests .creq independentes com APIs públicas, um ambiente .cenv com as variáveis compartilhadas e workspaces de teste .cwsk.",
   "docs.testsDownloads.httpMethods": "Métodos HTTP e flow sequencial",
+  "docs.testsDownloads.additionalMethods":
+    "OPTIONS, HEAD, TRACE, CONNECT e métodos personalizados",
   "docs.testsDownloads.environment": "Métodos HTTP com variáveis de ambiente",
   "docs.testsDownloads.cookieManager": "Workspace de teste do Cookie Manager",
   "docs.testsDownloads.responseFiles": "Testes de arquivos de resposta",
@@ -65,6 +67,10 @@ const ptBR: Record<MessageKey, string> = {
   "request.pasteCode.error": "Não foi possível encontrar uma URL HTTP ou HTTPS nesse código.",
   "request.pasteCode.cancel": "Cancelar",
   "request.pasteCode.create": "Criar requisição",
+  "request.method.select": "Método HTTP",
+  "request.method.addCustom": "Adicionar personalizado...",
+  "request.method.custom": "Método HTTP personalizado",
+  "request.method.customPlaceholder": "Método",
   "file.closeRequest": "Fechar Requisição",
   "file.closeAll": "Fechar Todas Requisições",
   "tabs.closeAll": "Fechar todas as abas",

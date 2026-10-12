@@ -22,6 +22,14 @@ const documentationDownloads = [
     fileName: "http-methods-test-workspace.cwsk",
   },
   {
+    label: "docs.testsDownloads.additionalMethods",
+    href: new URL(
+      "../../../docs/http-additional-methods-test-workspace.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "http-additional-methods-test-workspace.cwsk",
+  },
+  {
     label: "docs.testsDownloads.environment",
     href: new URL(
       "../../../docs/http-methods-environment-tests.cwsk",
