@@ -133,6 +133,7 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 - Abra o painel em **View > Terminal** ou pelo ícone de terminal na barra de status.
 - Inicie várias sessões interativas do shell do sistema, alterne entre elas e feche-as individualmente. Fechar uma sessão encerra o processo correspondente.
 - Ajuste a altura do painel com a alça de redimensionamento superior, com duplo clique para retornar ao tamanho padrão.
+- O fundo do terminal acompanha o tema do aplicativo, inclusive na área abaixo da última linha.
 - Os comandos são executados com as permissões da conta atual. As sessões são mantidas em memória e não são restauradas ao reiniciar o aplicativo.
 - O console está disponível no aplicativo desktop.
 

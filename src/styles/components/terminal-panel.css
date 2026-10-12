@@ -230,6 +230,7 @@
 }
 
 .terminal-panel .xterm-viewport {
+  background-color: var(--bg-dark);
   scrollbar-width: thin;
 }
 
