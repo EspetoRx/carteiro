@@ -59,6 +59,7 @@ import {
   forgetPersistedFileSession,
   pendingFileSessionRecoveries,
   registerFileSession,
+  totalOpenFileSizeBytes,
   unregisterFileSessionsByOwner,
   type PersistedFileSession,
 } from "./composables/useFileSessions";
@@ -101,6 +102,7 @@ const {
   removeHistoryItem,
   history,
   handleSend,
+  runPostRequestScript,
   saveRequestToFile,
   saveMultipleRequestsToFile,
   openRequestFile,
@@ -180,7 +182,14 @@ const {
 
 const { themeMode, setTheme } = useAppTheme();
 const { t, locale, setLocale, nativeMenuLabels } = useI18n();
-const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
+const {
+  memoryUsage,
+  cpuUsage,
+  storageUsage,
+  processId,
+  runtimeSeconds,
+  formatBytes,
+} = useSystemMetrics();
 
 const pendingImportRenames = ref<{
   workspaceName: string;
@@ -445,6 +454,7 @@ function registerRecoveredRequestSession(
         body: tab.reqBody,
         preRequestScript: tab.preRequestScript,
         testScript: tab.testScript,
+        postRequestScript: tab.postRequestScript,
       })),
     serialize: () => {
       const requests = recoveredTabs.map((tab) => ({
@@ -457,6 +467,7 @@ function registerRecoveredRequestSession(
         body: tab.reqBody,
         preRequestScript: tab.preRequestScript || "",
         testScript: tab.testScript || "",
+        postRequestScript: tab.postRequestScript || "",
       }));
       return JSON.stringify(
         requests.length === 1
@@ -547,6 +558,7 @@ async function restorePersistedFileSessions() {
               reqBody: request.body || "",
               preRequestScript: request.preRequestScript || "",
               testScript: request.testScript || "",
+              postRequestScript: request.postRequestScript || "",
             }),
           );
         }
@@ -655,6 +667,15 @@ const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
 const isTerminalOpen = ref(false);
+const activeBottomPanel = ref<"terminal" | "performance" | "console">(
+  "terminal",
+);
+const postRequestConsoleEntries = ref<
+  Array<{ id: string; timestamp: number; requestName: string; message: string }>
+>([]);
+const lastLoggedPostRequestResults = new Map<string, object>();
+const loggedFlowResults = new WeakSet<object>();
+const observedFlowRunIds = new Set<string>();
 const isAlertModalOpen = ref(false);
 const isPanelsHorizontal = ref(false);
 const isCompactViewport = ref(
@@ -662,6 +683,86 @@ const isCompactViewport = ref(
 );
 const alertMessage = ref("");
 const alertTitle = ref("");
+
+function toggleBottomPanel(view: "terminal" | "performance" | "console") {
+  if (isTerminalOpen.value && activeBottomPanel.value === view) {
+    isTerminalOpen.value = false;
+    return;
+  }
+  activeBottomPanel.value = view;
+  isTerminalOpen.value = true;
+}
+
+function toggleDevToolsPanel() {
+  isTerminalOpen.value = !isTerminalOpen.value;
+}
+
+function clearPostRequestConsole() {
+  postRequestConsoleEntries.value = [];
+}
+
+watch(
+  tabs,
+  (currentTabs) => {
+    for (const tab of currentTabs) {
+      const result = tab.postRequestResult;
+      if (!result || lastLoggedPostRequestResults.get(tab.id) === result) {
+        continue;
+      }
+      lastLoggedPostRequestResults.set(tab.id, result);
+      for (const message of result.logs) {
+        postRequestConsoleEntries.value.push({
+          id: `${tab.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: Date.now(),
+          requestName: tab.name || tab.url || t("status.tab"),
+          message,
+        });
+      }
+    }
+  },
+  { deep: true },
+);
+
+watch(
+  activeRun,
+  (run) => {
+    if (!run) return;
+
+    if (
+      run.runId &&
+      (run.status === "running" || run.status === "paused")
+    ) {
+      observedFlowRunIds.add(run.runId);
+    }
+    if (!run.runId || !observedFlowRunIds.has(run.runId)) return;
+
+    for (const result of run.results) {
+      if (loggedFlowResults.has(result)) continue;
+      loggedFlowResults.add(result);
+
+      const workspace = workspaces.value.find((item) =>
+        item.flows?.some((flow) => flow.id === run.flowId),
+      );
+      const flow = workspace?.flows?.find((item) => item.id === run.flowId);
+      const request = workspace?.requests.find(
+        (item) => item.id === result.requestId,
+      );
+      const logs = result.postRequestResult?.logs || [];
+      for (const message of logs) {
+        postRequestConsoleEntries.value.push({
+          id: `${run.flowId}-${result.stepId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: Date.now(),
+          requestName: `${flow?.name || "Flow"} · ${request?.name || result.stepId}`,
+          message,
+        });
+      }
+    }
+    if (run.status === "completed" || run.status === "stopped") {
+      observedFlowRunIds.delete(run.runId);
+    }
+  },
+  { deep: true, flush: "sync" },
+);
 
 const DEFAULT_PANELS_SPLIT = 50;
 
@@ -1038,7 +1139,7 @@ onMounted(async () => {
           setTheme("system");
           break;
         case "native-menu:toggle-terminal":
-          isTerminalOpen.value = !isTerminalOpen.value;
+          toggleBottomPanel("terminal");
           break;
         case "native-menu:new-flow":
           createFlow();
@@ -1211,13 +1312,15 @@ watch(
       @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
       :current-url="activeTab?.url || ''"
-      :terminal-open="isTerminalOpen"
+      :terminal-open="
+        isTerminalOpen && activeBottomPanel === 'terminal'
+      "
       @cookie-manager="isCookieManagerOpen = true"
       @documentation="isDocumentationOpen = true"
       @settings="openSettingsTab"
       @about="openAbout"
       @set-theme="setTheme"
-      @toggle-terminal="isTerminalOpen = !isTerminalOpen"
+      @toggle-terminal="toggleBottomPanel('terminal')"
       @create-workspace="isCreateWorkspaceModalOpen = true"
       @select-workspace="activeWorkspaceId = $event"
       @import-workspace="triggerImportFromHeader"
@@ -1353,13 +1456,19 @@ watch(
                   v-model:auth="activeTab.auth"
                   v-model:preRequestScript="activeTab.preRequestScript"
                   v-model:testScript="activeTab.testScript"
+                  v-model:postRequestScript="activeTab.postRequestScript"
                   :method="activeTab.method"
                   :url="activeTab.url"
+                  :response="activeTab.response"
+                  :loading="activeTab.loading"
                   :env-variables="activeEnvVariables"
                   :test-result="activeTab.testResult"
                   :horizontal-layout="isPanelsHorizontal"
                   :show-layout-toggle="!isCompactViewport"
                   @cookie-manager="isCookieManagerOpen = true"
+                  @run-post-request-script="
+                    runPostRequestScript(activeTab)
+                  "
                   @toggle-panel-layout="isPanelsHorizontal = !isPanelsHorizontal"
                 />
                 <div
@@ -1395,6 +1504,7 @@ watch(
                   :response="activeTab.response"
                   :error="activeTab.errorMsg"
                   :test-result="activeTab.testResult"
+                  :post-request-result="activeTab.postRequestResult"
                 />
               </div>
             </template>
@@ -1416,6 +1526,17 @@ watch(
 
     <TerminalPanel
       :is-open="isTerminalOpen"
+      :active-view="activeBottomPanel"
+      :console-entries="postRequestConsoleEntries"
+      :memory-usage="memoryUsage"
+      :cpu-usage="cpuUsage"
+      :storage-usage="storageUsage"
+      :process-id="processId"
+      :runtime-seconds="runtimeSeconds"
+      :open-files-size="totalOpenFileSizeBytes"
+      :format-bytes="formatBytes"
+      @select-view="activeBottomPanel = $event"
+      @clear-console="clearPostRequestConsole"
       @toggle="isTerminalOpen = false"
     />
 
@@ -1430,13 +1551,9 @@ watch(
       :active-env-id="globalActiveEnvId"
       @select-env="selectEnvironment"
       :tab-count="tabs.length"
-      :terminal-open="isTerminalOpen"
-      :memory-usage="memoryUsage"
-      :cpu-usage="cpuUsage"
-      :storage-usage="storageUsage"
-      :format-bytes="formatBytes"
+      :dev-tools-open="isTerminalOpen"
       @select-workspace="activeWorkspaceId = $event"
-      @toggle-terminal="isTerminalOpen = !isTerminalOpen"
+      @toggle-dev-tools="toggleDevToolsPanel"
     />
 
     <!-- Insira este bloco logo antes do último </div> do template principal -->

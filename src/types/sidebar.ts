@@ -39,6 +39,7 @@ export interface SavedRequest {
   auth?: any;
   preRequestScript?: string;
   testScript?: string;
+  postRequestScript?: string;
 }
 
 export interface Folder {

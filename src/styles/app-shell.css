@@ -78,7 +78,7 @@ html[data-theme="light"] .environments-panel {
 html[data-theme="light"] input,
 html[data-theme="light"] textarea,
 html[data-theme="light"] select,
-html[data-theme="light"] .tab-item,
+html[data-theme="light"] .tab-item:not(.active),
 html[data-theme="light"] .request-item,
 html[data-theme="light"] .folder-header,
 html[data-theme="light"] .dropdown-menu,
@@ -1002,21 +1002,11 @@ body,
     padding-left: 5px;
   }
 
-  .app-status-bar .status-resource--cpu {
-    display: none;
-  }
-
   .app-status-bar .status-item--right {
     margin-left: 0;
   }
 
   .app-status-bar > .status-item:first-child .status-label {
-    display: none;
-  }
-}
-
-@media (max-width: 380px) {
-  .app-status-bar .status-resource--memory {
     display: none;
   }
 }
@@ -1344,12 +1334,9 @@ html[data-theme-name="light-default"] :is(
     input,
     textarea,
     select,
-    .tab-item,
+    .tab-item:not(.active),
     .request-item,
     .folder-header,
-    .dropdown-menu,
-    .collection-context-menu,
-    .tab-context-menu,
     .save-choice-modal,
     .request-bar .method-select,
     .request-panel input,
@@ -1369,12 +1356,9 @@ html[data-theme="light"][data-theme-name] :is(
     input,
     textarea,
     select,
-    .tab-item,
+    .tab-item:not(.active),
     .request-item,
     .folder-header,
-    .dropdown-menu,
-    .collection-context-menu,
-    .tab-context-menu,
     .save-choice-modal,
     .request-bar .method-select,
     .request-panel input,
@@ -1445,6 +1429,17 @@ html[data-theme-name] .footer-dropup-item.selected {
 }
 
 html[data-theme-name] :is(
+    .dropdown-menu,
+    .collection-context-menu,
+    .tab-context-menu,
+    .footer-dropup
+  ) {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme-name] :is(
     .app-header,
     .app-status-bar,
     .left-sidebar,
@@ -1477,7 +1472,7 @@ html[data-theme-name] :is(
     input,
     textarea,
     select,
-    .tab-item,
+    .tab-item:not(.active),
     .request-item,
     .folder-header,
     .workspace-item,
@@ -1529,6 +1524,10 @@ html[data-theme-name] :is(
 
 html[data-theme-name] .tabs button.active {
   border-bottom-color: var(--accent-color);
+}
+
+html[data-theme-name] :is(.flow-list-item.active, .request-item.active) {
+  border-left-color: var(--accent-color) !important;
 }
 
 html[data-theme="light"][data-theme-name] .request-bar .method-select:not(:focus) {

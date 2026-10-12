@@ -27,9 +27,20 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado das novidades até a versão 1.0.6.",
-      ["versão", "atualizações", "release", "1.0.6"],
+      "Resumo acumulado das novidades até a versão 1.0.8.",
+      ["versão", "atualizações", "release", "1.0.8"],
       [
+        section("Versão 1.0.8 — 12 de outubro de 2026", [], [
+          "Unificação das abas de script no painel de requisições sob uma única aba Script com alternador de fase (Pre-request ou Post-response) e editor dedicado.",
+          "Suporte completo a Post-response Scripts e inclusão da aba Script Output no painel de respostas com saída de logs em tempo real.",
+          "Novo painel Dev Tools integrado na barra de status, reunindo Terminal, Performance (CPU, memória RAM, PID e tamanho total de arquivos abertos com tabela adaptada ao tema) e Console com filtros e limpeza de logs.",
+          "Navegação com setas laterais para rolagem de abas de terminal em larguras menores e botão de fechar alinhado à direita.",
+          "Suporte a scripts de pós-resposta nos Flows, envio automático dos logs para o Console e correção na execução de pre-delay e repetições.",
+          "Aprimoramento de temas: abas ativas com destaque colorido da cor do tema em temas claros e escuros; indicadores de arquivos/flows ativos adaptados ao tema; e menus do cabeçalho e da barra de status alinhados à paleta ativa.",
+          "Ajuste nos controles do macOS: o botão verde nativo agora ativa tela cheia e o menu Visualizar maximiza a janela na área disponível sem entrar em tela cheia.",
+          "Novos exemplos .creq e inclusão de 3 tópicos dedicados a scripts na documentação integrada.",
+          "Versão da aplicação atualizada para 1.0.8 nos metadados, na janela Sobre, no README e no User-Agent HTTP.",
+        ]),
         section("Versão 1.0.6 — 12 de outubro de 2026", [], [
           "Adicionada a aba Configurações gerais, com Aparência, Idioma, atalhos editáveis, opções HTTP e perfis de proxy e certificados. A navegação pode ser redimensionada e, em telas estreitas, usa rolagem horizontal com controles.",
           "Adicionadas configurações persistentes de versão HTTP, timeout, limite de tamanho da resposta e verificação de certificados SSL.",
@@ -463,11 +474,104 @@ export const additionalDocumentationTranslations: Partial<
           ],
         ),
         section("Panels", [
-          "Collapse the left sidebar when you need room. The Code panel generates snippets for the active request. The footer shows request/workspace/environment state and available runtime metrics.",
+          "Collapse the left sidebar when you need room. The Code panel generates snippets for the active request. The status bar includes a Dev Tools button that opens Terminal, Performance, and Console.",
         ]),
-        section("Console (terminal)", [
-          "Open View > Terminal or use the terminal icon in the status bar. The docked panel can start multiple interactive operating-system shell sessions, switch between them, and close them; closing a session terminates its process. Commands run with the current account's permissions. The feature is available in the desktop app, and in-memory sessions are not restored after restarting the app.",
+        section("Terminal, Performance, and Console", [
+          "Open Dev Tools from the status bar. Its tabs provide interactive Terminal sessions, application Performance metrics, and the Console for Post-response script logs. Filter messages or clear the session log history.",
+          "Terminal can start multiple interactive operating-system shell sessions, switch between them, and close them; closing a session terminates its process. Commands run with the current account's permissions. The feature is available in the desktop app, and in-memory sessions are not restored after restarting the app.",
         ]),
+      ],
+    ),
+    "scripts-overview": page(
+      "Request scripts",
+      "HTTP calls",
+      "Understand the Script tab, execution timing, and how scripts differ from Tests.",
+      ["scripts", "pre-request", "post-response", "post-request", "tests", "assertions"],
+      [
+        section("One tab, two execution phases", [
+          "The Request Panel's Script tab groups two independent scripts. Select Pre-request or Post-response; each keeps its own source code.",
+        ], [
+          "Pre-request runs before the HTTP request is prepared and sent.",
+          "Post-response runs when an HTTP response arrives, including error statuses such as 404 or 500.",
+          "Tests remains a separate tab for named test() and expect() assertions.",
+        ]),
+        section("Choose by timing and purpose", [], [], [
+          "Use Pre-request to prepare values or update environment variables before sending.",
+          "Use Post-response to inspect a response, make direct assertions, update variables, and write logs.",
+          "Use Tests to group named checks and see each test's pass/fail result.",
+        ]),
+        section("Persistence", [
+          "All three scripts are saved with the request in .creq files, tabs, and collection items. Execution results are not persisted.",
+        ]),
+      ],
+    ),
+    "pre-request-scripts": page(
+      "Pre-request scripts",
+      "HTTP calls",
+      "Prepare a request and update variables before sending with ct.env.",
+      ["pre-request", "ct.env", "variables", "request preparation"],
+      [
+        section("Run before sending", [
+          "Open Request Panel > Script and select Pre-request. The script runs before variables are resolved in the URL, parameters, headers, authentication, and body.",
+          "The ct.env object provides get(key) and set(key, value) for the active environment. Updated values are available to the current request and later requests.",
+        ]),
+        {
+          title: "Example",
+          code: [
+            {
+              language: "JavaScript",
+              content:
+                'ct.env.set("postId", "1");\nct.env.set("requestSource", "carteiro-docs");',
+            },
+            {
+              language: "Request URL",
+              content:
+                "https://jsonplaceholder.typicode.com/posts/{{postId}}?source={{requestSource}}",
+            },
+          ],
+        },
+        section("Failures and scope", [], [
+          "If the script throws an exception, the request is not sent and the error is shown.",
+          "The script is synchronous and does not receive response because no response exists yet.",
+          "Scripts execute JavaScript inside the application; only run code you trust.",
+        ]),
+      ],
+    ),
+    "post-response-and-tests": page(
+      "Post-response scripts, Tests, and logs",
+      "HTTP calls",
+      "Validate responses with post-response scripts or Tests, then inspect logs in Dev Tools Console.",
+      ["post-response", "post-request", "tests", "response.json", "assert", "expect", "console", "logs"],
+      [
+        section("Post-response script", [
+          "In Request Panel > Script, select Post-response. The context includes response, ct.env, assert(), expect(), and console. Use response.json() to parse a JSON body.",
+        ], [
+          "Runs after an HTTP response regardless of whether its status is 2xx.",
+          "Run script executes the script again against the current response.",
+          "Assertions, duration, errors, and logs appear in the Response Panel's Script Output tab.",
+        ]),
+        {
+          title: "Example",
+          code: [{
+            language: "JavaScript",
+            content:
+              'const post = response.json();\nassert(response.status === 200, "HTTP status is 200");\nassert(post.id === 1, "Post ID is 1");\nconsole.log("Post title:", post.title);',
+          }],
+        },
+        section("Tests is separate", [
+          "The Tests tab uses test(name, callback) for independent named checks. expect(value) provides matchers; a failure in one test does not prevent the others from running.",
+        ]),
+        section("Inspect and clear logs", [], [], [
+          "Open Dev Tools from the status bar.",
+          "Select Console to see messages from Post-response scripts.",
+          "Use the filter button to search message text or request name.",
+          "Use Clear console to remove the session's log history.",
+        ], {
+          kind: "note",
+          title: "Separate outputs",
+          content:
+            "Script Output shows assertions, errors, and duration for one execution. Dev Tools > Console aggregates log messages from multiple executions.",
+        }),
       ],
     ),
     security: page(

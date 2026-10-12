@@ -35,9 +35,9 @@ export const documentationTranslations: PageTranslations = {
           ],
           bullets: [
             "Request Bar: method, URL, and send action.",
-            "Request Panel: Params, Headers, Body, Auth, Pre-request, and Tests.",
-            "Response Panel: status, duration, headers, body, and previews.",
-            "Footer: request state, workspace, environment, tab count, and application tools.",
+            "Request Panel: Params, Headers, Body, Auth, Script (Pre-request or Post-response), and Tests.",
+            "Response Panel: status, duration, headers, body, previews, Tests, and Script Output.",
+            "Dev Tools: Terminal, Performance, and Console for post-response script logs.",
           ],
         },
         {
@@ -48,9 +48,9 @@ export const documentationTranslations: PageTranslations = {
           steps: [
             "Configure the URL, method, parameters, headers, body, and authentication.",
             "Variables such as {{key}} are resolved from the active environment.",
-            "Pre-request scripts run before sending; compatible cookies are attached automatically.",
+            "Pre-request scripts can prepare values before sending; compatible cookies are attached automatically.",
             "The backend sends HTTP and returns status, headers, and text or preserved bytes.",
-            "Test scripts receive the response, and history records the call and result.",
+            "Post-response scripts and Tests receive the response; post-response logs also appear in Dev Tools > Console.",
           ],
         },
         {

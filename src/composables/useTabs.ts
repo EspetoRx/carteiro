@@ -27,7 +27,9 @@ export function createEmptyTab(name?: string): Tab {
     progressState: "idle",
     preRequestScript: "",
     testScript: "",
+    postRequestScript: "",
     testResult: null,
+    postRequestResult: null,
   };
 }
 
@@ -65,7 +67,10 @@ function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
       preRequestScript:
         typeof tab.preRequestScript === "string" ? tab.preRequestScript : "",
       testScript: typeof tab.testScript === "string" ? tab.testScript : "",
+      postRequestScript:
+        typeof tab.postRequestScript === "string" ? tab.postRequestScript : "",
       testResult: tab.testResult ?? null,
+      postRequestResult: null,
     }));
 
     const activeTabId =

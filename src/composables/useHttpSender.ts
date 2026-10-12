@@ -3,7 +3,11 @@ import type { HttpResponsePayload } from "../types/http";
 import type { Tab } from "../types/tab";
 import { useHistory } from "./useHistory";
 import { useEnvironments } from "./useEnvironments";
-import { runPreRequestScript, runTests } from "./useTestRunner";
+import {
+  runPostRequestScript as executePostRequestScript,
+  runPreRequestScript,
+  runTests,
+} from "./useTestRunner";
 import { useCookieJar } from "./useCookieJar";
 import { supportsRequestBody } from "../types/http";
 import { useRequestSettings } from "../utils/requestSettings";
@@ -15,12 +19,32 @@ export function useHttpSender() {
   const { addCookieHeader, captureResponseCookies } = useCookieJar();
   const { requestSettings } = useRequestSettings();
 
+  function runPostRequestScript(activeTab: Tab) {
+    if (!activeTab.response || !activeTab.postRequestScript.trim()) {
+      activeTab.postRequestResult = null;
+      return;
+    }
+
+    const ct = {
+      env: {
+        get: getEnvironmentVariable,
+        set: setEnvironmentVariable,
+      },
+    };
+    activeTab.postRequestResult = executePostRequestScript(
+      activeTab.postRequestScript,
+      activeTab.response,
+      ct,
+    );
+  }
+
   async function handleSend(activeTab: Tab) {
     if (!activeTab) return;
 
     activeTab.loading = true;
     activeTab.errorMsg = null;
     activeTab.response = null;
+    activeTab.postRequestResult = null;
     activeTab.progress = 0;
     activeTab.progressState = "loading";
 
@@ -170,6 +194,7 @@ export function useHttpSender() {
       activeTab.response = res;
       activeTab.progress = 100;
       activeTab.progressState = "success";
+      runPostRequestScript(activeTab);
       activeTab.testResult = activeTab.testScript.trim()
         ? runTests(activeTab.testScript, res, ct)
         : null;
@@ -213,5 +238,6 @@ export function useHttpSender() {
   return {
     history,
     handleSend,
+    runPostRequestScript,
   };
 }

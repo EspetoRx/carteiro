@@ -198,7 +198,7 @@ html[data-theme-name] .tabs-scroll-area .tab-item.active {
   );
   color: var(--text-main);
   border-color: var(--border-color);
-  border-top-color: var(--accent-color);
+  border-top: 3px solid var(--accent-color) !important;
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--accent-color) 70%, transparent);
 }
@@ -206,11 +206,16 @@ html[data-theme-name] .tabs-scroll-area .tab-item.active {
 html[data-theme="light"] .tabs-scroll-area .tab-item.active {
   background-color: color-mix(
     in srgb,
-    var(--accent-color) 10%,
-    var(--bg-input)
-  );
+    var(--accent-color) 20%,
+    var(--bg-card)
+  ) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+  border-top: 3px solid var(--accent-color) !important;
   box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--accent-color) 35%, transparent);
+    color-mix(in srgb, var(--accent-color) 60%, transparent),
+    0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  font-weight: 600;
 }
 
 .tab-title {

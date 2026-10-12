@@ -112,6 +112,28 @@
   font-size: 12px;
 }
 
+.script-type-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.script-type-selector select {
+  min-height: 26px;
+  padding: 3px 24px 3px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+
+.script-type-selector select:focus-visible {
+  outline: 1px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
 .test-help-button,
 .test-help-close {
   display: inline-flex;
@@ -146,6 +168,37 @@
 
 .test-editor-wrapper:focus-within {
   border-color: var(--accent-color);
+}
+
+.post-request-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.post-request-run-button {
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+}
+
+.post-request-run-button:hover:not(:disabled) {
+  border-color: var(--accent-color);
+}
+
+.post-request-run-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.post-request-editor-wrapper {
+  height: 220px;
 }
 
 .test-help-overlay {

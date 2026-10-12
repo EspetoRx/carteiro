@@ -71,7 +71,7 @@
 
 .brand-menu-trigger:hover,
 .brand-menu-trigger.active {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
 }
 
 .app-logo {
@@ -109,7 +109,7 @@
 .menu-btn:hover,
 .menu-btn.active {
   color: var(--text-main);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
 }
 
 .icon-menu-btn {
@@ -131,12 +131,12 @@
 .icon-menu-btn:hover,
 .icon-menu-btn.active {
   color: var(--text-main);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
 }
 
 .icon-menu-btn.active,
 .brand-menu-trigger.active {
-  background: var(--bg-active, rgba(0, 122, 204, 0.18));
+  background: color-mix(in srgb, var(--accent-color, #007acc) 25%, transparent);
 }
 
 .dropdown-menu {
@@ -206,15 +206,15 @@
 }
 
 .app-header .app-menu .dropdown-item.history-entry:not(:disabled):hover {
-  background: #2563eb;
-  color: #fff;
+  background: var(--accent-color, #2563eb);
+  color: var(--text-on-accent, #fff);
 }
 
 .app-header
   .app-menu
   .dropdown-item.history-entry:not(:disabled):hover
   > .history-method {
-  color: #fff;
+  color: var(--text-on-accent, #fff);
 }
 
 .dropdown-submenu {
@@ -253,17 +253,17 @@
 }
 
 .dropdown-submenu-toggle:not(:disabled):hover {
-  background: #2563eb;
-  color: white;
+  background: var(--accent-color, #2563eb);
+  color: var(--text-on-accent, white);
 }
 
 .dropdown-submenu-toggle:not(:disabled):hover > .menu-icon {
-  color: white;
+  color: var(--text-on-accent, white);
   cursor: pointer;
 }
 
 .dropdown-submenu-toggle:not(:disabled):hover > .menu-icon-selectable {
-  color: white;
+  color: var(--text-on-accent, white);
   cursor: pointer;
 }
 
@@ -279,7 +279,7 @@
 }
 
 .dropdown-item.selected {
-  background: rgba(14, 99, 156, 0.2);
+  background: color-mix(in srgb, var(--accent-color, #0e639c) 25%, transparent);
   color: var(--text-main);
 }
 
@@ -300,20 +300,20 @@
 }
 
 .dropdown-item:not(:disabled):hover {
-  background: #2563eb;
-  color: white;
+  background: var(--accent-color, #2563eb);
+  color: var(--text-on-accent, white);
 }
 
 .dropdown-item:not(:disabled):hover > .menu-icon {
-  color: white;
+  color: var(--text-on-accent, white);
 }
 
 .dropdown-item:not(:disabled):hover > .history-method {
-  color: white;
+  color: var(--text-on-accent, white);
 }
 
 html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
-  color: #1d4ed8;
+  color: var(--text-on-accent, white);
 }
 
 .dropdown-item:disabled {
@@ -363,7 +363,7 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
 }
 
 .real-action-button.active {
-  background: var(--bg-active, rgba(0, 122, 204, 0.15));
+  background: color-mix(in srgb, var(--accent-color, #007acc) 20%, transparent);
   border-color: var(--accent-color, #007acc);
 }
 

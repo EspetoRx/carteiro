@@ -517,6 +517,61 @@ export const localizedAdditionalPages: Partial<
         ),
       ],
     ),
+    "scripts-overview": p(
+      "Scripts de solicitudes",
+      "Llamadas HTTP",
+      "Comprende la pestaña Script, los momentos de ejecución y la diferencia con Tests.",
+      ["scripts", "pre-request", "post-response", "tests"],
+      [
+        s("Una pestaña, dos momentos", [
+          "La pestaña Script de Request Panel reúne dos scripts independientes. Elige Pre-request o Post-response; cada uno conserva su propio código.",
+        ], [
+          "Pre-request se ejecuta antes de preparar y enviar la solicitud.",
+          "Post-response se ejecuta al recibir cualquier respuesta HTTP, incluidos estados 404 y 500.",
+          "Tests permanece en una pestaña separada para comprobaciones nombradas con test() y expect().",
+        ]),
+        s("Guardar scripts", [
+          "Los tres códigos se guardan con la solicitud en archivos .creq, pestañas e items de colección. Los resultados no se guardan.",
+        ]),
+      ],
+    ),
+    "pre-request-scripts": p(
+      "Scripts pre-request",
+      "Llamadas HTTP",
+      "Prepara la solicitud y actualiza variables del entorno antes del envío mediante ct.env.",
+      ["pre-request", "ct.env", "variables"],
+      [
+        s("Ejecutar antes del envío", [
+          "Abre Request Panel > Script y selecciona Pre-request. El script corre antes de resolver variables en URL, parámetros, headers, autenticación y body.",
+          "ct.env ofrece get(clave) y set(clave, valor) para el entorno activo. Los valores actualizados pueden usarse en esta solicitud y en las siguientes.",
+        ]),
+        s("Errores y alcance", [], [
+          "Si el script lanza una excepción, la solicitud no se envía y se muestra el error.",
+          "Es síncrono y no recibe response, porque todavía no existe.",
+        ]),
+      ],
+    ),
+    "post-response-and-tests": p(
+      "Post-response, Tests y logs",
+      "Llamadas HTTP",
+      "Valida respuestas con scripts y consulta sus logs en Dev Tools > Console.",
+      ["post-response", "tests", "response.json", "assert", "expect", "console"],
+      [
+        s("Script Post-response", [
+          "En Request Panel > Script, selecciona Post-response. Incluye response, ct.env, assert(), expect() y console; response.json() analiza el body JSON.",
+        ], [
+          "Se ejecuta tras recibir una respuesta HTTP, aunque su estado no sea 2xx.",
+          "Run script lo vuelve a ejecutar con la respuesta actual.",
+          "Assertions, duración, errores y logs aparecen en Script Output del Response Panel.",
+        ]),
+        s("Tests y consola", [
+          "La pestaña Tests usa test(nombre, callback) y expect(valor) para mostrar cada comprobación por separado. Una prueba fallida no detiene las demás.",
+        ], [], [
+          "Abre Dev Tools desde la barra de estado y selecciona Console.",
+          "Filtra por el texto del mensaje o el nombre de la solicitud, o limpia el historial de la sesión.",
+        ]),
+      ],
+    ),
   },
   fr: {
     responses: p(
@@ -1012,6 +1067,61 @@ export const localizedAdditionalPages: Partial<
         ),
       ],
     ),
+    "scripts-overview": p(
+      "Scripts de requête",
+      "Appels HTTP",
+      "Découvrez l’onglet Script, les moments d’exécution et la différence avec Tests.",
+      ["scripts", "pre-request", "post-response", "tests"],
+      [
+        s("Un onglet, deux moments", [
+          "Script dans Request Panel regroupe deux scripts indépendants. Choisissez Pre-request ou Post-response ; chacun conserve son propre code.",
+        ], [
+          "Pre-request s’exécute avant la préparation et l’envoi.",
+          "Post-response s’exécute à la réception de toute réponse HTTP, y compris les statuts 404 ou 500.",
+          "Tests reste séparé et organise les vérifications nommées avec test() et expect().",
+        ]),
+        s("Enregistrement", [
+          "Les trois codes sont enregistrés avec la requête dans les fichiers .creq, les onglets et la collection. Les résultats ne sont pas enregistrés.",
+        ]),
+      ],
+    ),
+    "pre-request-scripts": p(
+      "Scripts Pre-request",
+      "Appels HTTP",
+      "Préparez une requête et modifiez les variables avant l’envoi avec ct.env.",
+      ["pre-request", "ct.env", "variables"],
+      [
+        s("Avant l’envoi", [
+          "Ouvrez Request Panel > Script et choisissez Pre-request. Le script s’exécute avant la résolution des variables dans l’URL, les paramètres, headers, l’authentification et le body.",
+          "ct.env fournit get(clé) et set(clé, valeur) pour l’environnement actif. Les valeurs mises à jour sont disponibles pour cette requête et les suivantes.",
+        ]),
+        s("Erreurs et portée", [], [
+          "Si le script déclenche une exception, la requête n’est pas envoyée et l’erreur est affichée.",
+          "Le script est synchrone et ne reçoit pas response, qui n’existe pas encore.",
+        ]),
+      ],
+    ),
+    "post-response-and-tests": p(
+      "Post-response, Tests et journaux",
+      "Appels HTTP",
+      "Validez les réponses et consultez les journaux dans Dev Tools > Console.",
+      ["post-response", "tests", "response.json", "assert", "expect", "console"],
+      [
+        s("Script Post-response", [
+          "Dans Request Panel > Script, choisissez Post-response. Le contexte inclut response, ct.env, assert(), expect() et console ; response.json() analyse le body JSON.",
+        ], [
+          "S’exécute après toute réponse HTTP, même si son statut n’est pas 2xx.",
+          "Run script le relance sur la réponse actuelle.",
+          "Assertions, durée, erreurs et journaux apparaissent dans Script Output du Response Panel.",
+        ]),
+        s("Tests et console", [
+          "L’onglet Tests utilise test(nom, callback) et expect(valeur) pour afficher chaque vérification séparément. Un échec n’interrompt pas les autres tests.",
+        ], [], [
+          "Ouvrez Dev Tools depuis la barre d’état et sélectionnez Console.",
+          "Filtrez par texte ou nom de requête, ou effacez l’historique de la session.",
+        ]),
+      ],
+    ),
   },
   ja: {
     responses: p(
@@ -1499,6 +1609,61 @@ export const localizedAdditionalPages: Partial<
         ),
       ],
     ),
+    "scripts-overview": p(
+      "请求脚本",
+      "HTTP 调用",
+      "了解 Script 标签、执行时机以及脚本和 Tests 的区别。",
+      ["scripts", "pre-request", "post-response", "tests"],
+      [
+        s("一个标签，两种时机", [
+          "Request Panel 的 Script 标签包含两个独立脚本。选择 Pre-request 或 Post-response；两者代码分别保存。",
+        ], [
+          "Pre-request 在准备并发送请求之前执行。",
+          "Post-response 在收到任何 HTTP 响应后执行，包括 404 或 500 状态。",
+          "Tests 保持为单独标签，用 test() 和 expect() 组织命名检查。",
+        ]),
+        s("保存脚本", [
+          "三个脚本都会随请求保存在 .creq 文件、标签页和集合项目中；执行结果不保存。",
+        ]),
+      ],
+    ),
+    "pre-request-scripts": p(
+      "Pre-request 脚本",
+      "HTTP 调用",
+      "使用 ct.env 在发送之前准备请求并更新环境变量。",
+      ["pre-request", "ct.env", "variables"],
+      [
+        s("发送前运行", [
+          "打开 Request Panel > Script 并选择 Pre-request。脚本会在解析 URL、参数、headers、身份验证和 body 中的变量之前运行。",
+          "ct.env 提供 get(键) 和 set(键, 值)，用于访问当前环境。更新后的值可用于当前和后续请求。",
+        ]),
+        s("错误和范围", [], [
+          "脚本抛出异常时，请求不会发送，并显示错误。",
+          "脚本同步运行，且不会收到尚不存在的 response。",
+        ]),
+      ],
+    ),
+    "post-response-and-tests": p(
+      "Post-response、Tests 与日志",
+      "HTTP 调用",
+      "验证响应，并在 Dev Tools > Console 中查看脚本日志。",
+      ["post-response", "tests", "response.json", "assert", "expect", "console"],
+      [
+        s("Post-response 脚本", [
+          "在 Request Panel > Script 中选择 Post-response。上下文包含 response、ct.env、assert()、expect() 和 console；response.json() 可解析 JSON body。",
+        ], [
+          "收到任何 HTTP 响应后都会运行，不要求状态为 2xx。",
+          "Run script 会针对当前响应重新运行脚本。",
+          "断言、耗时、错误和日志显示在 Response Panel 的 Script Output 标签中。",
+        ]),
+        s("Tests 与控制台", [
+          "Tests 标签使用 test(名称, callback) 和 expect(值) 分别显示命名检查；某项失败不会阻止其余测试。",
+        ], [], [
+          "从状态栏打开 Dev Tools，然后选择 Console。",
+          "可按消息文本或请求名称筛选，也可清除本次会话的日志。",
+        ]),
+      ],
+    ),
   },
   "zh-CN": {
     responses: p(
@@ -1980,6 +2145,61 @@ export const localizedAdditionalPages: Partial<
             "启用 autosave 的 workspace 会在内部请求、环境或 Flow 变更时重写整个文件。",
           ],
         ),
+      ],
+    ),
+    "scripts-overview": p(
+      "请求脚本",
+      "HTTP 调用",
+      "了解 Script 标签、执行时机以及脚本和 Tests 的区别。",
+      ["scripts", "pre-request", "post-response", "tests"],
+      [
+        s("一个标签，两种时机", [
+          "Request Panel 的 Script 标签包含两个独立脚本。选择 Pre-request 或 Post-response；两者代码分别保存。",
+        ], [
+          "Pre-request 在准备并发送请求之前执行。",
+          "Post-response 在收到任何 HTTP 响应后执行，包括 404 或 500 状态。",
+          "Tests 保持为单独标签，用 test() 和 expect() 组织命名检查。",
+        ]),
+        s("保存脚本", [
+          "三个脚本都会随请求保存在 .creq 文件、标签页和集合项目中；执行结果不保存。",
+        ]),
+      ],
+    ),
+    "pre-request-scripts": p(
+      "Pre-request 脚本",
+      "HTTP 调用",
+      "使用 ct.env 在发送之前准备请求并更新环境变量。",
+      ["pre-request", "ct.env", "variables"],
+      [
+        s("发送前运行", [
+          "打开 Request Panel > Script 并选择 Pre-request。脚本会在解析 URL、参数、headers、身份验证和 body 中的变量之前运行。",
+          "ct.env 提供 get(键) 和 set(键, 值)，用于访问当前环境。更新后的值可用于当前和后续请求。",
+        ]),
+        s("错误和范围", [], [
+          "脚本抛出异常时，请求不会发送，并显示错误。",
+          "脚本同步运行，且不会收到尚不存在的 response。",
+        ]),
+      ],
+    ),
+    "post-response-and-tests": p(
+      "Post-response、Tests 与日志",
+      "HTTP 调用",
+      "验证响应，并在 Dev Tools > Console 中查看脚本日志。",
+      ["post-response", "tests", "response.json", "assert", "expect", "console"],
+      [
+        s("Post-response 脚本", [
+          "在 Request Panel > Script 中选择 Post-response。上下文包含 response、ct.env、assert()、expect() 和 console；response.json() 可解析 JSON body。",
+        ], [
+          "收到任何 HTTP 响应后都会运行，不要求状态为 2xx。",
+          "Run script 会针对当前响应重新运行脚本。",
+          "断言、耗时、错误和日志显示在 Response Panel 的 Script Output 标签中。",
+        ]),
+        s("Tests 与控制台", [
+          "Tests 标签使用 test(名称, callback) 和 expect(值) 分别显示命名检查；某项失败不会阻止其余测试。",
+        ], [], [
+          "从状态栏打开 Dev Tools，然后选择 Console。",
+          "可按消息文本或请求名称筛选，也可清除本次会话的日志。",
+        ]),
       ],
     ),
   },

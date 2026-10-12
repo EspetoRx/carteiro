@@ -21,9 +21,6 @@ import {
   PhSun,
   PhComputerTower,
   PhGlobe,
-  PhCpu,
-  PhMemory,
-  PhDatabase,
   PhFiles,
   PhTerminal,
   PhX,
@@ -50,11 +47,7 @@ const props = defineProps<{
   environments: Array<{ id: string; name: string }>;
   activeEnvId: string;
   tabCount: number;
-  terminalOpen: boolean;
-  memoryUsage: number | null;
-  cpuUsage: number | null;
-  storageUsage: number | null;
-  formatBytes: (bytes: number) => string;
+  devToolsOpen: boolean;
 }>();
 
 const activeWorkspaceName = computed(
@@ -68,7 +61,7 @@ const emit = defineEmits<{
   (e: "select-workspace", workspaceId: string): void;
   (e: "select-env", envId: string): void;
   (e: "set-theme", mode: ThemeMode): void;
-  (e: "toggle-terminal"): void;
+  (e: "toggle-dev-tools"): void;
 }>();
 
 const isFooterWorkspaceMenuOpen = ref(false);
@@ -364,44 +357,19 @@ onUnmounted(() => {
 
       <div
         v-if="isFooterEnvMenuOpen"
-        style="
-          position: absolute;
-          bottom: calc(100% + 8px);
-          left: 0;
-          min-width: 180px;
-          z-index: 999999;
-          background: #252525;
-          border: 1px solid #3a3a3a;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-          border-radius: 6px;
-          padding: 4px 0;
-          display: block !important;
-        "
+        class="footer-dropup"
       >
         <button
           type="button"
+          class="footer-dropup-item"
+          :class="{ selected: !environments.some((e) => e.id === activeEnvId) }"
           @click="
             emit('select-env', '');
             isFooterEnvMenuOpen = false;
           "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background: !environments.some((e) => e.id === activeEnvId)
-              ? 'rgba(255, 255, 255, 0.1)'
-              : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
         >
           <span v-if="environments.some((e) => e.id === activeEnvId)">
-            <PhPassword :size="18" weigth="regular"></PhPassword>
+            <PhPassword :size="18" weight="regular"></PhPassword>
           </span>
           <span v-else>
             <PhCheck :size="18" weight="regular"></PhCheck>
@@ -414,26 +382,12 @@ onUnmounted(() => {
           v-for="env in environments"
           :key="env.id"
           type="button"
+          class="footer-dropup-item"
+          :class="{ selected: env.id === activeEnvId }"
           @click="
             emit('select-env', env.id);
             isFooterEnvMenuOpen = false;
           "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background:
-              env.id === activeEnvId
-                ? 'rgba(255, 255, 255, 0.1)'
-                : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
         >
           <span v-if="env.id === activeEnvId">
             <PhCheck :size="18" weight="regular"></PhCheck>
@@ -494,44 +448,18 @@ onUnmounted(() => {
       <!-- Menu Dropdown/Dropup Forçado -->
       <div
         v-if="isFooterWorkspaceMenuOpen"
-        style="
-          position: absolute;
-          bottom: calc(100% + 8px);
-          left: 0;
-          min-width: 180px;
-          z-index: 999999;
-          background: #252525;
-          border: 1px solid #3a3a3a;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-          border-radius: 6px;
-          padding: 4px 0;
-          display: block !important;
-        "
+        class="footer-dropup"
       >
         <button
           v-for="ws in workspaces"
           :key="ws.id"
           type="button"
+          class="footer-dropup-item"
+          :class="{ selected: ws.id === activeWorkspaceId }"
           @click="
             emit('select-workspace', ws.id);
             isFooterWorkspaceMenuOpen = false;
           "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background:
-              ws.id === activeWorkspaceId
-                ? 'rgba(255, 255, 255, 0.1)'
-                : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
         >
           <span v-if="ws.id === activeWorkspaceId">
             <PhCheck :size="18" weight="regular"></PhCheck>
@@ -553,44 +481,15 @@ onUnmounted(() => {
     </span>
     <button
       type="button"
-      class="footer-icon-btn footer-terminal-toggle"
-      :class="{ active: terminalOpen }"
-      :title="t('terminal.toggle')"
-      :aria-label="t('terminal.toggle')"
-      :aria-pressed="terminalOpen"
-      @click="emit('toggle-terminal')"
+      class="footer-icon-btn footer-panel-toggle"
+      :class="{ active: devToolsOpen }"
+      :title="t('devTools.toggle')"
+      :aria-label="t('devTools.toggle')"
+      :aria-pressed="devToolsOpen"
+      @click="emit('toggle-dev-tools')"
     >
       <PhTerminal :size="16" aria-hidden="true" />
     </button>
-    <span
-      v-if="memoryUsage !== null"
-      class="status-item status-resource status-resource--memory"
-      :title="`RAM: ${(memoryUsage / 1024 / 1024).toFixed(1)} MB`"
-    >
-      <PhMemory class="status-compact-icon" :size="14" aria-hidden="true" />
-      <span class="status-metric-label">RAM: </span
-      ><span class="status-metric-value"
-        >{{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB</span
-      >
-    </span>
-    <span
-      v-if="cpuUsage !== null"
-      class="status-item status-resource status-resource--cpu"
-      :title="`CPU: ${cpuUsage.toFixed(1)}%`"
-    >
-      <PhCpu class="status-compact-icon" :size="14" aria-hidden="true" />
-      <span class="status-metric-label">CPU: </span
-      ><span class="status-metric-value">{{ cpuUsage.toFixed(1) }}%</span>
-    </span>
-    <span
-      v-if="storageUsage !== null"
-      class="status-item status-resource status-resource--storage"
-      :title="`Storage / Cache: ${formatBytes(storageUsage)}`"
-    >
-      <PhDatabase class="status-compact-icon" :size="14" aria-hidden="true" />
-      <span class="status-metric-label">Storage / Cache: </span
-      ><span class="status-metric-value">{{ formatBytes(storageUsage) }}</span>
-    </span>
 
     <span class="status-item footer-workspace-selector footer-icon-menu">
       <button
@@ -818,11 +717,11 @@ onUnmounted(() => {
   align-items: center;
   gap: 9px;
   padding: 8px 12px;
-  color: #fff;
+  color: var(--text-main);
 }
 
 .file-session-entry + .file-session-entry {
-  border-top: 1px solid #3a3a3a;
+  border-top: 1px solid var(--border-color);
 }
 
 .file-session-entry__indicator {
@@ -830,7 +729,7 @@ onUnmounted(() => {
   height: 7px;
   flex: 0 0 7px;
   border-radius: 50%;
-  background: #61afef;
+  background: var(--accent-color, #61afef);
 }
 
 .file-session-entry__indicator--pending,
@@ -862,7 +761,7 @@ onUnmounted(() => {
 
 .file-session-entry__meta,
 .file-session-entry__state {
-  color: #b8b8b8;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -872,7 +771,7 @@ onUnmounted(() => {
 }
 
 .file-session-entry__saved-at {
-  color: #8f8f8f;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -883,10 +782,10 @@ onUnmounted(() => {
 .file-session-entry__autosave {
   flex: 0 0 auto;
   padding: 2px 6px;
-  border: 1px solid #555;
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   background: transparent;
-  color: #b8b8b8;
+  color: var(--text-muted);
   font-size: 10px;
   cursor: pointer;
   display: inline-flex;
@@ -915,10 +814,10 @@ onUnmounted(() => {
   width: 26px;
   height: 26px;
   padding: 0;
-  border: 1px solid #555;
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   background: transparent;
-  color: #b8b8b8;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
@@ -1011,7 +910,7 @@ onUnmounted(() => {
   background: rgba(255, 255, 255, 0.12);
 }
 
-.footer-terminal-toggle.active {
+.footer-panel-toggle.active {
   color: var(--accent-color);
   background: var(--bg-hover);
 }

@@ -300,6 +300,11 @@ fn get_cpu_usage() -> Result<f32, String> {
 }
 
 #[tauri::command]
+fn get_process_id() -> u32 {
+    std::process::id()
+}
+
+#[tauri::command]
 fn open_services_settings() -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
@@ -805,9 +810,13 @@ pub fn run() {
                     &PredefinedMenuItem::select_all(app, None)?,
                 ])
                 .build()?;
+            #[cfg(target_os = "macos")]
+            let view_window_size_item = PredefinedMenuItem::maximize(app, None)?;
+            #[cfg(not(target_os = "macos"))]
+            let view_window_size_item = PredefinedMenuItem::fullscreen(app, None)?;
             let view_menu = SubmenuBuilder::with_id(app, "menu-view", "View")
                 .items(&[
-                    &PredefinedMenuItem::fullscreen(app, None)?,
+                    &view_window_size_item,
                     &MenuItemBuilder::with_id("view-terminal", "Terminal").build(app)?,
                     &SubmenuBuilder::with_id(app, "menu-appearance", "Appearance")
                         .items(&[
@@ -986,6 +995,7 @@ pub fn run() {
             close_terminal_session,
             get_memory_usage,
             get_cpu_usage,
+            get_process_id,
             open_services_settings,
             hide_application,
             hide_other_applications,

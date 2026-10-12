@@ -11,6 +11,7 @@ import { useCookieJar } from "./useCookieJar";
 import { supportsRequestBody } from "../types/http";
 import { useRequestSettings } from "../utils/requestSettings";
 import {
+  runPostRequestScript,
   runPreRequestScript,
   runTests,
   type TestContext,
@@ -130,6 +131,9 @@ export function useFlowRunner() {
     const testScript = step.testScript.trim()
       ? step.testScript
       : request.testScript || "";
+    const postRequestScript = step.postRequestScript?.trim()
+      ? step.postRequestScript
+      : request.postRequestScript || "";
 
     const preError = step.preRequestScript.trim()
       ? runPreRequestScript(step.preRequestScript, ct)
@@ -166,6 +170,9 @@ export function useFlowRunner() {
         stepId: step.id,
         requestId: step.requestId,
         response,
+        postRequestResult: postRequestScript.trim()
+          ? runPostRequestScript(postRequestScript, response, ct)
+          : undefined,
         testResult: testScript.trim()
           ? runTests(testScript, response, ct)
           : undefined,
@@ -197,7 +204,12 @@ export function useFlowRunner() {
   }
 
   async function runFlow(flow: Flow, workspace: Workspace) {
-    activeRun.value = { flowId: flow.id, status: "running", results: [] };
+    activeRun.value = {
+      flowId: flow.id,
+      runId: `flow-run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      status: "running",
+      results: [],
+    };
     flow.lastRun = activeRun.value;
     isPaused.value = false;
     isStopped.value = false;
@@ -210,15 +222,22 @@ export function useFlowRunner() {
       const step = flow.steps[stepIndex];
       activeRun.value.currentStepId = step.id;
 
-      const repeatCount = Math.max(1, Number((step as any).repeat) || 1);
+      const configuredRepeat = Number(step.repeat);
+      const repeatCount = Number.isFinite(configuredRepeat)
+        ? Math.max(1, Math.floor(configuredRepeat))
+        : 1;
+      const configuredDelay = Number(step.delayMs);
+      const delayMs = Number.isFinite(configuredDelay)
+        ? Math.max(0, configuredDelay)
+        : 0;
 
       for (let r = 0; r < repeatCount; r++) {
         if (isStopped.value) break;
         await waitForResume();
         if (isStopped.value) break;
 
-        if (step.delayMs > 0) {
-          await waitForDelay(step.delayMs);
+        if (delayMs > 0) {
+          await waitForDelay(delayMs);
         }
         if (isStopped.value) break;
 

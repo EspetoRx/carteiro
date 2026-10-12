@@ -1,5 +1,6 @@
 import overview from "./overview";
 import requests from "./requests";
+import scripts from "./scripts";
 import responses from "./responses";
 import auth from "./auth";
 import headersCookies from "./headers-cookies";
@@ -17,6 +18,7 @@ import releaseNotes from "./release-notes";
 export const documentationPages = [
   overview,
   requests,
+  ...scripts,
   responses,
   auth,
   headersCookies,

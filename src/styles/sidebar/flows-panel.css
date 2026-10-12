@@ -97,7 +97,7 @@
 
 .flow-list-item.active {
   background-color: var(--bg-active, rgba(0, 0, 0, 0.06));
-  border-left-color: #3b82f6;
+  border-left-color: var(--accent-color, #3b82f6);
 }
 
 .flow-list-item-content {
@@ -467,6 +467,47 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
   font-size: 11px;
   padding: 6px;
   outline: none;
+}
+
+.output-post-request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-size: 11px;
+}
+
+.output-post-request > strong {
+  color: var(--text-main);
+}
+
+.output-post-request > span {
+  color: var(--text-muted);
+}
+
+.output-post-request-error,
+.output-post-request-assertion,
+.output-post-request pre {
+  grid-column: 1 / -1;
+}
+
+.output-post-request-error,
+.output-post-request-assertion.failed {
+  color: #e06c75;
+}
+
+.output-post-request pre {
+  margin: 0;
+  padding-top: 5px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .responses-column .response-output-container {

@@ -118,6 +118,7 @@ export function useAppState() {
       auth: JSON.parse(JSON.stringify(tab.auth)),
       preRequestScript: tab.preRequestScript,
       testScript: tab.testScript,
+      postRequestScript: tab.postRequestScript,
     };
 
     workspace.requests = [...workspace.requests, newSavedRequest];
@@ -158,7 +159,7 @@ export function useAppState() {
   );
 
   const { clearHistory, removeHistoryItem } = useHistory();
-  const { history, handleSend } = useHttpSender();
+  const { history, handleSend, runPostRequestScript } = useHttpSender();
   const {
     saveRequestToFile,
     saveMultipleRequestsToFile,
@@ -194,6 +195,7 @@ export function useAppState() {
           savedReq.auth = JSON.parse(JSON.stringify(newTab.auth));
           savedReq.preRequestScript = newTab.preRequestScript;
           savedReq.testScript = newTab.testScript;
+          savedReq.postRequestScript = newTab.postRequestScript;
           break;
         }
       }
@@ -289,7 +291,9 @@ export function useAppState() {
       if ((request.reqBody || "") !== (data.reqBody || "")) return false;
       if (
         (request.preRequestScript || "") !== (data.preRequestScript || "") ||
-        (request.testScript || "") !== (data.testScript || "")
+        (request.testScript || "") !== (data.testScript || "") ||
+        (request.postRequestScript || "") !==
+          (data.postRequestScript || "")
       ) {
         return false;
       }
@@ -337,6 +341,7 @@ export function useAppState() {
       auth: req.auth ? JSON.parse(JSON.stringify(req.auth)) : { type: "none" },
       preRequestScript: req.preRequestScript || "",
       testScript: req.testScript || "",
+      postRequestScript: req.postRequestScript || "",
     });
     return tabs.value.find((tab) => tab.id === openedTab.id) || openedTab;
   }
@@ -396,6 +401,7 @@ export function useAppState() {
     removeHistoryItem,
     history,
     handleSend,
+    runPostRequestScript,
     saveRequestToFile,
     saveMultipleRequestsToFile,
     openRequestFile,

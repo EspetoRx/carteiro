@@ -19,7 +19,7 @@
 
 .request-item.active {
   background-color: var(--bg-active, rgba(0, 0, 0, 0.06));
-  border-left: 3px solid #3b82f6;
+  border-left: 3px solid var(--accent-color, #3b82f6);
 }
 
 .req-delete {

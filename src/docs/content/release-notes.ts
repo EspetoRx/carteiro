@@ -4,9 +4,23 @@ const page: DocumentationPage = {
   id: "release-notes",
   title: "Release notes",
   category: "Reference",
-  summary: "Accumulated release highlights through version 1.0.6.",
-  keywords: ["release", "version", "updates", "changelog", "1.0.6"],
+  summary: "Accumulated release highlights through version 1.0.8.",
+  keywords: ["release", "version", "updates", "changelog", "1.0.8"],
   sections: [
+    {
+      title: "Version 1.0.8 — October 12, 2026",
+      bullets: [
+        "Unified Pre-request and Post-response scripts under a single Script tab with a phase selector in the Request Panel.",
+        "Added Post-response script execution support, including a dedicated Script Output tab in the Response Panel and real-time log capturing.",
+        "Unified Dev Tools panel in the Status Bar integrating Terminal, Performance metrics (CPU, RAM, PID, total open files size with theme-adaptive table styling), and Console with filter and clear capabilities.",
+        "Enhanced terminal tab navigation with scroll arrows for compact widths, with close action aligned to the right.",
+        "Added Post-response script support and log routing for Flow executions, and fixed pre-delay and repeat execution behavior.",
+        "Theming refinements: active tabs in the TabBar now feature theme accent highlights in both light and dark themes; sidebar active indicators adapt to the selected theme; and all App Header and Status Bar dropdown/dropup menus strictly follow the theme palette.",
+        "macOS window controls update: native green maximize button now toggles native Full Screen, while the View menu option maximizes the window within the visible work area.",
+        "Added .creq sample files and new documentation topics detailing script phases, execution, and assertions.",
+        "Updated application version metadata, About modal, README, and HTTP User-Agent to 1.0.8.",
+      ],
+    },
     {
       title: "Version 1.0.6 — October 12, 2026",
       bullets: [

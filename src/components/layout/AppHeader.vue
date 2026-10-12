@@ -139,6 +139,7 @@ const openMenu = ref<string | null>(null);
 const isAppearanceOpen = ref(false);
 const openEnvSubmenu = ref<string | null>(null);
 const isMaximized = ref(false);
+const isFullscreen = ref(false);
 let isChangingWindowSize = false;
 
 function toggleEnvSubmenu(name: string) {
@@ -241,11 +242,14 @@ function historyEntryTitle(item: HistoryItem) {
 async function toggleFullScreen() {
   try {
     const appWindow = getCurrentWindow();
-    await appWindow.setFullscreen(!(await appWindow.isFullscreen()));
+    const shouldEnterFullscreen = !(await appWindow.isFullscreen());
+    await appWindow.setFullscreen(shouldEnterFullscreen);
+    isFullscreen.value = shouldEnterFullscreen;
   } catch {
     if (typeof document === "undefined") return;
     if (document.fullscreenElement) await document.exitFullscreen?.();
     else await document.documentElement.requestFullscreen?.();
+    isFullscreen.value = Boolean(document.fullscreenElement);
   }
 }
 
@@ -282,6 +286,11 @@ async function toggleMaximizeWindow() {
   } finally {
     isChangingWindowSize = false;
   }
+}
+
+async function toggleWindowControl() {
+  if (platform === "macos") await toggleFullScreen();
+  else await toggleMaximizeWindow();
 }
 
 async function closeWindow() {
@@ -1195,9 +1204,25 @@ onUnmounted(() => {
       <button
         class="window-control window-control-maximize"
         type="button"
-        :aria-label="isMaximized ? 'Restore window' : 'Maximize window'"
-        :title="isMaximized ? 'Restore' : 'Maximize'"
-        @click="toggleMaximizeWindow"
+        :aria-label="
+          platform === 'macos'
+            ? isFullscreen
+              ? 'Exit full screen'
+              : 'Enter full screen'
+            : isMaximized
+              ? 'Restore window'
+              : 'Maximize window'
+        "
+        :title="
+          platform === 'macos'
+            ? isFullscreen
+              ? 'Exit Full Screen'
+              : 'Enter Full Screen'
+            : isMaximized
+              ? 'Restore'
+              : 'Maximize'
+        "
+        @click="toggleWindowControl"
       >
         <PhSquare :size="13" />
       </button>

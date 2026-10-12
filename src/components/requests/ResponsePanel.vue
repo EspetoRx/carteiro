@@ -8,7 +8,11 @@ import {
   onUnmounted,
 } from "vue";
 import type { HttpResponsePayload } from "../../types/http";
-import type { TestRunResult } from "../../types/tests";
+import type {
+  PostRequestScriptResult,
+  TestRunResult,
+} from "../../types/tests";
+import { useI18n } from "../../i18n";
 import {
   downloadResponseFile,
   isHtmlResponse,
@@ -32,10 +36,17 @@ const props = defineProps<{
   response: HttpResponsePayload | null;
   error: string | null;
   testResult: TestRunResult | null;
+  postRequestResult: PostRequestScriptResult | null;
 }>();
+const { t } = useI18n();
 
-const activeTab = ref<"body" | "preview" | "tests">("body");
+const activeTab = ref<
+  "body" | "preview" | "headers" | "tests" | "script-output"
+>("body");
 const isCopied = ref(false);
+const responseHeaders = computed(() =>
+  Object.entries(props.response?.headers ?? {}),
+);
 
 // Estados para a funcionalidade de busca e navegação
 const searchQuery = ref("");
@@ -334,6 +345,12 @@ const copyToClipboard = async () => {
             Preview
           </button>
           <button
+            :class="{ active: activeTab === 'headers' }"
+            @click="activeTab = 'headers'"
+          >
+            Headers
+          </button>
+          <button
             v-if="testResult"
             :class="{
               active: activeTab === 'tests',
@@ -347,6 +364,13 @@ const copyToClipboard = async () => {
             @click="activeTab = 'tests'"
           >
             Tests
+          </button>
+          <button
+            v-if="postRequestResult"
+            :class="{ active: activeTab === 'script-output' }"
+            @click="activeTab = 'script-output'"
+          >
+            {{ t("request.scriptOutput") }}
           </button>
         </div>
       </div>
@@ -506,6 +530,31 @@ const copyToClipboard = async () => {
       </div>
 
       <div
+        v-else-if="response && activeTab === 'headers'"
+        class="response-headers"
+      >
+        <table class="response-headers-table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="[name, value] in responseHeaders" :key="name">
+              <th scope="row">{{ name }}</th>
+              <td>{{ value }}</td>
+            </tr>
+            <tr v-if="responseHeaders.length === 0">
+              <td colspan="2" class="response-headers-empty">
+                No response headers
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
         v-else-if="response && activeTab === 'tests' && testResult"
         class="response-test-results"
       >
@@ -538,6 +587,62 @@ const copyToClipboard = async () => {
           class="response-test-empty"
         >
           No tests were registered.
+        </div>
+      </div>
+
+      <div
+        v-else-if="
+          response && activeTab === 'script-output' && postRequestResult
+        "
+        class="response-test-results"
+        aria-live="polite"
+      >
+        <div class="response-test-results-header">
+          <span>{{ t("request.scriptOutput") }}</span>
+          <span>{{ postRequestResult.durationMs.toFixed(1) }} ms</span>
+        </div>
+        <div
+          v-if="postRequestResult.error"
+          class="response-test-execution-error"
+          role="alert"
+        >
+          {{ postRequestResult.error }}
+        </div>
+        <div
+          v-for="(assertion, index) in postRequestResult.assertions"
+          :key="`${index}-${assertion.name}`"
+          class="response-test-assertion"
+          :class="assertion.passed ? 'passed' : 'failed'"
+        >
+          <span class="response-test-assertion-status">
+            {{
+              assertion.passed
+                ? t("request.assertionPassed")
+                : t("request.assertionFailed")
+            }}
+          </span>
+          <span>{{ assertion.name }}</span>
+          <span
+            v-if="assertion.message"
+            class="response-test-assertion-message"
+          >
+            {{ assertion.message }}
+          </span>
+        </div>
+        <pre
+          v-if="postRequestResult.logs.length"
+          class="response-test-console"
+          >{{ postRequestResult.logs.join("\n") }}</pre
+        >
+        <div
+          v-if="
+            !postRequestResult.error &&
+            !postRequestResult.assertions.length &&
+            !postRequestResult.logs.length
+          "
+          class="response-test-empty"
+        >
+          {{ t("request.scriptOutput") }}
         </div>
       </div>
 

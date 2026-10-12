@@ -1,6 +1,23 @@
-# Carteiro 1.0.6
+# Carteiro 1.0.8
 
 Cliente desktop para criar, enviar e organizar requisições HTTP, construído com Vue 3 e Tauri 2.
+
+## Novidades da versão 1.0.8
+
+- **Aba de Script unificada (Pre-request e Post-response)**: união das abas de script no painel de requisições sob a aba `Script`, com alternador de fase entre Pre-request e Post-response e editor de código dedicado.
+- **Post-response Scripts e aba Script Output**: suporte a scripts executados com base na resposta HTTP, com saída dedicada em `Script Output` no painel de respostas.
+- **Painel Dev Tools unificado no App Status Bar**: substituição dos botões isolados de terminal e métricas por um único botão `Dev Tools` alinhado à barra de status, com botão de fechar alinhado à direita e três abas:
+  - **Terminal**: sessões de terminal interativo com navegação lateral por setas em larguras reduzidas.
+  - **Performance**: métricas de CPU, memória RAM, PID do processo em execução e tamanho total dos arquivos abertos. Adaptação completa da tabela de métricas aos temas claros e escuros.
+  - **Console**: console centralizado para visualização de logs emitidos por scripts de pós-resposta, com filtros e ação de limpeza rápida.
+- **Suporte completo a Scripts nos Flows**: execução de post-response scripts em requisições de Flows, com envio de logs para o Console e correção do funcionamento de pre-delay e repetição (`repeat`).
+- **Theming aprimorado para abas ativas e menus**:
+  - Aba ativa na TabBar com realce usando a cor de destaque (`--accent-color`) tanto no tema escuro quanto no claro.
+  - Menus suspensos do App Header e menus dropup da barra de status (Workspace, Environment, Temas, Idioma e Sessões de Arquivos) com herança completa das cores de fundo, bordas e destaque do tema ativo.
+  - Indicador lateral de arquivos/flows ativos e abertos alinhado à cor do tema escolhido.
+- **Comportamento de tela cheia e maximização no macOS**: inversão para que o botão verde nativo ative o modo Full Screen e a opção do menu Visualizar maximize a janela na área útil disponível da tela sem entrar em tela cheia.
+- **Documentação de scripts e exemplos .creq**: inclusão de arquivos `.creq` de exemplo cobrindo todas as fases de scripts e 3 novos tópicos detalhados sobre scripts na documentação interna do menu Carteiro.
+- Versão do aplicativo atualizada para 1.0.8 nos metadados, na interface e no User-Agent.
 
 ## Novidades da versão 1.0.6
 

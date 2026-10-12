@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.6-blue?logo=semver&logoColor=white" alt="Versão 1.0.6" />
+  <img src="https://img.shields.io/badge/Version-1.0.8-blue?logo=semver&logoColor=white" alt="Versão 1.0.8" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
@@ -14,6 +14,23 @@
 </p>
 
 O Carteiro é um cliente desktop para criar, enviar e organizar requisições HTTP. A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+
+## Novidades da versão 1.0.8
+
+- **Scripts unificados (Pre-request e Post-response)**: unificação das abas de script no painel de requisições sob uma única aba `Script` com seletor de fase (Pre-request ou Post-response) e editor Monaco dedicado.
+- **Post-response Scripts e Script Output**: suporte completo à execução de scripts pós-resposta, com aba `Script Output` dedicada no painel de respostas e exibição em tempo real de logs de execução.
+- **Dev Tools integrado (Terminal, Performance e Console)**: fusão dos atalhos da barra de status em um único botão `Dev Tools` alinhado e expansível, incluindo:
+  - **Terminal**: sessões interativas de shell com suporte a navegação por abas com setas laterais para janelas estreitas.
+  - **Performance**: métricas em tempo real de CPU, memória RAM, PID do processo da aplicação e tamanho total dos arquivos abertos juntos.
+  - **Console**: console centralizado com suporte a captura de `console.log` de scripts pós-resposta (tanto em requisições individuais quanto na execução de Flows), filtros por nível e botão de limpeza.
+- **Suporte a Post-response Scripts e delays nos Flows**: execução de scripts de pós-resposta em cada passo de Flow com propagação dos logs para o Console, além de correção no comportamento de pré-delay e repetição (`repeat`).
+- **Theming aprimorado para abas ativas, barras laterais e menus**:
+  - Destaque temático reforçado para abas ativas na TabBar em temas claros e escuros usando a cor de destaque (`--accent-color`).
+  - Indicador lateral de arquivo aberto/ativo nos Flows da barra lateral adaptado às cores do tema selecionado.
+  - Menus dropdown do App Header e menus dropup do App Status Bar (Workspace, Environment, Temas, Idioma e Sessões de Arquivos) totalmente integrados às variáveis de tema.
+- **Ajuste de tela cheia e maximização no macOS**: inversão dos comportamentos no macOS para que o botão verde nativo ative o modo tela cheia (*Full Screen*) e o menu Visualizar maximize a janela na área útil disponível da tela sem ocultar a barra de menus do sistema.
+- **Exemplos e documentação completa de scripts**: novos arquivos de exemplo `.creq` na pasta `docs/` e tópicos detalhados sobre scripts de pré-requisição, scripts pós-resposta e asserções de testes na documentação integrada.
+- Versão do aplicativo atualizada para 1.0.8 nos metadados, na interface e no User-Agent.
 
 ## Novidades da versão 1.0.6
 

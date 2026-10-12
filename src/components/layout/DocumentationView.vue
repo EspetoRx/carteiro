@@ -130,6 +130,30 @@ const documentationDownloads = [
     fileName: "samples-catfact-random.creq",
   },
   {
+    label: "docs.downloads.preRequestScript",
+    href: new URL(
+      "../../../docs/samples-script-pre-request.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-script-pre-request.creq",
+  },
+  {
+    label: "docs.downloads.postResponseScript",
+    href: new URL(
+      "../../../docs/samples-script-post-response.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-script-post-response.creq",
+  },
+  {
+    label: "docs.downloads.allScripts",
+    href: new URL(
+      "../../../docs/samples-script-all-phases.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-script-all-phases.creq",
+  },
+  {
     label: "docs.downloads.environment",
     href: new URL(
       "../../../docs/samples-public-apis.cenv",

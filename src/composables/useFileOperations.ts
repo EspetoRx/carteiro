@@ -60,6 +60,7 @@ export function useFileOperations(options: {
       body: shouldKeepVariables ? tab.reqBody : resolveVariables(tab.reqBody),
       preRequestScript: tab.preRequestScript || "",
       testScript: tab.testScript || "",
+      postRequestScript: tab.postRequestScript || "",
     };
   }
 
@@ -224,6 +225,7 @@ export function useFileOperations(options: {
               reqBody: req.body,
               preRequestScript: req.preRequestScript,
               testScript: req.testScript,
+              postRequestScript: req.postRequestScript,
             });
             if (openedTab) openedTabs.push(openedTab);
           }
@@ -252,6 +254,7 @@ export function useFileOperations(options: {
                   body: tab.reqBody,
                   preRequestScript: tab.preRequestScript,
                   testScript: tab.testScript,
+                  postRequestScript: tab.postRequestScript,
                 })),
               serialize: () => {
                 const fileRequests = openedTabs.map((tab) =>
