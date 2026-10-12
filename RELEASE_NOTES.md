@@ -1,8 +1,14 @@
-# Carteiro 1.0.3
+# Carteiro 1.0.4
 
 Cliente desktop para criar, enviar e organizar requisições HTTP, construído com Vue 3 e Tauri 2.
 
-## Novidades desta versão
+## Novidades da versão 1.0.4
+
+- Temas Light e Dark default renomeados e novas opções: Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.
+- Suporte aos métodos HTTP `OPTIONS`, `HEAD`, `TRACE` e `CONNECT`, além de métodos personalizados.
+- Console integrado com sessões interativas de shell no aplicativo desktop, acessível pelo menu View e pela barra de status.
+
+## Novidades da versão 1.0.3
 
 - Barra de título integrada à interface, com controles de minimizar, maximizar/restaurar e fechar.
 - Controles da janela adaptados ao sistema operacional: Windows, macOS e Linux.
