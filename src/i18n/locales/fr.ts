@@ -12,7 +12,122 @@ const fr: Record<MessageKey, string> = {
 
   "app.about": "À propos de Carteiro",
   "app.documentation": "Documentation",
+  "app.settings": "Paramètres",
   "app.quit": "Quitter Carteiro",
+  "settings.title": "Paramètres généraux",
+  "settings.subtitle": "Préférences appliquées à toute l’application",
+  "settings.sectionsAria": "Sections des paramètres",
+  "settings.navigationResize": "Redimensionner la navigation des paramètres",
+  "settings.navigationPrevious": "Faire défiler les sections vers la gauche",
+  "settings.navigationNext": "Faire défiler les sections vers la droite",
+  "settings.general.title": "Général",
+  "settings.general.description":
+    "Configurez les valeurs par défaut lors de l’envoi des requêtes.",
+  "settings.request.title": "Requête",
+  "settings.request.description":
+    "Configurez le comportement HTTP des requêtes et des Flows.",
+  "settings.request.httpVersion": "Version HTTP",
+  "settings.request.httpVersionHelp":
+    "HTTP/2 est négocié automatiquement, avec repli sur HTTP/1.1 si le serveur ne le prend pas en charge.",
+  "settings.request.timeout": "Délai d’attente de la requête",
+  "settings.request.timeoutHelp":
+    "Utilisez 0 pour conserver le délai par défaut de reqwest (30 000 ms).",
+  "settings.request.maxResponseSize": "Taille maximale de la réponse",
+  "settings.request.maxResponseSizeHelp":
+    "Utilisez 0 pour ne pas limiter la taille de la réponse.",
+  "settings.request.sslVerification": "Vérification du certificat SSL",
+  "settings.request.sslVerificationHelp":
+    "Désactiver la vérification autorise les connexions aux serveurs avec des certificats invalides ou non fiables.",
+  "settings.request.on": "Activée",
+  "settings.request.off": "Désactivée",
+  "settings.common.name": "Nom",
+  "settings.common.edit": "Modifier",
+  "settings.common.delete": "Supprimer",
+  "settings.common.save": "Enregistrer le profil",
+  "settings.common.saving": "Enregistrement…",
+  "settings.common.cancel": "Annuler",
+  "settings.proxy.title": "Proxy",
+  "settings.proxy.description":
+    "Créez et sélectionnez un profil proxy pour les requêtes et les Flows. Les mots de passe sont stockés dans le trousseau du système d’exploitation.",
+  "settings.proxy.active": "Proxy actif",
+  "settings.proxy.disabled": "Aucun proxy",
+  "settings.proxy.newProfile": "Nouveau profil proxy",
+  "settings.proxy.editProfile": "Modifier le profil proxy",
+  "settings.proxy.url": "URL du proxy",
+  "settings.proxy.urlHelp":
+    "Protocoles pris en charge : HTTP, HTTPS, SOCKS5 et SOCKS5h. Exemple : http://proxy.exemple.com:8080",
+  "settings.proxy.authentication": "Le proxy nécessite une authentification",
+  "settings.proxy.username": "Nom d’utilisateur",
+  "settings.proxy.password": "Mot de passe",
+  "settings.proxy.passwordSaved":
+    "Enregistré de manière sécurisée ; laisser vide pour le conserver",
+  "settings.proxy.passwordHelp":
+    "Le mot de passe est conservé dans le trousseau du système, et non dans les paramètres de l’application.",
+  "settings.proxy.required": "Saisissez un nom et l’URL du proxy.",
+  "settings.proxy.invalidUrl": "Saisissez une URL de proxy valide.",
+  "settings.proxy.invalidProtocol":
+    "Utilisez une URL de proxy HTTP, HTTPS, SOCKS5 ou SOCKS5h.",
+  "settings.proxy.urlCredentials":
+    "N’incluez pas le nom d’utilisateur ni le mot de passe dans l’URL ; utilisez les champs d’authentification.",
+  "settings.proxy.usernameRequired": "Saisissez le nom d’utilisateur du proxy.",
+  "settings.proxy.passwordRequired": "Saisissez un mot de passe pour ce proxy.",
+  "settings.proxy.keyringUnavailable":
+    "Les mots de passe proxy sécurisés nécessitent l’application de bureau et le trousseau du système.",
+  "settings.certificates.title": "Certificats",
+  "settings.certificates.description":
+    "Ajoutez des certificats d’autorité de certification fiables et des certificats client facultatifs pour TLS mutuel. Les chemins sont enregistrés ; conservez les fichiers à leur emplacement.",
+  "settings.certificates.active": "Profil de certificats actif",
+  "settings.certificates.disabled": "Certificats du système uniquement",
+  "settings.certificates.newProfile": "Nouveau profil de certificats",
+  "settings.certificates.editProfile": "Modifier le profil de certificats",
+  "settings.certificates.caCertificates": "Certificats CA supplémentaires",
+  "settings.certificates.caHelp":
+    "Choisissez des certificats PEM ou un certificat DER par fichier.",
+  "settings.certificates.caCount": "{count} fichier(s) de certificat CA",
+  "settings.certificates.addCa": "Ajouter des fichiers de certificat CA",
+  "settings.certificates.clientCertificate": "Certificat client (mTLS)",
+  "settings.certificates.clientHelp":
+    "Facultatif. Fournissez un certificat client PEM et sa clé privée correspondante non chiffrée.",
+  "settings.certificates.privateKey": "Clé privée client (PEM)",
+  "settings.certificates.noFile": "Aucun fichier sélectionné",
+  "settings.certificates.chooseFile": "Choisir un fichier",
+  "settings.certificates.nameRequired":
+    "Saisissez un nom pour le profil de certificats.",
+  "settings.certificates.clientPairRequired":
+    "Sélectionnez le certificat client et la clé privée, ou laissez les deux vides.",
+  "settings.certificates.clearClientPair": "Supprimer le certificat et la clé client",
+  "settings.certificates.removeFile": "Supprimer {path}",
+  "settings.appearance.title": "Apparence",
+  "settings.appearance.description":
+    "Choisissez le thème utilisé dans toute l’interface de Carteiro.",
+  "settings.appearance.systemDescription":
+    "Suivre l’apparence du système d’exploitation",
+  "settings.language.title": "Langue",
+  "settings.language.description": "Sélectionnez la langue de l’interface.",
+  "settings.shortcuts.title": "Raccourcis clavier",
+  "settings.shortcuts.description":
+    "Consultez et modifiez les raccourcis utilisés dans toute l’application.",
+  "settings.shortcuts.current": "actuel",
+  "settings.shortcuts.hint":
+    "Cliquez sur le raccourci (ou sur le crayon) puis appuyez sur la nouvelle combinaison. Appuyez sur Échap pour annuler.",
+  "settings.shortcuts.recording": "Appuyez sur la nouvelle combinaison…",
+  "settings.shortcuts.edit": "Modifier le raccourci",
+  "settings.shortcuts.editAria": "Modifier le raccourci de {name}",
+  "settings.shortcuts.cancel": "Annuler",
+  "settings.shortcuts.restoreOne": "Rétablir la valeur par défaut",
+  "settings.shortcuts.restoreOneAria": "Rétablir le raccourci par défaut de {name}",
+  "settings.shortcuts.empty": "Non attribué",
+  "settings.shortcuts.conflictWith": "Déjà utilisé par « {name} ».",
+  "settings.shortcuts.otherPlatform":
+    "Vous modifiez les raccourcis de {platform} ; ils s’appliquent sur ce système.",
+  "settings.shortcuts.reset": "Rétablir les raccourcis par défaut",
+  "settings.interface.title": "Interface",
+  "settings.interface.description":
+    "Ajustez l’organisation de l’espace de travail.",
+  "settings.interface.panelLayout": "Disposition requête et réponse",
+  "settings.interface.panelSideBySide": "Côte à côte",
+  "settings.interface.panelStacked": "Empilé",
+  "settings.interface.terminal": "Afficher le panneau de terminal",
   "docs.title": "Documentation",
   "docs.aria": "Documentation de Carteiro",
   "docs.eyebrow": "CARTEIRO / GUIDE",
@@ -350,6 +465,7 @@ const fr: Record<MessageKey, string> = {
   "native.delete-workspace": "Supprimer le workspace actif",
   "native.about-carteiro": "À propos de Carteiro",
   "native.open-documentation": "Documentation",
+  "native.open-settings": "Paramètres",
   "native.new-environment": "Nouvel environnement...",
   "native.add-variable": "Ajouter une variable...",
   "native.next-environment": "Environnement suivant",

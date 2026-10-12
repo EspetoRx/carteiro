@@ -27,9 +27,17 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado das novidades até a versão 1.0.5.",
-      ["versão", "atualizações", "release", "1.0.5"],
+      "Resumo acumulado das novidades até a versão 1.0.6.",
+      ["versão", "atualizações", "release", "1.0.6"],
       [
+        section("Versão 1.0.6 — 12 de outubro de 2026", [], [
+          "Adicionada a aba Configurações gerais, com Aparência, Idioma, atalhos editáveis, opções HTTP e perfis de proxy e certificados. A navegação pode ser redimensionada e, em telas estreitas, usa rolagem horizontal com controles.",
+          "Adicionadas configurações persistentes de versão HTTP, timeout, limite de tamanho da resposta e verificação de certificados SSL.",
+          "Adicionados perfis de proxy HTTP, HTTPS, SOCKS5 e SOCKS5h para requests e Flows. As senhas são armazenadas no cofre de credenciais do sistema operacional.",
+          "Adicionados perfis de certificados CA PEM/DER e certificados de cliente opcionais para TLS mútuo (mTLS), com chaves privadas PEM não criptografadas.",
+          "Refinadas as abas: removido o indicador colorido único, preservando os indicadores de requests, Flows e variáveis; aprimorados o destaque da aba ativa, o botão de fechar e o arraste; uniformizada a apresentação dos indicadores de cor em requests e Flows.",
+          "Versão atualizada para 1.0.6 nos metadados, na janela Sobre, no README e no User-Agent HTTP.",
+        ]),
         section("Versão 1.0.5 — 12 de outubro de 2026", [], [
           "Redimensionamento dos painéis de Requisição e Resposta nos modos vertical e horizontal, com ajuste pelo teclado, restauração por duplo clique e persistência das proporções.",
           "Redimensionamento do painel Terminal integrado, com ajuste das sessões de shell, restauração por duplo clique e persistência da altura.",

@@ -1,6 +1,6 @@
 [package]
 name = "carteiro"
-version = "1.0.5"
+version = "1.0.6"
 description = "A Postman copy"
 authors = ["Lucas Carvalho (EspetoRx)"]
 edition = "2021"
@@ -26,9 +26,17 @@ serde_json = "1"
 tokio = { version = "1", features = ["full"] }
 
 # Client HTTP em Rust
-reqwest = { version = "0.12", features = ["json", "gzip", "brotli", "deflate"] }
+reqwest = { version = "0.12", default-features = false, features = [
+  "json",
+  "gzip",
+  "brotli",
+  "deflate",
+  "socks",
+  "rustls-tls-native-roots",
+] }
 base64 = "0.22"
 md-5 = "0.10"
+keyring = "3"
 sysinfo = "0.33"
 tauri-plugin-dialog = "2.7.2"
 tauri-plugin-fs = "2.5.1"

@@ -14,7 +14,6 @@ export function createEmptyTab(name?: string): Tab {
   return {
     id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
     name: name || "New Request",
-    tabColor: `hsl(${Math.floor(Math.random() * 360)} 75% 60%)`,
     method: "GET",
     url: "",
     queryParams: [],
@@ -139,6 +138,14 @@ export function useTabs() {
       if (existingEnvironmentTab) {
         activeTabId.value = existingEnvironmentTab.id;
         return existingEnvironmentTab;
+      }
+    }
+
+    if (overrides?.isSettings) {
+      const existingSettingsTab = tabs.value.find((tab) => tab.isSettings);
+      if (existingSettingsTab) {
+        activeTabId.value = existingSettingsTab.id;
+        return existingSettingsTab;
       }
     }
 

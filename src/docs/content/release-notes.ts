@@ -4,9 +4,20 @@ const page: DocumentationPage = {
   id: "release-notes",
   title: "Release notes",
   category: "Reference",
-  summary: "Accumulated release highlights through version 1.0.5.",
-  keywords: ["release", "version", "updates", "changelog", "1.0.5"],
+  summary: "Accumulated release highlights through version 1.0.6.",
+  keywords: ["release", "version", "updates", "changelog", "1.0.6"],
   sections: [
+    {
+      title: "Version 1.0.6 — October 12, 2026",
+      bullets: [
+        "Added General Settings with Appearance, Language, editable keyboard shortcuts, HTTP request options, proxy profiles, and certificate profiles. Settings navigation supports resizing and compact horizontal scrolling.",
+        "Added persistent HTTP version, timeout, response-size limit, and SSL certificate verification settings.",
+        "Added HTTP, HTTPS, SOCKS5, and SOCKS5h proxy profiles for requests and flows. Proxy passwords are stored in the operating system credential store.",
+        "Added CA certificate profiles using PEM/DER files and optional mutual TLS client certificates with PEM private keys.",
+        "Refined tabs: removed the unique colored tab marker while preserving request, flow, and variable indicators; improved active-tab visibility, close-button styling, and drag behavior; aligned request and flow color indicators.",
+        "Updated application version metadata, About display, README, and HTTP User-Agent to 1.0.6.",
+      ],
+    },
     {
       title: "Version 1.0.5 — October 12, 2026",
       bullets: [

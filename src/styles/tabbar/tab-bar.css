@@ -127,6 +127,12 @@
   height: 100%;
 }
 
+.tabs-scroll-area > .tabs-list {
+  flex: 0 0 max-content;
+  min-width: max-content;
+  overflow: visible;
+}
+
 .tab-item {
   display: flex;
   align-items: center;
@@ -141,10 +147,10 @@
   border: 1px solid transparent;
   border-bottom: none;
 
-  flex-shrink: 1;
+  flex-shrink: 0;
   min-width: 80px;
   max-width: 170px;
-  height: 28px;
+  height: 32px;
 
   transition:
     background-color 0.15s ease,
@@ -155,13 +161,6 @@
 .tab-item:hover {
   background-color: #383838;
   color: var(--text-main);
-}
-
-.tab-color-indicator {
-  width: 5px;
-  height: 16px;
-  border-radius: 3px;
-  flex-shrink: 0;
 }
 
 .tab-item--ghost {
@@ -178,10 +177,40 @@
 }
 
 .tab-item.active {
-  background-color: var(--bg-dark);
+  background-color: color-mix(
+    in srgb,
+    var(--accent-color) 28%,
+    var(--bg-dark)
+  );
   color: var(--text-main);
   border-color: var(--border-color);
-  border-top: 2px solid var(--accent-color);
+  border-top: 3px solid var(--accent-color);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--accent-color) 70%, transparent);
+  font-weight: 600;
+}
+
+html[data-theme-name] .tabs-scroll-area .tab-item.active {
+  background-color: color-mix(
+    in srgb,
+    var(--accent-color) 28%,
+    var(--bg-input)
+  );
+  color: var(--text-main);
+  border-color: var(--border-color);
+  border-top-color: var(--accent-color);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--accent-color) 70%, transparent);
+}
+
+html[data-theme="light"] .tabs-scroll-area .tab-item.active {
+  background-color: color-mix(
+    in srgb,
+    var(--accent-color) 10%,
+    var(--bg-input)
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--accent-color) 35%, transparent);
 }
 
 .tab-title {
@@ -232,20 +261,25 @@ html[data-theme="light"] .tab-title-input {
   background: transparent;
   border: none;
   color: var(--text-muted);
-  font-size: 10px;
   cursor: pointer;
   border-radius: 50%;
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: color 0.15s ease;
 }
 
 .tab-close-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: transparent;
+  color: #e06c75;
+}
+
+.tab-close-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
 }
 
 .tab-context-menu {
@@ -400,14 +434,9 @@ html[data-theme="light"] .tab-title-input {
 .tab-method-badge.flow {
   font-size: 10px;
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  color: #ffffff;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .tab-method-badge.environment {
@@ -419,4 +448,15 @@ html[data-theme="light"] .tab-title-input {
 
 html[data-theme="light"] .tab-method-badge.environment {
   color: #7e22ce;
+}
+
+.tab-method-badge.settings {
+  color: #56b6c2;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+html[data-theme="light"] .tab-method-badge.settings {
+  color: #0e7490;
 }

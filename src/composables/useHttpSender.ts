@@ -6,12 +6,14 @@ import { useEnvironments } from "./useEnvironments";
 import { runPreRequestScript, runTests } from "./useTestRunner";
 import { useCookieJar } from "./useCookieJar";
 import { supportsRequestBody } from "../types/http";
+import { useRequestSettings } from "../utils/requestSettings";
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
   const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
     useEnvironments();
   const { addCookieHeader, captureResponseCookies } = useCookieJar();
+  const { requestSettings } = useRequestSettings();
 
   async function handleSend(activeTab: Tab) {
     if (!activeTab) return;
@@ -161,6 +163,7 @@ export function useHttpSender() {
                   ),
                 }
               : null,
+          settings: { ...requestSettings.value },
         },
       });
       captureResponseCookies(res.headers, res.set_cookies, resolvedUrl);

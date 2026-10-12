@@ -25,9 +25,9 @@ export interface Tab {
   preRequestScript: string;
   testScript: string;
   testResult: TestRunResult | null;
-  tabColor?: string;
   workspaceId?: string; // Workspace ao qual a aba pertence, quando originada da collection
   savedRequestId?: string; // ID da requisição salva na Collection, se houver
   flowId?: string;
   environmentId?: string;
+  isSettings?: boolean; // Aba de configurações gerais da aplicação
 }

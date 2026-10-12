@@ -1,12 +1,8 @@
-use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
-use md5::{Digest, Md5};
-use reqwest::RequestBuilder;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::sync::Mutex;
 use std::thread;
-use std::time::Instant;
 use sysinfo::{get_current_pid, System};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use tauri::menu::{
@@ -15,6 +11,9 @@ use tauri::menu::{
 };
 use tauri::ipc::Channel;
 use tauri::{Emitter, Manager, State, Wry};
+
+mod http_client;
+use http_client::{delete_proxy_secret, send_request, set_proxy_secret};
 
 #[derive(Default)]
 struct TerminalSessions {
@@ -276,108 +275,6 @@ mod terminal_tests {
     }
 }
 
-#[derive(Debug, Deserialize)]
-pub struct HttpRequest {
-    pub url: String,
-    pub method: String,
-    pub headers: HashMap<String, String>,
-    pub body: Option<String>,
-    pub auth: Option<DigestAuth>,
-}
-
-#[derive(Debug, Deserialize, Clone)]
-pub struct DigestAuth {
-    pub username: String,
-    pub password: String,
-}
-
-#[derive(Debug, Serialize)]
-pub struct HttpResponse {
-    pub status: u16,
-    pub status_text: String,
-    pub elapsed_ms: u64,
-    pub headers: HashMap<String, String>,
-    pub set_cookies: Vec<String>,
-    pub body: String,
-    pub body_base64: Option<String>,
-    pub is_binary: bool,
-    pub body_size: usize,
-}
-
-fn is_binary_response(content_type: Option<&str>, bytes: &[u8]) -> bool {
-    let mime = content_type
-        .and_then(|value| value.split(';').next())
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(str::to_ascii_lowercase);
-
-    if let Some(mime) = mime.as_deref() {
-        if mime.starts_with("image/")
-            || mime == "application/pdf"
-            || mime == "application/octet-stream"
-            || mime == "application/zip"
-            || mime.starts_with("audio/")
-            || mime.starts_with("video/")
-            || mime.starts_with("font/")
-        {
-            return true;
-        }
-
-        if mime.starts_with("text/")
-            || mime == "application/json"
-            || mime.ends_with("+json")
-            || mime == "application/xml"
-            || mime.ends_with("+xml")
-            || mime == "application/javascript"
-            || mime == "application/x-javascript"
-            || mime == "application/x-www-form-urlencoded"
-            || mime == "application/graphql"
-            || mime == "application/yaml"
-            || mime == "application/x-yaml"
-        {
-            return std::str::from_utf8(bytes).is_err();
-        }
-    }
-
-    std::str::from_utf8(bytes).is_err()
-}
-
-#[cfg(test)]
-mod response_body_tests {
-    use super::is_binary_response;
-
-    #[test]
-    fn declared_binary_mime_stays_binary_for_utf8_bytes() {
-        assert!(is_binary_response(
-            Some("application/octet-stream"),
-            b"valid utf8"
-        ));
-        assert!(is_binary_response(Some("image/png"), b"not a png"));
-        assert!(is_binary_response(Some("application/pdf; qs=0.9"), b"%PDF"));
-    }
-
-    #[test]
-    fn textual_mime_preserves_valid_utf8_as_text() {
-        assert!(!is_binary_response(
-            Some("application/json"),
-            br#"{"ok":true}"#
-        ));
-        assert!(!is_binary_response(
-            Some("text/html; charset=utf-8"),
-            b"<p>hi</p>"
-        ));
-    }
-
-    #[test]
-    fn invalid_utf8_is_binary_without_a_textual_mime() {
-        assert!(is_binary_response(
-            Some("application/x-custom"),
-            &[0xff, 0xfe]
-        ));
-        assert!(is_binary_response(None, &[0xff, 0xfe]));
-    }
-}
-
 #[tauri::command]
 fn get_memory_usage() -> Result<u64, String> {
     let pid = get_current_pid().map_err(|error| error.to_string())?;
@@ -493,110 +390,6 @@ for (let index = 0; index < applications.count; index += 1) {{
 #[tauri::command]
 fn quit_application(app: tauri::AppHandle) {
     app.exit(0);
-}
-
-#[tauri::command]
-async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
-    let client = reqwest::Client::new();
-    let start_time = Instant::now();
-
-    let method = request
-        .method
-        .parse::<reqwest::Method>()
-        .map_err(|e| format!("Método inválido: {}", e))?;
-
-    let build_request = |authorization: Option<&str>| {
-        let mut builder: RequestBuilder = client.request(method.clone(), &request.url);
-        for (key, value) in &request.headers {
-            if ["connection", "content-length", "transfer-encoding"]
-                .contains(&key.to_ascii_lowercase().as_str())
-            {
-                continue;
-            }
-            builder = builder.header(key, value);
-        }
-        if let Some(value) = authorization {
-            builder = builder.header("Authorization", value);
-        }
-        if let Some(body_content) = &request.body {
-            builder = builder.body(body_content.clone());
-        }
-        builder
-    };
-
-    let mut response = build_request(None)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-
-    if response.status() == reqwest::StatusCode::UNAUTHORIZED {
-        if let (Some(auth), Some(challenge)) = (
-            request.auth.as_ref(),
-            response.headers().get("www-authenticate"),
-        ) {
-            let challenge = challenge.to_str().map_err(|e| e.to_string())?;
-            if let Some(authorization) = build_digest_authorization(
-                challenge,
-                &auth.username,
-                &auth.password,
-                method.as_str(),
-                &request.url,
-            ) {
-                response = build_request(Some(&authorization))
-                    .send()
-                    .await
-                    .map_err(|e| e.to_string())?;
-            }
-        }
-    }
-    let elapsed = start_time.elapsed().as_millis() as u64;
-
-    let status = response.status().as_u16();
-    let status_text = response
-        .status()
-        .canonical_reason()
-        .unwrap_or("")
-        .to_string();
-
-    let mut res_headers = HashMap::new();
-    for (k, v) in response.headers() {
-        if let Ok(val) = v.to_str() {
-            res_headers.insert(k.as_str().to_string(), val.to_string());
-        }
-    }
-    let set_cookies = response
-        .headers()
-        .get_all(reqwest::header::SET_COOKIE)
-        .iter()
-        .filter_map(|value| value.to_str().ok().map(str::to_string))
-        .collect();
-
-    let content_type = response
-        .headers()
-        .get(reqwest::header::CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_string);
-    let body_bytes = response.bytes().await.map_err(|e| e.to_string())?;
-    let is_binary = is_binary_response(content_type.as_deref(), &body_bytes);
-    let body = if is_binary {
-        String::new()
-    } else {
-        String::from_utf8_lossy(&body_bytes).into_owned()
-    };
-    let body_base64 = is_binary.then(|| BASE64.encode(&body_bytes));
-    let body_size = body_bytes.len();
-
-    Ok(HttpResponse {
-        status,
-        status_text,
-        elapsed_ms: elapsed,
-        headers: res_headers,
-        set_cookies,
-        body,
-        body_base64,
-        is_binary,
-        body_size,
-    })
 }
 
 struct EnvMenuState {
@@ -723,6 +516,57 @@ fn set_native_menu_labels(app: tauri::AppHandle, labels: HashMap<String, String>
 }
 
 #[tauri::command]
+fn set_native_menu_shortcuts(
+    app: tauri::AppHandle,
+    shortcuts: HashMap<String, String>,
+) -> Result<(), String> {
+    let Some(menu) = app.menu() else {
+        return Ok(());
+    };
+
+    for (id, accelerator) in shortcuts {
+        if let Some(item) = menu.get(&id) {
+            if let Some(menu_item) = item.as_menuitem() {
+                menu_item
+                    .set_accelerator(Some(accelerator.as_str()))
+                    .map_err(|error| {
+                        format!("Unable to update accelerator for menu item '{id}': {error}")
+                    })?;
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn clear_menu_accelerators(items: Vec<MenuItemKind<Wry>>) {
+    for kind in items {
+        match &kind {
+            MenuItemKind::MenuItem(item) => {
+                let _ = item.set_accelerator(None::<&str>);
+            }
+            MenuItemKind::Submenu(submenu) => {
+                if let Ok(children) = submenu.items() {
+                    clear_menu_accelerators(children);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+// Remove temporariamente os aceleradores do menu nativo para que a janela
+// consiga capturar a combinação enquanto o usuário grava um novo atalho.
+#[tauri::command]
+fn clear_native_menu_shortcuts(app: tauri::AppHandle) {
+    if let Some(menu) = app.menu() {
+        if let Ok(items) = menu.items() {
+            clear_menu_accelerators(items);
+        }
+    }
+}
+
+#[tauri::command]
 fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
     // No macOS, a forma mais garantida de atualizar o estado do menu nativo global
     // é acessar o menu da aplicação e atualizar a propriedade do item.
@@ -734,82 +578,6 @@ fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
         }
     }
 }
-
-fn md5_hex(value: &str) -> String {
-    let mut digest = Md5::new();
-    digest.update(value.as_bytes());
-    format!("{:x}", digest.finalize())
-}
-
-fn challenge_value(challenge: &str, key: &str) -> Option<String> {
-    challenge
-        .split_once(' ')
-        .map(|(_, values)| values)
-        .unwrap_or(challenge)
-        .split(',')
-        .find_map(|part| {
-            let (name, value) = part.trim().split_once('=')?;
-            name.trim()
-                .eq_ignore_ascii_case(key)
-                .then(|| value.trim().trim_matches('"').to_string())
-        })
-}
-
-fn build_digest_authorization(
-    challenge: &str,
-    username: &str,
-    password: &str,
-    method: &str,
-    url: &str,
-) -> Option<String> {
-    if !challenge.to_ascii_lowercase().starts_with("digest ") {
-        return None;
-    }
-
-    let realm = challenge_value(challenge, "realm")?;
-    let nonce = challenge_value(challenge, "nonce")?;
-    let parsed_url = reqwest::Url::parse(url).ok()?;
-    let uri = format!(
-        "{}{}",
-        parsed_url.path(),
-        parsed_url
-            .query()
-            .map(|query| format!("?{query}"))
-            .unwrap_or_default()
-    );
-    let ha1 = md5_hex(&format!("{username}:{realm}:{password}"));
-    let ha2 = md5_hex(&format!("{method}:{uri}"));
-    let qop = challenge_value(challenge, "qop");
-
-    if qop
-        .as_deref()
-        .map(|value| {
-            value
-                .split(',')
-                .any(|item| item.trim().eq_ignore_ascii_case("auth"))
-        })
-        .unwrap_or(false)
-    {
-        let nc = "00000001";
-        let cnonce = format!(
-            "{:x}",
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .ok()?
-                .as_nanos()
-        );
-        let response = md5_hex(&format!("{ha1}:{nonce}:{nc}:{cnonce}:auth:{ha2}"));
-        return Some(format!(
-            "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\", qop=auth, nc={nc}, cnonce=\"{cnonce}\""
-        ));
-    }
-
-    let response = md5_hex(&format!("{ha1}:{nonce}:{ha2}"));
-    Some(format!(
-        "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\""
-    ))
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Corrige o bug de tela preta em ambientes Linux (XFCE, GNOME com certas GPUs/drivers)
@@ -1067,8 +835,22 @@ pub fn run() {
                 MenuItemBuilder::with_id("open-documentation", "Documentation")
                     .accelerator("CmdOrCtrl+Shift+F1")
                     .build(app)?;
+            let settings = MenuItemBuilder::with_id("open-settings", "Settings")
+                .accelerator("CmdOrCtrl+Comma")
+                .build(app)?;
+            #[cfg(target_os = "macos")]
             let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
+                    &documentation,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::minimize(app, None)?,
+                    &PredefinedMenuItem::close_window(app, None)?,
+                ])
+                .build()?;
+            #[cfg(not(target_os = "macos"))]
+            let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
+                .items(&[
+                    &settings,
                     &documentation,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::minimize(app, None)?,
@@ -1080,6 +862,8 @@ pub fn run() {
             let app_menu = SubmenuBuilder::new(app, "Carteiro")
                 .items(&[
                     &about_carteiro,
+                    &PredefinedMenuItem::separator(app)?,
+                    &settings,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::services(app, None)?,
                     &PredefinedMenuItem::hide(app, None)?,
@@ -1148,6 +932,7 @@ pub fn run() {
                     "save-to-collection" => "native-menu:save-to-collection",
                     "cookie-manager" => "native-menu:cookie-manager",
                     "open-documentation" => "native-menu:open-documentation",
+                    "open-settings" => "native-menu:open-settings",
                     "new-workspace" => "native-menu:new-workspace",
                     "import-workspace" => "native-menu:import-workspace", // Novo
                     "next-workspace" => "native-menu:next-workspace",
@@ -1190,7 +975,11 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            set_native_menu_shortcuts,
+            clear_native_menu_shortcuts,
             send_request,
+            set_proxy_secret,
+            delete_proxy_secret,
             start_terminal_session,
             write_terminal_input,
             resize_terminal_session,

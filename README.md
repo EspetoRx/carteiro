@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.5-blue?logo=semver&logoColor=white" alt="Versão 1.0.5" />
+  <img src="https://img.shields.io/badge/Version-1.0.6-blue?logo=semver&logoColor=white" alt="Versão 1.0.6" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
@@ -14,6 +14,17 @@
 </p>
 
 O Carteiro é um cliente desktop para criar, enviar e organizar requisições HTTP. A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+
+## Novidades da versão 1.0.6
+
+- **Configurações gerais**: nova aba global com seções para aparência, idioma, atalhos, requisições HTTP, proxies e certificados. A navegação se adapta a janelas estreitas, permite rolagem horizontal com controles e redimensionamento da área lateral.
+- **Aparência e idioma**: temas disponíveis com prévias visuais e seletor de idioma nas configurações.
+- **Atalhos editáveis**: consulte e personalize combinações por sistema operacional, com captura guiada e persistência.
+- **Opções HTTP persistentes**: escolha HTTP/1.1 ou HTTP/2, timeout, tamanho máximo da resposta e verificação de certificados SSL.
+- **Perfis de proxy**: crie, edite e selecione perfis HTTP, HTTPS, SOCKS5 ou SOCKS5h para requisições manuais e Flows. Senhas de proxy são armazenadas no cofre de credenciais do sistema operacional.
+- **Perfis de certificados**: configure autoridades certificadoras PEM/DER adicionais e autenticação mTLS com certificado de cliente e chave privada PEM não criptografada.
+- **Abas refinadas**: removido o indicador colorido único à esquerda, preservando indicadores de requisições, Flows e variáveis; aprimorados o destaque da aba ativa, o botão de fechar e o comportamento ao arrastar. Requisições e Flows agora apresentam o indicador de cor de forma consistente.
+- Versão do aplicativo atualizada para 1.0.6 nos metadados, na interface e no User-Agent.
 
 ## Instalação da aplicação
 

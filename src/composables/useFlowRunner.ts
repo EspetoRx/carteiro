@@ -9,6 +9,7 @@ import { useHistory } from "./useHistory";
 import { applyAuth } from "../utils/requestAuth";
 import { useCookieJar } from "./useCookieJar";
 import { supportsRequestBody } from "../types/http";
+import { useRequestSettings } from "../utils/requestSettings";
 import {
   runPreRequestScript,
   runTests,
@@ -38,6 +39,7 @@ export function useFlowRunner() {
   const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } =
     useEnvironments();
   const { addCookieHeader, captureResponseCookies } = useCookieJar();
+  const { requestSettings } = useRequestSettings();
 
   const ct: TestContext = {
     env: { get: getEnvironmentVariable, set: setEnvironmentVariable },
@@ -104,6 +106,7 @@ export function useFlowRunner() {
           ? resolveVariables(request.reqBody || "")
           : null,
         auth: authResult.digest,
+        settings: { ...requestSettings.value },
       },
     });
     captureResponseCookies(response.headers, response.set_cookies, url);

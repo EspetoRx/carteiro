@@ -12,7 +12,120 @@ const ptBR: Record<MessageKey, string> = {
 
   "app.about": "Sobre o Carteiro",
   "app.documentation": "Documentação",
+  "app.settings": "Configurações",
   "app.quit": "Sair do Carteiro",
+  "settings.title": "Configurações gerais",
+  "settings.subtitle": "Preferências aplicadas a toda a aplicação",
+  "settings.sectionsAria": "Seções das configurações",
+  "settings.navigationResize": "Redimensionar navegação das configurações",
+  "settings.navigationPrevious": "Mover navegação das configurações para a esquerda",
+  "settings.navigationNext": "Mover navegação das configurações para a direita",
+  "settings.general.title": "Geral",
+  "settings.general.description":
+    "Configure os padrões usados ao enviar requisições.",
+  "settings.request.title": "Requisição",
+  "settings.request.description":
+    "Configure o comportamento HTTP de requisições e Flows.",
+  "settings.request.httpVersion": "Versão HTTP",
+  "settings.request.httpVersionHelp":
+    "O HTTP/2 é negociado automaticamente, com retorno ao HTTP/1.1 se o servidor não oferecer suporte.",
+  "settings.request.timeout": "Tempo limite da requisição",
+  "settings.request.timeoutHelp":
+    "Use 0 para manter o tempo limite padrão do reqwest (30.000 ms).",
+  "settings.request.maxResponseSize": "Tamanho máximo da resposta",
+  "settings.request.maxResponseSizeHelp":
+    "Use 0 para não limitar o tamanho da resposta.",
+  "settings.request.sslVerification": "Verificação do certificado SSL",
+  "settings.request.sslVerificationHelp":
+    "Desativar a verificação permite conexões com certificados inválidos ou não confiáveis.",
+  "settings.request.on": "Ligada",
+  "settings.request.off": "Desligada",
+  "settings.common.name": "Nome",
+  "settings.common.edit": "Editar",
+  "settings.common.delete": "Excluir",
+  "settings.common.save": "Salvar perfil",
+  "settings.common.saving": "Salvando…",
+  "settings.common.cancel": "Cancelar",
+  "settings.proxy.title": "Proxy",
+  "settings.proxy.description":
+    "Crie e selecione um perfil de proxy para requests e Flows. As senhas são armazenadas no cofre de credenciais do sistema operacional.",
+  "settings.proxy.active": "Proxy ativo",
+  "settings.proxy.disabled": "Sem proxy",
+  "settings.proxy.newProfile": "Novo perfil de proxy",
+  "settings.proxy.editProfile": "Editar perfil de proxy",
+  "settings.proxy.url": "URL do proxy",
+  "settings.proxy.urlHelp":
+    "Protocolos aceitos: HTTP, HTTPS, SOCKS5 e SOCKS5h. Exemplo: http://proxy.exemplo.com:8080",
+  "settings.proxy.authentication": "O proxy exige autenticação",
+  "settings.proxy.username": "Usuário",
+  "settings.proxy.password": "Senha",
+  "settings.proxy.passwordSaved": "Salva com segurança; deixe vazio para manter",
+  "settings.proxy.passwordHelp":
+    "A senha fica no cofre de credenciais do sistema, não nas configurações do aplicativo.",
+  "settings.proxy.required": "Informe um nome e a URL do proxy.",
+  "settings.proxy.invalidUrl": "Informe uma URL de proxy válida.",
+  "settings.proxy.invalidProtocol":
+    "Use uma URL de proxy HTTP, HTTPS, SOCKS5 ou SOCKS5h.",
+  "settings.proxy.urlCredentials":
+    "Não inclua usuário ou senha na URL; informe-os nos campos de autenticação.",
+  "settings.proxy.usernameRequired": "Informe o usuário do proxy.",
+  "settings.proxy.passwordRequired": "Informe uma senha para este proxy.",
+  "settings.proxy.keyringUnavailable":
+    "Senhas de proxy seguras exigem o aplicativo desktop e o cofre de credenciais do sistema.",
+  "settings.certificates.title": "Certificados",
+  "settings.certificates.description":
+    "Adicione certificados de CA confiáveis e certificados de cliente opcionais para TLS mútuo. Os caminhos dos arquivos são salvos; mantenha-os no mesmo local.",
+  "settings.certificates.active": "Perfil de certificado ativo",
+  "settings.certificates.disabled": "Somente certificados do sistema",
+  "settings.certificates.newProfile": "Novo perfil de certificado",
+  "settings.certificates.editProfile": "Editar perfil de certificado",
+  "settings.certificates.caCertificates": "Certificados de CA adicionais",
+  "settings.certificates.caHelp":
+    "Escolha certificados PEM ou um certificado DER por arquivo.",
+  "settings.certificates.caCount": "{count} arquivo(s) de certificado CA",
+  "settings.certificates.addCa": "Adicionar arquivos de certificado CA",
+  "settings.certificates.clientCertificate": "Certificado de cliente (mTLS)",
+  "settings.certificates.clientHelp":
+    "Opcional. Informe um certificado de cliente PEM e a chave privada correspondente, sem criptografia.",
+  "settings.certificates.privateKey": "Chave privada do cliente (PEM)",
+  "settings.certificates.noFile": "Nenhum arquivo selecionado",
+  "settings.certificates.chooseFile": "Escolher arquivo",
+  "settings.certificates.nameRequired": "Informe um nome para o perfil de certificado.",
+  "settings.certificates.clientPairRequired":
+    "Selecione o certificado de cliente e a chave privada ou deixe ambos vazios.",
+  "settings.certificates.clearClientPair": "Remover certificado e chave de cliente",
+  "settings.certificates.removeFile": "Remover {path}",
+  "settings.appearance.title": "Aparência",
+  "settings.appearance.description":
+    "Escolha o tema usado em toda a interface do Carteiro.",
+  "settings.appearance.systemDescription":
+    "Seguir a aparência do sistema operacional",
+  "settings.language.title": "Idioma",
+  "settings.language.description": "Selecione o idioma da interface.",
+  "settings.shortcuts.title": "Atalhos do teclado",
+  "settings.shortcuts.description":
+    "Consulte e edite os atalhos usados em toda a aplicação.",
+  "settings.shortcuts.current": "atual",
+  "settings.shortcuts.hint":
+    "Clique no atalho (ou no lápis) e pressione a nova combinação de teclas. Pressione Esc para cancelar.",
+  "settings.shortcuts.recording": "Pressione a nova combinação…",
+  "settings.shortcuts.edit": "Editar atalho",
+  "settings.shortcuts.editAria": "Editar o atalho de {name}",
+  "settings.shortcuts.cancel": "Cancelar",
+  "settings.shortcuts.restoreOne": "Restaurar padrão",
+  "settings.shortcuts.restoreOneAria": "Restaurar o atalho padrão de {name}",
+  "settings.shortcuts.empty": "Não atribuído",
+  "settings.shortcuts.conflictWith": "Já usado por “{name}”.",
+  "settings.shortcuts.otherPlatform":
+    "Você está editando os atalhos do {platform}; eles valem nesse sistema.",
+  "settings.shortcuts.reset": "Restaurar atalhos padrão",
+  "settings.interface.title": "Interface",
+  "settings.interface.description":
+    "Ajuste como a área de trabalho é organizada.",
+  "settings.interface.panelLayout": "Layout de requisição e resposta",
+  "settings.interface.panelSideBySide": "Lado a lado",
+  "settings.interface.panelStacked": "Empilhado",
+  "settings.interface.terminal": "Mostrar o painel do terminal",
   "docs.title": "Documentação",
   "docs.aria": "Documentação do Carteiro",
   "docs.eyebrow": "CARTEIRO / GUIA",
@@ -335,6 +448,7 @@ const ptBR: Record<MessageKey, string> = {
   "native.delete-workspace": "Excluir Workspace Ativo",
   "native.about-carteiro": "Sobre o Carteiro",
   "native.open-documentation": "Documentação",
+  "native.open-settings": "Configurações",
   "native.new-environment": "Novo Ambiente...",
   "native.add-variable": "Adicionar Variável...",
   "native.next-environment": "Próximo Ambiente",

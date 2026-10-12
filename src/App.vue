@@ -12,6 +12,7 @@ import AppStatusBar from "./components/layout/AppStatusBar.vue";
 import TerminalPanel from "./components/layout/TerminalPanel.vue";
 import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
 import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab.vue";
+import SettingsTab from "./components/layout/SettingsTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
 
 // Importações dos modais que estavam faltando na raiz do DOM
@@ -32,6 +33,12 @@ import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n, type Locale } from "./i18n";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import {
+  getShortcutBinding,
+  matchesShortcut,
+  shortcutDefinitions,
+  useShortcuts,
+} from "./utils/shortcuts";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
@@ -333,59 +340,18 @@ const {
 });
 
 let unlistenNativeMenu: UnlistenFn | undefined;
-
-const linuxMenuShortcuts: Record<string, string> = {
-  "ctrl+n": "native-menu:new-request",
-  "ctrl+shift+v": "native-menu:paste-request",
-  "ctrl+w": "native-menu:close-request",
-  "ctrl+alt+w": "native-menu:close-all-requests",
-  "ctrl+o": "native-menu:open-request",
-  "ctrl+s": "native-menu:save-request",
-  "ctrl+shift+s": "native-menu:save-multiple-requests",
-  "ctrl+alt+s": "native-menu:save-to-collection",
-  "ctrl+shift+n": "native-menu:new-workspace",
-  "ctrl+shift+i": "native-menu:import-workspace",
-  "ctrl+shift+]": "native-menu:next-workspace",
-  "ctrl+shift+[": "native-menu:previous-workspace",
-  "ctrl+shift+e": "native-menu:export-workspace",
-  "ctrl+shift+d": "native-menu:delete-workspace",
-  "ctrl+shift+f1": "native-menu:open-documentation",
-  "ctrl+shift+f2": "native-menu:about-carteiro",
-  "ctrl+shift+f3": "native-menu:cookie-manager",
-  "ctrl+alt+n": "native-menu:new-environment",
-  "ctrl+alt+v": "native-menu:add-variable",
-  "ctrl+alt+]": "native-menu:next-environment",
-  "ctrl+alt+[": "native-menu:previous-environment",
-  "ctrl+alt+i": "native-menu:import-environment",
-  "ctrl+alt+e": "native-menu:export-active-environment",
-  "ctrl+alt+backspace": "native-menu:delete-active-environment",
-  "ctrl+alt+f": "native-menu:new-flow",
-  "ctrl+alt+shift+i": "native-menu:import-flow",
-  "ctrl+alt+shift+h": "native-menu:clear-history",
-};
+const { syncNativeShortcuts } = useShortcuts();
 
 function handleLinuxMenuShortcut(event: KeyboardEvent) {
   if (!navigator.platform.toLowerCase().includes("linux") || !event.ctrlKey) {
     return;
   }
-
-  const key =
-    event.code === "BracketRight"
-      ? "]"
-      : event.code === "BracketLeft"
-        ? "["
-        : event.key.toLowerCase();
-  const shortcut = [
-    "ctrl",
-    ...(event.altKey ? ["alt"] : []),
-    ...(event.shiftKey ? ["shift"] : []),
-    key,
-  ].join("+");
-  const menuEvent = linuxMenuShortcuts[shortcut];
-  if (!menuEvent) return;
-
+  const definition = shortcutDefinitions.find((item) =>
+    matchesShortcut(getShortcutBinding(item.id, "linux"), event),
+  );
+  if (!definition) return;
   event.preventDefault();
-  void emit("native-menu", menuEvent).catch((error) => {
+  void emit("native-menu", definition.action).catch((error) => {
     console.error("Unable to run the application menu shortcut.", error);
   });
 }
@@ -902,6 +868,13 @@ function openAbout() {
   isAboutOpen.value = true;
 }
 
+function openSettingsTab() {
+  addNewTab({
+    name: t("settings.title"),
+    isSettings: true,
+  });
+}
+
 function openEnvironmentVariables(environmentId: string) {
   const environment = globalEnvironments.value.find(
     (item) => item.id === environmentId,
@@ -963,6 +936,7 @@ onMounted(async () => {
   window.addEventListener("keydown", handleLinuxMenuShortcut);
   window.addEventListener("resize", closeSidebarOnCompactViewport);
   closeSidebarOnCompactViewport();
+  await syncNativeShortcuts();
 
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
@@ -1029,6 +1003,9 @@ onMounted(async () => {
           break;
         case "native-menu:open-documentation":
           isDocumentationOpen.value = true;
+          break;
+        case "native-menu:open-settings":
+          openSettingsTab();
           break;
         case "native-menu:new-environment":
           openModal("create");
@@ -1237,6 +1214,7 @@ watch(
       :terminal-open="isTerminalOpen"
       @cookie-manager="isCookieManagerOpen = true"
       @documentation="isDocumentationOpen = true"
+      @settings="openSettingsTab"
       @about="openAbout"
       @set-theme="setTheme"
       @toggle-terminal="isTerminalOpen = !isTerminalOpen"
@@ -1329,8 +1307,14 @@ watch(
 
         <div v-else class="workspace-wrapper">
           <main class="main-content">
+            <SettingsTab
+              v-if="activeTab.isSettings"
+              :theme-mode="themeMode"
+              @set-theme="setTheme"
+            />
+
             <EnvironmentVariablesTab
-              v-if="activeTab.environmentId"
+              v-else-if="activeTab.environmentId"
               :environments="globalEnvironments"
               :environment-id="activeTab.environmentId"
             />
@@ -1417,7 +1401,7 @@ watch(
           </main>
 
           <ExportSidebar
-            v-if="!activeTab.environmentId"
+            v-if="!activeTab.environmentId && !activeTab.isSettings"
             :tab="activeTab"
             :flow="activeFlowCode?.flow"
             :flow-requests="activeFlowCode?.requests"

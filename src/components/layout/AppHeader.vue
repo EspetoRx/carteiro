@@ -15,6 +15,7 @@ import {
   PhExport,
   PhFile,
   PhFileDoc,
+  PhGear,
   PhInfo,
   PhPlus,
   PhPower,
@@ -48,6 +49,7 @@ import {
   PhTerminal,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
+import { formatShortcut, getShortcutBinding } from "../../utils/shortcuts";
 
 const { t, locale, locales, setLocale } = useI18n();
 const isLanguageOpen = ref(false);
@@ -57,6 +59,10 @@ const platform = (() => {
   if (value.startsWith("win")) return "windows";
   return "linux";
 })();
+
+function shortcut(id: string) {
+  return formatShortcut(getShortcutBinding(id, platform), platform);
+}
 
 const props = withDefaults(
   defineProps<{
@@ -97,6 +103,7 @@ const emit = defineEmits<{
   (e: "save-to-collection"): void;
   (e: "cookie-manager"): void;
   (e: "documentation"): void;
+  (e: "settings"): void;
   (e: "about"): void;
   (e: "set-theme", mode: ThemeMode): void;
   (e: "toggle-terminal"): void;
@@ -334,7 +341,7 @@ onUnmounted(() => {
           >
             <span class="menu-icon"><PhInfo :size="18"></PhInfo></span>
             <span>{{ t("app.about") }}</span>
-            <span class="menu-shortcut">Cmd/Ctrl+Shift+F2</span>
+            <span class="menu-shortcut">{{ shortcut("about-carteiro") }}</span>
           </button>
           <button
             class="dropdown-item"
@@ -343,7 +350,17 @@ onUnmounted(() => {
           >
             <span class="menu-icon"><PhFileDoc :size="18"></PhFileDoc></span>
             <span>{{ t("app.documentation") }}</span>
-            <span class="menu-shortcut">Cmd/Ctrl+Shift+F1</span>
+            <span class="menu-shortcut">{{ shortcut("open-documentation") }}</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <button
+            class="dropdown-item"
+            type="button"
+            @click="run(() => emit('settings'))"
+          >
+            <span class="menu-icon"><PhGear :size="18"></PhGear></span>
+            <span>{{ t("app.settings") }}</span>
+            <span class="menu-shortcut">{{ shortcut("open-settings") }}</span>
           </button>
           <div class="dropdown-divider"></div>
           <button
@@ -377,7 +394,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("file.newRequest") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+N</span>
+              <span class="menu-shortcut">{{ shortcut("new-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -386,7 +403,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhBracketsCurly :size="18"></PhBracketsCurly></span>
               <span>{{ t("file.pasteRequest") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+V</span>
+              <span class="menu-shortcut">{{ shortcut("paste-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -396,7 +413,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhX :size="18"></PhX></span>
               <span>{{ t("file.closeRequest") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+W</span>
+              <span class="menu-shortcut">{{ shortcut("close-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -406,7 +423,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhXCircle :size="18"></PhXCircle></span>
               <span>{{ t("file.closeAll") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+W</span>
+              <span class="menu-shortcut">{{ shortcut("close-all-requests") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -416,7 +433,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhFile :size="18"></PhFile></span>
               <span>{{ t("file.open") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+O</span>
+              <span class="menu-shortcut">{{ shortcut("open-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -425,7 +442,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhExport :size="18"></PhExport></span>
               <span>{{ t("file.save") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+S</span>
+              <span class="menu-shortcut">{{ shortcut("save-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -435,7 +452,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhFiles :size="18"></PhFiles></span>
               <span>{{ t("file.saveMultiple") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+S</span>
+              <span class="menu-shortcut">{{ shortcut("save-multiple-requests") }}</span>
             </button>
             <button
               v-if="canSaveToCollection"
@@ -445,7 +462,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhBookmarkSimple :size="18" /></span>
               <span>{{ t("file.saveToCollection") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+S</span>
+              <span class="menu-shortcut">{{ shortcut("save-to-collection") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -455,7 +472,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhCookie :size="18"></PhCookie></span>
               <span>{{ t("cookies.open") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+F3</span>
+              <span class="menu-shortcut">{{ shortcut("cookie-manager") }}</span>
             </button>
           </div>
         </div>
@@ -479,7 +496,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("ws.new") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+N</span>
+              <span class="menu-shortcut">{{ shortcut("new-workspace") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -490,7 +507,7 @@ onUnmounted(() => {
                 ><PhDownloadSimple :size="18"></PhDownloadSimple
               ></span>
               <span>{{ t("ws.import") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+I</span>
+              <span class="menu-shortcut">{{ shortcut("import-workspace") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -501,7 +518,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhArrowDown :size="18" /></span>
               <span>{{ t("ws.next") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+]</span>
+              <span class="menu-shortcut">{{ shortcut("next-workspace") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -511,7 +528,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhArrowUp :size="18" /></span>
               <span>{{ t("ws.previous") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+[</span>
+              <span class="menu-shortcut">{{ shortcut("previous-workspace") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -521,7 +538,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhExport :size="18" /></span>
               <span>{{ t("ws.export") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+E</span>
+              <span class="menu-shortcut">{{ shortcut("export-workspace") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -569,7 +586,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhTrashSimple :size="18" /></span>
               <span>{{ t("ws.delete") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+D</span>
+              <span class="menu-shortcut">{{ shortcut("delete-workspace") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -632,7 +649,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("env.new") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+N</span>
+              <span class="menu-shortcut">{{ shortcut("new-environment") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -644,7 +661,7 @@ onUnmounted(() => {
                 ><PhBracketsCurly :size="18"></PhBracketsCurly
               ></span>
               <span>{{ t("env.addVariable") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+V</span>
+              <span class="menu-shortcut">{{ shortcut("add-variable") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -657,7 +674,7 @@ onUnmounted(() => {
                 ><PhArrowDown :size="18"></PhArrowDown
               ></span>
               <span>{{ t("env.next") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+]</span>
+              <span class="menu-shortcut">{{ shortcut("next-environment") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -667,7 +684,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhArrowUp :size="18"></PhArrowUp></span>
               <span>{{ t("env.previous") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+[</span>
+              <span class="menu-shortcut">{{ shortcut("previous-environment") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -679,7 +696,7 @@ onUnmounted(() => {
                 ><PhDownloadSimple :size="18"></PhDownloadSimple
               ></span>
               <span>{{ t("env.import") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+I</span>
+              <span class="menu-shortcut">{{ shortcut("import-environment") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -689,7 +706,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhExport :size="18"></PhExport></span>
               <span>{{ t("env.exportActive") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+E</span>
+              <span class="menu-shortcut">{{ shortcut("export-active-environment") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -734,7 +751,7 @@ onUnmounted(() => {
                 ><PhTrashSimple :size="18"></PhTrashSimple
               ></span>
               <span>{{ t("env.deleteActive") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+⌫</span>
+              <span class="menu-shortcut">{{ shortcut("delete-active-environment") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -791,7 +808,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("flow.new") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+F</span>
+              <span class="menu-shortcut">{{ shortcut("new-flow") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -802,7 +819,7 @@ onUnmounted(() => {
                 ><PhDownloadSimple :size="18"></PhDownloadSimple
               ></span>
               <span>{{ t("flow.import") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+I</span>
+              <span class="menu-shortcut">{{ shortcut("import-flow") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <div class="dropdown-submenu">
@@ -899,7 +916,7 @@ onUnmounted(() => {
                 ><PhTrashSimple :size="18"></PhTrashSimple
               ></span>
               <span>{{ t("history.clear") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+H</span>
+              <span class="menu-shortcut">{{ shortcut("clear-history") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <div
