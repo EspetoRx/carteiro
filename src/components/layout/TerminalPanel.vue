@@ -35,6 +35,109 @@ let nextSessionNumber = 1;
 let resizeObserver: ResizeObserver | null = null;
 let themeObserver: MutationObserver | null = null;
 
+const DEFAULT_TERMINAL_HEIGHT = 260;
+const MIN_TERMINAL_HEIGHT = 120;
+
+function getStoredTerminalHeight(): number {
+  if (typeof window === "undefined") return DEFAULT_TERMINAL_HEIGHT;
+  try {
+    const stored = localStorage.getItem("carteiro:terminal-height");
+    const parsed = stored ? parseInt(stored, 10) : NaN;
+    return Number.isFinite(parsed) && parsed >= MIN_TERMINAL_HEIGHT
+      ? parsed
+      : DEFAULT_TERMINAL_HEIGHT;
+  } catch {
+    return DEFAULT_TERMINAL_HEIGHT;
+  }
+}
+
+const terminalHeight = ref(getStoredTerminalHeight());
+const isResizing = ref(false);
+let startY = 0;
+let startHeight = 0;
+
+function getMaxTerminalHeight(): number {
+  if (typeof window === "undefined") return 600;
+  return Math.max(MIN_TERMINAL_HEIGHT + 60, window.innerHeight - 150);
+}
+
+function clampTerminalHeight(height: number): number {
+  return Math.min(
+    getMaxTerminalHeight(),
+    Math.max(MIN_TERMINAL_HEIGHT, height),
+  );
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (!isResizing.value) return;
+  const deltaY = startY - event.clientY;
+  terminalHeight.value = clampTerminalHeight(startHeight + deltaY);
+}
+
+function stopResizing() {
+  if (!isResizing.value) return;
+  isResizing.value = false;
+  window.removeEventListener("pointermove", onPointerMove);
+  window.removeEventListener("pointerup", stopResizing);
+  window.removeEventListener("pointercancel", stopResizing);
+  try {
+    localStorage.setItem(
+      "carteiro:terminal-height",
+      String(terminalHeight.value),
+    );
+  } catch {
+    // Ignore localStorage errors
+  }
+  document.body.style.removeProperty("cursor");
+  document.body.style.removeProperty("user-select");
+}
+
+function startResizing(event: PointerEvent) {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  isResizing.value = true;
+  startY = event.clientY;
+  startHeight = terminalHeight.value;
+  document.body.style.cursor = "row-resize";
+  document.body.style.userSelect = "none";
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", stopResizing);
+  window.addEventListener("pointercancel", stopResizing);
+}
+
+function handleResizeKeydown(event: KeyboardEvent) {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+  event.preventDefault();
+  const delta = event.key === "ArrowUp" ? 20 : -20;
+  terminalHeight.value = clampTerminalHeight(terminalHeight.value + delta);
+  try {
+    localStorage.setItem(
+      "carteiro:terminal-height",
+      String(terminalHeight.value),
+    );
+  } catch {
+    // Ignore localStorage errors
+  }
+}
+
+function resetHeight() {
+  terminalHeight.value = DEFAULT_TERMINAL_HEIGHT;
+  try {
+    localStorage.setItem(
+      "carteiro:terminal-height",
+      String(DEFAULT_TERMINAL_HEIGHT),
+    );
+  } catch {
+    // Ignore localStorage errors
+  }
+}
+
+function handleWindowResize() {
+  if (terminalHeight.value > getMaxTerminalHeight()) {
+    terminalHeight.value = clampTerminalHeight(terminalHeight.value);
+  }
+}
+
 function currentSession(id: string) {
   return sessions.value.find((session) => session.id === id);
 }
@@ -236,6 +339,7 @@ watch(
 );
 
 onMounted(() => {
+  window.addEventListener("resize", handleWindowResize);
   if (viewport.value) {
     resizeObserver = new ResizeObserver(() => {
       if (activeSessionId.value) fitTerminal(activeSessionId.value);
@@ -250,6 +354,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  stopResizing();
+  window.removeEventListener("resize", handleWindowResize);
   resizeObserver?.disconnect();
   themeObserver?.disconnect();
   for (const session of sessions.value) {
@@ -270,10 +376,25 @@ onUnmounted(() => {
   <section
     v-show="isOpen"
     class="terminal-panel"
-    :class="{ 'terminal-panel--open': isOpen }"
+    :class="{ 'terminal-panel--open': isOpen, 'is-resizing': isResizing }"
+    :style="{ '--terminal-height': `${terminalHeight}px` }"
     :aria-hidden="!isOpen"
     :aria-label="t('view.terminal')"
   >
+    <div
+      class="terminal-resize-handle"
+      :class="{ 'is-resizing': isResizing }"
+      role="separator"
+      aria-orientation="horizontal"
+      :aria-label="t('terminal.resize')"
+      :aria-valuenow="terminalHeight"
+      :aria-valuemin="MIN_TERMINAL_HEIGHT"
+      :aria-valuemax="getMaxTerminalHeight()"
+      tabindex="0"
+      @pointerdown="startResizing"
+      @keydown="handleResizeKeydown"
+      @dblclick="resetHeight"
+    ></div>
     <header class="terminal-panel__toolbar">
       <div class="terminal-panel__title">
         <PhTerminal :size="16" aria-hidden="true" />

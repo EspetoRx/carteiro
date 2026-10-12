@@ -1,6 +1,13 @@
-# Carteiro 1.0.4
+# Carteiro 1.0.5
 
 Cliente desktop para criar, enviar e organizar requisições HTTP, construído com Vue 3 e Tauri 2.
+
+## Novidades da versão 1.0.5
+
+- **Redimensionamento dos painéis de Requisição e Resposta**: divisor interativo entre os blocos de Request e Response com suporte aos modos vertical (empilhado) e horizontal (lado a lado), atalhos de teclado (setas), duplo clique para redefinir para 50/50 e persistência das proporções no armazenamento local.
+- **Redimensionamento do Terminal integrado**: alça superior no console/terminal permitindo ajuste vertical de altura em relação ao bloco de conteúdo acima, com limites dinâmicos, redimensionamento automático das sessões de shell (`xterm`), duplo clique para restaurar altura padrão e persistência da altura configurada.
+- Bloqueio de eventos de ponteiro nos editores Monaco e iframes durante o arrasto de redimensionamento para evitar travamentos do cursor do mouse.
+- Versão do aplicativo atualizada para 1.0.5 nos metadados, no User-Agent e na interface.
 
 ## Novidades da versão 1.0.4
 

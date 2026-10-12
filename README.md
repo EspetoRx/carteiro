@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.4-blue?logo=semver&logoColor=white" alt="Versão 1.0.4" />
+  <img src="https://img.shields.io/badge/Version-1.0.5-blue?logo=semver&logoColor=white" alt="Versão 1.0.5" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
@@ -121,6 +121,7 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 ### Interface e armazenamento
 
+- Redimensione livremente os blocos da interface: ajuste a proporção entre Requisição e Resposta (tanto no modo vertical quanto horizontal/lado a lado) e a altura do Terminal em relação ao bloco de conteúdo. Suporta teclado, duplo clique para redefinir e persistência das dimensões.
 - Alterne entre tema claro, escuro e do sistema. Os temas disponíveis são Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.
 - Idiomas disponíveis: 🇺🇸 English, 🇧🇷 Português (Brasil), 🇪🇸 Español, 🇫🇷 Français, 🇨🇳 简体中文 e 🇯🇵 日本語.
 - Use menus nativos e da aplicação para comandos de requests, workspaces, ambientes, flows e histórico.
@@ -131,6 +132,7 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 - Abra o painel em **View > Terminal** ou pelo ícone de terminal na barra de status.
 - Inicie várias sessões interativas do shell do sistema, alterne entre elas e feche-as individualmente. Fechar uma sessão encerra o processo correspondente.
+- Ajuste a altura do painel com a alça de redimensionamento superior, com duplo clique para retornar ao tamanho padrão.
 - Os comandos são executados com as permissões da conta atual. As sessões são mantidas em memória e não são restauradas ao reiniciar o aplicativo.
 - O console está disponível no aplicativo desktop.
 

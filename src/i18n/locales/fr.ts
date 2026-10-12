@@ -88,6 +88,7 @@ const fr: Record<MessageKey, string> = {
   "tabs.expand": "Afficher tous les onglets de la requête",
   "layout.switchToHorizontal": "Afficher la requête et la réponse côte à côte",
   "layout.switchToVertical": "Empiler les panneaux de requête et de réponse",
+  "layout.resizePanels": "Redimensionner les panneaux de requête et de réponse",
   "cookies.title": "Gestionnaire de cookies",
   "cookies.subtitle":
     "Consultez et gérez les cookies capturés dans les réponses HTTP.",
@@ -160,6 +161,7 @@ const fr: Record<MessageKey, string> = {
   "view.language": "Langue",
   "view.terminal": "Terminal",
   "terminal.toggle": "Afficher/masquer le terminal",
+  "terminal.resize": "Redimensionner le terminal",
   "terminal.newSession": "Nouvelle session de terminal",
   "terminal.closeSession": "Fermer la session de terminal",
   "terminal.session": "Terminal {number}",

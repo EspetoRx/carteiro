@@ -82,6 +82,7 @@ const ptBR: Record<MessageKey, string> = {
   "tabs.expand": "Mostrar todas as abas da requisição",
   "layout.switchToHorizontal": "Exibir requisição e resposta lado a lado",
   "layout.switchToVertical": "Empilhar painéis de requisição e resposta",
+  "layout.resizePanels": "Redimensionar painéis de requisição e resposta",
   "cookies.title": "Gerenciador de Cookies",
   "cookies.subtitle":
     "Visualize e gerencie cookies capturados das respostas HTTP.",
@@ -154,6 +155,7 @@ const ptBR: Record<MessageKey, string> = {
   "view.language": "Idioma",
   "view.terminal": "Terminal",
   "terminal.toggle": "Alternar terminal",
+  "terminal.resize": "Redimensionar terminal",
   "terminal.newSession": "Nova sessão de terminal",
   "terminal.closeSession": "Fechar sessão de terminal",
   "terminal.session": "Terminal {number}",

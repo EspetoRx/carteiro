@@ -87,6 +87,7 @@ const es: Record<MessageKey, string> = {
   "tabs.expand": "Mostrar todas las pestañas de la solicitud",
   "layout.switchToHorizontal": "Mostrar solicitud y respuesta en paralelo",
   "layout.switchToVertical": "Apilar paneles de solicitud y respuesta",
+  "layout.resizePanels": "Redimensionar paneles de solicitud y respuesta",
   "cookies.title": "Administrador de cookies",
   "cookies.subtitle":
     "Consulta y administra las cookies capturadas en respuestas HTTP.",
@@ -159,6 +160,7 @@ const es: Record<MessageKey, string> = {
   "view.language": "Idioma",
   "view.terminal": "Terminal",
   "terminal.toggle": "Alternar terminal",
+  "terminal.resize": "Redimensionar terminal",
   "terminal.newSession": "Nueva sesión de terminal",
   "terminal.closeSession": "Cerrar sesión de terminal",
   "terminal.session": "Terminal {number}",
