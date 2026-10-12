@@ -25,6 +25,7 @@ import {
   PhMemory,
   PhDatabase,
   PhFiles,
+  PhTerminal,
   PhX,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
@@ -49,6 +50,7 @@ const props = defineProps<{
   environments: Array<{ id: string; name: string }>;
   activeEnvId: string;
   tabCount: number;
+  terminalOpen: boolean;
   memoryUsage: number | null;
   cpuUsage: number | null;
   storageUsage: number | null;
@@ -66,6 +68,7 @@ const emit = defineEmits<{
   (e: "select-workspace", workspaceId: string): void;
   (e: "select-env", envId: string): void;
   (e: "set-theme", mode: ThemeMode): void;
+  (e: "toggle-terminal"): void;
 }>();
 
 const isFooterWorkspaceMenuOpen = ref(false);
@@ -548,6 +551,17 @@ onUnmounted(() => {
         tabCount === 1 ? t("status.tab") : t("status.tabs")
       }}</span>
     </span>
+    <button
+      type="button"
+      class="footer-icon-btn footer-terminal-toggle"
+      :class="{ active: terminalOpen }"
+      :title="t('terminal.toggle')"
+      :aria-label="t('terminal.toggle')"
+      :aria-pressed="terminalOpen"
+      @click="emit('toggle-terminal')"
+    >
+      <PhTerminal :size="16" aria-hidden="true" />
+    </button>
     <span
       v-if="memoryUsage !== null"
       class="status-item status-resource status-resource--memory"
@@ -995,6 +1009,11 @@ onUnmounted(() => {
 
 .footer-icon-btn:hover {
   background: rgba(255, 255, 255, 0.12);
+}
+
+.footer-terminal-toggle.active {
+  color: var(--accent-color);
+  background: var(--bg-hover);
 }
 
 .footer-icon-chevron {

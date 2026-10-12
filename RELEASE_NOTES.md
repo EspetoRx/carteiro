@@ -67,3 +67,9 @@ Cliente desktop para criar, enviar e organizar requisições HTTP, construído c
 ## Downloads
 
 Instaladores para macOS (`.dmg`), Windows (`-setup.exe`, `.msi`) e Linux (`.AppImage`, `.deb`, `.rpm`).
+
+## Recursos adicionais
+
+- Seletor de temas com Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark, além da opção de seguir o tema do sistema.
+- Suporte aos métodos HTTP `OPTIONS`, `HEAD`, `TRACE` e `CONNECT`, além da possibilidade de informar um método personalizado. `OPTIONS` e métodos personalizados podem enviar body; `HEAD`, `TRACE` e `CONNECT` não enviam body pelo fluxo normal.
+- Console integrado acessível por **View > Terminal** e pelo ícone na barra de status. Permite iniciar, alternar e fechar sessões interativas do shell do sistema; fechar uma sessão encerra seu processo. Os comandos usam as permissões da conta atual, as sessões não são persistidas após reiniciar o app e o recurso está disponível no aplicativo desktop.

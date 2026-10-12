@@ -396,9 +396,17 @@ export const localizedAdditionalPages: Partial<
       "Personaliza apariencia, idioma y menús sin cambiar las solicitudes abiertas.",
       ["theme", "dark", "light", "language", "fullscreen"],
       [
-        s("Tema e idioma", [
-          "Usa View en el header o los controles del footer para elegir tema oscuro, claro o del sistema y cambiar el idioma. Las preferencias se guardan localmente.",
-        ]),
+        s(
+          "Temas e idioma",
+          [
+            "Usa View en el header o los controles del footer para elegir un tema y cambiar el idioma. Las preferencias se guardan localmente.",
+          ],
+          [
+            "Temas claros: Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte y VS Code Light.",
+            "Temas oscuros: Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord y VS Code Dark.",
+            "System sigue la preferencia de apariencia del sistema operativo.",
+          ],
+        ),
         s(
           "Menús y comandos",
           [],
@@ -411,6 +419,9 @@ export const localizedAdditionalPages: Partial<
         ),
         s("Paneles", [
           "Pliega la barra lateral para ganar espacio. Code genera snippets para la request activa. El footer muestra estado, workspace, ambiente y métricas disponibles.",
+        ]),
+        s("Consola (terminal)", [
+          "Abre Ver > Terminal o usa el icono de terminal en la barra de estado. El panel acoplado inicia varias sesiones interactivas del shell del sistema operativo, permite alternar entre ellas y cerrarlas; cerrar una sesión termina su proceso. Los comandos se ejecutan con los permisos de la cuenta actual. La función está disponible en la aplicación de escritorio y las sesiones en memoria no se restauran al reiniciar la aplicación.",
         ]),
       ],
     ),
@@ -880,9 +891,17 @@ export const localizedAdditionalPages: Partial<
       "Personnalisez apparence, langue et menus sans modifier les requêtes ouvertes.",
       ["theme", "dark", "light", "language", "fullscreen"],
       [
-        s("Thème et langue", [
-          "Utilisez View dans l’en-tête ou les contrôles du footer pour choisir le thème sombre, clair ou système et changer de langue. Les préférences sont locales.",
-        ]),
+        s(
+          "Thèmes et langue",
+          [
+            "Utilisez View dans l’en-tête ou les contrôles du footer pour choisir un thème et changer de langue. Les préférences sont locales.",
+          ],
+          [
+            "Thèmes clairs : Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte et VS Code Light.",
+            "Thèmes sombres : Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord et VS Code Dark.",
+            "System suit la préférence d’apparence du système d’exploitation.",
+          ],
+        ),
         s(
           "Menus et commandes",
           [],
@@ -895,6 +914,9 @@ export const localizedAdditionalPages: Partial<
         ),
         s("Panneaux", [
           "Repliez la barre latérale pour gagner de la place. Code génère des extraits pour la requête active. Le footer affiche état, workspace, environnement et métriques disponibles.",
+        ]),
+        s("Console (terminal)", [
+          "Ouvrez Affichage > Terminal ou utilisez l’icône du terminal dans la barre d’état. Le panneau ancré peut démarrer plusieurs sessions interactives du shell du système, passer de l’une à l’autre et les fermer ; fermer une session arrête son processus. Les commandes s’exécutent avec les permissions du compte actuel. Cette fonction est disponible dans l’application de bureau et les sessions en mémoire ne sont pas restaurées au redémarrage de l’application.",
         ]),
       ],
     ),
@@ -1356,9 +1378,17 @@ export const localizedAdditionalPages: Partial<
       "開いているリクエストを変えずに外観、言語、メニューを設定します。",
       ["preferences", "theme", "dark", "light", "language", "fullscreen"],
       [
-        s("テーマと言語", [
-          "ヘッダーの View またはフッターから dark、light、system のテーマと言語を選べます。設定はローカル保存されます。",
-        ]),
+        s(
+          "テーマと言語",
+          [
+            "ヘッダーの View またはフッターからテーマと言語を選べます。設定はローカル保存されます。",
+          ],
+          [
+            "ライトテーマ: Light Mode default、Light Monochrome、Light Pastel、Catppuccin Latte、VS Code Light。",
+            "ダークテーマ: Dark Mode default、Dark Monochrome、Dark Pastel、Catppuccin Frappe、Catppuccin Macchiato、Catppuccin Mocha、Nord、VS Code Dark。",
+            "System は OS の外観設定に従います。",
+          ],
+        ),
         s(
           "メニューとコマンド",
           [],
@@ -1371,6 +1401,9 @@ export const localizedAdditionalPages: Partial<
         ),
         s("パネル", [
           "左サイドバーを閉じると作業領域が広がります。Code パネルは現在の request の snippet を生成します。フッターには request、workspace、環境状態と利用可能なメトリクスが表示されます。",
+        ]),
+        s("コンソール (ターミナル)", [
+          "View > Terminal またはステータスバーのターミナルアイコンから開きます。ドッキングパネルでは OS の対話型シェルセッションを複数起動・切り替え・終了できます。セッションを閉じるとプロセスも終了します。コマンドは現在のアカウント権限で実行されます。この機能はデスクトップアプリで利用でき、メモリ上のセッションはアプリ再起動後に復元されません。",
         ]),
       ],
     ),
@@ -1828,9 +1861,17 @@ export const localizedAdditionalPages: Partial<
       "自定义外观、语言和菜单，不影响已打开的请求。",
       ["preferences", "theme", "dark", "light", "language", "fullscreen"],
       [
-        s("主题和语言", [
-          "使用顶部 View 菜单或底栏控件切换深色、浅色、系统主题及界面语言。偏好会保存在本地。",
-        ]),
+        s(
+          "主题和语言",
+          [
+            "使用顶部 View 菜单或底栏控件选择主题及界面语言。偏好会保存在本地。",
+          ],
+          [
+            "浅色主题：Light Mode default、Light Monochrome、Light Pastel、Catppuccin Latte、VS Code Light。",
+            "深色主题：Dark Mode default、Dark Monochrome、Dark Pastel、Catppuccin Frappe、Catppuccin Macchiato、Catppuccin Mocha、Nord、VS Code Dark。",
+            "System 遵循操作系统的外观偏好。",
+          ],
+        ),
         s(
           "菜单和命令",
           [],
@@ -1843,6 +1884,9 @@ export const localizedAdditionalPages: Partial<
         ),
         s("面板", [
           "收起左侧栏可扩大工作区域。Code 面板会为当前请求生成代码片段。底栏显示请求、workspace、环境状态及可用的系统指标。",
+        ]),
+        s("控制台（终端）", [
+          "从 View > Terminal 或状态栏的终端图标打开。停靠面板可以启动多个操作系统交互式 Shell 会话、在会话间切换并关闭会话；关闭会话会终止对应进程。命令以当前账户权限运行。此功能仅在桌面应用中提供，内存中的会话不会在应用重启后恢复。",
         ]),
       ],
     ),

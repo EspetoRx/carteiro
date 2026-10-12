@@ -396,9 +396,17 @@ export const additionalDocumentationTranslations: Partial<
       "Customize appearance, language, and menus without changing open requests.",
       ["preferences", "theme", "dark", "light", "language", "fullscreen"],
       [
-        section("Theme and language", [
-          "Use View in the header or the footer controls to choose dark, light, or system theme and change the interface language. Preferences are stored locally.",
-        ]),
+        section(
+          "Themes and language",
+          [
+            "Use View in the header or the footer controls to choose a theme and change the interface language. Preferences are stored locally.",
+          ],
+          [
+            "Light themes: Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, and VS Code Light.",
+            "Dark themes: Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord, and VS Code Dark.",
+            "System follows the operating system's appearance preference.",
+          ],
+        ),
         section(
           "Menus and commands",
           [],
@@ -411,6 +419,9 @@ export const additionalDocumentationTranslations: Partial<
         ),
         section("Panels", [
           "Collapse the left sidebar when you need room. The Code panel generates snippets for the active request. The footer shows request/workspace/environment state and available runtime metrics.",
+        ]),
+        section("Console (terminal)", [
+          "Open View > Terminal or use the terminal icon in the status bar. The docked panel can start multiple interactive operating-system shell sessions, switch between them, and close them; closing a session terminates its process. Commands run with the current account's permissions. The feature is available in the desktop app, and in-memory sessions are not restored after restarting the app.",
         ]),
       ],
     ),

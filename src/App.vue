@@ -9,6 +9,7 @@ import ExportSidebar from "./components/layout/ExportSidebar.vue";
 import LeftSidebar from "./components/layout/LeftSidebar.vue";
 import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
 import AppStatusBar from "./components/layout/AppStatusBar.vue";
+import TerminalPanel from "./components/layout/TerminalPanel.vue";
 import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
 import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
@@ -687,6 +688,7 @@ async function restorePersistedFileSessions() {
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
+const isTerminalOpen = ref(false);
 const isAlertModalOpen = ref(false);
 const isPanelsHorizontal = ref(false);
 const isCompactViewport = ref(
@@ -904,6 +906,9 @@ onMounted(async () => {
         case "native-menu:theme-system":
           setTheme("system");
           break;
+        case "native-menu:toggle-terminal":
+          isTerminalOpen.value = !isTerminalOpen.value;
+          break;
         case "native-menu:new-flow":
           createFlow();
           break;
@@ -1074,10 +1079,12 @@ watch(
       @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
       :current-url="activeTab?.url || ''"
+      :terminal-open="isTerminalOpen"
       @cookie-manager="isCookieManagerOpen = true"
       @documentation="isDocumentationOpen = true"
       @about="openAbout"
       @set-theme="setTheme"
+      @toggle-terminal="isTerminalOpen = !isTerminalOpen"
       @create-workspace="isCreateWorkspaceModalOpen = true"
       @select-workspace="activeWorkspaceId = $event"
       @import-workspace="triggerImportFromHeader"
@@ -1237,6 +1244,11 @@ watch(
       </div>
     </div>
 
+    <TerminalPanel
+      :is-open="isTerminalOpen"
+      @toggle="isTerminalOpen = false"
+    />
+
     <AppStatusBar
       :theme-mode="themeMode"
       @set-theme="setTheme"
@@ -1248,11 +1260,13 @@ watch(
       :active-env-id="globalActiveEnvId"
       @select-env="selectEnvironment"
       :tab-count="tabs.length"
+      :terminal-open="isTerminalOpen"
       :memory-usage="memoryUsage"
       :cpu-usage="cpuUsage"
       :storage-usage="storageUsage"
       :format-bytes="formatBytes"
       @select-workspace="activeWorkspaceId = $event"
+      @toggle-terminal="isTerminalOpen = !isTerminalOpen"
     />
 
     <!-- Insira este bloco logo antes do último </div> do template principal -->

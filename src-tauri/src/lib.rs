@@ -3,13 +3,278 @@ use md5::{Digest, Md5};
 use reqwest::RequestBuilder;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::io::{Read, Write};
+use std::sync::Mutex;
+use std::thread;
 use std::time::Instant;
 use sysinfo::{get_current_pid, System};
+use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use tauri::menu::{
     MenuBuilder, MenuItem, MenuItemBuilder, MenuItemKind, PredefinedMenuItem, Submenu,
     SubmenuBuilder,
 };
-use tauri::{Emitter, Manager, Wry};
+use tauri::ipc::Channel;
+use tauri::{Emitter, Manager, State, Wry};
+
+#[derive(Default)]
+struct TerminalSessions {
+    sessions: Mutex<HashMap<String, TerminalSession>>,
+}
+
+struct TerminalSession {
+    master: Box<dyn MasterPty + Send>,
+    writer: Box<dyn Write + Send>,
+    child: Box<dyn Child + Send + Sync>,
+}
+
+impl TerminalSessions {
+    fn terminate_all(&self) {
+        let Ok(mut sessions) = self.sessions.lock() else {
+            eprintln!("Unable to lock terminal sessions during shutdown.");
+            return;
+        };
+        for session in sessions.values_mut() {
+            if let Err(error) = terminate_terminal_session(session) {
+                eprintln!("Unable to stop a terminal session during shutdown: {error}");
+            }
+        }
+        sessions.clear();
+    }
+}
+
+#[derive(Serialize)]
+struct TerminalOutput {
+    data: Vec<u8>,
+    exited: bool,
+}
+
+fn terminate_terminal_session(session: &mut TerminalSession) -> Result<(), String> {
+    match session.child.try_wait() {
+        Ok(Some(_)) => Ok(()),
+        Ok(None) => session
+            .child
+            .kill()
+            .map_err(|error| format!("Unable to stop terminal session: {error}")),
+        Err(error) => Err(format!("Unable to check terminal session: {error}")),
+    }
+}
+
+fn default_terminal_shell() -> Result<String, String> {
+    #[cfg(windows)]
+    let shell = std::env::var("COMSPEC").unwrap_or_else(|_| "cmd.exe".to_string());
+    #[cfg(not(windows))]
+    let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
+
+    if shell.trim().is_empty() {
+        return Err("The configured shell path is empty.".to_string());
+    }
+    Ok(shell)
+}
+
+fn spawn_terminal_session(
+    cols: u16,
+    rows: u16,
+) -> Result<(TerminalSession, Box<dyn Read + Send>), String> {
+    let pty_system = native_pty_system();
+    let pair = pty_system
+        .openpty(PtySize {
+            rows: rows.max(5),
+            cols: cols.max(20),
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .map_err(|error| format!("Unable to open terminal: {error}"))?;
+    let reader = pair
+        .master
+        .try_clone_reader()
+        .map_err(|error| format!("Unable to read terminal output: {error}"))?;
+    let writer = pair
+        .master
+        .take_writer()
+        .map_err(|error| format!("Unable to write to terminal: {error}"))?;
+    let shell = default_terminal_shell()?;
+    let mut command = CommandBuilder::new(shell);
+    #[cfg(not(windows))]
+    command.arg("-i");
+    let child = pair
+        .slave
+        .spawn_command(command)
+        .map_err(|error| format!("Unable to start the configured shell: {error}"))?;
+    drop(pair.slave);
+
+    Ok((
+        TerminalSession {
+            master: pair.master,
+            writer,
+            child,
+        },
+        reader,
+    ))
+}
+
+#[tauri::command]
+fn start_terminal_session(
+    state: State<'_, TerminalSessions>,
+    session_id: String,
+    cols: u16,
+    rows: u16,
+    on_output: Channel<TerminalOutput>,
+) -> Result<(), String> {
+    if session_id.trim().is_empty() {
+        return Err("Terminal session id cannot be empty.".to_string());
+    }
+
+    let mut sessions = state
+        .sessions
+        .lock()
+        .map_err(|_| "Terminal session state is unavailable.".to_string())?;
+    if sessions.contains_key(&session_id) {
+        return Err("Terminal session id is already in use.".to_string());
+    }
+
+    let (session, mut reader) = spawn_terminal_session(cols, rows)?;
+    sessions.insert(session_id, session);
+    drop(sessions);
+
+    thread::spawn(move || {
+        let mut buffer = [0_u8; 8192];
+        loop {
+            match reader.read(&mut buffer) {
+                Ok(0) => break,
+                Ok(length) => {
+                    if on_output
+                        .send(TerminalOutput {
+                            data: buffer[..length].to_vec(),
+                            exited: false,
+                        })
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(error) => {
+                    eprintln!("Terminal output reader failed: {error}");
+                    break;
+                }
+            }
+        }
+        let _ = on_output.send(TerminalOutput {
+            data: Vec::new(),
+            exited: true,
+        });
+    });
+
+    Ok(())
+}
+
+#[tauri::command]
+fn write_terminal_input(
+    state: State<'_, TerminalSessions>,
+    session_id: String,
+    data: String,
+) -> Result<(), String> {
+    let mut sessions = state
+        .sessions
+        .lock()
+        .map_err(|_| "Terminal session state is unavailable.".to_string())?;
+    let session = sessions
+        .get_mut(&session_id)
+        .ok_or_else(|| "Terminal session was not found.".to_string())?;
+    session
+        .writer
+        .write_all(data.as_bytes())
+        .and_then(|()| session.writer.flush())
+        .map_err(|error| format!("Unable to write to terminal: {error}"))
+}
+
+#[tauri::command]
+fn resize_terminal_session(
+    state: State<'_, TerminalSessions>,
+    session_id: String,
+    cols: u16,
+    rows: u16,
+) -> Result<(), String> {
+    let sessions = state
+        .sessions
+        .lock()
+        .map_err(|_| "Terminal session state is unavailable.".to_string())?;
+    let session = sessions
+        .get(&session_id)
+        .ok_or_else(|| "Terminal session was not found.".to_string())?;
+    session
+        .master
+        .resize(PtySize {
+            rows: rows.max(5),
+            cols: cols.max(20),
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .map_err(|error| format!("Unable to resize terminal: {error}"))
+}
+
+#[tauri::command]
+fn close_terminal_session(
+    state: State<'_, TerminalSessions>,
+    session_id: String,
+) -> Result<(), String> {
+    let mut sessions = state
+        .sessions
+        .lock()
+        .map_err(|_| "Terminal session state is unavailable.".to_string())?;
+    let mut session = sessions
+        .remove(&session_id)
+        .ok_or_else(|| "Terminal session was not found.".to_string())?;
+    terminate_terminal_session(&mut session)
+}
+
+#[cfg(all(test, unix))]
+mod terminal_tests {
+    use super::{spawn_terminal_session, terminate_terminal_session};
+    use std::io::{Read, Write};
+
+    #[test]
+    fn interactive_shell_reads_commands_and_returns_output() {
+        let (mut session, mut reader) =
+            spawn_terminal_session(80, 24).expect("terminal shell should start");
+        session
+            .writer
+            .write_all(b"printf 'carteiro-terminal-smoke\\n'\nexit\n")
+            .expect("terminal should accept input");
+        session
+            .writer
+            .flush()
+            .expect("terminal input should flush");
+
+        let mut output = Vec::new();
+        let mut buffer = [0_u8; 1024];
+        loop {
+            match reader.read(&mut buffer) {
+                Ok(0) => break,
+                Ok(length) => output.extend_from_slice(&buffer[..length]),
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(_) => break,
+            }
+        }
+
+        let _ = session.child.wait();
+        assert!(
+            String::from_utf8_lossy(&output).contains("carteiro-terminal-smoke"),
+            "shell output did not contain the test command result",
+        );
+    }
+
+    #[test]
+    fn closing_a_terminal_session_stops_its_shell() {
+        let (mut session, _reader) =
+            spawn_terminal_session(80, 24).expect("terminal shell should start");
+        terminate_terminal_session(&mut session).expect("terminal shell should stop");
+        session
+            .child
+            .wait()
+            .expect("stopped terminal shell should be reaped");
+    }
+}
 
 #[derive(Debug, Deserialize)]
 pub struct HttpRequest {
@@ -552,9 +817,15 @@ pub fn run() {
     std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
 
     tauri::Builder::default()
+        .manage(TerminalSessions::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .on_window_event(|_window, _event| {
+            if matches!(_event, tauri::WindowEvent::Destroyed) {
+                if let Some(sessions) = _window.try_state::<TerminalSessions>() {
+                    sessions.terminate_all();
+                }
+            }
             #[cfg(target_os = "linux")]
             if matches!(
                 _event,
@@ -769,6 +1040,7 @@ pub fn run() {
             let view_menu = SubmenuBuilder::with_id(app, "menu-view", "View")
                 .items(&[
                     &PredefinedMenuItem::fullscreen(app, None)?,
+                    &MenuItemBuilder::with_id("view-terminal", "Terminal").build(app)?,
                     &SubmenuBuilder::with_id(app, "menu-appearance", "Appearance")
                         .items(&[
                             &MenuItemBuilder::with_id("theme-dark", "Dark Mode default")
@@ -896,6 +1168,7 @@ pub fn run() {
                     "theme-dark" => "native-menu:theme-dark",
                     "theme-light" => "native-menu:theme-light",
                     "theme-system" => "native-menu:theme-system",
+                    "view-terminal" => "native-menu:toggle-terminal",
                     "lang-en" => "native-menu:language-en",
                     "lang-pt-BR" => "native-menu:language-pt-BR",
                     "lang-es" => "native-menu:language-es",
@@ -918,6 +1191,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             send_request,
+            start_terminal_session,
+            write_terminal_input,
+            resize_terminal_session,
+            close_terminal_session,
             get_memory_usage,
             get_cpu_usage,
             open_services_settings,

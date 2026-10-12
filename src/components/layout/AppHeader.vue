@@ -45,6 +45,7 @@ import {
   PhBookmarkSimple,
   PhCaretDown,
   PhCaretRight,
+  PhTerminal,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
 
@@ -69,6 +70,7 @@ const props = withDefaults(
     flows?: Array<{ id: string; name: string }>;
     history?: HistoryItem[];
     currentUrl?: string;
+    terminalOpen?: boolean;
   }>(),
   {
     tabCount: 1,
@@ -80,6 +82,7 @@ const props = withDefaults(
     activeEnvId: "",
     flows: () => [],
     history: () => [],
+    terminalOpen: false,
   },
 );
 
@@ -96,6 +99,7 @@ const emit = defineEmits<{
   (e: "documentation"): void;
   (e: "about"): void;
   (e: "set-theme", mode: ThemeMode): void;
+  (e: "toggle-terminal"): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace"): void;
   (e: "import-workspace"): void;
@@ -957,6 +961,15 @@ onUnmounted(() => {
               ></span>
               <span>{{ t("view.fullScreen") }}</span>
               <span class="menu-shortcut">Ctrl/Cmd+Enter</span>
+            </button>
+            <button
+              class="dropdown-item"
+              :class="{ selected: terminalOpen }"
+              type="button"
+              @click="run(() => emit('toggle-terminal'))"
+            >
+              <span class="menu-icon"><PhTerminal :size="18" /></span>
+              <span>{{ t("view.terminal") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button

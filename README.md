@@ -73,7 +73,8 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 ### Requests HTTP
 
-- Envie `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.
+- Envie `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD`, `TRACE`, `CONNECT` ou informe um método personalizado.
+- `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` e métodos personalizados podem enviar body; `GET`, `HEAD`, `TRACE` e `CONNECT` não enviam body pelo fluxo normal.
 - Configure URL, query params, headers, autenticação e body.
 - Edite bodies JSON, texto ou `application/x-www-form-urlencoded` com o Monaco Editor.
 - Ative ou desative linhas de parâmetros e headers sem removê-las.
@@ -120,11 +121,18 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 ### Interface e armazenamento
 
-- Alterne entre tema claro, escuro e do sistema.
+- Alterne entre tema claro, escuro e do sistema. Os temas disponíveis são Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.
 - Idiomas disponíveis: 🇺🇸 English, 🇧🇷 Português (Brasil), 🇪🇸 Español, 🇫🇷 Français, 🇨🇳 简体中文 e 🇯🇵 日本語.
 - Use menus nativos e da aplicação para comandos de requests, workspaces, ambientes, flows e histórico.
 - Consulte o estado da request e métricas disponíveis na barra de status.
 - Requests, abas, workspaces, ambientes, histórico, preferências e cookie jar são mantidos localmente no perfil da aplicação. O cookie jar não é incluído nos arquivos exportados.
+
+### Console integrado (terminal)
+
+- Abra o painel em **View > Terminal** ou pelo ícone de terminal na barra de status.
+- Inicie várias sessões interativas do shell do sistema, alterne entre elas e feche-as individualmente. Fechar uma sessão encerra o processo correspondente.
+- Os comandos são executados com as permissões da conta atual. As sessões são mantidas em memória e não são restauradas ao reiniciar o aplicativo.
+- O console está disponível no aplicativo desktop.
 
 > O Carteiro é um cliente de API, não um cofre de segredos. Revise credenciais antes de compartilhar arquivos `.creq`, `.cwsk`, snippets, histórico ou capturas de tela.
 
