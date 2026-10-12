@@ -28,14 +28,17 @@ import {
   PhX,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
+import {
+  systemThemeOption,
+  themeGroups,
+  type ThemeMode,
+} from "../../utils/themes";
 
 const fileSessions = computed(() =>
   allFileSessions.value.filter((session) => !session.hidden),
 );
 
 const { t, locale, locales, setLocale } = useI18n();
-
-type ThemeMode = "dark" | "light" | "system";
 
 const props = defineProps<{
   themeMode: ThemeMode;
@@ -64,12 +67,6 @@ const emit = defineEmits<{
   (e: "select-env", envId: string): void;
   (e: "set-theme", mode: ThemeMode): void;
 }>();
-
-const themeOptions: Array<{ mode: ThemeMode; icon: object; key: any }> = [
-  { mode: "dark", icon: PhMoon, key: "view.dark" },
-  { mode: "light", icon: PhSun, key: "view.light" },
-  { mode: "system", icon: PhComputerTower, key: "view.system" },
-];
 
 const isFooterWorkspaceMenuOpen = ref(false);
 const isFooterEnvMenuOpen = ref(false);
@@ -593,23 +590,49 @@ onUnmounted(() => {
           ><PhCaretUp :size="12" weight="regular"></PhCaretUp
         ></span>
       </button>
-      <div v-if="isThemeMenuOpen" class="footer-dropup footer-dropup--right">
+      <div
+        v-if="isThemeMenuOpen"
+        class="footer-dropup footer-dropup--right footer-dropup--themes"
+      >
+        <div
+          v-for="group in themeGroups"
+          :key="group.scheme"
+          class="footer-theme-group"
+        >
+          <div class="footer-theme-group__label">{{ group.label }}</div>
+          <button
+            v-for="option in group.options"
+            :key="option.id"
+            type="button"
+            class="footer-dropup-item"
+            :class="{ selected: themeMode === option.id }"
+            @click="
+              emit('set-theme', option.id);
+              isThemeMenuOpen = false;
+            "
+          >
+            <span v-if="themeMode === option.id">
+              <PhCheck :size="18"></PhCheck>
+            </span>
+            <PhSun v-else-if="group.scheme === 'light'" :size="18" />
+            <PhMoon v-else :size="18" />
+            <span>{{ option.label }}</span>
+          </button>
+        </div>
         <button
-          v-for="option in themeOptions"
-          :key="option.mode"
           type="button"
           class="footer-dropup-item"
-          :class="{ selected: themeMode === option.mode }"
+          :class="{ selected: themeMode === systemThemeOption.id }"
           @click="
-            emit('set-theme', option.mode);
+            emit('set-theme', systemThemeOption.id);
             isThemeMenuOpen = false;
           "
         >
-          <span v-if="themeMode === option.mode">
+          <span v-if="themeMode === systemThemeOption.id">
             <PhCheck :size="18"></PhCheck>
           </span>
-          <component v-else :is="option.icon"></component>
-          <span>{{ t(option.key) }}</span>
+          <PhComputerTower v-else :size="18" />
+          <span>{{ t(systemThemeOption.labelKey) }}</span>
         </button>
       </div>
     </span>
@@ -982,9 +1005,11 @@ onUnmounted(() => {
   position: absolute;
   bottom: calc(100% + 8px);
   min-width: 190px;
+  max-height: min(560px, 70vh);
+  overflow-y: auto;
   z-index: 999999;
-  background: #252525;
-  border: 1px solid #3a3a3a;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   border-radius: 6px;
   padding: 4px 0;
@@ -1002,7 +1027,7 @@ onUnmounted(() => {
   padding: 8px 12px;
   background: transparent;
   border: none;
-  color: #ffffff;
+  color: var(--text-main);
   text-align: left;
   cursor: pointer;
   font-size: 13px;
@@ -1010,7 +1035,32 @@ onUnmounted(() => {
 
 .footer-dropup-item:hover,
 .footer-dropup-item.selected {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--bg-hover);
+}
+
+.footer-theme-group + .footer-theme-group,
+.footer-theme-group + .footer-dropup-item {
+  border-top: 1px solid var(--border-color);
+}
+
+.footer-theme-group__label {
+  padding: 7px 12px 3px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footer-dropup--themes {
+  max-height: min(640px, 82vh);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.footer-dropup--themes .footer-dropup-item {
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .footer-dropup-check {

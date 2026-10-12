@@ -896,10 +896,10 @@ onMounted(async () => {
           openDeleteActive();
           break;
         case "native-menu:theme-dark":
-          setTheme("dark");
+          setTheme("dark-default");
           break;
         case "native-menu:theme-light":
-          setTheme("light");
+          setTheme("light-default");
           break;
         case "native-menu:theme-system":
           setTheme("system");

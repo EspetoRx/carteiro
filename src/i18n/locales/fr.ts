@@ -148,8 +148,8 @@ const fr: Record<MessageKey, string> = {
 
   "view.fullScreen": "Passer en plein écran",
   "view.appearance": "Apparence",
-  "view.dark": "Mode sombre",
-  "view.light": "Mode clair",
+  "view.dark": "Mode sombre par défaut",
+  "view.light": "Mode clair par défaut",
   "view.system": "Automatique",
   "view.language": "Langue",
 
@@ -348,8 +348,8 @@ const fr: Record<MessageKey, string> = {
   "native.delete-flow-menu": "Supprimer un flux",
   "native.clear-history": "Effacer l'historique",
   "native.delete-history-menu": "Supprimer l'entrée",
-  "native.theme-dark": "Mode sombre",
-  "native.theme-light": "Mode clair",
+  "native.theme-dark": "Mode sombre par défaut",
+  "native.theme-light": "Mode clair par défaut",
   "native.theme-system": "Automatique",
   "native.lang-en": "🇺🇸 English",
   "native.lang-pt-BR": "🇧🇷 Português (Brasil)",

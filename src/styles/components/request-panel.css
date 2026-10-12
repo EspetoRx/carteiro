@@ -27,7 +27,7 @@
 
 .auto-headers-toolbar button:hover,
 .auto-headers-toolbar button[aria-pressed="true"] {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
   background: rgba(14, 99, 156, 0.14);
 }
 
@@ -72,7 +72,7 @@
   display: inline-block;
   width: 6px;
   height: 6px;
-  background-color: #0e639c;
+  background-color: var(--accent-color);
   border-radius: 50%;
   margin-left: 6px;
   vertical-align: middle;
@@ -130,7 +130,7 @@
 
 .test-help-button:hover,
 .test-help-close:hover {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
   color: var(--text-main);
 }
 
@@ -145,7 +145,7 @@
 }
 
 .test-editor-wrapper:focus-within {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
 }
 
 .test-help-overlay {
@@ -244,7 +244,7 @@
 .tabs .panel-layout-toggle:hover,
 .tabs .panel-layout-toggle[aria-pressed="true"],
 .tabs .tabs-expand-shortcut:hover {
-  border-color: #0e639c !important;
+  border-color: var(--accent-color) !important;
   color: var(--text-main);
 }
 

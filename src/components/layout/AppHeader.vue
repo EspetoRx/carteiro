@@ -6,6 +6,11 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { HistoryItem } from "../../types/sidebar";
 import { useI18n, type Locale } from "../../i18n";
 import {
+  systemThemeOption,
+  themeGroups,
+  type ThemeMode,
+} from "../../utils/themes";
+import {
   PhCookie,
   PhExport,
   PhFile,
@@ -56,7 +61,7 @@ const props = withDefaults(
   defineProps<{
     tabCount?: number;
     canSaveToCollection?: boolean;
-    themeMode?: "dark" | "light" | "system";
+    themeMode?: ThemeMode;
     workspaces?: Array<{ id: string; name: string }>;
     activeWorkspaceId?: string;
     environments?: Array<{ id: string; name: string }>;
@@ -90,7 +95,7 @@ const emit = defineEmits<{
   (e: "cookie-manager"): void;
   (e: "documentation"): void;
   (e: "about"): void;
-  (e: "set-theme", mode: "dark" | "light" | "system"): void;
+  (e: "set-theme", mode: ThemeMode): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace"): void;
   (e: "import-workspace"): void;
@@ -207,7 +212,7 @@ function handleLocale(code: Locale) {
   closeMenus();
 }
 
-function handleTheme(mode: "dark" | "light" | "system") {
+function handleTheme(mode: ThemeMode) {
   emit("set-theme", mode);
   closeMenus();
 }
@@ -969,35 +974,37 @@ onUnmounted(() => {
                   <PhCaretRight v-else :size="14" aria-hidden="true" />
                 </span>
               </button>
-              <div v-if="isAppearanceOpen" class="dropdown-submenu-options">
+              <div
+                v-if="isAppearanceOpen"
+                class="dropdown-submenu-options appearance-theme-options"
+              >
+                <div v-for="group in themeGroups" :key="group.scheme">
+                  <div class="appearance-theme-group">{{ group.label }}</div>
+                  <button
+                    v-for="option in group.options"
+                    :key="option.id"
+                    class="dropdown-item"
+                    type="button"
+                    :class="{ selected: themeMode === option.id }"
+                    @click="handleTheme(option.id)"
+                  >
+                    <span class="menu-icon">
+                      <PhSun v-if="group.scheme === 'light'" :size="18" />
+                      <PhMoon v-else :size="18" />
+                    </span>
+                    <span>{{ option.label }}</span>
+                  </button>
+                </div>
                 <button
                   class="dropdown-item"
                   type="button"
-                  :class="{ selected: themeMode === 'dark' }"
-                  @click="handleTheme('dark')"
-                >
-                  <span class="menu-icon"><PhMoon :size="18"></PhMoon></span>
-                  <span>{{ t("view.dark") }}</span>
-                </button>
-                <button
-                  class="dropdown-item"
-                  type="button"
-                  :class="{ selected: themeMode === 'light' }"
-                  @click="handleTheme('light')"
-                >
-                  <span class="menu-icon"><PhSun :size="18"></PhSun></span>
-                  <span>{{ t("view.light") }}</span>
-                </button>
-                <button
-                  class="dropdown-item"
-                  type="button"
-                  :class="{ selected: themeMode === 'system' }"
-                  @click="handleTheme('system')"
+                  :class="{ selected: themeMode === systemThemeOption.id }"
+                  @click="handleTheme(systemThemeOption.id)"
                 >
                   <span class="menu-icon"
                     ><PhComputerTower :size="18"></PhComputerTower
                   ></span>
-                  <span>{{ t("view.system") }}</span>
+                  <span>{{ t(systemThemeOption.labelKey) }}</span>
                 </button>
               </div>
             </div>

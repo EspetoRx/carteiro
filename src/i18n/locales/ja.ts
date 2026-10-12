@@ -144,8 +144,8 @@ const ja: Record<MessageKey, string> = {
 
   "view.fullScreen": "フルスクリーンにする",
   "view.appearance": "外観",
-  "view.dark": "ダークモード",
-  "view.light": "ライトモード",
+  "view.dark": "ダークモード（既定）",
+  "view.light": "ライトモード（既定）",
   "view.system": "自動",
   "view.language": "言語",
 
@@ -339,8 +339,8 @@ const ja: Record<MessageKey, string> = {
   "native.delete-flow-menu": "フローを削除",
   "native.clear-history": "履歴を消去",
   "native.delete-history-menu": "項目を削除",
-  "native.theme-dark": "ダークモード",
-  "native.theme-light": "ライトモード",
+  "native.theme-dark": "ダークモード（既定）",
+  "native.theme-light": "ライトモード（既定）",
   "native.theme-system": "自動",
   "native.lang-en": "🇺🇸 English",
   "native.lang-pt-BR": "🇧🇷 Português (Brasil)",

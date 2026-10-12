@@ -41,8 +41,8 @@
 }
 
 .send-btn {
-  background: #0e639c;
-  color: #ffffff;
+  background: var(--accent-color);
+  color: var(--text-on-accent);
   border: none;
   padding: 0 16px;
   height: 35px;
@@ -77,7 +77,7 @@
 }
 
 .send-btn:hover {
-  background: #1177bb;
+  background: var(--accent-hover);
 }
 
 .send-btn:active {

@@ -117,7 +117,7 @@
   cursor: pointer;
 }
 .btn-confirm:hover {
-  background-color: #0e639c;
+  background-color: var(--accent-color);
 }
 .btn-cancel:hover {
   background-color: #555;

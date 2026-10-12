@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onUnmounted } from "vue";
+import {
+  computed,
+  ref,
+  watch,
+  nextTick,
+  onMounted,
+  onUnmounted,
+} from "vue";
 import type { HttpResponsePayload } from "../../types/http";
 import type { TestRunResult } from "../../types/tests";
 import {
@@ -36,6 +43,8 @@ const currentMatchIndex = ref(0);
 const totalMatches = ref(0);
 const previewFrame = ref<HTMLIFrameElement | null>(null);
 const binaryPreviewUrl = ref("");
+const themeRevision = ref(0);
+let themeObserver: MutationObserver | undefined;
 const binaryMimeType = computed(() =>
   props.response ? responseMimeType(props.response) : "",
 );
@@ -66,7 +75,18 @@ watch(
   { immediate: true },
 );
 
+onMounted(() => {
+  themeObserver = new MutationObserver(() => {
+    themeRevision.value++;
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme-name"],
+  });
+});
+
 onUnmounted(() => {
+  themeObserver?.disconnect();
   if (binaryPreviewUrl.value) URL.revokeObjectURL(binaryPreviewUrl.value);
 });
 
@@ -173,13 +193,12 @@ const previewSrcDoc = computed(() => {
     ? new TextDecoder().decode(responseBytes(props.response))
     : props.response.body;
   if (!content) return "";
-  const savedTheme = localStorage.getItem("carteiro-theme");
-  const isLightTheme =
-    savedTheme === "light" ||
-    (savedTheme !== "dark" &&
-      window.matchMedia("(prefers-color-scheme: light)").matches);
-  const previewBackground = isLightTheme ? "#ffffff" : "#1e1e1e";
-  const previewColor = isLightTheme ? "#17212b" : "#d4d4d4";
+  void themeRevision.value;
+  const themeStyles = getComputedStyle(document.documentElement);
+  const previewBackground =
+    themeStyles.getPropertyValue("--bg-input").trim() || "#ffffff";
+  const previewColor =
+    themeStyles.getPropertyValue("--text-main").trim() || "#17212b";
 
   if (!content.trim().startsWith("<")) {
     content = `<html><head></head><body style="background:${previewBackground};color:${previewColor};font-family:monospace;padding:12px;margin:0;"><pre>${content}</pre></body></html>`;

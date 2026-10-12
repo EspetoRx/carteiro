@@ -61,8 +61,8 @@ html[data-theme="light"] .dropdown-menu {
   text-align: left;
 }
 .dropdown-item:hover {
-  background: #0e639c;
-  color: white;
+  background: var(--accent-color);
+  color: var(--text-on-accent);
 }
 html[data-theme="light"] .dropdown-item:hover {
   background: #e9eef2 !important;

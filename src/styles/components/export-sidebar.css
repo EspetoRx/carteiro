@@ -91,7 +91,7 @@
 }
 
 .select-input:focus {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
 }
 
 .var-toggle-container {
@@ -114,7 +114,7 @@
 }
 
 .checkbox-input {
-  accent-color: #0e639c;
+  accent-color: var(--accent-color);
   cursor: pointer;
 }
 
@@ -140,7 +140,7 @@
 .lang-tag {
   font-size: 10px;
   font-weight: bold;
-  color: #0e639c;
+  color: var(--accent-color);
 }
 
 .copy-btn {

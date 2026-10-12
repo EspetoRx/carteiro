@@ -142,8 +142,8 @@ const ptBR: Record<MessageKey, string> = {
 
   "view.fullScreen": "Entrar em Tela Cheia",
   "view.appearance": "Aparência",
-  "view.dark": "Modo Escuro",
-  "view.light": "Modo Claro",
+  "view.dark": "Modo Escuro padrão",
+  "view.light": "Modo Claro padrão",
   "view.system": "Automático",
   "view.language": "Idioma",
 
@@ -333,8 +333,8 @@ const ptBR: Record<MessageKey, string> = {
   "native.delete-flow-menu": "Excluir Flow",
   "native.clear-history": "Limpar Histórico",
   "native.delete-history-menu": "Excluir Entrada",
-  "native.theme-dark": "Modo Escuro",
-  "native.theme-light": "Modo Claro",
+  "native.theme-dark": "Modo Escuro padrão",
+  "native.theme-light": "Modo Claro padrão",
   "native.theme-system": "Automático",
   "native.lang-en": "🇺🇸 English",
   "native.lang-pt-BR": "🇧🇷 Português (Brasil)",

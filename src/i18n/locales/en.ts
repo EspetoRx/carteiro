@@ -143,8 +143,8 @@ const en = {
 
   "view.fullScreen": "Enter Full Screen",
   "view.appearance": "Appearance",
-  "view.dark": "Dark Mode",
-  "view.light": "White Mode",
+  "view.dark": "Dark Mode default",
+  "view.light": "Light Mode default",
   "view.system": "Automatic",
   "view.language": "Language",
 
@@ -338,8 +338,8 @@ const en = {
   "native.delete-flow-menu": "Delete Flow",
   "native.clear-history": "Clear History",
   "native.delete-history-menu": "Delete Entry",
-  "native.theme-dark": "Dark Mode",
-  "native.theme-light": "White Mode",
+  "native.theme-dark": "Dark Mode default",
+  "native.theme-light": "Light Mode default",
   "native.theme-system": "Automatic",
   "native.lang-en": "🇺🇸 English",
   "native.lang-pt-BR": "🇧🇷 Português (Brasil)",

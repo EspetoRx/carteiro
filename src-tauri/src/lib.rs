@@ -771,8 +771,10 @@ pub fn run() {
                     &PredefinedMenuItem::fullscreen(app, None)?,
                     &SubmenuBuilder::with_id(app, "menu-appearance", "Appearance")
                         .items(&[
-                            &MenuItemBuilder::with_id("theme-dark", "Dark Mode").build(app)?,
-                            &MenuItemBuilder::with_id("theme-light", "White Mode").build(app)?,
+                            &MenuItemBuilder::with_id("theme-dark", "Dark Mode default")
+                                .build(app)?,
+                            &MenuItemBuilder::with_id("theme-light", "Light Mode default")
+                                .build(app)?,
                             &MenuItemBuilder::with_id("theme-system", "Automatic").build(app)?,
                         ])
                         .build()?,

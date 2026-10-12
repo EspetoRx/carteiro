@@ -196,9 +196,9 @@
   cursor: pointer;
   font-size: 12px;
   padding: 6px 9px;
-  border-color: #1177bb;
-  background: #0e639c;
-  color: #ffffff !important;
+  border-color: var(--accent-hover);
+  background: var(--accent-color);
+  color: var(--text-on-accent) !important;
 }
 
 .flow-run-button:disabled {
@@ -302,7 +302,7 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 }
 
 .flow-step.running {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
 }
 
 .flow-step.failed {
@@ -311,7 +311,7 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 
 .flow-step--ghost {
   opacity: 0.35;
-  background-color: #0e639c;
+  background-color: var(--accent-color);
 }
 
 .flow-step--chosen {
@@ -514,8 +514,8 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 }
 
 .flow-response-file-toolbar button:hover {
-  border-color: #1177bb;
-  background: rgba(14, 99, 156, 0.18);
+  border-color: var(--accent-hover);
+  background: color-mix(in srgb, var(--accent-color) 18%, transparent);
 }
 
 .flow-binary-preview img {

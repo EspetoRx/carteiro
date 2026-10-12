@@ -641,3 +641,27 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
     height: 26px;
   }
 }
+
+.appearance-theme-options {
+  max-height: min(640px, 82vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.appearance-theme-group {
+  padding: 7px 12px 3px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.appearance-theme-group:not(:first-child) {
+  border-top: 1px solid var(--border-color);
+}
+
+.appearance-theme-options > .dropdown-item:last-child {
+  border-top: 1px solid var(--border-color);
+}

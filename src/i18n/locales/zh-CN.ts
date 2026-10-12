@@ -137,8 +137,8 @@ const zhCN: Record<MessageKey, string> = {
 
   "view.fullScreen": "进入全屏",
   "view.appearance": "外观",
-  "view.dark": "深色模式",
-  "view.light": "浅色模式",
+  "view.dark": "深色模式（默认）",
+  "view.light": "浅色模式（默认）",
   "view.system": "自动",
   "view.language": "语言",
 
@@ -320,8 +320,8 @@ const zhCN: Record<MessageKey, string> = {
   "native.delete-flow-menu": "删除流程",
   "native.clear-history": "清除历史记录",
   "native.delete-history-menu": "删除条目",
-  "native.theme-dark": "深色模式",
-  "native.theme-light": "浅色模式",
+  "native.theme-dark": "深色模式（默认）",
+  "native.theme-light": "浅色模式（默认）",
   "native.theme-system": "自动",
   "native.lang-en": "🇺🇸 English",
   "native.lang-pt-BR": "🇧🇷 Português (Brasil)",
