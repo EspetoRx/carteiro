@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PersistedFileSession } from "../../composables/useFileSessions";
 import { useI18n } from "../../i18n";
+import BaseModal from "./BaseModal.vue";
 
 defineProps<{ sessions: PersistedFileSession[] }>();
 
@@ -17,51 +18,42 @@ function kindLabel(kind: PersistedFileSession["kind"]) {
 </script>
 
 <template>
-  <div
-    v-if="sessions.length"
-    class="save-choice-overlay"
-    role="presentation"
+  <BaseModal
+    :open="sessions.length > 0"
+    :title="t('fileRecovery.title')"
+    :description="t('fileRecovery.description')"
+    dialog-class="recovery-modal"
+    :close-on-overlay="false"
+    :show-close-button="false"
   >
-    <section
-      class="save-choice-modal recovery-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="file-recovery-title"
-    >
-      <header class="save-choice-header">
-        <h3 id="file-recovery-title">{{ t("fileRecovery.title") }}</h3>
-        <p>{{ t("fileRecovery.description") }}</p>
-      </header>
-
-      <ul class="recovery-list">
-        <li v-for="session in sessions" :key="session.id">
-          <div class="recovery-file-info">
-            <strong>{{ session.path.split(/[\\/]/).pop() }}</strong>
-            <span>{{ kindLabel(session.kind) }}</span>
-            <small>{{ session.path }}</small>
-          </div>
-          <div class="recovery-actions">
-            <button
-              class="save-choice-secondary"
-              @click="emit('keep', session.id)"
-            >
-              {{ t("fileRecovery.keep") }}
-            </button>
-            <button
-              class="save-choice-primary recovery-discard"
-              @click="emit('discard', session.id)"
-            >
-              {{ t("fileRecovery.discard") }}
-            </button>
-          </div>
-        </li>
-      </ul>
-    </section>
-  </div>
+    <ul class="recovery-list">
+      <li v-for="session in sessions" :key="session.id">
+        <div class="recovery-file-info">
+          <strong>{{ session.path.split(/[\\/]/).pop() }}</strong>
+          <span>{{ kindLabel(session.kind) }}</span>
+          <small>{{ session.path }}</small>
+        </div>
+        <div class="recovery-actions">
+          <button
+            class="save-choice-secondary"
+            @click="emit('keep', session.id)"
+          >
+            {{ t("fileRecovery.keep") }}
+          </button>
+          <button
+            class="save-choice-primary recovery-discard"
+            @click="emit('discard', session.id)"
+          >
+            {{ t("fileRecovery.discard") }}
+          </button>
+        </div>
+      </li>
+    </ul>
+  </BaseModal>
 </template>
 
 <style scoped>
-.recovery-modal {
+:deep(.recovery-modal) {
   width: min(680px, calc(100vw - 32px));
   max-width: 680px;
   max-height: calc(100vh - 40px);

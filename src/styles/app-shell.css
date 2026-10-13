@@ -816,12 +816,44 @@ html[data-theme="light"] .about-dialog .about-action:hover {
 }
 
 .save-choice-modal {
+  position: relative;
   width: min(480px, calc(100vw - 32px));
   background: var(--bg-card, #1f1f1f);
   border: 1px solid var(--border-color, #3c3c3c);
   border-radius: 12px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
   padding: 22px 20px 18px;
+}
+
+.save-choice-header {
+  padding-right: 32px;
+}
+
+.base-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.base-modal-close:hover {
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+.base-modal-close:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .save-choice-header h3 {
@@ -1654,4 +1686,3 @@ html[data-theme="light"][data-theme-name] .request-bar .method-select:focus {
   border-color: var(--accent-color) !important;
   outline: none !important;
 }
-

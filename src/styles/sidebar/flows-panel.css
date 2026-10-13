@@ -796,6 +796,7 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 }
 
 .flow-modal-content {
+  position: relative;
   background-color: #1e1e1e;
   border: 1px solid #333;
   border-radius: 6px;
@@ -809,6 +810,7 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 .flow-modal-content h3 {
   margin-top: 0;
   margin-bottom: 10px;
+  padding-right: 32px;
   font-size: 16px;
   font-weight: 600;
 }

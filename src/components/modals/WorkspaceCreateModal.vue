@@ -3,6 +3,7 @@
 import { ref, computed } from "vue";
 import type { Workspace } from "../../types/sidebar";
 import { useI18n } from "../../i18n";
+import BaseModal from "./BaseModal.vue";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -41,57 +42,55 @@ function handleClose() {
 </script>
 
 <template>
-  <div v-if="isOpen" class="save-choice-overlay" @click="handleClose">
-    <div class="save-choice-modal" @click.stop>
-      <div class="save-choice-header">
-        <h3>{{ t("modal.createWorkspace") }}</h3>
-        <p>{{ t("modal.createWorkspaceDescription") }}</p>
-      </div>
-
-      <div class="modal-body" style="margin: 16px 0">
-        <input
-          v-model="workspaceName"
-          type="text"
-          :placeholder="t('modal.workspaceNamePlaceholder')"
-          class="workspace-input"
-          autofocus
-          @keyup.enter="handleConfirm"
-          style="
-            width: 94.5%;
-            padding: 8px 12px;
-            border-radius: 4px;
-            border: 1px solid var(--border-color, #ccc);
-            background: var(--bg-input, transparent);
-            color: inherit;
-          "
-        />
-        <span
-          v-if="isDuplicate"
-          style="
-            color: #e5484d;
-            font-size: 12px;
-            margin-top: 6px;
-            display: block;
-          "
-        >
-          {{ t("modal.workspaceDuplicate") }}
-        </span>
-      </div>
-
-      <div class="save-choice-actions">
-        <button class="save-choice-secondary" @click="handleClose">
-          {{ t("common.cancel") }}
-        </button>
-        <button
-          class="save-choice-primary"
-          @click="handleConfirm"
-          :disabled="isInvalid"
-        >
-          {{ t("common.create") }}
-        </button>
-      </div>
+  <BaseModal
+    :open="isOpen"
+    :title="t('modal.createWorkspace')"
+    :description="t('modal.createWorkspaceDescription')"
+    @close="handleClose"
+  >
+    <div class="modal-body" style="margin: 16px 0">
+      <input
+        v-model="workspaceName"
+        type="text"
+        :placeholder="t('modal.workspaceNamePlaceholder')"
+        class="workspace-input"
+        autofocus
+        @keyup.enter="handleConfirm"
+        style="
+          width: 94.5%;
+          padding: 8px 12px;
+          border-radius: 4px;
+          border: 1px solid var(--border-color, #ccc);
+          background: var(--bg-input, transparent);
+          color: inherit;
+        "
+      />
+      <span
+        v-if="isDuplicate"
+        style="
+          color: #e5484d;
+          font-size: 12px;
+          margin-top: 6px;
+          display: block;
+        "
+      >
+        {{ t("modal.workspaceDuplicate") }}
+      </span>
     </div>
-  </div>
+
+    <template #actions>
+      <button class="save-choice-secondary" @click="handleClose">
+        {{ t("common.cancel") }}
+      </button>
+      <button
+        class="save-choice-primary"
+        @click="handleConfirm"
+        :disabled="isInvalid"
+      >
+        {{ t("common.create") }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <style scoped>

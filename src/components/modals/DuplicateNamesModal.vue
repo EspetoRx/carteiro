@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
+import BaseModal from "./BaseModal.vue";
 
 export interface DuplicateNameEntry {
   key: string;
@@ -15,6 +16,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  (e: "close"): void;
   (e: "confirm", names: Record<string, string>): void;
 }>();
 
@@ -73,53 +75,51 @@ function confirm() {
 </script>
 
 <template>
-  <div class="save-choice-overlay">
-    <div class="save-choice-modal" role="dialog" aria-modal="true">
-      <div class="save-choice-header">
-        <h3>{{ t("modal.duplicateNamesTitle") }}</h3>
-        <p>{{ t("modal.duplicateNamesMessage") }}</p>
-      </div>
-
-      <div class="duplicate-names-body">
-        <label
-          v-for="entry in duplicates"
-          :key="entry.key"
-          class="duplicate-name-field"
+  <BaseModal
+    :open="true"
+    :title="t('modal.duplicateNamesTitle')"
+    :description="t('modal.duplicateNamesMessage')"
+    @close="emit('close')"
+  >
+    <div class="duplicate-names-body">
+      <label
+        v-for="entry in duplicates"
+        :key="entry.key"
+        class="duplicate-name-field"
+      >
+        <span>
+          {{
+            entry.kind === "workspace"
+              ? t("modal.duplicateWorkspaceLabel", { name: entry.name })
+              : t("modal.duplicateEnvironmentLabel", { name: entry.name })
+          }}
+        </span>
+        <input
+          v-model="names[entry.key]"
+          class="duplicate-name-input"
+          type="text"
+          autofocus
+          @keyup.enter="confirm"
+        />
+        <span
+          v-if="duplicateKeys.has(entry.key)"
+          class="duplicate-name-error"
         >
-          <span>
-            {{
-              entry.kind === "workspace"
-                ? t("modal.duplicateWorkspaceLabel", { name: entry.name })
-                : t("modal.duplicateEnvironmentLabel", { name: entry.name })
-            }}
-          </span>
-          <input
-            v-model="names[entry.key]"
-            class="duplicate-name-input"
-            type="text"
-            autofocus
-            @keyup.enter="confirm"
-          />
-          <span
-            v-if="duplicateKeys.has(entry.key)"
-            class="duplicate-name-error"
-          >
-            {{ t("modal.duplicateNameRequired") }}
-          </span>
-        </label>
-      </div>
-
-      <div class="save-choice-actions">
-        <button
-          class="save-choice-primary"
-          :disabled="!canConfirm"
-          @click="confirm"
-        >
-          {{ t("common.save") }}
-        </button>
-      </div>
+          {{ t("modal.duplicateNameRequired") }}
+        </span>
+      </label>
     </div>
-  </div>
+
+    <template #actions>
+      <button
+        class="save-choice-primary"
+        :disabled="!canConfirm"
+        @click="confirm"
+      >
+        {{ t("common.save") }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <style scoped>

@@ -133,6 +133,15 @@ function closeDeleteModal() {
       @click.self="closeDeleteModal"
     >
       <div class="flow-modal-content">
+        <button
+          class="base-modal-close"
+          type="button"
+          :aria-label="t('common.close')"
+          :title="t('common.close')"
+          @click="closeDeleteModal"
+        >
+          <PhX :size="16" aria-hidden="true" />
+        </button>
         <h3>{{ t("flow.delete") }}</h3>
         <p>
           {{ t("modal.deleteFlowMessage", { name: flowToDelete?.name ?? "" }) }}

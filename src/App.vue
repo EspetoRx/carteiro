@@ -1812,6 +1812,7 @@ watch(
       v-if="pendingDuplicateNames && !pendingImportRenames"
       :duplicates="pendingDuplicateNames.duplicates"
       :all-entries="pendingDuplicateNames.allEntries"
+      @close="pendingDuplicateNames = null"
       @confirm="applyDuplicateNameRenames"
     />
 
