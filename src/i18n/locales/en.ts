@@ -159,6 +159,8 @@ const en = {
   "docs.testsDownloads.flowRealtimeRpc":
     "Flow runner - realtime and RPC protocols (.cflow)",
   "docs.testsDownloads.flowWorkspace": "Flow runner test workspace (.cwsk)",
+  "docs.testsDownloads.socketioWorkspace":
+    "Workspace with five public Socket.IO connections (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Get a post",
   "docs.downloads.httpbin": "httpbin - Inspect query parameters",
   "docs.downloads.postmanEcho": "Postman Echo - Send JSON",
@@ -175,6 +177,11 @@ const en = {
   "docs.downloads.allScripts":
     "JSONPlaceholder - Pre-request, post-response, and test scripts",
   "docs.downloads.environment": "Environment for public API examples (.cenv)",
+  "docs.downloads.socketioNow": "Socket.IO - verified public chat / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - verified public chat / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - verified public chat / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - verified public chat / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - verified public chat / message",
   "docs.downloadError": "The documentation file could not be downloaded.",
 
   "file.newRequest": "New Request",

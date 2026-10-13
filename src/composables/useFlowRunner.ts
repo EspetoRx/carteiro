@@ -320,6 +320,7 @@ export function useFlowRunner() {
       request.protocolConfig?.message ?? request.reqBody ?? "Hello from Carteiro!",
     );
     let acknowledgedMessage = "Connected successfully.";
+    let responseStatus = 101;
     const startedAt = performance.now();
 
     await new Promise<void>((resolve, reject) => {
@@ -367,6 +368,18 @@ export function useFlowRunner() {
             acknowledgedMessage = raw;
           }
         }
+        if (raw.startsWith("44")) {
+          responseStatus = 401;
+          try {
+            const parsed = JSON.parse(raw.substring(2));
+            acknowledgedMessage =
+              typeof parsed[1] === "object"
+                ? JSON.stringify(parsed[1], null, 2)
+                : String(parsed[1] || "Socket.IO server rejected the event.");
+          } catch {
+            acknowledgedMessage = raw;
+          }
+        }
         window.clearTimeout(timeout);
         socket.close();
         resolve();
@@ -380,8 +393,8 @@ export function useFlowRunner() {
     });
 
     return buildHttpResponse(
-      101,
-      "Switching Protocols",
+      responseStatus,
+      responseStatus === 101 ? "Switching Protocols" : "Unauthorized",
       acknowledgedMessage,
       { "Content-Type": "text/plain" },
       Math.max(0, Math.round(performance.now() - startedAt)),

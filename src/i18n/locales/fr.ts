@@ -167,6 +167,8 @@ const fr: Record<MessageKey, string> = {
   "docs.testsDownloads.flowRealtimeRpc":
     "Flow runner - protocoles realtime et RPC (.cflow)",
   "docs.testsDownloads.flowWorkspace": "Workspace de test du flow runner (.cwsk)",
+  "docs.testsDownloads.socketioWorkspace":
+    "Workspace avec cinq connexions Socket.IO publiques (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Obtenir un post",
   "docs.downloads.httpbin": "httpbin - Examiner les paramètres",
   "docs.downloads.postmanEcho": "Postman Echo - Envoyer du JSON",
@@ -185,6 +187,11 @@ const fr: Record<MessageKey, string> = {
     "JSONPlaceholder - Scripts avant-requête, après-réponse et de test",
   "docs.downloads.environment":
     "Environnement des exemples d’API publiques (.cenv)",
+  "docs.downloads.socketioNow": "Socket.IO - chat public vérifié / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - chat public vérifié / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - chat public vérifié / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - chat public vérifié / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - chat public vérifié / message",
   "docs.downloadError":
     "Impossible de télécharger le fichier de documentation.",
 

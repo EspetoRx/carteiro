@@ -160,6 +160,8 @@ const ja: Record<MessageKey, string> = {
   "docs.testsDownloads.flowRealtimeRpc":
     "フローランナー - realtime と RPC プロトコル (.cflow)",
   "docs.testsDownloads.flowWorkspace": "フローランナーのテスト workspace (.cwsk)",
+  "docs.testsDownloads.socketioWorkspace":
+    "5つの公開 Socket.IO 接続 workspace (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - 投稿を取得",
   "docs.downloads.httpbin": "httpbin - クエリパラメーターを確認",
   "docs.downloads.postmanEcho": "Postman Echo - JSONを送信",
@@ -176,6 +178,11 @@ const ja: Record<MessageKey, string> = {
   "docs.downloads.allScripts":
     "JSONPlaceholder - リクエスト前・レスポンス後・テストスクリプト",
   "docs.downloads.environment": "公開 API サンプル用環境 (.cenv)",
+  "docs.downloads.socketioNow": "Socket.IO - 検証済み公開チャット / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - 検証済み公開チャット / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - 検証済み公開チャット / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - 検証済み公開チャット / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - 検証済み公開チャット / message",
   "docs.downloadError": "ドキュメントファイルをダウンロードできませんでした。",
 
   "file.newRequest": "新規リクエスト",

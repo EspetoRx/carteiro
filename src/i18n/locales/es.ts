@@ -165,6 +165,8 @@ const es: Record<MessageKey, string> = {
   "docs.testsDownloads.flowRealtimeRpc":
     "Flow runner - protocolos realtime y RPC (.cflow)",
   "docs.testsDownloads.flowWorkspace": "Workspace de pruebas del flow runner (.cwsk)",
+  "docs.testsDownloads.socketioWorkspace":
+    "Workspace con cinco conexiones Socket.IO públicas (.cwsk)",
   "docs.downloads.jsonPlaceholder":
     "JSONPlaceholder - Consultar una publicación",
   "docs.downloads.httpbin": "httpbin - Inspeccionar parámetros",
@@ -184,6 +186,11 @@ const es: Record<MessageKey, string> = {
     "JSONPlaceholder - Scripts previos, posteriores y de prueba",
   "docs.downloads.environment":
     "Entorno para ejemplos de APIs públicas (.cenv)",
+  "docs.downloads.socketioNow": "Socket.IO - chat público verificado / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - chat público verificado / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - chat público verificado / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - chat público verificado / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - chat público verificado / message",
   "docs.downloadError": "No se pudo descargar el archivo de documentación.",
 
   "file.newRequest": "Nueva solicitud",

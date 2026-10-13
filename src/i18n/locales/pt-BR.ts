@@ -164,6 +164,8 @@ const ptBR: Record<MessageKey, string> = {
     "Flow runner - protocolos realtime e RPC (.cflow)",
   "docs.testsDownloads.flowWorkspace":
     "Workspace de testes do flow runner (.cwsk)",
+  "docs.testsDownloads.socketioWorkspace":
+    "Workspace com cinco conexões Socket.IO públicas (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Consultar post",
   "docs.downloads.httpbin": "httpbin - Inspecionar parâmetros da URL",
   "docs.downloads.postmanEcho": "Postman Echo - Enviar JSON",
@@ -180,6 +182,16 @@ const ptBR: Record<MessageKey, string> = {
   "docs.downloads.allScripts":
     "JSONPlaceholder - Scripts pré-requisição, pós-resposta e teste",
   "docs.downloads.environment": "Ambiente dos exemplos de APIs públicas (.cenv)",
+  "docs.downloads.socketioNow":
+    "Socket.IO - chat público verificado / group join",
+  "docs.downloads.socketioGlitch":
+    "Socket.IO - chat público verificado / typing start",
+  "docs.downloads.socketioHeroku":
+    "Socket.IO - chat público verificado / typing stop",
+  "docs.downloads.socketioRender":
+    "Socket.IO - chat público verificado / presence",
+  "docs.downloads.socketioBasic":
+    "Socket.IO - chat público verificado / message",
   "docs.downloadError": "Não foi possível baixar o arquivo da documentação.",
 
   "file.newRequest": "Nova Requisição",

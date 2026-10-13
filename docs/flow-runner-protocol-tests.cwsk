@@ -181,7 +181,7 @@
         {
           "id": "flow-env-socketio",
           "key": "SOCKETIO_URL",
-          "value": "https://socketio-chat-h9ox.onrender.com",
+          "value": "https://socketio-realtime-chat-2523447915c9.herokuapp.com",
           "enabled": true,
           "show": false
         },

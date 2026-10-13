@@ -1,0 +1,116 @@
+{
+  "id": "workspace-socketio-public-connections",
+  "name": "Socket.IO - Public Connections",
+  "folders": [
+    {
+      "id": "folder-socketio-public",
+      "name": "Realtime / Socket.IO public demos",
+      "parentId": null,
+      "order": 0
+    }
+  ],
+  "requests": [
+    {
+      "id": "socketio-now-chat",
+      "folderId": "folder-socketio-public",
+      "order": 0,
+      "name": "Socket.IO - verified public chat / group join",
+      "method": "GET",
+      "protocol": "socketio",
+      "url": "{{SOCKETIO_PUBLIC_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "event": "group:join",
+        "message": "{\"room\":\"carteiro-public\"}"
+      }
+    },
+    {
+      "id": "socketio-glitch-chat",
+      "folderId": "folder-socketio-public",
+      "order": 1,
+      "name": "Socket.IO - verified public chat / typing start",
+      "method": "GET",
+      "protocol": "socketio",
+      "url": "{{SOCKETIO_PUBLIC_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "event": "typing:start",
+        "message": "{\"room\":\"carteiro-public\"}"
+      }
+    },
+    {
+      "id": "socketio-heroku-chat",
+      "folderId": "folder-socketio-public",
+      "order": 2,
+      "name": "Socket.IO - verified public chat / typing stop",
+      "method": "GET",
+      "protocol": "socketio",
+      "url": "{{SOCKETIO_PUBLIC_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "event": "typing:stop",
+        "message": "{\"room\":\"carteiro-public\"}"
+      }
+    },
+    {
+      "id": "socketio-render-chat",
+      "folderId": "folder-socketio-public",
+      "order": 3,
+      "name": "Socket.IO - verified public chat / presence",
+      "method": "GET",
+      "protocol": "socketio",
+      "url": "{{SOCKETIO_PUBLIC_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "event": "user:presence",
+        "message": "{\"status\":\"online\"}"
+      }
+    },
+    {
+      "id": "socketio-basic-chat",
+      "folderId": "folder-socketio-public",
+      "order": 4,
+      "name": "Socket.IO - verified public chat / message",
+      "method": "GET",
+      "protocol": "socketio",
+      "url": "{{SOCKETIO_PUBLIC_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "event": "message:created",
+        "message": "{\"text\":\"Carteiro public connection check\"}"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "id": "socketio-public-services",
+      "name": "Socket.IO public services",
+      "variables": [
+        {
+          "id": "socketio-env-public",
+          "key": "SOCKETIO_PUBLIC_URL",
+          "value": "https://socketio-realtime-chat-2523447915c9.herokuapp.com",
+          "enabled": true,
+          "show": false
+        }
+      ]
+    }
+  ],
+  "activeEnvId": "socketio-public-services",
+  "flows": []
+}

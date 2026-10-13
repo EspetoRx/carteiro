@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-13T02:00:43.764Z",
+  "name": "WS Request",
+  "request": {
+    "name": "WS Request",
+    "method": "GET",
+    "protocol": "websocket",
+    "url": "https://ws.postman-echo.com/raw",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

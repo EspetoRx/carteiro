@@ -62,6 +62,14 @@ const documentationDownloads = [
     fileName: "response-file-tests.cwsk",
   },
   {
+    label: "docs.testsDownloads.socketioWorkspace",
+    href: new URL(
+      "../../../docs/socketio-public-connections.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "socketio-public-connections.cwsk",
+  },
+  {
     title: "Realtime protocols — complete public workspace",
     href: new URL(
       "../../../docs/realtime-protocols-test-workspace.cwsk",
@@ -253,6 +261,139 @@ const documentationDownloads = [
     ).href,
     fileName: "samples-public-apis.cenv",
   },
+  {
+    label: "docs.downloads.socketioNow",
+    href: new URL(
+      "../../../docs/samples-socketio-now-chat.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-socketio-now-chat.creq",
+  },
+  {
+    label: "docs.downloads.socketioGlitch",
+    href: new URL(
+      "../../../docs/samples-socketio-glitch-chat.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-socketio-glitch-chat.creq",
+  },
+  {
+    label: "docs.downloads.socketioHeroku",
+    href: new URL(
+      "../../../docs/samples-socketio-heroku-chat.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-socketio-heroku-chat.creq",
+  },
+  {
+    label: "docs.downloads.socketioRender",
+    href: new URL(
+      "../../../docs/samples-socketio-render-chat.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-socketio-render-chat.creq",
+  },
+  {
+    label: "docs.downloads.socketioBasic",
+    href: new URL(
+      "../../../docs/samples-socketio-basic-chat.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-socketio-basic-chat.creq",
+  },
+  {
+    title: "GraphQL — GraphQLZero / users and posts",
+    href: new URL(
+      "../../../docs/Alternativa 1- API de Livros:Biblioteca (Space:Books).creq",
+      import.meta.url,
+    ).href,
+    fileName: "Alternativa 1- API de Livros:Biblioteca (Space:Books).creq",
+  },
+  {
+    title: "WebSocket — Postman Echo (HTTPS URL)",
+    href: new URL(
+      "../../../docs/Web Socket Echo Postman.creq",
+      import.meta.url,
+    ).href,
+    fileName: "Web Socket Echo Postman.creq",
+  },
+  {
+    title: "Countries — rascunho sem URL",
+    href: new URL(
+      "../../../docs/counties_graphql_api__geografia_global_.creq",
+      import.meta.url,
+    ).href,
+    fileName: "counties_graphql_api__geografia_global_.creq",
+  },
+  {
+    title: "Rick and Morty — rascunho sem URL",
+    href: new URL(
+      "../../../docs/new_request_rick_and_moty_api__desenhos_animados__.creq",
+      import.meta.url,
+    ).href,
+    fileName: "new_request_rick_and_moty_api__desenhos_animados__.creq",
+  },
+  {
+    title: "Pokémon — rascunho sem URL",
+    href: new URL(
+      "../../../docs/poke_api_grapql__pokemon_.creq",
+      import.meta.url,
+    ).href,
+    fileName: "poke_api_grapql__pokemon_.creq",
+  },
+  {
+    title: "WebSocket — Postman Echo (WSS)",
+    href: new URL(
+      "../../../docs/postman_echo__wss_.creq",
+      import.meta.url,
+    ).href,
+    fileName: "postman_echo__wss_.creq",
+  },
+  {
+    title: "SpaceX — rascunho sem URL",
+    href: new URL(
+      "../../../docs/space_x_land__dados_especiais_.creq",
+      import.meta.url,
+    ).href,
+    fileName: "space_x_land__dados_especiais_.creq",
+  },
+  {
+    title: "GraphQL — SWAPI / Star Wars (configure the query)",
+    href: new URL(
+      "../../../docs/swapi_graphql__star_wars_.creq",
+      import.meta.url,
+    ).href,
+    fileName: "swapi_graphql__star_wars_.creq",
+  },
+  {
+    title: "Authentication testing guide",
+    href: new URL(
+      "../../../docs/authentication-testing.md",
+      import.meta.url,
+    ).href,
+    fileName: "authentication-testing.md",
+  },
+  {
+    title: "Cookie Manager testing guide",
+    href: new URL(
+      "../../../docs/cookie-manager-tests.md",
+      import.meta.url,
+    ).href,
+    fileName: "cookie-manager-tests.md",
+  },
+  {
+    title: "Response file testing guide",
+    href: new URL(
+      "../../../docs/response-file-tests.md",
+      import.meta.url,
+    ).href,
+    fileName: "response-file-tests.md",
+  },
+  {
+    title: "Source tree guide",
+    href: new URL("../../../docs/source-tree.md", import.meta.url).href,
+    fileName: "source-tree.md",
+  },
 ];
 
 function downloadTitle(
@@ -260,6 +401,71 @@ function downloadTitle(
 ) {
   return "label" in download ? t(download.label) : download.title;
 }
+
+function downloadFormat(download: (typeof documentationDownloads)[number]) {
+  return download.fileName.split(".").pop()?.toLowerCase() || "other";
+}
+
+function downloadTheme(download: (typeof documentationDownloads)[number]) {
+  const name = download.fileName.toLowerCase();
+  if (
+    [
+      "counties_graphql_api__geografia_global_.creq",
+      "new_request_rick_and_moty_api__desenhos_animados__.creq",
+      "poke_api_grapql__pokemon_.creq",
+      "space_x_land__dados_especiais_.creq",
+    ].includes(download.fileName)
+  ) return "Drafts / configure before sending";
+  if (name.includes("authentication")) return "Authentication";
+  if (name.includes("response-file")) return "Response files";
+  if (name === "source-tree.md") return "Project structure";
+  if (name.includes("space:books")) return "GraphQL / users and posts";
+  if (name.includes("swapi")) return "GraphQL / Star Wars";
+  if (name.includes("socketio")) return "Socket.IO / realtime";
+  if (
+    name.includes("websocket") ||
+    name.includes("web socket") ||
+    name.includes("wss") ||
+    name.includes("mqtt") ||
+    name.includes("eventstream") ||
+    name.includes("grpc") ||
+    name.includes("graphql")
+  ) {
+    return "Realtime and RPC";
+  }
+  if (name.includes("script")) return "Scripts and automation";
+  if (name.includes("http") || name.includes("method")) return "HTTP";
+  if (name.includes("cookie")) return "Cookies";
+  return "Public APIs and examples";
+}
+
+const downloadGroups = computed(() => {
+  const byFormat = new Map<
+    string,
+    Map<string, (typeof documentationDownloads)[number][]>
+  >();
+  for (const download of documentationDownloads) {
+    const format = downloadFormat(download);
+    const theme = downloadTheme(download);
+    const themes = byFormat.get(format) || new Map();
+    const items = themes.get(theme) || [];
+    items.push(download);
+    themes.set(theme, items);
+    byFormat.set(format, themes);
+  }
+
+  const formatOrder = ["cwsk", "cflow", "creq", "cenv", "md"];
+  return [...byFormat.entries()]
+    .sort(
+      ([formatA], [formatB]) =>
+        (formatOrder.indexOf(formatA) === -1 ? 99 : formatOrder.indexOf(formatA)) -
+        (formatOrder.indexOf(formatB) === -1 ? 99 : formatOrder.indexOf(formatB)),
+    )
+    .map(([format, themes]) => ({
+      format,
+      themes: [...themes.entries()],
+    }));
+});
 
 type BrowserSaveFileHandle = {
   createWritable(): Promise<{
@@ -620,34 +826,49 @@ function pageHasSectionContent(section: DocumentationSection) {
             v-if="activePage.id === 'downloadables'"
             class="docs-section docs-downloadables"
           >
-            <div class="docs-download-grid">
-              <article
-                v-for="download in documentationDownloads"
-                :key="download.fileName"
-                class="docs-download-card"
+            <div
+              v-for="formatGroup in downloadGroups"
+              :key="formatGroup.format"
+              class="docs-download-format"
+            >
+              <h3>Formato .{{ formatGroup.format }}</h3>
+              <div
+                v-for="[theme, downloads] in formatGroup.themes"
+                :key="theme"
+                class="docs-download-theme"
               >
-                <div class="docs-download-card__content">
-                  <strong>{{ downloadTitle(download) }}</strong>
-                  <code>docs/{{ download.fileName }}</code>
-                </div>
-                <div class="docs-download-card__actions">
-                  <button
-                    type="button"
-                    @click="downloadDocumentationFile(download)"
+                <h4>{{ theme }}</h4>
+                <div class="docs-download-grid">
+                  <article
+                    v-for="download in downloads"
+                    :key="download.fileName"
+                    class="docs-download-card"
                   >
-                    <PhDownloadSimple :size="16" aria-hidden="true" />
-                    Download
-                  </button>
-                  <button
-                    type="button"
-                    class="docs-open-copy-button"
-                    @click="openDocumentationFile(download)"
-                  >
-                    <PhFolderOpen :size="16" aria-hidden="true" />
-                    Open copy
-                  </button>
+                    <div class="docs-download-card__content">
+                      <strong>{{ downloadTitle(download) }}</strong>
+                      <code>docs/{{ download.fileName }}</code>
+                    </div>
+                    <div class="docs-download-card__actions">
+                      <button
+                        type="button"
+                        @click="downloadDocumentationFile(download)"
+                      >
+                        <PhDownloadSimple :size="16" aria-hidden="true" />
+                        Download
+                      </button>
+                      <button
+                        v-if="downloadFormat(download) !== 'md'"
+                        type="button"
+                        class="docs-open-copy-button"
+                        @click="openDocumentationFile(download)"
+                      >
+                        <PhFolderOpen :size="16" aria-hidden="true" />
+                        Open copy
+                      </button>
+                    </div>
+                  </article>
                 </div>
-              </article>
+              </div>
             </div>
           </section>
 
@@ -702,6 +923,32 @@ function pageHasSectionContent(section: DocumentationSection) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px;
+}
+
+.docs-download-format {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.docs-download-format > h3 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 15px;
+}
+
+.docs-download-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.docs-download-theme > h4 {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .docs-download-card {

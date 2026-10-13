@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-12T00:00:00.000Z",
+  "name": "Socket.IO - verified public chat / presence",
+  "request": {
+    "name": "Socket.IO - Render public chat",
+    "method": "GET",
+    "protocol": "socketio",
+    "url": "https://socketio-realtime-chat-2523447915c9.herokuapp.com",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": { "type": "none" },
+    "body": "",
+    "protocolConfig": {
+      "event": "user:presence",
+      "message": "{\"status\":\"online\"}"
+    },
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

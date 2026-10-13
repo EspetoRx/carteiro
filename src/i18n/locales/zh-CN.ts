@@ -141,6 +141,8 @@ const zhCN: Record<MessageKey, string> = {
   "docs.testsDownloads.flowRealtimeRpc":
     "Flow runner - realtime 和 RPC 协议 (.cflow)",
   "docs.testsDownloads.flowWorkspace": "Flow runner 测试工作区 (.cwsk)",
+  "docs.testsDownloads.socketioWorkspace":
+    "包含五个公开 Socket.IO 连接的工作区 (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - 获取帖子",
   "docs.downloads.httpbin": "httpbin - 查看查询参数",
   "docs.downloads.postmanEcho": "Postman Echo - 发送 JSON",
@@ -155,6 +157,11 @@ const zhCN: Record<MessageKey, string> = {
   "docs.downloads.postResponseScript": "JSONPlaceholder - 响应后脚本示例",
   "docs.downloads.allScripts": "JSONPlaceholder - 请求前、响应后和测试脚本",
   "docs.downloads.environment": "公共 API 示例环境 (.cenv)",
+  "docs.downloads.socketioNow": "Socket.IO - 已验证公共聊天 / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - 已验证公共聊天 / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - 已验证公共聊天 / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - 已验证公共聊天 / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - 已验证公共聊天 / message",
   "docs.downloadError": "无法下载文档文件。",
 
   "file.newRequest": "新建请求",

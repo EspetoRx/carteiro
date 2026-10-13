@@ -182,7 +182,7 @@ onUnmounted(() => {
       <UrlInput
         v-model="tab.url"
         :variables="envVariables"
-        placeholder="https://socketio-chat-h9ox.onrender.com or ws://localhost:3000"
+        placeholder="https://socketio-realtime-chat-2523447915c9.herokuapp.com or ws://localhost:3000"
         class="protocol-url-input"
         @enter="connect"
       />
