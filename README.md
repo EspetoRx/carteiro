@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.9-blue?logo=semver&logoColor=white" alt="Versão 1.0.9" />
+  <img src="https://img.shields.io/badge/Version-1.0.10-blue?logo=semver&logoColor=white" alt="Versão 1.0.10" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
@@ -14,6 +14,13 @@
 </p>
 
 O Carteiro é um cliente desktop para criar, enviar e organizar chamadas HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE). A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+
+## Novidades da versão 1.0.10
+
+- **Correção de overflow vertical nas abas (Windows)**: corrigida a ativação indevida de `overflow-y` e o aparecimento de barra de rolagem vertical na TabBar no Windows ao ajustar a altura das abas para `100%`, definir `box-sizing: border-box`, ocultar pseudo-elementos verticais de scrollbar e travar `overflow-y: hidden` na área de rolagem.
+- **Execução e Runner de Flows para protocolos em tempo real e gRPC**: suporte completo nos Flows para chamadas de WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), com cliente gRPC nativo em Rust no backend Tauri.
+- **Novos workspaces e arquivos de teste de Flows**: inclusão de exemplos com métodos HTTP customizados e testes ponta a ponta com protocolos de streaming e RPC.
+- Versão do aplicativo atualizada para 1.0.10 nos metadados, na janela Sobre, na documentação integrada e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.9
 

@@ -339,6 +339,7 @@ html[data-theme="light"] .text-muted {
 
 html[data-theme="light"] .tabs-scroll-area {
   scrollbar-color: #b8c2cc #eef1f4;
+  overflow-y: hidden;
 }
 
 html[data-theme="light"] .url-input-container:focus-within {

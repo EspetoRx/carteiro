@@ -4,9 +4,18 @@ const page: DocumentationPage = {
   id: "release-notes",
   title: "Release notes",
   category: "Reference",
-  summary: "Accumulated release highlights through version 1.0.9.",
-  keywords: ["release", "version", "updates", "changelog", "1.0.9"],
+  summary: "Accumulated release highlights through version 1.0.10.",
+  keywords: ["release", "version", "updates", "changelog", "1.0.10"],
   sections: [
+    {
+      title: "Version 1.0.10 — October 12, 2026",
+      bullets: [
+        "Fixed unexpected vertical overflow (overflow-y) and vertical scrollbar in the TabBar on Windows by setting tab items height to 100%, adding box-sizing: border-box, disabling vertical scrollbars, and locking overflow-y: hidden on the scroll container.",
+        "Added Flow Runner support for real-time protocols and RPC: WebSocket, Socket.IO, GraphQL, gRPC, MQTT, and EventStream (SSE), including a native Rust gRPC client in Tauri.",
+        "Added test workspaces and flow files for custom HTTP methods and streaming/RPC protocol test coverage.",
+        "Updated application version metadata, About modal, README, release notes, and HTTP User-Agent to 1.0.10.",
+      ],
+    },
     {
       title: "Version 1.0.9 — October 12, 2026",
       bullets: [

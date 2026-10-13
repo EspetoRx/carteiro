@@ -1,6 +1,13 @@
-# Carteiro 1.0.9
+# Carteiro 1.0.10
 
 Cliente desktop multi-protocolo para criar, enviar e organizar chamadas, construído com Vue 3 e Tauri 2.
+
+## Novidades da versão 1.0.10
+
+- **Correção de overflow vertical nas abas (Windows)**: corrigida a ativação indevida de `overflow-y` e o aparecimento de barra de rolagem vertical nas abas da TabBar no Windows. A altura das abas foi alinhada com `100%` e `box-sizing: border-box`, foi aplicado `overflow-y: hidden` explícito nos containers de rolagem e desativada qualquer barra de rolagem vertical.
+- **Suporte a protocolos em tempo real e RPC no Flow Runner**: execução em Flows de chamadas WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), com cliente nativo gRPC em Rust integrado ao backend do Tauri.
+- **Testes e exemplos de Flows**: adicionados workspaces e arquivos de teste de Flows (`flow-http-custom-methods.cflow`, `flow-realtime-rpc.cflow`, `flow-runner-protocol-tests.cwsk`).
+- Versão do aplicativo atualizada para 1.0.10 nos metadados, na janela Sobre, na documentação integrada e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.9
 

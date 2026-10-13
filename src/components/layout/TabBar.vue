@@ -153,6 +153,10 @@ function updateScrollButtons() {
     return;
   }
 
+  if (container.scrollTop !== 0) {
+    container.scrollTop = 0;
+  }
+
   const maxScroll = container.scrollWidth - container.clientWidth;
   canScrollLeft.value = container.scrollLeft > 2;
   canScrollRight.value = maxScroll > 2 && container.scrollLeft < maxScroll - 2;

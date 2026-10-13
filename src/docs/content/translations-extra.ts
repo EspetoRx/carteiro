@@ -27,9 +27,15 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado das novidades até a versão 1.0.9.",
-      ["versão", "atualizações", "release", "1.0.9"],
+      "Resumo acumulado das novidades até a versão 1.0.10.",
+      ["versão", "atualizações", "release", "1.0.10"],
       [
+        section("Versão 1.0.10 — 12 de outubro de 2026", [], [
+          "Correção de overflow vertical nas abas (Windows): corrigida a ativação indevida de overflow-y e o aparecimento de barra de rolagem vertical na TabBar no Windows. A altura das abas foi fixada em 100% com box-sizing: border-box, travando overflow-y: hidden na área de rolagem e ocultando scrollbars verticais.",
+          "Suporte completo a protocolos em tempo real e RPC no Flow Runner: execução de chamadas WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE) em Flows, com cliente gRPC nativo em Rust no Tauri.",
+          "Workspaces e arquivos de teste de Flows: novos fluxos de teste e arquivos de workspace para validação de protocolos e métodos HTTP adicionais.",
+          "Versão da aplicação atualizada para 1.0.10 nos metadados, na janela Sobre, no README, nas notas de versão e no User-Agent HTTP.",
+        ]),
         section("Versão 1.0.9 — 12 de outubro de 2026", [], [
           "Criação unificada de chamadas: menu Arquivo, atalho de teclado, botão de adição da TabBar, tela inicial e Collections agora usam um modal que solicita nome, protocolo e método HTTP.",
           "Seletores de protocolo e método HTTP ampliados para melhorar legibilidade, espaçamento, indicação de foco e consistência entre temas.",

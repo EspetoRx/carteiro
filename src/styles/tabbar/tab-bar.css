@@ -5,6 +5,7 @@
   width: 100%;
   background-color: #181818;
   border-bottom: 1px solid var(--border-color);
+  overflow-y: hidden;
 }
 
 :global(body.tabs-dragging),
@@ -97,12 +98,19 @@
   min-width: 0;
   height: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: thin;
   scrollbar-color: #424242 #181818;
 }
 
 .tabs-scroll-area::-webkit-scrollbar {
   height: 5px;
+  width: 0;
+}
+
+.tabs-scroll-area::-webkit-scrollbar:vertical {
+  display: none;
+  width: 0;
 }
 
 .tabs-scroll-area::-webkit-scrollbar-track {
@@ -130,7 +138,8 @@
 .tabs-scroll-area > .tabs-list {
   flex: 0 0 max-content;
   min-width: max-content;
-  overflow: visible;
+  overflow-x: visible;
+  overflow-y: hidden;
 }
 
 .tab-item {
@@ -150,7 +159,8 @@
   flex-shrink: 0;
   min-width: 80px;
   max-width: 170px;
-  height: 32px;
+  height: 100%;
+  box-sizing: border-box;
 
   transition:
     background-color 0.15s ease,
