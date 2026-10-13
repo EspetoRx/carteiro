@@ -535,7 +535,7 @@ dependencies = [
 
 [[package]]
 name = "carteiro"
-version = "1.0.10"
+version = "1.0.11"
 dependencies = [
  "base64 0.22.1",
  "bytes",

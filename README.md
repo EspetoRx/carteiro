@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.10-blue?logo=semver&logoColor=white" alt="Versão 1.0.10" />
+  <img src="https://img.shields.io/badge/Version-1.0.11-blue?logo=semver&logoColor=white" alt="Versão 1.0.11" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
@@ -14,6 +14,18 @@
 </p>
 
 O Carteiro é um cliente desktop para criar, enviar e organizar chamadas HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE). A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+
+## Novidades da versão 1.0.11
+
+- **Socket.IO por versão de cliente**: a aba dedicada permite escolher Socket.IO v2, v3 ou v4 e negocia a geração Engine.IO correspondente. O status agora distingue transporte aberto, handshake e conexão do namespace, responde a ping/pong e informa erros de versão, namespace e desconexão. A aba continua sendo exclusivamente Socket.IO; WebSocket Echo permanece na aba WebSocket.
+- **Testes públicos Socket.IO documentados com precisão**: os exemplos `.creq` e o workspace `.cwsk` estão disponíveis nos downloads da documentação, agrupados por formato e tema. O endpoint público de demonstração aceita Engine.IO 4, mas exige token para o namespace e rejeita Engine.IO 3; esses limites estão descritos junto aos exemplos.
+- **Fluxos, métodos HTTP e exemplos de protocolo**: o Flow Runner atende métodos HTTP personalizados e protocolos realtime/RPC, com exemplos `.cflow` e `.cwsk` disponíveis na documentação.
+- **Modais compartilhados**: componentes de modal compatíveis agora reutilizam uma estrutura-base com botão de fechar, mantendo o conteúdo especializado de cada diálogo.
+- **Estilos organizados**: CSS scoped de componentes Vue foi extraído para arquivos de estilo dedicados; novos estilos e diretórios reduzem componentes Vue excessivamente grandes.
+- **Controles de configurações dimensionados**: inputs e selects de General Inputs, HTTP version, proxy e certificados receberam dimensões mais adequadas, incluindo maior altura dos selects no macOS.
+- **Cancelamento de salvamento protegido**: repetição do atalho ou acionamentos simultâneos não abrem vários diálogos de salvamento; cancelar ou falhar libera a proteção para a próxima ação.
+- **Menu Carteiro e notas integradas**: o menu oferece acesso direto às notas da versão 1.0.11, além de Sobre e Documentação.
+- Versão atualizada para 1.0.11 nos metadados do aplicativo, na janela Sobre, nas notas de versão e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.10
 

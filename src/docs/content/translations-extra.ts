@@ -27,9 +27,20 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado das novidades até a versão 1.0.10.",
-      ["versão", "atualizações", "release", "1.0.10"],
+      "Resumo acumulado das novidades até a versão 1.0.11.",
+      ["versão", "atualizações", "release", "1.0.11"],
       [
+        section("Versão 1.0.11 — 13 de outubro de 2026", [], [
+          "Adicionada seleção da versão Socket.IO v2, v3 ou v4, mapeada para a geração Engine.IO correspondente. O status diferencia transporte WebSocket, handshake Engine.IO e conexão do namespace; ping/pong e erros de versão e namespace são tratados explicitamente. WebSocket Echo continua na aba dedicada de WebSocket.",
+          "Adicionados cinco exemplos públicos .creq de Socket.IO e um workspace .cwsk aos downloads da Documentação, agrupados por formato e tema. A documentação esclarece que o endpoint público atual exige token para conectar o namespace e não suporta Engine.IO 3.",
+          "Documentados o suporte do Flow Runner e os arquivos de teste para métodos HTTP personalizados e protocolos realtime/RPC.",
+          "Consolidada a estrutura compartilhada dos modais e o comportamento do botão de fechar, preservando conteúdos especializados.",
+          "Movidos estilos CSS scoped de componentes Vue selecionados para arquivos de estilo dedicados.",
+          "Corrigidos os tamanhos dos controles de General Inputs, versão HTTP, proxy e certificados, incluindo a altura dos selects no macOS.",
+          "Impedidas aberturas concorrentes ou repetidas de diálogos de salvamento; cancelar ou falhar libera a trava, e eventos repetidos do atalho local no Linux são ignorados.",
+          "Adicionado acesso direto às notas de versão no menu do aplicativo Carteiro.",
+          "Versão atualizada para 1.0.11 nos metadados, na janela Sobre, no README, nas notas integradas e no User-Agent HTTP.",
+        ]),
         section("Versão 1.0.10 — 12 de outubro de 2026", [], [
           "Correção de overflow vertical nas abas (Windows): corrigida a ativação indevida de overflow-y e o aparecimento de barra de rolagem vertical na TabBar no Windows. A altura das abas foi fixada em 100% com box-sizing: border-box, travando overflow-y: hidden na área de rolagem e ocultando scrollbars verticais.",
           "Suporte completo a protocolos em tempo real e RPC no Flow Runner: execução de chamadas WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE) em Flows, com cliente gRPC nativo em Rust no Tauri.",

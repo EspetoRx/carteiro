@@ -11,6 +11,7 @@ const en = {
 
   "app.about": "About Carteiro",
   "app.documentation": "Documentation",
+  "app.releaseNotes": "Release Notes",
   "app.settings": "Settings",
   "app.quit": "Quit Carteiro",
   "settings.title": "General Settings",
@@ -501,6 +502,7 @@ const en = {
   "native.delete-workspace": "Delete Active Workspace",
   "native.about-carteiro": "About Carteiro",
   "native.open-documentation": "Documentation",
+  "native.release-notes": "Release Notes",
   "native.open-settings": "Settings",
   "native.new-environment": "New Environment...",
   "native.add-variable": "Add Variable...",

@@ -23,9 +23,15 @@ const emit = defineEmits<{
     payload: { fileName: string; contents: string },
   ): void;
 }>();
+const props = withDefaults(
+  defineProps<{
+    initialPageId?: string;
+  }>(),
+  { initialPageId: "overview" },
+);
 const { t, locale } = useI18n();
 const searchQuery = ref("");
-const activePageId = ref(documentationPages[0]?.id || "");
+const activePageId = ref(props.initialPageId || documentationPages[0]?.id || "");
 const documentationDownloads = [
   {
     label: "docs.testsDownloads.httpMethods",
@@ -665,6 +671,16 @@ watch(searchQuery, () => {
     activePageId.value = visiblePages.value[0].id;
   }
 });
+
+watch(
+  () => props.initialPageId,
+  (pageId) => {
+    if (localizedDocumentationPages.value.some((page) => page.id === pageId)) {
+      selectPage(pageId);
+    }
+  },
+  { immediate: true },
+);
 
 watch(locale, () => {
   searchQuery.value = "";

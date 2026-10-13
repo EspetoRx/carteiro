@@ -835,6 +835,7 @@ async function restorePersistedFileSessions() {
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
+const documentationInitialPageId = ref("overview");
 const isTerminalOpen = ref(false);
 const activeBottomPanel = ref<"terminal" | "performance" | "console">(
   "terminal",
@@ -1272,6 +1273,11 @@ onMounted(async () => {
           isCookieManagerOpen.value = true;
           break;
         case "native-menu:open-documentation":
+          documentationInitialPageId.value = "overview";
+          isDocumentationOpen.value = true;
+          break;
+        case "native-menu:release-notes":
+          documentationInitialPageId.value = "release-notes";
           isDocumentationOpen.value = true;
           break;
         case "native-menu:open-settings":
@@ -1486,6 +1492,10 @@ watch(
       "
       @cookie-manager="isCookieManagerOpen = true"
       @documentation="isDocumentationOpen = true"
+      @release-notes="
+        documentationInitialPageId = 'release-notes';
+        isDocumentationOpen = true
+      "
       @settings="openSettingsTab"
       @about="openAbout"
       @set-theme="setTheme"
@@ -1508,6 +1518,7 @@ watch(
 
     <DocumentationView
       v-if="isDocumentationOpen"
+      :initial-page-id="documentationInitialPageId"
       @close="isDocumentationOpen = false"
       @open-documentation-file="openDocumentationFileCopy"
     />

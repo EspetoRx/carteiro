@@ -103,6 +103,7 @@ const emit = defineEmits<{
   (e: "save-to-collection"): void;
   (e: "cookie-manager"): void;
   (e: "documentation"): void;
+  (e: "release-notes"): void;
   (e: "settings"): void;
   (e: "about"): void;
   (e: "set-theme", mode: ThemeMode): void;
@@ -360,6 +361,14 @@ onUnmounted(() => {
             <span class="menu-icon"><PhFileDoc :size="18"></PhFileDoc></span>
             <span>{{ t("app.documentation") }}</span>
             <span class="menu-shortcut">{{ shortcut("open-documentation") }}</span>
+          </button>
+          <button
+            class="dropdown-item"
+            type="button"
+            @click="run(() => emit('release-notes'))"
+          >
+            <span class="menu-icon"><PhFileDoc :size="18"></PhFileDoc></span>
+            <span>{{ t("app.releaseNotes") }}</span>
           </button>
           <div class="dropdown-divider"></div>
           <button

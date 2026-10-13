@@ -12,6 +12,7 @@ const ptBR: Record<MessageKey, string> = {
 
   "app.about": "Sobre o Carteiro",
   "app.documentation": "Documentação",
+  "app.releaseNotes": "Notas da versão",
   "app.settings": "Configurações",
   "app.quit": "Sair do Carteiro",
   "settings.title": "Configurações gerais",
@@ -506,6 +507,7 @@ const ptBR: Record<MessageKey, string> = {
   "native.delete-workspace": "Excluir Workspace Ativo",
   "native.about-carteiro": "Sobre o Carteiro",
   "native.open-documentation": "Documentação",
+  "native.release-notes": "Notas da versão",
   "native.open-settings": "Configurações",
   "native.new-environment": "Novo Ambiente...",
   "native.add-variable": "Adicionar Variável...",

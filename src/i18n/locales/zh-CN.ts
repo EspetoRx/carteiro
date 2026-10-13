@@ -12,6 +12,7 @@ const zhCN: Record<MessageKey, string> = {
 
   "app.about": "关于 Carteiro",
   "app.documentation": "文档",
+  "app.releaseNotes": "发行说明",
   "app.settings": "设置",
   "app.quit": "退出 Carteiro",
   "settings.title": "常规设置",
@@ -466,6 +467,7 @@ const zhCN: Record<MessageKey, string> = {
   "native.delete-workspace": "删除当前工作区",
   "native.about-carteiro": "关于 Carteiro",
   "native.open-documentation": "文档",
+  "native.release-notes": "发行说明",
   "native.open-settings": "设置",
   "native.new-environment": "新建环境...",
   "native.add-variable": "添加变量...",

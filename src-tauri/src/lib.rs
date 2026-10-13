@@ -678,6 +678,8 @@ pub fn run() {
                 MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
                     .accelerator("CmdOrCtrl+Shift+F2")
                     .build(app)?;
+            let release_notes =
+                MenuItemBuilder::with_id("release-notes", "Release Notes").build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
             let file_menu = SubmenuBuilder::with_id(app, "menu-file", "Requests")
@@ -873,6 +875,7 @@ pub fn run() {
             let app_menu = SubmenuBuilder::new(app, "Carteiro")
                 .items(&[
                     &about_carteiro,
+                    &release_notes,
                     &PredefinedMenuItem::separator(app)?,
                     &settings,
                     &PredefinedMenuItem::separator(app)?,
@@ -951,6 +954,7 @@ pub fn run() {
                     "export-workspace" => "native-menu:export-workspace", // Novo
                     "delete-workspace" => "native-menu:delete-workspace",
                     "about-carteiro" => "native-menu:about-carteiro",
+                    "release-notes" => "native-menu:release-notes",
                     "new-flow" => "native-menu:new-flow",
                     "import-flow" => "native-menu:import-flow",
                     "clear-history" => "native-menu:clear-history",

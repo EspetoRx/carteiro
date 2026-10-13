@@ -12,6 +12,7 @@ const ja: Record<MessageKey, string> = {
 
   "app.about": "Carteiro について",
   "app.documentation": "ドキュメント",
+  "app.releaseNotes": "リリースノート",
   "app.settings": "設定",
   "app.quit": "Carteiro を終了",
   "settings.title": "一般設定",
@@ -502,6 +503,7 @@ const ja: Record<MessageKey, string> = {
   "native.delete-workspace": "現在のワークスペースを削除",
   "native.about-carteiro": "Carteiro について",
   "native.open-documentation": "ドキュメント",
+  "native.release-notes": "リリースノート",
   "native.open-settings": "設定",
   "native.new-environment": "新規環境...",
   "native.add-variable": "変数を追加...",

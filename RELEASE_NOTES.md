@@ -1,6 +1,18 @@
-# Carteiro 1.0.10
+# Carteiro 1.0.11
 
 Cliente desktop multi-protocolo para criar, enviar e organizar chamadas, construído com Vue 3 e Tauri 2.
+
+## Novidades da versão 1.0.11
+
+- **Socket.IO por versão de cliente**: a aba dedicada permite escolher Socket.IO v2, v3 ou v4 e negocia a geração Engine.IO correspondente. O status distingue transporte aberto, handshake e conexão do namespace, responde a ping/pong e apresenta erros de versão, namespace e desconexão. WebSocket Echo continua restrito à aba WebSocket.
+- **Exemplos públicos Socket.IO**: cinco requests `.creq` e um workspace `.cwsk` estão disponíveis nos downloads da documentação, organizados por formato e tema. A documentação informa que o endpoint público atual aceita Engine.IO 4, exige token para conectar o namespace e não suporta Engine.IO 3.
+- **Flow Runner e amostras de protocolos**: suporte a métodos HTTP personalizados e protocolos realtime/RPC com arquivos `.cflow` e `.cwsk` disponíveis para teste e download.
+- **Estrutura comum de modais**: modais compatíveis compartilham uma base com cabeçalho, acessibilidade, ações e botão de fechar, sem remover layouts especializados.
+- **CSS separado dos componentes Vue**: estilos scoped relacionados foram movidos para arquivos próprios para reduzir o tamanho dos componentes.
+- **Ajustes de controles de configurações**: dimensões de inputs e selects de General Inputs, HTTP version, proxy e certificados foram corrigidas, inclusive a altura dos selects no macOS.
+- **Diálogo de salvar resiliente ao cancelamento**: diálogos concorrentes de salvar são evitados e a trava é sempre liberada ao cancelar ou falhar; atalhos repetidos são ignorados no tratamento local do Linux.
+- **Notas acessíveis pelo menu Carteiro**: adicionado acesso direto às notas de versão integrado ao menu do aplicativo.
+- Versão atualizada para 1.0.11 nos metadados, na janela Sobre, no README, nas notas integradas e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.10
 

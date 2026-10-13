@@ -12,6 +12,7 @@ const fr: Record<MessageKey, string> = {
 
   "app.about": "À propos de Carteiro",
   "app.documentation": "Documentation",
+  "app.releaseNotes": "Notes de version",
   "app.settings": "Paramètres",
   "app.quit": "Quitter Carteiro",
   "settings.title": "Paramètres généraux",
@@ -518,6 +519,7 @@ const fr: Record<MessageKey, string> = {
   "native.delete-workspace": "Supprimer le workspace actif",
   "native.about-carteiro": "À propos de Carteiro",
   "native.open-documentation": "Documentation",
+  "native.release-notes": "Notes de version",
   "native.open-settings": "Paramètres",
   "native.new-environment": "Nouvel environnement...",
   "native.add-variable": "Ajouter une variable...",

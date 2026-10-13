@@ -4,9 +4,23 @@ const page: DocumentationPage = {
   id: "release-notes",
   title: "Release notes",
   category: "Reference",
-  summary: "Accumulated release highlights through version 1.0.10.",
-  keywords: ["release", "version", "updates", "changelog", "1.0.10"],
+  summary: "Accumulated release highlights through version 1.0.11.",
+  keywords: ["release", "version", "updates", "changelog", "1.0.11"],
   sections: [
+    {
+      title: "Version 1.0.11 — October 13, 2026",
+      bullets: [
+        "Added Socket.IO client version selection for v2, v3, and v4, mapped to the matching Engine.IO generation. Connection status now distinguishes the WebSocket transport, Engine.IO handshake, and Socket.IO namespace; ping/pong and namespace/version errors are handled explicitly. WebSocket Echo remains in its dedicated WebSocket tab.",
+        "Added five public Socket.IO .creq examples and a .cwsk workspace to Documentation downloads, grouped by file format and topic. The docs clarify that the current public endpoint requires a token to connect the namespace and does not support Engine.IO 3.",
+        "Documented Flow Runner support and downloadable test files for custom HTTP methods and realtime/RPC protocols.",
+        "Consolidated shared modal structure and close-button behavior while preserving specialized modal content.",
+        "Moved scoped CSS out of selected large Vue components into dedicated style files.",
+        "Corrected General Inputs, HTTP version, proxy, and certificate control sizing, including select height on macOS.",
+        "Prevented repeated or concurrent save shortcuts from opening multiple file dialogs; cancellation and failures release the guard, and repeated local Linux shortcut events are ignored.",
+        "Added direct access to release notes from the Carteiro application menu.",
+        "Updated application version metadata, About modal, README, release notes, and HTTP User-Agent to 1.0.11.",
+      ],
+    },
     {
       title: "Version 1.0.10 — October 12, 2026",
       bullets: [
