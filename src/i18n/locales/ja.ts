@@ -25,6 +25,7 @@ const ja: Record<MessageKey, string> = {
   "settings.request.title": "リクエスト",
   "settings.request.description": "リクエストと Flow の HTTP 動作を設定します。",
   "settings.request.httpVersion": "HTTP バージョン",
+  "socketio.clientVersion": "クライアントバージョン",
   "settings.request.httpVersionHelp":
     "HTTP/2 を自動ネゴシエートし、サーバーが対応していない場合は HTTP/1.1 にフォールバックします。",
   "settings.request.timeout": "リクエストタイムアウト",
@@ -178,11 +179,11 @@ const ja: Record<MessageKey, string> = {
   "docs.downloads.allScripts":
     "JSONPlaceholder - リクエスト前・レスポンス後・テストスクリプト",
   "docs.downloads.environment": "公開 API サンプル用環境 (.cenv)",
-  "docs.downloads.socketioNow": "Socket.IO - 検証済み公開チャット / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - 検証済み公開チャット / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - 検証済み公開チャット / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - 検証済み公開チャット / presence",
-  "docs.downloads.socketioBasic": "Socket.IO - 検証済み公開チャット / message",
+  "docs.downloads.socketioNow": "Socket.IO - 公開デモ（認証が必要） / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - 公開デモ（認証が必要） / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - 公開デモ（認証が必要） / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - 公開デモ（認証が必要） / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - 公開デモ（認証が必要） / message",
   "docs.downloadError": "ドキュメントファイルをダウンロードできませんでした。",
 
   "file.newRequest": "新規リクエスト",

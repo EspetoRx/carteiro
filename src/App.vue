@@ -517,7 +517,11 @@ let unlistenNativeMenu: UnlistenFn | undefined;
 const { syncNativeShortcuts } = useShortcuts();
 
 function handleLinuxMenuShortcut(event: KeyboardEvent) {
-  if (!navigator.platform.toLowerCase().includes("linux") || !event.ctrlKey) {
+  if (
+    !navigator.platform.toLowerCase().includes("linux") ||
+    !event.ctrlKey ||
+    event.repeat
+  ) {
     return;
   }
   const definition = shortcutDefinitions.find((item) =>

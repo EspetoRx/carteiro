@@ -27,6 +27,7 @@ const fr: Record<MessageKey, string> = {
   "settings.request.description":
     "Configurez le comportement HTTP des requêtes et des Flows.",
   "settings.request.httpVersion": "Version HTTP",
+  "socketio.clientVersion": "Version du client",
   "settings.request.httpVersionHelp":
     "HTTP/2 est négocié automatiquement, avec repli sur HTTP/1.1 si le serveur ne le prend pas en charge.",
   "settings.request.timeout": "Délai d’attente de la requête",
@@ -187,11 +188,11 @@ const fr: Record<MessageKey, string> = {
     "JSONPlaceholder - Scripts avant-requête, après-réponse et de test",
   "docs.downloads.environment":
     "Environnement des exemples d’API publiques (.cenv)",
-  "docs.downloads.socketioNow": "Socket.IO - chat public vérifié / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - chat public vérifié / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - chat public vérifié / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - chat public vérifié / presence",
-  "docs.downloads.socketioBasic": "Socket.IO - chat public vérifié / message",
+  "docs.downloads.socketioNow": "Socket.IO - démo publique (authentification requise) / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - démo publique (authentification requise) / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - démo publique (authentification requise) / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - démo publique (authentification requise) / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - démo publique (authentification requise) / message",
   "docs.downloadError":
     "Impossible de télécharger le fichier de documentation.",
 

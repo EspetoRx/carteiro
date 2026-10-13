@@ -48,10 +48,10 @@ const page: DocumentationPage = {
       title: "Conexões Socket.IO públicas",
       paragraphs: [
         "O workspace socketio-public-connections.cwsk reúne cinco requests .creq independentes com URLs parametrizadas no ambiente Socket.IO public services.",
-        "Os cinco arquivos usam o endpoint público verificado socketio-realtime-chat-2523447915c9.herokuapp.com e exercitam eventos diferentes. O handshake foi confirmado com Engine.IO 4 e transporte polling; o servidor pode rejeitar a emissão de eventos que exigem autenticação, exibindo a resposta de erro no Carteiro.",
+        "O endpoint socketio-realtime-chat-2523447915c9.herokuapp.com aceita o handshake Engine.IO 4 (clientes Socket.IO v3/v4), mas atualmente exige um token de autenticação para conectar o namespace; sem ele, o servidor rejeita a conexão antes de receber eventos. Também rejeita Engine.IO 3 (cliente Socket.IO v2).",
       ],
       bullets: [
-        "Importe primeiro o workspace e selecione Socket.IO public services.",
+        "Importe primeiro o workspace e selecione Socket.IO public services para reproduzir os handshakes e a resposta de autenticação.",
         "Altere SOCKETIO_PUBLIC_URL para outro servidor Socket.IO quando quiser testar uma conexão própria.",
       ],
     },

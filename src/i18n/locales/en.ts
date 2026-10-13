@@ -25,6 +25,7 @@ const en = {
   "settings.request.title": "Request",
   "settings.request.description": "Configure the HTTP behavior for requests and flows.",
   "settings.request.httpVersion": "HTTP version",
+  "socketio.clientVersion": "Client version",
   "settings.request.httpVersionHelp":
     "HTTP/2 is negotiated automatically, with fallback when the server does not support it.",
   "settings.request.timeout": "Request timeout",
@@ -177,11 +178,11 @@ const en = {
   "docs.downloads.allScripts":
     "JSONPlaceholder - Pre-request, post-response, and test scripts",
   "docs.downloads.environment": "Environment for public API examples (.cenv)",
-  "docs.downloads.socketioNow": "Socket.IO - verified public chat / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - verified public chat / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - verified public chat / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - verified public chat / presence",
-  "docs.downloads.socketioBasic": "Socket.IO - verified public chat / message",
+  "docs.downloads.socketioNow": "Socket.IO - public demo (auth required) / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - public demo (auth required) / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - public demo (auth required) / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - public demo (auth required) / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - public demo (auth required) / message",
   "docs.downloadError": "The documentation file could not be downloaded.",
 
   "file.newRequest": "New Request",

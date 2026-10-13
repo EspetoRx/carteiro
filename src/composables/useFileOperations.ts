@@ -31,6 +31,8 @@ export function hasEnvironmentVariables(tab: Tab): boolean {
 export function useFileOperations(options: {
   removeTabsFromMemory?: (tabIds: string[]) => void;
 } = {}) {
+  let isSaveDialogOpen = false;
+
   function createRequestPayload(
     tab: Tab,
     mode: "preserve" | "values" = "preserve",
@@ -70,45 +72,48 @@ export function useFileOperations(options: {
     tab: Tab,
     mode: "preserve" | "values" = "preserve",
   ) {
-    const request = createRequestPayload(tab, mode);
-
-    const requestPayload = {
-      version: "1.0",
-      savedAt: new Date().toISOString(),
-      name: tab.name || "",
-      request,
-    };
-
-    const jsonData = JSON.stringify(requestPayload, null, 2);
-
-    // Sugere nome de arquivo baseado no título da aba ou no host/método
-    let fileBaseName = "";
-    if (tab.name && tab.name.trim()) {
-      fileBaseName = tab.name
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]/gi, "_");
-    }
-
-    if (!fileBaseName) {
-      let parsedHost = "request";
-      try {
-        if (tab.url) {
-          const formattedUrl = tab.url.startsWith("http")
-            ? tab.url
-            : `http://${tab.url}`;
-          parsedHost =
-            new URL(formattedUrl).hostname.replace(/\./g, "_") || "request";
-        }
-      } catch {
-        /* ignore */
-      }
-      fileBaseName = `${tab.method.toLowerCase()}_${parsedHost}`;
-    }
-
-    const defaultFileName = `${fileBaseName}.creq`;
+    if (isSaveDialogOpen) return;
+    isSaveDialogOpen = true;
 
     try {
+      const request = createRequestPayload(tab, mode);
+
+      const requestPayload = {
+        version: "1.0",
+        savedAt: new Date().toISOString(),
+        name: tab.name || "",
+        request,
+      };
+
+      const jsonData = JSON.stringify(requestPayload, null, 2);
+
+      // Sugere nome de arquivo baseado no título da aba ou no host/método
+      let fileBaseName = "";
+      if (tab.name && tab.name.trim()) {
+        fileBaseName = tab.name
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/gi, "_");
+      }
+
+      if (!fileBaseName) {
+        let parsedHost = "request";
+        try {
+          if (tab.url) {
+            const formattedUrl = tab.url.startsWith("http")
+              ? tab.url
+              : `http://${tab.url}`;
+            parsedHost =
+              new URL(formattedUrl).hostname.replace(/\./g, "_") || "request";
+          }
+        } catch {
+          /* ignore */
+        }
+        fileBaseName = `${tab.method.toLowerCase()}_${parsedHost}`;
+      }
+
+      const defaultFileName = `${fileBaseName}.creq`;
+
       const filePath = await save({
         defaultPath: defaultFileName,
         filters: [{ name: "Carteiro Request", extensions: ["creq"] }],
@@ -120,6 +125,8 @@ export function useFileOperations(options: {
       }
     } catch (err: any) {
       alert(`Erro ao salvar: ${err?.message || String(err)}`);
+    } finally {
+      isSaveDialogOpen = false;
     }
   }
 
@@ -127,7 +134,8 @@ export function useFileOperations(options: {
     tabs: Tab[],
     mode: "preserve" | "values" = "preserve",
   ) {
-    if (tabs.length === 0) return;
+    if (tabs.length === 0 || isSaveDialogOpen) return;
+    isSaveDialogOpen = true;
 
     try {
       const directoryPath = await open({
@@ -165,6 +173,8 @@ export function useFileOperations(options: {
       }
     } catch (err: any) {
       alert(`Erro ao salvar requisições: ${err?.message || String(err)}`);
+    } finally {
+      isSaveDialogOpen = false;
     }
   }
 

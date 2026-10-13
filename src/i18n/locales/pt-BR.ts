@@ -27,6 +27,7 @@ const ptBR: Record<MessageKey, string> = {
   "settings.request.description":
     "Configure o comportamento HTTP de requisições e Flows.",
   "settings.request.httpVersion": "Versão HTTP",
+  "socketio.clientVersion": "Versão do cliente",
   "settings.request.httpVersionHelp":
     "O HTTP/2 é negociado automaticamente, com retorno ao HTTP/1.1 se o servidor não oferecer suporte.",
   "settings.request.timeout": "Tempo limite da requisição",
@@ -183,15 +184,15 @@ const ptBR: Record<MessageKey, string> = {
     "JSONPlaceholder - Scripts pré-requisição, pós-resposta e teste",
   "docs.downloads.environment": "Ambiente dos exemplos de APIs públicas (.cenv)",
   "docs.downloads.socketioNow":
-    "Socket.IO - chat público verificado / group join",
+    "Socket.IO - demo pública (requer autenticação) / group join",
   "docs.downloads.socketioGlitch":
-    "Socket.IO - chat público verificado / typing start",
+    "Socket.IO - demo pública (requer autenticação) / typing start",
   "docs.downloads.socketioHeroku":
-    "Socket.IO - chat público verificado / typing stop",
+    "Socket.IO - demo pública (requer autenticação) / typing stop",
   "docs.downloads.socketioRender":
-    "Socket.IO - chat público verificado / presence",
+    "Socket.IO - demo pública (requer autenticação) / presence",
   "docs.downloads.socketioBasic":
-    "Socket.IO - chat público verificado / message",
+    "Socket.IO - demo pública (requer autenticação) / message",
   "docs.downloadError": "Não foi possível baixar o arquivo da documentação.",
 
   "file.newRequest": "Nova Requisição",

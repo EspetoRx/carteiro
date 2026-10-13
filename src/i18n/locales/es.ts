@@ -27,6 +27,7 @@ const es: Record<MessageKey, string> = {
   "settings.request.description":
     "Configura el comportamiento HTTP de las solicitudes y los Flows.",
   "settings.request.httpVersion": "Versión HTTP",
+  "socketio.clientVersion": "Versión del cliente",
   "settings.request.httpVersionHelp":
     "HTTP/2 se negocia automáticamente y se usa HTTP/1.1 si el servidor no lo admite.",
   "settings.request.timeout": "Tiempo de espera de la solicitud",
@@ -186,11 +187,11 @@ const es: Record<MessageKey, string> = {
     "JSONPlaceholder - Scripts previos, posteriores y de prueba",
   "docs.downloads.environment":
     "Entorno para ejemplos de APIs públicas (.cenv)",
-  "docs.downloads.socketioNow": "Socket.IO - chat público verificado / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - chat público verificado / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - chat público verificado / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - chat público verificado / presence",
-  "docs.downloads.socketioBasic": "Socket.IO - chat público verificado / message",
+  "docs.downloads.socketioNow": "Socket.IO - demo pública (requiere autenticación) / group join",
+  "docs.downloads.socketioGlitch": "Socket.IO - demo pública (requiere autenticación) / typing start",
+  "docs.downloads.socketioHeroku": "Socket.IO - demo pública (requiere autenticación) / typing stop",
+  "docs.downloads.socketioRender": "Socket.IO - demo pública (requiere autenticación) / presence",
+  "docs.downloads.socketioBasic": "Socket.IO - demo pública (requiere autenticación) / message",
   "docs.downloadError": "No se pudo descargar el archivo de documentación.",
 
   "file.newRequest": "Nueva solicitud",
