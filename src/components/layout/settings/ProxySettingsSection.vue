@@ -376,6 +376,12 @@ async function deleteProfile(profile: ProxyProfile) {
   background: var(--bg-input, var(--bg-main));
 }
 
+select.settings-control {
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 42px;
+}
+
 .form-toggle {
   display: flex;
   align-items: center;

@@ -978,6 +978,14 @@ function selectPlatform(next: ShortcutPlatform) {
   font-size: 12px;
 }
 
+.request-setting select.request-setting__control {
+  flex-basis: 12rem;
+  width: 12rem;
+  min-width: 12rem;
+  height: 42px;
+  min-height: 42px;
+}
+
 .request-setting__control:focus-visible {
   border-color: var(--accent-color);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 18%, transparent);

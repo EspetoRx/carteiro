@@ -384,6 +384,12 @@ function deleteProfile(profile: CertificateProfile) {
   background: var(--bg-input, var(--bg-main));
 }
 
+select.settings-control {
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 42px;
+}
+
 .profile-actions,
 .form-actions {
   display: flex;

@@ -222,13 +222,24 @@ function toggleSslVerification() {
 }
 
 .request-setting__control {
-  min-width: 7rem;
+  box-sizing: border-box;
+  flex: 0 0 9rem;
+  width: 9rem;
+  min-width: 0;
   min-height: 34px;
   padding: 7px 9px;
   border: 1px solid var(--border-color);
   border-radius: 5px;
   color: var(--text-main);
   background: var(--bg-input, var(--bg-main));
+}
+
+.request-setting select.request-setting__control {
+  flex: 0 0 12rem;
+  width: 12rem;
+  min-width: 12rem;
+  height: 42px;
+  min-height: 42px;
 }
 
 .request-setting__input-wrap {
@@ -239,7 +250,8 @@ function toggleSslVerification() {
 }
 
 .request-setting__number {
-  width: 7.5rem;
+  flex: 0 0 9rem;
+  width: 9rem;
 }
 
 .request-setting__switch {
@@ -290,9 +302,23 @@ function toggleSslVerification() {
   }
 
   .request-setting {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
     padding: 0.9rem 0;
+  }
+
+  .request-setting__input-wrap {
+    align-self: flex-start;
+  }
+
+  .request-setting__control {
+    max-width: 100%;
+  }
+
+  .request-setting select.request-setting__control {
+    flex-basis: auto;
+    width: 100%;
+    min-width: 0;
   }
 }
 </style>
