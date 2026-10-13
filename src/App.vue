@@ -234,6 +234,34 @@ async function openDocumentationFileCopy(payload: {
       return;
     }
 
+    if (extension === "cflw" || extension === "cflow") {
+      if (
+        !parsed?.name ||
+        !Array.isArray(parsed.steps) ||
+        !parsed.steps.every((step: unknown) => {
+          if (!step || typeof step !== "object") return false;
+          const candidate = step as { id?: unknown; requestId?: unknown };
+          return typeof candidate.id === "string" && typeof candidate.requestId === "string";
+        })
+      ) {
+        throw new Error("The flow example is invalid.");
+      }
+      const workspace = workspaces.value.find(
+        (item) => item.id === activeWorkspaceId.value,
+      );
+      if (!workspace) throw new Error("No active workspace is available.");
+      const flow: Flow = {
+        ...parsed,
+        id: `flow-example-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: `${parsed.name} (Example)`,
+        updatedAt: Date.now(),
+      };
+      workspace.flows = [...(workspace.flows || []), flow];
+      openFlow(flow.id);
+      isDocumentationOpen.value = false;
+      return;
+    }
+
     throw new Error(`Unsupported documentation file: ${payload.fileName}`);
   } catch (error) {
     console.error("Unable to open a documentation example copy.", error);

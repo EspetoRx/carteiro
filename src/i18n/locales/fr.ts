@@ -162,6 +162,11 @@ const fr: Record<MessageKey, string> = {
     "Méthodes HTTP avec variables d’environnement",
   "docs.testsDownloads.cookieManager": "Workspace de test du Cookie Manager",
   "docs.testsDownloads.responseFiles": "Tests de fichiers de réponse",
+  "docs.testsDownloads.flowHttpCustomMethods":
+    "Flow runner - méthodes HTTP personnalisées (.cflow)",
+  "docs.testsDownloads.flowRealtimeRpc":
+    "Flow runner - protocoles realtime et RPC (.cflow)",
+  "docs.testsDownloads.flowWorkspace": "Workspace de test du flow runner (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Obtenir un post",
   "docs.downloads.httpbin": "httpbin - Examiner les paramètres",
   "docs.downloads.postmanEcho": "Postman Echo - Envoyer du JSON",

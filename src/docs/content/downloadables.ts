@@ -28,7 +28,16 @@ const page: DocumentationPage = {
     {
       title: "Arquivos disponíveis",
       paragraphs: [
-        "Todos os arquivos de exemplo distribuídos na pasta docs estão listados abaixo.",
+        "Todos os arquivos de exemplo distribuídos na pasta docs estão listados abaixo. Os exemplos de flow usam .cflow; o Carteiro também aceita .cflw para compatibilidade.",
+      ],
+    },
+    {
+      title: "Testes do flow runner",
+      bullets: [
+        "flow-http-custom-methods.cflow valida métodos HTTP fora da lista usual, como REPORT e PURGE, com variáveis e scripts de teste.",
+        "flow-realtime-rpc.cflow valida gRPC, WebSocket, Socket.IO, MQTT e SSE em sequência.",
+        "flow-runner-protocol-tests.cwsk contém as requests e o ambiente público necessários para os dois flows.",
+        "Selecione o ambiente Flow Runner public services antes de executar os exemplos; substitua URLs por endpoints internos quando necessário.",
       ],
     },
   ],

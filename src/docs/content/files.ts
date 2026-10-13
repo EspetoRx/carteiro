@@ -26,7 +26,7 @@ const page: DocumentationPage = {
         ".creq: uma ou várias requests HTTP.",
         ".cwsk: workspace, coleção, pastas, requests, ambientes e flows.",
         ".cenv: um ambiente com variáveis.",
-        ".cflw: um flow e seus steps.",
+        ".cflw e .cflow: um flow e seus steps; os dois formatos são aceitos na importação.",
       ],
     },
     {

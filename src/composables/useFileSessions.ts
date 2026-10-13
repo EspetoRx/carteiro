@@ -151,7 +151,7 @@ function fileKind(path: string): FileSessionKind {
   const extension = path.split(".").pop()?.toLowerCase();
   if (extension === "cwsk") return "workspace";
   if (extension === "cenv") return "environment";
-  if (extension === "cflw") return "flow";
+  if (extension === "cflw" || extension === "cflow") return "flow";
   return "request";
 }
 

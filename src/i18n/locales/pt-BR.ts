@@ -158,6 +158,12 @@ const ptBR: Record<MessageKey, string> = {
   "docs.testsDownloads.environment": "Métodos HTTP com variáveis de ambiente",
   "docs.testsDownloads.cookieManager": "Workspace de teste do Cookie Manager",
   "docs.testsDownloads.responseFiles": "Testes de arquivos de resposta",
+  "docs.testsDownloads.flowHttpCustomMethods":
+    "Flow runner - métodos HTTP personalizados (.cflow)",
+  "docs.testsDownloads.flowRealtimeRpc":
+    "Flow runner - protocolos realtime e RPC (.cflow)",
+  "docs.testsDownloads.flowWorkspace":
+    "Workspace de testes do flow runner (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Consultar post",
   "docs.downloads.httpbin": "httpbin - Inspecionar parâmetros da URL",
   "docs.downloads.postmanEcho": "Postman Echo - Enviar JSON",

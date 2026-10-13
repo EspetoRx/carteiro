@@ -155,6 +155,11 @@ const ja: Record<MessageKey, string> = {
   "docs.testsDownloads.environment": "環境変数を使った HTTP メソッド",
   "docs.testsDownloads.cookieManager": "Cookie Manager テスト用ワークスペース",
   "docs.testsDownloads.responseFiles": "レスポンスファイルのテスト",
+  "docs.testsDownloads.flowHttpCustomMethods":
+    "フローランナー - カスタム HTTP メソッド (.cflow)",
+  "docs.testsDownloads.flowRealtimeRpc":
+    "フローランナー - realtime と RPC プロトコル (.cflow)",
+  "docs.testsDownloads.flowWorkspace": "フローランナーのテスト workspace (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - 投稿を取得",
   "docs.downloads.httpbin": "httpbin - クエリパラメーターを確認",
   "docs.downloads.postmanEcho": "Postman Echo - JSONを送信",

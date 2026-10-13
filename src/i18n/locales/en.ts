@@ -154,6 +154,11 @@ const en = {
   "docs.testsDownloads.environment": "HTTP methods with environment variables",
   "docs.testsDownloads.cookieManager": "Cookie Manager test workspace",
   "docs.testsDownloads.responseFiles": "Response file tests",
+  "docs.testsDownloads.flowHttpCustomMethods":
+    "Flow runner - custom HTTP methods (.cflow)",
+  "docs.testsDownloads.flowRealtimeRpc":
+    "Flow runner - realtime and RPC protocols (.cflow)",
+  "docs.testsDownloads.flowWorkspace": "Flow runner test workspace (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Get a post",
   "docs.downloads.httpbin": "httpbin - Inspect query parameters",
   "docs.downloads.postmanEcho": "Postman Echo - Send JSON",

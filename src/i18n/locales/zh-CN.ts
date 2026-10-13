@@ -136,6 +136,11 @@ const zhCN: Record<MessageKey, string> = {
   "docs.testsDownloads.environment": "使用环境变量的 HTTP 方法",
   "docs.testsDownloads.cookieManager": "Cookie Manager 测试工作区",
   "docs.testsDownloads.responseFiles": "响应文件测试",
+  "docs.testsDownloads.flowHttpCustomMethods":
+    "Flow runner - 自定义 HTTP 方法 (.cflow)",
+  "docs.testsDownloads.flowRealtimeRpc":
+    "Flow runner - realtime 和 RPC 协议 (.cflow)",
+  "docs.testsDownloads.flowWorkspace": "Flow runner 测试工作区 (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - 获取帖子",
   "docs.downloads.httpbin": "httpbin - 查看查询参数",
   "docs.downloads.postmanEcho": "Postman Echo - 发送 JSON",

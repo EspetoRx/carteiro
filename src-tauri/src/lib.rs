@@ -12,7 +12,9 @@ use tauri::menu::{
 use tauri::ipc::Channel;
 use tauri::{Emitter, Manager, State, Wry};
 
+mod grpc_client;
 mod http_client;
+use grpc_client::send_grpc_request;
 use http_client::{delete_proxy_secret, send_request, set_proxy_secret};
 
 #[derive(Default)]
@@ -987,6 +989,7 @@ pub fn run() {
             set_native_menu_shortcuts,
             clear_native_menu_shortcuts,
             send_request,
+            send_grpc_request,
             set_proxy_secret,
             delete_proxy_secret,
             start_terminal_session,

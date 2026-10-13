@@ -70,6 +70,30 @@ const documentationDownloads = [
     fileName: "realtime-protocols-test-workspace.cwsk",
   },
   {
+    label: "docs.testsDownloads.flowHttpCustomMethods",
+    href: new URL(
+      "../../../docs/flow-http-custom-methods.cflow",
+      import.meta.url,
+    ).href,
+    fileName: "flow-http-custom-methods.cflow",
+  },
+  {
+    label: "docs.testsDownloads.flowRealtimeRpc",
+    href: new URL(
+      "../../../docs/flow-realtime-rpc.cflow",
+      import.meta.url,
+    ).href,
+    fileName: "flow-realtime-rpc.cflow",
+  },
+  {
+    label: "docs.testsDownloads.flowWorkspace",
+    href: new URL(
+      "../../../docs/flow-runner-protocol-tests.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "flow-runner-protocol-tests.cwsk",
+  },
+  {
     label: "docs.downloads.jsonPlaceholder",
     href: new URL(
       "../../../docs/samples-jsonplaceholder-post.creq",

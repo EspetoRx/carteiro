@@ -160,6 +160,11 @@ const es: Record<MessageKey, string> = {
   "docs.testsDownloads.environment": "Métodos HTTP con variables de entorno",
   "docs.testsDownloads.cookieManager": "Workspace de prueba de Cookie Manager",
   "docs.testsDownloads.responseFiles": "Pruebas de archivos de respuesta",
+  "docs.testsDownloads.flowHttpCustomMethods":
+    "Flow runner - métodos HTTP personalizados (.cflow)",
+  "docs.testsDownloads.flowRealtimeRpc":
+    "Flow runner - protocolos realtime y RPC (.cflow)",
+  "docs.testsDownloads.flowWorkspace": "Workspace de pruebas del flow runner (.cwsk)",
   "docs.downloads.jsonPlaceholder":
     "JSONPlaceholder - Consultar una publicación",
   "docs.downloads.httpbin": "httpbin - Inspeccionar parámetros",

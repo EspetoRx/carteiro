@@ -58,10 +58,16 @@ const page: DocumentationPage = {
     {
       title: "Importar, exportar e resultados",
       bullets: [
-        "Flows podem ser importados/exportados em .cflw.",
+        "Flows podem ser importados/exportados em .cflow; .cflw continua aceito para compatibilidade.",
         "A exportação pode preservar placeholders de ambiente ou substituí-los por valores atuais.",
         "Salve os resultados de execução separadamente em JSON.",
         "Se um flow .cflw foi aberto com autosave, as alterações do editor atualizam o arquivo original.",
+      ],
+    },
+    {
+      title: "Arquivos de teste do flow runner",
+      paragraphs: [
+        "No tópico Downloadables do menu Carteiro, abra flow-runner-protocol-tests.cwsk e os flows .cflow associados. O workspace demonstra métodos HTTP personalizados e protocolos realtime/RPC sem duplicar URLs: as requests usam o ambiente Flow Runner public services.",
       ],
     },
   ],
