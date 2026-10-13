@@ -10,6 +10,7 @@ import flows from "./flows";
 import history from "./history";
 import files from "./files";
 import codeSnippets from "./code-snippets";
+import downloadables from "./downloadables";
 import preferences from "./preferences";
 import security from "./security";
 import troubleshooting from "./troubleshooting";
@@ -28,6 +29,7 @@ export const documentationPages = [
   history,
   files,
   codeSnippets,
+  downloadables,
   preferences,
   security,
   troubleshooting,

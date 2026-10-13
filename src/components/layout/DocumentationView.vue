@@ -8,9 +8,21 @@ import { documentationPageTranslations } from "../../docs/content/translations";
 import { additionalDocumentationTranslations } from "../../docs/content/translations-extra";
 import { localizedAdditionalPages } from "../../docs/content/translations-extra-locales";
 import carteiroLogo from "../../assets/carteiro.png";
-import { PhArrowLeft, PhArrowRight, PhMagnifyingGlass } from "@phosphor-icons/vue";
+import {
+  PhArrowLeft,
+  PhArrowRight,
+  PhDownloadSimple,
+  PhFolderOpen,
+  PhMagnifyingGlass,
+} from "@phosphor-icons/vue";
 
-const emit = defineEmits<{ (event: "close"): void }>();
+const emit = defineEmits<{
+  (event: "close"): void;
+  (
+    event: "open-documentation-file",
+    payload: { fileName: string; contents: string },
+  ): void;
+}>();
 const { t, locale } = useI18n();
 const searchQuery = ref("");
 const activePageId = ref(documentationPages[0]?.id || "");
@@ -48,6 +60,14 @@ const documentationDownloads = [
     href: new URL("../../../docs/response-file-tests.cwsk", import.meta.url)
       .href,
     fileName: "response-file-tests.cwsk",
+  },
+  {
+    title: "Realtime protocols — complete public workspace",
+    href: new URL(
+      "../../../docs/realtime-protocols-test-workspace.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "realtime-protocols-test-workspace.cwsk",
   },
   {
     label: "docs.downloads.jsonPlaceholder",
@@ -154,6 +174,54 @@ const documentationDownloads = [
     fileName: "samples-script-all-phases.creq",
   },
   {
+    title: "WebSocket — public echo server",
+    href: new URL(
+      "../../../docs/samples-websocket-echo.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-websocket-echo.creq",
+  },
+  {
+    title: "Socket.IO — public chat",
+    href: new URL(
+      "../../../docs/samples-socketio-chat.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-socketio-chat.creq",
+  },
+  {
+    title: "GraphQL — public Countries API",
+    href: new URL(
+      "../../../docs/samples-graphql-countries.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-graphql-countries.creq",
+  },
+  {
+    title: "gRPC — public health check",
+    href: new URL(
+      "../../../docs/samples-grpc-health-check.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-grpc-health-check.creq",
+  },
+  {
+    title: "MQTT — public EMQX broker",
+    href: new URL(
+      "../../../docs/samples-mqtt-emqx.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-mqtt-emqx.creq",
+  },
+  {
+    title: "EventStream (SSE) — public event stream",
+    href: new URL(
+      "../../../docs/samples-eventstream-sse.creq",
+      import.meta.url,
+    ).href,
+    fileName: "samples-eventstream-sse.creq",
+  },
+  {
     label: "docs.downloads.environment",
     href: new URL(
       "../../../docs/samples-public-apis.cenv",
@@ -162,6 +230,12 @@ const documentationDownloads = [
     fileName: "samples-public-apis.cenv",
   },
 ];
+
+function downloadTitle(
+  download: (typeof documentationDownloads)[number],
+) {
+  return "label" in download ? t(download.label) : download.title;
+}
 
 type BrowserSaveFileHandle = {
   createWritable(): Promise<{
@@ -243,6 +317,26 @@ async function downloadDocumentationFile(
   }
 }
 
+async function openDocumentationFile(
+  download: (typeof documentationDownloads)[number],
+) {
+  try {
+    const response = await fetch(download.href);
+    if (!response.ok) {
+      throw new Error(
+        `Unable to load documentation file (${response.status}).`,
+      );
+    }
+    emit("open-documentation-file", {
+      fileName: download.fileName,
+      contents: await response.text(),
+    });
+  } catch (error) {
+    console.error("Unable to open documentation file.", error);
+    window.alert(t("docs.downloadError"));
+  }
+}
+
 const localizedDocumentationPages = computed(() =>
   documentationPages.map((sourcePage) => {
     const translation =
@@ -272,11 +366,14 @@ function searchableText(
       ]),
       section.callout?.title || "",
       section.callout?.content || "",
-      ...(page.id === "workspaces"
+      ...(page.id === "downloadables"
         ? [
             t("docs.testsDownloadsTitle"),
             t("docs.testsDownloadsDescription"),
-            ...documentationDownloads.map((download) => t(download.label)),
+            ...documentationDownloads.flatMap((download) => [
+              downloadTitle(download),
+              download.fileName,
+            ]),
           ]
         : []),
     ]),
@@ -496,26 +593,38 @@ function pageHasSectionContent(section: DocumentationSection) {
           </section>
 
           <section
-            v-if="activePage.id === 'workspaces'"
-            class="docs-section docs-test-downloads"
+            v-if="activePage.id === 'downloadables'"
+            class="docs-section docs-downloadables"
           >
-            <h2>{{ t("docs.testsDownloadsTitle") }}</h2>
-            <p>{{ t("docs.testsDownloadsDescription") }}</p>
-            <ul>
-              <li
+            <div class="docs-download-grid">
+              <article
                 v-for="download in documentationDownloads"
                 :key="download.fileName"
+                class="docs-download-card"
               >
-                <button
-                  type="button"
-                  class="docs-download-link"
-                  @click="downloadDocumentationFile(download)"
-                >
-                  {{ t(download.label) }}
-                </button>
-                <code>docs/{{ download.fileName }}</code>
-              </li>
-            </ul>
+                <div class="docs-download-card__content">
+                  <strong>{{ downloadTitle(download) }}</strong>
+                  <code>docs/{{ download.fileName }}</code>
+                </div>
+                <div class="docs-download-card__actions">
+                  <button
+                    type="button"
+                    @click="downloadDocumentationFile(download)"
+                  >
+                    <PhDownloadSimple :size="16" aria-hidden="true" />
+                    Download
+                  </button>
+                  <button
+                    type="button"
+                    class="docs-open-copy-button"
+                    @click="openDocumentationFile(download)"
+                  >
+                    <PhFolderOpen :size="16" aria-hidden="true" />
+                    Open copy
+                  </button>
+                </div>
+              </article>
+            </div>
           </section>
 
           <footer class="docs-page-navigation">
@@ -565,29 +674,80 @@ function pageHasSectionContent(section: DocumentationSection) {
 <style scoped>
 @import "../../styles/documentation.css";
 
-.docs-test-downloads ul {
+.docs-download-grid {
   display: grid;
-  gap: 8px;
-  padding-left: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
 }
 
-.docs-test-downloads .docs-download-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent-color, #67bbce);
-  cursor: pointer;
-  font: inherit;
-  text-decoration: none;
+.docs-download-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-input);
 }
 
-.docs-test-downloads .docs-download-link:hover {
-  text-decoration: underline;
+.docs-download-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
-.docs-test-downloads code {
-  margin-left: 8px;
+.docs-download-card__content strong {
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.docs-download-card__content code {
+  overflow: hidden;
   color: var(--text-muted);
   font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docs-download-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.docs-download-card__actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--accent-color);
+  border-radius: 5px;
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.docs-download-card__actions .docs-open-copy-button {
+  border-color: var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.docs-download-card__actions button:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 640px) {
+  .docs-download-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

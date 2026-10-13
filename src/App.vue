@@ -136,6 +136,115 @@ function openCreateRequestModal() {
   isCreateRequestModalOpen.value = true;
 }
 
+function uniqueEnvironmentCopyName(name: string) {
+  const baseName = `${name.trim() || "Imported Environment"} Copy`;
+  let candidate = baseName;
+  let suffix = 2;
+  const existingNames = new Set(
+    globalEnvironments.value.map((environment) =>
+      environment.name.trim().toLowerCase(),
+    ),
+  );
+  while (existingNames.has(candidate.toLowerCase())) {
+    candidate = `${baseName} ${suffix}`;
+    suffix += 1;
+  }
+  return candidate;
+}
+
+async function openDocumentationFileCopy(payload: {
+  fileName: string;
+  contents: string;
+}) {
+  try {
+    const parsed = JSON.parse(payload.contents);
+    const extension = payload.fileName.split(".").pop()?.toLowerCase();
+
+    if (extension === "creq") {
+      const requests = Array.isArray(parsed?.requests)
+        ? parsed.requests
+        : parsed?.request
+          ? [parsed.request]
+          : [];
+      if (!requests.length) {
+        throw new Error("The request example does not contain any requests.");
+      }
+
+      for (const request of requests) {
+        addNewTab({
+          name: request.name || parsed.name || "Example Request",
+          method: request.method || "GET",
+          protocol: request.protocol || "http",
+          workspaceId: activeWorkspaceId.value,
+          protocolConfig: request.protocolConfig
+            ? JSON.parse(JSON.stringify(request.protocolConfig))
+            : undefined,
+          url: request.url || "",
+          queryParams: request.queryParams
+            ? JSON.parse(JSON.stringify(request.queryParams))
+            : [],
+          headerParams: request.headerParams
+            ? JSON.parse(JSON.stringify(request.headerParams))
+            : [],
+          auth: request.auth
+            ? JSON.parse(JSON.stringify(request.auth))
+            : { type: "none" },
+          reqBody: request.body || request.reqBody || "",
+          preRequestScript: request.preRequestScript || "",
+          testScript: request.testScript || "",
+          postRequestScript: request.postRequestScript || "",
+        });
+      }
+      isDocumentationOpen.value = false;
+      return;
+    }
+
+    if (extension === "cwsk") {
+      if (
+        !parsed?.name ||
+        !Array.isArray(parsed.folders) ||
+        !Array.isArray(parsed.requests)
+      ) {
+        throw new Error("The workspace example is invalid.");
+      }
+      await handleWorkspaceImport({
+        ...parsed,
+        environments: Array.isArray(parsed.environments)
+          ? parsed.environments
+          : [],
+        flows: Array.isArray(parsed.flows) ? parsed.flows : [],
+      } as Workspace);
+      isDocumentationOpen.value = false;
+      return;
+    }
+
+    if (extension === "cenv") {
+      if (!parsed || typeof parsed !== "object") {
+        throw new Error("The environment example is invalid.");
+      }
+      const environment = importEnvironment(
+        parsed,
+        uniqueEnvironmentCopyName(parsed.name || "Example Environment"),
+      );
+      if (!environment) {
+        throw new Error("The environment example could not be imported.");
+      }
+      isDocumentationOpen.value = false;
+      openEnvironmentVariables(environment.id);
+      return;
+    }
+
+    throw new Error(`Unsupported documentation file: ${payload.fileName}`);
+  } catch (error) {
+    console.error("Unable to open a documentation example copy.", error);
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to open the selected documentation example.",
+    );
+  }
+}
+
 function handleConfirmCreateRequest(payload: {
   name: string;
   method: import("./types/http").HttpMethod;
@@ -154,6 +263,7 @@ const {
   environments: globalEnvironments,
   activeEnvId: globalActiveEnvId,
   deleteEnvironment,
+  importEnvironment,
 } = useEnvironments();
 const {
   openModal,
@@ -1367,6 +1477,7 @@ watch(
     <DocumentationView
       v-if="isDocumentationOpen"
       @close="isDocumentationOpen = false"
+      @open-documentation-file="openDocumentationFileCopy"
     />
 
     <div v-else class="main-body-container">
