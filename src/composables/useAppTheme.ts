@@ -2,14 +2,21 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import {
+  getThemeColorScheme,
+  isThemeMode,
+  type ThemeColorScheme,
+  type ThemeId,
+  type ThemeMode,
+} from "../utils/themes";
 
-export type ThemeMode = "dark" | "light" | "system";
+export type { ThemeMode } from "../utils/themes";
 
 export function useAppTheme() {
   const themeMode = ref<ThemeMode>("system");
   let systemThemeMedia: MediaQueryList | undefined;
 
-  async function syncWindowBackground(theme: "dark" | "light") {
+  async function syncWindowBackground(theme: ThemeColorScheme) {
     if (!isTauri()) return;
 
     try {
@@ -26,14 +33,16 @@ export function useAppTheme() {
 
   function applyTheme() {
     const prefersLight = systemThemeMedia?.matches ?? false;
-    const theme =
+    const selectedTheme: ThemeId =
       themeMode.value === "system"
         ? prefersLight
-          ? "light"
-          : "dark"
+          ? "light-default"
+          : "dark-default"
         : themeMode.value;
-    document.documentElement.dataset.theme = theme;
-    void syncWindowBackground(theme);
+    const colorScheme = getThemeColorScheme(selectedTheme);
+    document.documentElement.dataset.theme = colorScheme;
+    document.documentElement.dataset.themeName = selectedTheme;
+    void syncWindowBackground(colorScheme);
   }
 
   function setTheme(mode: ThemeMode) {
@@ -48,11 +57,11 @@ export function useAppTheme() {
 
   onMounted(() => {
     const storedTheme = localStorage.getItem("carteiro-theme");
-    if (
-      storedTheme === "dark" ||
-      storedTheme === "light" ||
-      storedTheme === "system"
-    ) {
+    if (storedTheme === "dark") {
+      themeMode.value = "dark-default";
+    } else if (storedTheme === "light") {
+      themeMode.value = "light-default";
+    } else if (isThemeMode(storedTheme)) {
       themeMode.value = storedTheme;
     }
     systemThemeMedia = window.matchMedia("(prefers-color-scheme: light)");

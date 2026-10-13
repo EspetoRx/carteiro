@@ -1,4 +1,4 @@
-import { reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
 
 export type FileSessionKind = "request" | "workspace" | "environment" | "flow";
@@ -21,6 +21,7 @@ export interface FileSessionView {
   hidden: boolean;
   lastActivity: number;
   lastSavedAt: number | null;
+  fileSizeBytes: number | null;
 }
 
 export interface PersistedFileSession {
@@ -82,6 +83,33 @@ interface RegisteredSession {
 const registeredSessions = new Map<string, RegisteredSession>();
 let operationSequence = 0;
 
+function getSerializedFileSize(serialize: () => string, path: string) {
+  try {
+    return new TextEncoder().encode(serialize()).byteLength;
+  } catch (error) {
+    console.error(`Unable to calculate the size of open file ${path}:`, error);
+    return null;
+  }
+}
+
+export const totalOpenFileSizeBytes = computed(() => {
+  const openSessions = fileSessions.value.filter(
+    (view) => !view.hidden && !view.transient,
+  );
+  let total = 0;
+  let openCount = 0;
+
+  for (const view of openSessions) {
+    const session = registeredSessions.get(view.id);
+    if (!session || !(session.isOpen?.() ?? true)) continue;
+    if (view.fileSizeBytes === null) return null;
+    total += view.fileSizeBytes;
+    openCount += 1;
+  }
+
+  return openCount > 0 ? total : null;
+});
+
 function persistFileSessions() {
   try {
     localStorage.setItem(
@@ -123,7 +151,7 @@ function fileKind(path: string): FileSessionKind {
   const extension = path.split(".").pop()?.toLowerCase();
   if (extension === "cwsk") return "workspace";
   if (extension === "cenv") return "environment";
-  if (extension === "cflw") return "flow";
+  if (extension === "cflw" || extension === "cflow") return "flow";
   return "request";
 }
 
@@ -233,6 +261,7 @@ export async function performFileOperation<T>(
       hidden: true,
       lastActivity: Date.now(),
       lastSavedAt: null,
+      fileSizeBytes: null,
     });
     session = {
       view,
@@ -312,6 +341,7 @@ export function registerFileSession(options: {
       hidden: false,
       lastActivity: Date.now(),
       lastSavedAt: null,
+      fileSizeBytes: null,
     });
   Object.assign(view, {
     path: options.path,
@@ -322,6 +352,7 @@ export function registerFileSession(options: {
     transient: false,
     hidden: false,
     lastActivity: Date.now(),
+    fileSizeBytes: getSerializedFileSize(options.serialize, options.path),
   });
 
   const session: RegisteredSession = {
@@ -390,6 +421,10 @@ export function registerFileSession(options: {
   const stop = watch(
     options.source,
     () => {
+      view.fileSizeBytes = getSerializedFileSize(
+        options.serialize,
+        options.path,
+      );
       session.revision += 1;
       view.dirty = true;
       view.lastActivity = Date.now();

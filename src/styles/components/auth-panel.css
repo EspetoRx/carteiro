@@ -77,7 +77,7 @@
 }
 
 .auth-form-group select:focus {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
 }
 
 /* Integração do UrlInput nos campos de Auth */
@@ -89,7 +89,7 @@
 }
 
 .auth-form-group :deep(.url-input-container:focus-within) {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
 }
 
 /* Wrapper para o campo de senha + botão de visibilidade */

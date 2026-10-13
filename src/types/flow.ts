@@ -1,13 +1,15 @@
 /* src/types/flow.ts */
 import type { HttpResponsePayload } from "./http";
-import type { TestRunResult } from "./tests";
+import type { PostRequestScriptResult, TestRunResult } from "./tests";
 
 export interface FlowStep {
   id: string;
   requestId: string;
   delayMs: number;
+  repeat?: number;
   preRequestScript: string;
   testScript: string;
+  postRequestScript?: string;
 }
 
 export interface Flow {
@@ -27,10 +29,12 @@ export interface FlowStepResult {
   error?: string;
   durationMs: number;
   testResult?: TestRunResult;
+  postRequestResult?: PostRequestScriptResult;
 }
 
 export interface FlowRun {
   flowId: string;
+  runId?: string;
   status: "idle" | "running" | "paused" | "completed" | "stopped" | "error";
   currentStepId?: string;
   results: FlowStepResult[];

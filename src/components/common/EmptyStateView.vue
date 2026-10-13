@@ -2,8 +2,16 @@
 <script setup lang="ts">
 import { useI18n } from "../../i18n";
 import { PhPlus, PhFolderOpen } from "@phosphor-icons/vue";
+import { formatShortcut, getShortcutBinding } from "../../utils/shortcuts";
 
 const { t } = useI18n();
+const platform = navigator.platform.toLowerCase().startsWith("mac")
+  ? "macos"
+  : navigator.platform.toLowerCase().startsWith("win")
+    ? "windows"
+    : "linux";
+const shortcut = (id: string) =>
+  formatShortcut(getShortcutBinding(id, platform), platform);
 defineEmits<{
   (e: "new-request"): void;
   (e: "open-request"): void;
@@ -27,14 +35,14 @@ defineEmits<{
             <span><PhPlus :size="18" weight="regular" /></span>
             {{ t("empty.newRequest") }}</span
           >
-          <span class="shortcut-white">Ctrl+N</span>
+          <span class="shortcut-white">{{ shortcut("new-request") }}</span>
         </button>
         <button class="btn-secondary" @click="$emit('open-request')">
           <span class="linha-alinhada">
             <span><PhFolderOpen :size="18" weight="regular" /></span>
             {{ t("empty.openRequest") }}</span
           >
-          <span class="shortcut">Ctrl+O</span>
+          <span class="shortcut">{{ shortcut("open-request") }}</span>
         </button>
       </div>
     </div>

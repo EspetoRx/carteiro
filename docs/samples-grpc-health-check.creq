@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T18:30:00.000Z",
+  "name": "gRPC - Health Check (grpcb.in)",
+  "request": {
+    "name": "gRPC - Health Check (grpcb.in)",
+    "method": "POST",
+    "protocol": "grpc",
+    "url": "https://grpcb.in:9001",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "protocolConfig": {
+      "serviceMethod": "grpc.health.v1.Health/Check",
+      "protoDefinition": "syntax = \"proto3\";\n\npackage grpc.health.v1;\n\nmessage HealthCheckRequest {\n  string service = 1;\n}\n\nmessage HealthCheckResponse {\n  enum ServingStatus {\n    UNKNOWN = 0;\n    SERVING = 1;\n    NOT_SERVING = 2;\n  }\n  ServingStatus status = 1;\n}\n\nservice Health {\n  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);\n}",
+      "requestMessage": "{\n  \"service\": \"\"\n}"
+    },
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

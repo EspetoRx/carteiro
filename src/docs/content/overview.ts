@@ -29,9 +29,9 @@ const page: DocumentationPage = {
       ],
       bullets: [
         "Request Bar: método, URL e envio.",
-        "Request Panel: Params, Headers, Body, Auth, Pre-request e Tests.",
-        "Response Panel: status, duração, headers, body e previews.",
-        "Footer: estado da request, workspace, ambiente, abas e recursos da aplicação.",
+        "Request Panel: Params, Headers, Body, Auth, Script (Pré-requisição ou Pós-resposta) e Tests.",
+        "Response Panel: status, duração, headers, body, previews, Tests e Script Output.",
+        "Dev Tools: Terminal, Performance e Console para logs dos scripts pós-resposta.",
       ],
     },
     {
@@ -42,9 +42,9 @@ const page: DocumentationPage = {
       steps: [
         "Configure URL, método, parâmetros, headers, body e autenticação.",
         "Variáveis {{chave}} são resolvidas pelo ambiente ativo.",
-        "Scripts pre-request executam antes do envio; cookies compatíveis são anexados automaticamente.",
+        "O script Pré-requisição pode preparar variáveis antes do envio; cookies compatíveis são anexados automaticamente.",
         "O backend envia HTTP e devolve status, headers e corpo textual ou bytes preservados.",
-        "Test scripts recebem a resposta; o histórico registra a chamada e o resultado.",
+        "Scripts Pós-resposta e Tests recebem a resposta; logs pós-resposta também aparecem em Dev Tools > Console.",
       ],
     },
     {

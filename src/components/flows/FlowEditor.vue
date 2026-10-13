@@ -61,7 +61,18 @@ watch(
   () => props.flow,
   (newFlow) => {
     if (newFlow) {
-      draggableSteps.value = newFlow.steps ? [...newFlow.steps] : [];
+      draggableSteps.value = newFlow.steps
+        ? newFlow.steps.map((step) => ({
+            ...step,
+            delayMs: Number.isFinite(Number(step.delayMs))
+              ? Math.max(0, Number(step.delayMs))
+              : 0,
+            repeat: Number.isFinite(Number(step.repeat))
+              ? Math.max(1, Math.floor(Number(step.repeat)))
+              : 1,
+            postRequestScript: step.postRequestScript || "",
+          }))
+        : [];
       setRun(newFlow.lastRun || null);
     }
   },
@@ -138,8 +149,26 @@ function handleRequestChange(step: FlowStep) {
     ) {
       step.testScript = selectedReq.testScript;
     }
+    if (
+      selectedReq.postRequestScript &&
+      (!step.postRequestScript || step.postRequestScript.trim() === "")
+    ) {
+      step.postRequestScript = selectedReq.postRequestScript;
+    }
   }
   emit("update:steps", [...draggableSteps.value]);
+}
+
+function updateStepControls() {
+  emit("update:steps", [...draggableSteps.value]);
+}
+
+function normalizeStepControls(step: FlowStep) {
+  const delay = Number(step.delayMs);
+  step.delayMs = Number.isFinite(delay) ? Math.max(0, delay) : 0;
+  const repeat = Number(step.repeat);
+  step.repeat = Number.isFinite(repeat) ? Math.max(1, Math.floor(repeat)) : 1;
+  updateStepControls();
 }
 
 function addStep() {
@@ -151,6 +180,7 @@ function addStep() {
     // Herda os scripts da collection caso existam na primeira requisição
     preRequestScript: firstReq?.preRequestScript || "",
     testScript: firstReq?.testScript || "",
+    postRequestScript: firstReq?.postRequestScript || "",
     repeat: 1,
   };
   draggableSteps.value.push(newStep);
@@ -285,6 +315,7 @@ async function handleExportFlowCustom() {
         ...step,
         preRequestScript: replaceVariablesText(step.preRequestScript),
         testScript: replaceVariablesText(step.testScript),
+        postRequestScript: replaceVariablesText(step.postRequestScript || ""),
       }));
     }
 
@@ -357,7 +388,6 @@ watchEffect(() => {
           Stop
         </button>
       </div>
-
       <button
         class="flow-icon-button"
         aria-label="Export flow"
@@ -497,6 +527,8 @@ watchEffect(() => {
                   type="number"
                   min="0"
                   step="100"
+                  @input="updateStepControls"
+                  @change="normalizeStepControls(step)"
                 />
                 <span>ms</span>
               </label>
@@ -504,11 +536,13 @@ watchEffect(() => {
               <label class="flow-delay-control step-repeat">
                 <span>Repeat</span>
                 <input
-                  v-model.number="(step as any).repeat"
+                  v-model.number="step.repeat"
                   type="number"
                   min="1"
                   step="1"
                   placeholder="1"
+                  @input="updateStepControls"
+                  @change="normalizeStepControls(step)"
                 />
               </label>
             </div>
@@ -523,6 +557,30 @@ watchEffect(() => {
                 >
                   <VueMonacoEditor
                     v-model:value="step.preRequestScript"
+                    language="javascript"
+                    :theme="editorTheme"
+                    :options="{
+                      automaticLayout: true,
+                      minimap: { enabled: false },
+                      fontSize: 12,
+                      lineNumbers: 'on',
+                      scrollBeyondLastLine: false,
+                      tabSize: 2,
+                      insertSpaces: true,
+                      wordWrap: 'on',
+                    }"
+                    @change="emit('update:steps', [...draggableSteps])"
+                  />
+                </div>
+              </div>
+              <div class="script-editor-group" style="margin-top: 8px">
+                <label>Post-response</label>
+                <div
+                  class="editor-wrapper"
+                  style="height: 120px; margin-top: 4px"
+                >
+                  <VueMonacoEditor
+                    v-model:value="step.postRequestScript"
                     language="javascript"
                     :theme="editorTheme"
                     :options="{
@@ -700,6 +758,36 @@ watchEffect(() => {
                   result.testResult.assertions?.filter((a: any) => a.passed)
                     .length || 0
                 }}
+              </div>
+              <div
+                v-if="result.postRequestResult"
+                class="output-post-request"
+              >
+                <strong>Post-response script</strong>
+                <span>
+                  {{ result.postRequestResult.durationMs.toFixed(1) }} ms
+                </span>
+                <div
+                  v-if="result.postRequestResult.error"
+                  class="output-post-request-error"
+                >
+                  {{ result.postRequestResult.error }}
+                </div>
+                <div
+                  v-for="(assertion, index) in result.postRequestResult.assertions"
+                  :key="`${index}-${assertion.name}`"
+                  class="output-post-request-assertion"
+                  :class="{ failed: !assertion.passed }"
+                >
+                  {{ assertion.passed ? "PASS" : "FAIL" }}:
+                  {{ assertion.name }}
+                  <span v-if="assertion.message">
+                    — {{ assertion.message }}
+                  </span>
+                </div>
+                <pre v-if="result.postRequestResult.logs.length">{{
+                  result.postRequestResult.logs.join("\n")
+                }}</pre>
               </div>
               <pre
                 v-if="!isBinaryResponse(result.response)"

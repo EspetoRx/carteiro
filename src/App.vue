@@ -9,9 +9,19 @@ import ExportSidebar from "./components/layout/ExportSidebar.vue";
 import LeftSidebar from "./components/layout/LeftSidebar.vue";
 import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
 import AppStatusBar from "./components/layout/AppStatusBar.vue";
+import TerminalPanel from "./components/layout/TerminalPanel.vue";
 import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
 import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab.vue";
+import SettingsTab from "./components/layout/SettingsTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
+
+// Protocol Panels
+import WebSocketPanel from "./components/protocols/WebSocketPanel.vue";
+import SocketIoPanel from "./components/protocols/SocketIoPanel.vue";
+import GraphQLPanel from "./components/protocols/GraphQLPanel.vue";
+import GrpcPanel from "./components/protocols/GrpcPanel.vue";
+import MqttPanel from "./components/protocols/MqttPanel.vue";
+import EventStreamPanel from "./components/protocols/EventStreamPanel.vue";
 
 // Importações dos modais que estavam faltando na raiz do DOM
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
@@ -23,6 +33,7 @@ import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
 import AutoSavePromptModal from "./components/modals/AutoSavePromptModal.vue";
 import FileAlreadyOpenModal from "./components/modals/FileAlreadyOpenModal.vue";
 import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
+import CreateRequestModal from "./components/modals/CreateRequestModal.vue";
 import AboutModal from "./components/modals/AboutModal.vue";
 import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
 import DocumentationView from "./components/layout/DocumentationView.vue";
@@ -31,6 +42,12 @@ import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n, type Locale } from "./i18n";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import {
+  getShortcutBinding,
+  matchesShortcut,
+  shortcutDefinitions,
+  useShortcuts,
+} from "./utils/shortcuts";
 
 import { useAppState } from "./composables/useAppState";
 import { useEnvironments } from "./composables/useEnvironments";
@@ -51,6 +68,7 @@ import {
   forgetPersistedFileSession,
   pendingFileSessionRecoveries,
   registerFileSession,
+  totalOpenFileSizeBytes,
   unregisterFileSessionsByOwner,
   type PersistedFileSession,
 } from "./composables/useFileSessions";
@@ -93,6 +111,7 @@ const {
   removeHistoryItem,
   history,
   handleSend,
+  runPostRequestScript,
   saveRequestToFile,
   saveMultipleRequestsToFile,
   openRequestFile,
@@ -109,14 +128,170 @@ const {
   activeRun,
 } = useAppState();
 
+const isCreateRequestModalOpen = ref(false);
 const isPasteRequestModalOpen = ref(false);
 const fileRecoveryIssues = ref<PersistedFileSession[]>([]);
+
+function openCreateRequestModal() {
+  isCreateRequestModalOpen.value = true;
+}
+
+function uniqueEnvironmentCopyName(name: string) {
+  const baseName = `${name.trim() || "Imported Environment"} Copy`;
+  let candidate = baseName;
+  let suffix = 2;
+  const existingNames = new Set(
+    globalEnvironments.value.map((environment) =>
+      environment.name.trim().toLowerCase(),
+    ),
+  );
+  while (existingNames.has(candidate.toLowerCase())) {
+    candidate = `${baseName} ${suffix}`;
+    suffix += 1;
+  }
+  return candidate;
+}
+
+async function openDocumentationFileCopy(payload: {
+  fileName: string;
+  contents: string;
+}) {
+  try {
+    const parsed = JSON.parse(payload.contents);
+    const extension = payload.fileName.split(".").pop()?.toLowerCase();
+
+    if (extension === "creq") {
+      const requests = Array.isArray(parsed?.requests)
+        ? parsed.requests
+        : parsed?.request
+          ? [parsed.request]
+          : [];
+      if (!requests.length) {
+        throw new Error("The request example does not contain any requests.");
+      }
+
+      for (const request of requests) {
+        addNewTab({
+          name: request.name || parsed.name || "Example Request",
+          method: request.method || "GET",
+          protocol: request.protocol || "http",
+          workspaceId: activeWorkspaceId.value,
+          protocolConfig: request.protocolConfig
+            ? JSON.parse(JSON.stringify(request.protocolConfig))
+            : undefined,
+          url: request.url || "",
+          queryParams: request.queryParams
+            ? JSON.parse(JSON.stringify(request.queryParams))
+            : [],
+          headerParams: request.headerParams
+            ? JSON.parse(JSON.stringify(request.headerParams))
+            : [],
+          auth: request.auth
+            ? JSON.parse(JSON.stringify(request.auth))
+            : { type: "none" },
+          reqBody: request.body || request.reqBody || "",
+          preRequestScript: request.preRequestScript || "",
+          testScript: request.testScript || "",
+          postRequestScript: request.postRequestScript || "",
+        });
+      }
+      isDocumentationOpen.value = false;
+      return;
+    }
+
+    if (extension === "cwsk") {
+      if (
+        !parsed?.name ||
+        !Array.isArray(parsed.folders) ||
+        !Array.isArray(parsed.requests)
+      ) {
+        throw new Error("The workspace example is invalid.");
+      }
+      await handleWorkspaceImport({
+        ...parsed,
+        environments: Array.isArray(parsed.environments)
+          ? parsed.environments
+          : [],
+        flows: Array.isArray(parsed.flows) ? parsed.flows : [],
+      } as Workspace);
+      isDocumentationOpen.value = false;
+      return;
+    }
+
+    if (extension === "cenv") {
+      if (!parsed || typeof parsed !== "object") {
+        throw new Error("The environment example is invalid.");
+      }
+      const environment = importEnvironment(
+        parsed,
+        uniqueEnvironmentCopyName(parsed.name || "Example Environment"),
+      );
+      if (!environment) {
+        throw new Error("The environment example could not be imported.");
+      }
+      isDocumentationOpen.value = false;
+      openEnvironmentVariables(environment.id);
+      return;
+    }
+
+    if (extension === "cflw" || extension === "cflow") {
+      if (
+        !parsed?.name ||
+        !Array.isArray(parsed.steps) ||
+        !parsed.steps.every((step: unknown) => {
+          if (!step || typeof step !== "object") return false;
+          const candidate = step as { id?: unknown; requestId?: unknown };
+          return typeof candidate.id === "string" && typeof candidate.requestId === "string";
+        })
+      ) {
+        throw new Error("The flow example is invalid.");
+      }
+      const workspace = workspaces.value.find(
+        (item) => item.id === activeWorkspaceId.value,
+      );
+      if (!workspace) throw new Error("No active workspace is available.");
+      const flow: Flow = {
+        ...parsed,
+        id: `flow-example-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: `${parsed.name} (Example)`,
+        updatedAt: Date.now(),
+      };
+      workspace.flows = [...(workspace.flows || []), flow];
+      openFlow(flow.id);
+      isDocumentationOpen.value = false;
+      return;
+    }
+
+    throw new Error(`Unsupported documentation file: ${payload.fileName}`);
+  } catch (error) {
+    console.error("Unable to open a documentation example copy.", error);
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to open the selected documentation example.",
+    );
+  }
+}
+
+function handleConfirmCreateRequest(payload: {
+  name: string;
+  method: import("./types/http").HttpMethod;
+  protocol: import("./types/protocol").ProtocolType;
+}) {
+  addNewTab({
+    name: payload.name,
+    method: payload.method,
+    protocol: payload.protocol,
+    url: "",
+  });
+}
 
 const {
   activeEnvironment,
   environments: globalEnvironments,
   activeEnvId: globalActiveEnvId,
   deleteEnvironment,
+  importEnvironment,
 } = useEnvironments();
 const {
   openModal,
@@ -172,7 +347,14 @@ const {
 
 const { themeMode, setTheme } = useAppTheme();
 const { t, locale, setLocale, nativeMenuLabels } = useI18n();
-const { memoryUsage, cpuUsage, storageUsage, formatBytes } = useSystemMetrics();
+const {
+  memoryUsage,
+  cpuUsage,
+  storageUsage,
+  processId,
+  runtimeSeconds,
+  formatBytes,
+} = useSystemMetrics();
 
 const pendingImportRenames = ref<{
   workspaceName: string;
@@ -332,59 +514,18 @@ const {
 });
 
 let unlistenNativeMenu: UnlistenFn | undefined;
-
-const linuxMenuShortcuts: Record<string, string> = {
-  "ctrl+n": "native-menu:new-request",
-  "ctrl+shift+v": "native-menu:paste-request",
-  "ctrl+w": "native-menu:close-request",
-  "ctrl+alt+w": "native-menu:close-all-requests",
-  "ctrl+o": "native-menu:open-request",
-  "ctrl+s": "native-menu:save-request",
-  "ctrl+shift+s": "native-menu:save-multiple-requests",
-  "ctrl+alt+s": "native-menu:save-to-collection",
-  "ctrl+shift+n": "native-menu:new-workspace",
-  "ctrl+shift+i": "native-menu:import-workspace",
-  "ctrl+shift+]": "native-menu:next-workspace",
-  "ctrl+shift+[": "native-menu:previous-workspace",
-  "ctrl+shift+e": "native-menu:export-workspace",
-  "ctrl+shift+d": "native-menu:delete-workspace",
-  "ctrl+shift+f1": "native-menu:open-documentation",
-  "ctrl+shift+f2": "native-menu:about-carteiro",
-  "ctrl+shift+f3": "native-menu:cookie-manager",
-  "ctrl+alt+n": "native-menu:new-environment",
-  "ctrl+alt+v": "native-menu:add-variable",
-  "ctrl+alt+]": "native-menu:next-environment",
-  "ctrl+alt+[": "native-menu:previous-environment",
-  "ctrl+alt+i": "native-menu:import-environment",
-  "ctrl+alt+e": "native-menu:export-active-environment",
-  "ctrl+alt+backspace": "native-menu:delete-active-environment",
-  "ctrl+alt+f": "native-menu:new-flow",
-  "ctrl+alt+shift+i": "native-menu:import-flow",
-  "ctrl+alt+shift+h": "native-menu:clear-history",
-};
+const { syncNativeShortcuts } = useShortcuts();
 
 function handleLinuxMenuShortcut(event: KeyboardEvent) {
   if (!navigator.platform.toLowerCase().includes("linux") || !event.ctrlKey) {
     return;
   }
-
-  const key =
-    event.code === "BracketRight"
-      ? "]"
-      : event.code === "BracketLeft"
-        ? "["
-        : event.key.toLowerCase();
-  const shortcut = [
-    "ctrl",
-    ...(event.altKey ? ["alt"] : []),
-    ...(event.shiftKey ? ["shift"] : []),
-    key,
-  ].join("+");
-  const menuEvent = linuxMenuShortcuts[shortcut];
-  if (!menuEvent) return;
-
+  const definition = shortcutDefinitions.find((item) =>
+    matchesShortcut(getShortcutBinding(item.id, "linux"), event),
+  );
+  if (!definition) return;
   event.preventDefault();
-  void emit("native-menu", menuEvent).catch((error) => {
+  void emit("native-menu", definition.action).catch((error) => {
     console.error("Unable to run the application menu shortcut.", error);
   });
 }
@@ -478,6 +619,7 @@ function registerRecoveredRequestSession(
         body: tab.reqBody,
         preRequestScript: tab.preRequestScript,
         testScript: tab.testScript,
+        postRequestScript: tab.postRequestScript,
       })),
     serialize: () => {
       const requests = recoveredTabs.map((tab) => ({
@@ -490,6 +632,7 @@ function registerRecoveredRequestSession(
         body: tab.reqBody,
         preRequestScript: tab.preRequestScript || "",
         testScript: tab.testScript || "",
+        postRequestScript: tab.postRequestScript || "",
       }));
       return JSON.stringify(
         requests.length === 1
@@ -580,6 +723,7 @@ async function restorePersistedFileSessions() {
               reqBody: request.body || "",
               preRequestScript: request.preRequestScript || "",
               testScript: request.testScript || "",
+              postRequestScript: request.postRequestScript || "",
             }),
           );
         }
@@ -687,6 +831,16 @@ async function restorePersistedFileSessions() {
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
+const isTerminalOpen = ref(false);
+const activeBottomPanel = ref<"terminal" | "performance" | "console">(
+  "terminal",
+);
+const postRequestConsoleEntries = ref<
+  Array<{ id: string; timestamp: number; requestName: string; message: string }>
+>([]);
+const lastLoggedPostRequestResults = new Map<string, object>();
+const loggedFlowResults = new WeakSet<object>();
+const observedFlowRunIds = new Set<string>();
 const isAlertModalOpen = ref(false);
 const isPanelsHorizontal = ref(false);
 const isCompactViewport = ref(
@@ -694,6 +848,240 @@ const isCompactViewport = ref(
 );
 const alertMessage = ref("");
 const alertTitle = ref("");
+
+function toggleBottomPanel(view: "terminal" | "performance" | "console") {
+  if (isTerminalOpen.value && activeBottomPanel.value === view) {
+    isTerminalOpen.value = false;
+    return;
+  }
+  activeBottomPanel.value = view;
+  isTerminalOpen.value = true;
+}
+
+function toggleDevToolsPanel() {
+  isTerminalOpen.value = !isTerminalOpen.value;
+}
+
+function clearPostRequestConsole() {
+  postRequestConsoleEntries.value = [];
+}
+
+watch(
+  tabs,
+  (currentTabs) => {
+    for (const tab of currentTabs) {
+      const result = tab.postRequestResult;
+      if (!result || lastLoggedPostRequestResults.get(tab.id) === result) {
+        continue;
+      }
+      lastLoggedPostRequestResults.set(tab.id, result);
+      for (const message of result.logs) {
+        postRequestConsoleEntries.value.push({
+          id: `${tab.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: Date.now(),
+          requestName: tab.name || tab.url || t("status.tab"),
+          message,
+        });
+      }
+    }
+  },
+  { deep: true },
+);
+
+watch(
+  activeRun,
+  (run) => {
+    if (!run) return;
+
+    if (
+      run.runId &&
+      (run.status === "running" || run.status === "paused")
+    ) {
+      observedFlowRunIds.add(run.runId);
+    }
+    if (!run.runId || !observedFlowRunIds.has(run.runId)) return;
+
+    for (const result of run.results) {
+      if (loggedFlowResults.has(result)) continue;
+      loggedFlowResults.add(result);
+
+      const workspace = workspaces.value.find((item) =>
+        item.flows?.some((flow) => flow.id === run.flowId),
+      );
+      const flow = workspace?.flows?.find((item) => item.id === run.flowId);
+      const request = workspace?.requests.find(
+        (item) => item.id === result.requestId,
+      );
+      const logs = result.postRequestResult?.logs || [];
+      for (const message of logs) {
+        postRequestConsoleEntries.value.push({
+          id: `${run.flowId}-${result.stepId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: Date.now(),
+          requestName: `${flow?.name || "Flow"} · ${request?.name || result.stepId}`,
+          message,
+        });
+      }
+    }
+    if (run.status === "completed" || run.status === "stopped") {
+      observedFlowRunIds.delete(run.runId);
+    }
+  },
+  { deep: true, flush: "sync" },
+);
+
+const DEFAULT_PANELS_SPLIT = 50;
+
+function getStoredPanelsSplit(key: string): number {
+  if (typeof window === "undefined") return DEFAULT_PANELS_SPLIT;
+  try {
+    const stored = localStorage.getItem(key);
+    const parsed = stored ? parseFloat(stored) : NaN;
+    return Number.isFinite(parsed) && parsed >= 15 && parsed <= 85
+      ? parsed
+      : DEFAULT_PANELS_SPLIT;
+  } catch {
+    return DEFAULT_PANELS_SPLIT;
+  }
+}
+
+const panelsSplitVertical = ref(
+  getStoredPanelsSplit("carteiro:panels-split-vertical"),
+);
+const panelsSplitHorizontal = ref(
+  getStoredPanelsSplit("carteiro:panels-split-horizontal"),
+);
+const isPanelsResizing = ref(false);
+const panelsContainer = ref<HTMLElement | null>(null);
+
+const panelsSplitStyle = computed(() => {
+  if (isCompactViewport.value) return {};
+  if (isPanelsHorizontal.value) {
+    return {
+      "--panels-split-horizontal": `${panelsSplitHorizontal.value}%`,
+    };
+  }
+  return {
+    "--panels-split-vertical": `${panelsSplitVertical.value}%`,
+  };
+});
+
+function onPanelsPointerMove(event: PointerEvent) {
+  if (!isPanelsResizing.value || !panelsContainer.value) return;
+
+  const rect = panelsContainer.value.getBoundingClientRect();
+  if (isPanelsHorizontal.value) {
+    if (rect.width <= 0) return;
+    const relativeX = event.clientX - rect.left;
+    const percent = (relativeX / rect.width) * 100;
+    const minPercent = Math.max((140 / rect.width) * 100, 15);
+    const maxPercent = Math.min(100 - (140 / rect.width) * 100, 85);
+    panelsSplitHorizontal.value = Math.min(
+      maxPercent,
+      Math.max(minPercent, percent),
+    );
+  } else {
+    if (rect.height <= 0) return;
+    const relativeY = event.clientY - rect.top;
+    const percent = (relativeY / rect.height) * 100;
+    const minPercent = Math.max((90 / rect.height) * 100, 15);
+    const maxPercent = Math.min(100 - (90 / rect.height) * 100, 85);
+    panelsSplitVertical.value = Math.min(
+      maxPercent,
+      Math.max(minPercent, percent),
+    );
+  }
+}
+
+function stopPanelsResizing() {
+  if (!isPanelsResizing.value) return;
+  isPanelsResizing.value = false;
+  window.removeEventListener("pointermove", onPanelsPointerMove);
+  window.removeEventListener("pointerup", stopPanelsResizing);
+  window.removeEventListener("pointercancel", stopPanelsResizing);
+
+  try {
+    if (isPanelsHorizontal.value) {
+      localStorage.setItem(
+        "carteiro:panels-split-horizontal",
+        String(panelsSplitHorizontal.value),
+      );
+    } else {
+      localStorage.setItem(
+        "carteiro:panels-split-vertical",
+        String(panelsSplitVertical.value),
+      );
+    }
+  } catch {
+    // Ignore localStorage errors
+  }
+  document.body.style.removeProperty("cursor");
+  document.body.style.removeProperty("user-select");
+}
+
+function startPanelsResizing(event: PointerEvent) {
+  if (event.button !== 0 || !panelsContainer.value) return;
+  event.preventDefault();
+  isPanelsResizing.value = true;
+  document.body.style.cursor = isPanelsHorizontal.value
+    ? "col-resize"
+    : "row-resize";
+  document.body.style.userSelect = "none";
+  window.addEventListener("pointermove", onPanelsPointerMove);
+  window.addEventListener("pointerup", stopPanelsResizing);
+  window.addEventListener("pointercancel", stopPanelsResizing);
+}
+
+function handlePanelsResizeKeydown(event: KeyboardEvent) {
+  if (isPanelsHorizontal.value) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const delta = event.key === "ArrowRight" ? 2 : -2;
+    panelsSplitHorizontal.value = Math.min(
+      85,
+      Math.max(15, panelsSplitHorizontal.value + delta),
+    );
+    try {
+      localStorage.setItem(
+        "carteiro:panels-split-horizontal",
+        String(panelsSplitHorizontal.value),
+      );
+    } catch {}
+  } else {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    const delta = event.key === "ArrowDown" ? 2 : -2;
+    panelsSplitVertical.value = Math.min(
+      85,
+      Math.max(15, panelsSplitVertical.value + delta),
+    );
+    try {
+      localStorage.setItem(
+        "carteiro:panels-split-vertical",
+        String(panelsSplitVertical.value),
+      );
+    } catch {}
+  }
+}
+
+function resetPanelsSplit() {
+  if (isPanelsHorizontal.value) {
+    panelsSplitHorizontal.value = DEFAULT_PANELS_SPLIT;
+    try {
+      localStorage.setItem(
+        "carteiro:panels-split-horizontal",
+        String(DEFAULT_PANELS_SPLIT),
+      );
+    } catch {}
+  } else {
+    panelsSplitVertical.value = DEFAULT_PANELS_SPLIT;
+    try {
+      localStorage.setItem(
+        "carteiro:panels-split-vertical",
+        String(DEFAULT_PANELS_SPLIT),
+      );
+    } catch {}
+  }
+}
 
 const requestStatus = computed(() => {
   if (activeRun.value) {
@@ -738,12 +1126,19 @@ function executeDeleteWorkspace() {
 
 function executeCreateWorkspace(name: string) {
   if (!handleCreateWorkspace(name)) return;
-  addNewTab({ workspaceId: activeWorkspaceId.value });
-  isCreateWorkspaceModalOpen.value = false; // Fecha o modal após criar
+  isCreateWorkspaceModalOpen.value = false;
+  openCreateRequestModal();
 }
 
 function openAbout() {
   isAboutOpen.value = true;
+}
+
+function openSettingsTab() {
+  addNewTab({
+    name: t("settings.title"),
+    isSettings: true,
+  });
 }
 
 function openEnvironmentVariables(environmentId: string) {
@@ -807,12 +1202,13 @@ onMounted(async () => {
   window.addEventListener("keydown", handleLinuxMenuShortcut);
   window.addEventListener("resize", closeSidebarOnCompactViewport);
   closeSidebarOnCompactViewport();
+  await syncNativeShortcuts();
 
   try {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
       switch (event.payload) {
         case "native-menu:new-request":
-          addNewTab();
+          openCreateRequestModal();
           break;
         case "native-menu:paste-request":
           isPasteRequestModalOpen.value = true;
@@ -874,6 +1270,9 @@ onMounted(async () => {
         case "native-menu:open-documentation":
           isDocumentationOpen.value = true;
           break;
+        case "native-menu:open-settings":
+          openSettingsTab();
+          break;
         case "native-menu:new-environment":
           openModal("create");
           break;
@@ -896,13 +1295,16 @@ onMounted(async () => {
           openDeleteActive();
           break;
         case "native-menu:theme-dark":
-          setTheme("dark");
+          setTheme("dark-default");
           break;
         case "native-menu:theme-light":
-          setTheme("light");
+          setTheme("light-default");
           break;
         case "native-menu:theme-system":
           setTheme("system");
+          break;
+        case "native-menu:toggle-terminal":
+          toggleBottomPanel("terminal");
           break;
         case "native-menu:new-flow":
           createFlow();
@@ -945,6 +1347,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  stopPanelsResizing();
   window.removeEventListener("keydown", handleLinuxMenuShortcut);
   window.removeEventListener("resize", closeSidebarOnCompactViewport);
   unlistenNativeMenu?.();
@@ -1065,7 +1468,7 @@ watch(
       @select-history="onSelectHistory"
       @delete-history="removeHistoryItem"
       @clear-history="clearHistory"
-      @new-tab="addNewTab()"
+      @new-tab="openCreateRequestModal()"
       @paste-request="isPasteRequestModalOpen = true"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
@@ -1074,10 +1477,15 @@ watch(
       @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
       :current-url="activeTab?.url || ''"
+      :terminal-open="
+        isTerminalOpen && activeBottomPanel === 'terminal'
+      "
       @cookie-manager="isCookieManagerOpen = true"
       @documentation="isDocumentationOpen = true"
+      @settings="openSettingsTab"
       @about="openAbout"
       @set-theme="setTheme"
+      @toggle-terminal="toggleBottomPanel('terminal')"
       @create-workspace="isCreateWorkspaceModalOpen = true"
       @select-workspace="activeWorkspaceId = $event"
       @import-workspace="triggerImportFromHeader"
@@ -1097,6 +1505,7 @@ watch(
     <DocumentationView
       v-if="isDocumentationOpen"
       @close="isDocumentationOpen = false"
+      @open-documentation-file="openDocumentationFileCopy"
     />
 
     <div v-else class="main-body-container">
@@ -1154,21 +1563,27 @@ watch(
           "
           @save-to-collection="handleSaveTabToCollection"
           @duplicate-tab="duplicateTab"
-          @add="addNewTab()"
+          @add="openCreateRequestModal()"
           @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
           @rename="({ id, name }) => renameTab(id, name)"
         />
 
         <EmptyStateView
           v-if="tabs.length === 0 || !activeTab"
-          @new-request="addNewTab()"
+          @new-request="openCreateRequestModal()"
           @open-request="openRequestFile(openRequestFromFile, true)"
         />
 
         <div v-else class="workspace-wrapper">
           <main class="main-content">
+            <SettingsTab
+              v-if="activeTab.isSettings"
+              :theme-mode="themeMode"
+              @set-theme="setTheme"
+            />
+
             <EnvironmentVariablesTab
-              v-if="activeTab.environmentId"
+              v-else-if="activeTab.environmentId"
               :environments="globalEnvironments"
               :environment-id="activeTab.environmentId"
             />
@@ -1181,6 +1596,49 @@ watch(
               :initial-flow-id="activeTab.flowId"
             />
 
+            <!-- Realtime & RPC Protocols -->
+            <WebSocketPanel
+              v-else-if="activeTab.protocol === 'websocket'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <SocketIoPanel
+              v-else-if="activeTab.protocol === 'socketio'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <GraphQLPanel
+              v-else-if="activeTab.protocol === 'graphql'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <GrpcPanel
+              v-else-if="activeTab.protocol === 'grpc'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <MqttPanel
+              v-else-if="activeTab.protocol === 'mqtt'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <EventStreamPanel
+              v-else-if="activeTab.protocol === 'eventstream'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
             <template v-else>
               <RequestBar
                 v-model:method="activeTab.method"
@@ -1191,10 +1649,13 @@ watch(
               />
 
               <div
+                ref="panelsContainer"
                 class="request-response-panels"
                 :class="{
                   'request-response-panels--horizontal': isPanelsHorizontal,
+                  'is-resizing': isPanelsResizing,
                 }"
+                :style="panelsSplitStyle"
               >
                 <RequestPanel
                   :key="activeTab.id"
@@ -1204,27 +1665,62 @@ watch(
                   v-model:auth="activeTab.auth"
                   v-model:preRequestScript="activeTab.preRequestScript"
                   v-model:testScript="activeTab.testScript"
+                  v-model:postRequestScript="activeTab.postRequestScript"
                   :method="activeTab.method"
                   :url="activeTab.url"
+                  :response="activeTab.response"
+                  :loading="activeTab.loading"
                   :env-variables="activeEnvVariables"
                   :test-result="activeTab.testResult"
                   :horizontal-layout="isPanelsHorizontal"
                   :show-layout-toggle="!isCompactViewport"
                   @cookie-manager="isCookieManagerOpen = true"
+                  @run-post-request-script="
+                    runPostRequestScript(activeTab)
+                  "
                   @toggle-panel-layout="isPanelsHorizontal = !isPanelsHorizontal"
                 />
+                <div
+                  v-if="!isCompactViewport"
+                  class="panels-resize-handle"
+                  :class="[
+                    isPanelsHorizontal
+                      ? 'panels-resize-handle--vertical'
+                      : 'panels-resize-handle--horizontal',
+                    { 'is-resizing': isPanelsResizing },
+                  ]"
+                  role="separator"
+                  :aria-orientation="
+                    isPanelsHorizontal ? 'vertical' : 'horizontal'
+                  "
+                  :aria-label="t('layout.resizePanels')"
+                  :aria-valuenow="
+                    Math.round(
+                      isPanelsHorizontal
+                        ? panelsSplitHorizontal
+                        : panelsSplitVertical,
+                    )
+                  "
+                  aria-valuemin="15"
+                  aria-valuemax="85"
+                  tabindex="0"
+                  @pointerdown="startPanelsResizing"
+                  @keydown="handlePanelsResizeKeydown"
+                  @dblclick="resetPanelsSplit"
+                ></div>
                 <ResponsePanel
                   class="flex-response-panel"
                   :response="activeTab.response"
                   :error="activeTab.errorMsg"
                   :test-result="activeTab.testResult"
+                  :post-request-result="activeTab.postRequestResult"
                 />
               </div>
             </template>
           </main>
 
           <ExportSidebar
-            v-if="!activeTab.environmentId"
+            v-if="!activeTab.environmentId && !activeTab.isSettings"
             :tab="activeTab"
             :flow="activeFlowCode?.flow"
             :flow-requests="activeFlowCode?.requests"
@@ -1237,6 +1733,22 @@ watch(
       </div>
     </div>
 
+    <TerminalPanel
+      :is-open="isTerminalOpen"
+      :active-view="activeBottomPanel"
+      :console-entries="postRequestConsoleEntries"
+      :memory-usage="memoryUsage"
+      :cpu-usage="cpuUsage"
+      :storage-usage="storageUsage"
+      :process-id="processId"
+      :runtime-seconds="runtimeSeconds"
+      :open-files-size="totalOpenFileSizeBytes"
+      :format-bytes="formatBytes"
+      @select-view="activeBottomPanel = $event"
+      @clear-console="clearPostRequestConsole"
+      @toggle="isTerminalOpen = false"
+    />
+
     <AppStatusBar
       :theme-mode="themeMode"
       @set-theme="setTheme"
@@ -1248,11 +1760,9 @@ watch(
       :active-env-id="globalActiveEnvId"
       @select-env="selectEnvironment"
       :tab-count="tabs.length"
-      :memory-usage="memoryUsage"
-      :cpu-usage="cpuUsage"
-      :storage-usage="storageUsage"
-      :format-bytes="formatBytes"
+      :dev-tools-open="isTerminalOpen"
       @select-workspace="activeWorkspaceId = $event"
+      @toggle-dev-tools="toggleDevToolsPanel"
     />
 
     <!-- Insira este bloco logo antes do último </div> do template principal -->
@@ -1338,6 +1848,12 @@ watch(
       :is-open="isPasteRequestModalOpen"
       @close="isPasteRequestModalOpen = false"
       @import="openPastedRequest"
+    />
+
+    <CreateRequestModal
+      :is-open="isCreateRequestModalOpen"
+      @close="isCreateRequestModalOpen = false"
+      @confirm="handleConfirmCreateRequest"
     />
 
     <WindowResizeHandles />

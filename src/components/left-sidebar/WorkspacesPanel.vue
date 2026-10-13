@@ -3,6 +3,7 @@
 import { computed, ref, watch } from "vue";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import type { HttpMethod } from "../../types/http";
+import type { ProtocolType } from "../../types/protocol";
 import type { Tab } from "../../types/tab";
 import WorkspaceFolder from "./workspaces/WorkspaceFolder.vue";
 import WorkspaceItem from "./workspaces/WorkspaceItem.vue";
@@ -60,6 +61,7 @@ const emit = defineEmits<{
       folderId: string | null;
       name: string;
       method: HttpMethod;
+      protocol?: ProtocolType;
     },
   ): void;
   (e: "open-request", req: SavedRequest): void;
@@ -82,6 +84,7 @@ const {
   showNewRequestInput,
   newRequestName,
   newRequestMethod,
+  newRequestProtocol,
   showNewFolderInput,
   newFolderName,
   folderToDelete,
@@ -412,6 +415,7 @@ watch(
       :show-new-request-input="showNewRequestInput"
       :show-new-folder-input="showNewFolderInput"
       v-model:new-request-method="newRequestMethod"
+      v-model:new-request-protocol="newRequestProtocol"
       v-model:new-request-name="newRequestName"
       v-model:new-folder-name="newFolderName"
       @confirm-delete-folder="confirmDeleteFolder"

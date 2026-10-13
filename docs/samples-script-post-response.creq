@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-12T21:45:00.000Z",
+  "name": "Script - Validar resposta publica",
+  "request": {
+    "name": "Script - Validar resposta publica",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts/1",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": "const post = response.json();\n\nassert(response.status === 200, \"HTTP status is 200\");\nassert(post.id === 1, \"Post ID is 1\");\nassert(typeof post.title === \"string\" && post.title.length > 0, \"Post has a title\");\n\nct.env.set(\"lastPostTitle\", post.title);\nconsole.log(\"Saved post title to the active environment:\", post.title);"
+  }
+}

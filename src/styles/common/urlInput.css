@@ -12,7 +12,7 @@
 }
 
 .url-input-container:focus-within {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
   background: var(--bg-dark, #1e1e1e);
 }
 

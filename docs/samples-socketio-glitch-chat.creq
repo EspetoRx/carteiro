@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-12T00:00:00.000Z",
+  "name": "Socket.IO - verified public chat / typing start",
+  "request": {
+    "name": "Socket.IO - Simple Glitch chat",
+    "method": "GET",
+    "protocol": "socketio",
+    "url": "https://socketio-realtime-chat-2523447915c9.herokuapp.com",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": { "type": "none" },
+    "body": "",
+    "protocolConfig": {
+      "event": "typing:start",
+      "message": "{\"room\":\"carteiro-public\"}"
+    },
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

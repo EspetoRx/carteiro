@@ -53,14 +53,14 @@ export function useFlowFileHandler() {
     }
   }
 
-  // Abre o seletor de .cflw e devolve o flow lido, ou null se cancelado/inválido.
+  // Abre os formatos .cflw e .cflow e devolve o flow lido, ou null se cancelado/inválido.
   async function importFlowFile(): Promise<{
     flow: Flow;
     path: string;
     autoSave: boolean;
   } | null> {
     try {
-      const picked = await pickTextFile("cflw");
+      const picked = await pickTextFile(["cflw", "cflow"]);
       if (!picked) return null;
       if (rejectIfFileAlreadyOpen(picked.path)) return null;
 

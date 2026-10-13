@@ -6,10 +6,16 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { HistoryItem } from "../../types/sidebar";
 import { useI18n, type Locale } from "../../i18n";
 import {
+  systemThemeOption,
+  themeGroups,
+  type ThemeMode,
+} from "../../utils/themes";
+import {
   PhCookie,
   PhExport,
   PhFile,
   PhFileDoc,
+  PhGear,
   PhInfo,
   PhPlus,
   PhPower,
@@ -40,8 +46,10 @@ import {
   PhBookmarkSimple,
   PhCaretDown,
   PhCaretRight,
+  PhTerminal,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
+import { formatShortcut, getShortcutBinding } from "../../utils/shortcuts";
 
 const { t, locale, locales, setLocale } = useI18n();
 const isLanguageOpen = ref(false);
@@ -52,11 +60,15 @@ const platform = (() => {
   return "linux";
 })();
 
+function shortcut(id: string) {
+  return formatShortcut(getShortcutBinding(id, platform), platform);
+}
+
 const props = withDefaults(
   defineProps<{
     tabCount?: number;
     canSaveToCollection?: boolean;
-    themeMode?: "dark" | "light" | "system";
+    themeMode?: ThemeMode;
     workspaces?: Array<{ id: string; name: string }>;
     activeWorkspaceId?: string;
     environments?: Array<{ id: string; name: string }>;
@@ -64,6 +76,7 @@ const props = withDefaults(
     flows?: Array<{ id: string; name: string }>;
     history?: HistoryItem[];
     currentUrl?: string;
+    terminalOpen?: boolean;
   }>(),
   {
     tabCount: 1,
@@ -75,6 +88,7 @@ const props = withDefaults(
     activeEnvId: "",
     flows: () => [],
     history: () => [],
+    terminalOpen: false,
   },
 );
 
@@ -89,8 +103,10 @@ const emit = defineEmits<{
   (e: "save-to-collection"): void;
   (e: "cookie-manager"): void;
   (e: "documentation"): void;
+  (e: "settings"): void;
   (e: "about"): void;
-  (e: "set-theme", mode: "dark" | "light" | "system"): void;
+  (e: "set-theme", mode: ThemeMode): void;
+  (e: "toggle-terminal"): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace"): void;
   (e: "import-workspace"): void;
@@ -123,6 +139,7 @@ const openMenu = ref<string | null>(null);
 const isAppearanceOpen = ref(false);
 const openEnvSubmenu = ref<string | null>(null);
 const isMaximized = ref(false);
+const isFullscreen = ref(false);
 let isChangingWindowSize = false;
 
 function toggleEnvSubmenu(name: string) {
@@ -207,7 +224,7 @@ function handleLocale(code: Locale) {
   closeMenus();
 }
 
-function handleTheme(mode: "dark" | "light" | "system") {
+function handleTheme(mode: ThemeMode) {
   emit("set-theme", mode);
   closeMenus();
 }
@@ -225,11 +242,14 @@ function historyEntryTitle(item: HistoryItem) {
 async function toggleFullScreen() {
   try {
     const appWindow = getCurrentWindow();
-    await appWindow.setFullscreen(!(await appWindow.isFullscreen()));
+    const shouldEnterFullscreen = !(await appWindow.isFullscreen());
+    await appWindow.setFullscreen(shouldEnterFullscreen);
+    isFullscreen.value = shouldEnterFullscreen;
   } catch {
     if (typeof document === "undefined") return;
     if (document.fullscreenElement) await document.exitFullscreen?.();
     else await document.documentElement.requestFullscreen?.();
+    isFullscreen.value = Boolean(document.fullscreenElement);
   }
 }
 
@@ -266,6 +286,11 @@ async function toggleMaximizeWindow() {
   } finally {
     isChangingWindowSize = false;
   }
+}
+
+async function toggleWindowControl() {
+  if (platform === "macos") await toggleFullScreen();
+  else await toggleMaximizeWindow();
 }
 
 async function closeWindow() {
@@ -325,7 +350,7 @@ onUnmounted(() => {
           >
             <span class="menu-icon"><PhInfo :size="18"></PhInfo></span>
             <span>{{ t("app.about") }}</span>
-            <span class="menu-shortcut">Cmd/Ctrl+Shift+F2</span>
+            <span class="menu-shortcut">{{ shortcut("about-carteiro") }}</span>
           </button>
           <button
             class="dropdown-item"
@@ -334,7 +359,17 @@ onUnmounted(() => {
           >
             <span class="menu-icon"><PhFileDoc :size="18"></PhFileDoc></span>
             <span>{{ t("app.documentation") }}</span>
-            <span class="menu-shortcut">Cmd/Ctrl+Shift+F1</span>
+            <span class="menu-shortcut">{{ shortcut("open-documentation") }}</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <button
+            class="dropdown-item"
+            type="button"
+            @click="run(() => emit('settings'))"
+          >
+            <span class="menu-icon"><PhGear :size="18"></PhGear></span>
+            <span>{{ t("app.settings") }}</span>
+            <span class="menu-shortcut">{{ shortcut("open-settings") }}</span>
           </button>
           <div class="dropdown-divider"></div>
           <button
@@ -368,7 +403,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("file.newRequest") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+N</span>
+              <span class="menu-shortcut">{{ shortcut("new-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -377,7 +412,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhBracketsCurly :size="18"></PhBracketsCurly></span>
               <span>{{ t("file.pasteRequest") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+V</span>
+              <span class="menu-shortcut">{{ shortcut("paste-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -387,7 +422,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhX :size="18"></PhX></span>
               <span>{{ t("file.closeRequest") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+W</span>
+              <span class="menu-shortcut">{{ shortcut("close-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -397,7 +432,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhXCircle :size="18"></PhXCircle></span>
               <span>{{ t("file.closeAll") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+W</span>
+              <span class="menu-shortcut">{{ shortcut("close-all-requests") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -407,7 +442,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhFile :size="18"></PhFile></span>
               <span>{{ t("file.open") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+O</span>
+              <span class="menu-shortcut">{{ shortcut("open-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -416,7 +451,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhExport :size="18"></PhExport></span>
               <span>{{ t("file.save") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+S</span>
+              <span class="menu-shortcut">{{ shortcut("save-request") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -426,7 +461,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhFiles :size="18"></PhFiles></span>
               <span>{{ t("file.saveMultiple") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+S</span>
+              <span class="menu-shortcut">{{ shortcut("save-multiple-requests") }}</span>
             </button>
             <button
               v-if="canSaveToCollection"
@@ -436,7 +471,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhBookmarkSimple :size="18" /></span>
               <span>{{ t("file.saveToCollection") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+S</span>
+              <span class="menu-shortcut">{{ shortcut("save-to-collection") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -446,7 +481,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhCookie :size="18"></PhCookie></span>
               <span>{{ t("cookies.open") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+F3</span>
+              <span class="menu-shortcut">{{ shortcut("cookie-manager") }}</span>
             </button>
           </div>
         </div>
@@ -470,7 +505,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("ws.new") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+N</span>
+              <span class="menu-shortcut">{{ shortcut("new-workspace") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -481,7 +516,7 @@ onUnmounted(() => {
                 ><PhDownloadSimple :size="18"></PhDownloadSimple
               ></span>
               <span>{{ t("ws.import") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+I</span>
+              <span class="menu-shortcut">{{ shortcut("import-workspace") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -492,7 +527,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhArrowDown :size="18" /></span>
               <span>{{ t("ws.next") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+]</span>
+              <span class="menu-shortcut">{{ shortcut("next-workspace") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -502,7 +537,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhArrowUp :size="18" /></span>
               <span>{{ t("ws.previous") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+[</span>
+              <span class="menu-shortcut">{{ shortcut("previous-workspace") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -512,7 +547,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhExport :size="18" /></span>
               <span>{{ t("ws.export") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+E</span>
+              <span class="menu-shortcut">{{ shortcut("export-workspace") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -560,7 +595,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhTrashSimple :size="18" /></span>
               <span>{{ t("ws.delete") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Shift+D</span>
+              <span class="menu-shortcut">{{ shortcut("delete-workspace") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -623,7 +658,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("env.new") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+N</span>
+              <span class="menu-shortcut">{{ shortcut("new-environment") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -635,7 +670,7 @@ onUnmounted(() => {
                 ><PhBracketsCurly :size="18"></PhBracketsCurly
               ></span>
               <span>{{ t("env.addVariable") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+V</span>
+              <span class="menu-shortcut">{{ shortcut("add-variable") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -648,7 +683,7 @@ onUnmounted(() => {
                 ><PhArrowDown :size="18"></PhArrowDown
               ></span>
               <span>{{ t("env.next") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+]</span>
+              <span class="menu-shortcut">{{ shortcut("next-environment") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -658,7 +693,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhArrowUp :size="18"></PhArrowUp></span>
               <span>{{ t("env.previous") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+[</span>
+              <span class="menu-shortcut">{{ shortcut("previous-environment") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -670,7 +705,7 @@ onUnmounted(() => {
                 ><PhDownloadSimple :size="18"></PhDownloadSimple
               ></span>
               <span>{{ t("env.import") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+I</span>
+              <span class="menu-shortcut">{{ shortcut("import-environment") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -680,7 +715,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhExport :size="18"></PhExport></span>
               <span>{{ t("env.exportActive") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+E</span>
+              <span class="menu-shortcut">{{ shortcut("export-active-environment") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -725,7 +760,7 @@ onUnmounted(() => {
                 ><PhTrashSimple :size="18"></PhTrashSimple
               ></span>
               <span>{{ t("env.deleteActive") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+⌫</span>
+              <span class="menu-shortcut">{{ shortcut("delete-active-environment") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -782,7 +817,7 @@ onUnmounted(() => {
             >
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("flow.new") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+F</span>
+              <span class="menu-shortcut">{{ shortcut("new-flow") }}</span>
             </button>
             <button
               class="dropdown-item"
@@ -793,7 +828,7 @@ onUnmounted(() => {
                 ><PhDownloadSimple :size="18"></PhDownloadSimple
               ></span>
               <span>{{ t("flow.import") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+I</span>
+              <span class="menu-shortcut">{{ shortcut("import-flow") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <div class="dropdown-submenu">
@@ -890,7 +925,7 @@ onUnmounted(() => {
                 ><PhTrashSimple :size="18"></PhTrashSimple
               ></span>
               <span>{{ t("history.clear") }}</span>
-              <span class="menu-shortcut">Cmd/Ctrl+Alt+Shift+H</span>
+              <span class="menu-shortcut">{{ shortcut("clear-history") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <div
@@ -953,6 +988,15 @@ onUnmounted(() => {
               <span>{{ t("view.fullScreen") }}</span>
               <span class="menu-shortcut">Ctrl/Cmd+Enter</span>
             </button>
+            <button
+              class="dropdown-item"
+              :class="{ selected: terminalOpen }"
+              type="button"
+              @click="run(() => emit('toggle-terminal'))"
+            >
+              <span class="menu-icon"><PhTerminal :size="18" /></span>
+              <span>{{ t("view.terminal") }}</span>
+            </button>
             <div class="dropdown-submenu">
               <button
                 class="dropdown-submenu-toggle"
@@ -969,35 +1013,37 @@ onUnmounted(() => {
                   <PhCaretRight v-else :size="14" aria-hidden="true" />
                 </span>
               </button>
-              <div v-if="isAppearanceOpen" class="dropdown-submenu-options">
+              <div
+                v-if="isAppearanceOpen"
+                class="dropdown-submenu-options appearance-theme-options"
+              >
+                <div v-for="group in themeGroups" :key="group.scheme">
+                  <div class="appearance-theme-group">{{ group.label }}</div>
+                  <button
+                    v-for="option in group.options"
+                    :key="option.id"
+                    class="dropdown-item"
+                    type="button"
+                    :class="{ selected: themeMode === option.id }"
+                    @click="handleTheme(option.id)"
+                  >
+                    <span class="menu-icon">
+                      <PhSun v-if="group.scheme === 'light'" :size="18" />
+                      <PhMoon v-else :size="18" />
+                    </span>
+                    <span>{{ option.label }}</span>
+                  </button>
+                </div>
                 <button
                   class="dropdown-item"
                   type="button"
-                  :class="{ selected: themeMode === 'dark' }"
-                  @click="handleTheme('dark')"
-                >
-                  <span class="menu-icon"><PhMoon :size="18"></PhMoon></span>
-                  <span>{{ t("view.dark") }}</span>
-                </button>
-                <button
-                  class="dropdown-item"
-                  type="button"
-                  :class="{ selected: themeMode === 'light' }"
-                  @click="handleTheme('light')"
-                >
-                  <span class="menu-icon"><PhSun :size="18"></PhSun></span>
-                  <span>{{ t("view.light") }}</span>
-                </button>
-                <button
-                  class="dropdown-item"
-                  type="button"
-                  :class="{ selected: themeMode === 'system' }"
-                  @click="handleTheme('system')"
+                  :class="{ selected: themeMode === systemThemeOption.id }"
+                  @click="handleTheme(systemThemeOption.id)"
                 >
                   <span class="menu-icon"
                     ><PhComputerTower :size="18"></PhComputerTower
                   ></span>
-                  <span>{{ t("view.system") }}</span>
+                  <span>{{ t(systemThemeOption.labelKey) }}</span>
                 </button>
               </div>
             </div>
@@ -1158,9 +1204,25 @@ onUnmounted(() => {
       <button
         class="window-control window-control-maximize"
         type="button"
-        :aria-label="isMaximized ? 'Restore window' : 'Maximize window'"
-        :title="isMaximized ? 'Restore' : 'Maximize'"
-        @click="toggleMaximizeWindow"
+        :aria-label="
+          platform === 'macos'
+            ? isFullscreen
+              ? 'Exit full screen'
+              : 'Enter full screen'
+            : isMaximized
+              ? 'Restore window'
+              : 'Maximize window'
+        "
+        :title="
+          platform === 'macos'
+            ? isFullscreen
+              ? 'Exit Full Screen'
+              : 'Enter Full Screen'
+            : isMaximized
+              ? 'Restore'
+              : 'Maximize'
+        "
+        @click="toggleWindowControl"
       >
         <PhSquare :size="13" />
       </button>

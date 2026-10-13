@@ -1,6 +1,7 @@
 // src/composables/useTabs.ts
 import { ref, computed, watch, type Ref } from "vue";
 import type { Tab } from "../types/tab";
+import type { ProtocolType } from "../types/protocol";
 
 const TABS_STORAGE_KEY = "carteiro_open_tabs";
 
@@ -10,13 +11,13 @@ export function isTabOpen(id: string) {
   return !!sharedTabs?.value.some((tab) => tab.id === id);
 }
 
-export function createEmptyTab(name?: string): Tab {
+export function createEmptyTab(name?: string, protocol?: ProtocolType): Tab {
   return {
     id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
     name: name || "New Request",
-    tabColor: `hsl(${Math.floor(Math.random() * 360)} 75% 60%)`,
     method: "GET",
     url: "",
+    protocol: protocol || "http",
     queryParams: [],
     headerParams: [],
     auth: { type: "none" },
@@ -28,7 +29,9 @@ export function createEmptyTab(name?: string): Tab {
     progressState: "idle",
     preRequestScript: "",
     testScript: "",
+    postRequestScript: "",
     testResult: null,
+    postRequestResult: null,
   };
 }
 
@@ -66,7 +69,10 @@ function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
       preRequestScript:
         typeof tab.preRequestScript === "string" ? tab.preRequestScript : "",
       testScript: typeof tab.testScript === "string" ? tab.testScript : "",
+      postRequestScript:
+        typeof tab.postRequestScript === "string" ? tab.postRequestScript : "",
       testResult: tab.testResult ?? null,
+      postRequestResult: null,
     }));
 
     const activeTabId =
@@ -139,6 +145,14 @@ export function useTabs() {
       if (existingEnvironmentTab) {
         activeTabId.value = existingEnvironmentTab.id;
         return existingEnvironmentTab;
+      }
+    }
+
+    if (overrides?.isSettings) {
+      const existingSettingsTab = tabs.value.find((tab) => tab.isSettings);
+      if (existingSettingsTab) {
+        activeTabId.value = existingSettingsTab.id;
+        return existingSettingsTab;
       }
     }
 

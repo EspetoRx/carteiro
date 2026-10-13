@@ -118,6 +118,7 @@ export function useAppState() {
       auth: JSON.parse(JSON.stringify(tab.auth)),
       preRequestScript: tab.preRequestScript,
       testScript: tab.testScript,
+      postRequestScript: tab.postRequestScript,
     };
 
     workspace.requests = [...workspace.requests, newSavedRequest];
@@ -158,7 +159,7 @@ export function useAppState() {
   );
 
   const { clearHistory, removeHistoryItem } = useHistory();
-  const { history, handleSend } = useHttpSender();
+  const { history, handleSend, runPostRequestScript } = useHttpSender();
   const {
     saveRequestToFile,
     saveMultipleRequestsToFile,
@@ -186,6 +187,14 @@ export function useAppState() {
           savedReq.name = newTab.name;
           savedReq.method = newTab.method;
           savedReq.url = newTab.url;
+          if (newTab.protocol) {
+            savedReq.protocol = newTab.protocol;
+          }
+          if (newTab.protocolConfig) {
+            savedReq.protocolConfig = JSON.parse(
+              JSON.stringify(newTab.protocolConfig),
+            );
+          }
           savedReq.reqBody = newTab.reqBody;
           savedReq.queryParams = JSON.parse(JSON.stringify(newTab.queryParams));
           savedReq.headerParams = JSON.parse(
@@ -194,6 +203,7 @@ export function useAppState() {
           savedReq.auth = JSON.parse(JSON.stringify(newTab.auth));
           savedReq.preRequestScript = newTab.preRequestScript;
           savedReq.testScript = newTab.testScript;
+          savedReq.postRequestScript = newTab.postRequestScript;
           break;
         }
       }
@@ -289,7 +299,9 @@ export function useAppState() {
       if ((request.reqBody || "") !== (data.reqBody || "")) return false;
       if (
         (request.preRequestScript || "") !== (data.preRequestScript || "") ||
-        (request.testScript || "") !== (data.testScript || "")
+        (request.testScript || "") !== (data.testScript || "") ||
+        (request.postRequestScript || "") !==
+          (data.postRequestScript || "")
       ) {
         return false;
       }
@@ -325,6 +337,10 @@ export function useAppState() {
       name: req.name,
       method: req.method as HttpMethod,
       url: req.url || "",
+      protocol: req.protocol || "http",
+      protocolConfig: req.protocolConfig
+        ? JSON.parse(JSON.stringify(req.protocolConfig))
+        : undefined,
       reqBody: req.reqBody || "",
       workspaceId: activeWorkspaceId.value,
       savedRequestId: req.id,
@@ -337,6 +353,7 @@ export function useAppState() {
       auth: req.auth ? JSON.parse(JSON.stringify(req.auth)) : { type: "none" },
       preRequestScript: req.preRequestScript || "",
       testScript: req.testScript || "",
+      postRequestScript: req.postRequestScript || "",
     });
     return tabs.value.find((tab) => tab.id === openedTab.id) || openedTab;
   }
@@ -396,6 +413,7 @@ export function useAppState() {
     removeHistoryItem,
     history,
     handleSend,
+    runPostRequestScript,
     saveRequestToFile,
     saveMultipleRequestsToFile,
     openRequestFile,

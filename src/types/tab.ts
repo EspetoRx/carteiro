@@ -4,7 +4,8 @@ import type {
   ParamItem,
   AuthConfig,
 } from "./http";
-import type { TestRunResult } from "./tests";
+import type { PostRequestScriptResult, TestRunResult } from "./tests";
+import type { ProtocolType } from "./protocol";
 
 export type ProgressState = "idle" | "loading" | "success" | "error";
 
@@ -13,6 +14,7 @@ export interface Tab {
   name: string;
   method: HttpMethod;
   url: string;
+  protocol?: ProtocolType;
   queryParams: ParamItem[];
   headerParams: ParamItem[];
   auth: AuthConfig;
@@ -24,10 +26,13 @@ export interface Tab {
   progressState: ProgressState;
   preRequestScript: string;
   testScript: string;
+  postRequestScript: string;
   testResult: TestRunResult | null;
-  tabColor?: string;
+  postRequestResult: PostRequestScriptResult | null;
   workspaceId?: string; // Workspace ao qual a aba pertence, quando originada da collection
   savedRequestId?: string; // ID da requisição salva na Collection, se houver
   flowId?: string;
   environmentId?: string;
+  isSettings?: boolean; // Aba de configurações gerais da aplicação
+  protocolConfig?: Record<string, any>;
 }

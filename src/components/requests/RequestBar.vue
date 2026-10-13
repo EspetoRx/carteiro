@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { HttpMethod } from "../../types/http";
-import UrlInput from "../../components/common/UrlInput.vue"; // Ajuste o caminho conforme a localização do seu UrlInput
+import HttpMethodSelect from "./HttpMethodSelect.vue";
+import UrlInput from "../../components/common/UrlInput.vue";
 import { PhPaperPlaneTilt } from "@phosphor-icons/vue";
 
 defineProps<{
@@ -18,13 +19,7 @@ defineEmits<{
 
 <template>
   <div class="request-bar">
-    <select v-model="method" :class="['method-select', method.toLowerCase()]">
-      <option value="GET">GET</option>
-      <option value="POST">POST</option>
-      <option value="PUT">PUT</option>
-      <option value="DELETE">DELETE</option>
-      <option value="PATCH">PATCH</option>
-    </select>
+    <HttpMethodSelect v-model="method" />
 
     <UrlInput
       v-model="url"

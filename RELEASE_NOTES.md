@@ -1,8 +1,74 @@
-# Carteiro 1.0.3
+# Carteiro 1.0.10
 
-Cliente desktop para criar, enviar e organizar requisições HTTP, construído com Vue 3 e Tauri 2.
+Cliente desktop multi-protocolo para criar, enviar e organizar chamadas, construído com Vue 3 e Tauri 2.
 
-## Novidades desta versão
+## Novidades da versão 1.0.10
+
+- **Correção de overflow vertical nas abas (Windows)**: corrigida a ativação indevida de `overflow-y` e o aparecimento de barra de rolagem vertical nas abas da TabBar no Windows. A altura das abas foi alinhada com `100%` e `box-sizing: border-box`, foi aplicado `overflow-y: hidden` explícito nos containers de rolagem e desativada qualquer barra de rolagem vertical.
+- **Suporte a protocolos em tempo real e RPC no Flow Runner**: execução em Flows de chamadas WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), com cliente nativo gRPC em Rust integrado ao backend do Tauri.
+- **Testes e exemplos de Flows**: adicionados workspaces e arquivos de teste de Flows (`flow-http-custom-methods.cflow`, `flow-realtime-rpc.cflow`, `flow-runner-protocol-tests.cwsk`).
+- Versão do aplicativo atualizada para 1.0.10 nos metadados, na janela Sobre, na documentação integrada e no User-Agent HTTP.
+
+## Novidades da versão 1.0.9
+
+- **Criação unificada de chamadas**: o menu Arquivo, o atalho de nova chamada, o botão `+` da TabBar, a tela inicial e as ações das Collections abrem o mesmo fluxo modal para definir nome, protocolo e método HTTP.
+- **Seletores de protocolo e método ampliados**: controles maiores, mais legíveis e com foco visual consistente em todos os temas.
+- **Modais tematizados e padronizados**: criação de chamadas e pastas, exclusões, importações, ambientes, cookies e diálogos auxiliares respeitam as cores semânticas do tema ativo.
+- **Arquivos `.creq` públicos por protocolo**: adicionados exemplos independentes para WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), além do workspace consolidado para testes.
+- **Persistência multi-protocolo completa**: `protocol` e `protocolConfig` agora são mantidos ao abrir, salvar, recuperar e salvar novamente arquivos `.creq`.
+- Versão do aplicativo atualizada para 1.0.9 nos metadados, na janela Sobre e no User-Agent HTTP.
+
+## Novidades da versão 1.0.8
+
+- **Suporte a múltiplos protocolos nas Collections e Abas**: suporte nativo a requisições e conexões de **WebSocket**, **Socket.IO**, **GraphQL**, **gRPC**, **MQTT** e **EventStream (SSE)**, além de HTTP.
+- **Painéis dedicados por protocolo**:
+  - **WebSocket (WS)**: envio bidirecional de mensagens, streaming em tempo real, badges distintivas e status de conexão.
+  - **Socket.IO (SIO)**: suporte a handshake Engine.IO, canais, eventos e emissão/recepção de payloads em tempo real.
+  - **GraphQL (GQL)**: abas dedicadas para query/mutation, variáveis JSON e headers customizados, com métricas de tempo e status.
+  - **gRPC**: chamadas RPC estruturadas com definições .proto e payloads de requisição JSON.
+  - **MQTT**: comunicação pub/sub sobre conexões de WebSocket bridge com inscrição em tópicos e publicação em tempo real.
+  - **EventStream (SSE)**: streaming contínuo de Server-Sent Events com visualização instantânea de eventos recebidos.
+- **Coleção de testes com chamadas públicas**: arquivo `realtime-protocols-test-workspace.cwsk` com exemplos públicos prontos para teste (Postman Echo WebSocket, Countries GraphQL, EMQX MQTT, demo gRPC e Express EventStream).
+- **Aba de Script unificada (Pre-request e Post-response)**: união das abas de script no painel de requisições sob a aba `Script`, com alternador de fase entre Pre-request e Post-response e editor de código dedicado.
+- **Post-response Scripts e aba Script Output**: suporte a scripts executados com base na resposta HTTP, com saída dedicada em `Script Output` no painel de respostas.
+- **Painel Dev Tools unificado no App Status Bar**: substituição dos botões isolados de terminal e métricas por um único botão `Dev Tools` alinhado à barra de status, com botão de fechar alinhado à direita e três abas:
+  - **Terminal**: sessões de terminal interativo com navegação lateral por setas em larguras reduzidas.
+  - **Performance**: métricas de CPU, memória RAM, PID do processo em execução e tamanho total dos arquivos abertos. Adaptação completa da tabela de métricas aos temas claros e escuros.
+  - **Console**: console centralizado para visualização de logs emitidos por scripts de pós-resposta, com filtros e ação de limpeza rápida.
+- **Suporte completo a Scripts nos Flows**: execução de post-response scripts em requisições de Flows, com envio de logs para o Console e correção do funcionamento de pre-delay e repetição (`repeat`).
+- **Theming aprimorado para abas ativas e menus**:
+  - Aba ativa na TabBar com realce usando a cor de destaque (`--accent-color`) tanto no tema escuro quanto no claro.
+  - Menus suspensos do App Header e menus dropup da barra de status (Workspace, Environment, Temas, Idioma e Sessões de Arquivos) com herança completa das cores de fundo, bordas e destaque do tema ativo.
+  - Indicador lateral de arquivos/flows ativos e abertos alinhado à cor do tema escolhido.
+- **Comportamento de tela cheia e maximização no macOS**: inversão para que o botão verde nativo ative o modo Full Screen e a opção do menu Visualizar maximize a janela na área útil disponível da tela sem entrar em tela cheia.
+- **Documentação de scripts e exemplos .creq**: inclusão de arquivos `.creq` de exemplo cobrindo todas as fases de scripts e 3 novos tópicos detalhados sobre scripts na documentação interna do menu Carteiro.
+- Versão do aplicativo atualizada para 1.0.8 nos metadados, na interface e no User-Agent.
+
+## Novidades da versão 1.0.6
+
+- **Configurações gerais**: nova aba global com seções para aparência, idioma, atalhos, requisições HTTP, proxies e certificados. A navegação se adapta a janelas estreitas, permite rolagem horizontal com controles e redimensionamento da área lateral.
+- **Aparência e idioma**: temas disponíveis com prévias visuais e seletor de idioma nas configurações.
+- **Atalhos editáveis**: consulte e personalize combinações por sistema operacional, com captura guiada e persistência.
+- **Opções HTTP persistentes**: escolha HTTP/1.1 ou HTTP/2, timeout, tamanho máximo da resposta e verificação de certificados SSL.
+- **Perfis de proxy**: crie, edite e selecione perfis HTTP, HTTPS, SOCKS5 ou SOCKS5h para requisições manuais e Flows. Senhas de proxy são armazenadas no cofre de credenciais do sistema operacional.
+- **Perfis de certificados**: configure autoridades certificadoras PEM/DER adicionais e autenticação mTLS com certificado de cliente e chave privada PEM não criptografada.
+- **Abas refinadas**: removido o indicador colorido único à esquerda, preservando indicadores de requisições, Flows e variáveis; aprimorados o destaque da aba ativa, o botão de fechar e o comportamento ao arrastar. Requisições e Flows agora apresentam o indicador de cor de forma consistente.
+- Versão do aplicativo atualizada para 1.0.6 nos metadados, na interface e no User-Agent.
+
+## Novidades da versão 1.0.5
+
+- **Redimensionamento dos painéis de Requisição e Resposta**: divisor interativo entre os blocos de Request e Response com suporte aos modos vertical (empilhado) e horizontal (lado a lado), atalhos de teclado (setas), duplo clique para redefinir para 50/50 e persistência das proporções no armazenamento local.
+- **Redimensionamento do Terminal integrado**: alça superior no console/terminal permitindo ajuste vertical de altura em relação ao bloco de conteúdo acima, com limites dinâmicos, redimensionamento automático das sessões de shell (`xterm`), duplo clique para restaurar altura padrão e persistência da altura configurada.
+- Bloqueio de eventos de ponteiro nos editores Monaco e iframes durante o arrasto de redimensionamento para evitar travamentos do cursor do mouse.
+- Versão do aplicativo atualizada para 1.0.5 nos metadados, no User-Agent e na interface.
+
+## Novidades da versão 1.0.4
+
+- Temas Light e Dark default renomeados e novas opções: Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.
+- Suporte aos métodos HTTP `OPTIONS`, `HEAD`, `TRACE` e `CONNECT`, além de métodos personalizados.
+- Console integrado com sessões interativas de shell no aplicativo desktop, acessível pelo menu View e pela barra de status.
+
+## Novidades da versão 1.0.3
 
 - Barra de título integrada à interface, com controles de minimizar, maximizar/restaurar e fechar.
 - Controles da janela adaptados ao sistema operacional: Windows, macOS e Linux.
@@ -67,3 +133,9 @@ Cliente desktop para criar, enviar e organizar requisições HTTP, construído c
 ## Downloads
 
 Instaladores para macOS (`.dmg`), Windows (`-setup.exe`, `.msi`) e Linux (`.AppImage`, `.deb`, `.rpm`).
+
+## Recursos adicionais
+
+- Seletor de temas com Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark, além da opção de seguir o tema do sistema.
+- Suporte aos métodos HTTP `OPTIONS`, `HEAD`, `TRACE` e `CONNECT`, além da possibilidade de informar um método personalizado. `OPTIONS` e métodos personalizados podem enviar body; `HEAD`, `TRACE` e `CONNECT` não enviam body pelo fluxo normal.
+- Console integrado acessível por **View > Terminal** e pelo ícone na barra de status. Permite iniciar, alternar e fechar sessões interativas do shell do sistema; fechar uma sessão encerra seu processo. Os comandos usam as permissões da conta atual, as sessões não são persistidas após reiniciar o app e o recurso está disponível no aplicativo desktop.

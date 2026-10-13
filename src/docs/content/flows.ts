@@ -14,6 +14,7 @@ const page: DocumentationPage = {
     "repeat",
     "delay",
     "pre-request",
+    "post-response",
     "tests",
     "execução",
     ".cflw",
@@ -26,19 +27,19 @@ const page: DocumentationPage = {
         "Adicione steps e associe cada um a uma request da coleção.",
         "Configure delay por step, delay global e repetições quando necessário.",
         "Clique Run flow; use Hold/Resume ou Stop durante a execução.",
-        "Leia respostas, status, duração, testes e arquivos de cada step no painel de resultados.",
+        "Leia respostas, status, duração, resultados de Post-response e testes, e arquivos de cada step no painel de resultados.",
       ],
     },
     {
       title: "Scripts por etapa",
       paragraphs: [
-        "Cada step pode ter um pre-request script e um test script. O pre-request executa antes do envio; os testes recebem o resultado daquele step.",
+        "Cada step pode ter scripts Pre-request, Post-response e Tests. O Pre-request executa antes do envio; Post-response e Tests recebem a resposta daquele step. Os resultados de Post-response incluem assertions, duração, erros e logs.",
       ],
       code: [
         {
           language: "JavaScript",
           content:
-            "// Pre-request\nconst runId = Date.now();\nenv.set('runId', runId);\n\n// Test\ntest('request succeeded', () => {\n  expect(response.status).toBe(200);\n});",
+            "// Pre-request\nconst runId = Date.now();\nenv.set('runId', runId);\n\n// Post-response\nassert(response.status === 200, 'request succeeded');\nconsole.log('Response status:', response.status);\n\n// Test\ntest('request succeeded', () => {\n  expect(response.status).toBe(200);\n});",
         },
       ],
     },
@@ -57,10 +58,16 @@ const page: DocumentationPage = {
     {
       title: "Importar, exportar e resultados",
       bullets: [
-        "Flows podem ser importados/exportados em .cflw.",
+        "Flows podem ser importados/exportados em .cflow; .cflw continua aceito para compatibilidade.",
         "A exportação pode preservar placeholders de ambiente ou substituí-los por valores atuais.",
         "Salve os resultados de execução separadamente em JSON.",
         "Se um flow .cflw foi aberto com autosave, as alterações do editor atualizam o arquivo original.",
+      ],
+    },
+    {
+      title: "Arquivos de teste do flow runner",
+      paragraphs: [
+        "No tópico Downloadables do menu Carteiro, abra flow-runner-protocol-tests.cwsk e os flows .cflow associados. O workspace demonstra métodos HTTP personalizados e protocolos realtime/RPC sem duplicar URLs: as requests usam o ambiente Flow Runner public services.",
       ],
     },
   ],

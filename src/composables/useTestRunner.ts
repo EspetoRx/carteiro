@@ -1,5 +1,9 @@
 import type { HttpResponsePayload } from "../types/http";
-import type { TestAssertion, TestRunResult } from "../types/tests";
+import type {
+  PostRequestScriptResult,
+  TestAssertion,
+  TestRunResult,
+} from "../types/tests";
 
 type ResponseForTest = Omit<HttpResponsePayload, "body"> & {
   body: string;
@@ -141,6 +145,81 @@ function createExpect(value: unknown) {
         throw new Error(`Expected ${formatValue(value)} to be undefined`);
       }
     },
+  };
+}
+
+function formatScriptValue(value: unknown): string {
+  if (typeof value === "string") return value;
+  try {
+    const serialized = JSON.stringify(value);
+    return serialized === undefined ? String(value) : serialized;
+  } catch {
+    return String(value);
+  }
+}
+
+export function runPostRequestScript(
+  script: string,
+  response: HttpResponsePayload,
+  ct: TestContext,
+): PostRequestScriptResult {
+  const assertions: TestAssertion[] = [];
+  const logs: string[] = [];
+  const startedAt = performance.now();
+  const responseForScript: ResponseForTest = {
+    ...response,
+    json() {
+      try {
+        return JSON.parse(response.body);
+      } catch {
+        throw new Error("Response body is not valid JSON");
+      }
+    },
+  };
+  const scriptConsole = {
+    log: (...values: unknown[]) => logs.push(values.map(formatScriptValue).join(" ")),
+    info: (...values: unknown[]) => logs.push(values.map(formatScriptValue).join(" ")),
+    warn: (...values: unknown[]) => logs.push(values.map(formatScriptValue).join(" ")),
+    error: (...values: unknown[]) => logs.push(values.map(formatScriptValue).join(" ")),
+  };
+  const assert = (condition: unknown, message?: string) => {
+    const name = message || `Assertion ${assertions.length + 1}`;
+    assertions.push({
+      name,
+      passed: Boolean(condition),
+      ...(!condition ? { message: "Assertion failed" } : {}),
+    });
+  };
+
+  let error: string | undefined;
+  try {
+    const execute = new Function(
+      "response",
+      "ct",
+      "assert",
+      "expect",
+      "console",
+      `"use strict";\n${script}`,
+    ) as (
+      response: ResponseForTest,
+      ct: TestContext,
+      assert: typeof assert,
+      expect: typeof createExpect,
+      console: typeof scriptConsole,
+    ) => void;
+    execute(responseForScript, ct, assert, createExpect, scriptConsole);
+  } catch (executionError) {
+    error =
+      executionError instanceof Error
+        ? executionError.message
+        : String(executionError);
+  }
+
+  return {
+    assertions,
+    logs,
+    durationMs: performance.now() - startedAt,
+    error,
   };
 }
 

@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-12T21:54:00.000Z",
+  "name": "JSONPlaceholder - Scripts em todas as etapas",
+  "request": {
+    "name": "JSONPlaceholder - Scripts em todas as etapas",
+    "method": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts/{{samplePostId}}?source={{sampleSource}}",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "preRequestScript": "ct.env.set(\"samplePostId\", \"1\");\nct.env.set(\"sampleSource\", \"carteiro-script-demo\");",
+    "testScript": "test(\"returns HTTP 200\", () => {\n  expect(response.status).toBe(200);\n});\n\ntest(\"returns the requested post\", () => {\n  const post = response.json();\n  expect(post.id).toBe(1);\n  expect(post.title).toBeTruthy();\n});",
+    "postRequestScript": "const post = response.json();\n\nassert(response.status === 200, \"HTTP status is 200\");\nassert(post.id === 1, \"Post ID matches the pre-request variable\");\nassert(typeof post.title === \"string\" && post.title.length > 0, \"Post has a title\");\n\nct.env.set(\"lastPostTitle\", post.title);\nconsole.log(\"Saved response title to the active environment:\", post.title);"
+  }
+}

@@ -102,6 +102,6 @@
 }
 
 .add-btn:hover {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
   color: var(--text-main);
 }

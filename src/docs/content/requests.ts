@@ -22,7 +22,7 @@ const page: DocumentationPage = {
       title: "Criar e enviar",
       steps: [
         "Use Requisições > Nova Requisição ou o botão de request vazio.",
-        "Selecione GET, POST, PUT, PATCH ou DELETE e informe a URL.",
+        "Selecione GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD, TRACE, CONNECT ou informe um método personalizado e a URL.",
         "Preencha Params e Headers quando necessário; os checkboxes controlam o envio de cada linha.",
         "Clique em Send. A barra de progresso e o painel Response exibem o resultado.",
       ],
@@ -30,7 +30,7 @@ const page: DocumentationPage = {
         kind: "note",
         title: "Métodos com body",
         content:
-          "POST, PUT, PATCH e DELETE podem enviar o body configurado. GET não envia body pelo fluxo normal do Carteiro.",
+          "POST, PUT, PATCH, DELETE, OPTIONS e métodos personalizados podem enviar body. GET, HEAD, TRACE e CONNECT não enviam body pelo fluxo normal do Carteiro.",
       },
     },
     {
@@ -64,6 +64,20 @@ const page: DocumentationPage = {
         "Use o menu contextual da aba para duplicar, renomear, mover ou fechar abas.",
         "Salvar na Coleção vincula a request ao workspace ativo para reutilização em flows.",
         "Uma request salva na coleção sincroniza mudanças feitas na aba com seu item de coleção.",
+      ],
+    },
+    {
+      title: "Protocolos em Tempo Real e RPC",
+      paragraphs: [
+        "Além de HTTP convencional, as Collections do Carteiro suportam chamadas dedicadas para WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE).",
+      ],
+      bullets: [
+        "WebSocket (WS): Comunicação bidirecional full-duplex sobre sockets com painel de envio e histórico de mensagens recebidas/enviadas.",
+        "Socket.IO (SIO): Suporte a salas e eventos com empacotamento Engine.IO/Socket.IO nativo.",
+        "GraphQL (GQL): Execução de queries e mutations com abas dedicadas para query, variáveis em JSON e headers customizados.",
+        "gRPC: Invocação RPC sobre HTTP/gRPC-Web com definições .proto e payloads de mensagem estruturados.",
+        "MQTT: Conexão a brokers MQTT via WebSocket com publicação e inscrição de tópicos em tempo real.",
+        "EventStream (SSE): Escuta contínua de Server-Sent Events com visualização de eventos e dados recebidos em tempo real.",
       ],
     },
   ],

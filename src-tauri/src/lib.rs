@@ -1,115 +1,279 @@
-use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
-use md5::{Digest, Md5};
-use reqwest::RequestBuilder;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::time::Instant;
+use std::io::{Read, Write};
+use std::sync::Mutex;
+use std::thread;
 use sysinfo::{get_current_pid, System};
+use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use tauri::menu::{
     MenuBuilder, MenuItem, MenuItemBuilder, MenuItemKind, PredefinedMenuItem, Submenu,
     SubmenuBuilder,
 };
-use tauri::{Emitter, Manager, Wry};
+use tauri::ipc::Channel;
+use tauri::{Emitter, Manager, State, Wry};
 
-#[derive(Debug, Deserialize)]
-pub struct HttpRequest {
-    pub url: String,
-    pub method: String,
-    pub headers: HashMap<String, String>,
-    pub body: Option<String>,
-    pub auth: Option<DigestAuth>,
+mod grpc_client;
+mod http_client;
+use grpc_client::send_grpc_request;
+use http_client::{delete_proxy_secret, send_request, set_proxy_secret};
+
+#[derive(Default)]
+struct TerminalSessions {
+    sessions: Mutex<HashMap<String, TerminalSession>>,
 }
 
-#[derive(Debug, Deserialize, Clone)]
-pub struct DigestAuth {
-    pub username: String,
-    pub password: String,
+struct TerminalSession {
+    master: Box<dyn MasterPty + Send>,
+    writer: Box<dyn Write + Send>,
+    child: Box<dyn Child + Send + Sync>,
 }
 
-#[derive(Debug, Serialize)]
-pub struct HttpResponse {
-    pub status: u16,
-    pub status_text: String,
-    pub elapsed_ms: u64,
-    pub headers: HashMap<String, String>,
-    pub set_cookies: Vec<String>,
-    pub body: String,
-    pub body_base64: Option<String>,
-    pub is_binary: bool,
-    pub body_size: usize,
+impl TerminalSessions {
+    fn terminate_all(&self) {
+        let Ok(mut sessions) = self.sessions.lock() else {
+            eprintln!("Unable to lock terminal sessions during shutdown.");
+            return;
+        };
+        for session in sessions.values_mut() {
+            if let Err(error) = terminate_terminal_session(session) {
+                eprintln!("Unable to stop a terminal session during shutdown: {error}");
+            }
+        }
+        sessions.clear();
+    }
 }
 
-fn is_binary_response(content_type: Option<&str>, bytes: &[u8]) -> bool {
-    let mime = content_type
-        .and_then(|value| value.split(';').next())
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(str::to_ascii_lowercase);
+#[derive(Serialize)]
+struct TerminalOutput {
+    data: Vec<u8>,
+    exited: bool,
+}
 
-    if let Some(mime) = mime.as_deref() {
-        if mime.starts_with("image/")
-            || mime == "application/pdf"
-            || mime == "application/octet-stream"
-            || mime == "application/zip"
-            || mime.starts_with("audio/")
-            || mime.starts_with("video/")
-            || mime.starts_with("font/")
-        {
-            return true;
+fn terminate_terminal_session(session: &mut TerminalSession) -> Result<(), String> {
+    match session.child.try_wait() {
+        Ok(Some(_)) => Ok(()),
+        Ok(None) => session
+            .child
+            .kill()
+            .map_err(|error| format!("Unable to stop terminal session: {error}")),
+        Err(error) => Err(format!("Unable to check terminal session: {error}")),
+    }
+}
+
+fn default_terminal_shell() -> Result<String, String> {
+    #[cfg(windows)]
+    let shell = std::env::var("COMSPEC").unwrap_or_else(|_| "cmd.exe".to_string());
+    #[cfg(not(windows))]
+    let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
+
+    if shell.trim().is_empty() {
+        return Err("The configured shell path is empty.".to_string());
+    }
+    Ok(shell)
+}
+
+fn spawn_terminal_session(
+    cols: u16,
+    rows: u16,
+) -> Result<(TerminalSession, Box<dyn Read + Send>), String> {
+    let pty_system = native_pty_system();
+    let pair = pty_system
+        .openpty(PtySize {
+            rows: rows.max(5),
+            cols: cols.max(20),
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .map_err(|error| format!("Unable to open terminal: {error}"))?;
+    let reader = pair
+        .master
+        .try_clone_reader()
+        .map_err(|error| format!("Unable to read terminal output: {error}"))?;
+    let writer = pair
+        .master
+        .take_writer()
+        .map_err(|error| format!("Unable to write to terminal: {error}"))?;
+    let shell = default_terminal_shell()?;
+    let mut command = CommandBuilder::new(shell);
+    #[cfg(not(windows))]
+    command.arg("-i");
+    let child = pair
+        .slave
+        .spawn_command(command)
+        .map_err(|error| format!("Unable to start the configured shell: {error}"))?;
+    drop(pair.slave);
+
+    Ok((
+        TerminalSession {
+            master: pair.master,
+            writer,
+            child,
+        },
+        reader,
+    ))
+}
+
+#[tauri::command]
+fn start_terminal_session(
+    state: State<'_, TerminalSessions>,
+    session_id: String,
+    cols: u16,
+    rows: u16,
+    on_output: Channel<TerminalOutput>,
+) -> Result<(), String> {
+    if session_id.trim().is_empty() {
+        return Err("Terminal session id cannot be empty.".to_string());
+    }
+
+    let mut sessions = state
+        .sessions
+        .lock()
+        .map_err(|_| "Terminal session state is unavailable.".to_string())?;
+    if sessions.contains_key(&session_id) {
+        return Err("Terminal session id is already in use.".to_string());
+    }
+
+    let (session, mut reader) = spawn_terminal_session(cols, rows)?;
+    sessions.insert(session_id, session);
+    drop(sessions);
+
+    thread::spawn(move || {
+        let mut buffer = [0_u8; 8192];
+        loop {
+            match reader.read(&mut buffer) {
+                Ok(0) => break,
+                Ok(length) => {
+                    if on_output
+                        .send(TerminalOutput {
+                            data: buffer[..length].to_vec(),
+                            exited: false,
+                        })
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(error) => {
+                    eprintln!("Terminal output reader failed: {error}");
+                    break;
+                }
+            }
+        }
+        let _ = on_output.send(TerminalOutput {
+            data: Vec::new(),
+            exited: true,
+        });
+    });
+
+    Ok(())
+}
+
+#[tauri::command]
+fn write_terminal_input(
+    state: State<'_, TerminalSessions>,
+    session_id: String,
+    data: String,
+) -> Result<(), String> {
+    let mut sessions = state
+        .sessions
+        .lock()
+        .map_err(|_| "Terminal session state is unavailable.".to_string())?;
+    let session = sessions
+        .get_mut(&session_id)
+        .ok_or_else(|| "Terminal session was not found.".to_string())?;
+    session
+        .writer
+        .write_all(data.as_bytes())
+        .and_then(|()| session.writer.flush())
+        .map_err(|error| format!("Unable to write to terminal: {error}"))
+}
+
+#[tauri::command]
+fn resize_terminal_session(
+    state: State<'_, TerminalSessions>,
+    session_id: String,
+    cols: u16,
+    rows: u16,
+) -> Result<(), String> {
+    let sessions = state
+        .sessions
+        .lock()
+        .map_err(|_| "Terminal session state is unavailable.".to_string())?;
+    let session = sessions
+        .get(&session_id)
+        .ok_or_else(|| "Terminal session was not found.".to_string())?;
+    session
+        .master
+        .resize(PtySize {
+            rows: rows.max(5),
+            cols: cols.max(20),
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .map_err(|error| format!("Unable to resize terminal: {error}"))
+}
+
+#[tauri::command]
+fn close_terminal_session(
+    state: State<'_, TerminalSessions>,
+    session_id: String,
+) -> Result<(), String> {
+    let mut sessions = state
+        .sessions
+        .lock()
+        .map_err(|_| "Terminal session state is unavailable.".to_string())?;
+    let mut session = sessions
+        .remove(&session_id)
+        .ok_or_else(|| "Terminal session was not found.".to_string())?;
+    terminate_terminal_session(&mut session)
+}
+
+#[cfg(all(test, unix))]
+mod terminal_tests {
+    use super::{spawn_terminal_session, terminate_terminal_session};
+    use std::io::{Read, Write};
+
+    #[test]
+    fn interactive_shell_reads_commands_and_returns_output() {
+        let (mut session, mut reader) =
+            spawn_terminal_session(80, 24).expect("terminal shell should start");
+        session
+            .writer
+            .write_all(b"printf 'carteiro-terminal-smoke\\n'\nexit\n")
+            .expect("terminal should accept input");
+        session
+            .writer
+            .flush()
+            .expect("terminal input should flush");
+
+        let mut output = Vec::new();
+        let mut buffer = [0_u8; 1024];
+        loop {
+            match reader.read(&mut buffer) {
+                Ok(0) => break,
+                Ok(length) => output.extend_from_slice(&buffer[..length]),
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(_) => break,
+            }
         }
 
-        if mime.starts_with("text/")
-            || mime == "application/json"
-            || mime.ends_with("+json")
-            || mime == "application/xml"
-            || mime.ends_with("+xml")
-            || mime == "application/javascript"
-            || mime == "application/x-javascript"
-            || mime == "application/x-www-form-urlencoded"
-            || mime == "application/graphql"
-            || mime == "application/yaml"
-            || mime == "application/x-yaml"
-        {
-            return std::str::from_utf8(bytes).is_err();
-        }
-    }
-
-    std::str::from_utf8(bytes).is_err()
-}
-
-#[cfg(test)]
-mod response_body_tests {
-    use super::is_binary_response;
-
-    #[test]
-    fn declared_binary_mime_stays_binary_for_utf8_bytes() {
-        assert!(is_binary_response(
-            Some("application/octet-stream"),
-            b"valid utf8"
-        ));
-        assert!(is_binary_response(Some("image/png"), b"not a png"));
-        assert!(is_binary_response(Some("application/pdf; qs=0.9"), b"%PDF"));
+        let _ = session.child.wait();
+        assert!(
+            String::from_utf8_lossy(&output).contains("carteiro-terminal-smoke"),
+            "shell output did not contain the test command result",
+        );
     }
 
     #[test]
-    fn textual_mime_preserves_valid_utf8_as_text() {
-        assert!(!is_binary_response(
-            Some("application/json"),
-            br#"{"ok":true}"#
-        ));
-        assert!(!is_binary_response(
-            Some("text/html; charset=utf-8"),
-            b"<p>hi</p>"
-        ));
-    }
-
-    #[test]
-    fn invalid_utf8_is_binary_without_a_textual_mime() {
-        assert!(is_binary_response(
-            Some("application/x-custom"),
-            &[0xff, 0xfe]
-        ));
-        assert!(is_binary_response(None, &[0xff, 0xfe]));
+    fn closing_a_terminal_session_stops_its_shell() {
+        let (mut session, _reader) =
+            spawn_terminal_session(80, 24).expect("terminal shell should start");
+        terminate_terminal_session(&mut session).expect("terminal shell should stop");
+        session
+            .child
+            .wait()
+            .expect("stopped terminal shell should be reaped");
     }
 }
 
@@ -135,6 +299,11 @@ fn get_cpu_usage() -> Result<f32, String> {
         .process(pid)
         .map(|process| process.cpu_usage())
         .ok_or_else(|| "Process CPU information unavailable".to_string())
+}
+
+#[tauri::command]
+fn get_process_id() -> u32 {
+    std::process::id()
 }
 
 #[tauri::command]
@@ -228,110 +397,6 @@ for (let index = 0; index < applications.count; index += 1) {{
 #[tauri::command]
 fn quit_application(app: tauri::AppHandle) {
     app.exit(0);
-}
-
-#[tauri::command]
-async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
-    let client = reqwest::Client::new();
-    let start_time = Instant::now();
-
-    let method = request
-        .method
-        .parse::<reqwest::Method>()
-        .map_err(|e| format!("Método inválido: {}", e))?;
-
-    let build_request = |authorization: Option<&str>| {
-        let mut builder: RequestBuilder = client.request(method.clone(), &request.url);
-        for (key, value) in &request.headers {
-            if ["connection", "content-length", "transfer-encoding"]
-                .contains(&key.to_ascii_lowercase().as_str())
-            {
-                continue;
-            }
-            builder = builder.header(key, value);
-        }
-        if let Some(value) = authorization {
-            builder = builder.header("Authorization", value);
-        }
-        if let Some(body_content) = &request.body {
-            builder = builder.body(body_content.clone());
-        }
-        builder
-    };
-
-    let mut response = build_request(None)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-
-    if response.status() == reqwest::StatusCode::UNAUTHORIZED {
-        if let (Some(auth), Some(challenge)) = (
-            request.auth.as_ref(),
-            response.headers().get("www-authenticate"),
-        ) {
-            let challenge = challenge.to_str().map_err(|e| e.to_string())?;
-            if let Some(authorization) = build_digest_authorization(
-                challenge,
-                &auth.username,
-                &auth.password,
-                method.as_str(),
-                &request.url,
-            ) {
-                response = build_request(Some(&authorization))
-                    .send()
-                    .await
-                    .map_err(|e| e.to_string())?;
-            }
-        }
-    }
-    let elapsed = start_time.elapsed().as_millis() as u64;
-
-    let status = response.status().as_u16();
-    let status_text = response
-        .status()
-        .canonical_reason()
-        .unwrap_or("")
-        .to_string();
-
-    let mut res_headers = HashMap::new();
-    for (k, v) in response.headers() {
-        if let Ok(val) = v.to_str() {
-            res_headers.insert(k.as_str().to_string(), val.to_string());
-        }
-    }
-    let set_cookies = response
-        .headers()
-        .get_all(reqwest::header::SET_COOKIE)
-        .iter()
-        .filter_map(|value| value.to_str().ok().map(str::to_string))
-        .collect();
-
-    let content_type = response
-        .headers()
-        .get(reqwest::header::CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_string);
-    let body_bytes = response.bytes().await.map_err(|e| e.to_string())?;
-    let is_binary = is_binary_response(content_type.as_deref(), &body_bytes);
-    let body = if is_binary {
-        String::new()
-    } else {
-        String::from_utf8_lossy(&body_bytes).into_owned()
-    };
-    let body_base64 = is_binary.then(|| BASE64.encode(&body_bytes));
-    let body_size = body_bytes.len();
-
-    Ok(HttpResponse {
-        status,
-        status_text,
-        elapsed_ms: elapsed,
-        headers: res_headers,
-        set_cookies,
-        body,
-        body_base64,
-        is_binary,
-        body_size,
-    })
 }
 
 struct EnvMenuState {
@@ -458,6 +523,57 @@ fn set_native_menu_labels(app: tauri::AppHandle, labels: HashMap<String, String>
 }
 
 #[tauri::command]
+fn set_native_menu_shortcuts(
+    app: tauri::AppHandle,
+    shortcuts: HashMap<String, String>,
+) -> Result<(), String> {
+    let Some(menu) = app.menu() else {
+        return Ok(());
+    };
+
+    for (id, accelerator) in shortcuts {
+        if let Some(item) = menu.get(&id) {
+            if let Some(menu_item) = item.as_menuitem() {
+                menu_item
+                    .set_accelerator(Some(accelerator.as_str()))
+                    .map_err(|error| {
+                        format!("Unable to update accelerator for menu item '{id}': {error}")
+                    })?;
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn clear_menu_accelerators(items: Vec<MenuItemKind<Wry>>) {
+    for kind in items {
+        match &kind {
+            MenuItemKind::MenuItem(item) => {
+                let _ = item.set_accelerator(None::<&str>);
+            }
+            MenuItemKind::Submenu(submenu) => {
+                if let Ok(children) = submenu.items() {
+                    clear_menu_accelerators(children);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+// Remove temporariamente os aceleradores do menu nativo para que a janela
+// consiga capturar a combinação enquanto o usuário grava um novo atalho.
+#[tauri::command]
+fn clear_native_menu_shortcuts(app: tauri::AppHandle) {
+    if let Some(menu) = app.menu() {
+        if let Ok(items) = menu.items() {
+            clear_menu_accelerators(items);
+        }
+    }
+}
+
+#[tauri::command]
 fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
     // No macOS, a forma mais garantida de atualizar o estado do menu nativo global
     // é acessar o menu da aplicação e atualizar a propriedade do item.
@@ -469,82 +585,6 @@ fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
         }
     }
 }
-
-fn md5_hex(value: &str) -> String {
-    let mut digest = Md5::new();
-    digest.update(value.as_bytes());
-    format!("{:x}", digest.finalize())
-}
-
-fn challenge_value(challenge: &str, key: &str) -> Option<String> {
-    challenge
-        .split_once(' ')
-        .map(|(_, values)| values)
-        .unwrap_or(challenge)
-        .split(',')
-        .find_map(|part| {
-            let (name, value) = part.trim().split_once('=')?;
-            name.trim()
-                .eq_ignore_ascii_case(key)
-                .then(|| value.trim().trim_matches('"').to_string())
-        })
-}
-
-fn build_digest_authorization(
-    challenge: &str,
-    username: &str,
-    password: &str,
-    method: &str,
-    url: &str,
-) -> Option<String> {
-    if !challenge.to_ascii_lowercase().starts_with("digest ") {
-        return None;
-    }
-
-    let realm = challenge_value(challenge, "realm")?;
-    let nonce = challenge_value(challenge, "nonce")?;
-    let parsed_url = reqwest::Url::parse(url).ok()?;
-    let uri = format!(
-        "{}{}",
-        parsed_url.path(),
-        parsed_url
-            .query()
-            .map(|query| format!("?{query}"))
-            .unwrap_or_default()
-    );
-    let ha1 = md5_hex(&format!("{username}:{realm}:{password}"));
-    let ha2 = md5_hex(&format!("{method}:{uri}"));
-    let qop = challenge_value(challenge, "qop");
-
-    if qop
-        .as_deref()
-        .map(|value| {
-            value
-                .split(',')
-                .any(|item| item.trim().eq_ignore_ascii_case("auth"))
-        })
-        .unwrap_or(false)
-    {
-        let nc = "00000001";
-        let cnonce = format!(
-            "{:x}",
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .ok()?
-                .as_nanos()
-        );
-        let response = md5_hex(&format!("{ha1}:{nonce}:{nc}:{cnonce}:auth:{ha2}"));
-        return Some(format!(
-            "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\", qop=auth, nc={nc}, cnonce=\"{cnonce}\""
-        ));
-    }
-
-    let response = md5_hex(&format!("{ha1}:{nonce}:{ha2}"));
-    Some(format!(
-        "Digest username=\"{username}\", realm=\"{realm}\", nonce=\"{nonce}\", uri=\"{uri}\", response=\"{response}\""
-    ))
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Corrige o bug de tela preta em ambientes Linux (XFCE, GNOME com certas GPUs/drivers)
@@ -552,9 +592,15 @@ pub fn run() {
     std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
 
     tauri::Builder::default()
+        .manage(TerminalSessions::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .on_window_event(|_window, _event| {
+            if matches!(_event, tauri::WindowEvent::Destroyed) {
+                if let Some(sessions) = _window.try_state::<TerminalSessions>() {
+                    sessions.terminate_all();
+                }
+            }
             #[cfg(target_os = "linux")]
             if matches!(
                 _event,
@@ -766,13 +812,20 @@ pub fn run() {
                     &PredefinedMenuItem::select_all(app, None)?,
                 ])
                 .build()?;
+            #[cfg(target_os = "macos")]
+            let view_window_size_item = PredefinedMenuItem::maximize(app, None)?;
+            #[cfg(not(target_os = "macos"))]
+            let view_window_size_item = PredefinedMenuItem::fullscreen(app, None)?;
             let view_menu = SubmenuBuilder::with_id(app, "menu-view", "View")
                 .items(&[
-                    &PredefinedMenuItem::fullscreen(app, None)?,
+                    &view_window_size_item,
+                    &MenuItemBuilder::with_id("view-terminal", "Terminal").build(app)?,
                     &SubmenuBuilder::with_id(app, "menu-appearance", "Appearance")
                         .items(&[
-                            &MenuItemBuilder::with_id("theme-dark", "Dark Mode").build(app)?,
-                            &MenuItemBuilder::with_id("theme-light", "White Mode").build(app)?,
+                            &MenuItemBuilder::with_id("theme-dark", "Dark Mode default")
+                                .build(app)?,
+                            &MenuItemBuilder::with_id("theme-light", "Light Mode default")
+                                .build(app)?,
                             &MenuItemBuilder::with_id("theme-system", "Automatic").build(app)?,
                         ])
                         .build()?,
@@ -793,8 +846,22 @@ pub fn run() {
                 MenuItemBuilder::with_id("open-documentation", "Documentation")
                     .accelerator("CmdOrCtrl+Shift+F1")
                     .build(app)?;
+            let settings = MenuItemBuilder::with_id("open-settings", "Settings")
+                .accelerator("CmdOrCtrl+Comma")
+                .build(app)?;
+            #[cfg(target_os = "macos")]
             let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
+                    &documentation,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::minimize(app, None)?,
+                    &PredefinedMenuItem::close_window(app, None)?,
+                ])
+                .build()?;
+            #[cfg(not(target_os = "macos"))]
+            let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
+                .items(&[
+                    &settings,
                     &documentation,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::minimize(app, None)?,
@@ -806,6 +873,8 @@ pub fn run() {
             let app_menu = SubmenuBuilder::new(app, "Carteiro")
                 .items(&[
                     &about_carteiro,
+                    &PredefinedMenuItem::separator(app)?,
+                    &settings,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::services(app, None)?,
                     &PredefinedMenuItem::hide(app, None)?,
@@ -874,6 +943,7 @@ pub fn run() {
                     "save-to-collection" => "native-menu:save-to-collection",
                     "cookie-manager" => "native-menu:cookie-manager",
                     "open-documentation" => "native-menu:open-documentation",
+                    "open-settings" => "native-menu:open-settings",
                     "new-workspace" => "native-menu:new-workspace",
                     "import-workspace" => "native-menu:import-workspace", // Novo
                     "next-workspace" => "native-menu:next-workspace",
@@ -894,6 +964,7 @@ pub fn run() {
                     "theme-dark" => "native-menu:theme-dark",
                     "theme-light" => "native-menu:theme-light",
                     "theme-system" => "native-menu:theme-system",
+                    "view-terminal" => "native-menu:toggle-terminal",
                     "lang-en" => "native-menu:language-en",
                     "lang-pt-BR" => "native-menu:language-pt-BR",
                     "lang-es" => "native-menu:language-es",
@@ -915,9 +986,19 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            set_native_menu_shortcuts,
+            clear_native_menu_shortcuts,
             send_request,
+            send_grpc_request,
+            set_proxy_secret,
+            delete_proxy_secret,
+            start_terminal_session,
+            write_terminal_input,
+            resize_terminal_session,
+            close_terminal_session,
             get_memory_usage,
             get_cpu_usage,
+            get_process_id,
             open_services_settings,
             hide_application,
             hide_other_applications,
