@@ -1,0 +1,145 @@
+{
+  "id": "workspace-realtime-protocols-examples",
+  "name": "Realtime & RPC Protocols Workspace",
+  "folders": [
+    {
+      "id": "folder-realtime-protocols",
+      "name": "Realtime & RPC Protocols",
+      "parentId": null,
+      "order": 0
+    }
+  ],
+  "requests": [
+    {
+      "id": "req-websocket-echo",
+      "folderId": "folder-realtime-protocols",
+      "order": 0,
+      "name": "WebSocket - Echo Events (Public)",
+      "method": "GET",
+      "protocol": "websocket",
+      "url": "wss://echo.websocket.events",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {}
+    },
+    {
+      "id": "req-websocket-postman-echo",
+      "folderId": "folder-realtime-protocols",
+      "order": 1,
+      "name": "WebSocket - Postman Echo (Public)",
+      "method": "GET",
+      "protocol": "websocket",
+      "url": "wss://ws.postman-echo.com/raw",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {}
+    },
+    {
+      "id": "req-socketio-public-demo",
+      "folderId": "folder-realtime-protocols",
+      "order": 2,
+      "name": "Socket.IO - Public Chat Demo",
+      "method": "GET",
+      "protocol": "socketio",
+      "url": "https://socketio-chat-h9ox.onrender.com",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "event": "new message",
+        "message": "Hello from Carteiro API Client!"
+      }
+    },
+    {
+      "id": "req-graphql-countries",
+      "folderId": "folder-realtime-protocols",
+      "order": 3,
+      "name": "GraphQL - Countries API (Public)",
+      "method": "POST",
+      "protocol": "graphql",
+      "url": "https://countries.trevorblades.com/",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "query": "query GetCountries {\n  countries(filter: { continent: { eq: \"SA\" } }) {\n    code\n    name\n    emoji\n    capital\n    currency\n  }\n}",
+        "variables": "{\n  \n}",
+        "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+      }
+    },
+    {
+      "id": "req-graphql-rickandmorty",
+      "folderId": "folder-realtime-protocols",
+      "order": 4,
+      "name": "GraphQL - Rick and Morty API (Public)",
+      "method": "POST",
+      "protocol": "graphql",
+      "url": "https://rickandmortyapi.com/graphql",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "query": "query GetCharacters {\n  characters(page: 1, filter: { name: \"rick\" }) {\n    results {\n      id\n      name\n      status\n      species\n      gender\n    }\n  }\n}",
+        "variables": "{\n  \n}",
+        "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+      }
+    },
+    {
+      "id": "req-grpc-public-demo",
+      "folderId": "folder-realtime-protocols",
+      "order": 5,
+      "name": "gRPC - Health Check (grpcb.in)",
+      "method": "POST",
+      "protocol": "grpc",
+      "url": "https://grpcb.in:9001",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "serviceMethod": "grpc.health.v1.Health/Check",
+        "protoDefinition": "syntax = \"proto3\";\n\npackage grpc.health.v1;\n\nmessage HealthCheckRequest {\n  string service = 1;\n}\n\nmessage HealthCheckResponse {\n  enum ServingStatus {\n    UNKNOWN = 0;\n    SERVING = 1;\n    NOT_SERVING = 2;\n  }\n  ServingStatus status = 1;\n}\n\nservice Health {\n  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);\n}",
+        "requestMessage": "{\n  \"service\": \"\"\n}"
+      }
+    },
+    {
+      "id": "req-mqtt-emqx-public",
+      "folderId": "folder-realtime-protocols",
+      "order": 6,
+      "name": "MQTT - EMQX Public Broker",
+      "method": "GET",
+      "protocol": "mqtt",
+      "url": "wss://broker.emqx.io:8084/mqtt",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {
+        "topic": "carteiro/public/demo",
+        "payload": "{\n  \"client\": \"Carteiro\",\n  \"status\": \"online\",\n  \"timestamp\": 1700000000\n}"
+      }
+    },
+    {
+      "id": "req-eventstream-sse-demo",
+      "folderId": "folder-realtime-protocols",
+      "order": 7,
+      "name": "SSE - EventStream Demo (Public)",
+      "method": "GET",
+      "protocol": "eventstream",
+      "url": "https://express-eventsource.hieunguyen.dev/events",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocolConfig": {}
+    }
+  ],
+  "environments": []
+}

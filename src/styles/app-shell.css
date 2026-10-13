@@ -816,8 +816,8 @@ html[data-theme="light"] .about-dialog .about-action:hover {
 
 .save-choice-modal {
   width: min(480px, calc(100vw - 32px));
-  background: #1f1f1f;
-  border: 1px solid #3c3c3c;
+  background: var(--bg-card, #1f1f1f);
+  border: 1px solid var(--border-color, #3c3c3c);
   border-radius: 12px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
   padding: 22px 20px 18px;
@@ -826,12 +826,12 @@ html[data-theme="light"] .about-dialog .about-action:hover {
 .save-choice-header h3 {
   margin: 0 0 8px;
   font-size: 20px;
-  color: #ffffff;
+  color: var(--text-main, #ffffff);
 }
 
 .save-choice-header p {
   margin: 0;
-  color: #d1d1d1;
+  color: var(--text-muted, #d1d1d1);
   line-height: 1.5;
   font-size: 14px;
 }
@@ -862,9 +862,9 @@ html[data-theme="light"] .about-dialog .about-action:hover {
 }
 
 .save-choice-secondary {
-  background: #2d2d2d;
-  color: #ffffff;
-  border: 1px solid #4a4a4a;
+  background: var(--bg-input, #2d2d2d);
+  color: var(--text-main, #ffffff);
+  border: 1px solid var(--border-color, #4a4a4a);
 }
 
 .save-choice-primary:hover,
@@ -1499,6 +1499,69 @@ html[data-theme-name] .save-choice-modal {
   border-color: var(--border-color);
 }
 
+html[data-theme-name] .save-choice-header h3 {
+  color: var(--text-main);
+}
+
+html[data-theme-name] .save-choice-header p {
+  color: var(--text-muted);
+}
+
+html[data-theme-name] .save-choice-secondary {
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+html[data-theme-name] .save-choice-secondary:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-main);
+}
+
+html[data-theme-name] .save-choice-primary {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--text-on-accent);
+}
+
+html[data-theme-name] .save-choice-primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+html[data-theme-name] .save-choice-primary.btn-delete-confirm {
+  background-color: #c0392b !important;
+  border-color: #c0392b !important;
+  color: #ffffff !important;
+}
+
+html[data-theme-name] .save-choice-primary.btn-delete-confirm:hover {
+  background-color: #e74c3c !important;
+  border-color: #e74c3c !important;
+}
+
+html[data-theme-name] .about-dialog {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+html[data-theme-name] .about-dialog h1 {
+  color: var(--text-main);
+}
+
+html[data-theme-name] .cookie-manager {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+html[data-theme-name] .cookie-manager__header,
+html[data-theme-name] .cookie-manager__toolbar,
+html[data-theme-name] .cookie-manager__table th {
+  border-color: var(--border-color);
+}
+
 html[data-theme-name] :is(
     .send-btn,
     .btn-save,
@@ -1530,6 +1593,27 @@ html[data-theme-name] :is(.flow-list-item.active, .request-item.active) {
   border-left-color: var(--accent-color) !important;
 }
 
+html[data-theme-name] .delete-confirm-box {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme-name] .inline-create-box {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme-name] .btn-cancel {
+  background-color: var(--bg-input) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme-name] .btn-cancel:hover {
+  background-color: var(--bg-hover) !important;
+  color: var(--text-main) !important;
+}
+
 html[data-theme="light"][data-theme-name] .request-bar .method-select:not(:focus) {
   background-color: transparent !important;
   border-color: transparent !important;
@@ -1539,3 +1623,34 @@ html[data-theme="light"][data-theme-name] .request-bar .method-select:focus {
   background-color: #ffffff !important;
   border-color: var(--accent-color) !important;
 }
+
+.create-request-dialog .large-select,
+.create-request-dialog .method-select-container .method-select,
+.create-request-dialog .modal-input {
+  height: 38px !important;
+  min-height: 38px !important;
+  font-size: 13px !important;
+  padding: 6px 12px !important;
+  border-radius: 5px !important;
+  border: 1px solid var(--border-color) !important;
+  background-color: var(--bg-input) !important;
+  color: var(--text-main) !important;
+  box-sizing: border-box !important;
+}
+
+.create-request-dialog .large-select {
+  font-weight: 600 !important;
+}
+
+.create-request-dialog .method-select-container .method-select {
+  font-weight: 700 !important;
+  width: 100% !important;
+}
+
+.create-request-dialog .large-select:focus,
+.create-request-dialog .method-select-container .method-select:focus,
+.create-request-dialog .modal-input:focus {
+  border-color: var(--accent-color) !important;
+  outline: none !important;
+}
+

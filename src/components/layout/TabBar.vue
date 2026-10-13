@@ -417,6 +417,27 @@ watch(
               VARS
             </span>
             <span
+              v-else-if="tab.protocol && tab.protocol !== 'http'"
+              class="tab-method-badge"
+              :class="tab.protocol.toLowerCase()"
+            >
+              {{
+                tab.protocol === 'websocket'
+                  ? 'WS'
+                  : tab.protocol === 'socketio'
+                    ? 'SIO'
+                    : tab.protocol === 'graphql'
+                      ? 'GQL'
+                      : tab.protocol === 'grpc'
+                        ? 'GRPC'
+                        : tab.protocol === 'mqtt'
+                          ? 'MQTT'
+                          : tab.protocol === 'eventstream'
+                            ? 'SSE'
+                            : tab.protocol.toUpperCase()
+              }}
+            </span>
+            <span
               v-else-if="!tab.flowId"
               class="tab-method-badge"
               :class="tab.method.toLowerCase()"
@@ -612,6 +633,27 @@ watch(
                       >VARS</span
                     >
                     <span
+                      v-else-if="tab.protocol && tab.protocol !== 'http'"
+                      class="tab-method-badge small"
+                      :class="tab.protocol.toLowerCase()"
+                    >
+                      {{
+                        tab.protocol === 'websocket'
+                          ? 'WS'
+                          : tab.protocol === 'socketio'
+                            ? 'SIO'
+                            : tab.protocol === 'graphql'
+                              ? 'GQL'
+                              : tab.protocol === 'grpc'
+                                ? 'GRPC'
+                                : tab.protocol === 'mqtt'
+                                  ? 'MQTT'
+                                  : tab.protocol === 'eventstream'
+                                    ? 'SSE'
+                                    : tab.protocol.toUpperCase()
+                      }}
+                    </span>
+                    <span
                       v-else
                       class="tab-method-badge small"
                       :class="tab.method.toLowerCase()"
@@ -666,6 +708,27 @@ watch(
                       >VARS</span
                     >
                     <span
+                      v-else-if="tab.protocol && tab.protocol !== 'http'"
+                      class="tab-method-badge small"
+                      :class="tab.protocol.toLowerCase()"
+                    >
+                      {{
+                        tab.protocol === 'websocket'
+                          ? 'WS'
+                          : tab.protocol === 'socketio'
+                            ? 'SIO'
+                            : tab.protocol === 'graphql'
+                              ? 'GQL'
+                              : tab.protocol === 'grpc'
+                                ? 'GRPC'
+                                : tab.protocol === 'mqtt'
+                                  ? 'MQTT'
+                                  : tab.protocol === 'eventstream'
+                                    ? 'SSE'
+                                    : tab.protocol.toUpperCase()
+                      }}
+                    </span>
+                    <span
                       v-else
                       class="tab-method-badge small"
                       :class="tab.method.toLowerCase()"
@@ -700,7 +763,7 @@ watch(
       </div>
 
       <div
-        v-if="activeTab && !activeTab.environmentId && !activeTab.isSettings"
+        v-if="activeTab && !activeTab.environmentId && !activeTab.isSettings && (!activeTab.protocol || activeTab.protocol === 'http')"
         class="tabs-right-actions"
       >
         <button

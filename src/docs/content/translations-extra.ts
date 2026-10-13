@@ -27,9 +27,17 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado das novidades até a versão 1.0.8.",
-      ["versão", "atualizações", "release", "1.0.8"],
+      "Resumo acumulado das novidades até a versão 1.0.9.",
+      ["versão", "atualizações", "release", "1.0.9"],
       [
+        section("Versão 1.0.9 — 12 de outubro de 2026", [], [
+          "Criação unificada de chamadas: menu Arquivo, atalho de teclado, botão de adição da TabBar, tela inicial e Collections agora usam um modal que solicita nome, protocolo e método HTTP.",
+          "Seletores de protocolo e método HTTP ampliados para melhorar legibilidade, espaçamento, indicação de foco e consistência entre temas.",
+          "Padronização dos modais de criação, exclusão, importação, ambientes, cookies e diálogos auxiliares com as cores semânticas do tema ativo.",
+          "Novos exemplos públicos .creq individuais para WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), além do workspace público consolidado.",
+          "Persistência de protocol e protocolConfig ao abrir, salvar, recuperar e salvar novamente arquivos .creq multi-protocolo.",
+          "Versão da aplicação atualizada para 1.0.9 nos metadados, na janela Sobre, no README, nas notas de versão e no User-Agent HTTP.",
+        ]),
         section("Versão 1.0.8 — 12 de outubro de 2026", [], [
           "Unificação das abas de script no painel de requisições sob uma única aba Script com alternador de fase (Pre-request ou Post-response) e editor dedicado.",
           "Suporte completo a Post-response Scripts e inclusão da aba Script Output no painel de respostas com saída de logs em tempo real.",

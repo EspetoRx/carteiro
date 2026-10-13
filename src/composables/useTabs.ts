@@ -1,6 +1,7 @@
 // src/composables/useTabs.ts
 import { ref, computed, watch, type Ref } from "vue";
 import type { Tab } from "../types/tab";
+import type { ProtocolType } from "../types/protocol";
 
 const TABS_STORAGE_KEY = "carteiro_open_tabs";
 
@@ -10,12 +11,13 @@ export function isTabOpen(id: string) {
   return !!sharedTabs?.value.some((tab) => tab.id === id);
 }
 
-export function createEmptyTab(name?: string): Tab {
+export function createEmptyTab(name?: string, protocol?: ProtocolType): Tab {
   return {
     id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
     name: name || "New Request",
     method: "GET",
     url: "",
+    protocol: protocol || "http",
     queryParams: [],
     headerParams: [],
     auth: { type: "none" },

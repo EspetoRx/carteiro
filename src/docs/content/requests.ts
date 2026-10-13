@@ -66,6 +66,20 @@ const page: DocumentationPage = {
         "Uma request salva na coleção sincroniza mudanças feitas na aba com seu item de coleção.",
       ],
     },
+    {
+      title: "Protocolos em Tempo Real e RPC",
+      paragraphs: [
+        "Além de HTTP convencional, as Collections do Carteiro suportam chamadas dedicadas para WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE).",
+      ],
+      bullets: [
+        "WebSocket (WS): Comunicação bidirecional full-duplex sobre sockets com painel de envio e histórico de mensagens recebidas/enviadas.",
+        "Socket.IO (SIO): Suporte a salas e eventos com empacotamento Engine.IO/Socket.IO nativo.",
+        "GraphQL (GQL): Execução de queries e mutations com abas dedicadas para query, variáveis em JSON e headers customizados.",
+        "gRPC: Invocação RPC sobre HTTP/gRPC-Web com definições .proto e payloads de mensagem estruturados.",
+        "MQTT: Conexão a brokers MQTT via WebSocket com publicação e inscrição de tópicos em tempo real.",
+        "EventStream (SSE): Escuta contínua de Server-Sent Events com visualização de eventos e dados recebidos em tempo real.",
+      ],
+    },
   ],
 };
 

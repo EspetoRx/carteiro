@@ -6,17 +6,29 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.8-blue?logo=semver&logoColor=white" alt="Versão 1.0.8" />
+  <img src="https://img.shields.io/badge/Version-1.0.9-blue?logo=semver&logoColor=white" alt="Versão 1.0.9" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" alt="Vite" />
 </p>
 
-O Carteiro é um cliente desktop para criar, enviar e organizar requisições HTTP. A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+O Carteiro é um cliente desktop para criar, enviar e organizar chamadas HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE). A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+
+## Novidades da versão 1.0.9
+
+- **Criação unificada de chamadas**: todos os pontos que iniciam uma nova chamada — menu Arquivo, atalho de teclado, botão `+` da TabBar, tela inicial e Collections — agora abrem um modal para informar o nome, o protocolo e, para HTTP, o método antes de criar a aba.
+- **Seletores maiores e mais legíveis**: os seletores de protocolo e método HTTP no modal foram ampliados, com espaçamento, tipografia, foco e cores adaptados ao tema ativo.
+- **Modais consistentes com todos os temas**: criação de chamadas e pastas, confirmações, importação por texto, ambientes, cookies e diálogos auxiliares usam as variáveis semânticas do tema para fundo, campos, bordas, textos e ações.
+- **Exemplos públicos individuais por protocolo**: novos arquivos `.creq` em `docs/` para WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), além do workspace público consolidado.
+- **Persistência multi-protocolo em `.creq`**: abertura, salvamento e recuperação de arquivos preservam `protocol` e `protocolConfig`, mantendo as configurações específicas de cada chamada.
+- Versão do aplicativo atualizada para 1.0.9 nos metadados, na interface e no User-Agent.
 
 ## Novidades da versão 1.0.8
 
+- **Suporte a múltiplos protocolos nas Collections e Abas**: suporte nativo a requisições e conexões de **WebSocket**, **Socket.IO**, **GraphQL**, **gRPC**, **MQTT** e **EventStream (SSE)** com abas dedicadas e badges de protocolo exclusivas.
+- **Painéis dedicados para cada protocolo**: interfaces especializadas para envio de mensagens, escuta contínua de streams, edição de queries GraphQL e mensagens protobuf de gRPC.
+- **Coleção com chamadas públicas para testes**: inclusão do workspace `docs/realtime-protocols-test-workspace.cwsk` com chamadas públicas funcionais prontas para teste.
 - **Scripts unificados (Pre-request e Post-response)**: unificação das abas de script no painel de requisições sob uma única aba `Script` com seletor de fase (Pre-request ou Post-response) e editor Monaco dedicado.
 - **Post-response Scripts e Script Output**: suporte completo à execução de scripts pós-resposta, com aba `Script Output` dedicada no painel de respostas e exibição em tempo real de logs de execução.
 - **Dev Tools integrado (Terminal, Performance e Console)**: fusão dos atalhos da barra de status em um único botão `Dev Tools` alinhado e expansível, incluindo:

@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T18:30:00.000Z",
+  "name": "SSE - EventStream Demo (Public)",
+  "request": {
+    "name": "SSE - EventStream Demo (Public)",
+    "method": "GET",
+    "protocol": "eventstream",
+    "url": "https://express-eventsource.hieunguyen.dev/events",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "protocolConfig": {},
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

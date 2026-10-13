@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T18:30:00.000Z",
+  "name": "Socket.IO - Public Chat Demo",
+  "request": {
+    "name": "Socket.IO - Public Chat Demo",
+    "method": "GET",
+    "protocol": "socketio",
+    "url": "https://socketio-chat-h9ox.onrender.com",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "protocolConfig": {
+      "event": "new message",
+      "message": "Hello from Carteiro API Client!"
+    },
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

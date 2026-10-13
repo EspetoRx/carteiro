@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import type { Workspace } from "../types/sidebar";
 import type { HttpMethod } from "../types/http";
+import type { ProtocolType } from "../types/protocol";
 
 // Estado compartilhado globalmente para evitar isolamento entre instâncias
 const isCreateWorkspaceModalOpen = ref(false);
@@ -14,6 +15,7 @@ export function useWorkspaceActions(
   const showNewRequestInput = ref(false);
   const newRequestName = ref("New Request");
   const newRequestMethod = ref<HttpMethod>("GET");
+  const newRequestProtocol = ref<ProtocolType>("http");
   const pendingFolderId = ref<string | null>(null);
 
   const showNewFolderInput = ref(false);
@@ -84,20 +86,31 @@ export function useWorkspaceActions(
     pendingParentId.value = null;
   }
 
-  function handleCreateRootRequest() {
+  function handleCreateRootRequest(protocol: ProtocolType = "http") {
     closeAllInline();
     showNewRequestInput.value = true;
-    newRequestName.value = "New Request";
-    newRequestMethod.value = "GET";
+    newRequestName.value =
+      protocol === "http"
+        ? "New Request"
+        : `New ${protocol.toUpperCase()} Request`;
+    newRequestMethod.value = protocol === "graphql" ? "POST" : "GET";
+    newRequestProtocol.value = protocol;
     pendingFolderId.value = null;
   }
 
-  function handleCreateFolderRequest(folderId: string | null) {
+  function handleCreateFolderRequest(
+    folderId: string | null,
+    protocol: ProtocolType = "http",
+  ) {
     if (!folderId) return;
     closeAllInline();
     showNewRequestInput.value = true;
-    newRequestName.value = "New Request";
-    newRequestMethod.value = "GET";
+    newRequestName.value =
+      protocol === "http"
+        ? "New Request"
+        : `New ${protocol.toUpperCase()} Request`;
+    newRequestMethod.value = protocol === "graphql" ? "POST" : "GET";
+    newRequestProtocol.value = protocol;
     pendingFolderId.value = folderId;
   }
 
@@ -111,6 +124,7 @@ export function useWorkspaceActions(
         folderId: pendingFolderId.value,
         name: nameTrimmed,
         method: newRequestMethod.value,
+        protocol: newRequestProtocol.value,
       });
     }
 
@@ -166,6 +180,7 @@ export function useWorkspaceActions(
     showNewRequestInput,
     newRequestName,
     newRequestMethod,
+    newRequestProtocol,
     showNewFolderInput,
     newFolderName,
     folderToDelete,

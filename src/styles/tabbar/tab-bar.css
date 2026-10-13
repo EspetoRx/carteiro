@@ -261,6 +261,28 @@ html[data-theme="light"] .tab-title-input {
 .tab-method-badge.patch {
   color: #d19a66;
 }
+.tab-method-badge.ws,
+.tab-method-badge.websocket {
+  color: #98c379;
+}
+.tab-method-badge.sio,
+.tab-method-badge.socketio {
+  color: #00d2d3;
+}
+.tab-method-badge.gql,
+.tab-method-badge.graphql {
+  color: #e06c75;
+}
+.tab-method-badge.grpc {
+  color: #56b6c2;
+}
+.tab-method-badge.mqtt {
+  color: #c678dd;
+}
+.tab-method-badge.sse,
+.tab-method-badge.eventstream {
+  color: #e5c07b;
+}
 
 .tab-close-btn {
   background: transparent;

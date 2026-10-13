@@ -129,18 +129,18 @@ function handleKeydown(event: KeyboardEvent) {
   border: 1px solid var(--border-color);
   border-radius: 6px;
   outline: none;
-  background: var(--input-bg, var(--bg-secondary, #1e1e1e));
+  background: var(--bg-input, #1e1e1e);
   color: var(--text-main);
   font: 12px/1.5 "Fira Code", Monaco, Consolas, "Courier New", monospace;
 }
 
 html[data-theme="light"] .paste-request-input {
-  background: #ffffff;
-  color: #1f2328;
+  background: var(--bg-input, #ffffff);
+  color: var(--text-main, #1f2328);
 }
 
 .paste-request-input:focus {
-  border-color: #0e639c;
+  border-color: var(--accent-color, #0e639c);
 }
 
 .paste-request-status {

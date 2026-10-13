@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T18:30:00.000Z",
+  "name": "MQTT - EMQX Public Broker",
+  "request": {
+    "name": "MQTT - EMQX Public Broker",
+    "method": "GET",
+    "protocol": "mqtt",
+    "url": "wss://broker.emqx.io:8084/mqtt",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "protocolConfig": {
+      "topic": "carteiro/public/demo",
+      "payload": "{\n  \"client\": \"Carteiro\",\n  \"status\": \"online\",\n  \"timestamp\": 1700000000\n}"
+    },
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

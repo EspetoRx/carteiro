@@ -41,6 +41,8 @@ export function useFileOperations(options: {
     return {
       name: tab.name || "",
       method: tab.method,
+      protocol: tab.protocol,
+      protocolConfig: tab.protocolConfig,
       url: shouldKeepVariables ? tab.url : resolveVariables(tab.url),
       queryParams: (tab.queryParams || []).map((param) => ({
         ...param,
@@ -218,6 +220,8 @@ export function useFileOperations(options: {
             const openedTab = addNewTab({
               name: req.name || parsed.name || tabName,
               method: req.method,
+              protocol: req.protocol,
+              protocolConfig: req.protocolConfig,
               url: req.url,
               queryParams: req.queryParams,
               headerParams: req.headerParams,
@@ -247,6 +251,8 @@ export function useFileOperations(options: {
                 openedTabs.map((tab) => ({
                   name: tab.name,
                   method: tab.method,
+                  protocol: tab.protocol,
+                  protocolConfig: tab.protocolConfig,
                   url: tab.url,
                   queryParams: tab.queryParams,
                   headerParams: tab.headerParams,

@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted } from "vue";
 import type { Workspace, SavedRequest, Environment } from "../types/sidebar";
 import type { HttpMethod } from "../types/http";
+import type { ProtocolType } from "../types/protocol";
 import { useEnvironments } from "./useEnvironments";
 import { unregisterFileSession } from "./useFileSessions";
 
@@ -192,11 +193,17 @@ export function useWorkspaces(
     folderId,
     name,
     method,
+    protocol,
+    url,
+    protocolConfig,
   }: {
     workspaceId: string;
     folderId: string | null;
     name: string;
     method: HttpMethod;
+    protocol?: ProtocolType;
+    url?: string;
+    protocolConfig?: Record<string, any>;
   }) {
     const ws = workspaces.value.find((w) => w.id === workspaceId);
     if (ws) {
@@ -204,8 +211,12 @@ export function useWorkspaces(
         id: `req-${Date.now()}`,
         folderId,
         name,
-        method,
-        url: "",
+        method: method || "GET",
+        protocol: protocol || "http",
+        url: url || "",
+        protocolConfig: protocolConfig
+          ? JSON.parse(JSON.stringify(protocolConfig))
+          : undefined,
         reqBody: "",
         queryParams: [],
         headerParams: [],
@@ -216,6 +227,8 @@ export function useWorkspaces(
       addNewTab({
         name: newReq.name,
         method: newReq.method,
+        protocol: newReq.protocol,
+        protocolConfig: newReq.protocolConfig,
         url: newReq.url,
         reqBody: newReq.reqBody,
         workspaceId: ws.id,

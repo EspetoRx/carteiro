@@ -1,9 +1,27 @@
-# Carteiro 1.0.8
+# Carteiro 1.0.9
 
-Cliente desktop para criar, enviar e organizar requisições HTTP, construído com Vue 3 e Tauri 2.
+Cliente desktop multi-protocolo para criar, enviar e organizar chamadas, construído com Vue 3 e Tauri 2.
+
+## Novidades da versão 1.0.9
+
+- **Criação unificada de chamadas**: o menu Arquivo, o atalho de nova chamada, o botão `+` da TabBar, a tela inicial e as ações das Collections abrem o mesmo fluxo modal para definir nome, protocolo e método HTTP.
+- **Seletores de protocolo e método ampliados**: controles maiores, mais legíveis e com foco visual consistente em todos os temas.
+- **Modais tematizados e padronizados**: criação de chamadas e pastas, exclusões, importações, ambientes, cookies e diálogos auxiliares respeitam as cores semânticas do tema ativo.
+- **Arquivos `.creq` públicos por protocolo**: adicionados exemplos independentes para WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), além do workspace consolidado para testes.
+- **Persistência multi-protocolo completa**: `protocol` e `protocolConfig` agora são mantidos ao abrir, salvar, recuperar e salvar novamente arquivos `.creq`.
+- Versão do aplicativo atualizada para 1.0.9 nos metadados, na janela Sobre e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.8
 
+- **Suporte a múltiplos protocolos nas Collections e Abas**: suporte nativo a requisições e conexões de **WebSocket**, **Socket.IO**, **GraphQL**, **gRPC**, **MQTT** e **EventStream (SSE)**, além de HTTP.
+- **Painéis dedicados por protocolo**:
+  - **WebSocket (WS)**: envio bidirecional de mensagens, streaming em tempo real, badges distintivas e status de conexão.
+  - **Socket.IO (SIO)**: suporte a handshake Engine.IO, canais, eventos e emissão/recepção de payloads em tempo real.
+  - **GraphQL (GQL)**: abas dedicadas para query/mutation, variáveis JSON e headers customizados, com métricas de tempo e status.
+  - **gRPC**: chamadas RPC estruturadas com definições .proto e payloads de requisição JSON.
+  - **MQTT**: comunicação pub/sub sobre conexões de WebSocket bridge com inscrição em tópicos e publicação em tempo real.
+  - **EventStream (SSE)**: streaming contínuo de Server-Sent Events com visualização instantânea de eventos recebidos.
+- **Coleção de testes com chamadas públicas**: arquivo `realtime-protocols-test-workspace.cwsk` com exemplos públicos prontos para teste (Postman Echo WebSocket, Countries GraphQL, EMQX MQTT, demo gRPC e Express EventStream).
 - **Aba de Script unificada (Pre-request e Post-response)**: união das abas de script no painel de requisições sob a aba `Script`, com alternador de fase entre Pre-request e Post-response e editor de código dedicado.
 - **Post-response Scripts e aba Script Output**: suporte a scripts executados com base na resposta HTTP, com saída dedicada em `Script Output` no painel de respostas.
 - **Painel Dev Tools unificado no App Status Bar**: substituição dos botões isolados de terminal e métricas por um único botão `Dev Tools` alinhado à barra de status, com botão de fechar alinhado à direita e três abas:

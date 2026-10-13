@@ -187,6 +187,14 @@ export function useAppState() {
           savedReq.name = newTab.name;
           savedReq.method = newTab.method;
           savedReq.url = newTab.url;
+          if (newTab.protocol) {
+            savedReq.protocol = newTab.protocol;
+          }
+          if (newTab.protocolConfig) {
+            savedReq.protocolConfig = JSON.parse(
+              JSON.stringify(newTab.protocolConfig),
+            );
+          }
           savedReq.reqBody = newTab.reqBody;
           savedReq.queryParams = JSON.parse(JSON.stringify(newTab.queryParams));
           savedReq.headerParams = JSON.parse(
@@ -329,6 +337,10 @@ export function useAppState() {
       name: req.name,
       method: req.method as HttpMethod,
       url: req.url || "",
+      protocol: req.protocol || "http",
+      protocolConfig: req.protocolConfig
+        ? JSON.parse(JSON.stringify(req.protocolConfig))
+        : undefined,
       reqBody: req.reqBody || "",
       workspaceId: activeWorkspaceId.value,
       savedRequestId: req.id,

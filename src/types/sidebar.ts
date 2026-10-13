@@ -1,6 +1,7 @@
 /* src/types/sidebar.ts */
 import type { HttpMethod, KeyValueParam, AuthConfig } from "./http";
 import type { Flow } from "./flow";
+import type { ProtocolType } from "./protocol";
 
 export type LeftSidebarTab =
   | "workspaces"
@@ -12,6 +13,7 @@ export interface HistoryItem {
   id: string;
   method: HttpMethod;
   url: string;
+  protocol?: ProtocolType;
   title?: string;
   flowName?: string;
   flowId?: string;
@@ -33,6 +35,7 @@ export interface SavedRequest {
   name: string;
   method: HttpMethod;
   url: string;
+  protocol?: ProtocolType;
   reqBody?: string;
   queryParams?: any[];
   headerParams?: any[];
@@ -40,6 +43,7 @@ export interface SavedRequest {
   preRequestScript?: string;
   testScript?: string;
   postRequestScript?: string;
+  protocolConfig?: Record<string, any>;
 }
 
 export interface Folder {

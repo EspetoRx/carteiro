@@ -15,6 +15,14 @@ import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab
 import SettingsTab from "./components/layout/SettingsTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
 
+// Protocol Panels
+import WebSocketPanel from "./components/protocols/WebSocketPanel.vue";
+import SocketIoPanel from "./components/protocols/SocketIoPanel.vue";
+import GraphQLPanel from "./components/protocols/GraphQLPanel.vue";
+import GrpcPanel from "./components/protocols/GrpcPanel.vue";
+import MqttPanel from "./components/protocols/MqttPanel.vue";
+import EventStreamPanel from "./components/protocols/EventStreamPanel.vue";
+
 // Importações dos modais que estavam faltando na raiz do DOM
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import WorkspaceImportRenameModal from "./components/modals/WorkspaceImportRenameModal.vue";
@@ -25,6 +33,7 @@ import WorkspaceDeleteModal from "./components/modals/WorkspaceDeleteModal.vue";
 import AutoSavePromptModal from "./components/modals/AutoSavePromptModal.vue";
 import FileAlreadyOpenModal from "./components/modals/FileAlreadyOpenModal.vue";
 import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
+import CreateRequestModal from "./components/modals/CreateRequestModal.vue";
 import AboutModal from "./components/modals/AboutModal.vue";
 import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
 import DocumentationView from "./components/layout/DocumentationView.vue";
@@ -119,8 +128,26 @@ const {
   activeRun,
 } = useAppState();
 
+const isCreateRequestModalOpen = ref(false);
 const isPasteRequestModalOpen = ref(false);
 const fileRecoveryIssues = ref<PersistedFileSession[]>([]);
+
+function openCreateRequestModal() {
+  isCreateRequestModalOpen.value = true;
+}
+
+function handleConfirmCreateRequest(payload: {
+  name: string;
+  method: import("./types/http").HttpMethod;
+  protocol: import("./types/protocol").ProtocolType;
+}) {
+  addNewTab({
+    name: payload.name,
+    method: payload.method,
+    protocol: payload.protocol,
+    url: "",
+  });
+}
 
 const {
   activeEnvironment,
@@ -961,8 +988,8 @@ function executeDeleteWorkspace() {
 
 function executeCreateWorkspace(name: string) {
   if (!handleCreateWorkspace(name)) return;
-  addNewTab({ workspaceId: activeWorkspaceId.value });
-  isCreateWorkspaceModalOpen.value = false; // Fecha o modal após criar
+  isCreateWorkspaceModalOpen.value = false;
+  openCreateRequestModal();
 }
 
 function openAbout() {
@@ -1043,7 +1070,7 @@ onMounted(async () => {
     unlistenNativeMenu = await listen<string>("native-menu", (event) => {
       switch (event.payload) {
         case "native-menu:new-request":
-          addNewTab();
+          openCreateRequestModal();
           break;
         case "native-menu:paste-request":
           isPasteRequestModalOpen.value = true;
@@ -1303,7 +1330,7 @@ watch(
       @select-history="onSelectHistory"
       @delete-history="removeHistoryItem"
       @clear-history="clearHistory"
-      @new-tab="addNewTab()"
+      @new-tab="openCreateRequestModal()"
       @paste-request="isPasteRequestModalOpen = true"
       @close-tab="closeTab(activeTabId)"
       @close-all-tabs="closeAllTabs"
@@ -1397,14 +1424,14 @@ watch(
           "
           @save-to-collection="handleSaveTabToCollection"
           @duplicate-tab="duplicateTab"
-          @add="addNewTab()"
+          @add="openCreateRequestModal()"
           @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
           @rename="({ id, name }) => renameTab(id, name)"
         />
 
         <EmptyStateView
           v-if="tabs.length === 0 || !activeTab"
-          @new-request="addNewTab()"
+          @new-request="openCreateRequestModal()"
           @open-request="openRequestFile(openRequestFromFile, true)"
         />
 
@@ -1428,6 +1455,49 @@ watch(
               :workspaces="workspaces"
               :active-workspace-id="activeWorkspaceId"
               :initial-flow-id="activeTab.flowId"
+            />
+
+            <!-- Realtime & RPC Protocols -->
+            <WebSocketPanel
+              v-else-if="activeTab.protocol === 'websocket'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <SocketIoPanel
+              v-else-if="activeTab.protocol === 'socketio'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <GraphQLPanel
+              v-else-if="activeTab.protocol === 'graphql'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <GrpcPanel
+              v-else-if="activeTab.protocol === 'grpc'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <MqttPanel
+              v-else-if="activeTab.protocol === 'mqtt'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
+            />
+
+            <EventStreamPanel
+              v-else-if="activeTab.protocol === 'eventstream'"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :env-variables="activeEnvVariables"
             />
 
             <template v-else>
@@ -1639,6 +1709,12 @@ watch(
       :is-open="isPasteRequestModalOpen"
       @close="isPasteRequestModalOpen = false"
       @import="openPastedRequest"
+    />
+
+    <CreateRequestModal
+      :is-open="isCreateRequestModalOpen"
+      @close="isCreateRequestModalOpen = false"
+      @confirm="handleConfirmCreateRequest"
     />
 
     <WindowResizeHandles />

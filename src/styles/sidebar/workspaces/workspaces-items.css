@@ -79,6 +79,28 @@
 .method-badge.connect {
   color: #d19a66;
 }
+.method-badge.ws,
+.method-badge.websocket {
+  color: #98c379;
+}
+.method-badge.sio,
+.method-badge.socketio {
+  color: #00d2d3;
+}
+.method-badge.gql,
+.method-badge.graphql {
+  color: #e06c75;
+}
+.method-badge.grpc {
+  color: #56b6c2;
+}
+.method-badge.mqtt {
+  color: #c678dd;
+}
+.method-badge.sse,
+.method-badge.eventstream {
+  color: #e5c07b;
+}
 .method-badge.small {
   min-width: 32px;
   width: auto;

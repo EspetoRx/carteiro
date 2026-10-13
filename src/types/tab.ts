@@ -5,6 +5,7 @@ import type {
   AuthConfig,
 } from "./http";
 import type { PostRequestScriptResult, TestRunResult } from "./tests";
+import type { ProtocolType } from "./protocol";
 
 export type ProgressState = "idle" | "loading" | "success" | "error";
 
@@ -13,6 +14,7 @@ export interface Tab {
   name: string;
   method: HttpMethod;
   url: string;
+  protocol?: ProtocolType;
   queryParams: ParamItem[];
   headerParams: ParamItem[];
   auth: AuthConfig;
@@ -32,4 +34,5 @@ export interface Tab {
   flowId?: string;
   environmentId?: string;
   isSettings?: boolean; // Aba de configurações gerais da aplicação
+  protocolConfig?: Record<string, any>;
 }
