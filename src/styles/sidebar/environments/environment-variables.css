@@ -53,7 +53,7 @@
   margin-top: 6px;
 }
 .add-var-btn:hover {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
   color: var(--text-main);
 }
 .empty-state {
@@ -153,7 +153,7 @@
 }
 
 .add-var-btn:hover {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
   color: var(--text-main);
 }
 

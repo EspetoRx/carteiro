@@ -9,3 +9,7 @@ export interface TestRunResult {
   durationMs: number;
   error?: string;
 }
+
+export interface PostRequestScriptResult extends TestRunResult {
+  logs: string[];
+}

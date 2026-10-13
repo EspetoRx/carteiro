@@ -97,7 +97,7 @@
 
 .flow-list-item.active {
   background-color: var(--bg-active, rgba(0, 0, 0, 0.06));
-  border-left-color: #3b82f6;
+  border-left-color: var(--accent-color, #3b82f6);
 }
 
 .flow-list-item-content {
@@ -196,9 +196,9 @@
   cursor: pointer;
   font-size: 12px;
   padding: 6px 9px;
-  border-color: #1177bb;
-  background: #0e639c;
-  color: #ffffff !important;
+  border-color: var(--accent-hover);
+  background: var(--accent-color);
+  color: var(--text-on-accent) !important;
 }
 
 .flow-run-button:disabled {
@@ -302,7 +302,7 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 }
 
 .flow-step.running {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
 }
 
 .flow-step.failed {
@@ -311,7 +311,7 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 
 .flow-step--ghost {
   opacity: 0.35;
-  background-color: #0e639c;
+  background-color: var(--accent-color);
 }
 
 .flow-step--chosen {
@@ -372,6 +372,19 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 }
 
 .flow-method-badge.patch {
+  color: #d19a66;
+}
+
+.flow-method-badge.options,
+.flow-method-badge.head {
+  color: #56b6c2;
+}
+
+.flow-method-badge.trace {
+  color: #c678dd;
+}
+
+.flow-method-badge.connect {
   color: #d19a66;
 }
 
@@ -456,6 +469,47 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
   outline: none;
 }
 
+.output-post-request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-size: 11px;
+}
+
+.output-post-request > strong {
+  color: var(--text-main);
+}
+
+.output-post-request > span {
+  color: var(--text-muted);
+}
+
+.output-post-request-error,
+.output-post-request-assertion,
+.output-post-request pre {
+  grid-column: 1 / -1;
+}
+
+.output-post-request-error,
+.output-post-request-assertion.failed {
+  color: #e06c75;
+}
+
+.output-post-request pre {
+  margin: 0;
+  padding-top: 5px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .responses-column .response-output-container {
   background: var(--bg-secondary);
 }
@@ -514,8 +568,8 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 }
 
 .flow-response-file-toolbar button:hover {
-  border-color: #1177bb;
-  background: rgba(14, 99, 156, 0.18);
+  border-color: var(--accent-hover);
+  background: color-mix(in srgb, var(--accent-color) 18%, transparent);
 }
 
 .flow-binary-preview img {

@@ -178,7 +178,28 @@ onBeforeUnmount(() => {
       title="Requisição aberta em aba"
     ></span>
     <PhFile :size="18"></PhFile>
-    <span class="method-badge" :class="request.method.toLowerCase()">
+    <span
+      v-if="request.protocol && request.protocol !== 'http'"
+      class="method-badge"
+      :class="request.protocol.toLowerCase()"
+    >
+      {{
+        request.protocol === 'websocket'
+          ? 'WS'
+          : request.protocol === 'socketio'
+            ? 'SIO'
+            : request.protocol === 'graphql'
+              ? 'GQL'
+              : request.protocol === 'grpc'
+                ? 'GRPC'
+                : request.protocol === 'mqtt'
+                  ? 'MQTT'
+                  : request.protocol === 'eventstream'
+                    ? 'SSE'
+                    : request.protocol.toUpperCase()
+      }}
+    </span>
+    <span v-else class="method-badge" :class="request.method.toLowerCase()">
       {{ request.method }}
     </span>
     <span class="req-name" :title="request.name">{{ request.name }}</span>

@@ -23,6 +23,76 @@ const page = (
 export const additionalDocumentationTranslations: Partial<
   Record<Locale, Record<string, LocalizedDocPage>>
 > = {
+  "pt-BR": {
+    "release-notes": page(
+      "Notas de versão",
+      "Referência",
+      "Resumo acumulado das novidades até a versão 1.0.10.",
+      ["versão", "atualizações", "release", "1.0.10"],
+      [
+        section("Versão 1.0.10 — 12 de outubro de 2026", [], [
+          "Correção de overflow vertical nas abas (Windows): corrigida a ativação indevida de overflow-y e o aparecimento de barra de rolagem vertical na TabBar no Windows. A altura das abas foi fixada em 100% com box-sizing: border-box, travando overflow-y: hidden na área de rolagem e ocultando scrollbars verticais.",
+          "Suporte completo a protocolos em tempo real e RPC no Flow Runner: execução de chamadas WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE) em Flows, com cliente gRPC nativo em Rust no Tauri.",
+          "Workspaces e arquivos de teste de Flows: novos fluxos de teste e arquivos de workspace para validação de protocolos e métodos HTTP adicionais.",
+          "Versão da aplicação atualizada para 1.0.10 nos metadados, na janela Sobre, no README, nas notas de versão e no User-Agent HTTP.",
+        ]),
+        section("Versão 1.0.9 — 12 de outubro de 2026", [], [
+          "Criação unificada de chamadas: menu Arquivo, atalho de teclado, botão de adição da TabBar, tela inicial e Collections agora usam um modal que solicita nome, protocolo e método HTTP.",
+          "Seletores de protocolo e método HTTP ampliados para melhorar legibilidade, espaçamento, indicação de foco e consistência entre temas.",
+          "Padronização dos modais de criação, exclusão, importação, ambientes, cookies e diálogos auxiliares com as cores semânticas do tema ativo.",
+          "Novos exemplos públicos .creq individuais para WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), além do workspace público consolidado.",
+          "Persistência de protocol e protocolConfig ao abrir, salvar, recuperar e salvar novamente arquivos .creq multi-protocolo.",
+          "Versão da aplicação atualizada para 1.0.9 nos metadados, na janela Sobre, no README, nas notas de versão e no User-Agent HTTP.",
+        ]),
+        section("Versão 1.0.8 — 12 de outubro de 2026", [], [
+          "Unificação das abas de script no painel de requisições sob uma única aba Script com alternador de fase (Pre-request ou Post-response) e editor dedicado.",
+          "Suporte completo a Post-response Scripts e inclusão da aba Script Output no painel de respostas com saída de logs em tempo real.",
+          "Novo painel Dev Tools integrado na barra de status, reunindo Terminal, Performance (CPU, memória RAM, PID e tamanho total de arquivos abertos com tabela adaptada ao tema) e Console com filtros e limpeza de logs.",
+          "Navegação com setas laterais para rolagem de abas de terminal em larguras menores e botão de fechar alinhado à direita.",
+          "Suporte a scripts de pós-resposta nos Flows, envio automático dos logs para o Console e correção na execução de pre-delay e repetições.",
+          "Aprimoramento de temas: abas ativas com destaque colorido da cor do tema em temas claros e escuros; indicadores de arquivos/flows ativos adaptados ao tema; e menus do cabeçalho e da barra de status alinhados à paleta ativa.",
+          "Ajuste nos controles do macOS: o botão verde nativo agora ativa tela cheia e o menu Visualizar maximiza a janela na área disponível sem entrar em tela cheia.",
+          "Novos exemplos .creq e inclusão de 3 tópicos dedicados a scripts na documentação integrada.",
+          "Versão da aplicação atualizada para 1.0.8 nos metadados, na janela Sobre, no README e no User-Agent HTTP.",
+        ]),
+        section("Versão 1.0.6 — 12 de outubro de 2026", [], [
+          "Adicionada a aba Configurações gerais, com Aparência, Idioma, atalhos editáveis, opções HTTP e perfis de proxy e certificados. A navegação pode ser redimensionada e, em telas estreitas, usa rolagem horizontal com controles.",
+          "Adicionadas configurações persistentes de versão HTTP, timeout, limite de tamanho da resposta e verificação de certificados SSL.",
+          "Adicionados perfis de proxy HTTP, HTTPS, SOCKS5 e SOCKS5h para requests e Flows. As senhas são armazenadas no cofre de credenciais do sistema operacional.",
+          "Adicionados perfis de certificados CA PEM/DER e certificados de cliente opcionais para TLS mútuo (mTLS), com chaves privadas PEM não criptografadas.",
+          "Refinadas as abas: removido o indicador colorido único, preservando os indicadores de requests, Flows e variáveis; aprimorados o destaque da aba ativa, o botão de fechar e o arraste; uniformizada a apresentação dos indicadores de cor em requests e Flows.",
+          "Versão atualizada para 1.0.6 nos metadados, na janela Sobre, no README e no User-Agent HTTP.",
+        ]),
+        section("Versão 1.0.5 — 12 de outubro de 2026", [], [
+          "Redimensionamento dos painéis de Requisição e Resposta nos modos vertical e horizontal, com ajuste pelo teclado, restauração por duplo clique e persistência das proporções.",
+          "Redimensionamento do painel Terminal integrado, com ajuste das sessões de shell, restauração por duplo clique e persistência da altura.",
+          "Correções nas interações de redimensionamento com editores e conteúdo incorporado, além de ajuste visual do painel Terminal.",
+        ]),
+        section("Versão 1.0.4", [], [
+          "Adicionados os métodos HTTP OPTIONS, HEAD, TRACE e CONNECT, além de métodos personalizados.",
+          "Adicionados os temas Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.",
+          "Adicionado Terminal integrado ao aplicativo desktop, com sessões interativas de shell acessíveis pelo menu View e pela barra de status.",
+        ]),
+        section("Versão 1.0.3", [], [
+          "Adicionada barra de título integrada com controles de minimizar, maximizar/restaurar e fechar, adaptados a macOS, Windows e Linux.",
+          "Adicionados arraste da janela pelo cabeçalho e maximização/restauração por duplo clique.",
+          "Refinados o comportamento da janela e dos temas, incluindo sincronização do fundo e ajustes específicos para Linux.",
+        ]),
+        section("Versão 1.0.2", [], [
+          "Melhorias na seleção de workspaces e ambientes, edição e resolução de variáveis e responsividade do painel de requisição.",
+          "Adicionada criação de requests ao colar conteúdo; aprimoradas operações com arquivos e exemplos.",
+          "Refinados atalhos de teclado, visibilidade de modais, ações para fechar requests e detalhes da interface.",
+        ]),
+        section("Versão 1.0.1", [], [
+          "Introduzida barra de título integrada com controles de janela específicos por sistema operacional, arraste pelo cabeçalho e maximização/restauração por duplo clique.",
+          "Sincronizado o fundo da janela com o tema selecionado e ajustado o comportamento da janela sem moldura, incluindo refinamentos para Linux.",
+        ]),
+        section("Versão 1.0.0", [
+          "Primeira versão estável da série 1.x, reunindo o cliente HTTP desktop e seus recursos de workspaces, ambientes, histórico de requests e flows.",
+        ]),
+      ],
+    ),
+  },
   en: {
     responses: page(
       "Responses, previews, and files",
@@ -396,9 +466,17 @@ export const additionalDocumentationTranslations: Partial<
       "Customize appearance, language, and menus without changing open requests.",
       ["preferences", "theme", "dark", "light", "language", "fullscreen"],
       [
-        section("Theme and language", [
-          "Use View in the header or the footer controls to choose dark, light, or system theme and change the interface language. Preferences are stored locally.",
-        ]),
+        section(
+          "Themes and language",
+          [
+            "Use View in the header or the footer controls to choose a theme and change the interface language. Preferences are stored locally.",
+          ],
+          [
+            "Light themes: Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, and VS Code Light.",
+            "Dark themes: Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord, and VS Code Dark.",
+            "System follows the operating system's appearance preference.",
+          ],
+        ),
         section(
           "Menus and commands",
           [],
@@ -410,8 +488,104 @@ export const additionalDocumentationTranslations: Partial<
           ],
         ),
         section("Panels", [
-          "Collapse the left sidebar when you need room. The Code panel generates snippets for the active request. The footer shows request/workspace/environment state and available runtime metrics.",
+          "Collapse the left sidebar when you need room. The Code panel generates snippets for the active request. The status bar includes a Dev Tools button that opens Terminal, Performance, and Console.",
         ]),
+        section("Terminal, Performance, and Console", [
+          "Open Dev Tools from the status bar. Its tabs provide interactive Terminal sessions, application Performance metrics, and the Console for Post-response script logs. Filter messages or clear the session log history.",
+          "Terminal can start multiple interactive operating-system shell sessions, switch between them, and close them; closing a session terminates its process. Commands run with the current account's permissions. The feature is available in the desktop app, and in-memory sessions are not restored after restarting the app.",
+        ]),
+      ],
+    ),
+    "scripts-overview": page(
+      "Request scripts",
+      "HTTP calls",
+      "Understand the Script tab, execution timing, and how scripts differ from Tests.",
+      ["scripts", "pre-request", "post-response", "post-request", "tests", "assertions"],
+      [
+        section("One tab, two execution phases", [
+          "The Request Panel's Script tab groups two independent scripts. Select Pre-request or Post-response; each keeps its own source code.",
+        ], [
+          "Pre-request runs before the HTTP request is prepared and sent.",
+          "Post-response runs when an HTTP response arrives, including error statuses such as 404 or 500.",
+          "Tests remains a separate tab for named test() and expect() assertions.",
+        ]),
+        section("Choose by timing and purpose", [], [], [
+          "Use Pre-request to prepare values or update environment variables before sending.",
+          "Use Post-response to inspect a response, make direct assertions, update variables, and write logs.",
+          "Use Tests to group named checks and see each test's pass/fail result.",
+        ]),
+        section("Persistence", [
+          "All three scripts are saved with the request in .creq files, tabs, and collection items. Execution results are not persisted.",
+        ]),
+      ],
+    ),
+    "pre-request-scripts": page(
+      "Pre-request scripts",
+      "HTTP calls",
+      "Prepare a request and update variables before sending with ct.env.",
+      ["pre-request", "ct.env", "variables", "request preparation"],
+      [
+        section("Run before sending", [
+          "Open Request Panel > Script and select Pre-request. The script runs before variables are resolved in the URL, parameters, headers, authentication, and body.",
+          "The ct.env object provides get(key) and set(key, value) for the active environment. Updated values are available to the current request and later requests.",
+        ]),
+        {
+          title: "Example",
+          code: [
+            {
+              language: "JavaScript",
+              content:
+                'ct.env.set("postId", "1");\nct.env.set("requestSource", "carteiro-docs");',
+            },
+            {
+              language: "Request URL",
+              content:
+                "https://jsonplaceholder.typicode.com/posts/{{postId}}?source={{requestSource}}",
+            },
+          ],
+        },
+        section("Failures and scope", [], [
+          "If the script throws an exception, the request is not sent and the error is shown.",
+          "The script is synchronous and does not receive response because no response exists yet.",
+          "Scripts execute JavaScript inside the application; only run code you trust.",
+        ]),
+      ],
+    ),
+    "post-response-and-tests": page(
+      "Post-response scripts, Tests, and logs",
+      "HTTP calls",
+      "Validate responses with post-response scripts or Tests, then inspect logs in Dev Tools Console.",
+      ["post-response", "post-request", "tests", "response.json", "assert", "expect", "console", "logs"],
+      [
+        section("Post-response script", [
+          "In Request Panel > Script, select Post-response. The context includes response, ct.env, assert(), expect(), and console. Use response.json() to parse a JSON body.",
+        ], [
+          "Runs after an HTTP response regardless of whether its status is 2xx.",
+          "Run script executes the script again against the current response.",
+          "Assertions, duration, errors, and logs appear in the Response Panel's Script Output tab.",
+        ]),
+        {
+          title: "Example",
+          code: [{
+            language: "JavaScript",
+            content:
+              'const post = response.json();\nassert(response.status === 200, "HTTP status is 200");\nassert(post.id === 1, "Post ID is 1");\nconsole.log("Post title:", post.title);',
+          }],
+        },
+        section("Tests is separate", [
+          "The Tests tab uses test(name, callback) for independent named checks. expect(value) provides matchers; a failure in one test does not prevent the others from running.",
+        ]),
+        section("Inspect and clear logs", [], [], [
+          "Open Dev Tools from the status bar.",
+          "Select Console to see messages from Post-response scripts.",
+          "Use the filter button to search message text or request name.",
+          "Use Clear console to remove the session's log history.",
+        ], {
+          kind: "note",
+          title: "Separate outputs",
+          content:
+            "Script Output shows assertions, errors, and duration for one execution. Dev Tools > Console aggregates log messages from multiple executions.",
+        }),
       ],
     ),
     security: page(

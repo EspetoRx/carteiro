@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-13T02:32:07.219Z",
+  "name": "SWAPI GraphQL (Star Wars)",
+  "request": {
+    "name": "SWAPI GraphQL (Star Wars)",
+    "method": "GET",
+    "protocol": "graphql",
+    "url": "https://swapi-graphql.netlify.app/.netlify/functions/index",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

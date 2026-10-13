@@ -1,0 +1,207 @@
+{
+  "id": "workspace-flow-runner-protocol-tests",
+  "name": "Flow Runner - Protocol Tests",
+  "folders": [
+    {
+      "id": "folder-flow-runner-http",
+      "name": "HTTP methods",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "folder-flow-runner-realtime",
+      "name": "Realtime and RPC",
+      "parentId": null,
+      "order": 1
+    }
+  ],
+  "requests": [
+    {
+      "id": "flow-http-custom-report",
+      "folderId": "folder-flow-runner-http",
+      "order": 0,
+      "name": "REPORT - Custom HTTP method",
+      "method": "REPORT",
+      "url": "{{HTTPBIN_URL}}/anything",
+      "protocol": "http",
+      "reqBody": "{\"resource\":\"flow-runner\",\"method\":\"REPORT\"}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "flow-report-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true
+        }
+      ],
+      "auth": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "flow-http-custom-purge",
+      "folderId": "folder-flow-runner-http",
+      "order": 1,
+      "name": "PURGE - Custom HTTP method",
+      "method": "PURGE",
+      "url": "{{HTTPBIN_URL}}/anything",
+      "protocol": "http",
+      "reqBody": "{\"resource\":\"flow-runner\",\"method\":\"PURGE\"}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "flow-purge-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true
+        }
+      ],
+      "auth": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "flow-rpc-health",
+      "folderId": "folder-flow-runner-realtime",
+      "order": 0,
+      "name": "gRPC - Health Check",
+      "method": "POST",
+      "protocol": "grpc",
+      "url": "{{GRPC_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "serviceMethod": "grpc.health.v1.Health/Check",
+        "protoDefinition": "syntax = \"proto3\";\n\npackage grpc.health.v1;\n\nmessage HealthCheckRequest {\n  string service = 1;\n}\n\nmessage HealthCheckResponse {\n  enum ServingStatus {\n    UNKNOWN = 0;\n    SERVING = 1;\n    NOT_SERVING = 2;\n  }\n  ServingStatus status = 1;\n}\n\nservice Health {\n  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);\n}",
+        "requestMessage": "{\n  \"service\": \"\"\n}"
+      }
+    },
+    {
+      "id": "flow-realtime-websocket",
+      "folderId": "folder-flow-runner-realtime",
+      "order": 1,
+      "name": "WebSocket - Echo",
+      "method": "GET",
+      "protocol": "websocket",
+      "url": "{{WEBSOCKET_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "message": "{\"source\":\"carteiro-flow\"}"
+      }
+    },
+    {
+      "id": "flow-realtime-socketio",
+      "folderId": "folder-flow-runner-realtime",
+      "order": 2,
+      "name": "Socket.IO - Event",
+      "method": "GET",
+      "protocol": "socketio",
+      "url": "{{SOCKETIO_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "event": "new message",
+        "message": "{\"text\":\"carteiro-flow\"}"
+      }
+    },
+    {
+      "id": "flow-realtime-mqtt",
+      "folderId": "folder-flow-runner-realtime",
+      "order": 3,
+      "name": "MQTT - Publish",
+      "method": "GET",
+      "protocol": "mqtt",
+      "url": "{{MQTT_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "topic": "carteiro/flow-runner/test",
+        "payload": "{\"source\":\"carteiro-flow\",\"status\":\"online\"}"
+      }
+    },
+    {
+      "id": "flow-realtime-sse",
+      "folderId": "folder-flow-runner-realtime",
+      "order": 4,
+      "name": "SSE - First event",
+      "method": "GET",
+      "protocol": "eventstream",
+      "url": "{{SSE_URL}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "id": "flow-runner-public-services",
+      "name": "Flow Runner public services",
+      "variables": [
+        {
+          "id": "flow-env-httpbin",
+          "key": "HTTPBIN_URL",
+          "value": "https://httpbin.org",
+          "enabled": true,
+          "show": false
+        },
+        {
+          "id": "flow-env-grpc",
+          "key": "GRPC_URL",
+          "value": "https://grpcb.in:9001",
+          "enabled": true,
+          "show": false
+        },
+        {
+          "id": "flow-env-websocket",
+          "key": "WEBSOCKET_URL",
+          "value": "wss://ws.postman-echo.com/raw",
+          "enabled": true,
+          "show": false
+        },
+        {
+          "id": "flow-env-socketio",
+          "key": "SOCKETIO_URL",
+          "value": "https://socketio-realtime-chat-2523447915c9.herokuapp.com",
+          "enabled": true,
+          "show": false
+        },
+        {
+          "id": "flow-env-mqtt",
+          "key": "MQTT_URL",
+          "value": "wss://broker.emqx.io:8084/mqtt",
+          "enabled": true,
+          "show": false
+        },
+        {
+          "id": "flow-env-sse",
+          "key": "SSE_URL",
+          "value": "https://express-eventsource.hieunguyen.dev/events",
+          "enabled": true,
+          "show": false
+        }
+      ]
+    }
+  ],
+  "activeEnvId": "flow-runner-public-services",
+  "flows": []
+}

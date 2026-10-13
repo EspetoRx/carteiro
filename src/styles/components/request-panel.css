@@ -1,4 +1,5 @@
 .request-panel {
+  box-sizing: border-box;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 6px;
@@ -27,7 +28,7 @@
 
 .auto-headers-toolbar button:hover,
 .auto-headers-toolbar button[aria-pressed="true"] {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
   background: rgba(14, 99, 156, 0.14);
 }
 
@@ -72,7 +73,7 @@
   display: inline-block;
   width: 6px;
   height: 6px;
-  background-color: #0e639c;
+  background-color: var(--accent-color);
   border-radius: 50%;
   margin-left: 6px;
   vertical-align: middle;
@@ -112,6 +113,28 @@
   font-size: 12px;
 }
 
+.script-type-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.script-type-selector select {
+  min-height: 26px;
+  padding: 3px 24px 3px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+
+.script-type-selector select:focus-visible {
+  outline: 1px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
 .test-help-button,
 .test-help-close {
   display: inline-flex;
@@ -130,7 +153,7 @@
 
 .test-help-button:hover,
 .test-help-close:hover {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
   color: var(--text-main);
 }
 
@@ -145,7 +168,38 @@
 }
 
 .test-editor-wrapper:focus-within {
-  border-color: #0e639c;
+  border-color: var(--accent-color);
+}
+
+.post-request-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.post-request-run-button {
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+}
+
+.post-request-run-button:hover:not(:disabled) {
+  border-color: var(--accent-color);
+}
+
+.post-request-run-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.post-request-editor-wrapper {
+  height: 220px;
 }
 
 .test-help-overlay {
@@ -244,7 +298,7 @@
 .tabs .panel-layout-toggle:hover,
 .tabs .panel-layout-toggle[aria-pressed="true"],
 .tabs .tabs-expand-shortcut:hover {
-  border-color: #0e639c !important;
+  border-color: var(--accent-color) !important;
   color: var(--text-main);
 }
 

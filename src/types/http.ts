@@ -1,4 +1,21 @@
-export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
+export const STANDARD_HTTP_METHODS = [
+  "GET",
+  "POST",
+  "PUT",
+  "DELETE",
+  "PATCH",
+  "OPTIONS",
+  "HEAD",
+  "TRACE",
+  "CONNECT",
+] as const;
+
+export type StandardHttpMethod = (typeof STANDARD_HTTP_METHODS)[number];
+export type HttpMethod = StandardHttpMethod | (string & {});
+
+export function supportsRequestBody(method: string) {
+  return !["GET", "HEAD", "TRACE", "CONNECT"].includes(method.toUpperCase());
+}
 
 export interface KeyValueParam {
   id: string;

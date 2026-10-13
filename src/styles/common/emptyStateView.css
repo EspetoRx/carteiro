@@ -70,7 +70,7 @@
 
 .btn-primary {
   background-color: var(--accent-color, #3b82f6);
-  color: #fff; /* Texto do botão primário geralmente continua claro */
+  color: var(--text-on-accent, #fff);
 }
 
 .btn-primary:hover {

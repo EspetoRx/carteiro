@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onUnmounted } from "vue";
+import {
+  computed,
+  ref,
+  watch,
+  nextTick,
+  onMounted,
+  onUnmounted,
+} from "vue";
 import type { HttpResponsePayload } from "../../types/http";
-import type { TestRunResult } from "../../types/tests";
+import type {
+  PostRequestScriptResult,
+  TestRunResult,
+} from "../../types/tests";
+import { useI18n } from "../../i18n";
 import {
   downloadResponseFile,
   isHtmlResponse,
@@ -25,10 +36,17 @@ const props = defineProps<{
   response: HttpResponsePayload | null;
   error: string | null;
   testResult: TestRunResult | null;
+  postRequestResult: PostRequestScriptResult | null;
 }>();
+const { t } = useI18n();
 
-const activeTab = ref<"body" | "preview" | "tests">("body");
+const activeTab = ref<
+  "body" | "preview" | "headers" | "tests" | "script-output"
+>("body");
 const isCopied = ref(false);
+const responseHeaders = computed(() =>
+  Object.entries(props.response?.headers ?? {}),
+);
 
 // Estados para a funcionalidade de busca e navegação
 const searchQuery = ref("");
@@ -36,6 +54,8 @@ const currentMatchIndex = ref(0);
 const totalMatches = ref(0);
 const previewFrame = ref<HTMLIFrameElement | null>(null);
 const binaryPreviewUrl = ref("");
+const themeRevision = ref(0);
+let themeObserver: MutationObserver | undefined;
 const binaryMimeType = computed(() =>
   props.response ? responseMimeType(props.response) : "",
 );
@@ -66,7 +86,18 @@ watch(
   { immediate: true },
 );
 
+onMounted(() => {
+  themeObserver = new MutationObserver(() => {
+    themeRevision.value++;
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme-name"],
+  });
+});
+
 onUnmounted(() => {
+  themeObserver?.disconnect();
   if (binaryPreviewUrl.value) URL.revokeObjectURL(binaryPreviewUrl.value);
 });
 
@@ -173,13 +204,12 @@ const previewSrcDoc = computed(() => {
     ? new TextDecoder().decode(responseBytes(props.response))
     : props.response.body;
   if (!content) return "";
-  const savedTheme = localStorage.getItem("carteiro-theme");
-  const isLightTheme =
-    savedTheme === "light" ||
-    (savedTheme !== "dark" &&
-      window.matchMedia("(prefers-color-scheme: light)").matches);
-  const previewBackground = isLightTheme ? "#ffffff" : "#1e1e1e";
-  const previewColor = isLightTheme ? "#17212b" : "#d4d4d4";
+  void themeRevision.value;
+  const themeStyles = getComputedStyle(document.documentElement);
+  const previewBackground =
+    themeStyles.getPropertyValue("--bg-input").trim() || "#ffffff";
+  const previewColor =
+    themeStyles.getPropertyValue("--text-main").trim() || "#17212b";
 
   if (!content.trim().startsWith("<")) {
     content = `<html><head></head><body style="background:${previewBackground};color:${previewColor};font-family:monospace;padding:12px;margin:0;"><pre>${content}</pre></body></html>`;
@@ -315,6 +345,12 @@ const copyToClipboard = async () => {
             Preview
           </button>
           <button
+            :class="{ active: activeTab === 'headers' }"
+            @click="activeTab = 'headers'"
+          >
+            Headers
+          </button>
+          <button
             v-if="testResult"
             :class="{
               active: activeTab === 'tests',
@@ -328,6 +364,13 @@ const copyToClipboard = async () => {
             @click="activeTab = 'tests'"
           >
             Tests
+          </button>
+          <button
+            v-if="postRequestResult"
+            :class="{ active: activeTab === 'script-output' }"
+            @click="activeTab = 'script-output'"
+          >
+            {{ t("request.scriptOutput") }}
           </button>
         </div>
       </div>
@@ -487,6 +530,31 @@ const copyToClipboard = async () => {
       </div>
 
       <div
+        v-else-if="response && activeTab === 'headers'"
+        class="response-headers"
+      >
+        <table class="response-headers-table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="[name, value] in responseHeaders" :key="name">
+              <th scope="row">{{ name }}</th>
+              <td>{{ value }}</td>
+            </tr>
+            <tr v-if="responseHeaders.length === 0">
+              <td colspan="2" class="response-headers-empty">
+                No response headers
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
         v-else-if="response && activeTab === 'tests' && testResult"
         class="response-test-results"
       >
@@ -519,6 +587,62 @@ const copyToClipboard = async () => {
           class="response-test-empty"
         >
           No tests were registered.
+        </div>
+      </div>
+
+      <div
+        v-else-if="
+          response && activeTab === 'script-output' && postRequestResult
+        "
+        class="response-test-results"
+        aria-live="polite"
+      >
+        <div class="response-test-results-header">
+          <span>{{ t("request.scriptOutput") }}</span>
+          <span>{{ postRequestResult.durationMs.toFixed(1) }} ms</span>
+        </div>
+        <div
+          v-if="postRequestResult.error"
+          class="response-test-execution-error"
+          role="alert"
+        >
+          {{ postRequestResult.error }}
+        </div>
+        <div
+          v-for="(assertion, index) in postRequestResult.assertions"
+          :key="`${index}-${assertion.name}`"
+          class="response-test-assertion"
+          :class="assertion.passed ? 'passed' : 'failed'"
+        >
+          <span class="response-test-assertion-status">
+            {{
+              assertion.passed
+                ? t("request.assertionPassed")
+                : t("request.assertionFailed")
+            }}
+          </span>
+          <span>{{ assertion.name }}</span>
+          <span
+            v-if="assertion.message"
+            class="response-test-assertion-message"
+          >
+            {{ assertion.message }}
+          </span>
+        </div>
+        <pre
+          v-if="postRequestResult.logs.length"
+          class="response-test-console"
+          >{{ postRequestResult.logs.join("\n") }}</pre
+        >
+        <div
+          v-if="
+            !postRequestResult.error &&
+            !postRequestResult.assertions.length &&
+            !postRequestResult.logs.length
+          "
+          class="response-test-empty"
+        >
+          {{ t("request.scriptOutput") }}
         </div>
       </div>
 

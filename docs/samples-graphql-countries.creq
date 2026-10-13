@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T18:30:00.000Z",
+  "name": "GraphQL - Countries API (Public)",
+  "request": {
+    "name": "GraphQL - Countries API (Public)",
+    "method": "POST",
+    "protocol": "graphql",
+    "url": "https://countries.trevorblades.com/",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "protocolConfig": {
+      "query": "query GetCountries {\n  countries(filter: { continent: { eq: \"SA\" } }) {\n    code\n    name\n    emoji\n    capital\n    currency\n  }\n}",
+      "variables": "{\n  \n}",
+      "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+    },
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

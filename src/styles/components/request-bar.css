@@ -1,37 +1,82 @@
 .request-bar {
   display: flex;
   gap: 8px;
-  background: #252526;
+  background: var(--bg-card);
   padding: 8px;
   border-radius: 6px;
-  border: 1px solid #3c3c3c;
+  border: 1px solid var(--border-color);
   align-items: center;
 }
 
 .method-select {
-  background: #333333;
-  color: #f3f3f3;
-  border: 1px solid #454545;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
   padding: 0 12px;
   height: 35px;
   border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
 }
-.method-select.get {
+
+.request-bar :deep(.method-select) {
+  box-sizing: border-box;
+  height: 35px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.request-bar :deep(.method-select:focus) {
+  border-color: var(--accent-color);
+  background: var(--bg-dark, #1e1e1e);
+  outline: none;
+}
+
+.request-bar :deep(.method-select--custom) {
+  width: 118px;
+  min-width: 92px;
+  color: var(--text-main);
+  cursor: text;
+}
+
+.request-bar :deep(.method-select--custom::placeholder) {
+  color: var(--text-muted);
+}
+
+.request-bar :deep(.method-select.get) {
   color: #61afef;
 }
-.method-select.post {
+.request-bar :deep(.method-select.post) {
   color: #98c379;
 }
-.method-select.put {
+.request-bar :deep(.method-select.put) {
   color: #d19a66;
 }
-.method-select.delete {
+.request-bar :deep(.method-select.delete) {
   color: #e06c75;
 }
-.method-select.patch {
+.request-bar :deep(.method-select.patch) {
   color: #e5c07b;
+}
+.request-bar :deep(.method-select.options) {
+  color: #56b6c2;
+}
+.request-bar :deep(.method-select.head) {
+  color: #61afef;
+}
+.request-bar :deep(.method-select.trace) {
+  color: #c678dd;
+}
+.request-bar :deep(.method-select.connect) {
+  color: #d19a66;
 }
 
 .url-input-wrapper {
@@ -41,8 +86,8 @@
 }
 
 .send-btn {
-  background: #0e639c;
-  color: #ffffff;
+  background: var(--accent-color);
+  color: var(--text-on-accent);
   border: none;
   padding: 0 16px;
   height: 35px;
@@ -77,7 +122,7 @@
 }
 
 .send-btn:hover {
-  background: #1177bb;
+  background: var(--accent-hover);
 }
 
 .send-btn:active {

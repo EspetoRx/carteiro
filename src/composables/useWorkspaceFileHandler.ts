@@ -220,6 +220,7 @@ export function useWorkspaceFileHandler({
     if (!importedWorkspace) return;
 
     importWorkspace(importedWorkspace);
+    activeWorkspaceId.value = importedWorkspace.id;
     if (!sourceFile) return;
 
     const registeredWorkspace = workspaces.value.find(

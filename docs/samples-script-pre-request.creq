@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-12T21:45:00.000Z",
+  "name": "Script - Gerar parametros antes da requisicao",
+  "request": {
+    "name": "Script - Gerar parametros antes da requisicao",
+    "method": "GET",
+    "url": "https://httpbin.org/get?source={{scriptSource}}&requestId={{scriptRequestId}}",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "preRequestScript": "ct.env.set(\"scriptSource\", \"carteiro-pre-request\");\nct.env.set(\n  \"scriptRequestId\",\n  `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,\n);",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

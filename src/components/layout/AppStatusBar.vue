@@ -21,21 +21,22 @@ import {
   PhSun,
   PhComputerTower,
   PhGlobe,
-  PhCpu,
-  PhMemory,
-  PhDatabase,
   PhFiles,
+  PhTerminal,
   PhX,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
+import {
+  systemThemeOption,
+  themeGroups,
+  type ThemeMode,
+} from "../../utils/themes";
 
 const fileSessions = computed(() =>
   allFileSessions.value.filter((session) => !session.hidden),
 );
 
 const { t, locale, locales, setLocale } = useI18n();
-
-type ThemeMode = "dark" | "light" | "system";
 
 const props = defineProps<{
   themeMode: ThemeMode;
@@ -46,10 +47,7 @@ const props = defineProps<{
   environments: Array<{ id: string; name: string }>;
   activeEnvId: string;
   tabCount: number;
-  memoryUsage: number | null;
-  cpuUsage: number | null;
-  storageUsage: number | null;
-  formatBytes: (bytes: number) => string;
+  devToolsOpen: boolean;
 }>();
 
 const activeWorkspaceName = computed(
@@ -63,13 +61,8 @@ const emit = defineEmits<{
   (e: "select-workspace", workspaceId: string): void;
   (e: "select-env", envId: string): void;
   (e: "set-theme", mode: ThemeMode): void;
+  (e: "toggle-dev-tools"): void;
 }>();
-
-const themeOptions: Array<{ mode: ThemeMode; icon: object; key: any }> = [
-  { mode: "dark", icon: PhMoon, key: "view.dark" },
-  { mode: "light", icon: PhSun, key: "view.light" },
-  { mode: "system", icon: PhComputerTower, key: "view.system" },
-];
 
 const isFooterWorkspaceMenuOpen = ref(false);
 const isFooterEnvMenuOpen = ref(false);
@@ -364,44 +357,19 @@ onUnmounted(() => {
 
       <div
         v-if="isFooterEnvMenuOpen"
-        style="
-          position: absolute;
-          bottom: calc(100% + 8px);
-          left: 0;
-          min-width: 180px;
-          z-index: 999999;
-          background: #252525;
-          border: 1px solid #3a3a3a;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-          border-radius: 6px;
-          padding: 4px 0;
-          display: block !important;
-        "
+        class="footer-dropup"
       >
         <button
           type="button"
+          class="footer-dropup-item"
+          :class="{ selected: !environments.some((e) => e.id === activeEnvId) }"
           @click="
             emit('select-env', '');
             isFooterEnvMenuOpen = false;
           "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background: !environments.some((e) => e.id === activeEnvId)
-              ? 'rgba(255, 255, 255, 0.1)'
-              : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
         >
           <span v-if="environments.some((e) => e.id === activeEnvId)">
-            <PhPassword :size="18" weigth="regular"></PhPassword>
+            <PhPassword :size="18" weight="regular"></PhPassword>
           </span>
           <span v-else>
             <PhCheck :size="18" weight="regular"></PhCheck>
@@ -414,26 +382,12 @@ onUnmounted(() => {
           v-for="env in environments"
           :key="env.id"
           type="button"
+          class="footer-dropup-item"
+          :class="{ selected: env.id === activeEnvId }"
           @click="
             emit('select-env', env.id);
             isFooterEnvMenuOpen = false;
           "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background:
-              env.id === activeEnvId
-                ? 'rgba(255, 255, 255, 0.1)'
-                : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
         >
           <span v-if="env.id === activeEnvId">
             <PhCheck :size="18" weight="regular"></PhCheck>
@@ -494,44 +448,18 @@ onUnmounted(() => {
       <!-- Menu Dropdown/Dropup Forçado -->
       <div
         v-if="isFooterWorkspaceMenuOpen"
-        style="
-          position: absolute;
-          bottom: calc(100% + 8px);
-          left: 0;
-          min-width: 180px;
-          z-index: 999999;
-          background: #252525;
-          border: 1px solid #3a3a3a;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-          border-radius: 6px;
-          padding: 4px 0;
-          display: block !important;
-        "
+        class="footer-dropup"
       >
         <button
           v-for="ws in workspaces"
           :key="ws.id"
           type="button"
+          class="footer-dropup-item"
+          :class="{ selected: ws.id === activeWorkspaceId }"
           @click="
             emit('select-workspace', ws.id);
             isFooterWorkspaceMenuOpen = false;
           "
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            padding: '8px 12px',
-            background:
-              ws.id === activeWorkspaceId
-                ? 'rgba(255, 255, 255, 0.1)'
-                : 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontSize: '13px',
-          }"
         >
           <span v-if="ws.id === activeWorkspaceId">
             <PhCheck :size="18" weight="regular"></PhCheck>
@@ -551,35 +479,17 @@ onUnmounted(() => {
         tabCount === 1 ? t("status.tab") : t("status.tabs")
       }}</span>
     </span>
-    <span
-      v-if="memoryUsage !== null"
-      class="status-item status-resource status-resource--memory"
-      :title="`RAM: ${(memoryUsage / 1024 / 1024).toFixed(1)} MB`"
+    <button
+      type="button"
+      class="footer-icon-btn footer-panel-toggle"
+      :class="{ active: devToolsOpen }"
+      :title="t('devTools.toggle')"
+      :aria-label="t('devTools.toggle')"
+      :aria-pressed="devToolsOpen"
+      @click="emit('toggle-dev-tools')"
     >
-      <PhMemory class="status-compact-icon" :size="14" aria-hidden="true" />
-      <span class="status-metric-label">RAM: </span
-      ><span class="status-metric-value"
-        >{{ (memoryUsage / 1024 / 1024).toFixed(1) }} MB</span
-      >
-    </span>
-    <span
-      v-if="cpuUsage !== null"
-      class="status-item status-resource status-resource--cpu"
-      :title="`CPU: ${cpuUsage.toFixed(1)}%`"
-    >
-      <PhCpu class="status-compact-icon" :size="14" aria-hidden="true" />
-      <span class="status-metric-label">CPU: </span
-      ><span class="status-metric-value">{{ cpuUsage.toFixed(1) }}%</span>
-    </span>
-    <span
-      v-if="storageUsage !== null"
-      class="status-item status-resource status-resource--storage"
-      :title="`Storage / Cache: ${formatBytes(storageUsage)}`"
-    >
-      <PhDatabase class="status-compact-icon" :size="14" aria-hidden="true" />
-      <span class="status-metric-label">Storage / Cache: </span
-      ><span class="status-metric-value">{{ formatBytes(storageUsage) }}</span>
-    </span>
+      <PhTerminal :size="16" aria-hidden="true" />
+    </button>
 
     <span class="status-item footer-workspace-selector footer-icon-menu">
       <button
@@ -593,23 +503,49 @@ onUnmounted(() => {
           ><PhCaretUp :size="12" weight="regular"></PhCaretUp
         ></span>
       </button>
-      <div v-if="isThemeMenuOpen" class="footer-dropup footer-dropup--right">
+      <div
+        v-if="isThemeMenuOpen"
+        class="footer-dropup footer-dropup--right footer-dropup--themes"
+      >
+        <div
+          v-for="group in themeGroups"
+          :key="group.scheme"
+          class="footer-theme-group"
+        >
+          <div class="footer-theme-group__label">{{ group.label }}</div>
+          <button
+            v-for="option in group.options"
+            :key="option.id"
+            type="button"
+            class="footer-dropup-item"
+            :class="{ selected: themeMode === option.id }"
+            @click="
+              emit('set-theme', option.id);
+              isThemeMenuOpen = false;
+            "
+          >
+            <span v-if="themeMode === option.id">
+              <PhCheck :size="18"></PhCheck>
+            </span>
+            <PhSun v-else-if="group.scheme === 'light'" :size="18" />
+            <PhMoon v-else :size="18" />
+            <span>{{ option.label }}</span>
+          </button>
+        </div>
         <button
-          v-for="option in themeOptions"
-          :key="option.mode"
           type="button"
           class="footer-dropup-item"
-          :class="{ selected: themeMode === option.mode }"
+          :class="{ selected: themeMode === systemThemeOption.id }"
           @click="
-            emit('set-theme', option.mode);
+            emit('set-theme', systemThemeOption.id);
             isThemeMenuOpen = false;
           "
         >
-          <span v-if="themeMode === option.mode">
+          <span v-if="themeMode === systemThemeOption.id">
             <PhCheck :size="18"></PhCheck>
           </span>
-          <component v-else :is="option.icon"></component>
-          <span>{{ t(option.key) }}</span>
+          <PhComputerTower v-else :size="18" />
+          <span>{{ t(systemThemeOption.labelKey) }}</span>
         </button>
       </div>
     </span>
@@ -781,11 +717,11 @@ onUnmounted(() => {
   align-items: center;
   gap: 9px;
   padding: 8px 12px;
-  color: #fff;
+  color: var(--text-main);
 }
 
 .file-session-entry + .file-session-entry {
-  border-top: 1px solid #3a3a3a;
+  border-top: 1px solid var(--border-color);
 }
 
 .file-session-entry__indicator {
@@ -793,7 +729,7 @@ onUnmounted(() => {
   height: 7px;
   flex: 0 0 7px;
   border-radius: 50%;
-  background: #61afef;
+  background: var(--accent-color, #61afef);
 }
 
 .file-session-entry__indicator--pending,
@@ -825,7 +761,7 @@ onUnmounted(() => {
 
 .file-session-entry__meta,
 .file-session-entry__state {
-  color: #b8b8b8;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -835,7 +771,7 @@ onUnmounted(() => {
 }
 
 .file-session-entry__saved-at {
-  color: #8f8f8f;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -846,10 +782,10 @@ onUnmounted(() => {
 .file-session-entry__autosave {
   flex: 0 0 auto;
   padding: 2px 6px;
-  border: 1px solid #555;
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   background: transparent;
-  color: #b8b8b8;
+  color: var(--text-muted);
   font-size: 10px;
   cursor: pointer;
   display: inline-flex;
@@ -878,10 +814,10 @@ onUnmounted(() => {
   width: 26px;
   height: 26px;
   padding: 0;
-  border: 1px solid #555;
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   background: transparent;
-  color: #b8b8b8;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
@@ -974,6 +910,11 @@ onUnmounted(() => {
   background: rgba(255, 255, 255, 0.12);
 }
 
+.footer-panel-toggle.active {
+  color: var(--accent-color);
+  background: var(--bg-hover);
+}
+
 .footer-icon-chevron {
   font-size: 9px;
 }
@@ -982,9 +923,11 @@ onUnmounted(() => {
   position: absolute;
   bottom: calc(100% + 8px);
   min-width: 190px;
+  max-height: min(560px, 70vh);
+  overflow-y: auto;
   z-index: 999999;
-  background: #252525;
-  border: 1px solid #3a3a3a;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   border-radius: 6px;
   padding: 4px 0;
@@ -1002,7 +945,7 @@ onUnmounted(() => {
   padding: 8px 12px;
   background: transparent;
   border: none;
-  color: #ffffff;
+  color: var(--text-main);
   text-align: left;
   cursor: pointer;
   font-size: 13px;
@@ -1010,7 +953,32 @@ onUnmounted(() => {
 
 .footer-dropup-item:hover,
 .footer-dropup-item.selected {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--bg-hover);
+}
+
+.footer-theme-group + .footer-theme-group,
+.footer-theme-group + .footer-dropup-item {
+  border-top: 1px solid var(--border-color);
+}
+
+.footer-theme-group__label {
+  padding: 7px 12px 3px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footer-dropup--themes {
+  max-height: min(640px, 82vh);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.footer-dropup--themes .footer-dropup-item {
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .footer-dropup-check {

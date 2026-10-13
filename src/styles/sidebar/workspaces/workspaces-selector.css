@@ -193,7 +193,7 @@
 
 .create-form input {
   background-color: #1e1e1e;
-  border: 1px solid #0e639c;
+  border: 1px solid var(--accent-color);
   color: #fff;
   padding: 6px 8px;
   font-size: 12px;
@@ -216,8 +216,8 @@
 }
 
 .btn-save {
-  background-color: #0e639c;
-  color: #fff;
+  background-color: var(--accent-color);
+  color: var(--text-on-accent);
   border: none;
   padding: 4px 10px;
   font-size: 11px;
@@ -226,7 +226,7 @@
 }
 
 .btn-save:hover {
-  background-color: #1177bb;
+  background-color: var(--accent-hover);
 }
 
 .btn-delete-confirm {
@@ -296,7 +296,7 @@
 :global(html[data-theme="light"]) .create-form input {
   background-color: #ffffff;
   color: var(--text-main);
-  border-color: #0e639c;
+  border-color: var(--accent-color);
 }
 
 :global(html[data-theme="light"]) .create-form .btn-cancel,

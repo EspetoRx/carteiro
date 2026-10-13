@@ -6,7 +6,11 @@ export function useSystemMetrics() {
   const memoryUsage = ref<number | null>(null);
   const cpuUsage = ref<number | null>(null);
   const storageUsage = ref<number | null>(null);
+  const processId = ref<number | null>(null);
+  const runtimeSeconds = ref(0);
+  const applicationStartedAt = performance.now();
   let memoryTimer: number | undefined;
+  let runtimeTimer: number | undefined;
 
   function getLocalStorageUsage(): number {
     let total = 0;
@@ -24,10 +28,12 @@ export function useSystemMetrics() {
   }
 
   async function updateResourceUsage() {
-    const [memoryResult, cpuResult, storageResult] = await Promise.allSettled([
+    const [memoryResult, cpuResult, storageResult, processIdResult] =
+      await Promise.allSettled([
       invoke<number>("get_memory_usage"),
       invoke<number>("get_cpu_usage"),
       navigator.storage?.estimate?.(),
+      invoke<number>("get_process_id"),
     ]);
 
     memoryUsage.value =
@@ -38,21 +44,34 @@ export function useSystemMetrics() {
       storageResult.value?.usage !== undefined
         ? storageResult.value.usage
         : getLocalStorageUsage();
+    processId.value =
+      processIdResult.status === "fulfilled" ? processIdResult.value : null;
+  }
+
+  function updateRuntime() {
+    runtimeSeconds.value = Math.floor(
+      (performance.now() - applicationStartedAt) / 1000,
+    );
   }
 
   onMounted(async () => {
+    updateRuntime();
+    runtimeTimer = window.setInterval(updateRuntime, 1000);
     await updateResourceUsage();
     memoryTimer = window.setInterval(updateResourceUsage, 5000);
   });
 
   onUnmounted(() => {
     if (memoryTimer) window.clearInterval(memoryTimer);
+    if (runtimeTimer) window.clearInterval(runtimeTimer);
   });
 
   return {
     memoryUsage,
     cpuUsage,
     storageUsage,
+    processId,
+    runtimeSeconds,
     formatBytes,
   };
 }

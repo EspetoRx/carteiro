@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-13T02:33:47.396Z",
+  "name": "New Request",
+  "request": {
+    "name": "New Request",
+    "method": "GET",
+    "protocol": "socketio",
+    "url": "",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

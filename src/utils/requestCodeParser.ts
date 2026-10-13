@@ -125,7 +125,7 @@ function extractUrl(source: string) {
     );
   if (keyedUrl) return decodeString(`"${keyedUrl[1]}"`);
 
-  const requestLine = /^\s*(?:GET|POST|PUT|PATCH|DELETE)\s+(https?:\/\/\S+)/im.exec(source);
+  const requestLine = /^\s*[!#$%&'*+.^_`|~0-9A-Za-z-]+\s+(https?:\/\/\S+)/im.exec(source);
   if (requestLine) return requestLine[1].replace(/[),;]+$/, "");
 
   const literalUrl = /https?:\\?\/\\?\/[^\s"'`<>),;]+/i.exec(source);
@@ -138,6 +138,11 @@ function extractUrl(source: string) {
 
 function extractMethod(source: string): HttpMethod {
   const patterns = [
+    /(?:--request(?:=|\s+)|(?:^|\s)-X\s+)([!#$%&'*+.^_`|~0-9A-Za-z-]+)/i,
+    /(?:--method=|:\s*method\s*[:=]\s*|method\s*[:=]\s*)["']?([!#$%&'*+.^_`|~0-9A-Za-z-]+)/i,
+    /:method\s+:?([!#$%&'*+.^_`|~0-9A-Za-z-]+)/i,
+    /^\s*([!#$%&'*+.^_`|~0-9A-Za-z-]+)\s+\S+\s+HTTP\/\d/i,
+    /^\s*http\s+([!#$%&'*+.^_`|~0-9A-Za-z-]+)\s+['"]?https?:/im,
     /(?:--request(?:=|\s+)|(?:^|\s)-X\s+)(GET|POST|PUT|PATCH|DELETE)\b/i,
     /(?:--method=|:\s*method\s*[:=]\s*|method\s*[:=]\s*)["']?(GET|POST|PUT|PATCH|DELETE)\b/i,
     /:method\s+:?(GET|POST|PUT|PATCH|DELETE)\b/i,
@@ -183,7 +188,7 @@ function extractHeaders(source: string) {
     if (normalizedKey) headers.set(normalizedKey, decodeString(value).trim());
   };
 
-  const rawRequest = /^\s*(?:GET|POST|PUT|PATCH|DELETE)\s+\S+\s+HTTP\/\d\.\d\r?\n([\s\S]*)$/im.exec(source)?.[1];
+  const rawRequest = /^\s*[!#$%&'*+.^_`|~0-9A-Za-z-]+\s+\S+\s+HTTP\/\d\.\d\r?\n([\s\S]*)$/im.exec(source)?.[1];
   if (rawRequest) {
     const rawLines = rawRequest.split(/\r?\n/);
     const rawBodyLines: string[] = [];
@@ -297,7 +302,7 @@ function extractHeaders(source: string) {
     }
   }
 
-  const httpieLine = /^\s*http\s+(?:GET|POST|PUT|PATCH|DELETE)\s+\S+([\s\S]*)$/im.exec(source)?.[1];
+  const httpieLine = /^\s*http\s+[!#$%&'*+.^_`|~0-9A-Za-z-]+\s+\S+([\s\S]*)$/im.exec(source)?.[1];
   if (httpieLine) {
     for (const token of tokenizeShellLine(httpieLine)) {
       const colon = token.indexOf(":");
@@ -316,7 +321,7 @@ function extractBody(source: string) {
     );
   if (shellBody) return decodeShellString(shellBody[1]);
 
-  const rawRequest = /^\s*(?:GET|POST|PUT|PATCH|DELETE)\s+\S+\s+HTTP\/\d\.\d\r?\n([\s\S]*)$/im.exec(source)?.[1];
+  const rawRequest = /^\s*[!#$%&'*+.^_`|~0-9A-Za-z-]+\s+\S+\s+HTTP\/\d\.\d\r?\n([\s\S]*)$/im.exec(source)?.[1];
   if (rawRequest) {
     const lines = rawRequest.split(/\r?\n/);
     let readingHeaders = true;
@@ -343,7 +348,7 @@ function extractBody(source: string) {
     /(?:setBody|set_body|ofString|\.body)\s*\(/i,
     /(?:req\.write|\.send)\s*\(/i,
     /(?:request\.body|Body)\s*=\s*/i,
-    /\.run_request\s*\(\s*["'](?:GET|POST|PUT|PATCH|DELETE)["']\s*,\s*["'][^"']+["']\s*,\s*/i,
+    /\.run_request\s*\(\s*["'][!#$%&'*+.^_`|~0-9A-Za-z-]+["']\s*,\s*["'][^"']+["']\s*,\s*/i,
     /:body\s+/i,
   ];
   for (const pattern of patterns) {
@@ -385,7 +390,7 @@ function extractBody(source: string) {
 function detectLanguage(source: string) {
   const checks: Array<[RegExp, string]> = [
     [/curl\s+(?:--|-[A-Za-z])/, "Shell · cURL"],
-    [/^\s*http\s+(?:GET|POST|PUT|PATCH|DELETE)\s/im, "Shell · HTTPie"],
+    [/^\s*http\s+[!#$%&'*+.^_`|~0-9A-Za-z-]+\s/im, "Shell · HTTPie"],
     [/wget\s+--method=/i, "Shell · wget"],
     [/CURLOPT_POSTFIELDS|curl_init\(/, "PHP · cURL"],
     [/CURLOPT_CUSTOMREQUEST|curl_easy_setopt/i, "C · libcurl"],
@@ -400,7 +405,7 @@ function detectLanguage(source: string) {
     [/okhttp3|OkHttpClient/, "Java/Kotlin · OkHttp"],
     [/kong\.unirest|Unirest\./, "Java · Unirest"],
     [/unirest\s*\(/, "Node.js · Unirest"],
-    [/XMLHttpRequest|\.open\(["'](?:GET|POST|PUT|PATCH|DELETE)/, "JavaScript · XHR"],
+    [/XMLHttpRequest|\.open\(["'][!#$%&'*+.^_`|~0-9A-Za-z-]+/i, "JavaScript · XHR"],
     [/require\(["']axios/, "Node.js · Axios"],
     [/from ["']axios|axios\(/, "JavaScript · Axios"],
     [/jQuery|\$\.ajax\(/, "JavaScript · jQuery"],

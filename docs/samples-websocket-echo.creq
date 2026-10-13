@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-06T18:30:00.000Z",
+  "name": "WebSocket - Echo Events (Public)",
+  "request": {
+    "name": "WebSocket - Echo Events (Public)",
+    "method": "GET",
+    "protocol": "websocket",
+    "url": "wss://echo.websocket.events",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "protocolConfig": {},
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

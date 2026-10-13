@@ -6,14 +6,61 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.3-blue?logo=semver&logoColor=white" alt="Versão 1.0.3" />
+  <img src="https://img.shields.io/badge/Version-1.0.10-blue?logo=semver&logoColor=white" alt="Versão 1.0.10" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" alt="Vite" />
 </p>
 
-O Carteiro é um cliente desktop para criar, enviar e organizar requisições HTTP. A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+O Carteiro é um cliente desktop para criar, enviar e organizar chamadas HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE). A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+
+## Novidades da versão 1.0.10
+
+- **Correção de overflow vertical nas abas (Windows)**: corrigida a ativação indevida de `overflow-y` e o aparecimento de barra de rolagem vertical na TabBar no Windows ao ajustar a altura das abas para `100%`, definir `box-sizing: border-box`, ocultar pseudo-elementos verticais de scrollbar e travar `overflow-y: hidden` na área de rolagem.
+- **Execução e Runner de Flows para protocolos em tempo real e gRPC**: suporte completo nos Flows para chamadas de WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), com cliente gRPC nativo em Rust no backend Tauri.
+- **Novos workspaces e arquivos de teste de Flows**: inclusão de exemplos com métodos HTTP customizados e testes ponta a ponta com protocolos de streaming e RPC.
+- Versão do aplicativo atualizada para 1.0.10 nos metadados, na janela Sobre, na documentação integrada e no User-Agent HTTP.
+
+## Novidades da versão 1.0.9
+
+- **Criação unificada de chamadas**: todos os pontos que iniciam uma nova chamada — menu Arquivo, atalho de teclado, botão `+` da TabBar, tela inicial e Collections — agora abrem um modal para informar o nome, o protocolo e, para HTTP, o método antes de criar a aba.
+- **Seletores maiores e mais legíveis**: os seletores de protocolo e método HTTP no modal foram ampliados, com espaçamento, tipografia, foco e cores adaptados ao tema ativo.
+- **Modais consistentes com todos os temas**: criação de chamadas e pastas, confirmações, importação por texto, ambientes, cookies e diálogos auxiliares usam as variáveis semânticas do tema para fundo, campos, bordas, textos e ações.
+- **Exemplos públicos individuais por protocolo**: novos arquivos `.creq` em `docs/` para WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE), além do workspace público consolidado.
+- **Persistência multi-protocolo em `.creq`**: abertura, salvamento e recuperação de arquivos preservam `protocol` e `protocolConfig`, mantendo as configurações específicas de cada chamada.
+- Versão do aplicativo atualizada para 1.0.9 nos metadados, na interface e no User-Agent.
+
+## Novidades da versão 1.0.8
+
+- **Suporte a múltiplos protocolos nas Collections e Abas**: suporte nativo a requisições e conexões de **WebSocket**, **Socket.IO**, **GraphQL**, **gRPC**, **MQTT** e **EventStream (SSE)** com abas dedicadas e badges de protocolo exclusivas.
+- **Painéis dedicados para cada protocolo**: interfaces especializadas para envio de mensagens, escuta contínua de streams, edição de queries GraphQL e mensagens protobuf de gRPC.
+- **Coleção com chamadas públicas para testes**: inclusão do workspace `docs/realtime-protocols-test-workspace.cwsk` com chamadas públicas funcionais prontas para teste.
+- **Scripts unificados (Pre-request e Post-response)**: unificação das abas de script no painel de requisições sob uma única aba `Script` com seletor de fase (Pre-request ou Post-response) e editor Monaco dedicado.
+- **Post-response Scripts e Script Output**: suporte completo à execução de scripts pós-resposta, com aba `Script Output` dedicada no painel de respostas e exibição em tempo real de logs de execução.
+- **Dev Tools integrado (Terminal, Performance e Console)**: fusão dos atalhos da barra de status em um único botão `Dev Tools` alinhado e expansível, incluindo:
+  - **Terminal**: sessões interativas de shell com suporte a navegação por abas com setas laterais para janelas estreitas.
+  - **Performance**: métricas em tempo real de CPU, memória RAM, PID do processo da aplicação e tamanho total dos arquivos abertos juntos.
+  - **Console**: console centralizado com suporte a captura de `console.log` de scripts pós-resposta (tanto em requisições individuais quanto na execução de Flows), filtros por nível e botão de limpeza.
+- **Suporte a Post-response Scripts e delays nos Flows**: execução de scripts de pós-resposta em cada passo de Flow com propagação dos logs para o Console, além de correção no comportamento de pré-delay e repetição (`repeat`).
+- **Theming aprimorado para abas ativas, barras laterais e menus**:
+  - Destaque temático reforçado para abas ativas na TabBar em temas claros e escuros usando a cor de destaque (`--accent-color`).
+  - Indicador lateral de arquivo aberto/ativo nos Flows da barra lateral adaptado às cores do tema selecionado.
+  - Menus dropdown do App Header e menus dropup do App Status Bar (Workspace, Environment, Temas, Idioma e Sessões de Arquivos) totalmente integrados às variáveis de tema.
+- **Ajuste de tela cheia e maximização no macOS**: inversão dos comportamentos no macOS para que o botão verde nativo ative o modo tela cheia (*Full Screen*) e o menu Visualizar maximize a janela na área útil disponível da tela sem ocultar a barra de menus do sistema.
+- **Exemplos e documentação completa de scripts**: novos arquivos de exemplo `.creq` na pasta `docs/` e tópicos detalhados sobre scripts de pré-requisição, scripts pós-resposta e asserções de testes na documentação integrada.
+- Versão do aplicativo atualizada para 1.0.8 nos metadados, na interface e no User-Agent.
+
+## Novidades da versão 1.0.6
+
+- **Configurações gerais**: nova aba global com seções para aparência, idioma, atalhos, requisições HTTP, proxies e certificados. A navegação se adapta a janelas estreitas, permite rolagem horizontal com controles e redimensionamento da área lateral.
+- **Aparência e idioma**: temas disponíveis com prévias visuais e seletor de idioma nas configurações.
+- **Atalhos editáveis**: consulte e personalize combinações por sistema operacional, com captura guiada e persistência.
+- **Opções HTTP persistentes**: escolha HTTP/1.1 ou HTTP/2, timeout, tamanho máximo da resposta e verificação de certificados SSL.
+- **Perfis de proxy**: crie, edite e selecione perfis HTTP, HTTPS, SOCKS5 ou SOCKS5h para requisições manuais e Flows. Senhas de proxy são armazenadas no cofre de credenciais do sistema operacional.
+- **Perfis de certificados**: configure autoridades certificadoras PEM/DER adicionais e autenticação mTLS com certificado de cliente e chave privada PEM não criptografada.
+- **Abas refinadas**: removido o indicador colorido único à esquerda, preservando indicadores de requisições, Flows e variáveis; aprimorados o destaque da aba ativa, o botão de fechar e o comportamento ao arrastar. Requisições e Flows agora apresentam o indicador de cor de forma consistente.
+- Versão do aplicativo atualizada para 1.0.6 nos metadados, na interface e no User-Agent.
 
 ## Instalação da aplicação
 
@@ -73,7 +120,8 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 ### Requests HTTP
 
-- Envie `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.
+- Envie `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD`, `TRACE`, `CONNECT` ou informe um método personalizado.
+- `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` e métodos personalizados podem enviar body; `GET`, `HEAD`, `TRACE` e `CONNECT` não enviam body pelo fluxo normal.
 - Configure URL, query params, headers, autenticação e body.
 - Edite bodies JSON, texto ou `application/x-www-form-urlencoded` com o Monaco Editor.
 - Ative ou desative linhas de parâmetros e headers sem removê-las.
@@ -120,11 +168,21 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 ### Interface e armazenamento
 
-- Alterne entre tema claro, escuro e do sistema.
+- Redimensione livremente os blocos da interface: ajuste a proporção entre Requisição e Resposta (tanto no modo vertical quanto horizontal/lado a lado) e a altura do Terminal em relação ao bloco de conteúdo. Suporta teclado, duplo clique para redefinir e persistência das dimensões.
+- Alterne entre tema claro, escuro e do sistema. Os temas disponíveis são Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.
 - Idiomas disponíveis: 🇺🇸 English, 🇧🇷 Português (Brasil), 🇪🇸 Español, 🇫🇷 Français, 🇨🇳 简体中文 e 🇯🇵 日本語.
 - Use menus nativos e da aplicação para comandos de requests, workspaces, ambientes, flows e histórico.
 - Consulte o estado da request e métricas disponíveis na barra de status.
 - Requests, abas, workspaces, ambientes, histórico, preferências e cookie jar são mantidos localmente no perfil da aplicação. O cookie jar não é incluído nos arquivos exportados.
+
+### Console integrado (terminal)
+
+- Abra o painel em **View > Terminal** ou pelo ícone de terminal na barra de status.
+- Inicie várias sessões interativas do shell do sistema, alterne entre elas e feche-as individualmente. Fechar uma sessão encerra o processo correspondente.
+- Ajuste a altura do painel com a alça de redimensionamento superior, com duplo clique para retornar ao tamanho padrão.
+- O fundo do terminal acompanha o tema do aplicativo, inclusive na área abaixo da última linha.
+- Os comandos são executados com as permissões da conta atual. As sessões são mantidas em memória e não são restauradas ao reiniciar o aplicativo.
+- O console está disponível no aplicativo desktop.
 
 > O Carteiro é um cliente de API, não um cofre de segredos. Revise credenciais antes de compartilhar arquivos `.creq`, `.cwsk`, snippets, histórico ou capturas de tela.
 

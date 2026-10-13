@@ -15,7 +15,7 @@
   padding-top: 8px;
   gap: 8px;
   border-right: 1px solid var(--border-color, #3c3c3c);
-  background-color: #181818;
+  background-color: var(--bg-card, #252526);
 }
 
 .icon-btn {
@@ -41,7 +41,7 @@
 .icon-btn.active {
   color: var(--text-main, #fff);
   background-color: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 3px 0 0 #0e639c;
+  box-shadow: inset 3px 0 0 var(--accent-color);
 }
 
 .icon-btn.active::after {
@@ -51,7 +51,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #0e639c;
+  background: var(--accent-color);
   box-shadow: 0 0 6px rgba(14, 99, 156, 0.8);
   content: "";
 }
@@ -73,7 +73,7 @@
   justify-content: space-between; /* Empurra a div inferior para o final */
   align-items: center;
   padding: 8px 0;
-  background-color: var(--bg-tertiary, #181818);
+  background-color: var(--bg-card, #252526);
   border-right: 1px solid var(--border-color, #2b2b2b);
 }
 
@@ -99,7 +99,7 @@
   flex: 0 0 var(--sidebar-content-width, 260px);
   height: 100%;
   overflow-y: auto;
-  background-color: var(--bg-secondary, #1e1e1e);
+  background-color: var(--bg-card, #252526);
 }
 
 .sidebar-resize-handle {
@@ -126,7 +126,7 @@
 
 .sidebar-resize-handle:hover::after,
 .sidebar-resize-handle:focus-visible::after {
-  background: #0e639c;
+  background: var(--accent-color);
 }
 
 .sidebar-resize-handle:focus-visible {

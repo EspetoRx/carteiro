@@ -153,6 +153,10 @@ function updateScrollButtons() {
     return;
   }
 
+  if (container.scrollTop !== 0) {
+    container.scrollTop = 0;
+  }
+
   const maxScroll = container.scrollWidth - container.clientWidth;
   canScrollLeft.value = container.scrollLeft > 2;
   canScrollRight.value = maxScroll > 2 && container.scrollLeft < maxScroll - 2;
@@ -382,7 +386,10 @@ watch(
           v-model="draggableTabs"
           class="tabs-list"
           item-key="id"
-          :animation="150"
+          :animation="0"
+          direction="horizontal"
+          :invert-swap="true"
+          :inverted-swap-threshold="0.8"
           ghost-class="tab-item--ghost"
           chosen-class="tab-item--chosen"
           drag-class="tab-item--dragging"
@@ -402,29 +409,37 @@ watch(
             @contextmenu.prevent="handleContextMenu(tab, $event)"
           >
             <span
-              class="tab-color-indicator"
-              :style="{
-                backgroundColor: tab.tabColor || getCollectionColor(tab.id),
-                boxShadow: `0 0 6px ${tab.tabColor || getCollectionColor(tab.id)}`,
-              }"
-              aria-hidden="true"
-            ></span>
-
+              v-if="tab.isSettings"
+              class="tab-method-badge settings"
+            >
+              SET
+            </span>
             <span
-              v-if="tab.savedRequestId"
-              class="collection-indicator"
-              :style="{
-                backgroundColor: getCollectionColor(tab.savedRequestId),
-                boxShadow: `0 0 6px ${getCollectionColor(tab.savedRequestId)}`,
-              }"
-              title="Vinculado à Collection"
-            ></span>
-
-            <span
-              v-if="tab.environmentId"
+              v-else-if="tab.environmentId"
               class="tab-method-badge environment"
             >
               VARS
+            </span>
+            <span
+              v-else-if="tab.protocol && tab.protocol !== 'http'"
+              class="tab-method-badge"
+              :class="tab.protocol.toLowerCase()"
+            >
+              {{
+                tab.protocol === 'websocket'
+                  ? 'WS'
+                  : tab.protocol === 'socketio'
+                    ? 'SIO'
+                    : tab.protocol === 'graphql'
+                      ? 'GQL'
+                      : tab.protocol === 'grpc'
+                        ? 'GRPC'
+                        : tab.protocol === 'mqtt'
+                          ? 'MQTT'
+                          : tab.protocol === 'eventstream'
+                            ? 'SSE'
+                            : tab.protocol.toUpperCase()
+              }}
             </span>
             <span
               v-else-if="!tab.flowId"
@@ -436,13 +451,25 @@ watch(
             <span
               v-else
               class="tab-method-badge flow"
-              :style="{
-                backgroundColor: getCollectionColor(tab.flowId),
-                boxShadow: `0 0 6px ${getCollectionColor(tab.flowId)}`,
-              }"
             >
               FLOW
             </span>
+
+            <span
+              v-if="tab.savedRequestId || tab.flowId"
+              class="collection-indicator"
+              :style="{
+                backgroundColor: getCollectionColor(
+                  tab.savedRequestId || tab.flowId,
+                ),
+                boxShadow: `0 0 6px ${getCollectionColor(tab.savedRequestId || tab.flowId)}`,
+              }"
+              :title="
+                tab.flowId
+                  ? 'Flow aberto em aba'
+                  : 'Vinculado à Collection'
+              "
+            ></span>
 
             <input
               v-if="editingTabId === tab.id"
@@ -470,7 +497,7 @@ watch(
               @click.stop="emit('close', tab.id, $event)"
               title="Close tab"
             >
-              <PhX :size="12" weight="bold" aria-hidden="true" />
+              <PhX :size="15" weight="bold" aria-hidden="true" />
             </button>
           </div>
         </Draggable>
@@ -503,7 +530,7 @@ watch(
         </button>
 
         <button
-          v-if="!currentContextTab?.environmentId"
+          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings"
           class="context-menu-item"
           @click="handleSaveTab"
         >
@@ -515,6 +542,7 @@ watch(
           v-if="
             currentContextTab &&
             !currentContextTab.environmentId &&
+            !currentContextTab.isSettings &&
             !currentContextTab.savedRequestId
           "
           class="context-menu-item"
@@ -525,7 +553,7 @@ watch(
         </button>
 
         <button
-          v-if="!currentContextTab?.environmentId"
+          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings"
           class="context-menu-item"
           @click="handleDuplicateTab"
         >
@@ -599,10 +627,36 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
-                      v-if="tab.environmentId"
+                      v-if="tab.isSettings"
+                      class="tab-method-badge settings small"
+                      >SET</span
+                    >
+                    <span
+                      v-else-if="tab.environmentId"
                       class="tab-method-badge environment small"
                       >VARS</span
                     >
+                    <span
+                      v-else-if="tab.protocol && tab.protocol !== 'http'"
+                      class="tab-method-badge small"
+                      :class="tab.protocol.toLowerCase()"
+                    >
+                      {{
+                        tab.protocol === 'websocket'
+                          ? 'WS'
+                          : tab.protocol === 'socketio'
+                            ? 'SIO'
+                            : tab.protocol === 'graphql'
+                              ? 'GQL'
+                              : tab.protocol === 'grpc'
+                                ? 'GRPC'
+                                : tab.protocol === 'mqtt'
+                                  ? 'MQTT'
+                                  : tab.protocol === 'eventstream'
+                                    ? 'SSE'
+                                    : tab.protocol.toUpperCase()
+                      }}
+                    </span>
                     <span
                       v-else
                       class="tab-method-badge small"
@@ -648,10 +702,36 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
-                      v-if="tab.environmentId"
+                      v-if="tab.isSettings"
+                      class="tab-method-badge settings small"
+                      >SET</span
+                    >
+                    <span
+                      v-else-if="tab.environmentId"
                       class="tab-method-badge environment small"
                       >VARS</span
                     >
+                    <span
+                      v-else-if="tab.protocol && tab.protocol !== 'http'"
+                      class="tab-method-badge small"
+                      :class="tab.protocol.toLowerCase()"
+                    >
+                      {{
+                        tab.protocol === 'websocket'
+                          ? 'WS'
+                          : tab.protocol === 'socketio'
+                            ? 'SIO'
+                            : tab.protocol === 'graphql'
+                              ? 'GQL'
+                              : tab.protocol === 'grpc'
+                                ? 'GRPC'
+                                : tab.protocol === 'mqtt'
+                                  ? 'MQTT'
+                                  : tab.protocol === 'eventstream'
+                                    ? 'SSE'
+                                    : tab.protocol.toUpperCase()
+                      }}
+                    </span>
                     <span
                       v-else
                       class="tab-method-badge small"
@@ -686,9 +766,12 @@ watch(
         </button>
       </div>
 
-      <div v-if="activeTab && !activeTab.environmentId" class="tabs-right-actions">
+      <div
+        v-if="activeTab && !activeTab.environmentId && !activeTab.isSettings && (!activeTab.protocol || activeTab.protocol === 'http')"
+        class="tabs-right-actions"
+      >
         <button
-          v-if="!activeTab?.environmentId"
+          v-if="!activeTab?.environmentId && !activeTab?.isSettings"
           class="code-export-btn"
           :class="{ active: isSidebarOpen }"
           @click="emit('toggle-sidebar')"
