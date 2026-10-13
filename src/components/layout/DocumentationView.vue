@@ -304,10 +304,10 @@ const documentationDownloads = [
   {
     title: "GraphQL — GraphQLZero / users and posts",
     href: new URL(
-      "../../../docs/Alternativa 1- API de Livros:Biblioteca (Space:Books).creq",
+      "../../../docs/Alternativa 1- API de Livros - Biblioteca (Space-Books).creq",
       import.meta.url,
     ).href,
-    fileName: "Alternativa 1- API de Livros:Biblioteca (Space:Books).creq",
+    fileName: "Alternativa 1- API de Livros - Biblioteca (Space-Books).creq",
   },
   {
     title: "WebSocket — Postman Echo (HTTPS URL)",
