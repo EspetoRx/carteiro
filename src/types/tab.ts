@@ -35,4 +35,23 @@ export interface Tab {
   environmentId?: string;
   isSettings?: boolean; // Aba de configurações gerais da aplicação
   protocolConfig?: Record<string, any>;
+  gitDiff?: {
+    workspaceId: string;
+    path: string;
+    original: string;
+    modified: string;
+    sideBySide: boolean;
+  };
+  markdownEditor?: {
+    workspaceId: string;
+    rootPath: string;
+    fileName: string;
+    contents: string;
+  };
+  gitFileEditor?: {
+    workspaceId: string;
+    rootPath: string;
+    path: string;
+    contents: string;
+  };
 }

@@ -24,6 +24,7 @@ import {
   PhFiles,
   PhTerminal,
   PhX,
+  PhGitBranch,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
 import {
@@ -48,6 +49,8 @@ const props = defineProps<{
   activeEnvId: string;
   tabCount: number;
   devToolsOpen: boolean;
+  gitConnected: boolean;
+  gitBranch: string;
 }>();
 
 const activeWorkspaceName = computed(
@@ -177,6 +180,15 @@ onUnmounted(() => {
     <span class="status-item" :class="`status-item--${requestStatus.state}`">
       <span class="status-indicator" aria-hidden="true"></span>
       <span class="status-label">{{ requestStatus.label }}</span>
+    </span>
+    <span
+      v-if="gitConnected"
+      class="status-item git-status-indicator"
+      :title="`${t('status.gitConnected')}: ${gitBranch || t('git.detachedHead')}`"
+      :aria-label="`${t('status.gitConnected')}: ${gitBranch || t('git.detachedHead')}`"
+    >
+      <PhGitBranch :size="15" aria-hidden="true" />
+      <span>{{ gitBranch || t("git.detachedHead") }}</span>
     </span>
 
     <span

@@ -77,6 +77,8 @@ interface RegisteredSession {
   writeAgain: boolean;
   operationCount: number;
   lastError: boolean;
+  lastObservedContent: string;
+  lastWrittenContent: string;
   persisted?: PersistedFileSession;
 }
 
@@ -270,6 +272,8 @@ export async function performFileOperation<T>(
       writeAgain: false,
       operationCount: 0,
       lastError: false,
+      lastObservedContent: "",
+      lastWrittenContent: "",
     };
     registeredSessions.set(view.id, session);
     fileSessions.value.push(view);
@@ -321,6 +325,7 @@ export function registerFileSession(options: {
   ownerId?: string;
   removeFromMemory?: () => boolean | void;
 }) {
+  const initialContent = options.serialize();
   const previous = registeredSessions.get(options.id);
   if (previous) {
     previous.stop?.();
@@ -352,7 +357,7 @@ export function registerFileSession(options: {
     transient: false,
     hidden: false,
     lastActivity: Date.now(),
-    fileSizeBytes: getSerializedFileSize(options.serialize, options.path),
+    fileSizeBytes: getSerializedFileSize(() => initialContent, options.path),
   });
 
   const session: RegisteredSession = {
@@ -371,6 +376,8 @@ export function registerFileSession(options: {
     writeAgain: false,
     operationCount: 0,
     lastError: false,
+    lastObservedContent: initialContent,
+    lastWrittenContent: initialContent,
   };
   registeredSessions.set(options.id, session);
   updatePersistedSession(session.persisted!);
@@ -393,7 +400,14 @@ export function registerFileSession(options: {
     view.lastActivity = Date.now();
 
     try {
-      await writeTextFile(options.path, options.serialize());
+      const content = options.serialize();
+      if (content === session.lastWrittenContent) {
+        if (session.revision === revision) view.dirty = false;
+        return;
+      }
+      await writeTextFile(options.path, content);
+      session.lastObservedContent = content;
+      session.lastWrittenContent = content;
       session.lastError = false;
       view.lastSavedAt = Date.now();
       if (session.revision === revision) view.dirty = false;
@@ -421,8 +435,11 @@ export function registerFileSession(options: {
   const stop = watch(
     options.source,
     () => {
+      const content = options.serialize();
+      if (content === session.lastObservedContent) return;
+      session.lastObservedContent = content;
       view.fileSizeBytes = getSerializedFileSize(
-        options.serialize,
+        () => content,
         options.path,
       );
       session.revision += 1;

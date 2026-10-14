@@ -24,6 +24,7 @@ export const shortcutDefinitions: readonly ShortcutDefinition[] = [
   { id: "save-to-collection", action: "native-menu:save-to-collection", labelKey: "file.saveToCollection", defaultBinding: "mod+alt+s" },
   { id: "cookie-manager", action: "native-menu:cookie-manager", labelKey: "cookies.open", defaultBinding: "mod+shift+f3" },
   { id: "new-workspace", action: "native-menu:new-workspace", labelKey: "ws.new", defaultBinding: "mod+shift+n" },
+  { id: "clone-workspace-from-git", action: "native-menu:clone-workspace-from-git", labelKey: "ws.cloneFromGit", defaultBinding: "mod+shift+g" },
   { id: "import-workspace", action: "native-menu:import-workspace", labelKey: "ws.import", defaultBinding: "mod+shift+i" },
   { id: "next-workspace", action: "native-menu:next-workspace", labelKey: "ws.next", defaultBinding: "mod+shift+]" },
   { id: "previous-workspace", action: "native-menu:previous-workspace", labelKey: "ws.previous", defaultBinding: "mod+shift+[" },

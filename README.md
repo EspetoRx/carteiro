@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.11-blue?logo=semver&logoColor=white" alt="Versão 1.0.11" />
+  <img src="https://img.shields.io/badge/Version-1.1.0-blue?logo=semver&logoColor=white" alt="Versão 1.1.0" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
@@ -14,6 +14,29 @@
 </p>
 
 O Carteiro é um cliente desktop para criar, enviar e organizar chamadas HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE). A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+
+## Workspaces com arquivos e Git
+
+Cada Workspace possui uma pasta de projeto local e mantém um manifesto `.cwsk`, arquivos `.creq` individuais em `requests/`, ambientes `.cenv` em `environments/` e flows `.cflow` em `flows/`. A pasta e o repositório Git são configurados individualmente por Workspace. Se ainda não houver um repositório Git nessa pasta, a aba Git informa isso na sidebar e oferece o botão para inicializá-lo; um repositório em uma pasta ancestral não é tratado como o repositório do Workspace.
+
+A aba Git exibe alterações com stage/unstage por arquivo, o grafo de commits e o estado ahead/behind da branch; também permite trocar entre branches locais e remotas, navegar pelos arquivos versionados e abrir arquivos no aplicativo padrão do sistema. Com um remote configurado, o Carteiro executa fetch ao abrir/atualizar a aba e a cada dois minutos enquanto ela estiver aberta. Para operações adicionais, o campo de comando executa argumentos Git dentro da pasta do Workspace, sem passar por um shell.
+
+Em um Workspace sincronizado com um repositório Git, o Carteiro gera e atualiza `CARTEIRO-README.md` com link para este repositório público e a lista de arquivos do Workspace. O item só aparece na raiz da Collection quando o Git está configurado, a sincronização do projeto foi concluída e o arquivo existe; um `README.md` preexistente do usuário não é alterado. Arquivos `.cenv` permanecem no disco, mas são ignorados pelo Git por padrão para reduzir o risco de publicar credenciais; use `git add -f` somente se realmente quiser versioná-los.
+
+Quando o Workspace está conectado a um repositório Git, a sidebar também oferece um Explorer de arquivos com árvore expansível, criação inline e menus de ações. Ele permite criar, copiar, recortar, colar, renomear e excluir arquivos e pastas; abrir um arquivo cria uma aba de editor com salvamento automático. Alterações em `workspace.cwsk`, `.creq`, `.cenv` e `.cflow` são recarregadas no estado da aplicação depois de salvas. Use **Workspaces → Criar Workspace a partir do Git...** (atalho `Ctrl/Cmd+Shift+G`) para clonar um repositório em uma pasta escolhida; se ele ainda não tiver `workspace.cwsk`, o Carteiro cria o manifesto sem remover os outros arquivos clonados.
+
+O painel Git oferece descarte de alterações por arquivo ou em lote, sempre com confirmação; arquivos rastreados são restaurados e arquivos não rastreados removidos, inclusive em repositórios sem commit inicial. A aba GIT Diff pode alternar entre comparação lado a lado e em linha, e reutiliza uma aba já aberta. `CARTEIRO-README.md` abre em um editor Markdown com pré-visualização.
+
+## Novidades da versão 1.1.0
+
+- **Git por Workspace**: configure ou inicialize um repositório independentemente para cada Workspace. A aba Git exibe alterações, branch, grafo de commits e estado ahead/behind, e oferece stage/unstage, commit, fetch, pull, push, troca/criação de branches e comandos Git.
+- **Explorer integrado**: nova aba na sidebar com árvore de arquivos expansível, criação de arquivos e pastas, seleção e indicação de arquivos abertos, além de copiar, recortar, colar, renomear e excluir por menus de ações.
+- **Editor de arquivos do repositório**: arquivos abrem em um editor Monaco com salvamento automático. Alterações em `workspace.cwsk`, `.creq`, `.cenv` e `.cflow` são sincronizadas com o Workspace e atualizam o estado Git.
+- **Diff e descarte**: comparação em linha ou lado a lado, reutilização da aba de diff existente e descarte individual ou total com confirmação, inclusive antes do primeiro commit.
+- **Clone a partir do Git**: crie Workspaces clonando pelo menu Workspaces ou pelo menu Carteiro; quando o repositório não contém `workspace.cwsk`, o Carteiro cria o manifesto e preserva os outros arquivos clonados.
+- **README do Workspace**: `CARTEIRO-README.md` permanece na raiz da Collection e abre no editor Markdown com pré-visualização.
+- **Correção visual do modal de clone**: fundo opaco com cores do tema, em vez de transparência acidental.
+- Versão atualizada para 1.1.0 nos metadados, na janela Sobre, nas notas integradas do menu Carteiro e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.11
 

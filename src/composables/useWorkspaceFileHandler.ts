@@ -9,6 +9,7 @@ import {
 } from "./useFileSessions";
 import { registerWorkspaceFileSession } from "./useWorkspaceFileSession";
 import { useEnvironments } from "./useEnvironments";
+import { loadWorkspaceProject } from "../utils/workspaceProject";
 
 interface WorkspaceFileHandlerOptions {
   workspaces: Ref<Workspace[]>;
@@ -48,6 +49,9 @@ export function useWorkspaceFileHandler({
       ...source,
       id: `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       name: source.name.trim(),
+      projectPath: undefined,
+      projectPathSelected: false,
+      projectInitialized: false,
       environments: (source.environments ?? []).map((environment) => ({
         ...environment,
         variables: (environment.variables ?? []).map((variable) => ({
@@ -123,23 +127,29 @@ export function useWorkspaceFileHandler({
         readTextFile(selectedPath),
       );
       const parsed = JSON.parse(content);
+      const isProjectManifest = parsed.projectVersion === 1;
+      const workspaceData = isProjectManifest
+        ? await loadWorkspaceProject(
+            selectedPath.replace(/[/\\][^/\\]+$/, ""),
+          )
+        : parsed;
 
       if (
-        !parsed.name ||
-        !String(parsed.name).trim() ||
-        !Array.isArray(parsed.folders) ||
-        !Array.isArray(parsed.requests)
+        !workspaceData.name ||
+        !String(workspaceData.name).trim() ||
+        !Array.isArray(workspaceData.folders) ||
+        !Array.isArray(workspaceData.requests)
       ) {
         alert("O arquivo selecionado não é um arquivo .cwsk válido.");
         return;
       }
 
       const workspace = {
-        ...parsed,
-        environments: Array.isArray(parsed.environments)
-          ? parsed.environments
+        ...workspaceData,
+        environments: Array.isArray(workspaceData.environments)
+          ? workspaceData.environments
           : [],
-        activeEnvId: parsed.activeEnvId ?? null,
+        activeEnvId: workspaceData.activeEnvId ?? null,
       } as Workspace;
       const preparedWorkspace = await prepareWorkspaceImport(workspace);
       if (!preparedWorkspace) return;
@@ -149,7 +159,7 @@ export function useWorkspaceFileHandler({
       const importedWorkspace = workspaces.value.find(
         (item) => item.id === preparedWorkspace.id,
       );
-      if (importedWorkspace) {
+      if (importedWorkspace && !isProjectManifest) {
         registerWorkspaceFileSession(
           importedWorkspace,
           selectedPath,
@@ -177,6 +187,9 @@ export function useWorkspaceFileHandler({
     }
 
     const exportData: Workspace = JSON.parse(JSON.stringify(workspace));
+    delete exportData.projectPath;
+    delete exportData.projectPathSelected;
+    delete exportData.projectInitialized;
     exportData.environments = JSON.parse(
       JSON.stringify(environments.value || []),
     );

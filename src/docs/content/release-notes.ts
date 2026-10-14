@@ -4,9 +4,21 @@ const page: DocumentationPage = {
   id: "release-notes",
   title: "Release notes",
   category: "Reference",
-  summary: "Accumulated release highlights through version 1.0.11.",
-  keywords: ["release", "version", "updates", "changelog", "1.0.11"],
+  summary: "Accumulated release highlights through version 1.1.0.",
+  keywords: ["release", "version", "updates", "changelog", "1.1.0"],
   sections: [
+    {
+      title: "Version 1.1.0 — October 14, 2026",
+      bullets: [
+        "Added Git integration configured independently for each Workspace, including repository initialization, branches, commits, commit graph, ahead/behind status, stage/unstage, fetch, pull, push, and Git commands.",
+        "Added a Git Explorer sidebar tab with an expandable file tree, inline file and folder creation, selection and open-file indicators, and copy, cut, paste, rename, and delete actions.",
+        "Added a Monaco editor with automatic saving for repository files. Changes to Carteiro files such as workspace.cwsk, .creq, .cenv, and .cflow are synchronized back into the active Workspace.",
+        "Added Git diffs in side-by-side and inline layouts, reuse of an existing diff tab, and confirmed discard actions for individual files or all changes, including repositories without an initial commit.",
+        "Added a Git clone workflow from the Workspaces and Carteiro menus. Clones without workspace.cwsk receive a new manifest while preserving the other cloned files.",
+        "Added Markdown editing with preview for CARTEIRO-README.md in the Collection and corrected the transparent background of the Git clone modal.",
+        "Updated application version metadata, About modal, README, release notes, and HTTP User-Agent to 1.1.0.",
+      ],
+    },
     {
       title: "Version 1.0.11 — October 13, 2026",
       bullets: [

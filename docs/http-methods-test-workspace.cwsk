@@ -1,5 +1,5 @@
 {
-  "id": "workspace-http-methods-tests",
+  "id": "ws-1791826280741-omv6y",
   "name": "HTTP Methods Test Workspace",
   "folders": [
     {
@@ -9,296 +9,79 @@
       "order": 0
     }
   ],
-  "requests": [
+  "requests": [],
+  "environments": [],
+  "activeEnvId": null,
+  "flows": [],
+  "projectVersion": 1,
+  "requestFiles": [
     {
       "id": "http-method-get-jsonplaceholder",
-      "folderId": "folder-http-methods",
-      "order": 0,
       "name": "GET - Read a post (JSONPlaceholder)",
-      "method": "GET",
-      "url": "https://jsonplaceholder.typicode.com/posts/1",
-      "reqBody": "",
-      "queryParams": [],
-      "headerParams": [],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-get-jsonplaceholder.creq"
     },
     {
       "id": "http-method-get-httpbin",
-      "folderId": "folder-http-methods",
-      "order": 1,
       "name": "GET - Echo query parameters (httpbin)",
-      "method": "GET",
-      "url": "https://httpbin.org/get",
-      "reqBody": "",
-      "queryParams": [
-        {
-          "id": "get-param-demo",
-          "key": "source",
-          "value": "carteiro",
-          "enabled": true
-        },
-        {
-          "id": "get-param-method",
-          "key": "method",
-          "value": "GET",
-          "enabled": true
-        }
-      ],
-      "headerParams": [],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-get-httpbin.creq"
     },
     {
       "id": "http-method-post-jsonplaceholder",
-      "folderId": "folder-http-methods",
-      "order": 2,
       "name": "POST - Create a post (JSONPlaceholder, simulated)",
-      "method": "POST",
-      "url": "https://jsonplaceholder.typicode.com/posts",
-      "reqBody": "{\n  \"title\": \"Carteiro test post\",\n  \"body\": \"JSONPlaceholder simulates writes; this post is not persisted.\",\n  \"userId\": 1\n}",
-      "queryParams": [],
-      "headerParams": [
-        {
-          "id": "post-json-content-type",
-          "key": "Content-Type",
-          "value": "application/json",
-          "enabled": true,
-          "show": true,
-          "isApiKey": false
-        }
-      ],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-post-jsonplaceholder.creq"
     },
     {
       "id": "http-method-post-httpbin",
-      "folderId": "folder-http-methods",
-      "order": 3,
       "name": "POST - Echo JSON body (httpbin)",
-      "method": "POST",
-      "url": "https://httpbin.org/post",
-      "reqBody": "{\n  \"message\": \"Hello from Carteiro\",\n  \"method\": \"POST\"\n}",
-      "queryParams": [],
-      "headerParams": [
-        {
-          "id": "post-httpbin-json-content-type",
-          "key": "Content-Type",
-          "value": "application/json",
-          "enabled": true,
-          "show": true,
-          "isApiKey": false
-        }
-      ],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-post-httpbin.creq"
     },
     {
       "id": "http-method-put-jsonplaceholder",
-      "folderId": "folder-http-methods",
-      "order": 4,
       "name": "PUT - Replace a post (JSONPlaceholder, simulated)",
-      "method": "PUT",
-      "url": "https://jsonplaceholder.typicode.com/posts/1",
-      "reqBody": "{\n  \"id\": 1,\n  \"title\": \"Replaced by Carteiro\",\n  \"body\": \"JSONPlaceholder simulates writes; this change is not persisted.\",\n  \"userId\": 1\n}",
-      "queryParams": [],
-      "headerParams": [
-        {
-          "id": "put-json-content-type",
-          "key": "Content-Type",
-          "value": "application/json",
-          "enabled": true,
-          "show": true,
-          "isApiKey": false
-        }
-      ],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-put-jsonplaceholder.creq"
     },
     {
       "id": "http-method-put-httpbin",
-      "folderId": "folder-http-methods",
-      "order": 5,
       "name": "PUT - Echo replacement body (httpbin)",
-      "method": "PUT",
-      "url": "https://httpbin.org/put",
-      "reqBody": "{\n  \"resource\": \"demo\",\n  \"method\": \"PUT\"\n}",
-      "queryParams": [],
-      "headerParams": [
-        {
-          "id": "put-httpbin-json-content-type",
-          "key": "Content-Type",
-          "value": "application/json",
-          "enabled": true,
-          "show": true,
-          "isApiKey": false
-        }
-      ],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-put-httpbin.creq"
     },
     {
       "id": "http-method-patch-jsonplaceholder",
-      "folderId": "folder-http-methods",
-      "order": 6,
       "name": "PATCH - Update a post title (JSONPlaceholder, simulated)",
-      "method": "PATCH",
-      "url": "https://jsonplaceholder.typicode.com/posts/1",
-      "reqBody": "{\n  \"title\": \"Updated by Carteiro\"\n}",
-      "queryParams": [],
-      "headerParams": [
-        {
-          "id": "patch-json-content-type",
-          "key": "Content-Type",
-          "value": "application/json",
-          "enabled": true,
-          "show": true,
-          "isApiKey": false
-        }
-      ],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-patch-jsonplaceholder.creq"
     },
     {
       "id": "http-method-patch-httpbin",
-      "folderId": "folder-http-methods",
-      "order": 7,
       "name": "PATCH - Echo partial update (httpbin)",
-      "method": "PATCH",
-      "url": "https://httpbin.org/patch",
-      "reqBody": "{\n  \"changedField\": \"new value\",\n  \"method\": \"PATCH\"\n}",
-      "queryParams": [],
-      "headerParams": [
-        {
-          "id": "patch-httpbin-json-content-type",
-          "key": "Content-Type",
-          "value": "application/json",
-          "enabled": true,
-          "show": true,
-          "isApiKey": false
-        }
-      ],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-patch-httpbin.creq"
     },
     {
       "id": "http-method-delete-jsonplaceholder",
-      "folderId": "folder-http-methods",
-      "order": 8,
       "name": "DELETE - Delete a post (JSONPlaceholder, simulated)",
-      "method": "DELETE",
-      "url": "https://jsonplaceholder.typicode.com/posts/1",
-      "reqBody": "",
-      "queryParams": [],
-      "headerParams": [],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-delete-jsonplaceholder.creq"
     },
     {
       "id": "http-method-delete-httpbin",
-      "folderId": "folder-http-methods",
-      "order": 9,
       "name": "DELETE - Echo delete request (httpbin)",
-      "method": "DELETE",
-      "url": "https://httpbin.org/delete",
-      "reqBody": "",
-      "queryParams": [],
-      "headerParams": [],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-methods",
+      "relativePath": "requests/http-method-delete-httpbin.creq"
     }
   ],
-  "environments": [],
-  "activeEnvId": null,
-  "flows": [
+  "environmentFiles": [],
+  "flowFiles": [
     {
       "id": "flow-http-methods-sequence",
       "name": "Run all HTTP methods in sequence",
-      "globalDelayMs": 250,
-      "steps": [
-        {
-          "id": "step-http-get-jsonplaceholder",
-          "requestId": "http-method-get-jsonplaceholder",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-get-httpbin",
-          "requestId": "http-method-get-httpbin",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-post-jsonplaceholder",
-          "requestId": "http-method-post-jsonplaceholder",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-post-httpbin",
-          "requestId": "http-method-post-httpbin",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-put-jsonplaceholder",
-          "requestId": "http-method-put-jsonplaceholder",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-put-httpbin",
-          "requestId": "http-method-put-httpbin",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-patch-jsonplaceholder",
-          "requestId": "http-method-patch-jsonplaceholder",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-patch-httpbin",
-          "requestId": "http-method-patch-httpbin",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-delete-jsonplaceholder",
-          "requestId": "http-method-delete-jsonplaceholder",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        },
-        {
-          "id": "step-http-delete-httpbin",
-          "requestId": "http-method-delete-httpbin",
-          "delayMs": 0,
-          "preRequestScript": "",
-          "testScript": ""
-        }
-      ],
-      "createdAt": 1791300000000,
-      "updatedAt": 1791300000000
+      "relativePath": "flows/flow-http-methods-sequence.cflow"
     }
   ]
 }

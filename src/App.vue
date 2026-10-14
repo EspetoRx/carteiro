@@ -13,6 +13,9 @@ import TerminalPanel from "./components/layout/TerminalPanel.vue";
 import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
 import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab.vue";
 import SettingsTab from "./components/layout/SettingsTab.vue";
+import GitDiffTab from "./components/layout/GitDiffTab.vue";
+import GitFileEditorTab from "./components/layout/GitFileEditorTab.vue";
+import MarkdownEditorTab from "./components/layout/MarkdownEditorTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
 
 // Protocol Panels
@@ -25,6 +28,7 @@ import EventStreamPanel from "./components/protocols/EventStreamPanel.vue";
 
 // Importações dos modais que estavam faltando na raiz do DOM
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
+import GitCloneModal from "./components/modals/GitCloneModal.vue";
 import WorkspaceImportRenameModal from "./components/modals/WorkspaceImportRenameModal.vue";
 import DuplicateNamesModal, {
   type DuplicateNameEntry,
@@ -75,6 +79,11 @@ import {
 import { registerWorkspaceFileSession } from "./composables/useWorkspaceFileSession";
 import { registerEnvironmentFileSession } from "./composables/useEnvironmentActions";
 import { registerFlowFileSession } from "./composables/useFlowFileHandler";
+import { useWorkspaceProjectSync } from "./composables/useWorkspaceProjectSync";
+import {
+  loadWorkspaceProject,
+  syncWorkspaceProject,
+} from "./utils/workspaceProject";
 import type { Flow } from "./types/flow";
 import type { Environment, Workspace } from "./types/sidebar";
 import type { Tab } from "./types/tab";
@@ -127,10 +136,186 @@ const {
   confirmSaveRequest,
   activeRun,
 } = useAppState();
+const workspaceProjectSync = useWorkspaceProjectSync(
+  workspaces,
+  reloadWorkspaceProject,
+);
 
 const isCreateRequestModalOpen = ref(false);
 const isPasteRequestModalOpen = ref(false);
 const fileRecoveryIssues = ref<PersistedFileSession[]>([]);
+const activeWorkspaceGitStatus = ref<{
+  workspaceId: string;
+  isRepository: boolean;
+  branch: string;
+} | null>(null);
+const isGitCloneModalOpen = ref(false);
+const hasActiveGitRepository = computed(
+  () =>
+    activeWorkspaceGitStatus.value?.workspaceId === activeWorkspaceId.value &&
+    activeWorkspaceGitStatus.value.isRepository,
+);
+let activeWorkspaceGitStatusRequestId = 0;
+
+function openGitCloneModal() {
+  isGitCloneModalOpen.value = true;
+}
+
+function uniqueWorkspaceName(name: string) {
+  const baseName = name.trim() || "Git Workspace";
+  let candidate = baseName;
+  let suffix = 2;
+  const existingNames = new Set(
+    workspaces.value.map((workspace) => workspace.name.trim().toLowerCase()),
+  );
+  while (existingNames.has(candidate.toLowerCase())) {
+    candidate = `${baseName} (${suffix})`;
+    suffix += 1;
+  }
+  return candidate;
+}
+
+async function handleGitRepositoryCloned(payload: { path: string; name: string }) {
+  try {
+    const files = await invoke<Array<{ path: string; isDirectory: boolean }>>(
+      "git_workspace_list_files",
+      { rootPath: payload.path },
+    );
+    const hasManifest = files.some(
+      (file) => file.path === "workspace.cwsk" && !file.isDirectory,
+    );
+
+    if (hasManifest) {
+      try {
+        const importedWorkspace = await loadWorkspaceProject(payload.path);
+        if (workspaces.value.some((workspace) => workspace.id === importedWorkspace.id)) {
+          const originalWorkspaceId = importedWorkspace.id;
+          const clonedWorkspaceId = `ws-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          await invoke("git_workspace_rebind_project", {
+            rootPath: payload.path,
+            expectedWorkspaceId: originalWorkspaceId,
+            newWorkspaceId: clonedWorkspaceId,
+          });
+          importedWorkspace.id = clonedWorkspaceId;
+        }
+        handleImportWorkspace(importedWorkspace);
+        await refreshActiveWorkspaceGitStatus();
+        return;
+      } catch (error) {
+        console.error("Unable to load the cloned Carteiro workspace manifest.", error);
+        const workspaceName = uniqueWorkspaceName(payload.name);
+        if (!handleCreateWorkspace(workspaceName)) {
+          throw new Error("Unable to create a workspace for the cloned repository.");
+        }
+        const workspace = workspaces.value.find((item) => item.id === activeWorkspaceId.value);
+        if (!workspace) throw new Error("The new workspace could not be found.");
+        workspace.projectPath = payload.path;
+        workspace.projectPathSelected = true;
+        workspace.projectInitialized = true;
+        await refreshActiveWorkspaceGitStatus();
+        alert(`The repository was cloned and remains available in Git, but Carteiro could not safely load or link its workspace.cwsk: ${String(error)}`);
+        return;
+      }
+    }
+
+    const workspaceName = uniqueWorkspaceName(payload.name);
+    if (!handleCreateWorkspace(workspaceName)) {
+      throw new Error("Unable to create a workspace for the cloned repository.");
+    }
+    const workspace = workspaces.value.find((item) => item.id === activeWorkspaceId.value);
+    if (!workspace) throw new Error("The new workspace could not be found.");
+    workspace.projectPath = payload.path;
+    workspace.projectPathSelected = true;
+    workspace.projectInitialized = false;
+    try {
+      await syncWorkspaceProject(workspace);
+      workspace.projectInitialized = true;
+    } catch (error) {
+      console.error("The cloned repository is connected, but project files could not be initialized.", error);
+      alert(`The repository was cloned and connected, but Carteiro could not initialize its workspace files: ${String(error)}`);
+    }
+    await refreshActiveWorkspaceGitStatus();
+  } catch (error) {
+    console.error("Unable to create a workspace from the cloned Git repository.", error);
+    alert(`The repository was cloned, but Carteiro could not connect it to a workspace: ${String(error)}`);
+  }
+}
+
+function openGitFile(payload: {
+  workspaceId: string;
+  rootPath: string;
+  path: string;
+  content: string;
+}) {
+  const existingTab = tabs.value.find(
+    (tab) =>
+      tab.gitFileEditor?.workspaceId === payload.workspaceId &&
+      tab.gitFileEditor.path === payload.path,
+  );
+  if (existingTab?.gitFileEditor) {
+    existingTab.gitFileEditor.rootPath = payload.rootPath;
+    if (existingTab.gitFileEditor.contents === undefined) {
+      existingTab.gitFileEditor.contents = payload.content;
+    }
+    activeTabId.value = existingTab.id;
+    return;
+  }
+  addNewTab({
+    name: payload.path,
+    method: "GET",
+    protocol: "http",
+    workspaceId: payload.workspaceId,
+    gitFileEditor: {
+      workspaceId: payload.workspaceId,
+      rootPath: payload.rootPath,
+      path: payload.path,
+      contents: payload.content,
+    },
+  });
+}
+
+function renameGitFile(payload: {
+  workspaceId: string;
+  oldPath: string;
+  newPath: string;
+}) {
+  for (const tab of tabs.value) {
+    const file = tab.gitFileEditor;
+    if (
+      file?.workspaceId !== payload.workspaceId ||
+      (file.path !== payload.oldPath && !file.path.startsWith(`${payload.oldPath}/`))
+    ) {
+      continue;
+    }
+    file.path = `${payload.newPath}${file.path.slice(payload.oldPath.length)}`;
+    tab.name = file.path;
+  }
+}
+
+async function reloadWorkspaceAfterGitFileSave(payload: {
+  workspaceId: string;
+  path: string;
+}) {
+  const workspace = workspaces.value.find((item) => item.id === payload.workspaceId);
+  if (!workspace?.projectPath) return;
+  try {
+    const loadedWorkspace = await loadWorkspaceProject(workspace.projectPath);
+    loadedWorkspace.id = workspace.id;
+    reloadWorkspaceProject(loadedWorkspace);
+    workspaceProjectSync.markWorkspaceLoaded(workspace.id, workspace.projectPath);
+    for (const environment of loadedWorkspace.environments) {
+      const globalEnvironment = globalEnvironments.value.find(
+        (item) => item.id === environment.id,
+      );
+      if (globalEnvironment) Object.assign(globalEnvironment, environment);
+      else globalEnvironments.value.push(environment);
+    }
+  } catch (error) {
+    console.error(`Unable to reload workspace after saving ${payload.path}.`, error);
+    alert(`The file was saved, but Carteiro could not reload the workspace data: ${String(error)}`);
+  }
+  await refreshActiveWorkspaceGitStatus();
+}
 
 function openCreateRequestModal() {
   isCreateRequestModalOpen.value = true;
@@ -1239,6 +1424,9 @@ onMounted(async () => {
         case "native-menu:new-workspace":
           isCreateWorkspaceModalOpen.value = true;
           break;
+        case "native-menu:clone-workspace-from-git":
+          openGitCloneModal();
+          break;
         case "native-menu:import-workspace":
           triggerImportFromHeader();
           break;
@@ -1357,6 +1545,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  workspaceProjectSync.stop();
   stopPanelsResizing();
   window.removeEventListener("keydown", handleLinuxMenuShortcut);
   window.removeEventListener("resize", closeSidebarOnCompactViewport);
@@ -1370,6 +1559,204 @@ function closeSidebarOnCompactViewport() {
   }
   isCompactViewport.value = window.innerWidth <= 640;
 }
+
+async function updateWorkspaceProjectPath(payload: {
+  workspaceId: string;
+  path: string;
+}) {
+  const workspace = workspaces.value.find(
+    (item) => item.id === payload.workspaceId,
+  );
+  if (!workspace) return;
+  workspaceProjectSync.markWorkspaceLoaded(
+    workspace.id,
+    workspace.projectPath || "",
+  );
+  const previousPath = workspace.projectPath;
+  const previousPathSelected = workspace.projectPathSelected;
+  const previousInitialized = workspace.projectInitialized;
+
+  try {
+    const existingProject = await loadWorkspaceProject(payload.path);
+    if (existingProject.id !== workspace.id) {
+      throw new Error(
+        "The selected folder belongs to a different Carteiro workspace.",
+      );
+    }
+    for (const environment of existingProject.environments) {
+      const localEnvironment = workspace.environments.find(
+        (item) => item.id === environment.id,
+      );
+      if (!environment.variables.length && localEnvironment) {
+        environment.variables = localEnvironment.variables;
+      }
+    }
+    existingProject.projectPath = payload.path;
+    existingProject.projectPathSelected = true;
+    existingProject.projectInitialized = true;
+    reloadWorkspaceProject(existingProject);
+  } catch {
+    try {
+      workspace.projectPath = payload.path;
+      workspace.projectPathSelected = true;
+      workspace.projectInitialized = false;
+      await syncWorkspaceProject(workspace);
+      workspace.projectInitialized = true;
+    } catch (syncError) {
+      workspace.projectPath = previousPath;
+      workspace.projectPathSelected = previousPathSelected;
+      workspace.projectInitialized = previousInitialized;
+      alert(`Unable to connect this workspace folder: ${String(syncError)}`);
+      return;
+    }
+  }
+}
+
+function reloadWorkspaceProject(loadedWorkspace: Workspace) {
+  const workspace = workspaces.value.find(
+    (item) => item.id === loadedWorkspace.id,
+  );
+  if (!workspace) return;
+
+  for (const savedRequest of loadedWorkspace.requests) {
+    const openedTab = tabs.value.find(
+      (tab) => tab.savedRequestId === savedRequest.id,
+    );
+    if (!openedTab) continue;
+    Object.assign(openedTab, {
+      name: savedRequest.name,
+      method: savedRequest.method,
+      protocol: savedRequest.protocol || "http",
+      protocolConfig: savedRequest.protocolConfig,
+      url: savedRequest.url,
+      reqBody: savedRequest.reqBody || "",
+      queryParams: savedRequest.queryParams || [],
+      headerParams: savedRequest.headerParams || [],
+      auth: savedRequest.auth || { type: "none" },
+      preRequestScript: savedRequest.preRequestScript || "",
+      testScript: savedRequest.testScript || "",
+      postRequestScript: savedRequest.postRequestScript || "",
+    });
+  }
+
+  Object.assign(workspace, loadedWorkspace);
+}
+
+function openGitDiff(payload: {
+  path: string;
+  original: string;
+  modified: string;
+  workspaceId: string;
+}) {
+  const workspaceId = payload.workspaceId;
+  const existingTab = tabs.value.find(
+    (tab) =>
+      tab.gitDiff?.path === payload.path &&
+      (!tab.gitDiff.workspaceId ||
+        tab.gitDiff.workspaceId === workspaceId),
+  );
+  if (existingTab?.gitDiff) {
+    Object.assign(existingTab.gitDiff, payload, {
+      workspaceId,
+      sideBySide: existingTab.gitDiff.sideBySide ?? true,
+    });
+    activeTabId.value = existingTab.id;
+    return;
+  }
+  addNewTab({
+    name: `GIT Diff: ${payload.path}`,
+    method: "GET",
+    protocol: "http",
+    workspaceId,
+    gitDiff: { ...payload, workspaceId, sideBySide: true },
+  });
+}
+
+function openMarkdownFile(payload: {
+  workspaceId: string;
+  rootPath: string;
+  fileName: string;
+  contents: string;
+}) {
+  const existingTab = tabs.value.find(
+    (tab) =>
+      tab.markdownEditor?.workspaceId === payload.workspaceId &&
+      tab.markdownEditor.fileName === payload.fileName,
+  );
+  if (existingTab) {
+    activeTabId.value = existingTab.id;
+    return;
+  }
+  addNewTab({
+    name: payload.fileName,
+    method: "GET",
+    protocol: "http",
+    workspaceId: payload.workspaceId,
+    markdownEditor: payload,
+  });
+}
+
+function updateActiveWorkspaceGitStatus(payload: {
+  workspaceId: string;
+  isRepository: boolean;
+  branch: string;
+} | null) {
+  if (payload && payload.workspaceId === activeWorkspaceId.value) {
+    activeWorkspaceGitStatus.value = payload;
+  }
+}
+
+async function refreshActiveWorkspaceGitStatus() {
+  const requestId = ++activeWorkspaceGitStatusRequestId;
+  const workspace = workspaces.value.find(
+    (item) => item.id === activeWorkspaceId.value,
+  );
+  const rootPath =
+    workspace?.projectPathSelected && workspace.projectPath
+      ? workspace.projectPath
+      : "";
+  if (!workspace || !rootPath) {
+    activeWorkspaceGitStatus.value = null;
+    return;
+  }
+  try {
+    const status = await invoke<{
+      isRepository: boolean;
+      branch: string;
+    }>("git_workspace_status", { rootPath });
+    if (
+      requestId === activeWorkspaceGitStatusRequestId &&
+      workspace.id === activeWorkspaceId.value &&
+      rootPath === workspace.projectPath
+    ) {
+      activeWorkspaceGitStatus.value = {
+        workspaceId: workspace.id,
+        isRepository: status.isRepository,
+        branch: status.branch,
+      };
+    }
+  } catch (error) {
+    if (requestId === activeWorkspaceGitStatusRequestId) {
+      activeWorkspaceGitStatus.value = null;
+      console.error("Unable to refresh active workspace Git status.", error);
+    }
+  }
+}
+
+watch(
+  () => {
+    const workspace = workspaces.value.find(
+      (item) => item.id === activeWorkspaceId.value,
+    );
+    return [
+      activeWorkspaceId.value,
+      workspace?.projectPath || "",
+      Boolean(workspace?.projectPathSelected),
+    ];
+  },
+  () => void refreshActiveWorkspaceGitStatus(),
+  { immediate: true },
+);
 
 watch(
   locale,
@@ -1433,6 +1820,15 @@ watch(
   (newTab) => {
     if (!newTab) return;
 
+    if (newTab.gitFileEditor) {
+      if (newTab.gitFileEditor.workspaceId !== activeWorkspaceId.value) {
+        activeWorkspaceId.value = newTab.gitFileEditor.workspaceId;
+      }
+      leftSidebarTab.value = "git-files";
+      isLeftSidebarOpen.value = true;
+      return;
+    }
+
     if (newTab.flowId) {
       leftSidebarTab.value = "flows";
       return;
@@ -1444,6 +1840,13 @@ watch(
         activeWorkspaceId.value = newTab.workspaceId;
       }
     }
+
+    const tabWorkspaceId =
+      newTab.gitDiff?.workspaceId || newTab.markdownEditor?.workspaceId;
+    if (tabWorkspaceId && tabWorkspaceId !== activeWorkspaceId.value) {
+      activeWorkspaceId.value = tabWorkspaceId;
+    }
+    if (newTab.markdownEditor) leftSidebarTab.value = "workspaces";
   },
   { immediate: true },
 );
@@ -1501,6 +1904,7 @@ watch(
       @set-theme="setTheme"
       @toggle-terminal="toggleBottomPanel('terminal')"
       @create-workspace="isCreateWorkspaceModalOpen = true"
+      @clone-workspace-from-git="openGitCloneModal"
       @select-workspace="activeWorkspaceId = $event"
       @import-workspace="triggerImportFromHeader"
       @export-workspace="triggerExportWorkspaceFromHeader"
@@ -1536,6 +1940,12 @@ watch(
         :tabs="tabs"
         :initial-flow-id="activeTab?.flowId"
         :initial-request-id="activeTab?.savedRequestId"
+        :has-git-repository="hasActiveGitRepository"
+        :active-git-file-path="
+          activeTab?.gitFileEditor?.workspaceId === activeWorkspaceId
+            ? activeTab.gitFileEditor.path
+            : undefined
+        "
         @select-history="onSelectHistory"
         @delete-history="removeHistoryItem"
         @clear-history="clearHistory"
@@ -1553,6 +1963,13 @@ watch(
         @import-workspace="handleWorkspaceImport"
         @export-workspace="triggerExportWorkspaceFromHeader"
         @close-tab="closeTab"
+        @update-workspace-path="updateWorkspaceProjectPath"
+        @reload-workspace="reloadWorkspaceProject"
+        @open-git-diff="openGitDiff"
+        @open-markdown-file="openMarkdownFile"
+        @open-git-file="openGitFile"
+        @rename-git-file="renameGitFile"
+        @repository-status="updateActiveWorkspaceGitStatus"
       />
 
       <div class="content-container">
@@ -1595,6 +2012,28 @@ watch(
               v-if="activeTab.isSettings"
               :theme-mode="themeMode"
               @set-theme="setTheme"
+            />
+
+            <GitDiffTab
+              v-else-if="activeTab.gitDiff"
+              :key="activeTab.id"
+              :tab="activeTab"
+              @toggle-layout="
+                activeTab.gitDiff.sideBySide = !activeTab.gitDiff.sideBySide
+              "
+            />
+
+            <MarkdownEditorTab
+              v-else-if="activeTab.markdownEditor"
+              :key="activeTab.id"
+              :tab="activeTab"
+            />
+
+            <GitFileEditorTab
+              v-else-if="activeTab.gitFileEditor"
+              :key="activeTab.id"
+              :tab="activeTab"
+              @saved="reloadWorkspaceAfterGitFileSave"
             />
 
             <EnvironmentVariablesTab
@@ -1776,6 +2215,15 @@ watch(
       @select-env="selectEnvironment"
       :tab-count="tabs.length"
       :dev-tools-open="isTerminalOpen"
+      :git-connected="Boolean(
+        activeWorkspaceGitStatus?.workspaceId === activeWorkspaceId &&
+        activeWorkspaceGitStatus?.isRepository
+      )"
+      :git-branch="
+        activeWorkspaceGitStatus?.workspaceId === activeWorkspaceId
+          ? activeWorkspaceGitStatus.branch
+          : ''
+      "
       @select-workspace="activeWorkspaceId = $event"
       @toggle-dev-tools="toggleDevToolsPanel"
     />
@@ -1801,6 +2249,12 @@ watch(
       :workspaces="workspaces"
       @close="isCreateWorkspaceModalOpen = false"
       @confirm="executeCreateWorkspace"
+    />
+
+    <GitCloneModal
+      :is-open="isGitCloneModalOpen"
+      @close="isGitCloneModalOpen = false"
+      @cloned="handleGitRepositoryCloned"
     />
 
     <WorkspaceImportRenameModal

@@ -27,9 +27,18 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado das novidades até a versão 1.0.11.",
-      ["versão", "atualizações", "release", "1.0.11"],
+      "Resumo acumulado das novidades até a versão 1.1.0.",
+      ["versão", "atualizações", "release", "1.1.0"],
       [
+        section("Versão 1.1.0 — 14 de outubro de 2026", [], [
+          "Adicionada integração Git configurada por Workspace, com inicialização de repositório, branches, commits, grafo, estado ahead/behind, stage/unstage, fetch, pull, push e comandos Git.",
+          "Adicionada aba Explorer Git com árvore expansível, criação inline de arquivos e pastas, seleção e indicação de arquivos abertos, além de copiar, recortar, colar, renomear e excluir pelo menu de ações.",
+          "Adicionado editor Monaco com salvamento automático para arquivos do repositório. Alterações em workspace.cwsk, .creq, .cenv e .cflow são sincronizadas de volta ao Workspace ativo.",
+          "Adicionado diff Git lado a lado ou em linha, reutilização de abas de diff abertas e descarte confirmado de arquivos individuais ou de todas as alterações, inclusive em repositórios sem commit inicial.",
+          "Adicionado fluxo para criar Workspace clonando pelo menu Workspaces e pelo menu Carteiro. Se workspace.cwsk não existir, um manifesto é criado sem remover os demais arquivos clonados.",
+          "Adicionada edição Markdown com pré-visualização para CARTEIRO-README.md na Collection e corrigido o fundo transparente do modal de clone.",
+          "Versão atualizada para 1.1.0 nos metadados, na janela Sobre, no README, nas notas de versão e no User-Agent HTTP.",
+        ]),
         section("Versão 1.0.11 — 13 de outubro de 2026", [], [
           "Adicionada seleção da versão Socket.IO v2, v3 ou v4, mapeada para a geração Engine.IO correspondente. O status diferencia transporte WebSocket, handshake Engine.IO e conexão do namespace; ping/pong e erros de versão e namespace são tratados explicitamente. WebSocket Echo continua na aba dedicada de WebSocket.",
           "Adicionados cinco exemplos públicos .creq de Socket.IO e um workspace .cwsk aos downloads da Documentação, agrupados por formato e tema. A documentação esclarece que o endpoint público atual exige token para conectar o namespace e não suporta Engine.IO 3.",
@@ -308,8 +317,31 @@ export const additionalDocumentationTranslations: Partial<
           },
         ),
         section("Local persistence", [
-          "Application workspaces are stored locally. Imported .cwsk files remain disconnected from disk unless autosave was accepted during import.",
+          "Application workspaces are stored locally and their project files are maintained in a local folder. Ordinary imported .cwsk files still use the source-file autosave choice.",
         ]),
+        section(
+          "Git and workspace files",
+          [
+            "Open Git in the sidebar to see changes, the current branch, and recent commits. Each workspace has its own project folder and Git repository configuration. If that folder is not yet a Git repository, the sidebar shows this state and offers a button to initialize one; a repository in an ancestor folder is not treated as the workspace repository.",
+          ],
+          [
+            "The project contains workspace.cwsk as a manifest, one .creq per request, one .cenv per environment, and one .cflow per flow.",
+            "Carteiro synchronizes workspace edits to these files and reloads data after Git operations that may update the working tree.",
+            "When a Git repository is connected, use the sidebar Explorer to create, copy, cut, paste, rename, and delete files. Opening a file starts an editor with autosave; changes to workspace.cwsk, .creq, .cenv, and .cflow files are reloaded into the workspace.",
+            "Choose Workspaces → Create Workspace from Git... to clone a repository into a selected folder. If there is no workspace.cwsk, Carteiro creates a manifest and preserves the other cloned files.",
+            "Use the controls to stage/unstage individual files, commit, fetch, pull, and push. View the commit graph and ahead/behind status, switch between local/remote branches, and browse repository files. Additional Git commands run inside the workspace folder.",
+            "When a remote is configured, Carteiro fetches when the Git tab opens/refreshes and every two minutes while it remains open.",
+            "In a Workspace synchronized with a Git repository, CARTEIRO-README.md is generated and kept up to date with the public Carteiro repository link and workspace file list. It appears at the Collection root only when Git is configured, project synchronization has completed, and the file exists; an existing README.md is preserved.",
+            ".cenv files are stored locally and ignored by Git by default; the manifest references them without containing variable values.",
+          ],
+          [],
+          {
+            kind: "warning",
+            title: "Environments and credentials",
+            content:
+              "Git ignores .cenv files by default. Explicit commands such as git add -f can include them; review staged files before committing.",
+          },
+        ),
       ],
     ),
     flows: page(

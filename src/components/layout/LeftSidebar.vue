@@ -1,6 +1,6 @@
 <!-- src/components/layout/LeftSidebar.vue -->
 <script setup lang="ts">
-import { onUnmounted, ref } from "vue";
+import { computed, onUnmounted, ref } from "vue";
 import type {
   LeftSidebarTab,
   HistoryItem,
@@ -13,12 +13,16 @@ import HistoryPanel from "../left-sidebar/HistoryPanel.vue";
 import WorkspacesPanel from "../left-sidebar/WorkspacesPanel.vue";
 import EnvironmentsPanel from "../left-sidebar/EnvironmentsPanel.vue";
 import FlowsPanel from "../left-sidebar/FlowsPanel.vue";
+import GitPanel from "../left-sidebar/GitPanel.vue";
+import GitFilesPanel from "../left-sidebar/GitFilesPanel.vue";
 import { useI18n } from "../../i18n";
 import {
   PhClock,
   PhFolderOpen,
   PhPassword,
   PhPlay,
+  PhGitBranch,
+  PhFiles,
   PhCaretLeft,
   PhCaretRight,
 } from "@phosphor-icons/vue";
@@ -42,6 +46,8 @@ const props = defineProps<{
   tabs: Tab[];
   initialFlowId?: string;
   initialRequestId?: string;
+  hasGitRepository: boolean;
+  activeGitFilePath?: string;
 }>();
 
 const emit = defineEmits<{
@@ -84,7 +90,43 @@ const emit = defineEmits<{
     sourceFile?: { path: string; autoSave: boolean },
   ): void;
   (e: "close-tab", tabId: string): void;
+  (
+    e: "update-workspace-path",
+    payload: { workspaceId: string; path: string },
+  ): void;
+  (e: "reload-workspace", workspace: Workspace): void;
+  (e: "open-git-diff", payload: {
+    path: string;
+    original: string;
+    modified: string;
+    workspaceId: string;
+  }): void;
+  (e: "open-markdown-file", payload: {
+    workspaceId: string;
+    rootPath: string;
+    fileName: string;
+    contents: string;
+  }): void;
+  (e: "repository-status", payload: {
+    workspaceId: string;
+    isRepository: boolean;
+    branch: string;
+  } | null): void;
+  (e: "open-git-file", payload: {
+    workspaceId: string;
+    rootPath: string;
+    path: string;
+    content: string;
+  }): void;
+  (e: "rename-git-file", payload: {
+    workspaceId: string;
+    oldPath: string;
+    newPath: string;
+  }): void;
 }>();
+const activeWorkspace = computed(
+  () => props.workspaces.find((workspace) => workspace.id === props.activeWorkspaceId),
+);
 
 function handleIconClick(tab: LeftSidebarTab) {
   if (props.activeTab === tab && props.isOpen) {
@@ -203,6 +245,27 @@ onUnmounted(() => {
         >
           <PhClock :size="22" weight="bold" />
         </button>
+
+        <button
+          class="icon-btn"
+          :class="{ active: isOpen && activeTab === 'git' }"
+          :aria-pressed="isOpen && activeTab === 'git'"
+          :title="t('sidebar.git')"
+          @click="handleIconClick('git')"
+        >
+          <PhGitBranch :size="22" weight="bold" />
+        </button>
+
+        <button
+          v-if="hasGitRepository"
+          class="icon-btn"
+          :class="{ active: isOpen && activeTab === 'git-files' }"
+          :aria-pressed="isOpen && activeTab === 'git-files'"
+          :title="t('gitFiles.title')"
+          @click="handleIconClick('git-files')"
+        >
+          <PhFiles :size="22" weight="bold" />
+        </button>
       </div>
 
       <div class="icon-bar-bottom">
@@ -235,6 +298,7 @@ onUnmounted(() => {
         v-if="activeTab === 'workspaces'"
         :workspaces="workspaces"
         :active-workspace-id="activeWorkspaceId"
+        :has-git-repository="hasGitRepository"
         :initial-request-id="initialRequestId"
         :tabs="tabs"
         @select-workspace="emit('select-workspace', $event)"
@@ -249,6 +313,7 @@ onUnmounted(() => {
           (workspace, sourceFile) =>
             emit('import-workspace', workspace, sourceFile)
         "
+        @open-markdown-file="emit('open-markdown-file', $event)"
       />
 
       <EnvironmentsPanel
@@ -276,6 +341,27 @@ onUnmounted(() => {
         @select="emit('select-history', $event)"
         @clear="emit('clear-history')"
         @delete="emit('delete-history', $event)"
+      />
+
+      <GitPanel
+        v-if="activeTab === 'git'"
+        :key="activeWorkspaceId"
+        :workspace="activeWorkspace"
+        @update-project-path="emit('update-workspace-path', $event)"
+        @reload-workspace="emit('reload-workspace', $event)"
+        @open-git-diff="emit('open-git-diff', $event)"
+        @repository-status="emit('repository-status', $event)"
+      />
+
+      <GitFilesPanel
+        v-if="activeTab === 'git-files' && hasGitRepository"
+        :key="activeWorkspaceId"
+        :workspace="activeWorkspace"
+        :tabs="tabs"
+        :active-file-path="activeGitFilePath"
+        @open-file="emit('open-git-file', $event)"
+        @rename-file="emit('rename-git-file', $event)"
+        @repository-status="emit('repository-status', $event)"
       />
     </div>
   </aside>

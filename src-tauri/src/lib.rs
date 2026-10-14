@@ -1,15 +1,15 @@
+use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::sync::Mutex;
 use std::thread;
 use sysinfo::{get_current_pid, System};
-use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
+use tauri::ipc::Channel;
 use tauri::menu::{
     MenuBuilder, MenuItem, MenuItemBuilder, MenuItemKind, PredefinedMenuItem, Submenu,
     SubmenuBuilder,
 };
-use tauri::ipc::Channel;
 use tauri::{Emitter, Manager, State, Wry};
 
 mod grpc_client;
@@ -242,10 +242,7 @@ mod terminal_tests {
             .writer
             .write_all(b"printf 'carteiro-terminal-smoke\\n'\nexit\n")
             .expect("terminal should accept input");
-        session
-            .writer
-            .flush()
-            .expect("terminal input should flush");
+        session.writer.flush().expect("terminal input should flush");
 
         let mut output = Vec::new();
         let mut buffer = [0_u8; 1024];
@@ -573,6 +570,1279 @@ fn clear_native_menu_shortcuts(app: tauri::AppHandle) {
     }
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WorkspaceProjectFile {
+    relative_path: String,
+    content: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct GitWorkspaceStatus {
+    is_repository: bool,
+    status: String,
+    log: String,
+    graph: String,
+    branch: String,
+    branches: String,
+    upstream: String,
+    tracking: String,
+    has_remote: bool,
+    files: Vec<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct GitFileDiff {
+    original: String,
+    modified: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct GitWorkspaceFileEntry {
+    path: String,
+    is_directory: bool,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WorkspaceProjectIndex {
+    workspace_id: String,
+    files: Vec<String>,
+    #[serde(default)]
+    generated_readme: Option<String>,
+}
+
+fn validate_project_file_path(relative_path: &str) -> Result<std::path::PathBuf, String> {
+    let path = std::path::Path::new(relative_path);
+    let components: Vec<_> = path.components().collect();
+    let valid = match components.as_slice() {
+        [std::path::Component::Normal(name)] => {
+            matches!(name.to_str(), Some("workspace.cwsk" | "CARTEIRO-README.md"))
+        }
+        [std::path::Component::Normal(directory), std::path::Component::Normal(file)] => {
+            match (directory.to_str(), file.to_str()) {
+                (Some("requests"), Some(name)) => name.ends_with(".creq"),
+                (Some("environments"), Some(name)) => name.ends_with(".cenv"),
+                (Some("flows"), Some(name)) => name.ends_with(".cflow"),
+                _ => false,
+            }
+        }
+        _ => false,
+    };
+    if !valid {
+        return Err(format!("Invalid workspace project path: {relative_path}"));
+    }
+    Ok(path.to_path_buf())
+}
+
+#[tauri::command]
+fn sync_workspace_project(
+    root_path: String,
+    files: Vec<WorkspaceProjectFile>,
+) -> Result<(), String> {
+    let root = std::path::PathBuf::from(root_path);
+    if !root.is_absolute() || !root.is_dir() {
+        return Err("Workspace project root must be an existing absolute directory.".into());
+    }
+    let manifest_content = files
+        .iter()
+        .find(|file| file.relative_path == "workspace.cwsk")
+        .ok_or_else(|| "Workspace project manifest is missing.".to_string())?;
+    let manifest: serde_json::Value = serde_json::from_str(&manifest_content.content)
+        .map_err(|error| format!("Workspace project manifest is invalid: {error}"))?;
+    let workspace_id = manifest
+        .get("id")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| "Workspace project manifest does not contain an id.".to_string())?
+        .to_string();
+
+    let index_path = root.join(".carteiro-files.json");
+    if index_path
+        .symlink_metadata()
+        .map(|metadata| metadata.file_type().is_symlink())
+        .unwrap_or(false)
+    {
+        return Err("Refusing to overwrite a symbolic link in the workspace root.".into());
+    }
+    let (previous_files, mut generated_readme) = if index_path.exists() {
+        let index: WorkspaceProjectIndex = std::fs::read_to_string(&index_path)
+            .ok()
+            .and_then(|contents| serde_json::from_str(&contents).ok())
+            .ok_or_else(|| "Workspace project index is invalid.".to_string())?;
+        if index.workspace_id != workspace_id {
+            return Err("This folder is already linked to a different Carteiro workspace.".into());
+        }
+        (Some(index.files), index.generated_readme)
+    } else if root.join("workspace.cwsk").exists() {
+        let existing: serde_json::Value = std::fs::read_to_string(root.join("workspace.cwsk"))
+            .ok()
+            .and_then(|contents| serde_json::from_str(&contents).ok())
+            .ok_or_else(|| {
+                "This folder already contains an unrecognized workspace.cwsk.".to_string()
+            })?;
+        let existing_id = existing.get("id").and_then(serde_json::Value::as_str);
+        if existing
+            .get("projectVersion")
+            .and_then(serde_json::Value::as_u64)
+            != Some(1)
+            || existing_id != Some(workspace_id.as_str())
+        {
+            return Err("This folder already contains a different Carteiro workspace.".into());
+        }
+        (None, None)
+    } else {
+        (None, None)
+    };
+
+    let gitignore_path = root.join(".gitignore");
+    if gitignore_path
+        .symlink_metadata()
+        .map(|metadata| metadata.file_type().is_symlink())
+        .unwrap_or(false)
+    {
+        return Err("Refusing to modify a symbolic-link .gitignore.".into());
+    }
+
+    let mut current_files = vec!["workspace.cwsk".to_string()];
+    for file in &files {
+        let relative_path = validate_project_file_path(&file.relative_path)?;
+        if !current_files.contains(&file.relative_path) {
+            current_files.push(file.relative_path.clone());
+        }
+        let parent = relative_path
+            .parent()
+            .map(|parent| root.join(parent))
+            .unwrap_or_else(|| root.clone());
+        if parent != root {
+            if parent.exists()
+                && std::fs::symlink_metadata(&parent)
+                    .map(|metadata| metadata.file_type().is_symlink())
+                    .unwrap_or(true)
+            {
+                return Err(format!(
+                    "Refusing to write through a symbolic link: {}",
+                    parent.display()
+                ));
+            }
+            std::fs::create_dir_all(&parent)
+                .map_err(|error| format!("Unable to create project directory: {error}"))?;
+        }
+        let target_path = root.join(relative_path);
+        if target_path
+            .symlink_metadata()
+            .map(|metadata| metadata.file_type().is_symlink())
+            .unwrap_or(false)
+        {
+            return Err(format!(
+                "Refusing to overwrite a symbolic link: {}",
+                target_path.display()
+            ));
+        }
+        if file.relative_path == "CARTEIRO-README.md" {
+            match std::fs::read_to_string(&target_path) {
+                Ok(existing) => {
+                    let previously_generated =
+                        generated_readme.as_deref().unwrap_or(file.content.as_str());
+                    if existing != previously_generated {
+                        continue;
+                    }
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => {
+                    return Err(format!("Unable to read workspace README: {error}"));
+                }
+            }
+            generated_readme = Some(file.content.clone());
+        }
+        let unchanged = match std::fs::read(&target_path) {
+            Ok(existing) => existing == file.content.as_bytes(),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+            Err(error) => {
+                return Err(format!("Unable to read workspace project file: {error}"));
+            }
+        };
+        if !unchanged {
+            std::fs::write(target_path, &file.content)
+                .map_err(|error| format!("Unable to write workspace project file: {error}"))?;
+        }
+    }
+
+    if let Some(previous_files) = previous_files {
+        for previous in previous_files {
+            if current_files.contains(&previous) {
+                continue;
+            }
+            let Ok(relative_path) = validate_project_file_path(&previous) else {
+                continue;
+            };
+            let path = root.join(relative_path);
+            if path.is_file()
+                && !path
+                    .symlink_metadata()
+                    .map(|m| m.file_type().is_symlink())
+                    .unwrap_or(true)
+            {
+                std::fs::remove_file(path)
+                    .map_err(|error| format!("Unable to remove stale project file: {error}"))?;
+            }
+        }
+    }
+    let index_content = serde_json::to_vec_pretty(&WorkspaceProjectIndex {
+        workspace_id,
+        files: current_files,
+        generated_readme,
+    })
+    .map_err(|error| format!("Unable to encode project index: {error}"))?;
+    let index_unchanged = match std::fs::read(&index_path) {
+        Ok(existing) => existing == index_content,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => return Err(format!("Unable to read project file index: {error}")),
+    };
+    if !index_unchanged {
+        std::fs::write(&index_path, index_content)
+            .map_err(|error| format!("Unable to update project file index: {error}"))?;
+    }
+
+    let existing = std::fs::read_to_string(&gitignore_path).unwrap_or_default();
+    if !existing
+        .lines()
+        .any(|line| line.trim() == "/environments/*.cenv")
+    {
+        let separator = if existing.is_empty() || existing.ends_with('\n') {
+            ""
+        } else {
+            "\n"
+        };
+        let addition = format!("{separator}/environments/*.cenv\n");
+        use std::io::Write;
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&gitignore_path)
+            .and_then(|mut file| file.write_all(addition.as_bytes()))
+            .map_err(|error| format!("Unable to protect environment files in Git: {error}"))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn get_workspace_project_directory(
+    app: tauri::AppHandle,
+    workspace_id: String,
+) -> Result<String, String> {
+    let safe_id: String = workspace_id
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || character == '-' || character == '_' {
+                character
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    if safe_id.is_empty() {
+        return Err("Workspace id cannot be empty.".into());
+    }
+    let directory = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|error| format!("Unable to locate application data directory: {error}"))?
+        .join("workspace-projects")
+        .join(safe_id);
+    std::fs::create_dir_all(&directory)
+        .map_err(|error| format!("Unable to create workspace project directory: {error}"))?;
+    Ok(directory.to_string_lossy().into_owned())
+}
+
+fn run_git(root_path: &str, args: &[String]) -> Result<std::process::Output, String> {
+    let root = std::path::Path::new(root_path);
+    if !root.is_absolute() || !root.is_dir() {
+        return Err("Git workspace path must be an existing absolute directory.".into());
+    }
+    if args.is_empty() {
+        return Err("A Git command is required.".into());
+    }
+    if args.iter().any(|argument| {
+        argument == "-C"
+            || argument.starts_with("-C")
+            || argument == "--git-dir"
+            || argument.starts_with("--git-dir=")
+            || argument == "--work-tree"
+            || argument.starts_with("--work-tree=")
+            || argument == "--exec-path"
+            || argument.starts_with("--exec-path=")
+            || argument == "-c"
+            || argument.starts_with("--config-env")
+    }) {
+        return Err(
+            "Git path/config override options are not allowed in workspace commands.".into(),
+        );
+    }
+    std::process::Command::new("git")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .map_err(|error| format!("Unable to run Git: {error}"))
+}
+
+fn git_output_text(output: &std::process::Output) -> String {
+    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    if output.status.success() {
+        stdout
+    } else if stderr.is_empty() {
+        format!("Git exited with status {}.", output.status)
+    } else {
+        stderr
+    }
+}
+
+#[tauri::command]
+fn git_workspace_command(root_path: String, args: Vec<String>) -> Result<String, String> {
+    let output = run_git(&root_path, &args)?;
+    if output.status.success() {
+        Ok(git_output_text(&output))
+    } else {
+        Err(git_output_text(&output))
+    }
+}
+
+#[tauri::command]
+fn git_workspace_file_diff(
+    root_path: String,
+    relative_path: String,
+) -> Result<GitFileDiff, String> {
+    use std::path::{Component, Path};
+
+    let path = Path::new(&relative_path);
+    if path.as_os_str().is_empty()
+        || path.is_absolute()
+        || path
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_)))
+    {
+        return Err("Git diff path must be a safe relative file path.".into());
+    }
+
+    let root = Path::new(&root_path);
+    if !root.is_absolute() || !root.is_dir() {
+        return Err("Git workspace path must be an existing absolute directory.".into());
+    }
+    let file_path = root.join(path);
+    let mut inspected_path = root.to_path_buf();
+    for component in path.components() {
+        inspected_path.push(component);
+        match inspected_path.symlink_metadata() {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                return Err("Refusing to read a symbolic link for Git diff.".into());
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => break,
+            Err(error) => return Err(format!("Unable to inspect changed file: {error}")),
+        }
+    }
+
+    let relative_git_path = relative_path.replace('\\', "/");
+    let original_output = run_git(
+        &root_path,
+        &["show".into(), format!("HEAD:{relative_git_path}")],
+    )?;
+    let original = if original_output.status.success() {
+        original_output.stdout
+    } else {
+        Vec::new()
+    };
+    let modified = match std::fs::read(&file_path) {
+        Ok(contents) => contents,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+        Err(error) => return Err(format!("Unable to read changed file: {error}")),
+    };
+    if original.contains(&0) || modified.contains(&0) {
+        return Err("Binary files cannot be opened in the source diff editor.".into());
+    }
+
+    Ok(GitFileDiff {
+        original: String::from_utf8_lossy(&original).into_owned(),
+        modified: String::from_utf8_lossy(&modified).into_owned(),
+    })
+}
+
+fn validate_workspace_fs_path(
+    root: &std::path::Path,
+    relative_path: &str,
+    allow_missing_leaf: bool,
+) -> Result<std::path::PathBuf, String> {
+    use std::path::Component;
+    let relative = std::path::Path::new(relative_path);
+    if relative.as_os_str().is_empty()
+        || relative.is_absolute()
+        || relative
+            .components()
+            .any(|component| !matches!(component, Component::Normal(name) if name != ".git"))
+    {
+        return Err("Workspace file path must be a safe path inside the repository.".into());
+    }
+    let mut path = root.to_path_buf();
+    let components: Vec<_> = relative.components().collect();
+    for (index, component) in components.iter().enumerate() {
+        let Component::Normal(name) = component else {
+            return Err("Workspace file path contains an invalid component.".into());
+        };
+        path.push(name);
+        match path.symlink_metadata() {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                return Err("Workspace file operations do not follow symbolic links.".into());
+            }
+            Ok(metadata) if index + 1 < components.len() && !metadata.is_dir() => {
+                return Err("A parent path component is not a directory.".into());
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                if !allow_missing_leaf || index + 1 < components.len() {
+                    return Err(format!("Workspace path does not exist: {relative_path}"));
+                }
+            }
+            Err(error) => return Err(format!("Unable to inspect workspace path: {error}")),
+        }
+    }
+    Ok(path)
+}
+
+fn copy_workspace_entry(
+    source: &std::path::Path,
+    destination: &std::path::Path,
+) -> Result<(), String> {
+    let metadata = source
+        .symlink_metadata()
+        .map_err(|error| format!("Unable to inspect copy source: {error}"))?;
+    if metadata.file_type().is_symlink() {
+        return Err("Workspace file operations do not copy symbolic links.".into());
+    }
+    if metadata.is_dir() {
+        let source = source
+            .canonicalize()
+            .map_err(|error| format!("Unable to resolve copy source: {error}"))?;
+        let destination_parent = destination
+            .parent()
+            .ok_or_else(|| "Copy destination must be inside the workspace.".to_string())?
+            .canonicalize()
+            .map_err(|error| format!("Unable to resolve copy destination: {error}"))?;
+        let destination = destination_parent.join(
+            destination
+                .file_name()
+                .ok_or_else(|| "Copy destination must have a file name.".to_string())?,
+        );
+        if destination.starts_with(&source) {
+            return Err("Cannot copy a folder into itself or one of its descendants.".into());
+        }
+        std::fs::create_dir(&destination)
+            .map_err(|error| format!("Unable to create destination directory: {error}"))?;
+        for entry in std::fs::read_dir(source)
+            .map_err(|error| format!("Unable to read source directory: {error}"))?
+        {
+            let entry =
+                entry.map_err(|error| format!("Unable to read directory entry: {error}"))?;
+            copy_workspace_entry(&entry.path(), &destination.join(entry.file_name()))?;
+        }
+    } else if metadata.is_file() {
+        std::fs::copy(source, destination)
+            .map_err(|error| format!("Unable to copy workspace file: {error}"))?;
+    } else {
+        return Err("Unsupported workspace file type.".into());
+    }
+    Ok(())
+}
+
+fn walk_workspace_files(
+    directory: &std::path::Path,
+    root: &std::path::Path,
+    entries: &mut Vec<GitWorkspaceFileEntry>,
+) -> Result<(), String> {
+    for entry in std::fs::read_dir(directory)
+        .map_err(|error| format!("Unable to list workspace files: {error}"))?
+    {
+        let entry =
+            entry.map_err(|error| format!("Unable to list workspace file entry: {error}"))?;
+        let name = entry.file_name();
+        if name == ".git" {
+            continue;
+        }
+        let file_type = entry
+            .file_type()
+            .map_err(|error| format!("Unable to inspect workspace entry: {error}"))?;
+        if file_type.is_symlink() || (!file_type.is_dir() && !file_type.is_file()) {
+            continue;
+        }
+        let path = entry.path();
+        let relative_path = path
+            .strip_prefix(root)
+            .map_err(|error| format!("Unable to relativize workspace entry: {error}"))?
+            .to_string_lossy()
+            .replace('\\', "/");
+        entries.push(GitWorkspaceFileEntry {
+            path: relative_path,
+            is_directory: file_type.is_dir(),
+        });
+        if file_type.is_dir() {
+            walk_workspace_files(&path, root, entries)?;
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn git_workspace_list_files(root_path: String) -> Result<Vec<GitWorkspaceFileEntry>, String> {
+    let root = std::path::Path::new(&root_path);
+    if !root.is_absolute() || !root.is_dir() {
+        return Err("Git workspace path must be an existing absolute directory.".into());
+    }
+    let mut entries = Vec::new();
+    walk_workspace_files(root, root, &mut entries)?;
+    entries.sort_by(|left, right| left.path.cmp(&right.path));
+    Ok(entries)
+}
+
+#[tauri::command]
+fn git_workspace_read_file(root_path: String, relative_path: String) -> Result<String, String> {
+    let root = std::path::Path::new(&root_path);
+    if !root.is_absolute() || !root.is_dir() {
+        return Err("Git workspace path must be an existing absolute directory.".into());
+    }
+    let path = validate_workspace_fs_path(root, &relative_path, false)?;
+    if !path.is_file() {
+        return Err("Selected workspace entry is not a regular file.".into());
+    }
+    std::fs::read_to_string(path).map_err(|error| format!("Unable to read text file: {error}"))
+}
+
+#[tauri::command]
+fn git_workspace_write_file(
+    root_path: String,
+    relative_path: String,
+    content: String,
+) -> Result<(), String> {
+    let root = std::path::Path::new(&root_path);
+    if !root.is_absolute() || !root.is_dir() {
+        return Err("Git workspace path must be an existing absolute directory.".into());
+    }
+    let path = validate_workspace_fs_path(root, &relative_path, false)?;
+    if !path.is_file() {
+        return Err("Selected workspace entry is not a regular file.".into());
+    }
+    let current = std::fs::read(&path)
+        .map_err(|error| format!("Unable to read workspace file before saving: {error}"))?;
+    if current != content.as_bytes() {
+        std::fs::write(path, content)
+            .map_err(|error| format!("Unable to save workspace file: {error}"))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn git_workspace_file_operation(
+    root_path: String,
+    operation: String,
+    relative_path: String,
+    destination_path: Option<String>,
+) -> Result<(), String> {
+    let root = std::path::Path::new(&root_path);
+    if !root.is_absolute() || !root.is_dir() {
+        return Err("Git workspace path must be an existing absolute directory.".into());
+    }
+    let source =
+        validate_workspace_fs_path(root, &relative_path, operation.starts_with("create_"))?;
+    match operation.as_str() {
+        "create_file" => {
+            let Some(parent) = source.parent() else {
+                return Err("Cannot create a file at the repository root.".into());
+            };
+            if !parent.is_dir() {
+                return Err("The parent folder does not exist.".into());
+            }
+            std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&source)
+                .map_err(|error| format!("Unable to create file: {error}"))?;
+        }
+        "create_directory" => {
+            if source.parent().is_none_or(|parent| !parent.is_dir()) {
+                return Err("The parent folder does not exist.".into());
+            }
+            std::fs::create_dir(&source)
+                .map_err(|error| format!("Unable to create folder: {error}"))?;
+        }
+        "delete" => {
+            let metadata = source
+                .symlink_metadata()
+                .map_err(|error| format!("Unable to inspect delete target: {error}"))?;
+            if metadata.is_dir() {
+                std::fs::remove_dir_all(source)
+                    .map_err(|error| format!("Unable to delete folder: {error}"))?;
+            } else {
+                std::fs::remove_file(source)
+                    .map_err(|error| format!("Unable to delete file: {error}"))?;
+            }
+        }
+        "copy" | "move" => {
+            let destination = destination_path
+                .as_deref()
+                .ok_or_else(|| "A destination path is required.".to_string())?;
+            let target = validate_workspace_fs_path(root, destination, true)?;
+            if target.exists() {
+                return Err("The destination already exists.".into());
+            }
+            if target.parent().is_none_or(|parent| !parent.is_dir()) {
+                return Err("The destination parent folder does not exist.".into());
+            }
+            if source.is_dir() {
+                let source = source
+                    .canonicalize()
+                    .map_err(|error| format!("Unable to resolve move source: {error}"))?;
+                let destination_parent = target
+                    .parent()
+                    .ok_or_else(|| "Destination must be inside the workspace.".to_string())?
+                    .canonicalize()
+                    .map_err(|error| format!("Unable to resolve destination: {error}"))?;
+                if destination_parent
+                    .join(
+                        target
+                            .file_name()
+                            .ok_or_else(|| "Destination must have a file name.".to_string())?,
+                    )
+                    .starts_with(&source)
+                {
+                    return Err(
+                        "Cannot move a folder into itself or one of its descendants.".into(),
+                    );
+                }
+            }
+            if operation == "copy" {
+                copy_workspace_entry(&source, &target)?;
+            } else {
+                std::fs::rename(source, target)
+                    .map_err(|error| format!("Unable to move workspace entry: {error}"))?;
+            }
+        }
+        _ => return Err(format!("Unsupported workspace file operation: {operation}")),
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn git_clone_repository(remote_url: String, destination_path: String) -> Result<(), String> {
+    let destination = std::path::Path::new(&destination_path);
+    if !destination.is_absolute() || destination.exists() {
+        return Err("Clone destination must be a new absolute path.".into());
+    }
+    let parent = destination
+        .parent()
+        .filter(|parent| parent.is_dir())
+        .ok_or_else(|| "Clone destination parent must be an existing directory.".to_string())?;
+    let name = destination
+        .file_name()
+        .ok_or_else(|| "Clone destination must have a folder name.".to_string())?;
+    let output = std::process::Command::new("git")
+        .arg("clone")
+        .arg("--")
+        .arg(remote_url)
+        .arg(name)
+        .current_dir(parent)
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .output()
+        .map_err(|error| format!("Unable to run Git clone: {error}"))?;
+    if output.status.success() {
+        Ok(())
+    } else {
+        let clone_error = git_output_text(&output);
+        if destination.exists() {
+            std::fs::remove_dir_all(destination).map_err(|error| {
+                format!("{clone_error}\nUnable to remove incomplete clone: {error}")
+            })?;
+        }
+        Err(clone_error)
+    }
+}
+
+fn atomic_replace_workspace_file(path: &std::path::Path, contents: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|error| format!("Unable to create temporary file name: {error}"))?
+        .as_nanos();
+    let temporary_path = path.with_file_name(format!(
+        ".carteiro-rebind-{}-{nonce}.tmp",
+        std::process::id()
+    ));
+    let result = (|| {
+        let mut temporary_file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temporary_path)
+            .map_err(|error| format!("Unable to create temporary workspace file: {error}"))?;
+        temporary_file
+            .write_all(contents)
+            .map_err(|error| format!("Unable to write temporary workspace file: {error}"))?;
+        temporary_file
+            .sync_all()
+            .map_err(|error| format!("Unable to sync temporary workspace file: {error}"))?;
+        std::fs::rename(&temporary_path, path)
+            .map_err(|error| format!("Unable to replace workspace file: {error}"))
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(temporary_path);
+    }
+    result
+}
+
+#[tauri::command]
+fn git_workspace_rebind_project(
+    root_path: String,
+    expected_workspace_id: String,
+    new_workspace_id: String,
+) -> Result<(), String> {
+    let root = std::path::Path::new(&root_path);
+    if !root.is_absolute() || !root.is_dir() {
+        return Err("Git workspace path must be an existing absolute directory.".into());
+    }
+    if expected_workspace_id.is_empty()
+        || new_workspace_id.is_empty()
+        || expected_workspace_id == new_workspace_id
+    {
+        return Err("Workspace IDs must be non-empty and different.".into());
+    }
+
+    let manifest_path = root.join("workspace.cwsk");
+    if manifest_path
+        .symlink_metadata()
+        .map_err(|error| format!("Unable to inspect workspace manifest: {error}"))?
+        .file_type()
+        .is_symlink()
+    {
+        return Err("Refusing to modify a symbolic-link workspace manifest.".into());
+    }
+    let manifest_bytes = std::fs::read(&manifest_path)
+        .map_err(|error| format!("Unable to read workspace manifest: {error}"))?;
+    let mut manifest: serde_json::Value = serde_json::from_slice(&manifest_bytes)
+        .map_err(|error| format!("Workspace manifest is invalid: {error}"))?;
+    if manifest.get("id").and_then(serde_json::Value::as_str)
+        != Some(expected_workspace_id.as_str())
+    {
+        return Err("Workspace manifest ID changed before it could be rebound.".into());
+    }
+    manifest["id"] = serde_json::Value::String(new_workspace_id.clone());
+    let updated_manifest = serde_json::to_vec_pretty(&manifest)
+        .map_err(|error| format!("Unable to encode workspace manifest: {error}"))?;
+
+    let index_path = root.join(".carteiro-files.json");
+    let original_index = match index_path.symlink_metadata() {
+        Ok(metadata) if metadata.file_type().is_symlink() => {
+            return Err("Refusing to modify a symbolic-link workspace index.".into());
+        }
+        Ok(metadata) if metadata.is_file() => {
+            let bytes = std::fs::read(&index_path)
+                .map_err(|error| format!("Unable to read workspace index: {error}"))?;
+            let mut index: WorkspaceProjectIndex = serde_json::from_slice(&bytes)
+                .map_err(|error| format!("Workspace project index is invalid: {error}"))?;
+            if index.workspace_id != expected_workspace_id {
+                return Err("Workspace project index belongs to a different workspace.".into());
+            }
+            index.workspace_id = new_workspace_id;
+            let updated = serde_json::to_vec_pretty(&index)
+                .map_err(|error| format!("Unable to encode workspace index: {error}"))?;
+            Some((bytes, updated))
+        }
+        Ok(_) => return Err("Workspace project index is not a regular file.".into()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => return Err(format!("Unable to inspect workspace index: {error}")),
+    };
+
+    if let Some((original_index, updated_index)) = original_index {
+        atomic_replace_workspace_file(&index_path, &updated_index)?;
+        if let Err(error) = atomic_replace_workspace_file(&manifest_path, &updated_manifest) {
+            if let Err(rollback_error) = atomic_replace_workspace_file(&index_path, &original_index)
+            {
+                return Err(format!(
+                    "{error}\nUnable to roll back the workspace index: {rollback_error}"
+                ));
+            }
+            return Err(error);
+        }
+    } else {
+        atomic_replace_workspace_file(&manifest_path, &updated_manifest)?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn git_workspace_status(root_path: String) -> Result<GitWorkspaceStatus, String> {
+    let root = std::path::Path::new(&root_path);
+    let git_directory = root.join(".git");
+    if !git_directory.exists() {
+        return Ok(GitWorkspaceStatus {
+            is_repository: false,
+            status: String::new(),
+            log: String::new(),
+            graph: String::new(),
+            branch: String::new(),
+            branches: String::new(),
+            upstream: String::new(),
+            tracking: String::new(),
+            has_remote: false,
+            files: Vec::new(),
+        });
+    }
+
+    let top_level_args = vec!["rev-parse".into(), "--show-toplevel".into()];
+    let top_level = run_git(&root_path, &top_level_args)?;
+    if !top_level.status.success() {
+        return Err(git_output_text(&top_level));
+    }
+    let repository_root = String::from_utf8_lossy(&top_level.stdout)
+        .trim()
+        .to_string();
+    let workspace_root = root
+        .canonicalize()
+        .map_err(|error| format!("Unable to resolve Git workspace folder: {error}"))?;
+    let repository_root = std::path::PathBuf::from(repository_root)
+        .canonicalize()
+        .map_err(|error| format!("Unable to resolve Git repository folder: {error}"))?;
+    if repository_root != workspace_root {
+        return Ok(GitWorkspaceStatus {
+            is_repository: false,
+            status: String::new(),
+            log: String::new(),
+            graph: String::new(),
+            branch: String::new(),
+            branches: String::new(),
+            upstream: String::new(),
+            tracking: String::new(),
+            has_remote: false,
+            files: Vec::new(),
+        });
+    }
+
+    let status_args = vec!["status".into(), "--short".into(), "--branch".into()];
+    let log_args = vec![
+        "log".into(),
+        "-n".into(),
+        "30".into(),
+        "--format=%h%x09%s%x09%an".into(),
+    ];
+    let graph_args = vec![
+        "log".into(),
+        "--graph".into(),
+        "--decorate".into(),
+        "--all".into(),
+        "--oneline".into(),
+        "-n".into(),
+        "60".into(),
+    ];
+    let branch_args = vec!["branch".into(), "--show-current".into()];
+    let branches_args = vec![
+        "for-each-ref".into(),
+        "--format=%(refname)%09%(HEAD)%09%(upstream:short)%09%(upstream:track)%09%(objectname:short)%09%(subject)".into(),
+        "refs/heads".into(),
+        "refs/remotes".into(),
+    ];
+    let upstream_args = vec![
+        "rev-parse".into(),
+        "--abbrev-ref".into(),
+        "--symbolic-full-name".into(),
+        "@{upstream}".into(),
+    ];
+    let remotes_args = vec!["remote".into()];
+    let files_args = vec![
+        "ls-files".into(),
+        "--cached".into(),
+        "--others".into(),
+        "--exclude-standard".into(),
+        "-z".into(),
+    ];
+    let status = run_git(&root_path, &status_args)?;
+    if !status.status.success() {
+        return Err(git_output_text(&status));
+    }
+    let log = run_git(&root_path, &log_args)?;
+    let graph = run_git(&root_path, &graph_args)?;
+    let branch = run_git(&root_path, &branch_args)?;
+    let branches = run_git(&root_path, &branches_args)?;
+    let upstream = run_git(&root_path, &upstream_args)?;
+    let remotes = run_git(&root_path, &remotes_args)?;
+    let files = run_git(&root_path, &files_args)?;
+    if !files.status.success() {
+        return Err(git_output_text(&files));
+    }
+    Ok(GitWorkspaceStatus {
+        is_repository: true,
+        status: git_output_text(&status),
+        log: if log.status.success() {
+            git_output_text(&log)
+        } else {
+            String::new()
+        },
+        graph: if graph.status.success() {
+            git_output_text(&graph)
+        } else {
+            String::new()
+        },
+        branch: git_output_text(&branch),
+        branches: if branches.status.success() {
+            git_output_text(&branches)
+        } else {
+            String::new()
+        },
+        upstream: if upstream.status.success() {
+            git_output_text(&upstream)
+        } else {
+            String::new()
+        },
+        tracking: if upstream.status.success() {
+            let upstream_name = String::from_utf8_lossy(&upstream.stdout).trim().to_string();
+            if upstream_name.is_empty() {
+                String::new()
+            } else {
+                let args = vec![
+                    "rev-list".into(),
+                    "--left-right".into(),
+                    "--count".into(),
+                    format!("{upstream_name}...HEAD"),
+                ];
+                run_git(&root_path, &args)
+                    .ok()
+                    .filter(|output| output.status.success())
+                    .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string())
+                    .unwrap_or_default()
+            }
+        } else {
+            String::new()
+        },
+        has_remote: remotes.status.success()
+            && !String::from_utf8_lossy(&remotes.stdout).trim().is_empty(),
+        files: String::from_utf8_lossy(&files.stdout)
+            .split('\0')
+            .filter(|path| !path.is_empty())
+            .map(str::to_string)
+            .collect(),
+    })
+}
+
+#[cfg(test)]
+mod workspace_git_tests {
+    use super::{
+        git_workspace_command, git_workspace_file_diff, git_workspace_file_operation,
+        git_workspace_list_files, git_workspace_read_file, git_workspace_rebind_project,
+        git_workspace_status, git_workspace_write_file, sync_workspace_project,
+        validate_project_file_path, WorkspaceProjectFile, WorkspaceProjectIndex,
+    };
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    static TEMP_PATH_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+    fn temporary_workspace_path() -> std::path::PathBuf {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system time should be valid")
+            .as_nanos();
+        let sequence = TEMP_PATH_COUNTER.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!(
+            "carteiro-git-test-{}-{nonce}-{sequence}",
+            std::process::id()
+        ))
+    }
+
+    #[test]
+    fn workspace_project_paths_cannot_escape_generated_directories() {
+        assert!(validate_project_file_path("workspace.cwsk").is_ok());
+        assert!(validate_project_file_path("CARTEIRO-README.md").is_ok());
+        assert!(validate_project_file_path("requests/request-1.creq").is_ok());
+        assert!(validate_project_file_path("../outside.creq").is_err());
+        assert!(validate_project_file_path("requests/../../outside.creq").is_err());
+        assert!(validate_project_file_path("environments/private.json").is_err());
+    }
+
+    #[test]
+    fn rebinding_a_cloned_workspace_updates_manifest_and_index() {
+        let root = temporary_workspace_path();
+        std::fs::create_dir_all(&root).expect("temporary workspace should be created");
+        std::fs::write(
+            root.join("workspace.cwsk"),
+            r#"{"id":"original-workspace","projectVersion":1}"#,
+        )
+        .expect("workspace manifest should be written");
+        std::fs::write(
+            root.join(".carteiro-files.json"),
+            r#"{"workspaceId":"original-workspace","files":["workspace.cwsk"]}"#,
+        )
+        .expect("workspace index should be written");
+
+        git_workspace_rebind_project(
+            root.to_string_lossy().to_string(),
+            "original-workspace".into(),
+            "cloned-workspace".into(),
+        )
+        .expect("cloned workspace ID should be rebound");
+
+        let manifest: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("workspace.cwsk"))
+                .expect("rebound workspace manifest should be readable"),
+        )
+        .expect("rebound workspace manifest should remain valid JSON");
+        let index: WorkspaceProjectIndex = serde_json::from_slice(
+            &std::fs::read(root.join(".carteiro-files.json"))
+                .expect("rebound workspace index should be readable"),
+        )
+        .expect("rebound workspace index should remain valid JSON");
+        assert_eq!(manifest["id"], "cloned-workspace");
+        assert_eq!(index.workspace_id, "cloned-workspace");
+        assert_eq!(index.files, vec!["workspace.cwsk"]);
+        std::fs::remove_dir_all(root).expect("temporary workspace should be removed");
+    }
+
+    #[test]
+    fn project_sync_ignores_environment_files_and_git_status_works() {
+        let root = temporary_workspace_path();
+        std::fs::create_dir_all(&root).expect("temporary workspace should be created");
+        let root_path = root.to_string_lossy().to_string();
+        sync_workspace_project(
+            root_path.clone(),
+            vec![
+                WorkspaceProjectFile {
+                    relative_path: "workspace.cwsk".into(),
+                    content: r#"{"id":"workspace-test","projectVersion":1}"#.into(),
+                },
+                WorkspaceProjectFile {
+                    relative_path: "environments/private.cenv".into(),
+                    content: r#"{"name":"Private","variables":[]}"#.into(),
+                },
+                WorkspaceProjectFile {
+                    relative_path: "CARTEIRO-README.md".into(),
+                    content: "# Workspace\n".into(),
+                },
+            ],
+        )
+        .expect("workspace files should be synced");
+        std::fs::write(root.join("CARTEIRO-README.md"), "# Custom workspace\n")
+            .expect("custom workspace README should be writable");
+        sync_workspace_project(
+            root_path.clone(),
+            vec![
+                WorkspaceProjectFile {
+                    relative_path: "workspace.cwsk".into(),
+                    content: r#"{"id":"workspace-test","projectVersion":1}"#.into(),
+                },
+                WorkspaceProjectFile {
+                    relative_path: "environments/private.cenv".into(),
+                    content: r#"{"name":"Private","variables":[]}"#.into(),
+                },
+                WorkspaceProjectFile {
+                    relative_path: "CARTEIRO-README.md".into(),
+                    content: "# Workspace\n".into(),
+                },
+            ],
+        )
+        .expect("project sync should preserve a manually edited README");
+        assert_eq!(
+            std::fs::read_to_string(root.join("CARTEIRO-README.md"))
+                .expect("custom README should still exist"),
+            "# Custom workspace\n"
+        );
+        let status =
+            git_workspace_status(root_path.clone()).expect("Git workspace status should load");
+        assert!(!status.is_repository);
+        git_workspace_command(root_path.clone(), vec!["init".into()])
+            .expect("Git repository should initialize");
+        let status = git_workspace_status(root_path.clone())
+            .expect("initialized Git workspace status should load");
+        assert!(status.is_repository);
+        assert!(status.status.contains("workspace.cwsk"));
+        assert!(!status.status.contains("private.cenv"));
+        assert!(status.files.iter().any(|path| path == "CARTEIRO-README.md"));
+        assert!(root.join("CARTEIRO-README.md").is_file());
+        let ignored_status = git_workspace_command(
+            root_path.clone(),
+            vec!["check-ignore".into(), "environments/private.cenv".into()],
+        )
+        .expect("environment file should be ignored");
+        assert!(ignored_status.contains("environments/private.cenv"));
+
+        git_workspace_command(
+            root_path.clone(),
+            vec!["config".into(), "user.name".into(), "Carteiro Test".into()],
+        )
+        .expect("test commit author should be configured");
+        git_workspace_command(
+            root_path.clone(),
+            vec![
+                "config".into(),
+                "user.email".into(),
+                "carteiro-test@example.invalid".into(),
+            ],
+        )
+        .expect("test commit email should be configured");
+        git_workspace_command(
+            root_path.clone(),
+            vec![
+                "add".into(),
+                "--".into(),
+                "workspace.cwsk".into(),
+                "CARTEIRO-README.md".into(),
+            ],
+        )
+        .expect("workspace manifest and README should stage");
+        git_workspace_command(
+            root_path.clone(),
+            vec!["commit".into(), "-m".into(), "initial workspace".into()],
+        )
+        .expect("test workspace commit should be created");
+        std::fs::write(root.join("CARTEIRO-README.md"), "# Updated workspace\n")
+            .expect("tracked file should be modified");
+        let diff = git_workspace_file_diff(root_path.clone(), "CARTEIRO-README.md".into())
+            .expect("tracked file diff should load");
+        assert_eq!(diff.original, "# Custom workspace\n");
+        assert_eq!(diff.modified, "# Updated workspace\n");
+        std::fs::write(root.join("new-file.txt"), "new content\n")
+            .expect("untracked file should be created");
+        let diff = git_workspace_file_diff(root_path.clone(), "new-file.txt".into())
+            .expect("untracked file diff should load");
+        assert!(diff.original.is_empty());
+        assert_eq!(diff.modified, "new content\n");
+        assert!(git_workspace_file_diff(root_path.clone(), "../outside".into()).is_err());
+        assert_eq!(
+            git_workspace_read_file(root_path.clone(), "new-file.txt".into())
+                .expect("workspace file should be readable"),
+            "new content\n"
+        );
+        git_workspace_write_file(
+            root_path.clone(),
+            "new-file.txt".into(),
+            "saved content\n".into(),
+        )
+        .expect("workspace file should be writable");
+        git_workspace_file_operation(
+            root_path.clone(),
+            "copy".into(),
+            "new-file.txt".into(),
+            Some("copied-file.txt".into()),
+        )
+        .expect("workspace file should be copyable");
+        assert_eq!(
+            git_workspace_read_file(root_path.clone(), "copied-file.txt".into())
+                .expect("copied file should be readable"),
+            "saved content\n"
+        );
+        git_workspace_file_operation(
+            root_path.clone(),
+            "create_directory".into(),
+            "new-folder".into(),
+            None,
+        )
+        .expect("workspace folder should be creatable");
+        let entries =
+            git_workspace_list_files(root_path.clone()).expect("workspace tree should be listed");
+        assert!(entries
+            .iter()
+            .any(|entry| entry.path == "new-folder" && entry.is_directory));
+        assert!(!entries.iter().any(|entry| entry.path.starts_with(".git/")));
+        assert!(git_workspace_read_file(root_path.clone(), "../outside".into()).is_err());
+        assert!(
+            git_workspace_write_file(root_path.clone(), "../outside".into(), "unsafe".into(),)
+                .is_err()
+        );
+        assert!(git_workspace_file_operation(
+            root_path.clone(),
+            "copy".into(),
+            "new-folder".into(),
+            Some("new-folder/nested".into()),
+        )
+        .is_err());
+        assert!(git_workspace_file_operation(
+            root_path.clone(),
+            "move".into(),
+            "new-folder".into(),
+            Some("new-folder/nested".into()),
+        )
+        .is_err());
+        git_workspace_file_operation(
+            root_path.clone(),
+            "create_file".into(),
+            "new-folder/created-file.txt".into(),
+            None,
+        )
+        .expect("workspace file should be creatable");
+        git_workspace_file_operation(
+            root_path.clone(),
+            "move".into(),
+            "new-folder/created-file.txt".into(),
+            Some("new-folder/renamed-file.txt".into()),
+        )
+        .expect("workspace file should be movable");
+        assert!(!root.join("new-folder/created-file.txt").exists());
+        assert!(root.join("new-folder/renamed-file.txt").is_file());
+        git_workspace_file_operation(
+            root_path.clone(),
+            "delete".into(),
+            "new-folder/renamed-file.txt".into(),
+            None,
+        )
+        .expect("workspace file should be deletable");
+        assert!(!root.join("new-folder/renamed-file.txt").exists());
+        git_workspace_command(
+            root_path.clone(),
+            vec!["branch".into(), "feature/git-panel".into()],
+        )
+        .expect("test branch should be created");
+        git_workspace_command(
+            root_path.clone(),
+            vec!["switch".into(), "--".into(), "feature/git-panel".into()],
+        )
+        .expect("test branch should be checked out");
+        let status = git_workspace_status(root_path.clone())
+            .expect("commit graph and branch status should load");
+        assert_eq!(status.branch, "feature/git-panel");
+        assert!(status.graph.contains("initial workspace"));
+        assert!(status.branches.contains("refs/heads/feature/git-panel"));
+
+        git_workspace_command(
+            root_path.clone(),
+            vec![
+                "remote".into(),
+                "add".into(),
+                "origin".into(),
+                root_path.clone(),
+            ],
+        )
+        .expect("test remote should be configured");
+        let status = git_workspace_status(root_path.clone()).expect("remote status should load");
+        assert!(status.has_remote);
+
+        std::fs::remove_dir_all(root).expect("temporary workspace should be removed");
+    }
+
+    #[test]
+    fn git_status_only_uses_a_repository_initialized_for_the_workspace_folder() {
+        let parent = temporary_workspace_path();
+        let root = parent.join("workspace");
+        std::fs::create_dir_all(&root).expect("workspace folder should be created");
+        let parent_path = parent.to_string_lossy().to_string();
+        let root_path = root.to_string_lossy().to_string();
+
+        git_workspace_command(parent_path, vec!["init".into()])
+            .expect("parent Git repository should initialize");
+        let status = git_workspace_status(root_path)
+            .expect("workspace Git status should load without an initialized repository");
+
+        assert!(!status.is_repository);
+        std::fs::remove_dir_all(parent).expect("temporary workspace should be removed");
+    }
+}
+
 #[tauri::command]
 fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
     // No macOS, a forma mais garantida de atualizar o estado do menu nativo global
@@ -645,22 +1915,26 @@ pub fn run() {
                 MenuItemBuilder::with_id("save-to-collection", "Save to Collection")
                     .accelerator("CmdOrCtrl+Alt+S")
                     .build(app)?;
-            let cookie_manager =
-                MenuItemBuilder::with_id("cookie-manager", "Cookie Manager...")
-                    .accelerator("CmdOrCtrl+Shift+F3")
-                    .build(app)?;
+            let cookie_manager = MenuItemBuilder::with_id("cookie-manager", "Cookie Manager...")
+                .accelerator("CmdOrCtrl+Shift+F3")
+                .build(app)?;
 
             let new_workspace = MenuItemBuilder::with_id("new-workspace", "New Workspace...")
                 .accelerator("CmdOrCtrl+Shift+N")
                 .build(app)?;
+            let clone_workspace_from_git = MenuItemBuilder::with_id(
+                "clone-workspace-from-git",
+                "Create Workspace from Git...",
+            )
+            .accelerator("CmdOrCtrl+Shift+G")
+            .build(app)?;
             // Novos itens adicionados:
             let import_workspace = MenuItemBuilder::with_id("import-workspace", "Import Workspace")
                 .accelerator("CmdOrCtrl+Shift+I")
                 .build(app)?;
-            let next_workspace =
-                MenuItemBuilder::with_id("next-workspace", "Next Workspace")
-                    .accelerator("CmdOrCtrl+Shift+]")
-                    .build(app)?;
+            let next_workspace = MenuItemBuilder::with_id("next-workspace", "Next Workspace")
+                .accelerator("CmdOrCtrl+Shift+]")
+                .build(app)?;
             let previous_workspace =
                 MenuItemBuilder::with_id("previous-workspace", "Previous Workspace")
                     .accelerator("CmdOrCtrl+Shift+[")
@@ -674,10 +1948,9 @@ pub fn run() {
                     .accelerator("CmdOrCtrl+Shift+D")
                     .build(app)?;
 
-            let about_carteiro =
-                MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
-                    .accelerator("CmdOrCtrl+Shift+F2")
-                    .build(app)?;
+            let about_carteiro = MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
+                .accelerator("CmdOrCtrl+Shift+F2")
+                .build(app)?;
             let release_notes =
                 MenuItemBuilder::with_id("release-notes", "Release Notes").build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
@@ -702,6 +1975,7 @@ pub fn run() {
             let workspace_menu = SubmenuBuilder::with_id(app, "menu-workspace", "Workspace")
                 .items(&[
                     &new_workspace,
+                    &clone_workspace_from_git,
                     &import_workspace,
                     &next_workspace,
                     &previous_workspace,
@@ -844,10 +2118,9 @@ pub fn run() {
                         .build()?,
                 ])
                 .build()?;
-            let documentation =
-                MenuItemBuilder::with_id("open-documentation", "Documentation")
-                    .accelerator("CmdOrCtrl+Shift+F1")
-                    .build(app)?;
+            let documentation = MenuItemBuilder::with_id("open-documentation", "Documentation")
+                .accelerator("CmdOrCtrl+Shift+F1")
+                .build(app)?;
             let settings = MenuItemBuilder::with_id("open-settings", "Settings")
                 .accelerator("CmdOrCtrl+Comma")
                 .build(app)?;
@@ -948,6 +2221,7 @@ pub fn run() {
                     "open-documentation" => "native-menu:open-documentation",
                     "open-settings" => "native-menu:open-settings",
                     "new-workspace" => "native-menu:new-workspace",
+                    "clone-workspace-from-git" => "native-menu:clone-workspace-from-git",
                     "import-workspace" => "native-menu:import-workspace", // Novo
                     "next-workspace" => "native-menu:next-workspace",
                     "previous-workspace" => "native-menu:previous-workspace",
@@ -992,6 +2266,17 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             set_native_menu_shortcuts,
             clear_native_menu_shortcuts,
+            sync_workspace_project,
+            get_workspace_project_directory,
+            git_workspace_command,
+            git_workspace_status,
+            git_workspace_file_diff,
+            git_workspace_list_files,
+            git_workspace_read_file,
+            git_workspace_write_file,
+            git_workspace_file_operation,
+            git_workspace_rebind_project,
+            git_clone_repository,
             send_request,
             send_grpc_request,
             set_proxy_secret,

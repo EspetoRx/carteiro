@@ -9,6 +9,23 @@ import { unregisterFileSession } from "./useFileSessions";
 const STORAGE_KEY = "carteiro_workspaces_data";
 const ACTIVE_WORKSPACE_KEY = "carteiro_active_workspace_id";
 
+function normalizeWorkspaceProjectPath(path: string) {
+  return path.replace(/\\/g, "/").replace(/\/+$/, "").toLocaleLowerCase();
+}
+
+function isGeneratedWorkspaceProjectPath(
+  path: string | undefined,
+  workspaceId: string,
+) {
+  if (!path) return false;
+  const safeId = workspaceId.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const parts = path.replace(/\\/g, "/").split("/");
+  return (
+    parts.at(-1) === safeId &&
+    parts.at(-2) === "workspace-projects"
+  );
+}
+
 const defaultWorkspaces: Workspace[] = [
   {
     id: "default-ws",
@@ -49,6 +66,26 @@ export function useWorkspaces(
       const parsed = savedData ? JSON.parse(savedData) : defaultWorkspaces;
 
       if (Array.isArray(parsed) && parsed.length > 0) {
+        const claimedProjectPaths = new Set<string>();
+        for (const workspace of parsed as Workspace[]) {
+          workspace.projectPathSelected ??=
+            Boolean(workspace.projectPath) &&
+            !isGeneratedWorkspaceProjectPath(
+              workspace.projectPath,
+              workspace.id,
+            );
+          if (!workspace.projectPath) continue;
+          const normalizedPath = normalizeWorkspaceProjectPath(
+            workspace.projectPath,
+          );
+          if (claimedProjectPaths.has(normalizedPath)) {
+            workspace.projectPath = undefined;
+            workspace.projectPathSelected = false;
+            workspace.projectInitialized = false;
+            continue;
+          }
+          claimedProjectPaths.add(normalizedPath);
+        }
         workspaces.value = parsed;
       }
 

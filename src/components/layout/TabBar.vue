@@ -421,6 +421,18 @@ watch(
               VARS
             </span>
             <span
+              v-else-if="tab.gitDiff"
+              class="tab-method-badge git-diff"
+            >
+              DIFF
+            </span>
+            <span
+              v-else-if="tab.markdownEditor"
+              class="tab-method-badge markdown"
+            >
+              MD
+            </span>
+            <span
               v-else-if="tab.protocol && tab.protocol !== 'http'"
               class="tab-method-badge"
               :class="tab.protocol.toLowerCase()"

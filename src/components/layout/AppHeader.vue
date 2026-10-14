@@ -46,6 +46,7 @@ import {
   PhBookmarkSimple,
   PhCaretDown,
   PhCaretRight,
+  PhGitBranch,
   PhTerminal,
 } from "@phosphor-icons/vue";
 import { Icon } from "@iconify/vue";
@@ -109,6 +110,7 @@ const emit = defineEmits<{
   (e: "set-theme", mode: ThemeMode): void;
   (e: "toggle-terminal"): void;
   (e: "create-workspace"): void;
+  (e: "clone-workspace-from-git"): void;
   (e: "delete-workspace"): void;
   (e: "import-workspace"): void;
   (e: "export-workspace"): void; // <-- Novo evento de exportação adicionado
@@ -515,6 +517,15 @@ onUnmounted(() => {
               <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
               <span>{{ t("ws.new") }}</span>
               <span class="menu-shortcut">{{ shortcut("new-workspace") }}</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              @click="run(() => emit('clone-workspace-from-git'))"
+            >
+              <span class="menu-icon"><PhGitBranch :size="18" /></span>
+              <span>{{ t("ws.cloneFromGit") }}</span>
+              <span class="menu-shortcut">{{ shortcut("clone-workspace-from-git") }}</span>
             </button>
             <button
               class="dropdown-item"

@@ -7,7 +7,9 @@ export type LeftSidebarTab =
   | "workspaces"
   | "history"
   | "environments"
-  | "flows";
+  | "flows"
+  | "git"
+  | "git-files";
 
 export interface HistoryItem {
   id: string;
@@ -70,6 +72,9 @@ export interface Environment {
 export interface Workspace {
   id: string;
   name: string;
+  projectPath?: string;
+  projectPathSelected?: boolean;
+  projectInitialized?: boolean;
   folders: Folder[];
   requests: SavedRequest[];
   environments: Environment[];

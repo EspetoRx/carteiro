@@ -12,12 +12,15 @@ import WorkspaceDeleteModal from "./../modals/WorkspaceDeleteModal.vue";
 import AlertModal from "./../modals/AlertModal.vue";
 import { useWorkspaceActions } from "../../composables/useWorkspaceActions";
 import { useI18n } from "../../i18n";
+import { join } from "@tauri-apps/api/path";
+import { exists, readTextFile } from "@tauri-apps/plugin-fs";
 import {
   PhFolder,
   PhPlus,
   PhLightning,
   PhFiles,
   PhClipboard,
+  PhFileText,
 } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
@@ -30,6 +33,7 @@ type SiblingEntry =
 const props = defineProps<{
   workspaces: Workspace[];
   activeWorkspaceId: string;
+  hasGitRepository: boolean;
   tabs: Tab[];
   initialRequestId?: string;
   activeRequestId?: string;
@@ -44,6 +48,15 @@ const emit = defineEmits<{
     e: "import-workspace",
     workspace: Workspace,
     sourceFile?: { path: string; autoSave: boolean },
+  ): void;
+  (
+    e: "open-markdown-file",
+    payload: {
+      workspaceId: string;
+      rootPath: string;
+      fileName: string;
+      contents: string;
+    },
   ): void;
   (e: "export-workspace"): void;
   (
@@ -233,6 +246,53 @@ function handleReorderRequest(payload: {
 }
 
 const rootEntries = computed(() => getOrderedSiblingEntries(null));
+const readmePath = computed(() => {
+  const workspace = currentWorkspace.value;
+  return props.hasGitRepository &&
+    workspace?.projectPathSelected &&
+    workspace.projectInitialized &&
+    workspace.projectPath
+    ? workspace.projectPath
+    : "";
+});
+const isReadmeAvailable = ref(false);
+let readmeCheckId = 0;
+
+watch(
+  readmePath,
+  async (path) => {
+    const checkId = ++readmeCheckId;
+    isReadmeAvailable.value = false;
+    if (!path) return;
+    try {
+      const isAvailable = await exists(
+        await join(path, "CARTEIRO-README.md"),
+      );
+      if (checkId === readmeCheckId) isReadmeAvailable.value = isAvailable;
+    } catch (error) {
+      console.error("Unable to check whether the workspace README exists.", error);
+    }
+  },
+  { immediate: true },
+);
+
+async function openWorkspaceReadme() {
+  const workspace = currentWorkspace.value;
+  if (!readmePath.value || !workspace) return;
+  try {
+    const fileName = "CARTEIRO-README.md";
+    const contents = await readTextFile(await join(readmePath.value, fileName));
+    emit("open-markdown-file", {
+      workspaceId: workspace.id,
+      rootPath: readmePath.value,
+      fileName,
+      contents,
+    });
+  } catch (error) {
+    console.error("Unable to open workspace README.", error);
+    alert(`Unable to open workspace README: ${String(error)}`);
+  }
+}
 
 function entryId(entry: SiblingEntry) {
   return entry.kind === "folder" ? entry.folder.id : entry.request.id;
@@ -443,9 +503,20 @@ watch(
     />
 
     <div class="workspace-tree" v-if="currentWorkspace">
-      <div v-if="rootEntries.length === 0" class="collection-empty-state">
+      <div v-if="rootEntries.length === 0 && !isReadmeAvailable" class="collection-empty-state">
         {{ t("collection.empty") }}
       </div>
+      <template v-if="isReadmeAvailable">
+        <button
+          class="workspace-readme-item"
+          type="button"
+          @click="openWorkspaceReadme"
+        >
+          <PhFileText :size="18" />
+          <span>CARTEIRO-README.md</span>
+        </button>
+        <div class="workspace-readme-divider" role="separator"></div>
+      </template>
       <Draggable
         class="draggable-list"
         data-parent-id=""
@@ -537,4 +608,38 @@ watch(
 
 <style scoped>
 @import "./../../styles/sidebar/workspaces/workspaces-panel.css";
+
+.workspace-readme-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-readme-item:hover {
+  background: var(--surface-secondary);
+}
+
+.workspace-readme-divider {
+  height: 1px;
+  margin: 5px 8px 7px;
+  background: var(--border-color);
+  flex: 0 0 auto;
+}
+
+.workspace-readme-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 </style>

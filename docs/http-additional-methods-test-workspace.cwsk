@@ -1,5 +1,5 @@
 {
-  "id": "workspace-http-additional-methods-tests",
+  "id": "ws-1791830683179-4y4ry",
   "name": "Additional HTTP Methods Test Workspace",
   "folders": [
     {
@@ -9,88 +9,55 @@
       "order": 0
     }
   ],
-  "requests": [
+  "requests": [],
+  "environments": [],
+  "activeEnvId": null,
+  "flows": [],
+  "projectVersion": 1,
+  "requestFiles": [
     {
       "id": "http-method-options-httpbingo",
-      "folderId": "folder-http-additional-methods",
-      "order": 0,
       "name": "OPTIONS - Inspect supported methods (httpbingo)",
-      "method": "OPTIONS",
-      "url": "https://httpbingo.org/anything/carteiro-test",
-      "reqBody": "",
-      "queryParams": [],
-      "headerParams": [],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-additional-methods",
+      "relativePath": "requests/http-method-options-httpbingo.creq"
     },
     {
       "id": "http-method-head-httpbingo",
-      "folderId": "folder-http-additional-methods",
-      "order": 1,
       "name": "HEAD - Read response headers (httpbingo)",
-      "method": "HEAD",
-      "url": "https://httpbingo.org/anything/carteiro-test",
-      "reqBody": "",
-      "queryParams": [],
-      "headerParams": [],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-additional-methods",
+      "relativePath": "requests/http-method-head-httpbingo.creq"
     },
     {
       "id": "http-method-trace-httpbingo",
-      "folderId": "folder-http-additional-methods",
-      "order": 2,
       "name": "TRACE - Echo request (httpbingo)",
-      "method": "TRACE",
-      "url": "https://httpbingo.org/anything/carteiro-test",
-      "reqBody": "",
-      "queryParams": [],
-      "headerParams": [],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-additional-methods",
+      "relativePath": "requests/http-method-trace-httpbingo.creq"
     },
     {
       "id": "http-method-connect-httpbingo",
-      "folderId": "folder-http-additional-methods",
-      "order": 3,
       "name": "CONNECT - Test tunnel request (httpbin; rejection is expected)",
-      "method": "CONNECT",
-      "url": "https://httpbin.org/anything/carteiro-test",
-      "reqBody": "",
-      "queryParams": [],
-      "headerParams": [],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-additional-methods",
+      "relativePath": "requests/http-method-connect-httpbingo.creq"
     },
     {
       "id": "http-method-custom-propfind-httpbingo",
-      "folderId": "folder-http-additional-methods",
-      "order": 4,
       "name": "Custom PROPFIND - Echo custom method (httpbingo)",
-      "method": "PROPFIND",
-      "url": "https://httpbingo.org/anything/carteiro-test",
-      "reqBody": "{\n  \"purpose\": \"Carteiro custom method test\"\n}",
-      "queryParams": [],
-      "headerParams": [
-        {
-          "id": "custom-method-content-type",
-          "key": "Content-Type",
-          "value": "application/json",
-          "enabled": true,
-          "show": true,
-          "isApiKey": false
-        }
-      ],
-      "auth": { "type": "none" },
-      "preRequestScript": "",
-      "testScript": ""
+      "folderId": "folder-http-additional-methods",
+      "relativePath": "requests/http-method-custom-propfind-httpbingo.creq"
+    },
+    {
+      "id": "req-1791843170726",
+      "name": "JSONPlaceholder - Scripts em todas as etapas",
+      "folderId": null,
+      "relativePath": "requests/req-1791843170726.creq"
     }
   ],
-  "environments": [],
-  "activeEnvId": null,
-  "flows": []
+  "environmentFiles": [],
+  "flowFiles": [
+    {
+      "id": "flow-1791843356599-o802l2",
+      "name": "New Flow 1",
+      "relativePath": "flows/flow-1791843356599-o802l2.cflow"
+    }
+  ]
 }
