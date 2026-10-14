@@ -41,11 +41,21 @@ export interface Tab {
     original: string;
     modified: string;
     sideBySide: boolean;
+    historyCommit?: {
+      parentHash: string | null;
+      commitHash: string;
+      shortCommitHash: string;
+      subject: string;
+      author: string;
+      email: string;
+      date: string;
+    };
   };
   markdownEditor?: {
     workspaceId: string;
     rootPath: string;
     fileName: string;
+    path: string;
     contents: string;
   };
   gitFileEditor?: {
@@ -53,5 +63,15 @@ export interface Tab {
     rootPath: string;
     path: string;
     contents: string;
+    readOnly?: boolean;
+  };
+  gitHistory?: {
+    workspaceId: string;
+    rootPath: string;
+  };
+  gitFileHistory?: {
+    workspaceId: string;
+    rootPath: string;
+    path: string;
   };
 }

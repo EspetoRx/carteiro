@@ -269,6 +269,8 @@ async function minimizeWindow() {
 
 async function startWindowDragging(event?: MouseEvent) {
   if (event && event.button !== 0) return;
+  event?.preventDefault();
+  window.getSelection()?.removeAllRanges();
 
   try {
     await getCurrentWindow().startDragging();

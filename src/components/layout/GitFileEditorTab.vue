@@ -18,6 +18,7 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 const theme = computed(() =>
   document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark",
 );
+const isReadOnly = computed(() => Boolean(props.tab.gitFileEditor?.readOnly));
 const language = computed(() => {
   const extension = props.tab.gitFileEditor?.path.split(".").pop()?.toLowerCase();
   const languages: Record<string, string> = {
@@ -29,12 +30,14 @@ const language = computed(() => {
   return languages[extension || ""] || "plaintext";
 });
 const dirty = computed(
-  () => props.tab.gitFileEditor?.contents !== savedContents.value,
+  () =>
+    !isReadOnly.value &&
+    props.tab.gitFileEditor?.contents !== savedContents.value,
 );
 
 async function saveFile() {
   const editor = props.tab.gitFileEditor;
-  if (!editor || !dirty.value || saving.value) return;
+  if (!editor || editor.readOnly || !dirty.value || saving.value) return;
   saving.value = true;
   error.value = "";
   const content = editor.contents;
@@ -62,7 +65,11 @@ function scheduleSave() {
 watch(
   () => props.tab.gitFileEditor?.contents,
   (content) => {
-    if (content !== undefined && content !== savedContents.value) {
+    if (
+      !isReadOnly.value &&
+      content !== undefined &&
+      content !== savedContents.value
+    ) {
       error.value = "";
       scheduleSave();
     }
@@ -80,6 +87,7 @@ onUnmounted(() => {
     <header class="git-file-editor-header">
       <strong>{{ tab.gitFileEditor.path }}</strong>
       <span v-if="error" class="git-file-editor-error">{{ error }}</span>
+      <span v-else-if="isReadOnly" class="git-file-editor-saving">{{ t("gitFiles.readOnly") }}</span>
       <span v-else-if="saving" class="git-file-editor-saving">{{ t("gitFiles.saving") }}</span>
       <span v-else-if="dirty" class="git-file-editor-saving">{{ t("gitFiles.pendingSave") }}</span>
       <span v-else class="git-file-editor-saving">{{ t("gitFiles.saved") }}</span>
@@ -94,6 +102,7 @@ onUnmounted(() => {
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         wordWrap: 'on',
+        readOnly: isReadOnly,
       }"
     />
   </section>

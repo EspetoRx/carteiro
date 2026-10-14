@@ -28,6 +28,7 @@ import {
 } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
+type GitLogLevel = "trace" | "debug" | "info" | "warn" | "error" | "off";
 
 const sidebarContentWidth = ref(260);
 const minimumSidebarContentWidth = 180;
@@ -48,6 +49,7 @@ const props = defineProps<{
   initialRequestId?: string;
   hasGitRepository: boolean;
   activeGitFilePath?: string;
+  gitLogLevel: GitLogLevel;
 }>();
 
 const emit = defineEmits<{
@@ -101,6 +103,7 @@ const emit = defineEmits<{
     modified: string;
     workspaceId: string;
   }): void;
+  (e: "open-git-history", payload: { workspaceId: string; rootPath: string }): void;
   (e: "open-markdown-file", payload: {
     workspaceId: string;
     rootPath: string;
@@ -123,6 +126,14 @@ const emit = defineEmits<{
     oldPath: string;
     newPath: string;
   }): void;
+  (e: "git-output", entry: {
+    id: string;
+    timestamp: number;
+    level: Exclude<GitLogLevel, "off">;
+    command: string;
+    message: string;
+  }): void;
+  (e: "git-status", status: { message: string; state: "success" | "error" }): void;
 }>();
 const activeWorkspace = computed(
   () => props.workspaces.find((workspace) => workspace.id === props.activeWorkspaceId),
@@ -298,7 +309,6 @@ onUnmounted(() => {
         v-if="activeTab === 'workspaces'"
         :workspaces="workspaces"
         :active-workspace-id="activeWorkspaceId"
-        :has-git-repository="hasGitRepository"
         :initial-request-id="initialRequestId"
         :tabs="tabs"
         @select-workspace="emit('select-workspace', $event)"
@@ -313,7 +323,6 @@ onUnmounted(() => {
           (workspace, sourceFile) =>
             emit('import-workspace', workspace, sourceFile)
         "
-        @open-markdown-file="emit('open-markdown-file', $event)"
       />
 
       <EnvironmentsPanel
@@ -347,10 +356,14 @@ onUnmounted(() => {
         v-if="activeTab === 'git'"
         :key="activeWorkspaceId"
         :workspace="activeWorkspace"
+        :git-log-level="gitLogLevel"
         @update-project-path="emit('update-workspace-path', $event)"
         @reload-workspace="emit('reload-workspace', $event)"
         @open-git-diff="emit('open-git-diff', $event)"
+        @open-git-history="emit('open-git-history', $event)"
         @repository-status="emit('repository-status', $event)"
+        @git-output="emit('git-output', $event)"
+        @git-status="emit('git-status', $event)"
       />
 
       <GitFilesPanel

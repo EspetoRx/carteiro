@@ -163,7 +163,7 @@ async function saveMarkdown() {
   error.value = "";
   try {
     await writeTextFile(
-      await join(markdown.rootPath, markdown.fileName),
+      await join(markdown.rootPath, markdown.path),
       markdown.contents,
     );
     savedContents.value = markdown.contents;

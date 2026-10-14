@@ -118,6 +118,10 @@ const requestProgressState = computed(() => {
   return activeTab.value.progressState || "idle";
 });
 
+function isRenameProtected(tab: Tab): boolean {
+  return Boolean(tab.gitDiff || tab.gitHistory || tab.gitFileHistory);
+}
+
 const editingTabId = ref<string | null>(null);
 const editingTitle = ref<string>("");
 const titleInputRef = ref<HTMLInputElement | null>(null);
@@ -239,7 +243,7 @@ function handleDuplicateTab() {
 
 function handleRenameTab() {
   const tab = currentContextTab.value;
-  if (!tab) return;
+  if (!tab || isRenameProtected(tab)) return;
   closeContextMenu();
   startEditing(tab);
 }
@@ -289,6 +293,7 @@ function handleContextMenu(tab: Tab, event: MouseEvent) {
 }
 
 function startEditing(tab: Tab) {
+  if (isRenameProtected(tab)) return;
   editingTabId.value = tab.id;
   editingTitle.value = props.getTabLabel(tab);
   nextTick(() => {
@@ -299,6 +304,11 @@ function startEditing(tab: Tab) {
 
 function saveTitle(id: string) {
   if (!editingTabId.value) return;
+  const tab = props.tabs.find((item) => item.id === id);
+  if (!tab || isRenameProtected(tab)) {
+    editingTabId.value = null;
+    return;
+  }
   const trimmed = editingTitle.value.trim();
   if (trimmed) {
     emit("rename", { id, name: trimmed });
@@ -427,6 +437,12 @@ watch(
               DIFF
             </span>
             <span
+              v-else-if="tab.gitHistory || tab.gitFileHistory"
+              class="tab-method-badge git-diff"
+            >
+              GIT
+            </span>
+            <span
               v-else-if="tab.markdownEditor"
               class="tab-method-badge markdown"
             >
@@ -498,6 +514,7 @@ watch(
               v-else
               class="tab-title"
               :title="getTabLabel(tab)"
+              :class="{ 'tab-title--fixed': isRenameProtected(tab) }"
               @dblclick.stop="startEditing(tab)"
             >
               {{ getTabLabel(tab) }}
@@ -536,7 +553,11 @@ watch(
         @click.stop
         @contextmenu.prevent="closeContextMenu"
       >
-        <button class="context-menu-item" @click="handleRenameTab">
+        <button
+          v-if="currentContextTab && !isRenameProtected(currentContextTab)"
+          class="context-menu-item"
+          @click="handleRenameTab"
+        >
           <PhPencilSimple class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Rename tab</span>
         </button>

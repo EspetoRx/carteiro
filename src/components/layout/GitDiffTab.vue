@@ -44,6 +44,21 @@ const language = computed(() => {
     <header class="git-diff-header">
       <strong>GIT Diff</strong>
       <code>{{ tab.gitDiff?.path }}</code>
+      <div v-if="tab.gitDiff?.historyCommit" class="git-diff-commit-info">
+        <div class="git-diff-commit-range">
+          <span>{{ t("git.diffFromCommit") }}</span>
+          <code>{{ tab.gitDiff.historyCommit.parentHash || t("git.diffInitialCommit") }}</code>
+          <span aria-hidden="true">→</span>
+          <span>{{ t("git.diffToCommit") }}</span>
+          <code>{{ tab.gitDiff.historyCommit.commitHash }}</code>
+        </div>
+        <strong>{{ tab.gitDiff.historyCommit.subject }}</strong>
+        <span>
+          {{ tab.gitDiff.historyCommit.author }}
+          <template v-if="tab.gitDiff.historyCommit.email"> &lt;{{ tab.gitDiff.historyCommit.email }}&gt;</template>
+          · {{ new Date(tab.gitDiff.historyCommit.date).toLocaleString() }}
+        </span>
+      </div>
       <button
         class="git-diff-layout-toggle"
         type="button"
@@ -88,17 +103,44 @@ const language = computed(() => {
   align-items: center;
   gap: 12px;
   min-height: 38px;
-  padding: 0 14px;
+  padding: 5px 14px;
   border-bottom: 1px solid var(--border-color);
   color: var(--text-primary);
   font-size: 12px;
 }
 
+.git-diff-commit-info {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.git-diff-commit-info > strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.git-diff-commit-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
 .git-diff-header code {
   overflow: hidden;
+  max-width: 220px;
   color: var(--text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.git-diff-commit-range code {
+  color: var(--accent-color);
 }
 
 .git-diff-layout-toggle {

@@ -42,6 +42,7 @@ const { t, locale, locales, setLocale } = useI18n();
 const props = defineProps<{
   themeMode: ThemeMode;
   requestStatus: { label: string; state: string };
+  gitActionStatus?: { message: string; state: "success" | "error" } | null;
   workspaces: any[];
   activeWorkspaceId: string;
   activeEnvironmentName: string;
@@ -180,6 +181,17 @@ onUnmounted(() => {
     <span class="status-item" :class="`status-item--${requestStatus.state}`">
       <span class="status-indicator" aria-hidden="true"></span>
       <span class="status-label">{{ requestStatus.label }}</span>
+    </span>
+    <span
+      v-if="gitActionStatus"
+      class="status-item git-command-status"
+      :class="`status-item--${gitActionStatus.state}`"
+      :title="gitActionStatus.message"
+      role="status"
+    >
+      <span class="status-indicator" aria-hidden="true"></span>
+      <PhGitBranch :size="14" aria-hidden="true" />
+      <span class="status-label">{{ gitActionStatus.message }}</span>
     </span>
     <span
       v-if="gitConnected"

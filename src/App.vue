@@ -14,6 +14,7 @@ import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
 import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab.vue";
 import SettingsTab from "./components/layout/SettingsTab.vue";
 import GitDiffTab from "./components/layout/GitDiffTab.vue";
+import GitHistoryTab from "./components/layout/GitHistoryTab.vue";
 import GitFileEditorTab from "./components/layout/GitFileEditorTab.vue";
 import MarkdownEditorTab from "./components/layout/MarkdownEditorTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
@@ -161,6 +162,50 @@ function openGitCloneModal() {
   isGitCloneModalOpen.value = true;
 }
 
+function openGitHistory(payload: { workspaceId: string; rootPath: string }) {
+  const existingTab = tabs.value.find(
+    (tab) => tab.gitHistory?.workspaceId === payload.workspaceId,
+  );
+  if (existingTab) {
+    existingTab.gitHistory.rootPath = payload.rootPath;
+    gitHistoryRefreshKey.value += 1;
+    activeTabId.value = existingTab.id;
+    return;
+  }
+  addNewTab({
+    name: t("git.historyTitle"),
+    method: "GET",
+    protocol: "http",
+    workspaceId: payload.workspaceId,
+    gitHistory: payload,
+  });
+}
+
+function openGitFileHistory(payload: {
+  workspaceId: string;
+  rootPath: string;
+  path: string;
+}) {
+  const existingTab = tabs.value.find(
+    (tab) =>
+      tab.gitFileHistory?.workspaceId === payload.workspaceId &&
+      tab.gitFileHistory.path === payload.path,
+  );
+  if (existingTab?.gitFileHistory) {
+    existingTab.gitFileHistory.rootPath = payload.rootPath;
+    gitHistoryRefreshKey.value += 1;
+    activeTabId.value = existingTab.id;
+    return;
+  }
+  addNewTab({
+    name: `${t("git.fileHistory")}: ${payload.path.split("/").pop()}`,
+    method: "GET",
+    protocol: "http",
+    workspaceId: payload.workspaceId,
+    gitFileHistory: payload,
+  });
+}
+
 function uniqueWorkspaceName(name: string) {
   const baseName = name.trim() || "Git Workspace";
   let candidate = baseName;
@@ -247,13 +292,74 @@ function openGitFile(payload: {
   path: string;
   content: string;
 }) {
+  const fileName = payload.path.split("/").pop() || payload.path;
+  if (fileName.toLocaleLowerCase().endsWith(".md")) {
+    openMarkdownFile({
+      workspaceId: payload.workspaceId,
+      rootPath: payload.rootPath,
+      fileName,
+      path: payload.path,
+      contents: payload.content,
+    });
+    return;
+  }
+
+  const match = fileName.match(/^(.*)\.(creq|cflow|cenv)$/i);
+  if (match) {
+    const [, fileToken, extension] = match;
+    const workspace = workspaces.value.find((item) => item.id === payload.workspaceId);
+    if (!workspace) {
+      console.error(`Cannot open ${payload.path}: its workspace is no longer available.`);
+      return;
+    }
+    const pathToken = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, "_") || "item";
+    activeWorkspaceId.value = workspace.id;
+
+    if (extension.toLowerCase() === "creq") {
+      const request = workspace.requests.find((item) => pathToken(item.id) === fileToken);
+      if (!request) {
+        console.error(`Cannot find the workspace request associated with ${payload.path}.`);
+        return;
+      }
+      onOpenSavedRequest(request);
+      return;
+    }
+    if (extension.toLowerCase() === "cflow") {
+      const flow = workspace.flows?.find((item) => pathToken(item.id) === fileToken);
+      if (!flow) {
+        console.error(`Cannot find the workspace flow associated with ${payload.path}.`);
+        return;
+      }
+      openFlow(flow.id);
+      return;
+    }
+    const projectEnvironment = workspace.environments.find(
+      (item) => pathToken(item.id) === fileToken,
+    );
+    if (!projectEnvironment) {
+      console.error(`Cannot find the workspace environment associated with ${payload.path}.`);
+      return;
+    }
+    const environment = globalEnvironments.value.find((item) => item.id === projectEnvironment.id);
+    if (environment) Object.assign(environment, projectEnvironment);
+    else globalEnvironments.value.push(projectEnvironment);
+    openEnvironmentVariables(projectEnvironment.id);
+    return;
+  }
+
   const existingTab = tabs.value.find(
     (tab) =>
       tab.gitFileEditor?.workspaceId === payload.workspaceId &&
       tab.gitFileEditor.path === payload.path,
   );
+  const readOnly =
+    fileName.toLocaleLowerCase() === "workspace.cwsk" ||
+    [".carteiro-files.json", "carteiro-files.json"].includes(
+      fileName.toLocaleLowerCase(),
+    );
   if (existingTab?.gitFileEditor) {
     existingTab.gitFileEditor.rootPath = payload.rootPath;
+    existingTab.gitFileEditor.readOnly = readOnly;
     if (existingTab.gitFileEditor.contents === undefined) {
       existingTab.gitFileEditor.contents = payload.content;
     }
@@ -270,6 +376,7 @@ function openGitFile(payload: {
       rootPath: payload.rootPath,
       path: payload.path,
       contents: payload.content,
+      readOnly,
     },
   });
 }
@@ -1022,9 +1129,35 @@ const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
 const documentationInitialPageId = ref("overview");
 const isTerminalOpen = ref(false);
-const activeBottomPanel = ref<"terminal" | "performance" | "console">(
+type GitLogLevel = "trace" | "debug" | "info" | "warn" | "error" | "off";
+type GitOutputEntry = {
+  id: string;
+  timestamp: number;
+  level: Exclude<GitLogLevel, "off">;
+  command: string;
+  message: string;
+};
+
+function getStoredGitLogLevel(): GitLogLevel {
+  try {
+    const stored = localStorage.getItem("carteiro:git-log-level");
+    return stored && ["trace", "debug", "info", "warn", "error", "off"].includes(stored)
+      ? (stored as GitLogLevel)
+      : "info";
+  } catch (error) {
+    console.warn("Unable to read the Git log level preference:", error);
+    return "info";
+  }
+}
+
+const activeBottomPanel = ref<"terminal" | "performance" | "console" | "git-output">(
   "terminal",
 );
+const gitOutputEntries = ref<GitOutputEntry[]>([]);
+const gitLogLevel = ref<GitLogLevel>(getStoredGitLogLevel());
+const gitActionStatus = ref<{ message: string; state: "success" | "error" } | null>(null);
+const gitHistoryRefreshKey = ref(0);
+let gitStatusTimeout: number | undefined;
 const postRequestConsoleEntries = ref<
   Array<{ id: string; timestamp: number; requestName: string; message: string }>
 >([]);
@@ -1039,7 +1172,7 @@ const isCompactViewport = ref(
 const alertMessage = ref("");
 const alertTitle = ref("");
 
-function toggleBottomPanel(view: "terminal" | "performance" | "console") {
+function toggleBottomPanel(view: "terminal" | "performance" | "console" | "git-output") {
   if (isTerminalOpen.value && activeBottomPanel.value === view) {
     isTerminalOpen.value = false;
     return;
@@ -1054,6 +1187,33 @@ function toggleDevToolsPanel() {
 
 function clearPostRequestConsole() {
   postRequestConsoleEntries.value = [];
+}
+
+function appendGitOutput(entry: GitOutputEntry) {
+  gitOutputEntries.value = [...gitOutputEntries.value, entry].slice(-1000);
+}
+
+function clearGitOutput() {
+  gitOutputEntries.value = [];
+}
+
+function updateGitLogLevel(level: GitLogLevel) {
+  gitLogLevel.value = level;
+  try {
+    localStorage.setItem("carteiro:git-log-level", level);
+  } catch (error) {
+    console.warn("Unable to save the Git log level preference:", error);
+  }
+}
+
+function showGitActionStatus(status: { message: string; state: "success" | "error" }) {
+  gitActionStatus.value = status;
+  gitHistoryRefreshKey.value += 1;
+  if (gitStatusTimeout !== undefined) window.clearTimeout(gitStatusTimeout);
+  gitStatusTimeout = window.setTimeout(() => {
+    gitActionStatus.value = null;
+    gitStatusTimeout = undefined;
+  }, 5000);
 }
 
 watch(
@@ -1583,6 +1743,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  if (gitStatusTimeout !== undefined) window.clearTimeout(gitStatusTimeout);
   workspaceProjectSync.stop();
   stopPanelsResizing();
   window.removeEventListener("keydown", handleLinuxMenuShortcut);
@@ -1685,11 +1846,22 @@ function openGitDiff(payload: {
   original: string;
   modified: string;
   workspaceId: string;
+  historyCommit?: {
+    parentHash: string | null;
+    commitHash: string;
+    shortCommitHash: string;
+    subject: string;
+    author: string;
+    email: string;
+    date: string;
+  };
 }) {
   const workspaceId = payload.workspaceId;
   const existingTab = tabs.value.find(
     (tab) =>
       tab.gitDiff?.path === payload.path &&
+      tab.gitDiff?.historyCommit?.commitHash ===
+        payload.historyCommit?.commitHash &&
       (!tab.gitDiff.workspaceId ||
         tab.gitDiff.workspaceId === workspaceId),
   );
@@ -1702,7 +1874,7 @@ function openGitDiff(payload: {
     return;
   }
   addNewTab({
-    name: `GIT Diff: ${payload.path}`,
+    name: `GIT Diff: ${payload.path}${payload.historyCommit ? ` (${payload.historyCommit.shortCommitHash})` : ""}`,
     method: "GET",
     protocol: "http",
     workspaceId,
@@ -1714,14 +1886,17 @@ function openMarkdownFile(payload: {
   workspaceId: string;
   rootPath: string;
   fileName: string;
+  path?: string;
   contents: string;
 }) {
+  const markdownEditor = { ...payload, path: payload.path || payload.fileName };
   const existingTab = tabs.value.find(
     (tab) =>
       tab.markdownEditor?.workspaceId === payload.workspaceId &&
-      tab.markdownEditor.fileName === payload.fileName,
+      tab.markdownEditor.path === markdownEditor.path,
   );
   if (existingTab) {
+    existingTab.markdownEditor.rootPath = payload.rootPath;
     activeTabId.value = existingTab.id;
     return;
   }
@@ -1730,7 +1905,7 @@ function openMarkdownFile(payload: {
     method: "GET",
     protocol: "http",
     workspaceId: payload.workspaceId,
-    markdownEditor: payload,
+    markdownEditor,
   });
 }
 
@@ -1880,11 +2055,14 @@ watch(
     }
 
     const tabWorkspaceId =
-      newTab.gitDiff?.workspaceId || newTab.markdownEditor?.workspaceId;
+      newTab.gitFileHistory?.workspaceId ||
+      newTab.gitHistory?.workspaceId ||
+      newTab.gitDiff?.workspaceId ||
+      newTab.markdownEditor?.workspaceId;
     if (tabWorkspaceId && tabWorkspaceId !== activeWorkspaceId.value) {
       activeWorkspaceId.value = tabWorkspaceId;
     }
-    if (newTab.markdownEditor) leftSidebarTab.value = "workspaces";
+    if (newTab.markdownEditor) leftSidebarTab.value = "git-files";
   },
   { immediate: true },
 );
@@ -1979,6 +2157,7 @@ watch(
         :initial-flow-id="activeTab?.flowId"
         :initial-request-id="activeTab?.savedRequestId"
         :has-git-repository="hasActiveGitRepository"
+        :git-log-level="gitLogLevel"
         :active-git-file-path="
           activeTab?.gitFileEditor?.workspaceId === activeWorkspaceId
             ? activeTab.gitFileEditor.path
@@ -2004,10 +2183,13 @@ watch(
         @update-workspace-path="updateWorkspaceProjectPath"
         @reload-workspace="reloadWorkspaceProject"
         @open-git-diff="openGitDiff"
+        @open-git-history="openGitHistory"
         @open-markdown-file="openMarkdownFile"
         @open-git-file="openGitFile"
         @rename-git-file="renameGitFile"
         @repository-status="updateActiveWorkspaceGitStatus"
+        @git-output="appendGitOutput"
+        @git-status="showGitActionStatus"
       />
 
       <div class="content-container">
@@ -2059,6 +2241,15 @@ watch(
               @toggle-layout="
                 activeTab.gitDiff.sideBySide = !activeTab.gitDiff.sideBySide
               "
+            />
+
+            <GitHistoryTab
+              v-else-if="activeTab.gitHistory || activeTab.gitFileHistory"
+              :key="activeTab.id"
+              :tab="activeTab"
+              :refresh-key="gitHistoryRefreshKey"
+              @open-diff="openGitDiff"
+              @open-file-history="openGitFileHistory"
             />
 
             <MarkdownEditorTab
@@ -2229,6 +2420,8 @@ watch(
       :is-open="isTerminalOpen"
       :active-view="activeBottomPanel"
       :console-entries="postRequestConsoleEntries"
+      :git-entries="gitOutputEntries"
+      :git-log-level="gitLogLevel"
       :memory-usage="memoryUsage"
       :cpu-usage="cpuUsage"
       :storage-usage="storageUsage"
@@ -2238,6 +2431,8 @@ watch(
       :format-bytes="formatBytes"
       @select-view="activeBottomPanel = $event"
       @clear-console="clearPostRequestConsole"
+      @clear-git-output="clearGitOutput"
+      @update-git-log-level="updateGitLogLevel"
       @toggle="isTerminalOpen = false"
     />
 
@@ -2245,6 +2440,7 @@ watch(
       :theme-mode="themeMode"
       @set-theme="setTheme"
       :request-status="requestStatus"
+      :git-action-status="gitActionStatus"
       :workspaces="workspaces"
       :active-workspace-id="activeWorkspaceId"
       :active-environment-name="activeEnvironment?.name || t('status.default')"
