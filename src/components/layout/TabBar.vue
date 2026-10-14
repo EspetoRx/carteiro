@@ -119,7 +119,7 @@ const requestProgressState = computed(() => {
 });
 
 function isRenameProtected(tab: Tab): boolean {
-  return Boolean(tab.gitDiff || tab.gitHistory || tab.gitFileHistory);
+  return Boolean(tab.documentation || tab.gitDiff || tab.gitHistory || tab.gitFileHistory);
 }
 
 const editingTabId = ref<string | null>(null);
@@ -419,7 +419,13 @@ watch(
             @contextmenu.prevent="handleContextMenu(tab, $event)"
           >
             <span
-              v-if="tab.isSettings"
+              v-if="tab.documentation"
+              class="tab-method-badge settings"
+            >
+              DOC
+            </span>
+            <span
+              v-else-if="tab.isSettings"
               class="tab-method-badge settings"
             >
               SET
@@ -563,7 +569,7 @@ watch(
         </button>
 
         <button
-          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings"
+          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings && !currentContextTab?.documentation"
           class="context-menu-item"
           @click="handleSaveTab"
         >
@@ -576,6 +582,7 @@ watch(
             currentContextTab &&
             !currentContextTab.environmentId &&
             !currentContextTab.isSettings &&
+            !currentContextTab.documentation &&
             !currentContextTab.savedRequestId
           "
           class="context-menu-item"
@@ -586,7 +593,7 @@ watch(
         </button>
 
         <button
-          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings"
+          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings && !currentContextTab?.documentation"
           class="context-menu-item"
           @click="handleDuplicateTab"
         >
@@ -660,7 +667,12 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
-                      v-if="tab.isSettings"
+                      v-if="tab.documentation"
+                      class="tab-method-badge settings small"
+                      >DOC</span
+                    >
+                    <span
+                      v-else-if="tab.isSettings"
                       class="tab-method-badge settings small"
                       >SET</span
                     >
@@ -735,7 +747,12 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
-                      v-if="tab.isSettings"
+                      v-if="tab.documentation"
+                      class="tab-method-badge settings small"
+                      >DOC</span
+                    >
+                    <span
+                      v-else-if="tab.isSettings"
                       class="tab-method-badge settings small"
                       >SET</span
                     >
@@ -800,7 +817,7 @@ watch(
       </div>
 
       <div
-        v-if="activeTab && !activeTab.environmentId && !activeTab.isSettings && (!activeTab.protocol || activeTab.protocol === 'http')"
+        v-if="activeTab && !activeTab.documentation && !activeTab.environmentId && !activeTab.isSettings && (!activeTab.protocol || activeTab.protocol === 'http')"
         class="tabs-right-actions"
       >
         <button

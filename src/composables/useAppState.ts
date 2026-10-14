@@ -1,5 +1,5 @@
 /* src/composables/useAppState.ts */
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { useTabs } from "./useTabs";
 import { useHttpSender } from "./useHttpSender";
@@ -94,9 +94,30 @@ export function useAppState() {
     });
   }
 
+  function canAddTabToCollection(tab: Tab) {
+    return !(
+      tab.savedRequestId ||
+      tab.flowId ||
+      tab.isSettings ||
+      tab.documentation ||
+      tab.gitDiff ||
+      tab.markdownEditor ||
+      tab.gitFileEditor ||
+      tab.gitHistory ||
+      tab.gitFileHistory
+    );
+  }
+
+  const canSaveToCollection = computed(
+    () => !!activeTab.value && canAddTabToCollection(activeTab.value),
+  );
+  const canSaveMultipleToCollection = computed(
+    () => tabs.value.some(canAddTabToCollection),
+  );
+
   function handleSaveTabToCollection(tabId: string) {
     const tab = tabs.value.find((item) => item.id === tabId);
-    if (!tab) return;
+    if (!tab || !canAddTabToCollection(tab)) return;
 
     const workspace =
       workspaces.value.find((ws) => ws.id === activeWorkspaceId.value) ||
@@ -104,10 +125,14 @@ export function useAppState() {
     if (!workspace) return;
 
     const newSavedRequest: SavedRequest = {
-      id: `req-${Date.now()}`,
+      id: `req-${crypto.randomUUID()}`,
       folderId: null,
       name: tab.name || "New Request",
       method: tab.method,
+      protocol: tab.protocol,
+      protocolConfig: tab.protocolConfig
+        ? JSON.parse(JSON.stringify(tab.protocolConfig))
+        : undefined,
       url: tab.url,
       reqBody: tab.reqBody,
       queryParams: JSON.parse(JSON.stringify(tab.queryParams)),
@@ -120,8 +145,14 @@ export function useAppState() {
 
     workspace.requests = [...workspace.requests, newSavedRequest];
     tab.savedRequestId = newSavedRequest.id;
-    tab.workspaceId = activeWorkspaceId.value;
+    tab.workspaceId = workspace.id;
     tab.name = newSavedRequest.name;
+  }
+
+  function handleSaveMultipleTabsToCollection() {
+    tabs.value.filter(canAddTabToCollection).forEach((tab) => {
+      handleSaveTabToCollection(tab.id);
+    });
   }
 
   watch(
@@ -357,7 +388,7 @@ export function useAppState() {
   }
 
   function handleSaveRequest() {
-    if (!activeTab.value) return;
+    if (!activeTab.value || activeTab.value.documentation) return;
     saveRequestToFile(activeTab.value, "preserve");
   }
 
@@ -389,6 +420,9 @@ export function useAppState() {
     handleDeleteRequest,
     openFlow,
     handleSaveTabToCollection,
+    handleSaveMultipleTabsToCollection,
+    canSaveToCollection,
+    canSaveMultipleToCollection,
     clearHistory,
     removeHistoryItem,
     history,

@@ -1,6 +1,38 @@
-# Carteiro 1.1.0
+# Carteiro 1.2.0
 
-Cliente desktop multi-protocolo para criar, enviar e organizar chamadas, construído com Vue 3 e Tauri 2.
+Cliente de APIs desktop e web inicial, construído com Vue 3 e Tauri 2.
+
+## Versão 1.2.0 — 14 de outubro de 2026
+
+Resumo das alterações após `3272edf`, incluindo mudanças ainda não commitadas na preparação da versão.
+
+### Web inicial
+
+- Adaptador HTTP compartilhado: Rust/Tauri no desktop, Fetch direto no navegador. Integrado às requisições HTTP e aos passos HTTP/GraphQL dos Flows, com timeout, limite de resposta, detecção de binários e base64.
+- Cookies enviados por `credentials: include`, conforme as políticas do navegador e do servidor. O cookie jar editável permanece exclusivo do desktop; na web o gerenciador mostra um aviso, sem edição ou leitura de `Set-Cookie`.
+- Erros explícitos para headers proibidos, Digest, proxies, certificados personalizados, SSL desativado e versão HTTP forçada. Headers automáticos gerenciados pelo browser não são definidos manualmente. Falhas de acesso informam a possibilidade de bloqueio CORS.
+- Título e favicon Carteiro; Documentação e Notas de versão disponíveis no menu web. Controles de janela, Sair e divisória correspondente ocultos no navegador.
+- Documentação integrada como aba única DOC, com título localizado e sem renomeação ou duplicação; menus e atalhos reutilizam a aba aberta, e Notas de versão seleciona seu tópico na mesma aba. A documentação não é exportada como requisição nem adicionada à Collection.
+- Dev Tools substitui o comando Visualizar Terminal no cabeçalho e no menu Tauri e preserva a aba selecionada. Na web, shell oculto, Console de logs e Performance com armazenamento/cache e tempo da página, sem RAM, CPU, PID ou tamanho de arquivos nativos.
+- Configurações VS Code para iniciar desktop e web separadamente ou juntos, com portas `1420` e `5173`.
+- **Limites desta entrega**: hospedagem estática sem proxy de requests; destinos precisam permitir CORS e credenciais. Arquivos/pastas web, importação/exportação adaptada e Git web GitHub/GitLab ainda pendentes. gRPC continua exclusivo do desktop; Flows exibem erro explícito na web. Protocolos realtime dependem dos transportes aceitos pelo navegador e pelo destino.
+
+### Collection e Git desktop
+
+- Novo comando de salvar todas as abas de requisição não vinculadas na raiz da Collection do workspace ativo, no menu nativo e no cabeçalho web/desktop. Ignora itens já salvos, Flows e abas auxiliares; mantém protocolo/configurações e gera IDs únicos.
+- Exportação desktop de várias requisições para pasta preservada; corrigida a tradução que a confundia com salvar na Collection. Corrigido o clique de criação de requisição na raiz.
+- Histórico Git geral e por arquivo em abas com filtros por branch, autor e texto, detalhes de commits, agrupamento de arquivos alterados, estatísticas e diffs históricos.
+- Seleção múltipla de alterações para stage/unstage, ações de commit/amend/sincronização e menus de gerenciamento de branches, remotes, stash e tags.
+- Saída Git integrada ao Dev Tools com níveis, busca, limpeza e rolagem automática; branch na barra de status e melhorias na navegação de histórico, editores e diffs.
+
+### Manutenção e compatibilidade
+
+- Ajustes do cabeçalho responsivo no Linux e arraste pelo logo ao manter pressionado no macOS; correções de propriedades opcionais e chaves Vue, além de avisos de Rust específicos de plataforma.
+- Exclusão de ambientes sincronizada com Workspaces e persistência local.
+- Extração do redimensionamento para composable, lazy loading de componentes pesados e idiomas e redução do chunk inicial, eliminando o aviso de tamanho excessivo do Vite.
+- Remoção de imports, variáveis, composables, estilos, traduções duplicadas, assets e dependência/permissão opener sem uso; árvore de fontes atualizada.
+- Corrigido conflito de nomes entre o executor HTTP de Flow e o adaptador de transporte, evitando chamada recursiva nos passos HTTP/GraphQL.
+- Versão 1.2.0 nos manifestos npm/Tauri/Cargo, janela Sobre, User-Agent, README e notas integradas. O browser continua controlando seu próprio User-Agent.
 
 ## Novidades da versão 1.1.0
 

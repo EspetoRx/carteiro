@@ -50,6 +50,16 @@
   font-size: 12px;
 }
 
+.cookie-manager__browser-notice {
+  margin: auto;
+  max-width: 480px;
+  padding: 20px 28px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
 .cookie-manager__toolbar {
   justify-content: flex-end;
   padding: 12px 18px;

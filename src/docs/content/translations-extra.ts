@@ -27,9 +27,26 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado das novidades até a versão 1.1.0.",
-      ["versão", "atualizações", "release", "1.1.0"],
+      "Resumo acumulado das novidades até a versão 1.2.0, incluindo a versão web inicial.",
+      ["versão", "atualizações", "release", "1.2.0", "web"],
       [
+        section("Versão 1.2.0 — 14 de outubro de 2026", [
+          "Alterações após o commit 3272edf. A versão web é inicial, sem paridade completa com o desktop. A hospedagem serve apenas arquivos estáticos: requisições e credenciais partem do navegador do usuário para o destino, sem proxy de API do Carteiro.",
+        ], [
+          "Adaptador HTTP compartilhado: Rust no desktop e Fetch no navegador, usado em requisições HTTP e passos HTTP/GraphQL dos Flows, com timeout, limite de resposta, detecção de binários e base64.",
+          "Cookies do navegador usam credentials: include e respeitam CORS, SameSite e bloqueios de terceiros. O gerenciador web exibe aviso sem edição; Set-Cookie não pode ser inspecionado. O cookie jar nativo foi preservado.",
+          "Erros explícitos para headers proibidos, Digest, perfis de proxy/certificado, SSL desativado e HTTP/1.1 forçado. Headers automáticos gerenciados pelo navegador não são definidos manualmente; falhas de acesso explicam a restrição de CORS.",
+          "Título e favicon Carteiro, Documentação e Notas de versão no menu web; controles de janela, Sair e sua divisória ocultos no navegador.",
+          "Documentação em aba única DOC, com título localizado e sem renomeação. Abrir novamente seleciona a aba existente; Notas da versão abre seu tópico na mesma aba. A documentação não pode ser duplicada, exportada como requisição ou adicionada à Collection.",
+          "Visualizar → Dev Tools alterna o painel integrado no cabeçalho e no menu Tauri, preservando a aba selecionada. Na web, logs substituem o shell e Performance exibe armazenamento/cache e tempo da página, sem RAM, CPU, PID ou tamanhos de arquivos nativos.",
+          "Novo comando de salvar todas as requisições não vinculadas na Collection, nos menus desktop e web: adiciona abas de requisição à raiz do workspace ativo sem duplicação, ignora Flows e abas auxiliares e mantém protocolos com IDs únicos. Exportação desktop para pasta preservada, tradução corrigida e clique de criação na raiz ajustado.",
+          "Git desktop ampliado com abas de histórico geral e por arquivo, filtros por branch/autor/texto, detalhes de commits, arquivos alterados agrupados, estatísticas e diffs históricos; seleção múltipla para stage/unstage e menus de commit/amend/sincronização, branches, remotes, stash e tags.",
+          "Saída do Git em Dev Tools com níveis, busca, limpeza e rolagem automática; branch na barra de status e melhorias de navegação entre arquivos, histórico e diffs.",
+          "Cabeçalho responsivo no Linux, arraste pelo logo ao manter pressionado no macOS, correções de propriedades opcionais/chaves Vue e avisos Rust por plataforma; exclusão de ambientes sincronizada com Workspaces.",
+          "Redimensionamento extraído para composable, componentes pesados e idiomas sob demanda e bundle inicial abaixo do limite de aviso do Vite. Removidos código, estilos, assets e dependência/permissão opener sem uso; árvore de fontes atualizada.",
+          "Configurações VS Code para web, desktop e ambos juntos nas portas 5173 e 1420. Pastas/arquivos web, fallback de importação/exportação e Git web GitHub/GitLab continuam pendentes. gRPC é exclusivo do desktop; Flows web informam a limitação. Painéis realtime dependem dos transportes aceitos pelo navegador e pelo destino.",
+          "Corrigido conflito de nomes do transporte HTTP no Flow Runner que causava execução recursiva. Versão 1.2.0 nos manifestos npm/Tauri/Cargo, Sobre, documentação e User-Agent gerado do desktop; no navegador o User-Agent é controlado pelo browser.",
+        ]),
         section("Versão 1.1.0 — 14 de outubro de 2026", [], [
           "Adicionada integração Git configurada por Workspace, com inicialização de repositório, branches, commits, grafo, estado ahead/behind, stage/unstage, fetch, pull, push e comandos Git.",
           "Adicionada aba Explorer Git com árvore expansível, criação inline de arquivos e pastas, seleção e indicação de arquivos abertos, além de copiar, recortar, colar, renomear e excluir pelo menu de ações.",

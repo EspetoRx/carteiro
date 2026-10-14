@@ -57,7 +57,7 @@ export function useFileOperations(options: {
     tab: Tab,
     mode: "preserve" | "values" = "preserve",
   ) {
-    if (isSaveDialogOpen) return;
+    if (tab.documentation || isSaveDialogOpen) return;
     isSaveDialogOpen = true;
 
     try {
@@ -119,6 +119,7 @@ export function useFileOperations(options: {
     tabs: Tab[],
     mode: "preserve" | "values" = "preserve",
   ) {
+    tabs = tabs.filter((tab) => !tab.documentation);
     if (tabs.length === 0 || isSaveDialogOpen) return;
     isSaveDialogOpen = true;
 

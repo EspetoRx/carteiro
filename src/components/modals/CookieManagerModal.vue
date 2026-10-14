@@ -12,6 +12,7 @@ import {
   PhPlus,
   PhX,
 } from "@phosphor-icons/vue";
+import { isDesktopRuntime } from "../../utils/httpTransport";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const desktopRuntime = isDesktopRuntime();
 const { cookies, domains, addOrUpdateCookie, removeCookie, removeDomain } =
   useCookieJar();
 
@@ -150,7 +152,7 @@ function close() {
       <header class="cookie-manager__header">
         <div>
           <h2>{{ t("cookies.title") }}</h2>
-          <p>{{ t("cookies.subtitle") }}</p>
+          <p v-if="desktopRuntime">{{ t("cookies.subtitle") }}</p>
         </div>
         <button
           class="cookie-manager__icon-button"
@@ -162,7 +164,11 @@ function close() {
         </button>
       </header>
 
-      <div class="cookie-manager__toolbar">
+      <p v-if="!desktopRuntime" class="cookie-manager__browser-notice">
+        {{ t("cookies.browserNotice") }}
+      </p>
+
+      <div v-if="desktopRuntime" class="cookie-manager__toolbar">
         <label class="cookie-manager__search">
           <PhMagnifyingGlass :size="16" aria-hidden="true" />
           <input
@@ -176,7 +182,7 @@ function close() {
         </button>
       </div>
 
-      <div class="cookie-manager__body">
+      <div v-if="desktopRuntime" class="cookie-manager__body">
         <nav class="cookie-manager__domains" :aria-label="t('cookies.domains')">
           <button
             type="button"

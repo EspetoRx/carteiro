@@ -1,6 +1,6 @@
 // src/composables/useSystemMetrics.ts
 import { ref, onMounted, onUnmounted } from "vue";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 
 export function useSystemMetrics() {
   const memoryUsage = ref<number | null>(null);
@@ -28,22 +28,29 @@ export function useSystemMetrics() {
   }
 
   async function updateResourceUsage() {
-    const [memoryResult, cpuResult, storageResult, processIdResult] =
-      await Promise.allSettled([
-      invoke<number>("get_memory_usage"),
-      invoke<number>("get_cpu_usage"),
-      navigator.storage?.estimate?.(),
-      invoke<number>("get_process_id"),
-    ]);
+    const storageResult = await navigator.storage?.estimate?.().catch((error) => {
+      console.warn("Unable to estimate site storage; measuring local storage instead.", error);
+      return null;
+    });
+    storageUsage.value =
+      storageResult?.usage ?? getLocalStorageUsage();
 
+    if (!isTauri()) {
+      memoryUsage.value = null;
+      cpuUsage.value = null;
+      processId.value = null;
+      return;
+    }
+
+    const [memoryResult, cpuResult, processIdResult] =
+      await Promise.allSettled([
+        invoke<number>("get_memory_usage"),
+        invoke<number>("get_cpu_usage"),
+        invoke<number>("get_process_id"),
+      ]);
     memoryUsage.value =
       memoryResult.status === "fulfilled" ? memoryResult.value : null;
     cpuUsage.value = cpuResult.status === "fulfilled" ? cpuResult.value : null;
-    storageUsage.value =
-      storageResult.status === "fulfilled" &&
-      storageResult.value?.usage !== undefined
-        ? storageResult.value.usage
-        : getLocalStorageUsage();
     processId.value =
       processIdResult.status === "fulfilled" ? processIdResult.value : null;
   }

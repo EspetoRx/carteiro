@@ -17,7 +17,7 @@ import {
 } from "@phosphor-icons/vue";
 
 const emit = defineEmits<{
-  (event: "close"): void;
+  (event: "update:page-id", pageId: string): void;
   (
     event: "open-documentation-file",
     payload: { fileName: string; contents: string },
@@ -706,6 +706,8 @@ function selectPage(id: string) {
   document.querySelector(".docs-article-scroll")?.scrollTo({ top: 0 });
 }
 
+watch(activePageId, (pageId) => emit("update:page-id", pageId));
+
 function navigatePage(direction: -1 | 1) {
   const index = visiblePages.value.findIndex(
     (page) => page.id === activePageId.value,
@@ -749,10 +751,6 @@ function pageHasSectionContent(section: DocumentationSection) {
         </span>
       </label>
 
-      <button class="docs-back-button" type="button" @click="emit('close')">
-        <PhArrowLeft :size="16" aria-hidden="true" />
-        {{ t("docs.back") }}
-      </button>
     </header>
 
     <div class="docs-layout">

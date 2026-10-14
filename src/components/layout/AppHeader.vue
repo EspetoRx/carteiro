@@ -1,7 +1,7 @@
 <!-- src/components/AppHeader.vue -->
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, computed } from "vue";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { HistoryItem } from "../../types/sidebar";
 import { useI18n, type Locale } from "../../i18n";
@@ -51,6 +51,7 @@ import { Icon } from "@iconify/vue";
 import { formatShortcut, getShortcutBinding } from "../../utils/shortcuts";
 
 const { t, locale, locales, setLocale } = useI18n();
+const isDesktop = isTauri();
 const isLanguageOpen = ref(false);
 const platform = (() => {
   const value = navigator.platform.toLowerCase();
@@ -67,6 +68,7 @@ const props = withDefaults(
   defineProps<{
     tabCount?: number;
     canSaveToCollection?: boolean;
+    canSaveMultipleToCollection?: boolean;
     themeMode?: ThemeMode;
     workspaces?: Array<{ id: string; name: string }>;
     activeWorkspaceId?: string;
@@ -75,11 +77,12 @@ const props = withDefaults(
     flows?: Array<{ id: string; name: string }>;
     history?: HistoryItem[];
     currentUrl?: string;
-    terminalOpen?: boolean;
+    devToolsOpen?: boolean;
   }>(),
   {
     tabCount: 1,
     canSaveToCollection: false,
+    canSaveMultipleToCollection: false,
     themeMode: "system",
     workspaces: () => [],
     activeWorkspaceId: "",
@@ -87,7 +90,7 @@ const props = withDefaults(
     activeEnvId: "",
     flows: () => [],
     history: () => [],
-    terminalOpen: false,
+    devToolsOpen: false,
   },
 );
 
@@ -100,13 +103,14 @@ const emit = defineEmits<{
   (e: "save"): void;
   (e: "save-multiple"): void;
   (e: "save-to-collection"): void;
+  (e: "save-multiple-to-collection"): void;
   (e: "cookie-manager"): void;
   (e: "documentation"): void;
   (e: "release-notes"): void;
   (e: "settings"): void;
   (e: "about"): void;
   (e: "set-theme", mode: ThemeMode): void;
-  (e: "toggle-terminal"): void;
+  (e: "toggle-dev-tools"): void;
   (e: "create-workspace"): void;
   (e: "clone-workspace-from-git"): void;
   (e: "delete-workspace"): void;
@@ -244,6 +248,7 @@ function historyEntryTitle(item: HistoryItem) {
 }
 
 async function toggleFullScreen() {
+  if (!isDesktop) return;
   try {
     const appWindow = getCurrentWindow();
     const shouldEnterFullscreen = !(await appWindow.isFullscreen());
@@ -258,6 +263,7 @@ async function toggleFullScreen() {
 }
 
 async function minimizeWindow() {
+  if (!isDesktop) return;
   try {
     await getCurrentWindow().minimize();
   } catch (error) {
@@ -266,6 +272,7 @@ async function minimizeWindow() {
 }
 
 async function startWindowDragging(event?: MouseEvent) {
+  if (!isDesktop) return;
   if (event && event.button !== 0) return;
   event?.preventDefault();
   window.getSelection()?.removeAllRanges();
@@ -278,6 +285,7 @@ async function startWindowDragging(event?: MouseEvent) {
 }
 
 function startBrandDragOnHold(event: MouseEvent) {
+  if (!isDesktop) return;
   if (event.button !== 0) return;
   if (brandDragTimer !== null) window.clearTimeout(brandDragTimer);
   brandDragStarted = false;
@@ -309,6 +317,7 @@ function handleBrandMenuClick() {
 }
 
 async function toggleMaximizeWindow() {
+  if (!isDesktop) return;
   if (isChangingWindowSize) return;
   isChangingWindowSize = true;
 
@@ -331,6 +340,7 @@ async function toggleWindowControl() {
 }
 
 async function closeWindow() {
+  if (!isDesktop) return;
   try {
     await getCurrentWindow().close();
   } catch (error) {
@@ -339,6 +349,7 @@ async function closeWindow() {
 }
 
 async function quitCarteiro() {
+  if (!isDesktop) return;
   try {
     await invoke("quit_application");
   } catch {
@@ -425,8 +436,9 @@ onUnmounted(() => {
             <span>{{ t("app.settings") }}</span>
             <span class="menu-shortcut">{{ shortcut("open-settings") }}</span>
           </button>
-          <div class="dropdown-divider"></div>
+          <div v-if="isDesktop" class="dropdown-divider"></div>
           <button
+            v-if="isDesktop"
             class="dropdown-item"
             type="button"
             @click="run(quitCarteiro)"
@@ -526,6 +538,15 @@ onUnmounted(() => {
               <span class="menu-icon"><PhBookmarkSimple :size="18" /></span>
               <span>{{ t("file.saveToCollection") }}</span>
               <span class="menu-shortcut">{{ shortcut("save-to-collection") }}</span>
+            </button>
+            <button
+              class="dropdown-item"
+              type="button"
+              :disabled="!canSaveMultipleToCollection"
+              @click="run(() => emit('save-multiple-to-collection'))"
+            >
+              <span class="menu-icon"><PhFiles :size="18" /></span>
+              <span>{{ t("file.saveMultipleToCollection") }}</span>
             </button>
             <div class="dropdown-divider"></div>
             <button
@@ -1053,12 +1074,12 @@ onUnmounted(() => {
             </button>
             <button
               class="dropdown-item"
-              :class="{ selected: terminalOpen }"
+              :class="{ selected: devToolsOpen }"
               type="button"
-              @click="run(() => emit('toggle-terminal'))"
+              @click="run(() => emit('toggle-dev-tools'))"
             >
               <span class="menu-icon"><PhTerminal :size="18" /></span>
-              <span>{{ t("view.terminal") }}</span>
+              <span>{{ t("devTools.title") }}</span>
             </button>
             <div class="dropdown-submenu">
               <button
@@ -1153,6 +1174,7 @@ onUnmounted(() => {
     </div>
 
     <div
+      v-if="isDesktop"
       class="titlebar-drag-region"
       @mousedown.left="startWindowDragging"
       @dblclick.prevent.stop="toggleMaximizeWindow"
@@ -1254,7 +1276,7 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="window-controls" aria-label="Window controls">
+    <div v-if="isDesktop" class="window-controls" aria-label="Window controls">
       <button
         class="window-control window-control-minimize"
         type="button"

@@ -234,6 +234,7 @@ const es: Record<MessageKey, string> = {
   "file.save": "Guardar solicitud",
   "file.saveMultiple": "Guardar varias solicitudes en una carpeta...",
   "file.saveToCollection": "Guardar en la colección",
+  "file.saveMultipleToCollection": "Guardar todas las solicitudes no vinculadas en la colección",
   "cookies.open": "Administrador de cookies...",
   "tabs.expand": "Mostrar todas las pestañas de la solicitud",
   "layout.switchToHorizontal": "Mostrar solicitud y respuesta en paralelo",
@@ -242,6 +243,8 @@ const es: Record<MessageKey, string> = {
   "cookies.title": "Administrador de cookies",
   "cookies.subtitle":
     "Consulta y administra las cookies capturadas en respuestas HTTP.",
+  "cookies.browserNotice":
+    "El navegador administra las cookies. La aplicación no puede inspeccionarlas, añadirlas ni editarlas.",
   "cookies.add": "Añadir cookie",
   "cookies.search": "Buscar cookies",
   "cookies.domains": "Dominios de cookies",
@@ -321,6 +324,7 @@ const es: Record<MessageKey, string> = {
   "devTools.noLogs": "Aún no hay logs de scripts posteriores a la respuesta.",
   "devTools.noMatchingLogs": "Ningún log coincide con este filtro.",
   "performance.memory": "Memoria (RAM)",
+  "performance.browserNotice": "Métricas web: almacenamiento estimado de este sitio (almacenamiento local si no hay estimaciones) y tiempo desde el inicio de la página. RAM, CPU, ID del proceso y tamaños de archivos nativos solo están disponibles en escritorio.",
   "performance.cpu": "CPU",
   "performance.storageCache": "Almacenamiento / Caché",
   "performance.processId": "ID del proceso",
@@ -586,7 +590,7 @@ const es: Record<MessageKey, string> = {
   "native.menu-history": "Historial",
   "native.menu-edit": "Editar",
   "native.menu-view": "Ver",
-  "native.view-terminal": "Terminal",
+  "native.view-dev-tools": "Dev Tools",
   "native.menu-window": "Ventana",
   "native.menu-appearance": "Apariencia",
   "native.menu-language": "Idioma",
@@ -599,6 +603,7 @@ const es: Record<MessageKey, string> = {
   "native.save-multiple-requests":
     "Guardar varias solicitudes en una carpeta...",
   "native.save-to-collection": "Guardar en la colección",
+  "native.save-multiple-to-collection": "Guardar todas las solicitudes no vinculadas en la colección",
   "native.cookie-manager": "Administrador de cookies...",
   "native.new-workspace": "Nuevo workspace...",
   "native.clone-workspace-from-git": "Crear Workspace desde Git...",

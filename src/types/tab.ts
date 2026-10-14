@@ -34,6 +34,7 @@ export interface Tab {
   flowId?: string;
   environmentId?: string;
   isSettings?: boolean; // Aba de configurações gerais da aplicação
+  documentation?: { pageId: string };
   protocolConfig?: Record<string, any>;
   gitDiff?: {
     workspaceId: string;

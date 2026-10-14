@@ -1921,6 +1921,11 @@ pub fn run() {
             let cookie_manager = MenuItemBuilder::with_id("cookie-manager", "Cookie Manager...")
                 .accelerator("CmdOrCtrl+Shift+F3")
                 .build(app)?;
+            let save_multiple_to_collection = MenuItemBuilder::with_id(
+                "save-multiple-to-collection",
+                "Save All Unsaved Requests to Collection",
+            )
+            .build(app)?;
 
             let new_workspace = MenuItemBuilder::with_id("new-workspace", "New Workspace...")
                 .accelerator("CmdOrCtrl+Shift+N")
@@ -1970,6 +1975,7 @@ pub fn run() {
                     &save_request,
                     &save_multiple_requests,
                     &save_to_collection,
+                    &save_multiple_to_collection,
                     &PredefinedMenuItem::separator(app)?,
                     &cookie_manager,
                     &about_carteiro,
@@ -2099,7 +2105,7 @@ pub fn run() {
             let view_menu = SubmenuBuilder::with_id(app, "menu-view", "View")
                 .items(&[
                     &view_window_size_item,
-                    &MenuItemBuilder::with_id("view-terminal", "Terminal").build(app)?,
+                    &MenuItemBuilder::with_id("view-dev-tools", "Dev Tools").build(app)?,
                     &SubmenuBuilder::with_id(app, "menu-appearance", "Appearance")
                         .items(&[
                             &MenuItemBuilder::with_id("theme-dark", "Dark Mode default")
@@ -2221,6 +2227,7 @@ pub fn run() {
                     "save-request" => "native-menu:save-request",
                     "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",
+                    "save-multiple-to-collection" => "native-menu:save-multiple-to-collection",
                     "cookie-manager" => "native-menu:cookie-manager",
                     "open-documentation" => "native-menu:open-documentation",
                     "open-settings" => "native-menu:open-settings",
@@ -2246,7 +2253,7 @@ pub fn run() {
                     "theme-dark" => "native-menu:theme-dark",
                     "theme-light" => "native-menu:theme-light",
                     "theme-system" => "native-menu:theme-system",
-                    "view-terminal" => "native-menu:toggle-terminal",
+                    "view-dev-tools" => "native-menu:toggle-dev-tools",
                     "lang-en" => "native-menu:language-en",
                     "lang-pt-BR" => "native-menu:language-pt-BR",
                     "lang-es" => "native-menu:language-es",

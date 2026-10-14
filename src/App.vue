@@ -110,6 +110,7 @@ import { useFlowActions } from "./composables/useFlowActions";
 import FlowDeleteModal from "./components/modals/FlowDeleteModal.vue";
 import { useWorkspaceActions } from "./composables/useWorkspaceActions";
 import { useSystemMetrics } from "./composables/useSystemMetrics";
+import { isDesktopRuntime } from "./utils/httpTransport";
 import { useAppTheme } from "./composables/useAppTheme";
 import AlertModal from "./components/modals/AlertModal.vue";
 import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
@@ -167,6 +168,9 @@ const {
   handleDeleteRequest,
   openFlow,
   handleSaveTabToCollection,
+  handleSaveMultipleTabsToCollection,
+  canSaveToCollection,
+  canSaveMultipleToCollection,
   clearHistory,
   removeHistoryItem,
   history,
@@ -535,7 +539,6 @@ async function openDocumentationFileCopy(payload: {
           postRequestScript: request.postRequestScript || "",
         });
       }
-      isDocumentationOpen.value = false;
       return;
     }
 
@@ -554,7 +557,6 @@ async function openDocumentationFileCopy(payload: {
           : [],
         flows: Array.isArray(parsed.flows) ? parsed.flows : [],
       } as Workspace);
-      isDocumentationOpen.value = false;
       return;
     }
 
@@ -569,7 +571,6 @@ async function openDocumentationFileCopy(payload: {
       if (!environment) {
         throw new Error("The environment example could not be imported.");
       }
-      isDocumentationOpen.value = false;
       openEnvironmentVariables(environment.id);
       return;
     }
@@ -598,7 +599,6 @@ async function openDocumentationFileCopy(payload: {
       };
       workspace.flows = [...(workspace.flows || []), flow];
       openFlow(flow.id);
-      isDocumentationOpen.value = false;
       return;
     }
 
@@ -1174,8 +1174,6 @@ async function restorePersistedFileSessions() {
 
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
-const isDocumentationOpen = ref(false);
-const documentationInitialPageId = ref("overview");
 const isTerminalOpen = ref(false);
 const isTerminalInitialized = ref(false);
 type GitLogLevel = "trace" | "debug" | "info" | "warn" | "error" | "off";
@@ -1200,7 +1198,7 @@ function getStoredGitLogLevel(): GitLogLevel {
 }
 
 const activeBottomPanel = ref<"terminal" | "performance" | "console" | "git-output">(
-  "terminal",
+  isDesktopRuntime() ? "terminal" : "console",
 );
 const gitOutputEntries = ref<GitOutputEntry[]>([]);
 const gitLogLevel = ref<GitLogLevel>(getStoredGitLogLevel());
@@ -1230,16 +1228,6 @@ const {
 } = useResizablePanels(isPanelsHorizontal, isCompactViewport);
 const alertMessage = ref("");
 const alertTitle = ref("");
-
-function toggleBottomPanel(view: "terminal" | "performance" | "console" | "git-output") {
-  if (isTerminalOpen.value && activeBottomPanel.value === view) {
-    isTerminalOpen.value = false;
-    return;
-  }
-  activeBottomPanel.value = view;
-  isTerminalOpen.value = true;
-  isTerminalInitialized.value = true;
-}
 
 function toggleDevToolsPanel() {
   isTerminalOpen.value = !isTerminalOpen.value;
@@ -1398,6 +1386,18 @@ function openSettingsTab() {
   });
 }
 
+function openDocumentationTab(pageId?: string) {
+  const existingTab = tabs.value.find((tab) => tab.documentation);
+  if (existingTab && !pageId) {
+    activeTabId.value = existingTab.id;
+    return;
+  }
+  addNewTab({
+    name: t("docs.title"),
+    documentation: { pageId: pageId || "overview" },
+  });
+}
+
 function openEnvironmentVariables(environmentId: string) {
   const environment = globalEnvironments.value.find(
     (item) => item.id === environmentId,
@@ -1526,6 +1526,9 @@ onMounted(async () => {
         case "native-menu:save-to-collection":
           handleSaveTabToCollection(activeTabId.value);
           break;
+        case "native-menu:save-multiple-to-collection":
+          handleSaveMultipleTabsToCollection();
+          break;
         case "native-menu:new-workspace":
           isCreateWorkspaceModalOpen.value = true;
           break;
@@ -1566,12 +1569,10 @@ onMounted(async () => {
           isCookieManagerOpen.value = true;
           break;
         case "native-menu:open-documentation":
-          documentationInitialPageId.value = "overview";
-          isDocumentationOpen.value = true;
+          openDocumentationTab();
           break;
         case "native-menu:release-notes":
-          documentationInitialPageId.value = "release-notes";
-          isDocumentationOpen.value = true;
+          openDocumentationTab("release-notes");
           break;
         case "native-menu:open-settings":
           openSettingsTab();
@@ -1606,8 +1607,8 @@ onMounted(async () => {
         case "native-menu:theme-system":
           setTheme("system");
           break;
-        case "native-menu:toggle-terminal":
-          toggleBottomPanel("terminal");
+        case "native-menu:toggle-dev-tools":
+          toggleDevToolsPanel();
           break;
         case "native-menu:new-flow":
           createFlow();
@@ -1978,7 +1979,8 @@ watch(
   <div class="app-layout">
     <AppHeader
       :tab-count="tabs.length"
-      :can-save-to-collection="Boolean(activeTab && !activeTab.savedRequestId)"
+      :can-save-to-collection="canSaveToCollection"
+      :can-save-multiple-to-collection="canSaveMultipleToCollection"
       :theme-mode="themeMode"
       :workspaces="workspaces"
       :active-workspace-id="activeWorkspaceId"
@@ -2011,20 +2013,16 @@ watch(
       @save="handleSaveRequest()"
       @save-multiple="saveMultipleRequestsToFile(tabs)"
       @save-to-collection="handleSaveTabToCollection(activeTabId)"
+      @save-multiple-to-collection="handleSaveMultipleTabsToCollection"
       :current-url="activeTab?.url || ''"
-      :terminal-open="
-        isTerminalOpen && activeBottomPanel === 'terminal'
-      "
+      :dev-tools-open="isTerminalOpen"
       @cookie-manager="isCookieManagerOpen = true"
-      @documentation="isDocumentationOpen = true"
-      @release-notes="
-        documentationInitialPageId = 'release-notes';
-        isDocumentationOpen = true
-      "
+      @documentation="openDocumentationTab()"
+      @release-notes="openDocumentationTab('release-notes')"
       @settings="openSettingsTab"
       @about="openAbout"
       @set-theme="setTheme"
-      @toggle-terminal="toggleBottomPanel('terminal')"
+      @toggle-dev-tools="toggleDevToolsPanel"
       @create-workspace="isCreateWorkspaceModalOpen = true"
       @clone-workspace-from-git="openGitCloneModal"
       @select-workspace="activeWorkspaceId = $event"
@@ -2042,14 +2040,7 @@ watch(
       "
     />
 
-    <DocumentationView
-      v-if="isDocumentationOpen"
-      :initial-page-id="documentationInitialPageId"
-      @close="isDocumentationOpen = false"
-      @open-documentation-file="openDocumentationFileCopy"
-    />
-
-    <div v-else class="main-body-container">
+    <div class="main-body-container">
       <!-- No template do src/App.vue -->
       <LeftSidebar
         v-model:active-tab="leftSidebarTab"
@@ -2138,6 +2129,14 @@ watch(
               v-if="activeTab.isSettings"
               :theme-mode="themeMode"
               @set-theme="setTheme"
+            />
+
+            <DocumentationView
+              v-else-if="activeTab.documentation"
+              :key="`${activeTab.id}-documentation`"
+              :initial-page-id="activeTab.documentation.pageId"
+              @update:page-id="activeTab.documentation.pageId = $event"
+              @open-documentation-file="openDocumentationFileCopy"
             />
 
             <GitDiffTab
@@ -2309,7 +2308,7 @@ watch(
           </main>
 
           <ExportSidebar
-            v-if="!activeTab.environmentId && !activeTab.isSettings"
+            v-if="!activeTab.environmentId && !activeTab.isSettings && !activeTab.documentation"
             :tab="activeTab"
             :flow="activeFlowCode?.flow"
             :flow-requests="activeFlowCode?.requests"

@@ -79,6 +79,16 @@ const emit = defineEmits<{
 }>();
 const { t } = useI18n();
 const isDesktop = isTauri();
+const displayActiveView = computed(() =>
+  !isDesktop && props.activeView === "terminal" ? "console" : props.activeView,
+);
+watch(
+  () => props.activeView,
+  (view) => {
+    if (!isDesktop && view === "terminal") emit("select-view", "console");
+  },
+  { immediate: true },
+);
 const sessions = ref<TerminalSessionView[]>([]);
 const activeSessionId = ref<string | null>(null);
 const errorMessage = ref("");
@@ -562,11 +572,12 @@ onUnmounted(() => {
     <header class="terminal-panel__toolbar">
       <div class="terminal-panel__views" role="tablist">
         <button
+          v-if="isDesktop"
           type="button"
           role="tab"
           class="terminal-panel__view-tab"
-          :class="{ 'is-active': activeView === 'terminal' }"
-          :aria-selected="activeView === 'terminal'"
+          :class="{ 'is-active': displayActiveView === 'terminal' }"
+          :aria-selected="displayActiveView === 'terminal'"
           @click="emit('select-view', 'terminal')"
         >
           <PhTerminal :size="15" aria-hidden="true" />
@@ -576,8 +587,8 @@ onUnmounted(() => {
           type="button"
           role="tab"
           class="terminal-panel__view-tab"
-          :class="{ 'is-active': activeView === 'performance' }"
-          :aria-selected="activeView === 'performance'"
+          :class="{ 'is-active': displayActiveView === 'performance' }"
+          :aria-selected="displayActiveView === 'performance'"
           @click="emit('select-view', 'performance')"
         >
           <PhGauge :size="15" aria-hidden="true" />
@@ -587,8 +598,8 @@ onUnmounted(() => {
           type="button"
           role="tab"
           class="terminal-panel__view-tab"
-          :class="{ 'is-active': activeView === 'console' }"
-          :aria-selected="activeView === 'console'"
+          :class="{ 'is-active': displayActiveView === 'console' }"
+          :aria-selected="displayActiveView === 'console'"
           @click="emit('select-view', 'console')"
         >
           <PhTerminal :size="15" aria-hidden="true" />
@@ -604,8 +615,8 @@ onUnmounted(() => {
           type="button"
           role="tab"
           class="terminal-panel__view-tab"
-          :class="{ 'is-active': activeView === 'git-output' }"
-          :aria-selected="activeView === 'git-output'"
+          :class="{ 'is-active': displayActiveView === 'git-output' }"
+          :aria-selected="displayActiveView === 'git-output'"
           @click="emit('select-view', 'git-output')"
         >
           <PhGitBranch :size="15" aria-hidden="true" />
@@ -628,7 +639,7 @@ onUnmounted(() => {
 
     <div
       class="terminal-panel__terminal-view"
-      v-show="activeView === 'terminal'"
+      v-show="displayActiveView === 'terminal'"
     >
       <div class="terminal-panel__sessions-toolbar">
         <div
@@ -748,7 +759,10 @@ onUnmounted(() => {
       v-if="activeView === 'performance'"
       class="terminal-panel__viewport terminal-panel__performance"
     >
-      <article class="terminal-panel__metric">
+      <p v-if="!isDesktop" class="terminal-panel__performance-notice">
+        {{ t("performance.browserNotice") }}
+      </p>
+      <article v-if="isDesktop" class="terminal-panel__metric">
         <PhMemory :size="20" aria-hidden="true" />
         <div>
           <h3>{{ t("performance.memory") }}</h3>
@@ -761,7 +775,7 @@ onUnmounted(() => {
           </p>
         </div>
       </article>
-      <article class="terminal-panel__metric">
+      <article v-if="isDesktop" class="terminal-panel__metric">
         <PhCpu :size="20" aria-hidden="true" />
         <div>
           <h3>{{ t("performance.cpu") }}</h3>
@@ -777,7 +791,7 @@ onUnmounted(() => {
           </p>
         </div>
       </article>
-      <article class="terminal-panel__metric">
+      <article v-if="isDesktop" class="terminal-panel__metric">
         <PhGauge :size="20" aria-hidden="true" />
         <div>
           <h3>{{ t("performance.processId") }}</h3>
@@ -792,7 +806,7 @@ onUnmounted(() => {
         </div>
       </article>
       <article
-        v-if="openFilesSize !== null"
+        v-if="isDesktop && openFilesSize !== null"
         class="terminal-panel__metric"
       >
         <PhFiles :size="20" aria-hidden="true" />

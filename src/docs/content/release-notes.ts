@@ -4,9 +4,30 @@ const page: DocumentationPage = {
   id: "release-notes",
   title: "Release notes",
   category: "Reference",
-  summary: "Accumulated release highlights through version 1.1.0.",
-  keywords: ["release", "version", "updates", "changelog", "1.1.0"],
+  summary: "Accumulated release highlights through version 1.2.0, including the initial web edition.",
+  keywords: ["release", "version", "updates", "changelog", "1.2.0", "web"],
   sections: [
+    {
+      title: "Version 1.2.0 — October 14, 2026",
+      paragraphs: [
+        "Changes after commit 3272edf. The web edition is an initial release, not full desktop feature parity. Hosting serves static files only: requests and credentials go directly from the user's browser to the target, without a Carteiro API proxy.",
+      ],
+      bullets: [
+        "Added a shared HTTP adapter: native Rust on desktop and Fetch in the browser, used by HTTP requests and HTTP/GraphQL Flow steps, with timeout, response-size limits, binary detection and base64 responses.",
+        "Browser cookies use credentials: include and remain subject to CORS, SameSite and third-party-cookie policies. The web Cookie Manager displays a notice without editing; Set-Cookie cannot be inspected. Native cookie handling is preserved.",
+        "Explicitly reject browser-incompatible headers, Digest authentication, proxy/certificate profiles, disabled SSL verification and forced HTTP/1.1. Browser-managed generated headers are not set manually; browser access errors explain CORS restrictions.",
+        "Added Carteiro page title and favicon, Documentation and Release Notes in the web menu, and hid native window controls, Quit and its divider in the browser.",
+        "Documentation now opens in a single DOC tab with a localized, non-renamable title. Reopening focuses the existing tab; Release Notes selects its topic in that same tab. Documentation cannot be duplicated, exported as a request or added to Collection.",
+        "View → Dev Tools now toggles the integrated panel in both the app header and native Tauri menu, keeping the selected tab. Web shows logs instead of a shell and Performance displays site storage/cache and page runtime, hiding desktop-only RAM, CPU, PID and native file sizes.",
+        "Added Save All Unsaved Requests to Collection in desktop and web menus: saves unlinked request tabs to the active Workspace root without duplicates, skips Flows and auxiliary tabs, and preserves protocol settings with unique IDs. Desktop folder export remains separate; corrected its Portuguese label and root request creation click.",
+        "Expanded desktop Git with repository/file history tabs, branch/author/text filters, commit details, grouped changed files, statistics and historical diffs; multi-select stage/unstage and menus for commit/amend/sync, branches, remotes, stash and tags.",
+        "Added Git Output in Dev Tools with log levels, filtering, clearing and automatic scrolling; branch status in the status bar and improved navigation between Git files, history and diffs.",
+        "Improved Linux responsive headers and macOS hold-to-drag behavior on the logo, fixed Vue optional-property/key issues and platform-specific Rust warnings, and synchronized environment deletion with Workspaces.",
+        "Extracted panel resizing into a composable, lazy-loaded heavy components and locales, reduced the initial bundle below Vite's chunk warning threshold, removed unused code/styles/assets and the unused opener dependency/permission, and updated the source tree.",
+        "Added VS Code launches for web, desktop and both together on separate ports (5173 and 1420). Web folder/file adapters, import/export fallbacks and GitHub/GitLab browser Git remain pending. gRPC is desktop-only; web Flows report that restriction. Realtime panels depend on browser and target transport support.",
+        "Fixed a Flow HTTP transport name collision that caused recursive dispatch. Updated npm, Tauri and Cargo version metadata, About, documentation and desktop generated User-Agent to 1.2.0; the browser controls its own User-Agent.",
+      ],
+    },
     {
       title: "Version 1.1.0 — October 14, 2026",
       bullets: [

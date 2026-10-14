@@ -389,7 +389,7 @@ watch(
         <button
           class="action-btn"
           :title="t('collection.newRequest')"
-          @click="handleCreateRootRequest"
+          @click="handleCreateRootRequest()"
         >
           <span class="linha-alinhada">
             <PhLightning :size="18" weight="regular"></PhLightning>

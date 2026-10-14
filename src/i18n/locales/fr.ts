@@ -236,6 +236,7 @@ const fr: Record<MessageKey, string> = {
   "file.save": "Enregistrer la requête",
   "file.saveMultiple": "Enregistrer plusieurs requêtes dans un dossier...",
   "file.saveToCollection": "Enregistrer dans la collection",
+  "file.saveMultipleToCollection": "Enregistrer toutes les requêtes non liées dans la collection",
   "cookies.open": "Gestionnaire de cookies...",
   "tabs.expand": "Afficher tous les onglets de la requête",
   "layout.switchToHorizontal": "Afficher la requête et la réponse côte à côte",
@@ -244,6 +245,8 @@ const fr: Record<MessageKey, string> = {
   "cookies.title": "Gestionnaire de cookies",
   "cookies.subtitle":
     "Consultez et gérez les cookies capturés dans les réponses HTTP.",
+  "cookies.browserNotice":
+    "Les cookies sont gérés par votre navigateur. L’application ne peut ni les consulter, ni les ajouter, ni les modifier.",
   "cookies.add": "Ajouter un cookie",
   "cookies.search": "Rechercher des cookies",
   "cookies.domains": "Domaines des cookies",
@@ -323,6 +326,7 @@ const fr: Record<MessageKey, string> = {
   "devTools.noLogs": "Aucun journal de script après-réponse pour le moment.",
   "devTools.noMatchingLogs": "Aucun journal ne correspond à ce filtre.",
   "performance.memory": "Mémoire (RAM)",
+  "performance.browserNotice": "Métriques web : stockage estimé de ce site (stockage local si les estimations sont indisponibles) et durée depuis le démarrage de la page. RAM, CPU, identifiant du processus et tailles des fichiers natifs sont réservés à la version de bureau.",
   "performance.cpu": "CPU",
   "performance.storageCache": "Stockage / Cache",
   "performance.processId": "ID du processus",
@@ -591,7 +595,7 @@ const fr: Record<MessageKey, string> = {
   "native.menu-history": "Historique",
   "native.menu-edit": "Édition",
   "native.menu-view": "Affichage",
-  "native.view-terminal": "Terminal",
+  "native.view-dev-tools": "Dev Tools",
   "native.menu-window": "Fenêtre",
   "native.menu-appearance": "Apparence",
   "native.menu-language": "Langue",
@@ -604,6 +608,7 @@ const fr: Record<MessageKey, string> = {
   "native.save-multiple-requests":
     "Enregistrer plusieurs requêtes dans un dossier...",
   "native.save-to-collection": "Enregistrer dans la collection",
+  "native.save-multiple-to-collection": "Enregistrer toutes les requêtes non liées dans la collection",
   "native.cookie-manager": "Gestionnaire de cookies...",
   "native.new-workspace": "Nouveau workspace...",
   "native.clone-workspace-from-git": "Créer un workspace depuis Git...",

@@ -2,6 +2,7 @@
 import { ref, computed, watch, type Ref } from "vue";
 import type { Tab } from "../types/tab";
 import type { ProtocolType } from "../types/protocol";
+import { useI18n } from "../i18n";
 
 const TABS_STORAGE_KEY = "carteiro_open_tabs";
 
@@ -88,6 +89,7 @@ function loadPersistedTabs(): { tabs: Tab[]; activeTabId: string } | null {
 }
 
 export function useTabs() {
+  const { t } = useI18n();
   const persistedState = loadPersistedTabs();
 
   const tabs = ref<Tab[]>(persistedState ? persistedState.tabs : []);
@@ -116,6 +118,14 @@ export function useTabs() {
   );
 
   function addNewTab(overrides?: Partial<Tab>) {
+    if (overrides?.documentation) {
+      const existingTab = tabs.value.find((tab) => tab.documentation);
+      if (existingTab) {
+        existingTab.documentation = { ...overrides.documentation };
+        activeTabId.value = existingTab.id;
+        return existingTab;
+      }
+    }
     // Se for uma requisição da collection já aberta, foca nela em vez de duplicar
     if (overrides?.savedRequestId) {
       const existingTab = tabs.value.find(
@@ -249,6 +259,7 @@ export function useTabs() {
   }
 
   function getTabLabel(tab: Tab): string {
+    if (tab.documentation) return t("docs.title");
     if (tab.name && tab.name !== "New Request") return tab.name;
     if (!tab.url) return "New Request";
     try {
@@ -264,12 +275,12 @@ export function useTabs() {
 
   function renameTab(id: string, name: string) {
     const tab = tabs.value.find((t) => t.id === id);
-    if (tab) tab.name = name;
+    if (tab && !tab.documentation) tab.name = name;
   }
 
   function duplicateTab(id: string) {
     const tab = tabs.value.find((t) => t.id === id);
-    if (!tab) return;
+    if (!tab || tab.documentation) return;
     const duplicated: Tab = {
       ...JSON.parse(JSON.stringify(tab)),
       id: `tab-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
