@@ -1354,6 +1354,44 @@ function selectEnvironment(environmentId: string) {
   activeEnvId.value = environmentId;
 }
 
+async function deleteEnvironmentAndSyncWorkspaces(environmentId: string) {
+  const linkedWorkspaces = workspaces.value.filter((workspace) =>
+    workspace.environments.some((environment) => environment.id === environmentId),
+  );
+  for (const workspace of linkedWorkspaces) {
+    workspace.environments = workspace.environments.filter(
+      (environment) => environment.id !== environmentId,
+    );
+    if (workspace.activeEnvId === environmentId) {
+      workspace.activeEnvId = workspace.environments[0]?.id ?? null;
+    }
+  }
+
+  tabs.value
+    .filter((tab) => tab.environmentId === environmentId)
+    .forEach((tab) => closeTab(tab.id));
+  deleteEnvironment(environmentId);
+
+  const failedWorkspaces: string[] = [];
+  for (const workspace of linkedWorkspaces) {
+    if (!workspace.projectPath || !workspace.projectInitialized) continue;
+    try {
+      await syncWorkspaceProject(workspace);
+    } catch (error) {
+      failedWorkspaces.push(workspace.name);
+      console.error(
+        `Environment "${environmentId}" was removed from memory, but workspace "${workspace.name}" could not be synchronized.`,
+        error,
+      );
+    }
+  }
+  if (failedWorkspaces.length) {
+    alert(
+      `The environment was removed from Carteiro, but its Git workspace files could not be updated: ${failedWorkspaces.join(", ")}.`,
+    );
+  }
+}
+
 function changeEnvironment(step: 1 | -1) {
   cycleEnvironment(step);
 }
@@ -2229,7 +2267,7 @@ watch(
     />
 
     <!-- Insira este bloco logo antes do último </div> do template principal -->
-    <EnvironmentModals />
+    <EnvironmentModals @delete-environment="deleteEnvironmentAndSyncWorkspaces" />
 
     <AboutModal :is-open="isAboutOpen" @close="isAboutOpen = false" />
     <CookieManagerModal

@@ -773,7 +773,7 @@ onUnmounted(() => {
             <button
               class="dropdown-item delete-workspace-item"
               type="button"
-              :disabled="environments.length <= 1"
+              :disabled="!environments.some((env) => env.id === activeEnvId)"
               @click="run(() => emit('delete-active-env'))"
             >
               <span class="menu-icon"
@@ -786,7 +786,7 @@ onUnmounted(() => {
               <button
                 class="dropdown-submenu-toggle delete-workspace-item"
                 type="button"
-                :disabled="environments.length <= 1"
+                :disabled="environments.length === 0"
                 :aria-expanded="openEnvSubmenu === 'delete'"
                 @click.stop="toggleEnvSubmenu('delete')"
               >

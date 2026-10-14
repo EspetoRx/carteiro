@@ -1,7 +1,6 @@
 <!-- src/components/environments/EnvironmentSelector.vue -->
 <script setup lang="ts">
 import type { Environment } from "../../../types/sidebar";
-import { useEnvironments } from "../../../composables/useEnvironments";
 import { useEnvironmentActions } from "../../../composables/useEnvironmentActions";
 import { PhDownloadSimple, PhX } from "@phosphor-icons/vue";
 
@@ -14,7 +13,6 @@ const emit = defineEmits<{
   (e: "select-env", id: string): void;
 }>();
 
-const { deleteEnvironment } = useEnvironments();
 const { openModal } = useEnvironmentActions();
 
 function handleExport() {
@@ -48,7 +46,7 @@ function handleExport() {
       v-if="activeEnvId"
       class="delete-env-btn"
       title="Delete Environment"
-      @click="deleteEnvironment(activeEnvId)"
+      @click="openModal('delete', activeEnvId)"
     >
       <PhX :size="14" weight="bold" aria-hidden="true" />
     </button>

@@ -457,6 +457,42 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
   color: white;
 }
 
+.platform-linux .header-right {
+  min-width: 0;
+}
+
+.platform-linux .header-right > .workspace-selector-menu {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: clamp(112px, 18vw, 240px);
+}
+
+.platform-linux .workspace-selector-menu .real-action-button {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.platform-linux .workspace-selector-menu .linha-alinhada-2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.platform-linux .workspace-selector-menu .ws-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.platform-linux .window-controls {
+  z-index: 1;
+  flex: 0 0 auto;
+  margin-left: 8px;
+}
+
 .platform-macos .window-controls {
   order: -1;
   gap: 8px;

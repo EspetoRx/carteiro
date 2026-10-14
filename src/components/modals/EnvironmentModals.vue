@@ -17,12 +17,14 @@ const {
   activeEnvId,
   addEnvironment,
   importEnvironment,
-  deleteEnvironment,
   addVariableToEnvironment,
 } = useEnvironments();
 const { exportEnvironmentToFile } = useFileOperations();
 const { modalKind, lockedEnvId, pendingImport, pendingImportFile, closeModal } =
   useEnvironmentActions();
+const emit = defineEmits<{
+  (event: "delete-environment", id: string): void;
+}>();
 
 const envName = ref("");
 const varKey = ref("");
@@ -133,7 +135,7 @@ async function confirm() {
       if (targetEnv.value) await exportEnvironmentToFile(targetEnv.value);
       break;
     case "delete":
-      deleteEnvironment(targetEnvId.value);
+      emit("delete-environment", targetEnvId.value);
       break;
   }
   closeModal();
