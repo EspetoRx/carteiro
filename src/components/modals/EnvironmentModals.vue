@@ -8,6 +8,7 @@ import {
 } from "../../composables/useEnvironmentActions";
 import { useFileOperations } from "../../composables/useFileOperations";
 import { useI18n } from "../../i18n";
+import BaseModal from "./BaseModal.vue";
 
 const { t } = useI18n();
 
@@ -16,12 +17,14 @@ const {
   activeEnvId,
   addEnvironment,
   importEnvironment,
-  deleteEnvironment,
   addVariableToEnvironment,
 } = useEnvironments();
 const { exportEnvironmentToFile } = useFileOperations();
 const { modalKind, lockedEnvId, pendingImport, pendingImportFile, closeModal } =
   useEnvironmentActions();
+const emit = defineEmits<{
+  (event: "delete-environment", id: string): void;
+}>();
 
 const envName = ref("");
 const varKey = ref("");
@@ -64,6 +67,16 @@ const title = computed(
       "import-rename": t("modal.renameEnvironment"),
     })[modalKind.value ?? "create"],
 );
+
+const description = computed(() => {
+  if (modalKind.value === "import-rename") {
+    return t("modal.importConflict", { name: pendingImport.value?.name ?? "" });
+  }
+  if (modalKind.value === "delete" && targetEnv.value) {
+    return t("modal.deleteEnvironmentMessage", { name: targetEnv.value.name });
+  }
+  return undefined;
+});
 
 const confirmLabel = computed(
   () =>
@@ -122,7 +135,7 @@ async function confirm() {
       if (targetEnv.value) await exportEnvironmentToFile(targetEnv.value);
       break;
     case "delete":
-      deleteEnvironment(targetEnvId.value);
+      emit("delete-environment", targetEnvId.value);
       break;
   }
   closeModal();
@@ -130,83 +143,74 @@ async function confirm() {
 </script>
 
 <template>
-  <div v-if="modalKind" class="save-choice-overlay" @click="closeModal">
-    <div class="save-choice-modal" @click.stop>
-      <div class="save-choice-header">
-        <h3>{{ title }}</h3>
-        <p v-if="modalKind === 'import-rename'">
-          {{ t("modal.importConflict", { name: pendingImport?.name ?? "" }) }}
-        </p>
-        <p v-if="modalKind === 'delete' && targetEnv">
-          {{ t("modal.deleteEnvironmentMessage", { name: targetEnv.name }) }}
-        </p>
-      </div>
+  <BaseModal
+    :open="Boolean(modalKind)"
+    :title="title"
+    :description="description"
+    @close="closeModal"
+  >
+    <div class="env-modal-body">
+      <template v-if="modalKind === 'create' || modalKind === 'import-rename'">
+        <input
+          v-model="envName"
+          class="env-modal-input"
+          type="text"
+          :placeholder="t('modal.envNamePlaceholder')"
+          autofocus
+          @keyup.enter="confirm"
+        />
+        <span v-if="isDuplicateName" class="env-modal-error">
+          {{ t("modal.envDuplicate") }}
+        </span>
+      </template>
 
-      <div class="env-modal-body">
-        <template
-          v-if="modalKind === 'create' || modalKind === 'import-rename'"
-        >
+      <template v-else>
+        <template v-if="modalKind === 'add-variable'">
           <input
-            v-model="envName"
+            v-model="varKey"
             class="env-modal-input"
             type="text"
-            :placeholder="t('modal.envNamePlaceholder')"
+            :placeholder="t('modal.keyPlaceholder')"
             autofocus
             @keyup.enter="confirm"
           />
-          <span v-if="isDuplicateName" class="env-modal-error">
-            {{ t("modal.envDuplicate") }}
-          </span>
+          <input
+            v-model="varValue"
+            class="env-modal-input"
+            type="text"
+            :placeholder="t('modal.valuePlaceholder')"
+            @keyup.enter="confirm"
+          />
         </template>
 
-        <template v-else>
-          <template v-if="modalKind === 'add-variable'">
-            <input
-              v-model="varKey"
-              class="env-modal-input"
-              type="text"
-              :placeholder="t('modal.keyPlaceholder')"
-              autofocus
-              @keyup.enter="confirm"
-            />
-            <input
-              v-model="varValue"
-              class="env-modal-input"
-              type="text"
-              :placeholder="t('modal.valuePlaceholder')"
-              @keyup.enter="confirm"
-            />
-          </template>
-
-          <label v-if="!lockedEnvId" class="env-modal-label">
-            {{ t("modal.environment") }}
-            <select
-              v-model="targetEnvId"
-              class="env-modal-input env-modal-input-select"
-            >
-              <option v-for="env in environments" :key="env.id" :value="env.id">
-                {{ env.name }}
-              </option>
-            </select>
-          </label>
-        </template>
-      </div>
-
-      <div class="save-choice-actions">
-        <button class="save-choice-secondary" @click="closeModal">
-          {{ t("common.cancel") }}
-        </button>
-        <button
-          class="save-choice-primary"
-          :class="{ 'env-modal-danger': modalKind === 'delete' }"
-          :disabled="!canConfirm"
-          @click="confirm"
-        >
-          {{ confirmLabel }}
-        </button>
-      </div>
+        <label v-if="!lockedEnvId" class="env-modal-label">
+          {{ t("modal.environment") }}
+          <select
+            v-model="targetEnvId"
+            class="env-modal-input env-modal-input-select"
+          >
+            <option v-for="env in environments" :key="env.id" :value="env.id">
+              {{ env.name }}
+            </option>
+          </select>
+        </label>
+      </template>
     </div>
-  </div>
+
+    <template #actions>
+      <button class="save-choice-secondary" @click="closeModal">
+        {{ t("common.cancel") }}
+      </button>
+      <button
+        class="save-choice-primary"
+        :class="{ 'env-modal-danger': modalKind === 'delete' }"
+        :disabled="!canConfirm"
+        @click="confirm"
+      >
+        {{ confirmLabel }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <style scoped>

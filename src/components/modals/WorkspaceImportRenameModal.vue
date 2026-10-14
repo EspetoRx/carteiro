@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
+import BaseModal from "./BaseModal.vue";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -87,71 +88,69 @@ function confirm() {
 </script>
 
 <template>
-  <div v-if="isOpen" class="save-choice-overlay" @click="emit('close')">
-    <div class="save-choice-modal" @click.stop>
-      <div class="save-choice-header">
-        <h3>{{ t("modal.renameBeforeImport") }}</h3>
-        <p>{{ t("modal.workspaceImportConflict") }}</p>
-      </div>
+  <BaseModal
+    :open="isOpen"
+    :title="t('modal.renameBeforeImport')"
+    :description="t('modal.workspaceImportConflict')"
+    @close="emit('close')"
+  >
+    <div class="import-rename-body">
+      <label v-if="workspaceNameConflict" class="import-rename-field">
+        <span>{{ t("modal.workspaceNameLabel") }}</span>
+        <input
+          v-model="renamedWorkspaceName"
+          class="import-rename-input"
+          type="text"
+          autofocus
+          @keyup.enter="confirm"
+          @keyup.esc="emit('close')"
+        />
+        <span v-if="isWorkspaceNameDuplicate" class="import-rename-error">
+          {{ t("modal.workspaceDuplicate") }}
+        </span>
+      </label>
 
-      <div class="import-rename-body">
-        <label v-if="workspaceNameConflict" class="import-rename-field">
-          <span>{{ t("modal.workspaceNameLabel") }}</span>
-          <input
-            v-model="renamedWorkspaceName"
-            class="import-rename-input"
-            type="text"
-            autofocus
-            @keyup.enter="confirm"
-            @keyup.esc="emit('close')"
-          />
-          <span v-if="isWorkspaceNameDuplicate" class="import-rename-error">
-            {{ t("modal.workspaceDuplicate") }}
-          </span>
-        </label>
-
-        <label
-          v-for="{ index } in conflictingEnvironments"
-          :key="index"
-          class="import-rename-field"
+      <label
+        v-for="{ index } in conflictingEnvironments"
+        :key="index"
+        class="import-rename-field"
+      >
+        <span>
+          {{
+            t("modal.environmentNameLabel", {
+              name: environmentNames[index],
+            })
+          }}
+        </span>
+        <input
+          v-model="renamedEnvironmentNames[index]"
+          class="import-rename-input"
+          type="text"
+          @keyup.enter="confirm"
+          @keyup.esc="emit('close')"
+        />
+        <span
+          v-if="isEnvironmentNameDuplicate(index)"
+          class="import-rename-error"
         >
-          <span>
-            {{
-              t("modal.environmentNameLabel", {
-                name: environmentNames[index],
-              })
-            }}
-          </span>
-          <input
-            v-model="renamedEnvironmentNames[index]"
-            class="import-rename-input"
-            type="text"
-            @keyup.enter="confirm"
-            @keyup.esc="emit('close')"
-          />
-          <span
-            v-if="isEnvironmentNameDuplicate(index)"
-            class="import-rename-error"
-          >
-            {{ t("modal.envDuplicate") }}
-          </span>
-        </label>
-      </div>
-
-      <div class="save-choice-actions">
-        <button class="save-choice-secondary" @click="emit('close')">
-          {{ t("common.cancel") }}
-        </button>
-        <button
-          class="save-choice-primary"
-          :disabled="!canConfirm"
-          @click="confirm"
-        >
-          {{ t("common.import") }}
-        </button>
-      </div>
+          {{ t("modal.envDuplicate") }}
+        </span>
+      </label>
     </div>
-  </div>
+
+    <template #actions>
+      <button class="save-choice-secondary" @click="emit('close')">
+        {{ t("common.cancel") }}
+      </button>
+      <button
+        class="save-choice-primary"
+        :disabled="!canConfirm"
+        @click="confirm"
+      >
+        {{ t("common.import") }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <style scoped>

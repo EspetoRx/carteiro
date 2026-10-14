@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, onUnmounted } from "vue";
 import type { Tab } from "../../types/tab";
-import type { ProtocolMessage, ConnectionStatus } from "../../types/protocol";
+import type {
+  ProtocolMessage,
+  ConnectionStatus,
+  SocketIoClientVersion,
+} from "../../types/protocol";
 import UrlInput from "../common/UrlInput.vue";
+import { useEnvironmentHighlighting } from "../../composables/useEnvironmentHighlighting";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
+import { useI18n } from "../../i18n";
 import {
   PhPlugsConnected,
   PhPaperPlaneTilt,
@@ -17,13 +24,33 @@ const props = defineProps<{
   tab: Tab;
   envVariables?: Record<string, string>;
 }>();
+const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 
+const { t } = useI18n();
 const ws = ref<WebSocket | null>(null);
 const status = ref<ConnectionStatus>("disconnected");
 const messages = ref<ProtocolMessage[]>([]);
 const emitEvent = ref(props.tab.protocolConfig?.event || "chat message");
 const messageToSend = ref(props.tab.protocolConfig?.message || "Hello from Carteiro!");
+const clientVersion = ref<SocketIoClientVersion>(
+  normalizeClientVersion(props.tab.protocolConfig?.clientVersion),
+);
 const filterText = ref("");
+
+function normalizeClientVersion(value: unknown): SocketIoClientVersion {
+  return value === "v2" || value === "2"
+    ? "v2"
+    : value === "v3" || value === "3"
+      ? "v3"
+      : "v4";
+}
+
+function saveClientVersion(value: SocketIoClientVersion) {
+  clientVersion.value = value;
+  if (!props.tab.protocolConfig) props.tab.protocolConfig = {};
+  props.tab.protocolConfig.clientVersion = value;
+}
 
 function resolveUrl(url: string): string {
   if (!props.envVariables) return url;
@@ -35,25 +62,50 @@ function resolveUrl(url: string): string {
   return resolved;
 }
 
+function buildSocketIoUrl(input: string): string {
+  const url = new URL(input);
+  if (url.protocol === "http:") {
+    url.protocol = "ws:";
+  } else if (url.protocol === "https:") {
+    url.protocol = "wss:";
+  } else if (url.protocol !== "ws:" && url.protocol !== "wss:") {
+    throw new Error("Use an http(s):// or ws(s):// URL.");
+  }
+
+  if (!/\/socket\.io(?:\/|$)/i.test(url.pathname)) {
+    url.pathname = `${url.pathname.replace(/\/$/, "")}/socket.io/`;
+  } else if (!url.pathname.endsWith("/")) {
+    url.pathname += "/";
+  }
+
+  url.searchParams.set("EIO", clientVersion.value === "v2" ? "3" : "4");
+  url.searchParams.set("transport", "websocket");
+  url.searchParams.delete("sid");
+  return url.toString();
+}
+
 function connect() {
   if (status.value === "connected" || status.value === "connecting") {
     disconnect();
     return;
   }
 
-  let targetUrl = resolveUrl(props.tab.url.trim());
-  if (!targetUrl) return;
-
-  // Normaliza URL para WebSocket do Socket.IO (EIO=4&transport=websocket)
-  if (targetUrl.startsWith("http://")) {
-    targetUrl = targetUrl.replace("http://", "ws://");
-  } else if (targetUrl.startsWith("https://")) {
-    targetUrl = targetUrl.replace("https://", "wss://");
+  const inputUrl = resolveUrl(props.tab.url.trim());
+  if (!inputUrl) {
+    addMessage("system", "Enter a Socket.IO server URL before connecting.");
+    return;
   }
 
-  if (!targetUrl.includes("/socket.io/")) {
-    const delimiter = targetUrl.includes("?") ? "&" : "?";
-    targetUrl = `${targetUrl.replace(/\/$/, "")}/socket.io/${delimiter}EIO=4&transport=websocket`;
+  let targetUrl: string;
+  try {
+    targetUrl = buildSocketIoUrl(inputUrl);
+  } catch (err) {
+    status.value = "error";
+    addMessage(
+      "system",
+      `Invalid Socket.IO URL: ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return;
   }
 
   status.value = "connecting";
@@ -64,16 +116,31 @@ function connect() {
     ws.value = socket;
 
     socket.onopen = () => {
-      status.value = "connected";
-      addMessage("system", "Connected to Socket.IO server.");
+      addMessage("system", "WebSocket transport open; waiting for Engine.IO handshake.");
     };
 
     socket.onmessage = (event) => {
-      const raw = typeof event.data === "string" ? event.data : "";
+      if (typeof event.data !== "string") {
+        addMessage(
+          "in",
+          event.data instanceof Blob
+            ? `[Binary message: ${event.data.size} bytes]`
+            : `[Binary message: ${event.data.byteLength} bytes]`,
+        );
+        return;
+      }
+      const raw = event.data;
       
       // Handle Engine.io ping/pong
       if (raw === "2") {
         socket.send("3"); // Pong
+        return;
+      }
+      if (raw.startsWith("2")) {
+        socket.send(`3${raw.slice(1)}`);
+        return;
+      }
+      if (raw.startsWith("3") || raw === "6") {
         return;
       }
       if (raw.startsWith("0")) {
@@ -83,7 +150,26 @@ function connect() {
         return;
       }
       if (raw.startsWith("40")) {
+        status.value = "connected";
         addMessage("system", "Socket.IO Namespace connected.");
+        return;
+      }
+      if (raw.startsWith("44")) {
+        status.value = "error";
+        addMessage("system", `Socket.IO namespace rejected: ${raw.slice(2)}`);
+        socket.close();
+        return;
+      }
+      if (raw.startsWith("41")) {
+        status.value = "disconnected";
+        addMessage("system", "Socket.IO namespace disconnected.");
+        socket.close();
+        return;
+      }
+      if (raw.startsWith("1")) {
+        status.value = "disconnected";
+        addMessage("system", "Engine.IO server closed the connection.");
+        socket.close();
         return;
       }
 
@@ -105,12 +191,26 @@ function connect() {
     socket.onerror = (err) => {
       console.error("Socket.IO error:", err);
       status.value = "error";
-      addMessage("system", "Connection error.");
+      addMessage(
+        "system",
+        `Socket.IO transport error with Engine.IO ${clientVersion.value === "v2" ? "3" : "4"}. Check the URL, server compatibility, and connection requirements.`,
+      );
     };
 
     socket.onclose = (event) => {
-      status.value = "disconnected";
-      addMessage("system", `Disconnected (Code: ${event.code})`);
+      const didNotConnect = status.value === "connecting";
+      const failed = status.value === "error" || didNotConnect;
+      if (failed) status.value = "error";
+      else status.value = "disconnected";
+
+      if (didNotConnect) {
+        addMessage(
+          "system",
+          `Socket.IO connection closed before namespace connection (Code: ${event.code}). Check that the server supports Engine.IO ${clientVersion.value === "v2" ? "3" : "4"}.`,
+        );
+      } else if (!failed) {
+        addMessage("system", `Disconnected (Code: ${event.code})`);
+      }
       ws.value = null;
     };
   } catch (err: any) {
@@ -179,6 +279,24 @@ onUnmounted(() => {
   <div class="protocol-panel">
     <div class="protocol-bar">
       <div class="protocol-badge sio">SIO</div>
+      <label class="socketio-version-control">
+        <span>{{ t("socketio.clientVersion") }}</span>
+        <select
+          :value="clientVersion"
+          :aria-label="t('socketio.clientVersion')"
+          :disabled="status === 'connected' || status === 'connecting'"
+          @change="
+            saveClientVersion(
+              ($event.target as HTMLSelectElement)
+                .value as SocketIoClientVersion,
+            )
+          "
+        >
+          <option value="v2">v2</option>
+          <option value="v3">v3</option>
+          <option value="v4">v4</option>
+        </select>
+      </label>
       <UrlInput
         v-model="tab.url"
         :variables="envVariables"
@@ -205,7 +323,6 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- Event bar -->
     <div class="protocol-sub-bar">
       <span>Event name:</span>
       <input
@@ -233,9 +350,11 @@ onUnmounted(() => {
         </div>
         <div class="composer-editor">
           <VueMonacoEditor
+            @mount="highlightEditor"
             v-model:value="messageToSend"
             language="json"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               minimap: { enabled: false },
               fontSize: 12,
@@ -299,4 +418,31 @@ onUnmounted(() => {
 
 <style scoped>
 @import "../../styles/protocols/protocol-panel.css";
+
+.socketio-version-control {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.socketio-version-control select {
+  box-sizing: border-box;
+  min-width: 58px;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-input, var(--bg-main));
+  color: var(--text-main);
+  font-size: 12px;
+}
+
+.socketio-version-control select:disabled {
+  opacity: 0.65;
+}
+
 </style>

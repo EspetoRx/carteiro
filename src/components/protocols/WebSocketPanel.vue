@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from "vue";
+import { ref, watch, onUnmounted } from "vue";
 import type { Tab } from "../../types/tab";
 import type { ProtocolMessage, ConnectionStatus } from "../../types/protocol";
 import UrlInput from "../common/UrlInput.vue";
+import { useEnvironmentHighlighting } from "../../composables/useEnvironmentHighlighting";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import {
   PhPlugsConnected,
@@ -17,12 +19,19 @@ const props = defineProps<{
   tab: Tab;
   envVariables?: Record<string, string>;
 }>();
+const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 
 const ws = ref<WebSocket | null>(null);
 const status = ref<ConnectionStatus>("disconnected");
 const messages = ref<ProtocolMessage[]>([]);
-const messageToSend = ref("");
+const messageToSend = ref(props.tab.protocolConfig?.message || "");
 const filterText = ref("");
+
+watch(messageToSend, (message) => {
+  props.tab.protocolConfig ??= {};
+  props.tab.protocolConfig.message = message;
+});
 
 function resolveUrl(url: string): string {
   if (!props.envVariables) return url;
@@ -166,9 +175,11 @@ onUnmounted(() => {
         </div>
         <div class="composer-editor">
           <VueMonacoEditor
+            @mount="highlightEditor"
             v-model:value="messageToSend"
             language="json"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               minimap: { enabled: false },
               fontSize: 12,

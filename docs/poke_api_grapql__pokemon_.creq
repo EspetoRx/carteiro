@@ -1,18 +1,23 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-13T02:33:47.396Z",
-  "name": "New Request",
+  "name": "Pokemon - First ten Pokemon",
   "request": {
-    "name": "New Request",
-    "method": "GET",
-    "protocol": "socketio",
-    "url": "",
+    "name": "Pokemon - First ten Pokemon",
+    "method": "POST",
+    "protocol": "graphql",
+    "url": "https://beta.pokeapi.co/graphql/v1beta",
     "queryParams": [],
     "headerParams": [],
     "auth": {
       "type": "none"
     },
     "body": "",
+    "protocolConfig": {
+      "query": "query { pokemon_v2_pokemon(limit: 10, order_by: { id: asc }) { id name height weight } }",
+      "variables": "{}",
+      "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+    },
     "preRequestScript": "",
     "testScript": "",
     "postRequestScript": ""

@@ -29,7 +29,8 @@
   flex: 1 1 auto;
   align-self: stretch;
   min-width: 12px;
-  cursor: default;
+  cursor: move;
+  -webkit-user-select: none;
   user-select: none;
   order: 1;
 }
@@ -67,6 +68,10 @@
   border-radius: 6px;
   color: var(--text-main);
   cursor: pointer;
+}
+
+.brand-menu-trigger.brand-menu-dragging {
+  cursor: move;
 }
 
 .brand-menu-trigger:hover,
@@ -316,6 +321,17 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
   color: var(--text-on-accent, white);
 }
 
+:global(html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :focus-visible)),
+:global(html[data-theme="light"] .app-header .dropdown-submenu-toggle:not(:disabled):is(:hover, :focus-visible)) {
+  background: var(--bg-hover) !important;
+  color: var(--text-main) !important;
+}
+
+:global(html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :focus-visible) > *),
+:global(html[data-theme="light"] .app-header .dropdown-submenu-toggle:not(:disabled):is(:hover, :focus-visible) > *) {
+  color: inherit !important;
+}
+
 .dropdown-item:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -457,10 +473,89 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
   color: white;
 }
 
+.platform-linux .header-right {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.platform-linux .header-right > .workspace-selector-menu {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: clamp(112px, 18vw, 240px);
+}
+
+.platform-linux .workspace-selector-menu .real-action-button {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.platform-linux .workspace-selector-menu .linha-alinhada-2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.platform-linux .workspace-selector-menu .ws-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.platform-linux .workspace-selector-menu .ws-icon,
+.platform-linux .workspace-selector-menu .ws-chevron {
+  flex: 0 0 auto;
+}
+
+.platform-linux .window-controls {
+  z-index: 1;
+  flex: 0 0 auto;
+  margin-left: 8px;
+}
+
 .platform-macos .window-controls {
   order: -1;
+  flex: 0 0 auto;
   gap: 8px;
   margin: 0 12px 0 2px;
+}
+
+.platform-macos .header-right {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.platform-macos .header-right > .workspace-selector-menu {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: clamp(112px, 18vw, 240px);
+}
+
+.platform-macos .workspace-selector-menu .real-action-button {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.platform-macos .workspace-selector-menu .ws-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.platform-macos .workspace-selector-menu .ws-icon,
+.platform-macos .workspace-selector-menu .ws-chevron {
+  flex: 0 0 auto;
+}
+
+.platform-macos .workspace-selector-menu .linha-alinhada-2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .platform-macos .window-control {
@@ -542,6 +637,11 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
 
   .workspace-selector-menu .ws-name,
   .workspace-selector-menu .ws-chevron {
+    display: none;
+  }
+
+  .platform-macos .workspace-selector-menu .ws-name,
+  .platform-macos .workspace-selector-menu .ws-chevron {
     display: none;
   }
 

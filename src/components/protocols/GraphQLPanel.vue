@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref } from "vue";
 import type { Tab } from "../../types/tab";
 import UrlInput from "../common/UrlInput.vue";
+import { useEnvironmentHighlighting } from "../../composables/useEnvironmentHighlighting";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import {
   PhPaperPlaneTilt,
-  PhBracketsCurly,
   PhClock,
-  PhCheckCircle,
   PhXCircle,
 } from "@phosphor-icons/vue";
 
@@ -15,6 +15,8 @@ const props = defineProps<{
   tab: Tab;
   envVariables?: Record<string, string>;
 }>();
+const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 
 const activeTab = ref<"query" | "variables" | "headers">("query");
 const query = ref(
@@ -184,8 +186,10 @@ async function executeQuery() {
           <VueMonacoEditor
             v-if="activeTab === 'query'"
             v-model:value="query"
+            @mount="highlightEditor"
             language="graphql"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               minimap: { enabled: false },
               fontSize: 12,
@@ -198,8 +202,10 @@ async function executeQuery() {
           <VueMonacoEditor
             v-else-if="activeTab === 'variables'"
             v-model:value="variables"
+            @mount="highlightEditor"
             language="json"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               minimap: { enabled: false },
               fontSize: 12,
@@ -212,8 +218,10 @@ async function executeQuery() {
           <VueMonacoEditor
             v-else
             v-model:value="headers"
+            @mount="highlightEditor"
             language="json"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               minimap: { enabled: false },
               fontSize: 12,
@@ -261,7 +269,8 @@ async function executeQuery() {
             v-else-if="responseData"
             :value="responseData"
             language="json"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               readOnly: true,
               minimap: { enabled: false },

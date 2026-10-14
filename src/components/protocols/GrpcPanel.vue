@@ -2,6 +2,8 @@
 import { ref } from "vue";
 import type { Tab } from "../../types/tab";
 import UrlInput from "../common/UrlInput.vue";
+import { useEnvironmentHighlighting } from "../../composables/useEnvironmentHighlighting";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import {
   PhPaperPlaneTilt,
@@ -13,6 +15,8 @@ const props = defineProps<{
   tab: Tab;
   envVariables?: Record<string, string>;
 }>();
+const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 
 const serviceMethod = ref(
   props.tab.protocolConfig?.serviceMethod || "grpc.health.v1.Health/Check"
@@ -189,8 +193,10 @@ async function executeGrpcCall() {
           <VueMonacoEditor
             v-if="activeEditorTab === 'request'"
             v-model:value="requestMessage"
+            @mount="highlightEditor"
             language="json"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               minimap: { enabled: false },
               fontSize: 12,
@@ -203,8 +209,10 @@ async function executeGrpcCall() {
           <VueMonacoEditor
             v-else
             v-model:value="protoDefinition"
+            @mount="highlightEditor"
             language="proto"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               minimap: { enabled: false },
               fontSize: 12,
@@ -249,7 +257,8 @@ async function executeGrpcCall() {
             v-else-if="responseData"
             :value="responseData"
             language="json"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               readOnly: true,
               minimap: { enabled: false },

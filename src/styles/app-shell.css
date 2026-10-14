@@ -816,12 +816,44 @@ html[data-theme="light"] .about-dialog .about-action:hover {
 }
 
 .save-choice-modal {
+  position: relative;
   width: min(480px, calc(100vw - 32px));
   background: var(--bg-card, #1f1f1f);
   border: 1px solid var(--border-color, #3c3c3c);
   border-radius: 12px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
   padding: 22px 20px 18px;
+}
+
+.save-choice-header {
+  padding-right: 32px;
+}
+
+.base-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.base-modal-close:hover {
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+.base-modal-close:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .save-choice-header h3 {
@@ -998,31 +1030,51 @@ body,
 
 @media (max-width: 520px) {
   .app-status-bar {
-    gap: 4px;
-    padding-right: 5px;
-    padding-left: 5px;
+    gap: 0;
+    padding-right: 4px;
+    padding-left: 4px;
   }
 
   .app-status-bar .status-item--right {
     margin-left: 0;
   }
 
+  .app-status-bar > * {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .app-status-bar > .status-item:first-child {
+    gap: 3px;
+  }
+
   .app-status-bar > .status-item:first-child .status-label {
-    display: none;
+    display: inline;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+  }
+
+  .app-status-bar .status-item {
+    gap: 3px;
+  }
+
+  .app-status-bar .git-status-indicator > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
 @media (max-width: 760px) {
   .app-status-bar {
-    gap: 5px;
-    padding-right: 8px;
-    padding-left: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .app-status-bar::-webkit-scrollbar {
-    display: none;
+    justify-content: space-between;
+    gap: 0;
+    padding-right: 6px;
+    padding-left: 6px;
+    overflow-x: hidden;
   }
 
   .app-status-bar > .footer-workspace-selector:not(.footer-icon-menu) {
@@ -1050,7 +1102,15 @@ body,
   }
 
   .app-status-bar .status-item {
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .app-status-bar > * {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
   }
 
   .app-status-bar .status-metric-label,
@@ -1654,4 +1714,3 @@ html[data-theme="light"][data-theme-name] .request-bar .method-select:focus {
   border-color: var(--accent-color) !important;
   outline: none !important;
 }
-

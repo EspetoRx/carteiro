@@ -23,7 +23,9 @@ const defaultEnvs: Environment[] = [
 function loadEnvsFromStorage(): Environment[] {
   try {
     const raw = localStorage.getItem(ENVS_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [...defaultEnvs];
+    if (raw === null) return [...defaultEnvs];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [...defaultEnvs];
   } catch {
     return [...defaultEnvs];
   }
@@ -41,17 +43,15 @@ function hydratePersistedEnvironmentState() {
     const storedEnvs = loadEnvsFromStorage();
     const storedActiveEnvId = loadActiveEnvIdFromStorage();
 
-    environments.value = storedEnvs.length > 0 ? storedEnvs : [...defaultEnvs];
+    environments.value = storedEnvs;
 
     if (
       storedActiveEnvId &&
       environments.value.some((env) => env.id === storedActiveEnvId)
     ) {
       activeEnvId.value = storedActiveEnvId;
-    } else if (environments.value.length > 0) {
-      activeEnvId.value = environments.value[0].id;
     } else {
-      activeEnvId.value = defaultEnvs[0].id;
+      activeEnvId.value = environments.value[0]?.id || "";
     }
   } catch {
     environments.value = [...defaultEnvs];

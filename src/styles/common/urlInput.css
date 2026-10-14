@@ -49,6 +49,16 @@
   align-items: center;
 }
 
+:global(html[data-theme] .url-input-container input.real-input[type]) {
+  background: transparent !important;
+  caret-color: var(--text-main, #ffffff);
+}
+
+:global(html[data-theme] .url-input-container input.real-input:not(.is-password)) {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
 .real-input {
   position: relative;
   width: 100%;
@@ -69,7 +79,7 @@
 }
 
 :deep(.env-var-valid) {
-  color: var(--env-var-valid-color, #61afef);
+  color: #3b82f6;
   background-color: var(--env-var-valid-background, rgba(97, 175, 239, 0.15));
   font-weight: normal;
   padding: 0;
@@ -79,7 +89,7 @@
 }
 
 :deep(.env-var-invalid) {
-  color: var(--env-var-invalid-color, #e06c75);
+  color: #ef4444;
   background-color: var(
     --env-var-invalid-background,
     rgba(224, 108, 117, 0.15)

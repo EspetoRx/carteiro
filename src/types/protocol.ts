@@ -7,6 +7,8 @@ export type ProtocolType =
   | "mqtt"
   | "eventstream";
 
+export type SocketIoClientVersion = "v2" | "v3" | "v4";
+
 export interface ProtocolMessage {
   id: string;
   timestamp: number;
@@ -31,6 +33,7 @@ export interface WebSocketConfig {
 export interface SocketIoConfig {
   url: string;
   path?: string;
+  clientVersion?: SocketIoClientVersion;
   transports?: ("websocket" | "polling")[];
   event?: string; // Default event to listen/emit
 }

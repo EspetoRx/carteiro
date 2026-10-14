@@ -3,6 +3,7 @@
 import type { HttpMethod } from "../../../types/http";
 import type { ProtocolType } from "../../../types/protocol";
 import { useI18n } from "../../../i18n";
+import { PhX } from "@phosphor-icons/vue";
 import HttpMethodSelect from "../../requests/HttpMethodSelect.vue";
 
 const { t } = useI18n();
@@ -48,6 +49,15 @@ const emit = defineEmits<{
       @click="emit('cancel-delete-folder')"
     >
       <div class="save-choice-modal" @click.stop>
+        <button
+          class="base-modal-close"
+          type="button"
+          :aria-label="t('common.close')"
+          :title="t('common.close')"
+          @click="emit('cancel-delete-folder')"
+        >
+          <PhX :size="16" aria-hidden="true" />
+        </button>
         <div class="save-choice-header">
           <h3>{{ t("common.delete") }}</h3>
           <p>{{ t("modal.deleteFolder", { name: folderToDelete.name }) }}</p>
@@ -74,6 +84,15 @@ const emit = defineEmits<{
       @click="emit('cancel-delete-request')"
     >
       <div class="save-choice-modal" @click.stop>
+        <button
+          class="base-modal-close"
+          type="button"
+          :aria-label="t('common.close')"
+          :title="t('common.close')"
+          @click="emit('cancel-delete-request')"
+        >
+          <PhX :size="16" aria-hidden="true" />
+        </button>
         <div class="save-choice-header">
           <h3>{{ t("common.delete") }}</h3>
           <p>{{ t("modal.deleteRequest", { name: requestToDelete.name }) }}</p>
@@ -100,6 +119,15 @@ const emit = defineEmits<{
       @click="emit('cancel-create-request')"
     >
       <div class="save-choice-modal create-request-dialog" @click.stop>
+        <button
+          class="base-modal-close"
+          type="button"
+          :aria-label="t('common.close')"
+          :title="t('common.close')"
+          @click="emit('cancel-create-request')"
+        >
+          <PhX :size="16" aria-hidden="true" />
+        </button>
         <div class="save-choice-header">
           <h3>{{ t("empty.newRequest") }}</h3>
           <p>{{ t("modal.requestNamePlaceholder") }}</p>
@@ -173,6 +201,15 @@ const emit = defineEmits<{
       @click="emit('cancel-create-folder')"
     >
       <div class="save-choice-modal create-folder-dialog" @click.stop>
+        <button
+          class="base-modal-close"
+          type="button"
+          :aria-label="t('common.close')"
+          :title="t('common.close')"
+          @click="emit('cancel-create-folder')"
+        >
+          <PhX :size="16" aria-hidden="true" />
+        </button>
         <div class="save-choice-header">
           <h3>{{ t("collection.newFolder") }}</h3>
           <p>{{ t("modal.folderNamePlaceholder") }}</p>

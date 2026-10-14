@@ -20,9 +20,13 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-get-httpbin",
@@ -37,19 +41,27 @@
           "id": "get-param-demo",
           "key": "source",
           "value": "carteiro",
-          "enabled": true
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
         },
         {
           "id": "get-param-method",
           "key": "method",
           "value": "GET",
-          "enabled": true
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
         }
       ],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-post-jsonplaceholder",
@@ -70,9 +82,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-post-httpbin",
@@ -93,9 +109,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-put-jsonplaceholder",
@@ -116,9 +136,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-put-httpbin",
@@ -139,9 +163,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-patch-jsonplaceholder",
@@ -162,9 +190,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-patch-httpbin",
@@ -185,9 +217,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-delete-jsonplaceholder",
@@ -199,9 +235,13 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-delete-httpbin",
@@ -213,9 +253,13 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": ""
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     }
   ],
   "environments": [],

@@ -1,5 +1,6 @@
 import { computed, reactive, ref, watch } from "vue";
-import { writeTextFile } from "@tauri-apps/plugin-fs";
+import { writeTextFile, canAutoSaveFile, canRecoverFile, authorizeFileWrite, isBrowserPath } from "../utils/fileSystem";
+import { isTauri } from "@tauri-apps/api/core";
 
 export type FileSessionKind = "request" | "workspace" | "environment" | "flow";
 export type FileOperation =
@@ -47,6 +48,7 @@ function loadPersistedFileSessions(): PersistedFileSession[] {
         item &&
         typeof item.id === "string" &&
         typeof item.path === "string" &&
+        (isTauri() || isBrowserPath(item.path)) &&
         ["request", "workspace", "environment", "flow"].includes(item.kind),
     );
   } catch (error) {
@@ -77,6 +79,8 @@ interface RegisteredSession {
   writeAgain: boolean;
   operationCount: number;
   lastError: boolean;
+  lastObservedContent: string;
+  lastWrittenContent: string;
   persisted?: PersistedFileSession;
 }
 
@@ -122,6 +126,7 @@ function persistFileSessions() {
 }
 
 function updatePersistedSession(session: PersistedFileSession) {
+  if (!canRecoverFile(session.path)) return;
   const index = persistedFileSessions.value.findIndex(
     (item) => item.id === session.id,
   );
@@ -157,25 +162,56 @@ function fileKind(path: string): FileSessionKind {
 
 export const autoSavePrompt = ref<{
   name: string;
+  path: string;
   resolve: (enabled: boolean) => void;
 } | null>(null);
 
 export function askFileAutoSave(path: string): Promise<boolean> {
+  if (!canAutoSaveFile(path)) return Promise.resolve(false);
   return new Promise((resolve) => {
     autoSavePrompt.value?.resolve(false);
-    autoSavePrompt.value = { name: fileName(path), resolve };
+    autoSavePrompt.value = { name: fileName(path), path, resolve };
   });
 }
 
-export function answerAutoSavePrompt(enabled: boolean) {
+export async function answerAutoSavePrompt(enabled: boolean) {
   const prompt = autoSavePrompt.value;
   autoSavePrompt.value = null;
-  prompt?.resolve(enabled);
+  if (!prompt) return;
+  if (!enabled) {
+    prompt.resolve(false);
+    return;
+  }
+  try {
+    const authorized = await authorizeFileWrite(prompt.path);
+    if (!authorized) alert("O navegador não autorizou o salvamento automático.");
+    prompt.resolve(authorized);
+  } catch (error) {
+    console.error("Unable to authorize file writes:", error);
+    alert(`Não foi possível autorizar o salvamento: ${error instanceof Error ? error.message : String(error)}`);
+    prompt.resolve(false);
+  }
 }
 
-export function setFileSessionAutoSave(id: string, enabled: boolean) {
+export async function setFileSessionAutoSave(id: string, enabled: boolean) {
   const session = registeredSessions.get(id);
   if (!session || session.view.transient) return;
+  if (enabled) {
+    if (!canAutoSaveFile(session.view.path)) {
+      alert("Este navegador importou uma cópia do arquivo. Para salvar as alterações, use Exportar ou Salvar em arquivo.");
+      return;
+    }
+    try {
+      if (!await authorizeFileWrite(session.view.path)) {
+        alert("O navegador não autorizou o salvamento automático.");
+        return;
+      }
+    } catch (error) {
+      console.error("Unable to authorize autosave:", error);
+      alert(`Não foi possível autorizar o salvamento: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+  }
   session.view.autoSave = enabled;
   if (session.persisted) {
     session.persisted.autoSave = enabled;
@@ -193,6 +229,18 @@ export function setFileSessionAutoSave(id: string, enabled: boolean) {
 export async function saveFileSessionNow(id: string) {
   const session = registeredSessions.get(id);
   if (!session || session.view.transient) return false;
+  if (canAutoSaveFile(session.view.path)) {
+    try {
+      if (!await authorizeFileWrite(session.view.path)) {
+        alert("O navegador não autorizou a gravação.");
+        return false;
+      }
+    } catch (error) {
+      console.error("Unable to authorize file save:", error);
+      alert(`Não foi possível salvar: ${error instanceof Error ? error.message : String(error)}`);
+      return false;
+    }
+  }
   if (session.timeout) clearTimeout(session.timeout);
   await session.saveNow?.();
   return !session.view.dirty && session.view.operation !== "error";
@@ -270,6 +318,8 @@ export async function performFileOperation<T>(
       writeAgain: false,
       operationCount: 0,
       lastError: false,
+      lastObservedContent: "",
+      lastWrittenContent: "",
     };
     registeredSessions.set(view.id, session);
     fileSessions.value.push(view);
@@ -321,6 +371,7 @@ export function registerFileSession(options: {
   ownerId?: string;
   removeFromMemory?: () => boolean | void;
 }) {
+  const initialContent = options.serialize();
   const previous = registeredSessions.get(options.id);
   if (previous) {
     previous.stop?.();
@@ -352,7 +403,7 @@ export function registerFileSession(options: {
     transient: false,
     hidden: false,
     lastActivity: Date.now(),
-    fileSizeBytes: getSerializedFileSize(options.serialize, options.path),
+    fileSizeBytes: getSerializedFileSize(() => initialContent, options.path),
   });
 
   const session: RegisteredSession = {
@@ -371,6 +422,8 @@ export function registerFileSession(options: {
     writeAgain: false,
     operationCount: 0,
     lastError: false,
+    lastObservedContent: initialContent,
+    lastWrittenContent: initialContent,
   };
   registeredSessions.set(options.id, session);
   updatePersistedSession(session.persisted!);
@@ -393,7 +446,14 @@ export function registerFileSession(options: {
     view.lastActivity = Date.now();
 
     try {
-      await writeTextFile(options.path, options.serialize());
+      const content = options.serialize();
+      if (content === session.lastWrittenContent) {
+        if (session.revision === revision) view.dirty = false;
+        return;
+      }
+      await writeTextFile(options.path, content);
+      session.lastObservedContent = content;
+      session.lastWrittenContent = content;
       session.lastError = false;
       view.lastSavedAt = Date.now();
       if (session.revision === revision) view.dirty = false;
@@ -421,8 +481,11 @@ export function registerFileSession(options: {
   const stop = watch(
     options.source,
     () => {
+      const content = options.serialize();
+      if (content === session.lastObservedContent) return;
+      session.lastObservedContent = content;
       view.fileSizeBytes = getSerializedFileSize(
-        options.serialize,
+        () => content,
         options.path,
       );
       session.revision += 1;

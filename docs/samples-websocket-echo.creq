@@ -1,19 +1,21 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-06T18:30:00.000Z",
-  "name": "WebSocket - Echo Events (Public)",
+  "name": "WebSocket - Postman Echo (Public)",
   "request": {
-    "name": "WebSocket - Echo Events (Public)",
+    "name": "WebSocket - Postman Echo (Public)",
     "method": "GET",
     "protocol": "websocket",
-    "url": "wss://echo.websocket.events",
+    "url": "wss://ws.postman-echo.com/raw",
     "queryParams": [],
     "headerParams": [],
     "auth": {
       "type": "none"
     },
     "body": "",
-    "protocolConfig": {},
+    "protocolConfig": {
+      "message": "Hello from Carteiro!"
+    },
     "preRequestScript": "",
     "testScript": "",
     "postRequestScript": ""

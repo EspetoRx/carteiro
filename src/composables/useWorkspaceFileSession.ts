@@ -1,5 +1,6 @@
 import type { Workspace } from "../types/sidebar";
 import { registerFileSession } from "./useFileSessions";
+import { serializeWorkspaceProject } from "../utils/workspaceProject";
 
 export function registerWorkspaceFileSession(
   workspace: Workspace,
@@ -15,6 +16,9 @@ export function registerWorkspaceFileSession(
     entityId: workspace.id,
     removeFromMemory,
     source: () => workspace,
-    serialize: () => JSON.stringify(workspace, null, 2),
+    serialize: () =>
+      workspace.projectPath
+        ? serializeWorkspaceProject(workspace)[0].content
+        : JSON.stringify(workspace, null, 2),
   });
 }

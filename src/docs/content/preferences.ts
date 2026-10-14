@@ -32,7 +32,7 @@ const page: DocumentationPage = {
     {
       title: "Menus e comandos",
       bullets: [
-        "O menu Carteiro reúne Sobre e documentação.",
+        "O menu Carteiro reúne Sobre, notas de versão e documentação.",
         "Os menus de domínio organizam comandos para requests, workspaces, ambientes, flows e histórico.",
         "No desktop, atalhos como Cmd/Ctrl+N e Cmd/Ctrl+O aparecem junto aos comandos compatíveis.",
         "O menu Janela contém comandos da janela nativa, como minimizar, fechar e abrir a documentação.",

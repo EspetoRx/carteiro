@@ -9,6 +9,8 @@ import {
 } from "./useFileSessions";
 import { registerWorkspaceFileSession } from "./useWorkspaceFileSession";
 import { useEnvironments } from "./useEnvironments";
+import { loadWorkspaceProject } from "../utils/workspaceProject";
+import { open, save, readTextFile, writeTextFile, isBrowserPath, ask } from "../utils/fileSystem";
 
 interface WorkspaceFileHandlerOptions {
   workspaces: Ref<Workspace[]>;
@@ -48,6 +50,9 @@ export function useWorkspaceFileHandler({
       ...source,
       id: `ws-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       name: source.name.trim(),
+      projectPath: undefined,
+      projectPathSelected: false,
+      projectInitialized: false,
       environments: (source.environments ?? []).map((environment) => ({
         ...environment,
         variables: (environment.variables ?? []).map((variable) => ({
@@ -109,8 +114,6 @@ export function useWorkspaceFileHandler({
 
   async function importWorkspaceFromFile() {
     try {
-      const { open } = await import("@tauri-apps/plugin-dialog");
-      const { readTextFile } = await import("@tauri-apps/plugin-fs");
       const selectedPath = await open({
         multiple: false,
         filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
@@ -123,23 +126,34 @@ export function useWorkspaceFileHandler({
         readTextFile(selectedPath),
       );
       const parsed = JSON.parse(content);
+      const isProjectManifest = parsed.projectVersion === 1;
+      let rootPath = selectedPath.replace(/[/\\][^/\\]+$/, "");
+      if (isProjectManifest && isBrowserPath(selectedPath)) {
+        if (!await ask("Este workspace referencia arquivos de uma pasta. Selecione a pasta que contém workspace.cwsk para importar todos os arquivos.")) return;
+        const directory = await open({ directory: true, multiple: false, directoryAccess: "read" });
+        if (!directory || Array.isArray(directory)) return;
+        rootPath = directory;
+      }
+      const workspaceData = isProjectManifest
+        ? await loadWorkspaceProject(rootPath)
+        : parsed;
 
       if (
-        !parsed.name ||
-        !String(parsed.name).trim() ||
-        !Array.isArray(parsed.folders) ||
-        !Array.isArray(parsed.requests)
+        !workspaceData.name ||
+        !String(workspaceData.name).trim() ||
+        !Array.isArray(workspaceData.folders) ||
+        !Array.isArray(workspaceData.requests)
       ) {
         alert("O arquivo selecionado não é um arquivo .cwsk válido.");
         return;
       }
 
       const workspace = {
-        ...parsed,
-        environments: Array.isArray(parsed.environments)
-          ? parsed.environments
+        ...workspaceData,
+        environments: Array.isArray(workspaceData.environments)
+          ? workspaceData.environments
           : [],
-        activeEnvId: parsed.activeEnvId ?? null,
+        activeEnvId: workspaceData.activeEnvId ?? null,
       } as Workspace;
       const preparedWorkspace = await prepareWorkspaceImport(workspace);
       if (!preparedWorkspace) return;
@@ -149,7 +163,7 @@ export function useWorkspaceFileHandler({
       const importedWorkspace = workspaces.value.find(
         (item) => item.id === preparedWorkspace.id,
       );
-      if (importedWorkspace) {
+      if (importedWorkspace && !isProjectManifest) {
         registerWorkspaceFileSession(
           importedWorkspace,
           selectedPath,
@@ -177,6 +191,9 @@ export function useWorkspaceFileHandler({
     }
 
     const exportData: Workspace = JSON.parse(JSON.stringify(workspace));
+    delete exportData.projectPath;
+    delete exportData.projectPathSelected;
+    delete exportData.projectInitialized;
     exportData.environments = JSON.parse(
       JSON.stringify(environments.value || []),
     );
@@ -185,8 +202,6 @@ export function useWorkspaceFileHandler({
     const safeName = workspace.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
 
     try {
-      const { save } = await import("@tauri-apps/plugin-dialog");
-      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
       const filePath = await save({
         defaultPath: `${safeName}.cwsk`,
         filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
@@ -217,11 +232,11 @@ export function useWorkspaceFileHandler({
     sourceFile?: { path: string; autoSave: boolean },
   ) {
     const importedWorkspace = await prepareWorkspaceImport(workspace);
-    if (!importedWorkspace) return;
+    if (!importedWorkspace) return null;
 
     importWorkspace(importedWorkspace);
     activeWorkspaceId.value = importedWorkspace.id;
-    if (!sourceFile) return;
+    if (!sourceFile) return importedWorkspace;
 
     const registeredWorkspace = workspaces.value.find(
       (item) => item.id === importedWorkspace.id,
@@ -234,6 +249,7 @@ export function useWorkspaceFileHandler({
         () => removeWorkspaceFromMemory(registeredWorkspace.id),
       );
     }
+    return importedWorkspace;
   }
 
   function removeWorkspaceFromMemory(workspaceId: string) {

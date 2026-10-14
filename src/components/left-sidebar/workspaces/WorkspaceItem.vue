@@ -4,7 +4,6 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { SavedRequest, Workspace } from "../../../types/sidebar";
 import { getCollectionColor } from "../../../utils/collectionColors";
 import {
-  PhArrowElbowDownRight,
   PhArrowElbowRightDown,
   PhArrowElbowRightUp,
   PhCaretUpDown,

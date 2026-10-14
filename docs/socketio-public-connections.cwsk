@@ -21,11 +21,17 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "protocolConfig": {
         "event": "group:join",
-        "message": "{\"room\":\"carteiro-public\"}"
-      }
+        "message": "{\"room\":\"carteiro-public\"}",
+        "clientVersion": "v4"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "socketio-glitch-chat",
@@ -38,11 +44,17 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "protocolConfig": {
         "event": "typing:start",
-        "message": "{\"room\":\"carteiro-public\"}"
-      }
+        "message": "{\"room\":\"carteiro-public\"}",
+        "clientVersion": "v4"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "socketio-heroku-chat",
@@ -55,11 +67,17 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "protocolConfig": {
         "event": "typing:stop",
-        "message": "{\"room\":\"carteiro-public\"}"
-      }
+        "message": "{\"room\":\"carteiro-public\"}",
+        "clientVersion": "v4"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "socketio-render-chat",
@@ -72,11 +90,17 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "protocolConfig": {
         "event": "user:presence",
-        "message": "{\"status\":\"online\"}"
-      }
+        "message": "{\"status\":\"online\"}",
+        "clientVersion": "v4"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "socketio-basic-chat",
@@ -89,11 +113,17 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "protocolConfig": {
         "event": "message:created",
-        "message": "{\"text\":\"Carteiro public connection check\"}"
-      }
+        "message": "{\"text\":\"Carteiro public connection check\"}",
+        "clientVersion": "v4"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     }
   ],
   "environments": [

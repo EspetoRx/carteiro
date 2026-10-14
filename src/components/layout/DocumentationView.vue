@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
-import { isTauri } from "@tauri-apps/api/core";
+import { save, writeTextFile } from "../../utils/fileSystem";
 import { documentationPages } from "../../docs/content";
 import type { DocumentationSection } from "../../docs/content/types";
 import { documentationPageTranslations } from "../../docs/content/translations";
@@ -17,15 +17,21 @@ import {
 } from "@phosphor-icons/vue";
 
 const emit = defineEmits<{
-  (event: "close"): void;
+  (event: "update:page-id", pageId: string): void;
   (
     event: "open-documentation-file",
-    payload: { fileName: string; contents: string },
+    payload: { fileName: string; contents: string; dependencyWorkspaceContents?: string },
   ): void;
 }>();
+const props = withDefaults(
+  defineProps<{
+    initialPageId?: string;
+  }>(),
+  { initialPageId: "overview" },
+);
 const { t, locale } = useI18n();
 const searchQuery = ref("");
-const activePageId = ref(documentationPages[0]?.id || "");
+const activePageId = ref(props.initialPageId || documentationPages[0]?.id || "");
 const documentationDownloads = [
   {
     label: "docs.testsDownloads.httpMethods",
@@ -214,7 +220,7 @@ const documentationDownloads = [
     fileName: "samples-websocket-echo.creq",
   },
   {
-    title: "Socket.IO — public chat",
+    title: "Socket.IO — group join (authentication required)",
     href: new URL(
       "../../../docs/samples-socketio-chat.creq",
       import.meta.url,
@@ -310,7 +316,7 @@ const documentationDownloads = [
     fileName: "Alternativa 1- API de Livros - Biblioteca (Space-Books).creq",
   },
   {
-    title: "WebSocket — Postman Echo (HTTPS URL)",
+    title: "WebSocket — Postman Echo",
     href: new URL(
       "../../../docs/Web Socket Echo Postman.creq",
       import.meta.url,
@@ -318,7 +324,7 @@ const documentationDownloads = [
     fileName: "Web Socket Echo Postman.creq",
   },
   {
-    title: "Countries — rascunho sem URL",
+    title: "GraphQL — Countries / South America",
     href: new URL(
       "../../../docs/counties_graphql_api__geografia_global_.creq",
       import.meta.url,
@@ -326,7 +332,7 @@ const documentationDownloads = [
     fileName: "counties_graphql_api__geografia_global_.creq",
   },
   {
-    title: "Rick and Morty — rascunho sem URL",
+    title: "GraphQL — Rick and Morty / characters",
     href: new URL(
       "../../../docs/new_request_rick_and_moty_api__desenhos_animados__.creq",
       import.meta.url,
@@ -334,7 +340,7 @@ const documentationDownloads = [
     fileName: "new_request_rick_and_moty_api__desenhos_animados__.creq",
   },
   {
-    title: "Pokémon — rascunho sem URL",
+    title: "GraphQL — Pokémon / first ten Pokémon",
     href: new URL(
       "../../../docs/poke_api_grapql__pokemon_.creq",
       import.meta.url,
@@ -350,7 +356,7 @@ const documentationDownloads = [
     fileName: "postman_echo__wss_.creq",
   },
   {
-    title: "SpaceX — rascunho sem URL",
+    title: "GraphQL — SpaceX / Launch schema",
     href: new URL(
       "../../../docs/space_x_land__dados_especiais_.creq",
       import.meta.url,
@@ -358,12 +364,22 @@ const documentationDownloads = [
     fileName: "space_x_land__dados_especiais_.creq",
   },
   {
-    title: "GraphQL — SWAPI / Star Wars (configure the query)",
+    title: "GraphQL — SWAPI / Star Wars films",
     href: new URL(
       "../../../docs/swapi_graphql__star_wars_.creq",
       import.meta.url,
     ).href,
     fileName: "swapi_graphql__star_wars_.creq",
+  },
+  {
+    title: "MQTT — Mosquitto public broker",
+    href: new URL("../../../docs/test_mosquito_org.creq", import.meta.url).href,
+    fileName: "test_mosquito_org.creq",
+  },
+  {
+    title: "EventStream (SSE) — story events",
+    href: new URL("../../../docs/serverside_events_tester.creq", import.meta.url).href,
+    fileName: "serverside_events_tester.creq",
   },
   {
     title: "Authentication testing guide",
@@ -408,18 +424,10 @@ function downloadFormat(download: (typeof documentationDownloads)[number]) {
 
 function downloadTheme(download: (typeof documentationDownloads)[number]) {
   const name = download.fileName.toLowerCase();
-  if (
-    [
-      "counties_graphql_api__geografia_global_.creq",
-      "new_request_rick_and_moty_api__desenhos_animados__.creq",
-      "poke_api_grapql__pokemon_.creq",
-      "space_x_land__dados_especiais_.creq",
-    ].includes(download.fileName)
-  ) return "Drafts / configure before sending";
   if (name.includes("authentication")) return "Authentication";
   if (name.includes("response-file")) return "Response files";
   if (name === "source-tree.md") return "Project structure";
-  if (name.includes("space:books")) return "GraphQL / users and posts";
+  if (name.includes("space-books")) return "GraphQL / users and posts";
   if (name.includes("swapi")) return "GraphQL / Star Wars";
   if (name.includes("socketio")) return "Socket.IO / realtime";
   if (
@@ -429,7 +437,11 @@ function downloadTheme(download: (typeof documentationDownloads)[number]) {
     name.includes("mqtt") ||
     name.includes("eventstream") ||
     name.includes("grpc") ||
-    name.includes("graphql")
+    name.includes("graphql") ||
+    name.includes("space_x") ||
+    name.includes("rick_and") ||
+    name.includes("mosquito") ||
+    name.includes("serverside_events")
   ) {
     return "Realtime and RPC";
   }
@@ -467,22 +479,19 @@ const downloadGroups = computed(() => {
     }));
 });
 
-type BrowserSaveFileHandle = {
-  createWritable(): Promise<{
-    write(data: string): Promise<void>;
-    close(): Promise<void>;
-  }>;
-};
-
-type WindowWithSavePicker = Window & {
-  showSaveFilePicker?: (options: {
-    suggestedName: string;
-    types: {
-      description: string;
-      accept: Record<string, string[]>;
-    }[];
-  }) => Promise<BrowserSaveFileHandle>;
-};
+async function loadDocumentationFile(
+  download: (typeof documentationDownloads)[number],
+) {
+  const response = await fetch(download.href);
+  if (!response.ok) {
+    throw new Error(`Unable to load ${download.fileName} (${response.status}).`);
+  }
+  const contents = await response.text();
+  if (downloadFormat(download) !== "md") {
+    JSON.parse(contents);
+  }
+  return contents;
+}
 
 async function downloadDocumentationFile(
   download: (typeof documentationDownloads)[number],
@@ -493,53 +502,19 @@ async function downloadDocumentationFile(
       ? "Carteiro Workspace"
       : extension === "creq"
         ? "Carteiro Request"
-        : "Carteiro Environment";
+        : extension === "cflow" || extension === "cflw"
+          ? "Carteiro Flow"
+          : extension === "md"
+            ? "Markdown"
+            : "Carteiro Environment";
 
   try {
-    if (isTauri()) {
-      const { save } = await import("@tauri-apps/plugin-dialog");
-      const filePath = await save({
-        defaultPath: download.fileName,
-        filters: [{ name: description, extensions: [extension] }],
-      });
-      if (!filePath) return;
-
-      const response = await fetch(download.href);
-      if (!response.ok) {
-        throw new Error(
-          `Unable to load documentation file (${response.status}).`,
-        );
-      }
-      const contents = await response.text();
-      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
-      await writeTextFile(filePath, contents);
-      return;
-    }
-
-    const browserWindow = window as WindowWithSavePicker;
-    if (browserWindow.showSaveFilePicker) {
-      const fileHandle = await browserWindow.showSaveFilePicker({
-        suggestedName: download.fileName,
-        types: [
-          {
-            description,
-            accept: { "application/json": [`.${extension}`] },
-          },
-        ],
-      });
-      const response = await fetch(download.href);
-      if (!response.ok) {
-        throw new Error(
-          `Unable to load documentation file (${response.status}).`,
-        );
-      }
-      const writable = await fileHandle.createWritable();
-      await writable.write(await response.text());
-      await writable.close();
-      return;
-    }
-
-    throw new Error("A save dialog is not available in this browser.");
+    const filePath = await save({
+      defaultPath: download.fileName,
+      filters: [{ name: description, extensions: [extension] }],
+    });
+    if (!filePath) return;
+    await writeTextFile(filePath, await loadDocumentationFile(download));
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") return;
     console.error("Unable to download documentation file.", error);
@@ -551,15 +526,16 @@ async function openDocumentationFile(
   download: (typeof documentationDownloads)[number],
 ) {
   try {
-    const response = await fetch(download.href);
-    if (!response.ok) {
-      throw new Error(
-        `Unable to load documentation file (${response.status}).`,
-      );
-    }
+    const contents = await loadDocumentationFile(download);
+    const dependencyWorkspace = ["cflow", "cflw"].includes(downloadFormat(download))
+        ? documentationDownloads.find(item => item.fileName === "flow-runner-protocol-tests.cwsk")
+        : undefined;
     emit("open-documentation-file", {
       fileName: download.fileName,
-      contents: await response.text(),
+      contents,
+      dependencyWorkspaceContents: dependencyWorkspace
+        ? await loadDocumentationFile(dependencyWorkspace)
+        : undefined,
     });
   } catch (error) {
     console.error("Unable to open documentation file.", error);
@@ -666,6 +642,16 @@ watch(searchQuery, () => {
   }
 });
 
+watch(
+  () => props.initialPageId,
+  (pageId) => {
+    if (localizedDocumentationPages.value.some((page) => page.id === pageId)) {
+      selectPage(pageId);
+    }
+  },
+  { immediate: true },
+);
+
 watch(locale, () => {
   searchQuery.value = "";
   if (
@@ -689,6 +675,8 @@ function selectPage(id: string) {
   activePageId.value = id;
   document.querySelector(".docs-article-scroll")?.scrollTo({ top: 0 });
 }
+
+watch(activePageId, (pageId) => emit("update:page-id", pageId));
 
 function navigatePage(direction: -1 | 1) {
   const index = visiblePages.value.findIndex(
@@ -733,10 +721,6 @@ function pageHasSectionContent(section: DocumentationSection) {
         </span>
       </label>
 
-      <button class="docs-back-button" type="button" @click="emit('close')">
-        <PhArrowLeft :size="16" aria-hidden="true" />
-        {{ t("docs.back") }}
-      </button>
     </header>
 
     <div class="docs-layout">
@@ -916,109 +900,4 @@ function pageHasSectionContent(section: DocumentationSection) {
   </section>
 </template>
 
-<style scoped>
-@import "../../styles/documentation.css";
-
-.docs-download-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 12px;
-}
-
-.docs-download-format {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.docs-download-format > h3 {
-  margin: 0;
-  color: var(--text-main);
-  font-size: 15px;
-}
-
-.docs-download-theme {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.docs-download-theme > h4 {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.docs-download-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-input);
-}
-
-.docs-download-card__content {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.docs-download-card__content strong {
-  color: var(--text-main);
-  font-size: 13px;
-}
-
-.docs-download-card__content code {
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.docs-download-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.docs-download-card__actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 6px 10px;
-  border: 1px solid var(--accent-color);
-  border-radius: 5px;
-  background: var(--accent-color);
-  color: var(--text-on-accent);
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.docs-download-card__actions .docs-open-copy-button {
-  border-color: var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-main);
-}
-
-.docs-download-card__actions button:hover {
-  filter: brightness(1.08);
-}
-
-@media (max-width: 640px) {
-  .docs-download-grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
+<style scoped src="../../styles/layout/documentation-view.css"></style>

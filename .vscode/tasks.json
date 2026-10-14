@@ -3,8 +3,19 @@
   "tasks": [
     {
       "label": "vite: dev",
-      "type": "shell",
-      "command": "nohup npx vite > /dev/null 2>&1 &",
+      "type": "process",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/vscode-vite.mjs", "start"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "linux": {
+        "command": "/bin/bash",
+        "args": [
+          "-ic",
+          "node \"${workspaceFolder}/scripts/vscode-vite.mjs\" start"
+        ]
+      },
       "isBackground": true,
       "presentation": {
         "reveal": "silent",
@@ -16,17 +27,36 @@
         "pattern": { "regexp": "^$" },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": ".*",
-          "endsPattern": ".*"
+          "beginsPattern": "^CARTEIRO_VITE_STARTING$",
+          "endsPattern": "^CARTEIRO_VITE_READY$"
         }
       }
     },
     {
       "label": "cargo: build",
-      "type": "shell",
-      "command": "cargo build",
+      "type": "process",
+      "command": "cargo",
+      "args": ["build"],
       "options": {
         "cwd": "${workspaceFolder}/src-tauri"
+      },
+      "linux": {
+        "command": "/bin/bash",
+        "args": ["-ic", "cargo build"],
+        "options": {
+          "cwd": "${workspaceFolder}/src-tauri",
+          "env": {
+            "CARGO_TARGET_DIR": "${workspaceFolder}/src-tauri/target/vscode-linux"
+          }
+        }
+      },
+      "windows": {
+        "options": {
+          "cwd": "${workspaceFolder}/src-tauri",
+          "env": {
+            "CARGO_TARGET_DIR": "${workspaceFolder}\\src-tauri\\target\\vscode-windows"
+          }
+        }
       },
       "problemMatcher": "$rustc"
     },
@@ -37,8 +67,20 @@
     },
     {
       "label": "ui: stop",
-      "type": "shell",
-      "command": "pkill -f 'vite' || true",
+      "type": "process",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/vscode-vite.mjs", "stop"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "linux": {
+        "command": "/bin/bash",
+        "args": [
+          "-ic",
+          "node \"${workspaceFolder}/scripts/vscode-vite.mjs\" stop"
+        ]
+      },
+      "problemMatcher": [],
       "presentation": {
         "reveal": "never",
         "close": true

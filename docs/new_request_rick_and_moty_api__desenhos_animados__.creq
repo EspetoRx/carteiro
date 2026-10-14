@@ -1,18 +1,23 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-13T02:27:09.967Z",
-  "name": "New Request",
+  "name": "Rick and Morty - Characters",
   "request": {
-    "name": "New Request",
-    "method": "GET",
-    "protocol": "socketio",
-    "url": "",
+    "name": "Rick and Morty - Characters",
+    "method": "POST",
+    "protocol": "graphql",
+    "url": "https://rickandmortyapi.com/graphql",
     "queryParams": [],
     "headerParams": [],
     "auth": {
       "type": "none"
     },
     "body": "",
+    "protocolConfig": {
+      "query": "query { characters(page: 1) { results { id name status species } } }",
+      "variables": "{}",
+      "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+    },
     "preRequestScript": "",
     "testScript": "",
     "postRequestScript": ""

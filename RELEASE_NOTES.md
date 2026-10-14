@@ -1,6 +1,93 @@
-# Carteiro 1.0.10
+# Carteiro 1.3.0
 
-Cliente desktop multi-protocolo para criar, enviar e organizar chamadas, construído com Vue 3 e Tauri 2.
+Cliente de APIs desktop e web inicial, construído com Vue 3 e Tauri 2.
+
+## Versão 1.3.0 — 14 de outubro de 2026
+
+Alterações dos commits e do estado local após `99add34`.
+
+### Arquivos e Workspaces na web
+
+- Downloadables revisados: catálogo completo, quatro Workspaces antes vazios convertidos em exemplos autocontidos, GraphQL com URLs/queries corretas e WebSocket com URL WSS e mensagem persistida. Exemplos HTTP individuais usam valores concretos e removem headers gerados obsoletos. Workspace de Flow Runner inclui ambos os Flows; Open copy de Flow resolve/importa suas dependências. Downloads e abertura validam JSON e preservam configurações, scripts e bodies.
+- Adaptador de arquivos compartilhado para abrir/importar e salvar/exportar `.creq`, `.cwsk`, `.cenv`, `.cflw` e `.cflow`, resultados de Flows e exemplos da documentação. Desktop mantém os diálogos e operações Tauri; navegador usa APIs locais sem backend Rust.
+- File System Access API com autorização explícita para autosave na origem; handles persistidos em IndexedDB para recuperação do vínculo. Avisos para acesso expirado, negado ou indisponível. Importação por seletor convencional e download funcionam como alternativa, sem autosave ou recuperação do vínculo na origem.
+- Exportação em lote para pasta com nomes exclusivos quando suportada; caso contrário, um único `.creq` com todas as requisições, compatível com a abertura em lote. Abas DOC não entram na exportação de requests.
+- Manifestos de Workspace `projectVersion: 1` carregam requests, ambientes e Flows ao selecionar a pasta completa. Na web, importam uma cópia sem sincronizar, modificar ou excluir arquivos da pasta original.
+- Rejeição de caminhos desktop e requisições inválidas na web; referências ausentes de projetos web geram erro em vez de conteúdo vazio. Falhas de salvamento/exportação de Flow são notificadas.
+- Git, clone e Explorer de repositórios permanecem desktop e agora informam essa limitação na web sem chamar Rust. Sincronização automática de pastas e Git web continuam pendentes; hospedagem permanece estática e requests continuam sujeitos a CORS.
+
+### Variáveis, temas e identidade
+
+- Destaque compartilhado em URL, params, headers, auth, body, scripts, Flows e editores de protocolos: azul para variáveis habilitadas e preenchidas no ambiente selecionado; vermelho para ausentes, desabilitadas, vazias ou apenas com espaços.
+- Corrigida a origem das variáveis para usar o ambiente selecionado no cabeçalho. Alterações de valores e troca de ambiente atualizam os destaques; nomes com espaços codificados são reconhecidos e o texto dos inputs é escapado. Senhas ocultas continuam mascaradas.
+- Corrigidos estilos globais que cobriam a camada de destaque dos inputs e o alinhamento do texto da camada colorida. Decorações Monaco compartilham validação e limpam listeners ao desmontar editores.
+- Editores Monaco de requisições, Flows, protocolos, Markdown, arquivos Git e diffs acompanham as 13 paletas, incluindo texto, fundo, seleção, sugestões, tooltips e diferenças. Mudanças de tema preservam conteúdo e destaque de variáveis.
+- Menus claros, incluindo Light Pastel, mantêm texto, ícones e atalhos legíveis no hover e foco. Contraste verificado nos cinco temas claros; Light Pastel apresentou 9,53:1.
+- Favicon com PNG 32×32 da logo, declaração única e URL com hash no build; `.ico` na raiz e logo para dispositivos Apple. O Safari pode conservar o favicon anterior em cache; a atualização visual não foi confirmada nesse navegador.
+
+### Desenvolvimento e versão
+
+- Configuração VS Code corrigida para o formato 0.2.0 e recomendação CodeLLDB. Windows e Linux/WSL usam executáveis e diretórios Cargo específicos, permitindo instâncias separadas no mesmo checkout.
+- Portas web/desktop: `5173`/`1420` em Windows/macOS e `5174`/`1430` em Linux/WSL. Vite aceita `TAURI_DEV_PORT`; configuração Tauri Linux aponta para a porta desktop correspondente.
+- Tarefas Vite em primeiro plano, com sinais de início/prontidão e encerramento da própria instância por socket Unix ou pipe Windows, sem encerrar outros servidores por nome. Shell interativo no Linux/WSL carrega Node/NVM. Porta ocupada permanece erro explícito.
+- `Cargo.lock` removido do versionamento e adicionado ao ignore.
+- Versão 1.3.0 em npm, Cargo, Tauri, janela Sobre e User-Agent gerado no desktop. README e notas em inglês/português atualizados; Carteiro → Notas da versão reutiliza a aba DOC.
+
+## Versão 1.2.0 — 14 de outubro de 2026
+
+Resumo das alterações após `3272edf`, incluindo mudanças ainda não commitadas na preparação da versão.
+
+### Web inicial
+
+- Adaptador HTTP compartilhado: Rust/Tauri no desktop, Fetch direto no navegador. Integrado às requisições HTTP e aos passos HTTP/GraphQL dos Flows, com timeout, limite de resposta, detecção de binários e base64.
+- Cookies enviados por `credentials: include`, conforme as políticas do navegador e do servidor. O cookie jar editável permanece exclusivo do desktop; na web o gerenciador mostra um aviso, sem edição ou leitura de `Set-Cookie`.
+- Erros explícitos para headers proibidos, Digest, proxies, certificados personalizados, SSL desativado e versão HTTP forçada. Headers automáticos gerenciados pelo browser não são definidos manualmente. Falhas de acesso informam a possibilidade de bloqueio CORS.
+- Título e favicon Carteiro; Documentação e Notas de versão disponíveis no menu web. Controles de janela, Sair e divisória correspondente ocultos no navegador.
+- Documentação integrada como aba única DOC, com título localizado e sem renomeação ou duplicação; menus e atalhos reutilizam a aba aberta, e Notas de versão seleciona seu tópico na mesma aba. A documentação não é exportada como requisição nem adicionada à Collection.
+- Dev Tools substitui o comando Visualizar Terminal no cabeçalho e no menu Tauri e preserva a aba selecionada. Na web, shell oculto, Console de logs e Performance com armazenamento/cache e tempo da página, sem RAM, CPU, PID ou tamanho de arquivos nativos.
+- Configurações VS Code para iniciar desktop e web separadamente ou juntos, com portas `1420` e `5173`.
+- **Limites desta entrega**: hospedagem estática sem proxy de requests; destinos precisam permitir CORS e credenciais. Sincronização automática de pastas e Git web GitHub/GitLab ainda pendentes; Git e seu Explorer informam a exclusividade desktop sem chamar Rust no navegador. gRPC continua exclusivo do desktop; Flows exibem erro explícito na web. Protocolos realtime dependem dos transportes aceitos pelo navegador e pelo destino.
+
+### Collection e Git desktop
+
+- Novo comando de salvar todas as abas de requisição não vinculadas na raiz da Collection do workspace ativo, no menu nativo e no cabeçalho web/desktop. Ignora itens já salvos, Flows e abas auxiliares; mantém protocolo/configurações e gera IDs únicos.
+- Exportação desktop de várias requisições para pasta preservada; corrigida a tradução que a confundia com salvar na Collection. Corrigido o clique de criação de requisição na raiz.
+- Histórico Git geral e por arquivo em abas com filtros por branch, autor e texto, detalhes de commits, agrupamento de arquivos alterados, estatísticas e diffs históricos.
+- Seleção múltipla de alterações para stage/unstage, ações de commit/amend/sincronização e menus de gerenciamento de branches, remotes, stash e tags.
+- Saída Git integrada ao Dev Tools com níveis, busca, limpeza e rolagem automática; branch na barra de status e melhorias na navegação de histórico, editores e diffs.
+
+### Manutenção e compatibilidade
+
+- Ajustes do cabeçalho responsivo no Linux e arraste pelo logo ao manter pressionado no macOS; correções de propriedades opcionais e chaves Vue, além de avisos de Rust específicos de plataforma.
+- Exclusão de ambientes sincronizada com Workspaces e persistência local.
+- Extração do redimensionamento para composable, lazy loading de componentes pesados e idiomas e redução do chunk inicial, eliminando o aviso de tamanho excessivo do Vite.
+- Remoção de imports, variáveis, composables, estilos, traduções duplicadas, assets e dependência/permissão opener sem uso; árvore de fontes atualizada.
+- Corrigido conflito de nomes entre o executor HTTP de Flow e o adaptador de transporte, evitando chamada recursiva nos passos HTTP/GraphQL.
+- Versão 1.2.0 nos manifestos npm/Tauri/Cargo, janela Sobre, User-Agent, README e notas integradas. O browser continua controlando seu próprio User-Agent.
+
+## Novidades da versão 1.1.0
+
+- **Git por Workspace**: repositórios independentes por Workspace, inicialização, branches, commits, grafo e estado ahead/behind, stage/unstage, fetch, pull, push e comandos Git.
+- **Explorer Git na sidebar**: árvore expansível, criação inline de arquivos e pastas, seleção e indicação de arquivos abertos, além de copiar, recortar, colar, renomear e excluir pelo menu de ações.
+- **Editor com salvamento automático**: arquivos do repositório abrem no editor Monaco. Alterações em `workspace.cwsk`, `.creq`, `.cenv` e `.cflow` são sincronizadas com a aplicação.
+- **Diff e descarte de alterações**: comparação lado a lado ou em linha, reutilização de abas de diff já abertas e descarte individual ou total com confirmação, inclusive em repositórios sem commit inicial.
+- **Criar Workspace a partir do Git**: clone pelo menu Workspaces e pelo menu Carteiro; se `workspace.cwsk` não existir, o manifesto é criado sem apagar os demais arquivos clonados.
+- **README do Workspace**: `CARTEIRO-README.md` na raiz da Collection abre em um editor Markdown com pré-visualização.
+- **Correção do modal de clone**: fundo e campos agora usam cores opacas do tema.
+- **Barra de títulos no Linux**: seletores de Environment e Workspace cedem espaço e truncam nomes longos ao reduzir a janela, mantendo os controles de minimizar, maximizar e fechar visíveis.
+- Versão atualizada para 1.1.0 nos metadados, na janela Sobre, no README, nas notas integradas acessíveis pelo menu Carteiro e no User-Agent HTTP.
+
+## Novidades da versão 1.0.11
+
+- **Socket.IO por versão de cliente**: a aba dedicada permite escolher Socket.IO v2, v3 ou v4 e negocia a geração Engine.IO correspondente. O status distingue transporte aberto, handshake e conexão do namespace, responde a ping/pong e apresenta erros de versão, namespace e desconexão. WebSocket Echo continua restrito à aba WebSocket.
+- **Exemplos públicos Socket.IO**: cinco requests `.creq` e um workspace `.cwsk` estão disponíveis nos downloads da documentação, organizados por formato e tema. A documentação informa que o endpoint público atual aceita Engine.IO 4, exige token para conectar o namespace e não suporta Engine.IO 3.
+- **Flow Runner e amostras de protocolos**: suporte a métodos HTTP personalizados e protocolos realtime/RPC com arquivos `.cflow` e `.cwsk` disponíveis para teste e download.
+- **Estrutura comum de modais**: modais compatíveis compartilham uma base com cabeçalho, acessibilidade, ações e botão de fechar, sem remover layouts especializados.
+- **CSS separado dos componentes Vue**: estilos scoped relacionados foram movidos para arquivos próprios para reduzir o tamanho dos componentes.
+- **Ajustes de controles de configurações**: dimensões de inputs e selects de General Inputs, HTTP version, proxy e certificados foram corrigidas, inclusive a altura dos selects no macOS.
+- **Diálogo de salvar resiliente ao cancelamento**: diálogos concorrentes de salvar são evitados e a trava é sempre liberada ao cancelar ou falhar; atalhos repetidos são ignorados no tratamento local do Linux.
+- **Notas acessíveis pelo menu Carteiro**: adicionado acesso direto às notas de versão integrado ao menu do aplicativo.
+- Versão atualizada para 1.0.11 nos metadados, na janela Sobre, no README, nas notas integradas e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.10
 
