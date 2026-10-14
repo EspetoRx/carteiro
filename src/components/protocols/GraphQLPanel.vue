@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref } from "vue";
 import type { Tab } from "../../types/tab";
 import UrlInput from "../common/UrlInput.vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import {
   PhPaperPlaneTilt,
-  PhBracketsCurly,
   PhClock,
-  PhCheckCircle,
   PhXCircle,
 } from "@phosphor-icons/vue";
 

@@ -8,7 +8,9 @@
 src
 ├── assets
 │   ├── carteiro.png
-│   └── vue.svg
+│   └── fonts
+│       ├── OFL-PACIFICO.txt
+│       └── Pacifico-Regular.ttf
 ├── components
 │   ├── common
 │   │   ├── EmptyStateView.vue
@@ -25,15 +27,13 @@ src
 │   ├── left-sidebar
 │   │   ├── environments
 │   │   │   ├── EnvironmentHeader.vue
-│   │   │   ├── EnvironmentSelector.vue
 │   │   │   └── EnvironmentVariablesList.vue
 │   │   ├── flows
 │   │   │   └── FlowList.vue
 │   │   ├── workspaces
 │   │   │   ├── WorkspaceFolder.vue
 │   │   │   ├── WorkspaceItem.vue
-│   │   │   ├── WorkspaceModals.vue
-│   │   │   └── WorkspaceSelector.vue
+│   │   │   └── WorkspaceModals.vue
 │   │   ├── EnvironmentsPanel.vue
 │   │   ├── FlowsPanel.vue
 │   │   ├── HistoryPanel.vue
@@ -68,7 +68,7 @@ src
 │   ├── useSystemMetrics.ts
 │   ├── useTabs.ts
 │   ├── useTestRunner.ts
-│   ├── useUrlSync.ts
+│   ├── useResizablePanels.ts
 │   ├── useWorkspaceActions.ts
 │   ├── useWorkspaceFileHandler.ts
 │   ├── useWorkspaceFileSession.ts
@@ -119,20 +119,17 @@ src
 │   ├── sidebar
 │   │   ├── environments
 │   │   │   ├── environment-header.css
-│   │   │   ├── environment-selector.css
 │   │   │   └── environment-variables.css
 │   │   ├── history
 │   │   │   └── history-panel.css
 │   │   ├── workspaces
 │   │   │   ├── workspaces-items.css
 │   │   │   ├── workspaces-modals.css
-│   │   │   ├── workspaces-panel.css
-│   │   │   └── workspaces-selector.css
+│   │   │   └── workspaces-panel.css
 │   │   └── flows-panel.css
 │   ├── tabbar
 │   │   └── tab-bar.css
 │   ├── app-shell.css
-│   ├── app.css
 │   └── documentation.css
 ├── types
 │   ├── flow.ts

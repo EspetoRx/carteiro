@@ -1,33 +1,9 @@
 <!-- src/App.vue -->
 <script setup lang="ts">
-import AppHeader from "./components/layout/AppHeader.vue";
-import TabBar from "./components/layout/TabBar.vue";
 import RequestBar from "./components/requests/RequestBar.vue";
-import RequestPanel from "./components/requests/RequestPanel.vue";
-import ResponsePanel from "./components/requests/ResponsePanel.vue";
-import ExportSidebar from "./components/layout/ExportSidebar.vue";
-import LeftSidebar from "./components/layout/LeftSidebar.vue";
-import FlowsPanel from "./components/left-sidebar/FlowsPanel.vue";
-import AppStatusBar from "./components/layout/AppStatusBar.vue";
-import TerminalPanel from "./components/layout/TerminalPanel.vue";
 import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
-import EnvironmentVariablesTab from "./components/layout/EnvironmentVariablesTab.vue";
-import SettingsTab from "./components/layout/SettingsTab.vue";
-import GitDiffTab from "./components/layout/GitDiffTab.vue";
-import GitHistoryTab from "./components/layout/GitHistoryTab.vue";
-import GitFileEditorTab from "./components/layout/GitFileEditorTab.vue";
-import MarkdownEditorTab from "./components/layout/MarkdownEditorTab.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
 
-// Protocol Panels
-import WebSocketPanel from "./components/protocols/WebSocketPanel.vue";
-import SocketIoPanel from "./components/protocols/SocketIoPanel.vue";
-import GraphQLPanel from "./components/protocols/GraphQLPanel.vue";
-import GrpcPanel from "./components/protocols/GrpcPanel.vue";
-import MqttPanel from "./components/protocols/MqttPanel.vue";
-import EventStreamPanel from "./components/protocols/EventStreamPanel.vue";
-
-// Importações dos modais que estavam faltando na raiz do DOM
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import GitCloneModal from "./components/modals/GitCloneModal.vue";
 import WorkspaceImportRenameModal from "./components/modals/WorkspaceImportRenameModal.vue";
@@ -41,12 +17,85 @@ import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
 import CreateRequestModal from "./components/modals/CreateRequestModal.vue";
 import AboutModal from "./components/modals/AboutModal.vue";
 import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
-import DocumentationView from "./components/layout/DocumentationView.vue";
+const RequestPanel = defineAsyncComponent(
+  () => import("./components/requests/RequestPanel.vue"),
+);
+const ResponsePanel = defineAsyncComponent(
+  () => import("./components/requests/ResponsePanel.vue"),
+);
+const AppHeader = defineAsyncComponent(
+  () => import("./components/layout/AppHeader.vue"),
+);
+const TabBar = defineAsyncComponent(
+  () => import("./components/layout/TabBar.vue"),
+);
+const AppStatusBar = defineAsyncComponent(
+  () => import("./components/layout/AppStatusBar.vue"),
+);
+const EnvironmentVariablesTab = defineAsyncComponent(
+  () => import("./components/layout/EnvironmentVariablesTab.vue"),
+);
+const SettingsTab = defineAsyncComponent(
+  () => import("./components/layout/SettingsTab.vue"),
+);
+const ExportSidebar = defineAsyncComponent(
+  () => import("./components/layout/ExportSidebar.vue"),
+);
+const LeftSidebar = defineAsyncComponent(
+  () => import("./components/layout/LeftSidebar.vue"),
+);
+const FlowsPanel = defineAsyncComponent(
+  () => import("./components/left-sidebar/FlowsPanel.vue"),
+);
+const TerminalPanel = defineAsyncComponent(
+  () => import("./components/layout/TerminalPanel.vue"),
+);
+const GitDiffTab = defineAsyncComponent(
+  () => import("./components/layout/GitDiffTab.vue"),
+);
+const GitHistoryTab = defineAsyncComponent(
+  () => import("./components/layout/GitHistoryTab.vue"),
+);
+const GitFileEditorTab = defineAsyncComponent(
+  () => import("./components/layout/GitFileEditorTab.vue"),
+);
+const MarkdownEditorTab = defineAsyncComponent(
+  () => import("./components/layout/MarkdownEditorTab.vue"),
+);
+const WebSocketPanel = defineAsyncComponent(
+  () => import("./components/protocols/WebSocketPanel.vue"),
+);
+const SocketIoPanel = defineAsyncComponent(
+  () => import("./components/protocols/SocketIoPanel.vue"),
+);
+const GraphQLPanel = defineAsyncComponent(
+  () => import("./components/protocols/GraphQLPanel.vue"),
+);
+const GrpcPanel = defineAsyncComponent(
+  () => import("./components/protocols/GrpcPanel.vue"),
+);
+const MqttPanel = defineAsyncComponent(
+  () => import("./components/protocols/MqttPanel.vue"),
+);
+const EventStreamPanel = defineAsyncComponent(
+  () => import("./components/protocols/EventStreamPanel.vue"),
+);
+const DocumentationView = defineAsyncComponent(
+  () => import("./components/layout/DocumentationView.vue"),
+);
 
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n, type Locale } from "./i18n";
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from "vue";
 import {
   getShortcutBinding,
   matchesShortcut,
@@ -81,6 +130,7 @@ import { registerWorkspaceFileSession } from "./composables/useWorkspaceFileSess
 import { registerEnvironmentFileSession } from "./composables/useEnvironmentActions";
 import { registerFlowFileSession } from "./composables/useFlowFileHandler";
 import { useWorkspaceProjectSync } from "./composables/useWorkspaceProjectSync";
+import { useResizablePanels } from "./composables/useResizablePanels";
 import {
   loadWorkspaceProject,
   syncWorkspaceProject,
@@ -128,13 +178,11 @@ const {
   isSidebarOpen,
   isLeftSidebarOpen,
   leftSidebarTab,
-  isSaveWithVariablesModalOpen,
   onSelectHistory,
   onOpenSavedRequest,
   openRequestFromFile,
   closeAllTabs,
   handleSaveRequest,
-  confirmSaveRequest,
   activeRun,
 } = useAppState();
 const workspaceProjectSync = useWorkspaceProjectSync(
@@ -1129,6 +1177,7 @@ const isCookieManagerOpen = ref(false);
 const isDocumentationOpen = ref(false);
 const documentationInitialPageId = ref("overview");
 const isTerminalOpen = ref(false);
+const isTerminalInitialized = ref(false);
 type GitLogLevel = "trace" | "debug" | "info" | "warn" | "error" | "off";
 type GitOutputEntry = {
   id: string;
@@ -1169,6 +1218,16 @@ const isPanelsHorizontal = ref(false);
 const isCompactViewport = ref(
   typeof window !== "undefined" && window.innerWidth <= 640,
 );
+const {
+  panelsSplitVertical,
+  panelsSplitHorizontal,
+  isPanelsResizing,
+  panelsContainer,
+  panelsSplitStyle,
+  startPanelsResizing,
+  handlePanelsResizeKeydown,
+  resetPanelsSplit,
+} = useResizablePanels(isPanelsHorizontal, isCompactViewport);
 const alertMessage = ref("");
 const alertTitle = ref("");
 
@@ -1179,10 +1238,12 @@ function toggleBottomPanel(view: "terminal" | "performance" | "console" | "git-o
   }
   activeBottomPanel.value = view;
   isTerminalOpen.value = true;
+  isTerminalInitialized.value = true;
 }
 
 function toggleDevToolsPanel() {
   isTerminalOpen.value = !isTerminalOpen.value;
+  if (isTerminalOpen.value) isTerminalInitialized.value = true;
 }
 
 function clearPostRequestConsole() {
@@ -1278,160 +1339,6 @@ watch(
   },
   { deep: true, flush: "sync" },
 );
-
-const DEFAULT_PANELS_SPLIT = 50;
-
-function getStoredPanelsSplit(key: string): number {
-  if (typeof window === "undefined") return DEFAULT_PANELS_SPLIT;
-  try {
-    const stored = localStorage.getItem(key);
-    const parsed = stored ? parseFloat(stored) : NaN;
-    return Number.isFinite(parsed) && parsed >= 15 && parsed <= 85
-      ? parsed
-      : DEFAULT_PANELS_SPLIT;
-  } catch {
-    return DEFAULT_PANELS_SPLIT;
-  }
-}
-
-const panelsSplitVertical = ref(
-  getStoredPanelsSplit("carteiro:panels-split-vertical"),
-);
-const panelsSplitHorizontal = ref(
-  getStoredPanelsSplit("carteiro:panels-split-horizontal"),
-);
-const isPanelsResizing = ref(false);
-const panelsContainer = ref<HTMLElement | null>(null);
-
-const panelsSplitStyle = computed(() => {
-  if (isCompactViewport.value) return {};
-  if (isPanelsHorizontal.value) {
-    return {
-      "--panels-split-horizontal": `${panelsSplitHorizontal.value}%`,
-    };
-  }
-  return {
-    "--panels-split-vertical": `${panelsSplitVertical.value}%`,
-  };
-});
-
-function onPanelsPointerMove(event: PointerEvent) {
-  if (!isPanelsResizing.value || !panelsContainer.value) return;
-
-  const rect = panelsContainer.value.getBoundingClientRect();
-  if (isPanelsHorizontal.value) {
-    if (rect.width <= 0) return;
-    const relativeX = event.clientX - rect.left;
-    const percent = (relativeX / rect.width) * 100;
-    const minPercent = Math.max((140 / rect.width) * 100, 15);
-    const maxPercent = Math.min(100 - (140 / rect.width) * 100, 85);
-    panelsSplitHorizontal.value = Math.min(
-      maxPercent,
-      Math.max(minPercent, percent),
-    );
-  } else {
-    if (rect.height <= 0) return;
-    const relativeY = event.clientY - rect.top;
-    const percent = (relativeY / rect.height) * 100;
-    const minPercent = Math.max((90 / rect.height) * 100, 15);
-    const maxPercent = Math.min(100 - (90 / rect.height) * 100, 85);
-    panelsSplitVertical.value = Math.min(
-      maxPercent,
-      Math.max(minPercent, percent),
-    );
-  }
-}
-
-function stopPanelsResizing() {
-  if (!isPanelsResizing.value) return;
-  isPanelsResizing.value = false;
-  window.removeEventListener("pointermove", onPanelsPointerMove);
-  window.removeEventListener("pointerup", stopPanelsResizing);
-  window.removeEventListener("pointercancel", stopPanelsResizing);
-
-  try {
-    if (isPanelsHorizontal.value) {
-      localStorage.setItem(
-        "carteiro:panels-split-horizontal",
-        String(panelsSplitHorizontal.value),
-      );
-    } else {
-      localStorage.setItem(
-        "carteiro:panels-split-vertical",
-        String(panelsSplitVertical.value),
-      );
-    }
-  } catch {
-    // Ignore localStorage errors
-  }
-  document.body.style.removeProperty("cursor");
-  document.body.style.removeProperty("user-select");
-}
-
-function startPanelsResizing(event: PointerEvent) {
-  if (event.button !== 0 || !panelsContainer.value) return;
-  event.preventDefault();
-  isPanelsResizing.value = true;
-  document.body.style.cursor = isPanelsHorizontal.value
-    ? "col-resize"
-    : "row-resize";
-  document.body.style.userSelect = "none";
-  window.addEventListener("pointermove", onPanelsPointerMove);
-  window.addEventListener("pointerup", stopPanelsResizing);
-  window.addEventListener("pointercancel", stopPanelsResizing);
-}
-
-function handlePanelsResizeKeydown(event: KeyboardEvent) {
-  if (isPanelsHorizontal.value) {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    const delta = event.key === "ArrowRight" ? 2 : -2;
-    panelsSplitHorizontal.value = Math.min(
-      85,
-      Math.max(15, panelsSplitHorizontal.value + delta),
-    );
-    try {
-      localStorage.setItem(
-        "carteiro:panels-split-horizontal",
-        String(panelsSplitHorizontal.value),
-      );
-    } catch {}
-  } else {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    const delta = event.key === "ArrowDown" ? 2 : -2;
-    panelsSplitVertical.value = Math.min(
-      85,
-      Math.max(15, panelsSplitVertical.value + delta),
-    );
-    try {
-      localStorage.setItem(
-        "carteiro:panels-split-vertical",
-        String(panelsSplitVertical.value),
-      );
-    } catch {}
-  }
-}
-
-function resetPanelsSplit() {
-  if (isPanelsHorizontal.value) {
-    panelsSplitHorizontal.value = DEFAULT_PANELS_SPLIT;
-    try {
-      localStorage.setItem(
-        "carteiro:panels-split-horizontal",
-        String(DEFAULT_PANELS_SPLIT),
-      );
-    } catch {}
-  } else {
-    panelsSplitVertical.value = DEFAULT_PANELS_SPLIT;
-    try {
-      localStorage.setItem(
-        "carteiro:panels-split-vertical",
-        String(DEFAULT_PANELS_SPLIT),
-      );
-    } catch {}
-  }
-}
 
 const requestStatus = computed(() => {
   if (activeRun.value) {
@@ -1745,7 +1652,6 @@ onMounted(async () => {
 onUnmounted(() => {
   if (gitStatusTimeout !== undefined) window.clearTimeout(gitStatusTimeout);
   workspaceProjectSync.stop();
-  stopPanelsResizing();
   window.removeEventListener("keydown", handleLinuxMenuShortcut);
   window.removeEventListener("resize", closeSidebarOnCompactViewport);
   unlistenNativeMenu?.();
@@ -2417,6 +2323,7 @@ watch(
     </div>
 
     <TerminalPanel
+      v-if="isTerminalInitialized"
       :is-open="isTerminalOpen"
       :active-view="activeBottomPanel"
       :console-entries="postRequestConsoleEntries"

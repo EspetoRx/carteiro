@@ -16,16 +16,10 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "select-env", id: string): void;
   (e: "open-environment", id: string): void;
 }>();
 
 const { environments, activeEnvId } = useEnvironments();
-
-function handleSelectEnv(id: string) {
-  emit("select-env", id);
-  activeEnvId.value = id;
-}
 
 const isAddVariableTouched = ref(false);
 

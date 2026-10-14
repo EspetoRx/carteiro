@@ -90,7 +90,6 @@ const {
   folderToDelete,
   requestToDelete,
   workspaceToDelete,
-  promptDeleteWorkspace,
   confirmDeleteWorkspace,
   cancelDeleteWorkspace,
   handleCreateRootFolder,

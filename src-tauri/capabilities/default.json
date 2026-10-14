@@ -16,7 +16,6 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-unmaximize",
     "core:window:allow-hide",
-    "opener:default",
     "dialog:default",
     "fs:default",
     "fs:allow-write-file",

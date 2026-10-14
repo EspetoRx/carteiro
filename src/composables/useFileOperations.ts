@@ -13,21 +13,6 @@ import {
 } from "./useFileSessions";
 import { isTabOpen } from "./useTabs";
 
-export function hasEnvironmentVariables(tab: Tab): boolean {
-  const valuesToCheck = [
-    tab.url,
-    tab.reqBody,
-    tab.name,
-    ...tab.queryParams.map((p) => `${p.key ?? ""}${p.value ?? ""}`),
-    ...tab.headerParams.map((p) => `${p.key ?? ""}${p.value ?? ""}`),
-    JSON.stringify(tab.auth ?? {}),
-  ];
-
-  return valuesToCheck.some(
-    (value) => typeof value === "string" && /{{\s*[^{}\n]+\s*}}/.test(value),
-  );
-}
-
 export function useFileOperations(options: {
   removeTabsFromMemory?: (tabIds: string[]) => void;
 } = {}) {

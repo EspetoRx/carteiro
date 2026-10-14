@@ -1,4 +1,7 @@
 import { createApp } from "vue";
 import App from "./App.vue";
+import { initializeI18n } from "./i18n";
 
-createApp(App).mount("#app");
+initializeI18n().then(() => {
+  createApp(App).mount("#app");
+});

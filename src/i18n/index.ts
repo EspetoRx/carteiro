@@ -1,22 +1,18 @@
-import { ref } from "vue";
+import { ref, shallowRef } from "vue";
 import en, { type MessageKey } from "./locales/en";
-import ptBR from "./locales/pt-BR";
-import es from "./locales/es";
-import fr from "./locales/fr";
-import zhCN from "./locales/zh-CN";
-import ja from "./locales/ja";
 
-// Para adicionar uma língua: criar locales/<code>.ts e registrar abaixo.
-const messages = {
-  en,
-  "pt-BR": ptBR,
-  es,
-  fr,
-  "zh-CN": zhCN,
-  ja,
-} as const;
+export type Locale = "en" | "pt-BR" | "es" | "fr" | "zh-CN" | "ja";
+type LocaleMessages = Record<MessageKey, string>;
+type LocaleLoader = () => Promise<{ default: LocaleMessages }>;
 
-export type Locale = keyof typeof messages;
+const localeLoaders: Record<Locale, LocaleLoader> = {
+  en: () => Promise.resolve({ default: en }),
+  "pt-BR": () => import("./locales/pt-BR"),
+  es: () => import("./locales/es"),
+  fr: () => import("./locales/fr"),
+  "zh-CN": () => import("./locales/zh-CN"),
+  ja: () => import("./locales/ja"),
+};
 
 export const SUPPORTED_LOCALES: ReadonlyArray<{
   code: Locale;
@@ -35,22 +31,45 @@ const STORAGE_KEY = "carteiro-locale";
 
 function detectInitialLocale(): Locale {
   const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored && stored in messages) return stored as Locale;
+  if (stored && stored in localeLoaders) return stored as Locale;
   return navigator.language?.toLowerCase().startsWith("pt") ? "pt-BR" : "en";
 }
 
 const locale = ref<Locale>(detectInitialLocale());
+const messages = shallowRef<LocaleMessages>(en);
 document.documentElement.lang = locale.value;
 
-function setLocale(next: Locale) {
-  locale.value = next;
-  localStorage.setItem(STORAGE_KEY, next);
-  document.documentElement.lang = next;
+export async function initializeI18n() {
+  try {
+    messages.value = await localeLoaders[locale.value]().then(
+      (loaded) => loaded.default,
+    );
+  } catch (error) {
+    console.error(`Unable to load locale "${locale.value}".`, error);
+    locale.value = "en";
+    document.documentElement.lang = "en";
+  }
+}
+
+let localeRequestId = 0;
+
+async function setLocale(next: Locale) {
+  const requestId = ++localeRequestId;
+  try {
+    const nextMessages = await localeLoaders[next]();
+    if (requestId !== localeRequestId) return;
+    messages.value = nextMessages.default;
+    locale.value = next;
+    localStorage.setItem(STORAGE_KEY, next);
+    document.documentElement.lang = next;
+  } catch (error) {
+    console.error(`Unable to load locale "${next}".`, error);
+  }
 }
 
 // Lê `locale.value`, então qualquer template ou computed que use `t` reage à troca.
 function t(key: MessageKey, params?: Record<string, string | number>): string {
-  const template: string = messages[locale.value][key] ?? en[key] ?? key;
+  const template: string = messages.value[key] ?? en[key] ?? key;
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name) =>
     name in params ? String(params[name]) : match,

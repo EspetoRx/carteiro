@@ -3,10 +3,7 @@ import { ref, watch } from "vue";
 
 import { useTabs } from "./useTabs";
 import { useHttpSender } from "./useHttpSender";
-import {
-  useFileOperations,
-  hasEnvironmentVariables,
-} from "./useFileOperations";
+import { useFileOperations } from "./useFileOperations";
 import { useHistory } from "./useHistory";
 import { useWorkspaces } from "./useWorkspaces";
 
@@ -171,9 +168,6 @@ export function useAppState() {
   const isSidebarOpen = ref(false);
   const isLeftSidebarOpen = ref(true);
   const leftSidebarTab = ref<LeftSidebarTab>("workspaces");
-  const isSaveWithVariablesModalOpen = ref(false);
-  const pendingSaveTab = ref<typeof activeTab.value | null>(null);
-
   watch(
     activeTab,
     (newTab) => {
@@ -364,21 +358,7 @@ export function useAppState() {
 
   function handleSaveRequest() {
     if (!activeTab.value) return;
-
-    if (!hasEnvironmentVariables(activeTab.value)) {
-      saveRequestToFile(activeTab.value, "preserve");
-      return;
-    }
-
-    pendingSaveTab.value = activeTab.value;
-    isSaveWithVariablesModalOpen.value = true;
-  }
-
-  function confirmSaveRequest(mode: "preserve" | "values") {
-    if (!pendingSaveTab.value) return;
-    saveRequestToFile(pendingSaveTab.value, mode);
-    pendingSaveTab.value = null;
-    isSaveWithVariablesModalOpen.value = false;
+    saveRequestToFile(activeTab.value, "preserve");
   }
 
   return {
@@ -420,14 +400,11 @@ export function useAppState() {
     isSidebarOpen,
     isLeftSidebarOpen,
     leftSidebarTab,
-    isSaveWithVariablesModalOpen,
-    pendingSaveTab,
     onSelectHistory,
     onOpenSavedRequest,
     openRequestFromFile,
     closeAllTabs,
     handleSaveRequest,
-    confirmSaveRequest,
     // Adicione estas propriedades para atualizar a status bar:
     activeRun,
     isFlowRunning,
