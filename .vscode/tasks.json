@@ -5,6 +5,16 @@
       "label": "vite: dev",
       "type": "shell",
       "command": "nohup npx vite > /dev/null 2>&1 &",
+      "linux": {
+        "isBackground": false,
+        "command": "nohup npx vite > /tmp/carteiro-vite.log 2>&1 & for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:1420 && exit 0; sleep 0.5; done; echo 'Vite did not start on port 1420. See /tmp/carteiro-vite.log'; cat /tmp/carteiro-vite.log; exit 1",
+        "options": {
+          "shell": {
+            "executable": "/bin/bash",
+            "args": ["-ic"]
+          }
+        }
+      },
       "isBackground": true,
       "presentation": {
         "reveal": "silent",
