@@ -258,20 +258,6 @@
   line-height: 1.5;
 }
 
-/* Estilos de realce das variáveis no Monaco Editor */
-:deep(.env-var-valid),
-:deep(.env-var-valid *) {
-  color: #3b82f6 !important; /* Azul para variáveis válidas do ambiente ativo */
-  font-weight: bold !important;
-}
-
-:deep(.env-var-invalid),
-:deep(.env-var-invalid *) {
-  color: #ef4444 !important; /* Vermelho para variáveis não encontradas ou desabilitadas */
-  font-weight: bold !important;
-  text-decoration: underline wavy #ef4444 !important;
-}
-
 .tabs-actions {
   display: flex;
   flex: 0 0 auto;

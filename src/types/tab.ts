@@ -34,5 +34,45 @@ export interface Tab {
   flowId?: string;
   environmentId?: string;
   isSettings?: boolean; // Aba de configurações gerais da aplicação
+  documentation?: { pageId: string };
   protocolConfig?: Record<string, any>;
+  gitDiff?: {
+    workspaceId: string;
+    path: string;
+    original: string;
+    modified: string;
+    sideBySide: boolean;
+    historyCommit?: {
+      parentHash: string | null;
+      commitHash: string;
+      shortCommitHash: string;
+      subject: string;
+      author: string;
+      email: string;
+      date: string;
+    };
+  };
+  markdownEditor?: {
+    workspaceId: string;
+    rootPath: string;
+    fileName: string;
+    path: string;
+    contents: string;
+  };
+  gitFileEditor?: {
+    workspaceId: string;
+    rootPath: string;
+    path: string;
+    contents: string;
+    readOnly?: boolean;
+  };
+  gitHistory?: {
+    workspaceId: string;
+    rootPath: string;
+  };
+  gitFileHistory?: {
+    workspaceId: string;
+    rootPath: string;
+    path: string;
+  };
 }

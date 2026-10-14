@@ -118,6 +118,10 @@ const requestProgressState = computed(() => {
   return activeTab.value.progressState || "idle";
 });
 
+function isRenameProtected(tab: Tab): boolean {
+  return Boolean(tab.documentation || tab.gitDiff || tab.gitHistory || tab.gitFileHistory);
+}
+
 const editingTabId = ref<string | null>(null);
 const editingTitle = ref<string>("");
 const titleInputRef = ref<HTMLInputElement | null>(null);
@@ -239,7 +243,7 @@ function handleDuplicateTab() {
 
 function handleRenameTab() {
   const tab = currentContextTab.value;
-  if (!tab) return;
+  if (!tab || isRenameProtected(tab)) return;
   closeContextMenu();
   startEditing(tab);
 }
@@ -289,6 +293,7 @@ function handleContextMenu(tab: Tab, event: MouseEvent) {
 }
 
 function startEditing(tab: Tab) {
+  if (isRenameProtected(tab)) return;
   editingTabId.value = tab.id;
   editingTitle.value = props.getTabLabel(tab);
   nextTick(() => {
@@ -299,6 +304,11 @@ function startEditing(tab: Tab) {
 
 function saveTitle(id: string) {
   if (!editingTabId.value) return;
+  const tab = props.tabs.find((item) => item.id === id);
+  if (!tab || isRenameProtected(tab)) {
+    editingTabId.value = null;
+    return;
+  }
   const trimmed = editingTitle.value.trim();
   if (trimmed) {
     emit("rename", { id, name: trimmed });
@@ -409,7 +419,13 @@ watch(
             @contextmenu.prevent="handleContextMenu(tab, $event)"
           >
             <span
-              v-if="tab.isSettings"
+              v-if="tab.documentation"
+              class="tab-method-badge settings"
+            >
+              DOC
+            </span>
+            <span
+              v-else-if="tab.isSettings"
               class="tab-method-badge settings"
             >
               SET
@@ -419,6 +435,24 @@ watch(
               class="tab-method-badge environment"
             >
               VARS
+            </span>
+            <span
+              v-else-if="tab.gitDiff"
+              class="tab-method-badge git-diff"
+            >
+              DIFF
+            </span>
+            <span
+              v-else-if="tab.gitHistory || tab.gitFileHistory"
+              class="tab-method-badge git-diff"
+            >
+              GIT
+            </span>
+            <span
+              v-else-if="tab.markdownEditor"
+              class="tab-method-badge markdown"
+            >
+              MD
             </span>
             <span
               v-else-if="tab.protocol && tab.protocol !== 'http'"
@@ -486,6 +520,7 @@ watch(
               v-else
               class="tab-title"
               :title="getTabLabel(tab)"
+              :class="{ 'tab-title--fixed': isRenameProtected(tab) }"
               @dblclick.stop="startEditing(tab)"
             >
               {{ getTabLabel(tab) }}
@@ -524,13 +559,17 @@ watch(
         @click.stop
         @contextmenu.prevent="closeContextMenu"
       >
-        <button class="context-menu-item" @click="handleRenameTab">
+        <button
+          v-if="currentContextTab && !isRenameProtected(currentContextTab)"
+          class="context-menu-item"
+          @click="handleRenameTab"
+        >
           <PhPencilSimple class="context-menu-icon" :size="16" aria-hidden="true" />
           <span>Rename tab</span>
         </button>
 
         <button
-          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings"
+          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings && !currentContextTab?.documentation"
           class="context-menu-item"
           @click="handleSaveTab"
         >
@@ -543,6 +582,7 @@ watch(
             currentContextTab &&
             !currentContextTab.environmentId &&
             !currentContextTab.isSettings &&
+            !currentContextTab.documentation &&
             !currentContextTab.savedRequestId
           "
           class="context-menu-item"
@@ -553,7 +593,7 @@ watch(
         </button>
 
         <button
-          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings"
+          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings && !currentContextTab?.documentation"
           class="context-menu-item"
           @click="handleDuplicateTab"
         >
@@ -627,7 +667,12 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
-                      v-if="tab.isSettings"
+                      v-if="tab.documentation"
+                      class="tab-method-badge settings small"
+                      >DOC</span
+                    >
+                    <span
+                      v-else-if="tab.isSettings"
                       class="tab-method-badge settings small"
                       >SET</span
                     >
@@ -702,7 +747,12 @@ watch(
                       aria-hidden="true"
                     ></span>
                     <span
-                      v-if="tab.isSettings"
+                      v-if="tab.documentation"
+                      class="tab-method-badge settings small"
+                      >DOC</span
+                    >
+                    <span
+                      v-else-if="tab.isSettings"
                       class="tab-method-badge settings small"
                       >SET</span
                     >
@@ -767,7 +817,7 @@ watch(
       </div>
 
       <div
-        v-if="activeTab && !activeTab.environmentId && !activeTab.isSettings && (!activeTab.protocol || activeTab.protocol === 'http')"
+        v-if="activeTab && !activeTab.documentation && !activeTab.environmentId && !activeTab.isSettings && (!activeTab.protocol || activeTab.protocol === 'http')"
         class="tabs-right-actions"
       >
         <button

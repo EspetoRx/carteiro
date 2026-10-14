@@ -1,7 +1,5 @@
 /* src/composables/useFileOperations.ts */
-import { save, open } from "@tauri-apps/plugin-dialog";
-import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
-import { join } from "@tauri-apps/api/path";
+import { save, open, writeTextFile, readTextFile, join, supportsDirectoryWriting } from "../utils/fileSystem";
 import type { Tab } from "../types/tab";
 import type { Environment } from "../types/sidebar";
 import { useEnvironments } from "./useEnvironments";
@@ -13,24 +11,11 @@ import {
 } from "./useFileSessions";
 import { isTabOpen } from "./useTabs";
 
-export function hasEnvironmentVariables(tab: Tab): boolean {
-  const valuesToCheck = [
-    tab.url,
-    tab.reqBody,
-    tab.name,
-    ...tab.queryParams.map((p) => `${p.key ?? ""}${p.value ?? ""}`),
-    ...tab.headerParams.map((p) => `${p.key ?? ""}${p.value ?? ""}`),
-    JSON.stringify(tab.auth ?? {}),
-  ];
-
-  return valuesToCheck.some(
-    (value) => typeof value === "string" && /{{\s*[^{}\n]+\s*}}/.test(value),
-  );
-}
-
 export function useFileOperations(options: {
   removeTabsFromMemory?: (tabIds: string[]) => void;
 } = {}) {
+  let isSaveDialogOpen = false;
+
   function createRequestPayload(
     tab: Tab,
     mode: "preserve" | "values" = "preserve",
@@ -70,45 +55,48 @@ export function useFileOperations(options: {
     tab: Tab,
     mode: "preserve" | "values" = "preserve",
   ) {
-    const request = createRequestPayload(tab, mode);
-
-    const requestPayload = {
-      version: "1.0",
-      savedAt: new Date().toISOString(),
-      name: tab.name || "",
-      request,
-    };
-
-    const jsonData = JSON.stringify(requestPayload, null, 2);
-
-    // Sugere nome de arquivo baseado no título da aba ou no host/método
-    let fileBaseName = "";
-    if (tab.name && tab.name.trim()) {
-      fileBaseName = tab.name
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]/gi, "_");
-    }
-
-    if (!fileBaseName) {
-      let parsedHost = "request";
-      try {
-        if (tab.url) {
-          const formattedUrl = tab.url.startsWith("http")
-            ? tab.url
-            : `http://${tab.url}`;
-          parsedHost =
-            new URL(formattedUrl).hostname.replace(/\./g, "_") || "request";
-        }
-      } catch {
-        /* ignore */
-      }
-      fileBaseName = `${tab.method.toLowerCase()}_${parsedHost}`;
-    }
-
-    const defaultFileName = `${fileBaseName}.creq`;
+    if (tab.documentation || isSaveDialogOpen) return;
+    isSaveDialogOpen = true;
 
     try {
+      const request = createRequestPayload(tab, mode);
+
+      const requestPayload = {
+        version: "1.0",
+        savedAt: new Date().toISOString(),
+        name: tab.name || "",
+        request,
+      };
+
+      const jsonData = JSON.stringify(requestPayload, null, 2);
+
+      // Sugere nome de arquivo baseado no título da aba ou no host/método
+      let fileBaseName = "";
+      if (tab.name && tab.name.trim()) {
+        fileBaseName = tab.name
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/gi, "_");
+      }
+
+      if (!fileBaseName) {
+        let parsedHost = "request";
+        try {
+          if (tab.url) {
+            const formattedUrl = tab.url.startsWith("http")
+              ? tab.url
+              : `http://${tab.url}`;
+            parsedHost =
+              new URL(formattedUrl).hostname.replace(/\./g, "_") || "request";
+          }
+        } catch {
+          /* ignore */
+        }
+        fileBaseName = `${tab.method.toLowerCase()}_${parsedHost}`;
+      }
+
+      const defaultFileName = `${fileBaseName}.creq`;
+
       const filePath = await save({
         defaultPath: defaultFileName,
         filters: [{ name: "Carteiro Request", extensions: ["creq"] }],
@@ -120,6 +108,8 @@ export function useFileOperations(options: {
       }
     } catch (err: any) {
       alert(`Erro ao salvar: ${err?.message || String(err)}`);
+    } finally {
+      isSaveDialogOpen = false;
     }
   }
 
@@ -127,9 +117,27 @@ export function useFileOperations(options: {
     tabs: Tab[],
     mode: "preserve" | "values" = "preserve",
   ) {
-    if (tabs.length === 0) return;
+    tabs = tabs.filter((tab) => !tab.documentation);
+    if (tabs.length === 0 || isSaveDialogOpen) return;
+    isSaveDialogOpen = true;
 
     try {
+      if (!supportsDirectoryWriting()) {
+        const path = await save({
+          defaultPath: "requests.creq",
+          filters: [{ name: "Carteiro Requests", extensions: ["creq"] }],
+        });
+        if (path) {
+          await performFileOperation(path, "writing", () =>
+            writeTextFile(path, JSON.stringify({
+              version: "1.0",
+              savedAt: new Date().toISOString(),
+              requests: tabs.map((tab) => createRequestPayload(tab, mode)),
+            }, null, 2)),
+          );
+        }
+        return;
+      }
       const directoryPath = await open({
         directory: true,
         multiple: false,
@@ -165,6 +173,8 @@ export function useFileOperations(options: {
       }
     } catch (err: any) {
       alert(`Erro ao salvar requisições: ${err?.message || String(err)}`);
+    } finally {
+      isSaveDialogOpen = false;
     }
   }
 
@@ -198,6 +208,13 @@ export function useFileOperations(options: {
               ? [parsed.request]
               : [];
 
+          if (!requests.length || requests.some((request: unknown) =>
+            !request || typeof request !== "object" ||
+            !("method" in request) || typeof request.method !== "string" ||
+            !("url" in request) || typeof request.url !== "string",
+          )) {
+            throw new Error("O arquivo selecionado não contém requisições válidas.");
+          }
           const autoSave = await askFileAutoSave(filePathStr);
           const openedTabs: Tab[] = [];
 
@@ -220,13 +237,13 @@ export function useFileOperations(options: {
             const openedTab = addNewTab({
               name: req.name || parsed.name || tabName,
               method: req.method,
-              protocol: req.protocol,
+              protocol: req.protocol || "http",
               protocolConfig: req.protocolConfig,
               url: req.url,
               queryParams: req.queryParams,
               headerParams: req.headerParams,
               auth: req.auth,
-              reqBody: req.body,
+              reqBody: req.body ?? req.reqBody ?? "",
               preRequestScript: req.preRequestScript,
               testScript: req.testScript,
               postRequestScript: req.postRequestScript,

@@ -1,10 +1,10 @@
 import { performFileOperation } from "../composables/useFileSessions";
+import { open, readTextFile } from "./fileSystem";
 
 export async function pickFilePaths(
   extensions: string[],
   multiple = false,
 ): Promise<string[]> {
-  const { open } = await import("@tauri-apps/plugin-dialog");
   const selected = await open({
     multiple,
     filters: [{ name: "Certificate files", extensions }],
@@ -16,8 +16,6 @@ export async function pickFilePaths(
 export async function pickTextFile(
   extension: string | string[],
 ): Promise<{ path: string; text: string } | null> {
-  const { open } = await import("@tauri-apps/plugin-dialog");
-  const { readTextFile } = await import("@tauri-apps/plugin-fs");
   const extensions = Array.isArray(extension) ? extension : [extension];
 
   const selected = await open({

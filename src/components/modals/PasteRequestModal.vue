@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue";
 import type { ParsedRequestCode } from "../../utils/requestCodeParser";
 import { parseRequestCode } from "../../utils/requestCodeParser";
 import { useI18n } from "../../i18n";
+import BaseModal from "./BaseModal.vue";
 
 const { t } = useI18n();
 
@@ -57,56 +58,44 @@ function handleKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div
-    v-if="isOpen"
-    class="save-choice-overlay paste-request-overlay"
-    @click="emit('close')"
+  <BaseModal
+    :open="isOpen"
+    :title="t('request.pasteCode.title')"
+    :description="t('request.pasteCode.description')"
+    overlay-class="paste-request-overlay"
+    dialog-class="paste-request-modal"
     @keydown="handleKeydown"
+    @close="emit('close')"
   >
-    <section
-      class="save-choice-modal paste-request-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="paste-request-title"
-      @click.stop
-    >
-      <header class="save-choice-header">
-        <h3 id="paste-request-title">{{ t("request.pasteCode.title") }}</h3>
-        <p>
-          {{ t("request.pasteCode.description") }}
-        </p>
-      </header>
+    <textarea
+      v-model="code"
+      class="paste-request-input"
+      autofocus
+      spellcheck="false"
+      :placeholder="t('request.pasteCode.placeholder')"
+      :aria-label="t('request.pasteCode.title')"
+    ></textarea>
 
-      <textarea
-        v-model="code"
-        class="paste-request-input"
-        autofocus
-        spellcheck="false"
-        :placeholder="t('request.pasteCode.placeholder')"
-        :aria-label="t('request.pasteCode.title')"
-      ></textarea>
+    <div class="paste-request-status" aria-live="polite">
+      <span v-if="parsed">
+        {{ t("request.pasteCode.detected", { language: parsed.language }) }}
+      </span>
+      <span v-else-if="error" class="paste-request-error">{{ error }}</span>
+    </div>
 
-      <div class="paste-request-status" aria-live="polite">
-        <span v-if="parsed">
-          {{ t("request.pasteCode.detected", { language: parsed.language }) }}
-        </span>
-        <span v-else-if="error" class="paste-request-error">{{ error }}</span>
-      </div>
-
-      <footer class="save-choice-actions create-actions">
-        <button class="save-choice-secondary btn-cancel" @click="emit('close')">
-          {{ t("request.pasteCode.cancel") }}
-        </button>
-        <button
-          class="save-choice-primary"
-          :disabled="!code.trim()"
-          @click="importRequest"
-        >
-          {{ t("request.pasteCode.create") }}
-        </button>
-      </footer>
-    </section>
-  </div>
+    <template #actions>
+      <button class="save-choice-secondary btn-cancel" @click="emit('close')">
+        {{ t("request.pasteCode.cancel") }}
+      </button>
+      <button
+        class="save-choice-primary"
+        :disabled="!code.trim()"
+        @click="importRequest"
+      >
+        {{ t("request.pasteCode.create") }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <style scoped>
@@ -114,7 +103,7 @@ function handleKeydown(event: KeyboardEvent) {
   z-index: 3000;
 }
 
-.paste-request-modal {
+:deep(.paste-request-modal) {
   width: min(720px, calc(100vw - 32px));
   max-width: 720px;
 }
@@ -154,7 +143,7 @@ html[data-theme="light"] .paste-request-input {
   color: var(--error-color, #e74c3c);
 }
 
-.paste-request-modal .save-choice-actions {
+:deep(.paste-request-modal .save-choice-actions) {
   margin-top: 12px;
 }
 </style>

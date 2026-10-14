@@ -23,9 +23,9 @@ defineEmits<{
       </button>
       <img class="about-logo" src="../../assets/carteiro.png" alt="Carteiro" />
       <h1>Carteiro</h1>
-      <span class="about-version">Version 1.0.10</span>
+      <span class="about-version">Version 1.3.0</span>
       <p>
-        A desktop HTTP client for sending requests, managing environments, and
+        A desktop and web HTTP client for sending requests, managing environments, and
         automating API checks with scripts.
       </p>
       <button class="about-action" type="button" @click="$emit('close')">

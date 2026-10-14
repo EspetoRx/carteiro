@@ -90,7 +90,6 @@ const {
   folderToDelete,
   requestToDelete,
   workspaceToDelete,
-  promptDeleteWorkspace,
   confirmDeleteWorkspace,
   cancelDeleteWorkspace,
   handleCreateRootFolder,
@@ -233,7 +232,6 @@ function handleReorderRequest(payload: {
 }
 
 const rootEntries = computed(() => getOrderedSiblingEntries(null));
-
 function entryId(entry: SiblingEntry) {
   return entry.kind === "folder" ? entry.folder.id : entry.request.id;
 }
@@ -391,7 +389,7 @@ watch(
         <button
           class="action-btn"
           :title="t('collection.newRequest')"
-          @click="handleCreateRootRequest"
+          @click="handleCreateRootRequest()"
         >
           <span class="linha-alinhada">
             <PhLightning :size="18" weight="regular"></PhLightning>
@@ -537,4 +535,5 @@ watch(
 
 <style scoped>
 @import "./../../styles/sidebar/workspaces/workspaces-panel.css";
+
 </style>

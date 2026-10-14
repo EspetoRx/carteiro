@@ -5,6 +5,7 @@ import type { HttpMethod } from "../../types/http";
 import type { ProtocolType } from "../../types/protocol";
 import { useI18n } from "../../i18n";
 import HttpMethodSelect from "../requests/HttpMethodSelect.vue";
+import BaseModal from "./BaseModal.vue";
 
 const props = withDefaults(
   defineProps<{
@@ -81,75 +82,74 @@ function handleClose() {
 </script>
 
 <template>
-  <div v-if="isOpen" class="save-choice-overlay" @click="handleClose">
-    <div class="save-choice-modal create-request-dialog" @click.stop>
-      <div class="save-choice-header">
-        <h3>{{ t("empty.newRequest") }}</h3>
-        <p>{{ t("modal.requestNamePlaceholder") }}</p>
-      </div>
-
-      <div class="modal-form-fields" style="margin: 16px 0; display: flex; flex-direction: column; gap: 14px;">
-        <div class="field-row" style="display: flex; gap: 12px; align-items: flex-end;">
-          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
-            <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Protocol</label>
-            <select
-              :value="protocol"
-              class="protocol-select modal-select large-select"
-              :class="protocol"
-              @change="onProtocolChange(($event.target as HTMLSelectElement).value as ProtocolType)"
-            >
-              <option value="http">HTTP</option>
-              <option value="websocket">WebSocket</option>
-              <option value="socketio">Socket.IO</option>
-              <option value="graphql">GraphQL</option>
-              <option value="grpc">gRPC</option>
-              <option value="mqtt">MQTT</option>
-              <option value="eventstream">SSE (Server-Sent Events)</option>
-            </select>
-          </div>
-
-          <div v-if="protocol === 'http'" style="width: 140px; display: flex; flex-direction: column; gap: 6px;">
-            <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">{{ t("request.method.select") }}</label>
-            <div class="method-select-container">
-              <HttpMethodSelect v-model="method" />
-            </div>
-          </div>
+  <BaseModal
+    :open="isOpen"
+    :title="t('empty.newRequest')"
+    :description="t('modal.requestNamePlaceholder')"
+    dialog-class="create-request-dialog"
+    @close="handleClose"
+  >
+    <div class="modal-form-fields" style="margin: 16px 0; display: flex; flex-direction: column; gap: 14px;">
+      <div class="field-row" style="display: flex; gap: 12px; align-items: flex-end;">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Protocol</label>
+          <select
+            :value="protocol"
+            class="protocol-select modal-select large-select"
+            :class="protocol"
+            @change="onProtocolChange(($event.target as HTMLSelectElement).value as ProtocolType)"
+          >
+            <option value="http">HTTP</option>
+            <option value="websocket">WebSocket</option>
+            <option value="socketio">Socket.IO</option>
+            <option value="graphql">GraphQL</option>
+            <option value="grpc">gRPC</option>
+            <option value="mqtt">MQTT</option>
+            <option value="eventstream">SSE (Server-Sent Events)</option>
+          </select>
         </div>
 
-        <div class="field-group" style="display: flex; flex-direction: column; gap: 6px;">
-          <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">{{ t("modal.requestNamePlaceholder") }}</label>
-          <input
-            ref="nameInput"
-            type="text"
-            v-model="name"
-            :placeholder="t('modal.requestNamePlaceholder')"
-            class="name-input modal-input"
-            @keyup.enter="handleConfirm"
-            @keyup.esc="handleClose"
-          />
+        <div v-if="protocol === 'http'" style="width: 140px; display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">{{ t("request.method.select") }}</label>
+          <div class="method-select-container">
+            <HttpMethodSelect v-model="method" />
+          </div>
         </div>
       </div>
 
-      <div class="save-choice-actions">
-        <button class="save-choice-secondary" @click="handleClose">
-          {{ t("common.cancel") }}
-        </button>
-        <button
-          class="save-choice-primary"
-          :disabled="!name.trim()"
-          @click="handleConfirm"
-        >
-          {{ t("common.create") }}
-        </button>
+      <div class="field-group" style="display: flex; flex-direction: column; gap: 6px;">
+        <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">{{ t("modal.requestNamePlaceholder") }}</label>
+        <input
+          ref="nameInput"
+          type="text"
+          v-model="name"
+          :placeholder="t('modal.requestNamePlaceholder')"
+          class="name-input modal-input"
+          @keyup.enter="handleConfirm"
+          @keyup.esc="handleClose"
+        />
       </div>
     </div>
-  </div>
+
+    <template #actions>
+      <button class="save-choice-secondary" @click="handleClose">
+        {{ t("common.cancel") }}
+      </button>
+      <button
+        class="save-choice-primary"
+        :disabled="!name.trim()"
+        @click="handleConfirm"
+      >
+        {{ t("common.create") }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <style scoped>
 @import "../../styles/sidebar/workspaces/workspaces-modals.css";
 
-.create-request-dialog {
+:deep(.create-request-dialog) {
   width: min(520px, calc(100vw - 32px));
 }
 

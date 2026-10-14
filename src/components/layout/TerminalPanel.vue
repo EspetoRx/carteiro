@@ -24,6 +24,8 @@ import {
   PhTerminal,
   PhTrash,
   PhX,
+  PhGitBranch,
+  PhArrowDown,
 } from "@phosphor-icons/vue";
 
 type TerminalOutput = {
@@ -45,11 +47,21 @@ type ConsoleEntry = {
   requestName: string;
   message: string;
 };
+type GitLogLevel = "trace" | "debug" | "info" | "warn" | "error" | "off";
+type GitOutputEntry = {
+  id: string;
+  timestamp: number;
+  level: Exclude<GitLogLevel, "off">;
+  command: string;
+  message: string;
+};
 
 const props = defineProps<{
   isOpen: boolean;
-  activeView: "terminal" | "performance" | "console";
+  activeView: "terminal" | "performance" | "console" | "git-output";
   consoleEntries: ConsoleEntry[];
+  gitEntries: GitOutputEntry[];
+  gitLogLevel: GitLogLevel;
   memoryUsage: number | null;
   cpuUsage: number | null;
   storageUsage: number | null;
@@ -60,17 +72,32 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   (event: "toggle"): void;
-  (event: "select-view", view: "terminal" | "performance" | "console"): void;
+  (event: "select-view", view: "terminal" | "performance" | "console" | "git-output"): void;
   (event: "clear-console"): void;
+  (event: "clear-git-output"): void;
+  (event: "update-git-log-level", level: GitLogLevel): void;
 }>();
 const { t } = useI18n();
 const isDesktop = isTauri();
+const displayActiveView = computed(() =>
+  !isDesktop && props.activeView === "terminal" ? "console" : props.activeView,
+);
+watch(
+  () => props.activeView,
+  (view) => {
+    if (!isDesktop && view === "terminal") emit("select-view", "console");
+  },
+  { immediate: true },
+);
 const sessions = ref<TerminalSessionView[]>([]);
 const activeSessionId = ref<string | null>(null);
 const errorMessage = ref("");
 const consoleFilter = ref("");
+const gitFilter = ref("");
+const isGitAutoScrollEnabled = ref(true);
 const isConsoleFilterOpen = ref(false);
 const viewport = ref<HTMLElement | null>(null);
+const gitOutputViewport = ref<HTMLElement | null>(null);
 const sessionsList = ref<HTMLElement | null>(null);
 const hasSessionOverflow = ref(false);
 const canScrollSessionsLeft = ref(false);
@@ -90,6 +117,32 @@ const filteredConsoleEntries = computed(() => {
     `${entry.requestName} ${entry.message}`.toLocaleLowerCase().includes(query),
   );
 });
+const filteredGitEntries = computed(() => {
+  const terms = gitFilter.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (props.gitLogLevel === "off") return [];
+  const levels: Exclude<GitLogLevel, "off">[] = ["trace", "debug", "info", "warn", "error"];
+  const minimumLevel = levels.indexOf(props.gitLogLevel);
+  return props.gitEntries.filter((entry) => {
+    if (levels.indexOf(entry.level) < minimumLevel) return false;
+    const searchable = `${entry.level} ${entry.command} ${entry.message}`.toLocaleLowerCase();
+    return terms.every((term) => searchable.includes(term));
+  });
+});
+
+watch(
+  () => [
+    filteredGitEntries.value.length,
+    filteredGitEntries.value[filteredGitEntries.value.length - 1]?.id,
+    props.activeView,
+    isGitAutoScrollEnabled.value,
+  ],
+  async () => {
+    if (!isGitAutoScrollEnabled.value || props.activeView !== "git-output") return;
+    await nextTick();
+    const output = gitOutputViewport.value;
+    if (output) output.scrollTop = output.scrollHeight;
+  },
+);
 
 const DEFAULT_TERMINAL_HEIGHT = 260;
 const MIN_TERMINAL_HEIGHT = 120;
@@ -519,11 +572,12 @@ onUnmounted(() => {
     <header class="terminal-panel__toolbar">
       <div class="terminal-panel__views" role="tablist">
         <button
+          v-if="isDesktop"
           type="button"
           role="tab"
           class="terminal-panel__view-tab"
-          :class="{ 'is-active': activeView === 'terminal' }"
-          :aria-selected="activeView === 'terminal'"
+          :class="{ 'is-active': displayActiveView === 'terminal' }"
+          :aria-selected="displayActiveView === 'terminal'"
           @click="emit('select-view', 'terminal')"
         >
           <PhTerminal :size="15" aria-hidden="true" />
@@ -533,8 +587,8 @@ onUnmounted(() => {
           type="button"
           role="tab"
           class="terminal-panel__view-tab"
-          :class="{ 'is-active': activeView === 'performance' }"
-          :aria-selected="activeView === 'performance'"
+          :class="{ 'is-active': displayActiveView === 'performance' }"
+          :aria-selected="displayActiveView === 'performance'"
           @click="emit('select-view', 'performance')"
         >
           <PhGauge :size="15" aria-hidden="true" />
@@ -544,8 +598,8 @@ onUnmounted(() => {
           type="button"
           role="tab"
           class="terminal-panel__view-tab"
-          :class="{ 'is-active': activeView === 'console' }"
-          :aria-selected="activeView === 'console'"
+          :class="{ 'is-active': displayActiveView === 'console' }"
+          :aria-selected="displayActiveView === 'console'"
           @click="emit('select-view', 'console')"
         >
           <PhTerminal :size="15" aria-hidden="true" />
@@ -555,6 +609,20 @@ onUnmounted(() => {
             class="terminal-panel__console-count"
           >
             {{ consoleEntries.length }}
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="terminal-panel__view-tab"
+          :class="{ 'is-active': displayActiveView === 'git-output' }"
+          :aria-selected="displayActiveView === 'git-output'"
+          @click="emit('select-view', 'git-output')"
+        >
+          <PhGitBranch :size="15" aria-hidden="true" />
+          {{ t("devTools.gitOutput") }}
+          <span v-if="gitEntries.length" class="terminal-panel__console-count">
+            {{ gitEntries.length }}
           </span>
         </button>
       </div>
@@ -571,7 +639,7 @@ onUnmounted(() => {
 
     <div
       class="terminal-panel__terminal-view"
-      v-show="activeView === 'terminal'"
+      v-show="displayActiveView === 'terminal'"
     >
       <div class="terminal-panel__sessions-toolbar">
         <div
@@ -691,7 +759,10 @@ onUnmounted(() => {
       v-if="activeView === 'performance'"
       class="terminal-panel__viewport terminal-panel__performance"
     >
-      <article class="terminal-panel__metric">
+      <p v-if="!isDesktop" class="terminal-panel__performance-notice">
+        {{ t("performance.browserNotice") }}
+      </p>
+      <article v-if="isDesktop" class="terminal-panel__metric">
         <PhMemory :size="20" aria-hidden="true" />
         <div>
           <h3>{{ t("performance.memory") }}</h3>
@@ -704,7 +775,7 @@ onUnmounted(() => {
           </p>
         </div>
       </article>
-      <article class="terminal-panel__metric">
+      <article v-if="isDesktop" class="terminal-panel__metric">
         <PhCpu :size="20" aria-hidden="true" />
         <div>
           <h3>{{ t("performance.cpu") }}</h3>
@@ -720,7 +791,7 @@ onUnmounted(() => {
           </p>
         </div>
       </article>
-      <article class="terminal-panel__metric">
+      <article v-if="isDesktop" class="terminal-panel__metric">
         <PhGauge :size="20" aria-hidden="true" />
         <div>
           <h3>{{ t("performance.processId") }}</h3>
@@ -735,7 +806,7 @@ onUnmounted(() => {
         </div>
       </article>
       <article
-        v-if="openFilesSize !== null"
+        v-if="isDesktop && openFilesSize !== null"
         class="terminal-panel__metric"
       >
         <PhFiles :size="20" aria-hidden="true" />
@@ -807,6 +878,82 @@ onUnmounted(() => {
             {{ new Date(entry.timestamp).toLocaleTimeString() }}
           </time>
           <strong>{{ entry.requestName }}</strong>
+          <pre>{{ entry.message }}</pre>
+        </article>
+      </div>
+    </section>
+    <section
+      v-if="activeView === 'git-output'"
+      class="terminal-panel__console terminal-panel__git-output"
+      :aria-label="t('devTools.gitOutput')"
+    >
+      <div class="terminal-panel__console-toolbar">
+        <label class="terminal-panel__console-filter">
+          <input
+            v-model="gitFilter"
+            type="search"
+            :aria-label="t('devTools.filterGitOutput')"
+            :placeholder="t('devTools.filterPlaceholder')"
+          />
+        </label>
+        <label class="terminal-panel__git-level">
+          <span>{{ t("devTools.gitLogLevel") }}</span>
+          <select
+            :value="gitLogLevel"
+            :aria-label="t('devTools.gitLogLevel')"
+            @change="emit('update-git-log-level', ($event.target as HTMLSelectElement).value as GitLogLevel)"
+          >
+            <option value="trace">{{ t("devTools.logLevel.trace") }}</option>
+            <option value="debug">{{ t("devTools.logLevel.debug") }}</option>
+            <option value="info">{{ t("devTools.logLevel.info") }}</option>
+            <option value="warn">{{ t("devTools.logLevel.warn") }}</option>
+            <option value="error">{{ t("devTools.logLevel.error") }}</option>
+            <option value="off">{{ t("devTools.logLevel.off") }}</option>
+          </select>
+        </label>
+        <div class="terminal-panel__console-actions">
+          <button
+            type="button"
+            class="terminal-panel__action"
+            :class="{ 'is-active': isGitAutoScrollEnabled }"
+            :title="isGitAutoScrollEnabled ? t('devTools.disableAutoScroll') : t('devTools.enableAutoScroll')"
+            :aria-label="isGitAutoScrollEnabled ? t('devTools.disableAutoScroll') : t('devTools.enableAutoScroll')"
+            :aria-pressed="isGitAutoScrollEnabled"
+            @click="isGitAutoScrollEnabled = !isGitAutoScrollEnabled"
+          >
+            <PhArrowDown :size="15" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class="terminal-panel__action"
+            :title="t('devTools.clearGitOutput')"
+            :aria-label="t('devTools.clearGitOutput')"
+            :disabled="!gitEntries.length"
+            @click="emit('clear-git-output')"
+          >
+            <PhTrash :size="15" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <div ref="gitOutputViewport" class="terminal-panel__console-output" aria-live="polite">
+        <p v-if="!filteredGitEntries.length" class="terminal-panel__console-empty">
+          {{
+            gitLogLevel === "off"
+              ? t("devTools.gitOutputOff")
+              : gitEntries.length
+                ? t("devTools.noMatchingLogs")
+                : t("devTools.noGitLogs")
+          }}
+        </p>
+        <article
+          v-for="entry in filteredGitEntries"
+          :key="entry.id"
+          class="terminal-panel__console-entry terminal-panel__git-entry"
+        >
+          <time :datetime="new Date(entry.timestamp).toISOString()">
+            {{ new Date(entry.timestamp).toLocaleTimeString() }}
+          </time>
+          <strong :class="`terminal-panel__git-level--${entry.level}`">{{ entry.level.toUpperCase() }} · {{ entry.command }}</strong>
           <pre>{{ entry.message }}</pre>
         </article>
       </div>

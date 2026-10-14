@@ -6,6 +6,8 @@ import auth from "./auth";
 import headersCookies from "./headers-cookies";
 import environments from "./environments";
 import workspaces from "./workspaces";
+import git from "./git";
+import fileExplorer from "./file-explorer";
 import flows from "./flows";
 import history from "./history";
 import files from "./files";
@@ -25,6 +27,8 @@ export const documentationPages = [
   headersCookies,
   environments,
   workspaces,
+  git,
+  fileExplorer,
   flows,
   history,
   files,

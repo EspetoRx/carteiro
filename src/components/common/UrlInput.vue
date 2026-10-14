@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useEnvironments } from "../../composables/useEnvironments";
+import { useEnvironmentHighlighting, type HighlightVariables } from "../../composables/useEnvironmentHighlighting";
 
 const props = withDefaults(
   defineProps<{
@@ -8,10 +8,7 @@ const props = withDefaults(
     placeholder?: string;
     type?: string;
     readonly?: boolean;
-    variables?:
-      | Record<string, string>
-      | string[]
-      | Array<{ key: string; enabled?: boolean }>;
+    variables?: HighlightVariables;
   }>(),
   {
     type: "text",
@@ -27,7 +24,7 @@ const emit = defineEmits<{
 const inputRef = ref<HTMLInputElement | null>(null);
 const backdropRef = ref<HTMLDivElement | null>(null);
 
-const { activeEnvironment } = useEnvironments();
+const { isVariableValid } = useEnvironmentHighlighting(() => props.variables);
 
 function escapeHtml(text: string) {
   return text
@@ -38,48 +35,17 @@ function escapeHtml(text: string) {
     .replace(/'/g, "&#039;");
 }
 
-function checkVariableExists(rawVarName: string): boolean {
-  // Normaliza '+' e '%20' para espaço simples
-  const varName = rawVarName.replace(/\+|\%20/g, " ").trim();
-
-  if (props.variables !== undefined) {
-    if (Array.isArray(props.variables)) {
-      if (
-        props.variables.some((item) => {
-          const key = typeof item === "string" ? item : item.key;
-          const enabled =
-            typeof item === "string" ? true : item.enabled !== false;
-          return key.trim() === varName && enabled;
-        })
-      ) {
-        return true;
-      }
-    } else if (Object.prototype.hasOwnProperty.call(props.variables, varName)) {
-      return true;
-    }
-  }
-
-  if (activeEnvironment?.value?.variables) {
-    return activeEnvironment.value.variables.some(
-      (v) => v.key.trim() === varName && v.enabled !== false,
-    );
-  }
-
-  return false;
-}
-
 const highlightedHtml = computed(() => {
   if (!props.modelValue) return "";
-
-  const safeText = escapeHtml(props.modelValue);
-
-  return safeText.replace(/(\{\{[\s\S]*?\}\})/g, (match) => {
-    const rawVarName = match.slice(2, -2).trim();
-    const exists = checkVariableExists(rawVarName);
-    const className = exists ? "env-var-valid" : "env-var-invalid";
-
-    return `<span class="${className}">${match}</span>`;
-  });
+  let html = "";
+  let offset = 0;
+  for (const match of props.modelValue.matchAll(/\{\{([^{}]*?)\}\}/g)) {
+    html += escapeHtml(props.modelValue.slice(offset, match.index));
+    const className = isVariableValid(match[1]) ? "env-var-valid" : "env-var-invalid";
+    html += `<span class="${className}">${escapeHtml(match[0])}</span>`;
+    offset = match.index + match[0].length;
+  }
+  return html + escapeHtml(props.modelValue.slice(offset));
 });
 
 function syncScroll() {
@@ -95,8 +61,10 @@ function syncScroll() {
       v-if="type !== 'password'"
       ref="backdropRef"
       class="input-backdrop"
-      v-html="highlightedHtml + '&nbsp;'"
-    ></div>
+      aria-hidden="true"
+    >
+      <span v-html="highlightedHtml + '&nbsp;'"></span>
+    </div>
 
     <input
       ref="inputRef"

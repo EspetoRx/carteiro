@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, onUnmounted } from "vue";
 import type { Tab } from "../../types/tab";
 import type { ProtocolMessage, ConnectionStatus } from "../../types/protocol";
 import UrlInput from "../common/UrlInput.vue";

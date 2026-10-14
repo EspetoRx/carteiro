@@ -1,9 +1,9 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-06T18:30:00.000Z",
-  "name": "Socket.IO - verified public chat",
+  "name": "Socket.IO - Group join (authentication required)",
   "request": {
-    "name": "Socket.IO - Public Chat Demo",
+    "name": "Socket.IO - Group join (authentication required)",
     "method": "GET",
     "protocol": "socketio",
     "url": "https://socketio-realtime-chat-2523447915c9.herokuapp.com",
@@ -15,7 +15,8 @@
     "body": "",
     "protocolConfig": {
       "event": "group:join",
-      "message": "{\"room\":\"carteiro-public\"}"
+      "message": "{\"room\":\"carteiro-public\"}",
+      "clientVersion": "v4"
     },
     "preRequestScript": "",
     "testScript": "",

@@ -1,11 +1,27 @@
 {
-  "version": "0.4.0",
+  "version": "0.2.0",
   "configurations": [
+    {
+      "name": "Run Carteiro Web",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm exec vite --host 127.0.0.1 --port 5173 --open",
+      "linux": {
+        "command": "pnpm exec vite --host 127.0.0.1 --port 5174 --open"
+      },
+      "cwd": "${workspaceFolder}"
+    },
     {
       "name": "Debug Tauri App (Rust)",
       "type": "lldb",
       "request": "launch",
       "program": "${workspaceFolder}/src-tauri/target/debug/carteiro",
+      "windows": {
+        "program": "${workspaceFolder}\\src-tauri\\target\\vscode-windows\\debug\\carteiro.exe"
+      },
+      "linux": {
+        "program": "${workspaceFolder}/src-tauri/target/vscode-linux/debug/carteiro"
+      },
       "args": [],
       "cwd": "${workspaceFolder}/src-tauri",
       "preLaunchTask": "ui: dev + cargo build",
@@ -13,6 +29,16 @@
 
       /* --- Configurações para fechar e redirecionar o terminal do debugger --- */
       "terminal": "console"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Run Carteiro Desktop + Web",
+      "configurations": [
+        "Debug Tauri App (Rust)",
+        "Run Carteiro Web"
+      ],
+      "stopAll": true
     }
   ]
 }

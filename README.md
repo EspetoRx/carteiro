@@ -6,14 +6,105 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.0.10-blue?logo=semver&logoColor=white" alt="Versão 1.0.10" />
+  <img src="https://img.shields.io/badge/Version-1.3.0-blue?logo=semver&logoColor=white" alt="Versão 1.3.0" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" alt="Vite" />
 </p>
 
-O Carteiro é um cliente desktop para criar, enviar e organizar chamadas HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE). A interface Vue 3 roda sobre Tauri 2, com um backend Rust responsável pelo transporte HTTP e pelas integrações nativas do aplicativo.
+O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e Linux e uma versão web inicial. A interface Vue 3 é compartilhada: no desktop, Tauri 2 e Rust fornecem transporte HTTP e integrações nativas; na web, as chamadas partem diretamente do navegador do usuário. O suporte completo a HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE) continua na versão desktop, sujeito aos requisitos de cada protocolo.
+
+## Novidades da versão 1.3.0
+
+Apanhado dos commits e alterações locais após `99add34`, preservando as integrações desktop e especializando os recursos web:
+
+- **Downloadables corrigidos**: todos os exemplos da pasta `docs` ficam disponíveis para download e abertura; Workspaces são autocontidos, com requests, ambientes e Flows. Corrigidos os antigos rascunhos GraphQL, URL WebSocket, payloads e headers automáticos obsoletos. Exemplos HTTP individuais usam valores concretos; abrir um Flow da documentação importa suas dependências quando necessário. CORS, serviços com autenticação e protocolos exclusivos do desktop continuam explicitamente documentados.
+- **Arquivos no navegador**: adaptador compartilhado para abrir/importar e salvar/exportar requisições `.creq`, Workspaces `.cwsk`, ambientes `.cenv`, Flows `.cflw`/`.cflow`, resultados e exemplos da documentação. Desktop continua usando os diálogos e o sistema de arquivos do Tauri; web não depende de Rust.
+- **Autosave e recuperação com permissão**: File System Access API permite gravar no arquivo original mediante autorização explícita. Handles são armazenados no IndexedDB para recuperar o vínculo; acesso expirado ou negado gera aviso de reabertura. Sem suporte à API, a importação cria uma cópia e o salvamento manual baixa um arquivo, sem prometer autosave na origem.
+- **Exportação em lote e pastas de Workspace**: em navegadores compatíveis, exportação individual para uma pasta com nomes exclusivos; nos demais, download de um único `.creq` com várias requisições. Manifestos `projectVersion: 1` importam requests, ambientes e Flows ao selecionar a pasta completa. A web importa uma cópia e não sincroniza ou exclui arquivos da pasta original.
+- **Limites e erros claros**: caminhos desktop não são usados na web, arquivos de requisição inválidos são rejeitados e referências ausentes em projetos web geram erro. Resultados/exportações de Flow notificam falhas. Git, clone e Explorer de repositórios informam que ainda são exclusivos do desktop, sem tentar executar comandos Rust.
+- **Variáveis em todos os campos de requisição**: URL, params, headers, auth, body, scripts, Flows e editores de protocolos compartilham validação reativa. Referências habilitadas e preenchidas no ambiente selecionado ficam azuis; ausentes, desabilitadas, vazias ou só com espaços ficam vermelhas. Corrigidos o uso do ambiente selecionado no cabeçalho e os estilos dos temas que ocultavam a camada colorida; senhas permanecem mascaradas.
+- **Editores combinando com o tema**: Monaco de requisições, Flows, protocolos, Markdown, arquivos Git e diffs acompanha as 13 paletas do app, incluindo fundo, texto, seleção, sugestões, tooltips e diferenças. Trocar o tema atualiza abas abertas sem modificar o código ou remover o destaque das variáveis.
+- **Light Pastel legível**: corrigidos texto, ícones e atalhos no hover/foco dos menus claros. Contraste de hover verificado nos cinco temas claros; Light Pastel apresentou 9,53:1.
+- **Logo como favicon**: PNG 32×32 da logo com uma única declaração de favicon e URL com hash no build; `.ico` disponibilizado na raiz e logo para dispositivos Apple. O Safari pode manter seu cache do favicon anterior; a atualização visual não foi confirmada nele.
+- **Debug multiplataforma no VS Code**: formato de configuração corrigido e CodeLLDB recomendado; Windows e Linux/WSL usam binários e diretórios Cargo separados. Web/desktop usam `5173`/`1420` no macOS e Windows, `5174`/`1430` no Linux/WSL, com `TAURI_DEV_PORT` para configurar o Vite e configuração Tauri específica do Linux.
+- **Ciclo de vida do Vite controlado**: tarefas executam o servidor em primeiro plano, aguardam o sinal de prontidão e encerram apenas sua própria instância por socket/pipe, substituindo inicialização desvinculada e encerramento genérico de processos. No Linux/WSL, shell interativo carrega o NVM; portas ocupadas continuam gerando erro explícito.
+- **Metadados e manutenção**: `Cargo.lock` deixou de ser versionado e passou ao ignore; versão 1.3.0 em npm, Cargo, Tauri, Sobre, User-Agent desktop e notas acessíveis em Carteiro → Notas da versão, na aba DOC. Hospedagem permanece estática, sem proxy de APIs ou credenciais.
+
+## Novidades da versão 1.2.0
+
+Apanhado das alterações após o commit `3272edf`, incluindo as mudanças desta versão:
+
+- **Web inicial, sem backend de API**: transporte HTTP por Fetch, compartilhado com o envio HTTP e HTTP/GraphQL dos Flows; no desktop, o adaptador usa Rust. Timeout, limite de resposta, respostas binárias e formato de resposta comum preservam o reaproveitamento da interface.
+- **Limitações explícitas do navegador**: CORS e cookies com credenciais são respeitados; headers proibidos e opções nativas incompatíveis não são silenciosamente ignorados. O gerenciador de cookies web permanece visível com aviso, sem edição.
+- **Identidade e menus web**: título e favicon do Carteiro, Documentação e Notas de versão no menu Carteiro; controles de janela, Sair e sua divisória ficam restritos ao desktop.
+- **Dev Tools**: o menu Visualizar e o menu Tauri abrem o painel integrado, preservando a aba selecionada. Na web há Console, Saída do Git e Performance com armazenamento/cache e tempo da página; não há execução de shell ou métricas nativas.
+- **Collection em lote**: salve todas as abas de requisição não vinculadas na raiz do workspace ativo, sem duplicar itens ou incluir Flows, configurações e editores Git. Protocolos e configurações são mantidos e IDs são únicos. A exportação desktop para pasta continua separada, com tradução corrigida.
+- **Git desktop ampliado**: histórico geral e por arquivo em abas, filtros por branch/autor/texto, arquivos alterados agrupados com estatísticas e diffs entre commits; seleção múltipla para stage/unstage, ações de commit/amend/sincronização e menus para branches, remotes, stash e tags.
+- **Saída Git e integração visual**: logs com níveis, busca, limpeza e rolagem automática em Dev Tools; indicação da branch na barra de status e melhorias de navegação entre arquivos, histórico e diffs.
+- **Ajustes multiplataforma**: cabeçalho responsivo no Linux, arraste da janela pelo logo ao manter pressionado no macOS, correções de tipos/chaves Vue no Windows e avisos condicionais de Rust; exclusão de ambientes sincronizada com os Workspaces.
+- **Organização e desempenho**: composable de redimensionamento, componentes pesados e idiomas carregados sob demanda, remoção de código/imports/CSS sem uso e da dependência/permissão Tauri opener. O bundle inicial foi reduzido e deixou de gerar o aviso de chunk acima do limite do Vite.
+- **Desenvolvimento paralelo**: configurações VS Code para desktop, web e ambos juntos, com portas separadas (`1420` e `5173`).
+
+## Versão web inicial: escopo e limitações
+
+O serviço de hospedagem serve somente arquivos estáticos. Requisições e credenciais não passam por um proxy ou backend do Carteiro; vão do navegador ao destino indicado. Os dados do app continuam no perfil local do navegador.
+
+| Recurso | Desktop | Web 1.3.0 |
+| --- | --- | --- |
+| HTTP e HTTP/GraphQL em Flows | Transporte Rust | Fetch direto, sujeito a CORS |
+| Cookies | Cookie jar editável | Gerenciados pelo navegador, com `credentials: include` |
+| Timeout, limite de resposta e binários | Disponíveis | Disponíveis no adaptador HTTP |
+| Proxy, CA/mTLS, desligar SSL, Digest e forçar HTTP/1.1 | Disponíveis | Opções rejeitadas pelo adaptador; use desktop |
+| Terminal e controles de janela | Disponíveis | Ocultos; Console de logs no lugar do shell |
+| Performance | RAM, CPU, PID e métricas locais | Armazenamento/cache estimado e tempo da página |
+| Collection em lote, documentação, temas e idiomas | Disponíveis | Compartilhados |
+| Arquivos Carteiro e resultados | Seletores nativos e autosave | Seletores web, autosave autorizado ou download |
+| Importação de pasta com manifesto Workspace | Disponível | Seleção da pasta e importação de cópia |
+| Git e Explorer de repositório | Disponíveis | Ainda exclusivos do desktop |
+| gRPC | Cliente Rust | Não suportado; Flows informam a limitação |
+
+O destino deve permitir a origem da aplicação em CORS, inclusive credenciais quando usadas. Cookies continuam sujeitos a SameSite e bloqueios de cookies de terceiros. O navegador controla a versão HTTP, TLS e headers como Host e User-Agent; headers automáticos gerenciados pelo navegador não são enviados manualmente. Respostas só expõem os headers autorizados por CORS; `Set-Cookie` não pode ser lido pelo app.
+
+Arquivos `.creq`, `.cwsk`, `.cenv`, `.cflw` e `.cflow` usam um adaptador compartilhado. Quando o navegador oferece File System Access API (em contexto seguro), o salvamento automático exige autorização explícita de escrita. Referências aos arquivos ficam no IndexedDB para recuperação; se o acesso expirar, a aplicação informa que é necessário reabrir o arquivo. Sem essa API, arquivos importados são cópias: alterações ficam no estado local do app e podem ser baixadas manualmente, sem autosave na origem ou recuperação do vínculo com o arquivo.
+
+Um `.cwsk` com `projectVersion: 1` referencia outros arquivos: selecione também a pasta que contém `workspace.cwsk`. A web importa uma cópia do projeto, sem sincronizar ou excluir arquivos da pasta original. Git web para GitHub/GitLab e o Explorer de repositórios ainda **não foram implementados**; a interface informa essa limitação em vez de chamar Rust. Os painéis de protocolos baseados no navegador dependem das restrições do destino (CORS, WebSocket e conteúdo misto); esta versão não promete paridade completa com o desktop.
+
+## Workspaces com arquivos e Git (desktop)
+
+Cada Workspace possui uma pasta de projeto local e mantém um manifesto `.cwsk`, arquivos `.creq` individuais em `requests/`, ambientes `.cenv` em `environments/` e flows `.cflow` em `flows/`. A pasta e o repositório Git são configurados individualmente por Workspace. Se ainda não houver um repositório Git nessa pasta, a aba Git informa isso na sidebar e oferece o botão para inicializá-lo; um repositório em uma pasta ancestral não é tratado como o repositório do Workspace.
+
+A aba Git exibe alterações com stage/unstage por arquivo, o grafo de commits e o estado ahead/behind da branch; também permite trocar entre branches locais e remotas, navegar pelos arquivos versionados e abrir arquivos no aplicativo padrão do sistema. Com um remote configurado, o Carteiro executa fetch ao abrir/atualizar a aba e a cada dois minutos enquanto ela estiver aberta. Para operações adicionais, o campo de comando executa argumentos Git dentro da pasta do Workspace, sem passar por um shell.
+
+Em um Workspace sincronizado com um repositório Git, o Carteiro gera e atualiza `CARTEIRO-README.md` com link para este repositório público e a lista de arquivos do Workspace. O item só aparece na raiz da Collection quando o Git está configurado, a sincronização do projeto foi concluída e o arquivo existe; um `README.md` preexistente do usuário não é alterado. Arquivos `.cenv` permanecem no disco, mas são ignorados pelo Git por padrão para reduzir o risco de publicar credenciais; use `git add -f` somente se realmente quiser versioná-los.
+
+Quando o Workspace está conectado a um repositório Git, a sidebar também oferece um Explorer de arquivos com árvore expansível, criação inline e menus de ações. Ele permite criar, copiar, recortar, colar, renomear e excluir arquivos e pastas; abrir um arquivo cria uma aba de editor com salvamento automático. Alterações em `workspace.cwsk`, `.creq`, `.cenv` e `.cflow` são recarregadas no estado da aplicação depois de salvas. Use **Workspaces → Criar Workspace a partir do Git...** (atalho `Ctrl/Cmd+Shift+G`) para clonar um repositório em uma pasta escolhida; se ele ainda não tiver `workspace.cwsk`, o Carteiro cria o manifesto sem remover os outros arquivos clonados.
+
+O painel Git oferece descarte de alterações por arquivo ou em lote, sempre com confirmação; arquivos rastreados são restaurados e arquivos não rastreados removidos, inclusive em repositórios sem commit inicial. A aba GIT Diff pode alternar entre comparação lado a lado e em linha, e reutiliza uma aba já aberta. `CARTEIRO-README.md` abre em um editor Markdown com pré-visualização.
+
+## Novidades da versão 1.1.0
+
+- **Git por Workspace**: configure ou inicialize um repositório independentemente para cada Workspace. A aba Git exibe alterações, branch, grafo de commits e estado ahead/behind, e oferece stage/unstage, commit, fetch, pull, push, troca/criação de branches e comandos Git.
+- **Explorer integrado**: nova aba na sidebar com árvore de arquivos expansível, criação de arquivos e pastas, seleção e indicação de arquivos abertos, além de copiar, recortar, colar, renomear e excluir por menus de ações.
+- **Editor de arquivos do repositório**: arquivos abrem em um editor Monaco com salvamento automático. Alterações em `workspace.cwsk`, `.creq`, `.cenv` e `.cflow` são sincronizadas com o Workspace e atualizam o estado Git.
+- **Diff e descarte**: comparação em linha ou lado a lado, reutilização da aba de diff existente e descarte individual ou total com confirmação, inclusive antes do primeiro commit.
+- **Clone a partir do Git**: crie Workspaces clonando pelo menu Workspaces ou pelo menu Carteiro; quando o repositório não contém `workspace.cwsk`, o Carteiro cria o manifesto e preserva os outros arquivos clonados.
+- **README do Workspace**: `CARTEIRO-README.md` permanece na raiz da Collection e abre no editor Markdown com pré-visualização.
+- **Correção visual do modal de clone**: fundo opaco com cores do tema, em vez de transparência acidental.
+- Versão atualizada para 1.1.0 nos metadados, na janela Sobre, nas notas integradas do menu Carteiro e no User-Agent HTTP.
+
+## Novidades da versão 1.0.11
+
+- **Socket.IO por versão de cliente**: a aba dedicada permite escolher Socket.IO v2, v3 ou v4 e negocia a geração Engine.IO correspondente. O status agora distingue transporte aberto, handshake e conexão do namespace, responde a ping/pong e informa erros de versão, namespace e desconexão. A aba continua sendo exclusivamente Socket.IO; WebSocket Echo permanece na aba WebSocket.
+- **Testes públicos Socket.IO documentados com precisão**: os exemplos `.creq` e o workspace `.cwsk` estão disponíveis nos downloads da documentação, agrupados por formato e tema. O endpoint público de demonstração aceita Engine.IO 4, mas exige token para o namespace e rejeita Engine.IO 3; esses limites estão descritos junto aos exemplos.
+- **Fluxos, métodos HTTP e exemplos de protocolo**: o Flow Runner atende métodos HTTP personalizados e protocolos realtime/RPC, com exemplos `.cflow` e `.cwsk` disponíveis na documentação.
+- **Modais compartilhados**: componentes de modal compatíveis agora reutilizam uma estrutura-base com botão de fechar, mantendo o conteúdo especializado de cada diálogo.
+- **Estilos organizados**: CSS scoped de componentes Vue foi extraído para arquivos de estilo dedicados; novos estilos e diretórios reduzem componentes Vue excessivamente grandes.
+- **Controles de configurações dimensionados**: inputs e selects de General Inputs, HTTP version, proxy e certificados receberam dimensões mais adequadas, incluindo maior altura dos selects no macOS.
+- **Cancelamento de salvamento protegido**: repetição do atalho ou acionamentos simultâneos não abrem vários diálogos de salvamento; cancelar ou falhar libera a proteção para a próxima ação.
+- **Menu Carteiro e notas integradas**: o menu oferece acesso direto às notas da versão 1.0.11, além de Sobre e Documentação.
+- Versão atualizada para 1.0.11 nos metadados do aplicativo, na janela Sobre, nas notas de versão e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.10
 
@@ -41,6 +132,7 @@ O Carteiro é um cliente desktop para criar, enviar e organizar chamadas HTTP, W
 - **Dev Tools integrado (Terminal, Performance e Console)**: fusão dos atalhos da barra de status em um único botão `Dev Tools` alinhado e expansível, incluindo:
   - **Terminal**: sessões interativas de shell com suporte a navegação por abas com setas laterais para janelas estreitas.
   - **Performance**: métricas em tempo real de CPU, memória RAM, PID do processo da aplicação e tamanho total dos arquivos abertos juntos.
+    Na web, mostra apenas a estimativa de armazenamento do site (ou o uso de armazenamento local quando a API não está disponível) e o tempo da sessão da página; indicadores exclusivos do desktop ficam ocultos.
   - **Console**: console centralizado com suporte a captura de `console.log` de scripts pós-resposta (tanto em requisições individuais quanto na execução de Flows), filtros por nível e botão de limpeza.
 - **Suporte a Post-response Scripts e delays nos Flows**: execução de scripts de pós-resposta em cada passo de Flow com propagação dos logs para o Console, além de correção no comportamento de pré-delay e repetição (`repeat`).
 - **Theming aprimorado para abas ativas, barras laterais e menus**:
@@ -149,6 +241,7 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 - Reordene e mova requests e pastas na coleção do workspace.
 - Reabra chamadas do histórico, que registra os dados necessários para recuperar a request, além de status e duração quando disponíveis.
 - Alterações em uma aba vinculada a uma request salva são sincronizadas com o item da coleção.
+- No menu Requisições, **Salvar Todas as Requisições Não Vinculadas na Coleção** adiciona as abas de requisição ainda não vinculadas à raiz do workspace ativo, tanto no desktop quanto na web. Abas já salvas, flows, configurações e editores Git não são adicionados. **Salvar Várias Requisições em Pasta...** continua sendo a exportação de arquivos do desktop.
 
 ### Ambientes e flows
 
@@ -175,14 +268,14 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 - Consulte o estado da request e métricas disponíveis na barra de status.
 - Requests, abas, workspaces, ambientes, histórico, preferências e cookie jar são mantidos localmente no perfil da aplicação. O cookie jar não é incluído nos arquivos exportados.
 
-### Console integrado (terminal)
+### Dev Tools e terminal
 
-- Abra o painel em **View > Terminal** ou pelo ícone de terminal na barra de status.
+- Abra o painel em **Visualizar → Dev Tools** ou pelo botão Dev Tools na barra de status. O mesmo comando está no menu nativo Tauri.
 - Inicie várias sessões interativas do shell do sistema, alterne entre elas e feche-as individualmente. Fechar uma sessão encerra o processo correspondente.
 - Ajuste a altura do painel com a alça de redimensionamento superior, com duplo clique para retornar ao tamanho padrão.
 - O fundo do terminal acompanha o tema do aplicativo, inclusive na área abaixo da última linha.
 - Os comandos são executados com as permissões da conta atual. As sessões são mantidas em memória e não são restauradas ao reiniciar o aplicativo.
-- O console está disponível no aplicativo desktop.
+- O shell interativo está disponível apenas no desktop. Na web, use o Console de logs e a aba Performance com as métricas disponíveis do navegador.
 
 > O Carteiro é um cliente de API, não um cofre de segredos. Revise credenciais antes de compartilhar arquivos `.creq`, `.cwsk`, snippets, histórico ou capturas de tela.
 
@@ -196,11 +289,11 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 ## Executar em desenvolvimento
 
-Pré-requisitos: Node.js, pnpm, Rust e as dependências de sistema exigidas pelo Tauri 2 para sua plataforma. Consulte o [guia de pré-requisitos do Tauri](https://tauri.app/start/prerequisites/).
+Pré-requisitos para web: Node.js e pnpm. Para desktop, instale também Rust e as dependências de sistema exigidas pelo Tauri 2 para sua plataforma. Consulte o [guia de pré-requisitos do Tauri](https://tauri.app/start/prerequisites/).
 
 ```bash
 pnpm install
-pnpm dev
+pnpm exec vite --host 127.0.0.1 --port 5173 --open
 ```
 
 Para abrir a aplicação desktop durante o desenvolvimento:
@@ -208,6 +301,21 @@ Para abrir a aplicação desktop durante o desenvolvimento:
 ```bash
 pnpm tauri dev
 ```
+
+Os dois comandos podem rodar simultaneamente. No Windows e no macOS, a web usa `http://127.0.0.1:5173` e o Tauri `http://localhost:1420`; no Linux/WSL, usam `http://127.0.0.1:5174` e `http://localhost:1430`, respectivamente. No VS Code, selecione **Run Carteiro Desktop + Web** para iniciar ambos.
+
+Para depurar somente o desktop, selecione **Debug Tauri App (Rust)** e instale a extensão recomendada **CodeLLDB**. No Windows nativo, use Node.js, pnpm e a toolchain Rust MSVC com os pré-requisitos do Tauri (Build Tools do Visual Studio e WebView2). No Linux/WSL, use as dependências nativas do Tauri e um ambiente gráfico disponível.
+
+As tarefas do VS Code iniciam o Vite em primeiro plano e aguardam sua inicialização. No WSL, usam um shell interativo para carregar o Node.js do NVM; no Windows, usam o Node.js nativo. Windows e Linux/WSL usam portas e diretórios Cargo separados, permitindo depurar as duas instâncias simultaneamente, inclusive no mesmo checkout. Ao encerrar a depuração, `ui: stop` fecha somente o Vite iniciado por aquela instância. Se a porta de desenvolvimento da plataforma já estiver ocupada, encerre a instância anterior antes de depurar.
+
+Para gerar a distribuição web:
+
+```bash
+pnpm build
+pnpm preview --host 127.0.0.1
+```
+
+Publique o conteúdo de `dist/` em uma hospedagem estática, preferencialmente HTTPS. Não é necessário um servidor de API ou Rust para servir essa distribuição. A publicação não remove as restrições de CORS dos destinos.
 
 Para compilar o backend Rust isoladamente:
 
@@ -220,6 +328,16 @@ Os comandos de empacotamento do aplicativo podem ser executados pelo CLI do Taur
 ## Documentação
 
 A documentação incorporada à aplicação detalha requests, respostas, autenticação, headers e cookies, ambientes, workspaces, flows, histórico, arquivos, snippets, preferências, segurança e solução de problemas. A árvore de código-fonte também está em [docs/source-tree.md](docs/source-tree.md).
+
+No menu Carteiro → Documentação, os tópicos **Git no desktop** e **Explorador de arquivos no desktop** cobrem o uso das integrações locais: configuração por Workspace, commits, sincronização, histórico/diffs, branches/remotes/stash/tags e operações de arquivos com edição e salvamento automático.
+
+Para validar o catálogo de downloads, os formatos dos exemplos e as referências de requisições dos Flows:
+
+```bash
+node --test scripts/documentation-examples.test.mjs
+```
+
+**Carteiro → Documentação** abre uma aba única com prefixo **DOC**, título **Documentação** e sem renomeação. Acionar novamente seleciona a aba existente; **Notas da versão** reutiliza a mesma aba no tópico de versões. A aba pode ser fechada e não participa de exportação de requisições ou salvamento na Collection.
 
 ## Contribuição
 

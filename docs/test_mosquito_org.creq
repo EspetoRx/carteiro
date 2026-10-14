@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-10-13T14:38:49.947Z",
+  "name": "MQTT - Mosquitto Public Broker",
+  "request": {
+    "name": "MQTT - Mosquitto Public Broker",
+    "method": "GET",
+    "protocol": "mqtt",
+    "protocolConfig": {
+      "topic": "Message",
+      "payload": "{\n  \"Message\": \"Hello MQTT via Carteiro!\"\n}"
+    },
+    "url": "wss://test.mosquitto.org:8081",
+    "queryParams": [],
+    "headerParams": [],
+    "auth": {
+      "type": "none"
+    },
+    "body": "",
+    "preRequestScript": "",
+    "testScript": "",
+    "postRequestScript": ""
+  }
+}

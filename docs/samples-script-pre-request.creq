@@ -14,6 +14,7 @@
     "body": "",
     "preRequestScript": "ct.env.set(\"scriptSource\", \"carteiro-pre-request\");\nct.env.set(\n  \"scriptRequestId\",\n  `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,\n);",
     "testScript": "",
-    "postRequestScript": ""
+    "postRequestScript": "",
+    "protocol": "http"
   }
 }

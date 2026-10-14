@@ -50,8 +50,33 @@ const page: DocumentationPage = {
     {
       title: "Persistência local",
       paragraphs: [
-        "Workspaces da aplicação são persistidos localmente. Arquivos .cwsk importados não ficam sincronizados com o disco, a menos que autosave seja aceito durante a importação.",
+        "Workspaces da aplicação são persistidos localmente e seus arquivos de projeto são mantidos em uma pasta local. Arquivos .cwsk comuns importados continuam usando a opção de autosave do arquivo de origem.",
       ],
+    },
+    {
+      title: "Git e arquivos do Workspace",
+      paragraphs: [
+        "Abra Git na barra lateral para ver alterações, branch atual e commits recentes. Cada Workspace tem uma pasta de projeto e configuração de repositório próprias. Se ainda não houver um repositório Git nessa pasta, a sidebar informa isso e oferece o botão para inicializá-lo; um repositório em uma pasta ancestral não é tratado como o repositório do Workspace.",
+      ],
+      bullets: [
+        "O projeto contém workspace.cwsk como manifesto, um arquivo .creq por request, um .cenv por ambiente e um .cflow por flow.",
+        "O Carteiro sincroniza mudanças do Workspace para esses arquivos e recarrega os dados após operações Git que possam atualizar a working tree.",
+        "Quando houver um repositório Git conectado, use a aba Explorer da sidebar para criar, copiar, recortar, colar, renomear e excluir arquivos. Abrir um arquivo inicia um editor com salvamento automático; mudanças em workspace.cwsk, .creq, .cenv e .cflow são recarregadas no Workspace.",
+        "Use Workspaces → Criar Workspace a partir do Git... para clonar um repositório em uma pasta escolhida. Se não houver workspace.cwsk, o Carteiro cria um manifesto e mantém os outros arquivos clonados.",
+        "Use os controles para stage/unstage por arquivo, commit, fetch, pull e push. Veja o grafo de commits e o estado ahead/behind, troque entre branches locais/remotas e navegue pelos arquivos do repositório. Comandos Git adicionais são executados dentro da pasta do Workspace.",
+        "Crie e troque de branch pelo seletor da sidebar. Clique em uma alteração para abrir uma aba GIT Diff com comparação lado a lado entre o último commit e o conteúdo atual da working tree.",
+        "Com um remote configurado, o Carteiro faz fetch ao abrir/atualizar a aba Git e a cada dois minutos enquanto ela estiver aberta.",
+        "Em um Workspace sincronizado com um repositório Git, CARTEIRO-README.md é gerado e atualizado automaticamente com o link público do Carteiro e a lista de arquivos enquanto não for editado manualmente. Ele só aparece na raiz da Collection quando o Git está configurado, a sincronização do projeto foi concluída e o arquivo existe; um README.md preexistente é preservado.",
+        "Clique em CARTEIRO-README.md na Collection para abri-lo em uma aba com editor Markdown e pré-visualização. As alterações são gravadas pelo botão Salvar e preservadas pelo sincronizador Git.",
+        "As abas GIT Diff abertas são reutilizadas ao selecionar novamente o mesmo arquivo; o botão no cabeçalho alterna entre comparação lado a lado e diff em linha.",
+        "Arquivos .cenv são gravados localmente e ignorados pelo Git por padrão; o manifesto contém referências, não valores de variáveis.",
+      ],
+      callout: {
+        kind: "warning",
+        title: "Ambientes e credenciais",
+        content:
+          "O Git ignora .cenv por padrão. Comandos explícitos como git add -f podem incluí-los; revise os arquivos staged antes de criar um commit.",
+      },
     },
   ],
 };

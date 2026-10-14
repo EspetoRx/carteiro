@@ -1,6 +1,6 @@
 <!-- src/components/layout/LeftSidebar.vue -->
 <script setup lang="ts">
-import { onUnmounted, ref } from "vue";
+import { computed, onUnmounted, ref } from "vue";
 import type {
   LeftSidebarTab,
   HistoryItem,
@@ -13,17 +13,24 @@ import HistoryPanel from "../left-sidebar/HistoryPanel.vue";
 import WorkspacesPanel from "../left-sidebar/WorkspacesPanel.vue";
 import EnvironmentsPanel from "../left-sidebar/EnvironmentsPanel.vue";
 import FlowsPanel from "../left-sidebar/FlowsPanel.vue";
+import GitPanel from "../left-sidebar/GitPanel.vue";
+import GitFilesPanel from "../left-sidebar/GitFilesPanel.vue";
 import { useI18n } from "../../i18n";
+import { isDesktopRuntime } from "../../utils/httpTransport";
 import {
   PhClock,
   PhFolderOpen,
   PhPassword,
   PhPlay,
+  PhGitBranch,
+  PhFiles,
   PhCaretLeft,
   PhCaretRight,
 } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
+const isDesktop = isDesktopRuntime();
+type GitLogLevel = "trace" | "debug" | "info" | "warn" | "error" | "off";
 
 const sidebarContentWidth = ref(260);
 const minimumSidebarContentWidth = 180;
@@ -42,6 +49,9 @@ const props = defineProps<{
   tabs: Tab[];
   initialFlowId?: string;
   initialRequestId?: string;
+  hasGitRepository: boolean;
+  activeGitFilePath?: string;
+  gitLogLevel: GitLogLevel;
 }>();
 
 const emit = defineEmits<{
@@ -84,7 +94,52 @@ const emit = defineEmits<{
     sourceFile?: { path: string; autoSave: boolean },
   ): void;
   (e: "close-tab", tabId: string): void;
+  (
+    e: "update-workspace-path",
+    payload: { workspaceId: string; path: string },
+  ): void;
+  (e: "reload-workspace", workspace: Workspace): void;
+  (e: "open-git-diff", payload: {
+    path: string;
+    original: string;
+    modified: string;
+    workspaceId: string;
+  }): void;
+  (e: "open-git-history", payload: { workspaceId: string; rootPath: string }): void;
+  (e: "open-markdown-file", payload: {
+    workspaceId: string;
+    rootPath: string;
+    fileName: string;
+    contents: string;
+  }): void;
+  (e: "repository-status", payload: {
+    workspaceId: string;
+    isRepository: boolean;
+    branch: string;
+  } | null): void;
+  (e: "open-git-file", payload: {
+    workspaceId: string;
+    rootPath: string;
+    path: string;
+    content: string;
+  }): void;
+  (e: "rename-git-file", payload: {
+    workspaceId: string;
+    oldPath: string;
+    newPath: string;
+  }): void;
+  (e: "git-output", entry: {
+    id: string;
+    timestamp: number;
+    level: Exclude<GitLogLevel, "off">;
+    command: string;
+    message: string;
+  }): void;
+  (e: "git-status", status: { message: string; state: "success" | "error" }): void;
 }>();
+const activeWorkspace = computed(
+  () => props.workspaces.find((workspace) => workspace.id === props.activeWorkspaceId),
+);
 
 function handleIconClick(tab: LeftSidebarTab) {
   if (props.activeTab === tab && props.isOpen) {
@@ -203,6 +258,27 @@ onUnmounted(() => {
         >
           <PhClock :size="22" weight="bold" />
         </button>
+
+        <button
+          class="icon-btn"
+          :class="{ active: isOpen && activeTab === 'git' }"
+          :aria-pressed="isOpen && activeTab === 'git'"
+          :title="t('sidebar.git')"
+          @click="handleIconClick('git')"
+        >
+          <PhGitBranch :size="22" weight="bold" />
+        </button>
+
+        <button
+          v-if="hasGitRepository"
+          class="icon-btn"
+          :class="{ active: isOpen && activeTab === 'git-files' }"
+          :aria-pressed="isOpen && activeTab === 'git-files'"
+          :title="t('gitFiles.title')"
+          @click="handleIconClick('git-files')"
+        >
+          <PhFiles :size="22" weight="bold" />
+        </button>
       </div>
 
       <div class="icon-bar-bottom">
@@ -276,6 +352,34 @@ onUnmounted(() => {
         @select="emit('select-history', $event)"
         @clear="emit('clear-history')"
         @delete="emit('delete-history', $event)"
+      />
+
+      <GitPanel
+        v-if="activeTab === 'git' && isDesktop"
+        :key="activeWorkspaceId"
+        :workspace="activeWorkspace"
+        :git-log-level="gitLogLevel"
+        @update-project-path="emit('update-workspace-path', $event)"
+        @reload-workspace="emit('reload-workspace', $event)"
+        @open-git-diff="emit('open-git-diff', $event)"
+        @open-git-history="emit('open-git-history', $event)"
+        @repository-status="emit('repository-status', $event)"
+        @git-output="emit('git-output', $event)"
+        @git-status="emit('git-status', $event)"
+      />
+      <p v-if="activeTab === 'git' && !isDesktop" role="status">
+        {{ t("git.webUnavailable") }}
+      </p>
+
+      <GitFilesPanel
+        v-if="activeTab === 'git-files' && hasGitRepository && isDesktop"
+        :key="activeWorkspaceId"
+        :workspace="activeWorkspace"
+        :tabs="tabs"
+        :active-file-path="activeGitFilePath"
+        @open-file="emit('open-git-file', $event)"
+        @rename-file="emit('rename-git-file', $event)"
+        @repository-status="emit('repository-status', $event)"
       />
     </div>
   </aside>

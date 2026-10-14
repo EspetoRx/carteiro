@@ -20,9 +20,13 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"returns the selected post\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().id).toBe(Number(ct.env.get(\"postId\")));\n});"
+      "testScript": "test(\"returns the selected post\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().id).toBe(Number(ct.env.get(\"postId\")));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-get-httpbin",
@@ -37,19 +41,27 @@
           "id": "env-get-query-source",
           "key": "source",
           "value": "{{requestSource}}",
-          "enabled": true
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
         },
         {
           "id": "env-get-query-post-id",
           "key": "postId",
           "value": "{{postId}}",
-          "enabled": true
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
         }
       ],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"echoes environment query values\", () => {\n  expect(response.status).toBe(200);\n  const args = response.json().args;\n  expect(args.source).toBe(ct.env.get(\"requestSource\"));\n  expect(args.postId).toBe(ct.env.get(\"postId\"));\n});"
+      "testScript": "test(\"echoes environment query values\", () => {\n  expect(response.status).toBe(200);\n  const args = response.json().args;\n  expect(args.source).toBe(ct.env.get(\"requestSource\"));\n  expect(args.postId).toBe(ct.env.get(\"postId\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-post-jsonplaceholder",
@@ -70,9 +82,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"accepts the environment-driven post\", () => {\n  expect(response.status).toBe(201);\n  expect(response.json().title).toBe(ct.env.get(\"postTitle\"));\n  expect(response.json().userId).toBe(Number(ct.env.get(\"userId\")));\n});"
+      "testScript": "test(\"accepts the environment-driven post\", () => {\n  expect(response.status).toBe(201);\n  expect(response.json().title).toBe(ct.env.get(\"postTitle\"));\n  expect(response.json().userId).toBe(Number(ct.env.get(\"userId\")));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-post-httpbin",
@@ -93,9 +109,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"echoes environment-driven body values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.message).toBe(ct.env.get(\"message\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});"
+      "testScript": "test(\"echoes environment-driven body values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.message).toBe(ct.env.get(\"message\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-put-jsonplaceholder",
@@ -116,9 +136,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"accepts the environment-driven replacement\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().title).toBe(ct.env.get(\"putTitle\"));\n  expect(response.json().id).toBe(Number(ct.env.get(\"postId\")));\n});"
+      "testScript": "test(\"accepts the environment-driven replacement\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().title).toBe(ct.env.get(\"putTitle\"));\n  expect(response.json().id).toBe(Number(ct.env.get(\"postId\")));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-put-httpbin",
@@ -139,9 +163,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"echoes the replacement values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.resource).toBe(ct.env.get(\"resourceName\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});"
+      "testScript": "test(\"echoes the replacement values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.resource).toBe(ct.env.get(\"resourceName\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-patch-jsonplaceholder",
@@ -162,9 +190,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"accepts the environment-driven partial update\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().title).toBe(ct.env.get(\"patchTitle\"));\n});"
+      "testScript": "test(\"accepts the environment-driven partial update\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().title).toBe(ct.env.get(\"patchTitle\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-patch-httpbin",
@@ -185,9 +217,13 @@
           "isApiKey": false
         }
       ],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"echoes the partial update values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.changedField).toBe(ct.env.get(\"patchTitle\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});"
+      "testScript": "test(\"echoes the partial update values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.changedField).toBe(ct.env.get(\"patchTitle\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-delete-jsonplaceholder",
@@ -199,9 +235,13 @@
       "reqBody": "",
       "queryParams": [],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"accepts the simulated deletion\", () => {\n  expect(response.status).toBe(200);\n});"
+      "testScript": "test(\"accepts the simulated deletion\", () => {\n  expect(response.status).toBe(200);\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-delete-httpbin",
@@ -216,13 +256,19 @@
           "id": "env-delete-query-resource",
           "key": "resource",
           "value": "{{resourceName}}",
-          "enabled": true
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
         }
       ],
       "headerParams": [],
-      "auth": { "type": "none" },
+      "auth": {
+        "type": "none"
+      },
       "preRequestScript": "",
-      "testScript": "test(\"echoes the environment resource value\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().args.resource).toBe(ct.env.get(\"resourceName\"));\n});"
+      "testScript": "test(\"echoes the environment resource value\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().args.resource).toBe(ct.env.get(\"resourceName\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     }
   ],
   "environments": [
@@ -230,34 +276,144 @@
       "id": "env-http-methods-test",
       "name": "Test",
       "variables": [
-        { "id": "test-jsonplaceholder-url", "key": "jsonPlaceholderBaseUrl", "value": "https://jsonplaceholder.typicode.com", "enabled": true },
-        { "id": "test-httpbin-url", "key": "httpbinBaseUrl", "value": "https://httpbin.org", "enabled": true },
-        { "id": "test-post-id", "key": "postId", "value": "1", "enabled": true },
-        { "id": "test-user-id", "key": "userId", "value": "1", "enabled": true },
-        { "id": "test-post-title", "key": "postTitle", "value": "Test environment post", "enabled": true },
-        { "id": "test-put-title", "key": "putTitle", "value": "Test environment replacement", "enabled": true },
-        { "id": "test-patch-title", "key": "patchTitle", "value": "Test environment partial update", "enabled": true },
-        { "id": "test-request-source", "key": "requestSource", "value": "carteiro-test", "enabled": true },
-        { "id": "test-message", "key": "message", "value": "Hello from the Test environment", "enabled": true },
-        { "id": "test-environment-label", "key": "environmentLabel", "value": "Test", "enabled": true },
-        { "id": "test-resource-name", "key": "resourceName", "value": "test-resource", "enabled": true }
+        {
+          "id": "test-jsonplaceholder-url",
+          "key": "jsonPlaceholderBaseUrl",
+          "value": "https://jsonplaceholder.typicode.com",
+          "enabled": true
+        },
+        {
+          "id": "test-httpbin-url",
+          "key": "httpbinBaseUrl",
+          "value": "https://httpbin.org",
+          "enabled": true
+        },
+        {
+          "id": "test-post-id",
+          "key": "postId",
+          "value": "1",
+          "enabled": true
+        },
+        {
+          "id": "test-user-id",
+          "key": "userId",
+          "value": "1",
+          "enabled": true
+        },
+        {
+          "id": "test-post-title",
+          "key": "postTitle",
+          "value": "Test environment post",
+          "enabled": true
+        },
+        {
+          "id": "test-put-title",
+          "key": "putTitle",
+          "value": "Test environment replacement",
+          "enabled": true
+        },
+        {
+          "id": "test-patch-title",
+          "key": "patchTitle",
+          "value": "Test environment partial update",
+          "enabled": true
+        },
+        {
+          "id": "test-request-source",
+          "key": "requestSource",
+          "value": "carteiro-test",
+          "enabled": true
+        },
+        {
+          "id": "test-message",
+          "key": "message",
+          "value": "Hello from the Test environment",
+          "enabled": true
+        },
+        {
+          "id": "test-environment-label",
+          "key": "environmentLabel",
+          "value": "Test",
+          "enabled": true
+        },
+        {
+          "id": "test-resource-name",
+          "key": "resourceName",
+          "value": "test-resource",
+          "enabled": true
+        }
       ]
     },
     {
       "id": "env-http-methods-alternative",
       "name": "Alternative",
       "variables": [
-        { "id": "alt-jsonplaceholder-url", "key": "jsonPlaceholderBaseUrl", "value": "https://jsonplaceholder.typicode.com", "enabled": true },
-        { "id": "alt-httpbin-url", "key": "httpbinBaseUrl", "value": "https://httpbin.org", "enabled": true },
-        { "id": "alt-post-id", "key": "postId", "value": "2", "enabled": true },
-        { "id": "alt-user-id", "key": "userId", "value": "2", "enabled": true },
-        { "id": "alt-post-title", "key": "postTitle", "value": "Alternative environment post", "enabled": true },
-        { "id": "alt-put-title", "key": "putTitle", "value": "Alternative environment replacement", "enabled": true },
-        { "id": "alt-patch-title", "key": "patchTitle", "value": "Alternative environment partial update", "enabled": true },
-        { "id": "alt-request-source", "key": "requestSource", "value": "carteiro-alternative", "enabled": true },
-        { "id": "alt-message", "key": "message", "value": "Hello from the Alternative environment", "enabled": true },
-        { "id": "alt-environment-label", "key": "environmentLabel", "value": "Alternative", "enabled": true },
-        { "id": "alt-resource-name", "key": "resourceName", "value": "alternative-resource", "enabled": true }
+        {
+          "id": "alt-jsonplaceholder-url",
+          "key": "jsonPlaceholderBaseUrl",
+          "value": "https://jsonplaceholder.typicode.com",
+          "enabled": true
+        },
+        {
+          "id": "alt-httpbin-url",
+          "key": "httpbinBaseUrl",
+          "value": "https://httpbin.org",
+          "enabled": true
+        },
+        {
+          "id": "alt-post-id",
+          "key": "postId",
+          "value": "2",
+          "enabled": true
+        },
+        {
+          "id": "alt-user-id",
+          "key": "userId",
+          "value": "2",
+          "enabled": true
+        },
+        {
+          "id": "alt-post-title",
+          "key": "postTitle",
+          "value": "Alternative environment post",
+          "enabled": true
+        },
+        {
+          "id": "alt-put-title",
+          "key": "putTitle",
+          "value": "Alternative environment replacement",
+          "enabled": true
+        },
+        {
+          "id": "alt-patch-title",
+          "key": "patchTitle",
+          "value": "Alternative environment partial update",
+          "enabled": true
+        },
+        {
+          "id": "alt-request-source",
+          "key": "requestSource",
+          "value": "carteiro-alternative",
+          "enabled": true
+        },
+        {
+          "id": "alt-message",
+          "key": "message",
+          "value": "Hello from the Alternative environment",
+          "enabled": true
+        },
+        {
+          "id": "alt-environment-label",
+          "key": "environmentLabel",
+          "value": "Alternative",
+          "enabled": true
+        },
+        {
+          "id": "alt-resource-name",
+          "key": "resourceName",
+          "value": "alternative-resource",
+          "enabled": true
+        }
       ]
     }
   ],

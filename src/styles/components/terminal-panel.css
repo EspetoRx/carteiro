@@ -240,6 +240,14 @@
   gap: 12px;
 }
 
+.terminal-panel__performance-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .terminal-panel__console {
   display: flex;
   flex: 1;
@@ -292,6 +300,43 @@
 
 .terminal-panel__console-actions .terminal-panel__action.is-active {
   color: var(--accent-color);
+}
+
+.terminal-panel__git-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.terminal-panel__git-level select {
+  min-width: 92px;
+  padding: 4px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-input);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 11px;
+}
+
+.terminal-panel__git-entry strong {
+  min-width: 0;
+}
+
+.terminal-panel__git-level--trace,
+.terminal-panel__git-level--debug {
+  color: var(--text-muted) !important;
+}
+
+.terminal-panel__git-level--warn {
+  color: var(--warning-color, #d7ba7d) !important;
+}
+
+.terminal-panel__git-level--error {
+  color: var(--error-color, #f48771) !important;
 }
 
 .terminal-panel__console-output {

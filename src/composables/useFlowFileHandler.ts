@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import type { Flow } from "../types/flow";
 import { pickTextFile } from "../utils/filePicker";
+import { save, writeTextFile } from "../utils/fileSystem";
 import {
   askFileAutoSave,
   performFileOperation,
@@ -35,8 +36,6 @@ export function useFlowFileHandler() {
 
   async function exportFlowJson(flow: Flow) {
     try {
-      const { save } = await import("@tauri-apps/plugin-dialog");
-      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
       const safeName = flow.name.toLowerCase().replace(/\s+/g, "-");
 
       const filePath = await save({

@@ -1,18 +1,23 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-13T02:30:20.021Z",
-  "name": "New Request",
+  "name": "Countries - Countries in South America",
   "request": {
-    "name": "New Request",
-    "method": "GET",
-    "protocol": "socketio",
-    "url": "",
+    "name": "Countries - Countries in South America",
+    "method": "POST",
+    "protocol": "graphql",
+    "url": "https://countries.trevorblades.com/",
     "queryParams": [],
     "headerParams": [],
     "auth": {
       "type": "none"
     },
     "body": "",
+    "protocolConfig": {
+      "query": "query { countries(filter: { continent: { eq: \"SA\" } }) { code name capital emoji } }",
+      "variables": "{}",
+      "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+    },
     "preRequestScript": "",
     "testScript": "",
     "postRequestScript": ""
