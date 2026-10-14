@@ -329,6 +329,8 @@ Os comandos de empacotamento do aplicativo podem ser executados pelo CLI do Taur
 
 A documentação incorporada à aplicação detalha requests, respostas, autenticação, headers e cookies, ambientes, workspaces, flows, histórico, arquivos, snippets, preferências, segurança e solução de problemas. A árvore de código-fonte também está em [docs/source-tree.md](docs/source-tree.md).
 
+No menu Carteiro → Documentação, os tópicos **Git no desktop** e **Explorador de arquivos no desktop** cobrem o uso das integrações locais: configuração por Workspace, commits, sincronização, histórico/diffs, branches/remotes/stash/tags e operações de arquivos com edição e salvamento automático.
+
 Para validar o catálogo de downloads, os formatos dos exemplos e as referências de requisições dos Flows:
 
 ```bash
