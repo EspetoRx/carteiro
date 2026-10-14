@@ -1,6 +1,36 @@
-# Carteiro 1.2.0
+# Carteiro 1.3.0
 
 Cliente de APIs desktop e web inicial, construído com Vue 3 e Tauri 2.
+
+## Versão 1.3.0 — 14 de outubro de 2026
+
+Alterações dos commits e do estado local após `99add34`.
+
+### Arquivos e Workspaces na web
+
+- Adaptador de arquivos compartilhado para abrir/importar e salvar/exportar `.creq`, `.cwsk`, `.cenv`, `.cflw` e `.cflow`, resultados de Flows e exemplos da documentação. Desktop mantém os diálogos e operações Tauri; navegador usa APIs locais sem backend Rust.
+- File System Access API com autorização explícita para autosave na origem; handles persistidos em IndexedDB para recuperação do vínculo. Avisos para acesso expirado, negado ou indisponível. Importação por seletor convencional e download funcionam como alternativa, sem autosave ou recuperação do vínculo na origem.
+- Exportação em lote para pasta com nomes exclusivos quando suportada; caso contrário, um único `.creq` com todas as requisições, compatível com a abertura em lote. Abas DOC não entram na exportação de requests.
+- Manifestos de Workspace `projectVersion: 1` carregam requests, ambientes e Flows ao selecionar a pasta completa. Na web, importam uma cópia sem sincronizar, modificar ou excluir arquivos da pasta original.
+- Rejeição de caminhos desktop e requisições inválidas na web; referências ausentes de projetos web geram erro em vez de conteúdo vazio. Falhas de salvamento/exportação de Flow são notificadas.
+- Git, clone e Explorer de repositórios permanecem desktop e agora informam essa limitação na web sem chamar Rust. Sincronização automática de pastas e Git web continuam pendentes; hospedagem permanece estática e requests continuam sujeitos a CORS.
+
+### Variáveis, temas e identidade
+
+- Destaque compartilhado em URL, params, headers, auth, body, scripts, Flows e editores de protocolos: azul para variáveis habilitadas e preenchidas no ambiente selecionado; vermelho para ausentes, desabilitadas, vazias ou apenas com espaços.
+- Corrigida a origem das variáveis para usar o ambiente selecionado no cabeçalho. Alterações de valores e troca de ambiente atualizam os destaques; nomes com espaços codificados são reconhecidos e o texto dos inputs é escapado. Senhas ocultas continuam mascaradas.
+- Corrigidos estilos globais que cobriam a camada de destaque dos inputs e o alinhamento do texto da camada colorida. Decorações Monaco compartilham validação e limpam listeners ao desmontar editores.
+- Editores Monaco de requisições, Flows, protocolos, Markdown, arquivos Git e diffs acompanham as 13 paletas, incluindo texto, fundo, seleção, sugestões, tooltips e diferenças. Mudanças de tema preservam conteúdo e destaque de variáveis.
+- Menus claros, incluindo Light Pastel, mantêm texto, ícones e atalhos legíveis no hover e foco. Contraste verificado nos cinco temas claros; Light Pastel apresentou 9,53:1.
+- Favicon com PNG 32×32 da logo, declaração única e URL com hash no build; `.ico` na raiz e logo para dispositivos Apple. O Safari pode conservar o favicon anterior em cache; a atualização visual não foi confirmada nesse navegador.
+
+### Desenvolvimento e versão
+
+- Configuração VS Code corrigida para o formato 0.2.0 e recomendação CodeLLDB. Windows e Linux/WSL usam executáveis e diretórios Cargo específicos, permitindo instâncias separadas no mesmo checkout.
+- Portas web/desktop: `5173`/`1420` em Windows/macOS e `5174`/`1430` em Linux/WSL. Vite aceita `TAURI_DEV_PORT`; configuração Tauri Linux aponta para a porta desktop correspondente.
+- Tarefas Vite em primeiro plano, com sinais de início/prontidão e encerramento da própria instância por socket Unix ou pipe Windows, sem encerrar outros servidores por nome. Shell interativo no Linux/WSL carrega Node/NVM. Porta ocupada permanece erro explícito.
+- `Cargo.lock` removido do versionamento e adicionado ao ignore.
+- Versão 1.3.0 em npm, Cargo, Tauri, janela Sobre e User-Agent gerado no desktop. README e notas em inglês/português atualizados; Carteiro → Notas da versão reutiliza a aba DOC.
 
 ## Versão 1.2.0 — 14 de outubro de 2026
 
@@ -15,7 +45,7 @@ Resumo das alterações após `3272edf`, incluindo mudanças ainda não commitad
 - Documentação integrada como aba única DOC, com título localizado e sem renomeação ou duplicação; menus e atalhos reutilizam a aba aberta, e Notas de versão seleciona seu tópico na mesma aba. A documentação não é exportada como requisição nem adicionada à Collection.
 - Dev Tools substitui o comando Visualizar Terminal no cabeçalho e no menu Tauri e preserva a aba selecionada. Na web, shell oculto, Console de logs e Performance com armazenamento/cache e tempo da página, sem RAM, CPU, PID ou tamanho de arquivos nativos.
 - Configurações VS Code para iniciar desktop e web separadamente ou juntos, com portas `1420` e `5173`.
-- **Limites desta entrega**: hospedagem estática sem proxy de requests; destinos precisam permitir CORS e credenciais. Arquivos/pastas web, importação/exportação adaptada e Git web GitHub/GitLab ainda pendentes. gRPC continua exclusivo do desktop; Flows exibem erro explícito na web. Protocolos realtime dependem dos transportes aceitos pelo navegador e pelo destino.
+- **Limites desta entrega**: hospedagem estática sem proxy de requests; destinos precisam permitir CORS e credenciais. Sincronização automática de pastas e Git web GitHub/GitLab ainda pendentes; Git e seu Explorer informam a exclusividade desktop sem chamar Rust no navegador. gRPC continua exclusivo do desktop; Flows exibem erro explícito na web. Protocolos realtime dependem dos transportes aceitos pelo navegador e pelo destino.
 
 ### Collection e Git desktop
 

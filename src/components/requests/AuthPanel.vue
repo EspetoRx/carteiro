@@ -5,6 +5,7 @@ import UrlInput from "../../components/common/UrlInput.vue";
 import { PhEye, PhEyeSlash } from "@phosphor-icons/vue";
 
 const showPassword = ref(false);
+defineProps<{ variables?: Record<string, string> }>();
 
 const auth = defineModel<AuthConfig | undefined>({
   required: false,
@@ -148,6 +149,7 @@ function toggleShowPassword() {
         <label>Token</label>
         <UrlInput
           :model-value="auth.bearerToken || ''"
+          :variables="variables"
           placeholder="Enter bearer token"
           @update:model-value="updateField('bearerToken', $event)"
         />
@@ -157,6 +159,7 @@ function toggleShowPassword() {
         <label>JWT Token</label>
         <UrlInput
           :model-value="auth.jwtToken || ''"
+          :variables="variables"
           placeholder="eyJ..."
           @update:model-value="updateField('jwtToken', $event)"
         />
@@ -167,6 +170,7 @@ function toggleShowPassword() {
         <label>Username</label>
         <UrlInput
           :model-value="auth.basicUsername || ''"
+          :variables="variables"
           placeholder="Username"
           @update:model-value="updateField('basicUsername', $event)"
         />
@@ -174,6 +178,7 @@ function toggleShowPassword() {
         <div class="password-wrapper">
           <UrlInput
             :model-value="auth.basicPassword || ''"
+            :variables="variables"
             :type="showPassword ? 'text' : 'password'"
             placeholder="Password"
             @update:model-value="updateField('basicPassword', $event)"
@@ -196,12 +201,14 @@ function toggleShowPassword() {
         <label>Key</label>
         <UrlInput
           :model-value="auth.apiKeyKey || ''"
+          :variables="variables"
           placeholder="Key (e.g. X-API-Key)"
           @update:model-value="updateField('apiKeyKey', $event)"
         />
         <label>Value</label>
         <UrlInput
           :model-value="auth.apiKeyValue || ''"
+          :variables="variables"
           placeholder="Value"
           @update:model-value="updateField('apiKeyValue', $event)"
         />
@@ -225,6 +232,7 @@ function toggleShowPassword() {
         <label>Access Token</label>
         <UrlInput
           :model-value="auth.oauth2Token || ''"
+          :variables="variables"
           placeholder="Enter access token"
           @update:model-value="updateField('oauth2Token', $event)"
         />
@@ -234,11 +242,13 @@ function toggleShowPassword() {
         <label>Username</label>
         <UrlInput
           :model-value="auth.digestUsername || ''"
+          :variables="variables"
           @update:model-value="updateField('digestUsername', $event)"
         />
         <label>Password</label>
         <UrlInput
           :model-value="auth.digestPassword || ''"
+          :variables="variables"
           type="password"
           @update:model-value="updateField('digestPassword', $event)"
         />
@@ -252,22 +262,26 @@ function toggleShowPassword() {
         <label>Consumer Key</label>
         <UrlInput
           :model-value="auth.oauth1ConsumerKey || ''"
+          :variables="variables"
           @update:model-value="updateField('oauth1ConsumerKey', $event)"
         />
         <label>Consumer Secret</label>
         <UrlInput
           :model-value="auth.oauth1ConsumerSecret || ''"
+          :variables="variables"
           type="password"
           @update:model-value="updateField('oauth1ConsumerSecret', $event)"
         />
         <label>Token</label>
         <UrlInput
           :model-value="auth.oauth1Token || ''"
+          :variables="variables"
           @update:model-value="updateField('oauth1Token', $event)"
         />
         <label>Token Secret</label>
         <UrlInput
           :model-value="auth.oauth1TokenSecret || ''"
+          :variables="variables"
           type="password"
           @update:model-value="updateField('oauth1TokenSecret', $event)"
         />
@@ -277,17 +291,20 @@ function toggleShowPassword() {
         <label>Hawk ID</label>
         <UrlInput
           :model-value="auth.hawkId || ''"
+          :variables="variables"
           @update:model-value="updateField('hawkId', $event)"
         />
         <label>Hawk Key</label>
         <UrlInput
           :model-value="auth.hawkKey || ''"
+          :variables="variables"
           type="password"
           @update:model-value="updateField('hawkKey', $event)"
         />
         <label>Ext (optional)</label>
         <UrlInput
           :model-value="auth.hawkExt || ''"
+          :variables="variables"
           @update:model-value="updateField('hawkExt', $event)"
         />
       </div>
@@ -296,23 +313,27 @@ function toggleShowPassword() {
         <label>Access Key ID</label>
         <UrlInput
           :model-value="auth.awsAccessKeyId || ''"
+          :variables="variables"
           @update:model-value="updateField('awsAccessKeyId', $event)"
         />
         <label>Secret Access Key</label>
         <UrlInput
           :model-value="auth.awsSecretAccessKey || ''"
+          :variables="variables"
           type="password"
           @update:model-value="updateField('awsSecretAccessKey', $event)"
         />
         <label>Region</label>
         <UrlInput
           :model-value="auth.awsRegion || ''"
+          :variables="variables"
           placeholder="us-east-1"
           @update:model-value="updateField('awsRegion', $event)"
         />
         <label>Service</label>
         <UrlInput
           :model-value="auth.awsService || ''"
+          :variables="variables"
           placeholder="execute-api"
           @update:model-value="updateField('awsService', $event)"
         />
@@ -322,17 +343,20 @@ function toggleShowPassword() {
         <label>Username</label>
         <UrlInput
           :model-value="auth.ntlmUsername || ''"
+          :variables="variables"
           @update:model-value="updateField('ntlmUsername', $event)"
         />
         <label>Password</label>
         <UrlInput
           :model-value="auth.ntlmPassword || ''"
+          :variables="variables"
           type="password"
           @update:model-value="updateField('ntlmPassword', $event)"
         />
         <label>Domain (optional)</label>
         <UrlInput
           :model-value="auth.ntlmDomain || ''"
+          :variables="variables"
           @update:model-value="updateField('ntlmDomain', $event)"
         />
         <p class="auth-desc">
@@ -344,17 +368,20 @@ function toggleShowPassword() {
         <label>Client Token</label>
         <UrlInput
           :model-value="auth.edgegridClientToken || ''"
+          :variables="variables"
           @update:model-value="updateField('edgegridClientToken', $event)"
         />
         <label>Client Secret</label>
         <UrlInput
           :model-value="auth.edgegridClientSecret || ''"
+          :variables="variables"
           type="password"
           @update:model-value="updateField('edgegridClientSecret', $event)"
         />
         <label>Access Token</label>
         <UrlInput
           :model-value="auth.edgegridAccessToken || ''"
+          :variables="variables"
           @update:model-value="updateField('edgegridAccessToken', $event)"
         />
       </div>

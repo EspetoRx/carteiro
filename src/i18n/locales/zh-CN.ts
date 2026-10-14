@@ -305,6 +305,8 @@ const zhCN: Record<MessageKey, string> = {
   "terminal.nextSession": "滚动到后面的终端会话",
   "terminal.session": "终端 {number}",
   "terminal.unavailable": "终端可在桌面应用中使用。",
+  "git.webUnavailable": "Git 及其文件浏览器目前仅适用于桌面应用。在网页中，请使用导入/导出功能处理 Carteiro 文件。",
+  "fileRecovery.browserDescription": "浏览器无法恢复这些文件的访问权限。请保留本地副本，通过文件菜单重新打开文件并授权访问，或丢弃本地副本。",
   "terminal.exited": "Shell 会话已退出。",
   "terminal.error": "终端错误：{message}",
 

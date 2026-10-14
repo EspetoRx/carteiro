@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.2.0-blue?logo=semver&logoColor=white" alt="Versão 1.2.0" />
+  <img src="https://img.shields.io/badge/Version-1.3.0-blue?logo=semver&logoColor=white" alt="Versão 1.3.0" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
@@ -14,6 +14,22 @@
 </p>
 
 O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e Linux e uma versão web inicial. A interface Vue 3 é compartilhada: no desktop, Tauri 2 e Rust fornecem transporte HTTP e integrações nativas; na web, as chamadas partem diretamente do navegador do usuário. O suporte completo a HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE) continua na versão desktop, sujeito aos requisitos de cada protocolo.
+
+## Novidades da versão 1.3.0
+
+Apanhado dos commits e alterações locais após `99add34`, preservando as integrações desktop e especializando os recursos web:
+
+- **Arquivos no navegador**: adaptador compartilhado para abrir/importar e salvar/exportar requisições `.creq`, Workspaces `.cwsk`, ambientes `.cenv`, Flows `.cflw`/`.cflow`, resultados e exemplos da documentação. Desktop continua usando os diálogos e o sistema de arquivos do Tauri; web não depende de Rust.
+- **Autosave e recuperação com permissão**: File System Access API permite gravar no arquivo original mediante autorização explícita. Handles são armazenados no IndexedDB para recuperar o vínculo; acesso expirado ou negado gera aviso de reabertura. Sem suporte à API, a importação cria uma cópia e o salvamento manual baixa um arquivo, sem prometer autosave na origem.
+- **Exportação em lote e pastas de Workspace**: em navegadores compatíveis, exportação individual para uma pasta com nomes exclusivos; nos demais, download de um único `.creq` com várias requisições. Manifestos `projectVersion: 1` importam requests, ambientes e Flows ao selecionar a pasta completa. A web importa uma cópia e não sincroniza ou exclui arquivos da pasta original.
+- **Limites e erros claros**: caminhos desktop não são usados na web, arquivos de requisição inválidos são rejeitados e referências ausentes em projetos web geram erro. Resultados/exportações de Flow notificam falhas. Git, clone e Explorer de repositórios informam que ainda são exclusivos do desktop, sem tentar executar comandos Rust.
+- **Variáveis em todos os campos de requisição**: URL, params, headers, auth, body, scripts, Flows e editores de protocolos compartilham validação reativa. Referências habilitadas e preenchidas no ambiente selecionado ficam azuis; ausentes, desabilitadas, vazias ou só com espaços ficam vermelhas. Corrigidos o uso do ambiente selecionado no cabeçalho e os estilos dos temas que ocultavam a camada colorida; senhas permanecem mascaradas.
+- **Editores combinando com o tema**: Monaco de requisições, Flows, protocolos, Markdown, arquivos Git e diffs acompanha as 13 paletas do app, incluindo fundo, texto, seleção, sugestões, tooltips e diferenças. Trocar o tema atualiza abas abertas sem modificar o código ou remover o destaque das variáveis.
+- **Light Pastel legível**: corrigidos texto, ícones e atalhos no hover/foco dos menus claros. Contraste de hover verificado nos cinco temas claros; Light Pastel apresentou 9,53:1.
+- **Logo como favicon**: PNG 32×32 da logo com uma única declaração de favicon e URL com hash no build; `.ico` disponibilizado na raiz e logo para dispositivos Apple. O Safari pode manter seu cache do favicon anterior; a atualização visual não foi confirmada nele.
+- **Debug multiplataforma no VS Code**: formato de configuração corrigido e CodeLLDB recomendado; Windows e Linux/WSL usam binários e diretórios Cargo separados. Web/desktop usam `5173`/`1420` no macOS e Windows, `5174`/`1430` no Linux/WSL, com `TAURI_DEV_PORT` para configurar o Vite e configuração Tauri específica do Linux.
+- **Ciclo de vida do Vite controlado**: tarefas executam o servidor em primeiro plano, aguardam o sinal de prontidão e encerram apenas sua própria instância por socket/pipe, substituindo inicialização desvinculada e encerramento genérico de processos. No Linux/WSL, shell interativo carrega o NVM; portas ocupadas continuam gerando erro explícito.
+- **Metadados e manutenção**: `Cargo.lock` deixou de ser versionado e passou ao ignore; versão 1.3.0 em npm, Cargo, Tauri, Sobre, User-Agent desktop e notas acessíveis em Carteiro → Notas da versão, na aba DOC. Hospedagem permanece estática, sem proxy de APIs ou credenciais.
 
 ## Novidades da versão 1.2.0
 
@@ -34,7 +50,7 @@ Apanhado das alterações após o commit `3272edf`, incluindo as mudanças desta
 
 O serviço de hospedagem serve somente arquivos estáticos. Requisições e credenciais não passam por um proxy ou backend do Carteiro; vão do navegador ao destino indicado. Os dados do app continuam no perfil local do navegador.
 
-| Recurso | Desktop | Web 1.2.0 |
+| Recurso | Desktop | Web 1.3.0 |
 | --- | --- | --- |
 | HTTP e HTTP/GraphQL em Flows | Transporte Rust | Fetch direto, sujeito a CORS |
 | Cookies | Cookie jar editável | Gerenciados pelo navegador, com `credentials: include` |
@@ -43,12 +59,16 @@ O serviço de hospedagem serve somente arquivos estáticos. Requisições e cred
 | Terminal e controles de janela | Disponíveis | Ocultos; Console de logs no lugar do shell |
 | Performance | RAM, CPU, PID e métricas locais | Armazenamento/cache estimado e tempo da página |
 | Collection em lote, documentação, temas e idiomas | Disponíveis | Compartilhados |
-| Pastas, arquivos e Git nativo | Disponíveis | Adaptação web ainda pendente |
+| Arquivos Carteiro e resultados | Seletores nativos e autosave | Seletores web, autosave autorizado ou download |
+| Importação de pasta com manifesto Workspace | Disponível | Seleção da pasta e importação de cópia |
+| Git e Explorer de repositório | Disponíveis | Ainda exclusivos do desktop |
 | gRPC | Cliente Rust | Não suportado; Flows informam a limitação |
 
 O destino deve permitir a origem da aplicação em CORS, inclusive credenciais quando usadas. Cookies continuam sujeitos a SameSite e bloqueios de cookies de terceiros. O navegador controla a versão HTTP, TLS e headers como Host e User-Agent; headers automáticos gerenciados pelo navegador não são enviados manualmente. Respostas só expõem os headers autorizados por CORS; `Set-Cookie` não pode ser lido pelo app.
 
-Acesso a pastas via File System Access API, fallback de importação/exportação e Git web para GitHub/GitLab ainda **não foram implementados**. Os painéis de protocolos baseados no navegador dependem das restrições do destino (CORS, WebSocket e conteúdo misto); esta versão não promete paridade completa com o desktop.
+Arquivos `.creq`, `.cwsk`, `.cenv`, `.cflw` e `.cflow` usam um adaptador compartilhado. Quando o navegador oferece File System Access API (em contexto seguro), o salvamento automático exige autorização explícita de escrita. Referências aos arquivos ficam no IndexedDB para recuperação; se o acesso expirar, a aplicação informa que é necessário reabrir o arquivo. Sem essa API, arquivos importados são cópias: alterações ficam no estado local do app e podem ser baixadas manualmente, sem autosave na origem ou recuperação do vínculo com o arquivo.
+
+Um `.cwsk` com `projectVersion: 1` referencia outros arquivos: selecione também a pasta que contém `workspace.cwsk`. A web importa uma cópia do projeto, sem sincronizar ou excluir arquivos da pasta original. Git web para GitHub/GitLab e o Explorer de repositórios ainda **não foram implementados**; a interface informa essa limitação em vez de chamar Rust. Os painéis de protocolos baseados no navegador dependem das restrições do destino (CORS, WebSocket e conteúdo misto); esta versão não promete paridade completa com o desktop.
 
 ## Workspaces com arquivos e Git (desktop)
 

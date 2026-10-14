@@ -1,7 +1,5 @@
 /* src/composables/useFileOperations.ts */
-import { save, open } from "@tauri-apps/plugin-dialog";
-import { writeTextFile, readTextFile } from "@tauri-apps/plugin-fs";
-import { join } from "@tauri-apps/api/path";
+import { save, open, writeTextFile, readTextFile, join, supportsDirectoryWriting } from "../utils/fileSystem";
 import type { Tab } from "../types/tab";
 import type { Environment } from "../types/sidebar";
 import { useEnvironments } from "./useEnvironments";
@@ -124,6 +122,22 @@ export function useFileOperations(options: {
     isSaveDialogOpen = true;
 
     try {
+      if (!supportsDirectoryWriting()) {
+        const path = await save({
+          defaultPath: "requests.creq",
+          filters: [{ name: "Carteiro Requests", extensions: ["creq"] }],
+        });
+        if (path) {
+          await performFileOperation(path, "writing", () =>
+            writeTextFile(path, JSON.stringify({
+              version: "1.0",
+              savedAt: new Date().toISOString(),
+              requests: tabs.map((tab) => createRequestPayload(tab, mode)),
+            }, null, 2)),
+          );
+        }
+        return;
+      }
       const directoryPath = await open({
         directory: true,
         multiple: false,
@@ -194,6 +208,13 @@ export function useFileOperations(options: {
               ? [parsed.request]
               : [];
 
+          if (!requests.length || requests.some((request: unknown) =>
+            !request || typeof request !== "object" ||
+            !("method" in request) || typeof request.method !== "string" ||
+            !("url" in request) || typeof request.url !== "string",
+          )) {
+            throw new Error("O arquivo selecionado não contém requisições válidas.");
+          }
           const autoSave = await askFileAutoSave(filePathStr);
           const openedTabs: Tab[] = [];
 

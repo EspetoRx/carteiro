@@ -338,6 +338,8 @@ const es: Record<MessageKey, string> = {
   "terminal.nextSession": "Desplazarse a las siguientes sesiones de terminal",
   "terminal.session": "Terminal {number}",
   "terminal.unavailable": "El terminal está disponible en la aplicación de escritorio.",
+  "git.webUnavailable": "Git y su explorador de archivos solo están disponibles en la aplicación de escritorio por ahora. En la web, utiliza Importar/Exportar para trabajar con archivos de Carteiro.",
+  "fileRecovery.browserDescription": "El navegador no pudo recuperar el acceso a estos archivos. Conserva la copia local y vuelve a abrir el archivo desde el menú Archivo para autorizar el acceso, o descarta la copia local.",
   "terminal.exited": "La sesión del shell ha terminado.",
   "terminal.error": "Error del terminal: {message}",
 

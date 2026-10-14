@@ -329,6 +329,8 @@ const ja: Record<MessageKey, string> = {
   "terminal.nextSession": "次のターミナルセッションへ移動",
   "terminal.session": "ターミナル {number}",
   "terminal.unavailable": "ターミナルはデスクトップアプリで利用できます。",
+  "git.webUnavailable": "Git とファイルエクスプローラーは現在デスクトップアプリのみで利用できます。Web ではインポート／エクスポートで Carteiro ファイルを操作してください。",
+  "fileRecovery.browserDescription": "ブラウザーはこれらのファイルへのアクセスを復元できませんでした。ローカルコピーを保持し、ファイルメニューから再度開いてアクセスを許可するか、ローカルコピーを破棄してください。",
   "terminal.exited": "シェルセッションが終了しました。",
   "terminal.error": "ターミナルエラー: {message}",
 

@@ -111,6 +111,7 @@ import FlowDeleteModal from "./components/modals/FlowDeleteModal.vue";
 import { useWorkspaceActions } from "./composables/useWorkspaceActions";
 import { useSystemMetrics } from "./composables/useSystemMetrics";
 import { isDesktopRuntime } from "./utils/httpTransport";
+import { readTextFile } from "./utils/fileSystem";
 import { useAppTheme } from "./composables/useAppTheme";
 import AlertModal from "./components/modals/AlertModal.vue";
 import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
@@ -158,7 +159,6 @@ const {
   activeWorkspaceId,
   environments,
   activeEnvId,
-  activeEnvVariables,
   handleCreateWorkspace,
   handleDeleteWorkspace,
   handleCreateFolder,
@@ -211,6 +211,10 @@ const hasActiveGitRepository = computed(
 let activeWorkspaceGitStatusRequestId = 0;
 
 function openGitCloneModal() {
+  if (!isDesktopRuntime()) {
+    alert(t("git.webUnavailable"));
+    return;
+  }
   isGitCloneModalOpen.value = true;
 }
 
@@ -633,6 +637,13 @@ const {
   deleteEnvironment,
   importEnvironment,
 } = useEnvironments();
+const activeEnvVariables = computed<Record<string, string>>(() =>
+  Object.fromEntries(
+    (activeEnvironment.value?.variables || [])
+      .filter((variable) => variable.enabled !== false && variable.key.trim())
+      .map((variable) => [variable.key.trim(), variable.value ?? ""]),
+  ),
+);
 const {
   openModal,
   openDeleteActive,
@@ -1039,7 +1050,6 @@ function keepRecoveredStructure(session: PersistedFileSession) {
 async function restorePersistedFileSessions() {
   if (!pendingFileSessionRecoveries.value.length) return;
 
-  const { readTextFile } = await import("@tauri-apps/plugin-fs");
   for (const session of [...pendingFileSessionRecoveries.value]) {
     try {
       const fileContent = await readTextFile(session.path);
@@ -1827,6 +1837,10 @@ function updateActiveWorkspaceGitStatus(payload: {
 }
 
 async function refreshActiveWorkspaceGitStatus() {
+  if (!isDesktopRuntime()) {
+    activeWorkspaceGitStatus.value = null;
+    return;
+  }
   const requestId = ++activeWorkspaceGitStatusRequestId;
   const workspace = workspaces.value.find(
     (item) => item.id === activeWorkspaceId.value,

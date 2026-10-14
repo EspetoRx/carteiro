@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from "vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n } from "../../i18n";
 import type { Tab } from "../../types/tab";
@@ -15,9 +16,7 @@ const saving = ref(false);
 const error = ref("");
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-const theme = computed(() =>
-  document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark",
-);
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 const isReadOnly = computed(() => Boolean(props.tab.gitFileEditor?.readOnly));
 const language = computed(() => {
   const extension = props.tab.gitFileEditor?.path.split(".").pop()?.toLowerCase();
@@ -96,7 +95,8 @@ onUnmounted(() => {
       class="git-file-editor"
       v-model:value="tab.gitFileEditor.contents"
       :language="language"
-      :theme="theme"
+      :theme="editorTheme"
+      @before-mount="prepareEditorTheme"
       :options="{
         automaticLayout: true,
         minimap: { enabled: false },

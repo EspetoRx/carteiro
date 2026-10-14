@@ -27,9 +27,25 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado das novidades até a versão 1.2.0, incluindo a versão web inicial.",
-      ["versão", "atualizações", "release", "1.2.0", "web"],
+      "Resumo acumulado até a versão 1.3.0: arquivos web, destaque de variáveis, editores por tema e debug multiplataforma.",
+      ["versão", "atualizações", "release", "1.3.0", "web", "arquivos", "temas"],
       [
+        section("Versão 1.3.0 — 14 de outubro de 2026", [
+          "Commits e alterações locais após 99add34. As integrações desktop foram preservadas; operações web permanecem locais ao navegador e a hospedagem continua servindo apenas arquivos estáticos.",
+        ], [
+          "Adaptador compartilhado para abrir/importar e salvar/exportar requisições .creq, Workspaces .cwsk, ambientes .cenv, Flows .cflw/.cflow, resultados e exemplos da documentação. Desktop usa Tauri; essas operações web não dependem mais de Rust.",
+          "File System Access permite autosave na origem após autorização explícita de escrita e persiste handles no IndexedDB para recuperar o vínculo. Acesso expirado ou negado pede reabertura. Importação convencional e downloads continuam disponíveis sem autosave ou recuperação do vínculo na origem.",
+          "Exportação em lote para pasta com nomes exclusivos quando suportada ou um único .creq com várias requisições nos demais navegadores; abas DOC ficam de fora. Manifestos de Workspace projectVersion: 1 carregam requests, ambientes e Flows ao selecionar a pasta completa; a web importa uma cópia, sem sincronizar, modificar ou excluir arquivos originais.",
+          "Operações web rejeitam caminhos desktop e arquivos de requisição inválidos e informam referências ausentes de projetos em vez de conteúdo vazio. Falhas de salvamento/exportação de Flow são notificadas. Git, clone e Explorer informam a exclusividade desktop sem chamar Rust na web; sincronização de pastas e Git web continuam pendentes.",
+          "Destaque reativo compartilhado em URL, params, headers, auth, body, scripts, Flows e editores de protocolos: azul para variáveis habilitadas e preenchidas; vermelho para ausentes, desabilitadas, vazias ou apenas com espaços. O ambiente selecionado no cabeçalho passa a ser a referência correta; espaços codificados são reconhecidos, texto HTML é escapado e senhas continuam mascaradas.",
+          "Corrigidos estilos de tema que cobriam a camada colorida e o alinhamento do texto. Decorações Monaco acompanham alterações do ambiente, conteúdo e modelo, com limpeza dos listeners ao desmontar os editores.",
+          "Editores Monaco de requisições, Flows, protocolos, Markdown, arquivos Git e diffs acompanham as 13 paletas do app, incluindo fundo, texto, seleção, sugestões, tooltips e diferenças. Trocar o tema preserva código e destaque das variáveis.",
+          "Hover/foco dos menus claros mantém texto, ícones e atalhos legíveis, incluindo Light Pastel. Contraste verificado nos cinco temas claros; Light Pastel apresentou 9,53:1.",
+          "Favicon PNG 32×32 da logo com declaração única e URL com hash no build; .ico na raiz e logo para dispositivos Apple. O Safari pode manter seu cache anterior; a atualização visual ainda não foi confirmada nele.",
+          "Formato de launch do VS Code corrigido para 0.2.0 e CodeLLDB recomendado. Windows e Linux/WSL possuem diretórios Cargo e caminhos de binários separados. Portas web/desktop 5173/1420 em Windows/macOS e 5174/1430 no Linux/WSL; Vite aceita TAURI_DEV_PORT e há configuração Tauri Linux específica.",
+          "Tarefas executam o Vite em primeiro plano, aguardam prontidão e encerram apenas a própria instância por socket Unix ou pipe Windows. Shell interativo Linux/WSL carrega Node/NVM. Porta ocupada continua gerando erro explícito. Cargo.lock removido do versionamento e adicionado ao ignore.",
+          "Versão 1.3.0 em npm, Cargo, Tauri, Sobre e User-Agent gerado no desktop. README e notas em inglês/português atualizados; Carteiro → Notas da versão reutiliza a aba DOC. Isso não implica deploy, tag ou release GitHub.",
+        ]),
         section("Versão 1.2.0 — 14 de outubro de 2026", [
           "Alterações após o commit 3272edf. A versão web é inicial, sem paridade completa com o desktop. A hospedagem serve apenas arquivos estáticos: requisições e credenciais partem do navegador do usuário para o destino, sem proxy de API do Carteiro.",
         ], [
@@ -44,7 +60,7 @@ export const additionalDocumentationTranslations: Partial<
           "Saída do Git em Dev Tools com níveis, busca, limpeza e rolagem automática; branch na barra de status e melhorias de navegação entre arquivos, histórico e diffs.",
           "Cabeçalho responsivo no Linux, arraste pelo logo ao manter pressionado no macOS, correções de propriedades opcionais/chaves Vue e avisos Rust por plataforma; exclusão de ambientes sincronizada com Workspaces.",
           "Redimensionamento extraído para composable, componentes pesados e idiomas sob demanda e bundle inicial abaixo do limite de aviso do Vite. Removidos código, estilos, assets e dependência/permissão opener sem uso; árvore de fontes atualizada.",
-          "Configurações VS Code para web, desktop e ambos juntos nas portas 5173 e 1420. Pastas/arquivos web, fallback de importação/exportação e Git web GitHub/GitLab continuam pendentes. gRPC é exclusivo do desktop; Flows web informam a limitação. Painéis realtime dependem dos transportes aceitos pelo navegador e pelo destino.",
+          "Configurações VS Code para web, desktop e ambos juntos nas portas 5173 e 1420. Sincronização automática de pastas e Git web GitHub/GitLab continuam pendentes; Git e seu Explorer explicam a exclusividade desktop sem chamar Rust na web. gRPC é exclusivo do desktop; Flows web informam a limitação. Painéis realtime dependem dos transportes aceitos pelo navegador e pelo destino.",
           "Corrigido conflito de nomes do transporte HTTP no Flow Runner que causava execução recursiva. Versão 1.2.0 nos manifestos npm/Tauri/Cargo, Sobre, documentação e User-Agent gerado do desktop; no navegador o User-Agent é controlado pelo browser.",
         ]),
         section("Versão 1.1.0 — 14 de outubro de 2026", [], [

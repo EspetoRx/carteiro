@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { VueMonacoDiffEditor } from "@guolao/vue-monaco-editor";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
 import type { Tab } from "../../types/tab";
 import { useI18n } from "../../i18n";
 
@@ -8,9 +9,7 @@ const props = defineProps<{ tab: Tab }>();
 const emit = defineEmits<{ (event: "toggle-layout"): void }>();
 const { t } = useI18n();
 
-const theme = computed(() =>
-  document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark",
-);
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 const language = computed(() => {
   const extension = props.tab.gitDiff?.path.split(".").pop()?.toLowerCase();
   const languages: Record<string, string> = {
@@ -76,7 +75,8 @@ const language = computed(() => {
       :original="tab.gitDiff.original"
       :modified="tab.gitDiff.modified"
       :language="language"
-      :theme="theme"
+      :theme="editorTheme"
+      @before-mount="prepareEditorTheme"
       :options="{
         readOnly: true,
         originalEditable: false,

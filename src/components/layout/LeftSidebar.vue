@@ -16,6 +16,7 @@ import FlowsPanel from "../left-sidebar/FlowsPanel.vue";
 import GitPanel from "../left-sidebar/GitPanel.vue";
 import GitFilesPanel from "../left-sidebar/GitFilesPanel.vue";
 import { useI18n } from "../../i18n";
+import { isDesktopRuntime } from "../../utils/httpTransport";
 import {
   PhClock,
   PhFolderOpen,
@@ -28,6 +29,7 @@ import {
 } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
+const isDesktop = isDesktopRuntime();
 type GitLogLevel = "trace" | "debug" | "info" | "warn" | "error" | "off";
 
 const sidebarContentWidth = ref(260);
@@ -353,7 +355,7 @@ onUnmounted(() => {
       />
 
       <GitPanel
-        v-if="activeTab === 'git'"
+        v-if="activeTab === 'git' && isDesktop"
         :key="activeWorkspaceId"
         :workspace="activeWorkspace"
         :git-log-level="gitLogLevel"
@@ -365,9 +367,12 @@ onUnmounted(() => {
         @git-output="emit('git-output', $event)"
         @git-status="emit('git-status', $event)"
       />
+      <p v-if="activeTab === 'git' && !isDesktop" role="status">
+        {{ t("git.webUnavailable") }}
+      </p>
 
       <GitFilesPanel
-        v-if="activeTab === 'git-files' && hasGitRepository"
+        v-if="activeTab === 'git-files' && hasGitRepository && isDesktop"
         :key="activeWorkspaceId"
         :workspace="activeWorkspace"
         :tabs="tabs"

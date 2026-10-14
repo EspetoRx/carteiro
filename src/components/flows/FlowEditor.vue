@@ -1,13 +1,14 @@
 <!-- src/components/sidebar/FlowEditor.vue -->
 <script setup lang="ts">
-import { ref, watch, computed, watchEffect } from "vue";
+import { ref, watch, computed } from "vue";
 import type { Flow, FlowStep } from "../../types/flow";
 import type { Workspace, SavedRequest, Folder } from "../../types/sidebar";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 import { useFlowRunner } from "../../composables/useFlowRunner";
-import { save, ask, message } from "@tauri-apps/plugin-dialog";
-import { writeTextFile } from "@tauri-apps/plugin-fs";
+import { save, ask, message, writeTextFile, isBrowserPath } from "../../utils/fileSystem";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
+import { useEnvironmentHighlighting } from "../../composables/useEnvironmentHighlighting";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
 import {
   PhArrowDown,
   PhCopy,
@@ -47,15 +48,11 @@ const emit = defineEmits<{
 }>();
 
 const { setRun } = useFlowRunner();
+const { highlightEditor } = useEnvironmentHighlighting();
 const draggableSteps = ref<FlowStep[]>([]);
 const isDragging = ref(false);
 
-const editorTheme = ref("vs-dark");
-
-function updateEditorTheme() {
-  editorTheme.value =
-    document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark";
-}
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 
 watch(
   () => props.flow,
@@ -278,6 +275,7 @@ async function handleSaveResultsCustom() {
     await writeTextFile(filePath, dataToSave);
   } catch (error) {
     console.error("Error saving results file:", error);
+    await message(`Could not save flow results: ${error instanceof Error ? error.message : String(error)}`, { kind: "error" });
   }
 }
 
@@ -332,21 +330,17 @@ async function handleExportFlowCustom() {
 
     if (!filePath) return;
 
-    let finalPath = filePath;
-    if (!finalPath.toLowerCase().endsWith(".cflw")) {
-      finalPath += ".cflw";
-    }
-
+    const finalPath = !isBrowserPath(filePath) && !filePath.toLowerCase().endsWith(".cflw")
+      ? `${filePath}.cflw`
+      : filePath;
     const dataToSave = JSON.stringify(flowToExport, null, 2);
     await writeTextFile(finalPath, dataToSave);
   } catch (error) {
     console.error("Error exporting flow:", error);
+    await message(`Could not export flow: ${error instanceof Error ? error.message : String(error)}`, { kind: "error" });
   }
 }
 
-watchEffect(() => {
-  updateEditorTheme();
-});
 </script>
 
 <template>
@@ -557,8 +551,10 @@ watchEffect(() => {
                 >
                   <VueMonacoEditor
                     v-model:value="step.preRequestScript"
+                    @mount="highlightEditor"
                     language="javascript"
                     :theme="editorTheme"
+                    @before-mount="prepareEditorTheme"
                     :options="{
                       automaticLayout: true,
                       minimap: { enabled: false },
@@ -581,8 +577,10 @@ watchEffect(() => {
                 >
                   <VueMonacoEditor
                     v-model:value="step.postRequestScript"
+                    @mount="highlightEditor"
                     language="javascript"
                     :theme="editorTheme"
+                    @before-mount="prepareEditorTheme"
                     :options="{
                       automaticLayout: true,
                       minimap: { enabled: false },
@@ -605,8 +603,10 @@ watchEffect(() => {
                 >
                   <VueMonacoEditor
                     v-model:value="step.testScript"
+                    @mount="highlightEditor"
                     language="javascript"
                     :theme="editorTheme"
+                    @before-mount="prepareEditorTheme"
                     :options="{
                       automaticLayout: true,
                       minimap: { enabled: false },

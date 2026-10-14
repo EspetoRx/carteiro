@@ -321,6 +321,17 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
   color: var(--text-on-accent, white);
 }
 
+:global(html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :focus-visible)),
+:global(html[data-theme="light"] .app-header .dropdown-submenu-toggle:not(:disabled):is(:hover, :focus-visible)) {
+  background: var(--bg-hover) !important;
+  color: var(--text-main) !important;
+}
+
+:global(html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :focus-visible) > *),
+:global(html[data-theme="light"] .app-header .dropdown-submenu-toggle:not(:disabled):is(:hover, :focus-visible) > *) {
+  color: inherit !important;
+}
+
 .dropdown-item:disabled {
   opacity: 0.4;
   cursor: not-allowed;

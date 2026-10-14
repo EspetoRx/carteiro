@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
-import { isTauri } from "@tauri-apps/api/core";
+import { save, writeTextFile } from "../../utils/fileSystem";
 import { documentationPages } from "../../docs/content";
 import type { DocumentationSection } from "../../docs/content/types";
 import { documentationPageTranslations } from "../../docs/content/translations";
@@ -473,23 +473,6 @@ const downloadGroups = computed(() => {
     }));
 });
 
-type BrowserSaveFileHandle = {
-  createWritable(): Promise<{
-    write(data: string): Promise<void>;
-    close(): Promise<void>;
-  }>;
-};
-
-type WindowWithSavePicker = Window & {
-  showSaveFilePicker?: (options: {
-    suggestedName: string;
-    types: {
-      description: string;
-      accept: Record<string, string[]>;
-    }[];
-  }) => Promise<BrowserSaveFileHandle>;
-};
-
 async function downloadDocumentationFile(
   download: (typeof documentationDownloads)[number],
 ) {
@@ -502,50 +485,16 @@ async function downloadDocumentationFile(
         : "Carteiro Environment";
 
   try {
-    if (isTauri()) {
-      const { save } = await import("@tauri-apps/plugin-dialog");
-      const filePath = await save({
-        defaultPath: download.fileName,
-        filters: [{ name: description, extensions: [extension] }],
-      });
-      if (!filePath) return;
-
-      const response = await fetch(download.href);
-      if (!response.ok) {
-        throw new Error(
-          `Unable to load documentation file (${response.status}).`,
-        );
-      }
-      const contents = await response.text();
-      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
-      await writeTextFile(filePath, contents);
-      return;
+    const filePath = await save({
+      defaultPath: download.fileName,
+      filters: [{ name: description, extensions: [extension] }],
+    });
+    if (!filePath) return;
+    const response = await fetch(download.href);
+    if (!response.ok) {
+      throw new Error(`Unable to load documentation file (${response.status}).`);
     }
-
-    const browserWindow = window as WindowWithSavePicker;
-    if (browserWindow.showSaveFilePicker) {
-      const fileHandle = await browserWindow.showSaveFilePicker({
-        suggestedName: download.fileName,
-        types: [
-          {
-            description,
-            accept: { "application/json": [`.${extension}`] },
-          },
-        ],
-      });
-      const response = await fetch(download.href);
-      if (!response.ok) {
-        throw new Error(
-          `Unable to load documentation file (${response.status}).`,
-        );
-      }
-      const writable = await fileHandle.createWritable();
-      await writable.write(await response.text());
-      await writable.close();
-      return;
-    }
-
-    throw new Error("A save dialog is not available in this browser.");
+    await writeTextFile(filePath, await response.text());
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") return;
     console.error("Unable to download documentation file.", error);

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
-import { join } from "@tauri-apps/api/path";
-import { writeTextFile } from "@tauri-apps/plugin-fs";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
+import { join, writeTextFile } from "../../utils/fileSystem";
 import { useI18n } from "../../i18n";
 import type { Tab } from "../../types/tab";
 import { PhFloppyDisk } from "@phosphor-icons/vue";
@@ -13,9 +13,7 @@ const savedContents = ref(props.tab.markdownEditor?.contents || "");
 const saving = ref(false);
 const error = ref("");
 
-const theme = computed(() =>
-  document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark",
-);
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 const isDirty = computed(
   () => props.tab.markdownEditor?.contents !== savedContents.value,
 );
@@ -196,7 +194,8 @@ async function saveMarkdown() {
         class="markdown-source"
         :value="tab.markdownEditor.contents"
         language="markdown"
-        :theme="theme"
+        :theme="editorTheme"
+        @before-mount="prepareEditorTheme"
         :options="{
           automaticLayout: true,
           minimap: { enabled: false },

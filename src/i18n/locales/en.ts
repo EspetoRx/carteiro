@@ -342,6 +342,8 @@ const en = {
   "terminal.nextSession": "Scroll to next terminal sessions",
   "terminal.session": "Terminal {number}",
   "terminal.unavailable": "The terminal is available in the desktop application.",
+  "git.webUnavailable": "Git and its file explorer are currently available only in the desktop application. On the web, use Import/Export to work with Carteiro files.",
+  "fileRecovery.browserDescription": "The browser could not restore access to these files. Keep the local copy and reopen the file from the File menu to grant permission again, or discard the local copy.",
   "terminal.exited": "Shell session exited.",
   "terminal.error": "Terminal error: {message}",
 

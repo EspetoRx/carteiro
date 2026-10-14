@@ -4,9 +4,29 @@ const page: DocumentationPage = {
   id: "release-notes",
   title: "Release notes",
   category: "Reference",
-  summary: "Accumulated release highlights through version 1.2.0, including the initial web edition.",
-  keywords: ["release", "version", "updates", "changelog", "1.2.0", "web"],
+  summary: "Accumulated release highlights through version 1.3.0: web files, variable highlighting, theme-aware editors and cross-platform debugging.",
+  keywords: ["release", "version", "updates", "changelog", "1.3.0", "web", "files", "themes"],
   sections: [
+    {
+      title: "Version 1.3.0 — October 14, 2026",
+      paragraphs: [
+        "Commits and local changes after 99add34. Desktop integrations are preserved; web operations stay local to the browser and hosting still serves static files only.",
+      ],
+      bullets: [
+        "Shared file adapter for opening/importing and saving/exporting .creq requests, .cwsk Workspaces, .cenv environments, .cflw/.cflow Flows, Flow results and documentation examples. Desktop delegates to Tauri; web no longer needs Rust for these operations.",
+        "File System Access supports source autosave after explicit write authorization and stores handles in IndexedDB for recovery. Expired or denied access prompts reopening. Conventional file imports and downloads remain available without source autosave or file-link recovery.",
+        "Batch export writes individual requests with unique names to a selected folder when supported, or downloads one multi-request .creq otherwise. DOC tabs are excluded. Workspace projectVersion: 1 manifests load requests, environments and Flows after selecting the complete folder; web imports a copy without synchronizing, modifying or deleting source files.",
+        "Browser operations reject native desktop paths and invalid request files, and report missing project references instead of empty content. Flow save/export errors now notify the user. Git, clone and repository Explorer explain their desktop-only status without invoking Rust on web; automatic folder synchronization and browser Git remain pending.",
+        "Reactive variable highlighting is shared by URL, params, headers, auth, body, scripts, Flows and protocol editors: blue for enabled, non-empty variables; red for missing, disabled, empty or whitespace-only values. The selected header environment is now authoritative, encoded spaces are recognized, input HTML is escaped and passwords stay masked.",
+        "Fixed theme styles covering the input highlighting layer and aligned its text. Monaco decorations update on environment/content/model changes and clean up listeners when editors are disposed.",
+        "All request, Flow, protocol, Markdown, Git file and diff Monaco editors follow the 13 app palettes, including text, background, selection, suggestions, tooltips and diffs. Switching themes preserves code and variable decorations.",
+        "Fixed light-menu hover/focus text, icon and shortcut contrast, including Light Pastel. All five light themes were checked; Light Pastel hover contrast measured 9.53:1.",
+        "Added a 32x32 logo PNG favicon with a single declaration and a content-hashed production URL, a root .ico and an Apple touch logo. Safari may retain its previous favicon cache; visual refresh was not confirmed there.",
+        "Corrected VS Code launch format to 0.2.0 and recommended CodeLLDB. Windows and Linux/WSL have separate Cargo target directories and debugger binary paths. Web/desktop ports are 5173/1420 on Windows/macOS and 5174/1430 on Linux/WSL; Vite supports TAURI_DEV_PORT and Linux has its own Tauri dev URL configuration.",
+        "VS Code tasks run Vite in the foreground, wait for readiness, and stop only their own instance through a Unix socket or Windows pipe. Interactive Linux/WSL shells load Node/NVM. Occupied ports still produce explicit errors. Cargo.lock was removed from version control and added to ignore.",
+        "Updated npm, Cargo, Tauri, About and generated desktop User-Agent to 1.3.0. README and English/Portuguese notes are updated; Carteiro → Release Notes reuses the DOC tab. No deployment, tag or GitHub release is implied.",
+      ],
+    },
     {
       title: "Version 1.2.0 — October 14, 2026",
       paragraphs: [
@@ -24,7 +44,7 @@ const page: DocumentationPage = {
         "Added Git Output in Dev Tools with log levels, filtering, clearing and automatic scrolling; branch status in the status bar and improved navigation between Git files, history and diffs.",
         "Improved Linux responsive headers and macOS hold-to-drag behavior on the logo, fixed Vue optional-property/key issues and platform-specific Rust warnings, and synchronized environment deletion with Workspaces.",
         "Extracted panel resizing into a composable, lazy-loaded heavy components and locales, reduced the initial bundle below Vite's chunk warning threshold, removed unused code/styles/assets and the unused opener dependency/permission, and updated the source tree.",
-        "Added VS Code launches for web, desktop and both together on separate ports (5173 and 1420). Web folder/file adapters, import/export fallbacks and GitHub/GitLab browser Git remain pending. gRPC is desktop-only; web Flows report that restriction. Realtime panels depend on browser and target transport support.",
+        "Added VS Code launches for web, desktop and both together on separate ports (5173 and 1420). Automatic project-folder synchronization and GitHub/GitLab browser Git remain pending; Git and its Explorer explain the desktop restriction without calling Rust on web. gRPC is desktop-only; web Flows report that restriction. Realtime panels depend on browser and target transport support.",
         "Fixed a Flow HTTP transport name collision that caused recursive dispatch. Updated npm, Tauri and Cargo version metadata, About, documentation and desktop generated User-Agent to 1.2.0; the browser controls its own User-Agent.",
       ],
     },

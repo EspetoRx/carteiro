@@ -340,6 +340,8 @@ const fr: Record<MessageKey, string> = {
   "terminal.nextSession": "Afficher les sessions de terminal suivantes",
   "terminal.session": "Terminal {number}",
   "terminal.unavailable": "Le terminal est disponible dans l’application de bureau.",
+  "git.webUnavailable": "Git et son explorateur de fichiers sont disponibles uniquement dans l’application de bureau pour le moment. Sur le web, utilisez Importer/Exporter pour les fichiers Carteiro.",
+  "fileRecovery.browserDescription": "Le navigateur n’a pas pu rétablir l’accès à ces fichiers. Conservez la copie locale et rouvrez le fichier depuis le menu Fichier pour autoriser l’accès, ou supprimez la copie locale.",
   "terminal.exited": "La session shell est terminée.",
   "terminal.error": "Erreur du terminal : {message}",
 

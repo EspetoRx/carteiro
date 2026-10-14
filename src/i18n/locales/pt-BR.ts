@@ -351,6 +351,8 @@ const ptBR: Record<MessageKey, string> = {
   "terminal.nextSession": "Navegar para próximas sessões de terminal",
   "terminal.session": "Terminal {number}",
   "terminal.unavailable": "O terminal está disponível no aplicativo desktop.",
+  "git.webUnavailable": "Git e seu explorador de arquivos estão disponíveis apenas no aplicativo desktop por enquanto. Na web, use Importar/Exportar para trabalhar com arquivos do Carteiro.",
+  "fileRecovery.browserDescription": "O navegador não conseguiu recuperar o acesso a estes arquivos. Mantenha a cópia local e reabra o arquivo pelo menu Arquivo para autorizar o acesso novamente, ou descarte a cópia local.",
   "terminal.exited": "Sessão do shell encerrada.",
   "terminal.error": "Erro no terminal: {message}",
 

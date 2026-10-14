@@ -1,0 +1,10 @@
+.monaco-editor .env-var-valid,
+.monaco-editor .env-var-valid * {
+  color: #3b82f6 !important;
+}
+
+.monaco-editor .env-var-invalid,
+.monaco-editor .env-var-invalid * {
+  color: #ef4444 !important;
+  text-decoration: underline wavy #ef4444;
+}

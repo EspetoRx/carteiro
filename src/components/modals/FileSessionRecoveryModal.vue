@@ -2,6 +2,7 @@
 import type { PersistedFileSession } from "../../composables/useFileSessions";
 import { useI18n } from "../../i18n";
 import BaseModal from "./BaseModal.vue";
+import { isDesktopRuntime } from "../../utils/httpTransport";
 
 defineProps<{ sessions: PersistedFileSession[] }>();
 
@@ -11,6 +12,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const isDesktop = isDesktopRuntime();
 
 function kindLabel(kind: PersistedFileSession["kind"]) {
   return t(`fileRecovery.kind.${kind}`);
@@ -21,7 +23,7 @@ function kindLabel(kind: PersistedFileSession["kind"]) {
   <BaseModal
     :open="sessions.length > 0"
     :title="t('fileRecovery.title')"
-    :description="t('fileRecovery.description')"
+    :description="t(isDesktop ? 'fileRecovery.description' : 'fileRecovery.browserDescription')"
     dialog-class="recovery-modal"
     :close-on-overlay="false"
     :show-close-button="false"

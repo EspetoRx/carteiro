@@ -10,6 +10,7 @@ import {
 import { registerWorkspaceFileSession } from "./useWorkspaceFileSession";
 import { useEnvironments } from "./useEnvironments";
 import { loadWorkspaceProject } from "../utils/workspaceProject";
+import { open, save, readTextFile, writeTextFile, isBrowserPath, ask } from "../utils/fileSystem";
 
 interface WorkspaceFileHandlerOptions {
   workspaces: Ref<Workspace[]>;
@@ -113,8 +114,6 @@ export function useWorkspaceFileHandler({
 
   async function importWorkspaceFromFile() {
     try {
-      const { open } = await import("@tauri-apps/plugin-dialog");
-      const { readTextFile } = await import("@tauri-apps/plugin-fs");
       const selectedPath = await open({
         multiple: false,
         filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],
@@ -128,10 +127,15 @@ export function useWorkspaceFileHandler({
       );
       const parsed = JSON.parse(content);
       const isProjectManifest = parsed.projectVersion === 1;
+      let rootPath = selectedPath.replace(/[/\\][^/\\]+$/, "");
+      if (isProjectManifest && isBrowserPath(selectedPath)) {
+        if (!await ask("Este workspace referencia arquivos de uma pasta. Selecione a pasta que contém workspace.cwsk para importar todos os arquivos.")) return;
+        const directory = await open({ directory: true, multiple: false, directoryAccess: "read" });
+        if (!directory || Array.isArray(directory)) return;
+        rootPath = directory;
+      }
       const workspaceData = isProjectManifest
-        ? await loadWorkspaceProject(
-            selectedPath.replace(/[/\\][^/\\]+$/, ""),
-          )
+        ? await loadWorkspaceProject(rootPath)
         : parsed;
 
       if (
@@ -198,8 +202,6 @@ export function useWorkspaceFileHandler({
     const safeName = workspace.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
 
     try {
-      const { save } = await import("@tauri-apps/plugin-dialog");
-      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
       const filePath = await save({
         defaultPath: `${safeName}.cwsk`,
         filters: [{ name: "Carteiro Workspace", extensions: ["cwsk"] }],

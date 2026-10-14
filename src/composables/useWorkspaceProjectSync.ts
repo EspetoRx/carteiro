@@ -57,6 +57,7 @@ export function useWorkspaceProjectSync(
   const stop = watch(
     workspaces,
     (currentWorkspaces) => {
+      if (!isTauri()) return;
       for (const workspace of currentWorkspaces) {
         if (!workspace.projectPath) {
           ensureWorkspaceDirectory(workspace);

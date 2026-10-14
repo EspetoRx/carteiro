@@ -7,6 +7,8 @@ import type {
   SocketIoClientVersion,
 } from "../../types/protocol";
 import UrlInput from "../common/UrlInput.vue";
+import { useEnvironmentHighlighting } from "../../composables/useEnvironmentHighlighting";
+import { useCodeEditorTheme } from "../../composables/useCodeEditorTheme";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import { useI18n } from "../../i18n";
 import {
@@ -22,6 +24,8 @@ const props = defineProps<{
   tab: Tab;
   envVariables?: Record<string, string>;
 }>();
+const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
+const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 
 const { t } = useI18n();
 const ws = ref<WebSocket | null>(null);
@@ -346,9 +350,11 @@ onUnmounted(() => {
         </div>
         <div class="composer-editor">
           <VueMonacoEditor
+            @mount="highlightEditor"
             v-model:value="messageToSend"
             language="json"
-            theme="vs-dark"
+            :theme="editorTheme"
+            @before-mount="prepareEditorTheme"
             :options="{
               minimap: { enabled: false },
               fontSize: 12,

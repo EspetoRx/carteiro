@@ -1,8 +1,7 @@
 import type { Flow } from "../types/flow";
 import type { Environment, SavedRequest, Workspace } from "../types/sidebar";
-import { invoke } from "@tauri-apps/api/core";
-import { join } from "@tauri-apps/api/path";
-import { readTextFile } from "@tauri-apps/plugin-fs";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { join, readTextFile, isBrowserPath } from "./fileSystem";
 
 interface WorkspaceProjectFile {
   relativePath: string;
@@ -167,6 +166,9 @@ export function serializeEnvironment(environment: Environment) {
 
 export async function syncWorkspaceProject(workspace: Workspace) {
   if (!workspace.projectPath) return;
+  if (!isTauri()) {
+    throw new Error("A web importa uma cópia do Workspace. Use Exportar para salvar alterações; a pasta original não é sincronizada.");
+  }
   const files = serializeWorkspaceProject(workspace);
   await invoke("sync_workspace_project", {
     rootPath: workspace.projectPath,
@@ -204,7 +206,7 @@ async function readProjectReferences<T>(
       try {
         content = await readTextFile(await join(rootPath, ...parts));
       } catch (error) {
-        if (extension === ".cenv") return convert({}, reference);
+        if (extension === ".cenv" && !isBrowserPath(rootPath)) return convert({}, reference);
         throw error;
       }
       return convert(JSON.parse(content), reference);
