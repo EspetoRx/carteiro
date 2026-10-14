@@ -9,6 +9,13 @@
       "options": {
         "cwd": "${workspaceFolder}"
       },
+      "linux": {
+        "command": "/bin/bash",
+        "args": [
+          "-ic",
+          "node \"${workspaceFolder}/scripts/vscode-vite.mjs\" start"
+        ]
+      },
       "isBackground": true,
       "presentation": {
         "reveal": "silent",
@@ -27,10 +34,29 @@
     },
     {
       "label": "cargo: build",
-      "type": "shell",
-      "command": "cargo build",
+      "type": "process",
+      "command": "cargo",
+      "args": ["build"],
       "options": {
         "cwd": "${workspaceFolder}/src-tauri"
+      },
+      "linux": {
+        "command": "/bin/bash",
+        "args": ["-ic", "cargo build"],
+        "options": {
+          "cwd": "${workspaceFolder}/src-tauri",
+          "env": {
+            "CARGO_TARGET_DIR": "${workspaceFolder}/src-tauri/target/vscode-linux"
+          }
+        }
+      },
+      "windows": {
+        "options": {
+          "cwd": "${workspaceFolder}/src-tauri",
+          "env": {
+            "CARGO_TARGET_DIR": "${workspaceFolder}\\src-tauri\\target\\vscode-windows"
+          }
+        }
       },
       "problemMatcher": "$rustc"
     },
@@ -46,6 +72,13 @@
       "args": ["${workspaceFolder}/scripts/vscode-vite.mjs", "stop"],
       "options": {
         "cwd": "${workspaceFolder}"
+      },
+      "linux": {
+        "command": "/bin/bash",
+        "args": [
+          "-ic",
+          "node \"${workspaceFolder}/scripts/vscode-vite.mjs\" stop"
+        ]
       },
       "problemMatcher": [],
       "presentation": {

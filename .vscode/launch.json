@@ -6,6 +6,9 @@
       "type": "node-terminal",
       "request": "launch",
       "command": "pnpm exec vite --host 127.0.0.1 --port 5173 --open",
+      "linux": {
+        "command": "pnpm exec vite --host 127.0.0.1 --port 5174 --open"
+      },
       "cwd": "${workspaceFolder}"
     },
     {
@@ -14,7 +17,10 @@
       "request": "launch",
       "program": "${workspaceFolder}/src-tauri/target/debug/carteiro",
       "windows": {
-        "program": "${workspaceFolder}\\src-tauri\\target\\debug\\carteiro.exe"
+        "program": "${workspaceFolder}\\src-tauri\\target\\vscode-windows\\debug\\carteiro.exe"
+      },
+      "linux": {
+        "program": "${workspaceFolder}/src-tauri/target/vscode-linux/debug/carteiro"
       },
       "args": [],
       "cwd": "${workspaceFolder}/src-tauri",

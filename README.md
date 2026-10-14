@@ -281,11 +281,11 @@ Para abrir a aplicação desktop durante o desenvolvimento:
 pnpm tauri dev
 ```
 
-Os dois comandos podem rodar simultaneamente: a web usa `http://127.0.0.1:5173` e o Tauri mantém `http://localhost:1420`. No VS Code, selecione **Run Carteiro Desktop + Web** para iniciar ambos.
+Os dois comandos podem rodar simultaneamente. No Windows e no macOS, a web usa `http://127.0.0.1:5173` e o Tauri `http://localhost:1420`; no Linux/WSL, usam `http://127.0.0.1:5174` e `http://localhost:1430`, respectivamente. No VS Code, selecione **Run Carteiro Desktop + Web** para iniciar ambos.
 
 Para depurar somente o desktop, selecione **Debug Tauri App (Rust)** e instale a extensão recomendada **CodeLLDB**. No Windows nativo, use Node.js, pnpm e a toolchain Rust MSVC com os pré-requisitos do Tauri (Build Tools do Visual Studio e WebView2). No Linux/WSL, use as dependências nativas do Tauri e um ambiente gráfico disponível.
 
-As tarefas do VS Code iniciam o Vite em primeiro plano com Node.js, aguardam sua inicialização na porta `1420` e usam o executável `.exe` no Windows. Ao encerrar a depuração, a tarefa `ui: stop` fecha somente o Vite gerenciado por este workspace, sem afetar a instância web na porta `5173` ou outros projetos. Não é necessário usar `nohup`, `pkill` ou redirecionamentos Unix no PowerShell. Se a porta `1420` já estiver ocupada, encerre a instância anterior antes de depurar.
+As tarefas do VS Code iniciam o Vite em primeiro plano e aguardam sua inicialização. No WSL, usam um shell interativo para carregar o Node.js do NVM; no Windows, usam o Node.js nativo. Windows e Linux/WSL usam portas e diretórios Cargo separados, permitindo depurar as duas instâncias simultaneamente, inclusive no mesmo checkout. Ao encerrar a depuração, `ui: stop` fecha somente o Vite iniciado por aquela instância. Se a porta de desenvolvimento da plataforma já estiver ocupada, encerre a instância anterior antes de depurar.
 
 Para gerar a distribuição web:
 
