@@ -166,7 +166,7 @@ function openGitHistory(payload: { workspaceId: string; rootPath: string }) {
   const existingTab = tabs.value.find(
     (tab) => tab.gitHistory?.workspaceId === payload.workspaceId,
   );
-  if (existingTab) {
+  if (existingTab?.gitHistory) {
     existingTab.gitHistory.rootPath = payload.rootPath;
     gitHistoryRefreshKey.value += 1;
     activeTabId.value = existingTab.id;
@@ -1895,7 +1895,7 @@ function openMarkdownFile(payload: {
       tab.markdownEditor?.workspaceId === payload.workspaceId &&
       tab.markdownEditor.path === markdownEditor.path,
   );
-  if (existingTab) {
+  if (existingTab?.markdownEditor) {
     existingTab.markdownEditor.rootPath = payload.rootPath;
     activeTabId.value = existingTab.id;
     return;
@@ -2236,7 +2236,7 @@ watch(
 
             <GitDiffTab
               v-else-if="activeTab.gitDiff"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-git-diff`"
               :tab="activeTab"
               @toggle-layout="
                 activeTab.gitDiff.sideBySide = !activeTab.gitDiff.sideBySide
@@ -2245,7 +2245,7 @@ watch(
 
             <GitHistoryTab
               v-else-if="activeTab.gitHistory || activeTab.gitFileHistory"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-git-history`"
               :tab="activeTab"
               :refresh-key="gitHistoryRefreshKey"
               @open-diff="openGitDiff"
@@ -2254,13 +2254,13 @@ watch(
 
             <MarkdownEditorTab
               v-else-if="activeTab.markdownEditor"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-markdown-editor`"
               :tab="activeTab"
             />
 
             <GitFileEditorTab
               v-else-if="activeTab.gitFileEditor"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-git-file-editor`"
               :tab="activeTab"
               @saved="reloadWorkspaceAfterGitFileSave"
             />
@@ -2282,42 +2282,42 @@ watch(
             <!-- Realtime & RPC Protocols -->
             <WebSocketPanel
               v-else-if="activeTab.protocol === 'websocket'"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-websocket`"
               :tab="activeTab"
               :env-variables="activeEnvVariables"
             />
 
             <SocketIoPanel
               v-else-if="activeTab.protocol === 'socketio'"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-socketio`"
               :tab="activeTab"
               :env-variables="activeEnvVariables"
             />
 
             <GraphQLPanel
               v-else-if="activeTab.protocol === 'graphql'"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-graphql`"
               :tab="activeTab"
               :env-variables="activeEnvVariables"
             />
 
             <GrpcPanel
               v-else-if="activeTab.protocol === 'grpc'"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-grpc`"
               :tab="activeTab"
               :env-variables="activeEnvVariables"
             />
 
             <MqttPanel
               v-else-if="activeTab.protocol === 'mqtt'"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-mqtt`"
               :tab="activeTab"
               :env-variables="activeEnvVariables"
             />
 
             <EventStreamPanel
               v-else-if="activeTab.protocol === 'eventstream'"
-              :key="activeTab.id"
+              :key="`${activeTab.id}-eventstream`"
               :tab="activeTab"
               :env-variables="activeEnvVariables"
             />

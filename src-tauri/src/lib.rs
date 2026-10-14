@@ -94,7 +94,10 @@ fn spawn_terminal_session(
         .take_writer()
         .map_err(|error| format!("Unable to write to terminal: {error}"))?;
     let shell = default_terminal_shell()?;
+    #[cfg(not(windows))]
     let mut command = CommandBuilder::new(shell);
+    #[cfg(windows)]
+    let command = CommandBuilder::new(shell);
     #[cfg(not(windows))]
     command.arg("-i");
     let child = pair
@@ -1951,6 +1954,7 @@ pub fn run() {
             let about_carteiro = MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
                 .accelerator("CmdOrCtrl+Shift+F2")
                 .build(app)?;
+            #[cfg(target_os = "macos")]
             let release_notes =
                 MenuItemBuilder::with_id("release-notes", "Release Notes").build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
