@@ -458,6 +458,7 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
 }
 
 .platform-linux .header-right {
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -485,6 +486,11 @@ html[data-theme="light"] .dropdown-item:not(:disabled):hover > .history-method {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.platform-linux .workspace-selector-menu .ws-icon,
+.platform-linux .workspace-selector-menu .ws-chevron {
+  flex: 0 0 auto;
 }
 
 .platform-linux .window-controls {

@@ -11,6 +11,7 @@ Cliente desktop multi-protocolo para criar, enviar e organizar chamadas, constru
 - **Criar Workspace a partir do Git**: clone pelo menu Workspaces e pelo menu Carteiro; se `workspace.cwsk` não existir, o manifesto é criado sem apagar os demais arquivos clonados.
 - **README do Workspace**: `CARTEIRO-README.md` na raiz da Collection abre em um editor Markdown com pré-visualização.
 - **Correção do modal de clone**: fundo e campos agora usam cores opacas do tema.
+- **Barra de títulos no Linux**: seletores de Environment e Workspace cedem espaço e truncam nomes longos ao reduzir a janela, mantendo os controles de minimizar, maximizar e fechar visíveis.
 - Versão atualizada para 1.1.0 nos metadados, na janela Sobre, no README, nas notas integradas acessíveis pelo menu Carteiro e no User-Agent HTTP.
 
 ## Novidades da versão 1.0.11
