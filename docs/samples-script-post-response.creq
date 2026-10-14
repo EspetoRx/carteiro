@@ -14,6 +14,7 @@
     "body": "",
     "preRequestScript": "",
     "testScript": "",
-    "postRequestScript": "const post = response.json();\n\nassert(response.status === 200, \"HTTP status is 200\");\nassert(post.id === 1, \"Post ID is 1\");\nassert(typeof post.title === \"string\" && post.title.length > 0, \"Post has a title\");\n\nct.env.set(\"lastPostTitle\", post.title);\nconsole.log(\"Saved post title to the active environment:\", post.title);"
+    "postRequestScript": "const post = response.json();\n\nassert(response.status === 200, \"HTTP status is 200\");\nassert(post.id === 1, \"Post ID is 1\");\nassert(typeof post.title === \"string\" && post.title.length > 0, \"Post has a title\");\n\nct.env.set(\"lastPostTitle\", post.title);\nconsole.log(\"Saved post title to the active environment:\", post.title);",
+    "protocol": "http"
   }
 }

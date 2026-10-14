@@ -1,9 +1,9 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-13T14:40:45.910Z",
-  "name": "SErverSide Events Tester",
+  "name": "SSE - Public story events",
   "request": {
-    "name": "SErverSide Events Tester",
+    "name": "SSE - Public story events",
     "method": "GET",
     "protocol": "eventstream",
     "url": "https://sse.tools.typinks.com/api/story",

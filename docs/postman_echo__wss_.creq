@@ -15,6 +15,9 @@
     "body": "",
     "preRequestScript": "",
     "testScript": "",
-    "postRequestScript": ""
+    "postRequestScript": "",
+    "protocolConfig": {
+      "message": "Hello from Carteiro!"
+    }
   }
 }

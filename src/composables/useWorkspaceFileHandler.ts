@@ -232,11 +232,11 @@ export function useWorkspaceFileHandler({
     sourceFile?: { path: string; autoSave: boolean },
   ) {
     const importedWorkspace = await prepareWorkspaceImport(workspace);
-    if (!importedWorkspace) return;
+    if (!importedWorkspace) return null;
 
     importWorkspace(importedWorkspace);
     activeWorkspaceId.value = importedWorkspace.id;
-    if (!sourceFile) return;
+    if (!sourceFile) return importedWorkspace;
 
     const registeredWorkspace = workspaces.value.find(
       (item) => item.id === importedWorkspace.id,
@@ -249,6 +249,7 @@ export function useWorkspaceFileHandler({
         () => removeWorkspaceFromMemory(registeredWorkspace.id),
       );
     }
+    return importedWorkspace;
   }
 
   function removeWorkspaceFromMemory(workspaceId: string) {

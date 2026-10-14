@@ -1,9 +1,9 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-13T14:38:49.947Z",
-  "name": "Test Mosquito ORG",
+  "name": "MQTT - Mosquitto Public Broker",
   "request": {
-    "name": "Test Mosquito ORG",
+    "name": "MQTT - Mosquitto Public Broker",
     "method": "GET",
     "protocol": "mqtt",
     "protocolConfig": {

@@ -503,6 +503,7 @@ function uniqueEnvironmentCopyName(name: string) {
 async function openDocumentationFileCopy(payload: {
   fileName: string;
   contents: string;
+  dependencyWorkspaceContents?: string;
 }) {
   try {
     const parsed = JSON.parse(payload.contents);
@@ -514,8 +515,12 @@ async function openDocumentationFileCopy(payload: {
         : parsed?.request
           ? [parsed.request]
           : [];
-      if (!requests.length) {
-        throw new Error("The request example does not contain any requests.");
+      if (!requests.length || requests.some((request: unknown) =>
+        !request || typeof request !== "object" ||
+        !("method" in request) || typeof request.method !== "string" ||
+        !("url" in request) || typeof request.url !== "string",
+      )) {
+        throw new Error("The request example does not contain valid requests.");
       }
 
       for (const request of requests) {
@@ -591,10 +596,39 @@ async function openDocumentationFileCopy(payload: {
       ) {
         throw new Error("The flow example is invalid.");
       }
-      const workspace = workspaces.value.find(
+      let workspace = workspaces.value.find(
         (item) => item.id === activeWorkspaceId.value,
       );
       if (!workspace) throw new Error("No active workspace is available.");
+      const containsFlowRequests = (candidate: Workspace) =>
+        parsed.steps.every((step: { requestId: string }) =>
+          candidate.requests.some(request => request.id === step.requestId),
+        );
+      if (!containsFlowRequests(workspace)) {
+        const existingWorkspace = workspaces.value.find(containsFlowRequests);
+        if (existingWorkspace) {
+          workspace = existingWorkspace;
+          activeWorkspaceId.value = workspace.id;
+        } else if (payload.dependencyWorkspaceContents) {
+          const dependencyWorkspace = JSON.parse(payload.dependencyWorkspaceContents);
+          if (!dependencyWorkspace.name ||
+            !Array.isArray(dependencyWorkspace.requests) ||
+            !Array.isArray(dependencyWorkspace.folders) ||
+            !containsFlowRequests(dependencyWorkspace)) {
+            throw new Error("The flow dependency workspace is invalid.");
+          }
+          const imported = await handleWorkspaceImport(dependencyWorkspace);
+          if (!imported) return;
+          workspace = imported;
+        } else {
+          throw new Error("Import the Flow Runner protocol tests workspace before opening this flow.");
+        }
+      }
+      const existingFlow = workspace.flows?.find((flow) => flow.id === parsed.id);
+      if (existingFlow) {
+        openFlow(existingFlow.id);
+        return;
+      }
       const flow: Flow = {
         ...parsed,
         id: `flow-example-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,

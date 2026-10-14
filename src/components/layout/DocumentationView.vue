@@ -20,7 +20,7 @@ const emit = defineEmits<{
   (event: "update:page-id", pageId: string): void;
   (
     event: "open-documentation-file",
-    payload: { fileName: string; contents: string },
+    payload: { fileName: string; contents: string; dependencyWorkspaceContents?: string },
   ): void;
 }>();
 const props = withDefaults(
@@ -220,7 +220,7 @@ const documentationDownloads = [
     fileName: "samples-websocket-echo.creq",
   },
   {
-    title: "Socket.IO — public chat",
+    title: "Socket.IO — group join (authentication required)",
     href: new URL(
       "../../../docs/samples-socketio-chat.creq",
       import.meta.url,
@@ -316,7 +316,7 @@ const documentationDownloads = [
     fileName: "Alternativa 1- API de Livros - Biblioteca (Space-Books).creq",
   },
   {
-    title: "WebSocket — Postman Echo (HTTPS URL)",
+    title: "WebSocket — Postman Echo",
     href: new URL(
       "../../../docs/Web Socket Echo Postman.creq",
       import.meta.url,
@@ -324,7 +324,7 @@ const documentationDownloads = [
     fileName: "Web Socket Echo Postman.creq",
   },
   {
-    title: "Countries — rascunho sem URL",
+    title: "GraphQL — Countries / South America",
     href: new URL(
       "../../../docs/counties_graphql_api__geografia_global_.creq",
       import.meta.url,
@@ -332,7 +332,7 @@ const documentationDownloads = [
     fileName: "counties_graphql_api__geografia_global_.creq",
   },
   {
-    title: "Rick and Morty — rascunho sem URL",
+    title: "GraphQL — Rick and Morty / characters",
     href: new URL(
       "../../../docs/new_request_rick_and_moty_api__desenhos_animados__.creq",
       import.meta.url,
@@ -340,7 +340,7 @@ const documentationDownloads = [
     fileName: "new_request_rick_and_moty_api__desenhos_animados__.creq",
   },
   {
-    title: "Pokémon — rascunho sem URL",
+    title: "GraphQL — Pokémon / first ten Pokémon",
     href: new URL(
       "../../../docs/poke_api_grapql__pokemon_.creq",
       import.meta.url,
@@ -356,7 +356,7 @@ const documentationDownloads = [
     fileName: "postman_echo__wss_.creq",
   },
   {
-    title: "SpaceX — rascunho sem URL",
+    title: "GraphQL — SpaceX / Launch schema",
     href: new URL(
       "../../../docs/space_x_land__dados_especiais_.creq",
       import.meta.url,
@@ -364,12 +364,22 @@ const documentationDownloads = [
     fileName: "space_x_land__dados_especiais_.creq",
   },
   {
-    title: "GraphQL — SWAPI / Star Wars (configure the query)",
+    title: "GraphQL — SWAPI / Star Wars films",
     href: new URL(
       "../../../docs/swapi_graphql__star_wars_.creq",
       import.meta.url,
     ).href,
     fileName: "swapi_graphql__star_wars_.creq",
+  },
+  {
+    title: "MQTT — Mosquitto public broker",
+    href: new URL("../../../docs/test_mosquito_org.creq", import.meta.url).href,
+    fileName: "test_mosquito_org.creq",
+  },
+  {
+    title: "EventStream (SSE) — story events",
+    href: new URL("../../../docs/serverside_events_tester.creq", import.meta.url).href,
+    fileName: "serverside_events_tester.creq",
   },
   {
     title: "Authentication testing guide",
@@ -414,18 +424,10 @@ function downloadFormat(download: (typeof documentationDownloads)[number]) {
 
 function downloadTheme(download: (typeof documentationDownloads)[number]) {
   const name = download.fileName.toLowerCase();
-  if (
-    [
-      "counties_graphql_api__geografia_global_.creq",
-      "new_request_rick_and_moty_api__desenhos_animados__.creq",
-      "poke_api_grapql__pokemon_.creq",
-      "space_x_land__dados_especiais_.creq",
-    ].includes(download.fileName)
-  ) return "Drafts / configure before sending";
   if (name.includes("authentication")) return "Authentication";
   if (name.includes("response-file")) return "Response files";
   if (name === "source-tree.md") return "Project structure";
-  if (name.includes("space:books")) return "GraphQL / users and posts";
+  if (name.includes("space-books")) return "GraphQL / users and posts";
   if (name.includes("swapi")) return "GraphQL / Star Wars";
   if (name.includes("socketio")) return "Socket.IO / realtime";
   if (
@@ -435,7 +437,11 @@ function downloadTheme(download: (typeof documentationDownloads)[number]) {
     name.includes("mqtt") ||
     name.includes("eventstream") ||
     name.includes("grpc") ||
-    name.includes("graphql")
+    name.includes("graphql") ||
+    name.includes("space_x") ||
+    name.includes("rick_and") ||
+    name.includes("mosquito") ||
+    name.includes("serverside_events")
   ) {
     return "Realtime and RPC";
   }
@@ -473,6 +479,20 @@ const downloadGroups = computed(() => {
     }));
 });
 
+async function loadDocumentationFile(
+  download: (typeof documentationDownloads)[number],
+) {
+  const response = await fetch(download.href);
+  if (!response.ok) {
+    throw new Error(`Unable to load ${download.fileName} (${response.status}).`);
+  }
+  const contents = await response.text();
+  if (downloadFormat(download) !== "md") {
+    JSON.parse(contents);
+  }
+  return contents;
+}
+
 async function downloadDocumentationFile(
   download: (typeof documentationDownloads)[number],
 ) {
@@ -482,7 +502,11 @@ async function downloadDocumentationFile(
       ? "Carteiro Workspace"
       : extension === "creq"
         ? "Carteiro Request"
-        : "Carteiro Environment";
+        : extension === "cflow" || extension === "cflw"
+          ? "Carteiro Flow"
+          : extension === "md"
+            ? "Markdown"
+            : "Carteiro Environment";
 
   try {
     const filePath = await save({
@@ -490,11 +514,7 @@ async function downloadDocumentationFile(
       filters: [{ name: description, extensions: [extension] }],
     });
     if (!filePath) return;
-    const response = await fetch(download.href);
-    if (!response.ok) {
-      throw new Error(`Unable to load documentation file (${response.status}).`);
-    }
-    await writeTextFile(filePath, await response.text());
+    await writeTextFile(filePath, await loadDocumentationFile(download));
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") return;
     console.error("Unable to download documentation file.", error);
@@ -506,15 +526,16 @@ async function openDocumentationFile(
   download: (typeof documentationDownloads)[number],
 ) {
   try {
-    const response = await fetch(download.href);
-    if (!response.ok) {
-      throw new Error(
-        `Unable to load documentation file (${response.status}).`,
-      );
-    }
+    const contents = await loadDocumentationFile(download);
+    const dependencyWorkspace = ["cflow", "cflw"].includes(downloadFormat(download))
+        ? documentationDownloads.find(item => item.fileName === "flow-runner-protocol-tests.cwsk")
+        : undefined;
     emit("open-documentation-file", {
       fileName: download.fileName,
-      contents: await response.text(),
+      contents,
+      dependencyWorkspaceContents: dependencyWorkspace
+        ? await loadDocumentationFile(dependencyWorkspace)
+        : undefined,
     });
   } catch (error) {
     console.error("Unable to open documentation file.", error);

@@ -8,6 +8,7 @@ Alterações dos commits e do estado local após `99add34`.
 
 ### Arquivos e Workspaces na web
 
+- Downloadables revisados: catálogo completo, quatro Workspaces antes vazios convertidos em exemplos autocontidos, GraphQL com URLs/queries corretas e WebSocket com URL WSS e mensagem persistida. Exemplos HTTP individuais usam valores concretos e removem headers gerados obsoletos. Workspace de Flow Runner inclui ambos os Flows; Open copy de Flow resolve/importa suas dependências. Downloads e abertura validam JSON e preservam configurações, scripts e bodies.
 - Adaptador de arquivos compartilhado para abrir/importar e salvar/exportar `.creq`, `.cwsk`, `.cenv`, `.cflw` e `.cflow`, resultados de Flows e exemplos da documentação. Desktop mantém os diálogos e operações Tauri; navegador usa APIs locais sem backend Rust.
 - File System Access API com autorização explícita para autosave na origem; handles persistidos em IndexedDB para recuperação do vínculo. Avisos para acesso expirado, negado ou indisponível. Importação por seletor convencional e download funcionam como alternativa, sem autosave ou recuperação do vínculo na origem.
 - Exportação em lote para pasta com nomes exclusivos quando suportada; caso contrário, um único `.creq` com todas as requisições, compatível com a abertura em lote. Abas DOC não entram na exportação de requests.

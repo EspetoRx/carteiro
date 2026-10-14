@@ -19,6 +19,7 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 
 Apanhado dos commits e alterações locais após `99add34`, preservando as integrações desktop e especializando os recursos web:
 
+- **Downloadables corrigidos**: todos os exemplos da pasta `docs` ficam disponíveis para download e abertura; Workspaces são autocontidos, com requests, ambientes e Flows. Corrigidos os antigos rascunhos GraphQL, URL WebSocket, payloads e headers automáticos obsoletos. Exemplos HTTP individuais usam valores concretos; abrir um Flow da documentação importa suas dependências quando necessário. CORS, serviços com autenticação e protocolos exclusivos do desktop continuam explicitamente documentados.
 - **Arquivos no navegador**: adaptador compartilhado para abrir/importar e salvar/exportar requisições `.creq`, Workspaces `.cwsk`, ambientes `.cenv`, Flows `.cflw`/`.cflow`, resultados e exemplos da documentação. Desktop continua usando os diálogos e o sistema de arquivos do Tauri; web não depende de Rust.
 - **Autosave e recuperação com permissão**: File System Access API permite gravar no arquivo original mediante autorização explícita. Handles são armazenados no IndexedDB para recuperar o vínculo; acesso expirado ou negado gera aviso de reabertura. Sem suporte à API, a importação cria uma cópia e o salvamento manual baixa um arquivo, sem prometer autosave na origem.
 - **Exportação em lote e pastas de Workspace**: em navegadores compatíveis, exportação individual para uma pasta com nomes exclusivos; nos demais, download de um único `.creq` com várias requisições. Manifestos `projectVersion: 1` importam requests, ambientes e Flows ao selecionar a pasta completa. A web importa uma cópia e não sincroniza ou exclui arquivos da pasta original.
@@ -327,6 +328,12 @@ Os comandos de empacotamento do aplicativo podem ser executados pelo CLI do Taur
 ## Documentação
 
 A documentação incorporada à aplicação detalha requests, respostas, autenticação, headers e cookies, ambientes, workspaces, flows, histórico, arquivos, snippets, preferências, segurança e solução de problemas. A árvore de código-fonte também está em [docs/source-tree.md](docs/source-tree.md).
+
+Para validar o catálogo de downloads, os formatos dos exemplos e as referências de requisições dos Flows:
+
+```bash
+node --test scripts/documentation-examples.test.mjs
+```
 
 **Carteiro → Documentação** abre uma aba única com prefixo **DOC**, título **Documentação** e sem renomeação. Acionar novamente seleciona a aba existente; **Notas da versão** reutiliza a mesma aba no tópico de versões. A aba pode ser fechada e não participa de exportação de requisições ou salvamento na Collection.
 

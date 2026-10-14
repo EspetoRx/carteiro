@@ -22,9 +22,10 @@ const page: DocumentationPage = {
     {
       title: "Como usar",
       bullets: [
-        "Download abre o seletor do sistema para escolher a pasta e o nome do arquivo.",
+        "Download usa o seletor nativo no desktop ou o seletor/download do navegador na web, preservando o nome e o formato do exemplo.",
         "Open copy carrega uma cópia independente na memória local do Carteiro, sem alterar o arquivo de exemplo original.",
         "Requests .creq abrem em novas abas, workspaces .cwsk são importados e environments .cenv são adicionados à lista de ambientes.",
+        "Workspaces de exemplo são autocontidos: incluem requisições, ambientes e Flows, sem depender de arquivos externos. Open copy de um Flow importa seu Workspace de dependências caso ainda não esteja disponível; downloads .cflow devem ser usados com flow-runner-protocol-tests.cwsk.",
         "Os downloads são agrupados por formato (.cwsk, .cflow, .creq, .cenv e .md) e, dentro de cada formato, por tema. Guias Markdown (.md) estão disponíveis somente para download.",
       ],
     },
@@ -32,7 +33,9 @@ const page: DocumentationPage = {
       title: "Arquivos disponíveis",
       paragraphs: [
         "Todos os arquivos de exemplo distribuídos na pasta docs estão listados abaixo. Os exemplos de flow usam .cflow; o Carteiro também aceita .cflw para compatibilidade.",
-        "Os arquivos Countries, Rick and Morty, Pokémon e SpaceX atualmente contêm rascunhos sem URL e são agrupados separadamente. Configure URL, protocolo e mensagem antes de enviar. O arquivo Web Socket Echo Postman usa uma URL HTTPS; para WebSocket, configure wss://ws.postman-echo.com/raw. O exemplo SWAPI requer uma query GraphQL.",
+        "Countries, Rick and Morty, Pokémon e SWAPI incluem URL, protocolo GraphQL e query. GraphQLZero consulta usuários/posts; o nome legado do arquivo Space-Books é mantido por compatibilidade. SpaceX consulta o schema Launch, pois o backend público de dados apresenta falhas. WebSocket usa wss://ws.postman-echo.com/raw com mensagem inicial.",
+        "Exemplos HTTP individuais usam valores públicos concretos e não exigem importar um ambiente. Para praticar variáveis, use HTTP Methods - Environment Variables e selecione um dos ambientes incluídos. Exemplos de scripts geram suas próprias variáveis no ambiente ativo.",
+        "Serviços públicos podem mudar, exigir autenticação ou bloquear CORS. TRACE e CONNECT são proibidos pelo Fetch e devem ser testados no desktop; CONNECT pode ser rejeitado pelo servidor. gRPC também é exclusivo do desktop. Esses limites não indicam erro de importação.",
       ],
     },
     {
@@ -40,7 +43,7 @@ const page: DocumentationPage = {
       bullets: [
         "flow-http-custom-methods.cflow valida métodos HTTP fora da lista usual, como REPORT e PURGE, com variáveis e scripts de teste.",
         "flow-realtime-rpc.cflow valida gRPC, WebSocket, Socket.IO, MQTT e SSE em sequência.",
-        "flow-runner-protocol-tests.cwsk contém as requests e o ambiente público necessários para os dois flows.",
+        "flow-runner-protocol-tests.cwsk contém as requests, o ambiente público e os dois Flows completos.",
         "Selecione o ambiente Flow Runner public services antes de executar os exemplos; substitua URLs por endpoints internos quando necessário.",
       ],
     },

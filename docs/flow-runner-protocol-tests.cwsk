@@ -31,12 +31,17 @@
           "id": "flow-report-content-type",
           "key": "Content-Type",
           "value": "application/json",
-          "enabled": true
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
         }
       ],
       "auth": {
         "type": "none"
-      }
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "flow-http-custom-purge",
@@ -53,12 +58,17 @@
           "id": "flow-purge-content-type",
           "key": "Content-Type",
           "value": "application/json",
-          "enabled": true
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
         }
       ],
       "auth": {
         "type": "none"
-      }
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "flow-rpc-health",
@@ -78,7 +88,10 @@
         "serviceMethod": "grpc.health.v1.Health/Check",
         "protoDefinition": "syntax = \"proto3\";\n\npackage grpc.health.v1;\n\nmessage HealthCheckRequest {\n  string service = 1;\n}\n\nmessage HealthCheckResponse {\n  enum ServingStatus {\n    UNKNOWN = 0;\n    SERVING = 1;\n    NOT_SERVING = 2;\n  }\n  ServingStatus status = 1;\n}\n\nservice Health {\n  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);\n}",
         "requestMessage": "{\n  \"service\": \"\"\n}"
-      }
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "flow-realtime-websocket",
@@ -96,7 +109,10 @@
       },
       "protocolConfig": {
         "message": "{\"source\":\"carteiro-flow\"}"
-      }
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "flow-realtime-socketio",
@@ -114,8 +130,12 @@
       },
       "protocolConfig": {
         "event": "new message",
-        "message": "{\"text\":\"carteiro-flow\"}"
-      }
+        "message": "{\"text\":\"carteiro-flow\"}",
+        "clientVersion": "v4"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "flow-realtime-mqtt",
@@ -134,7 +154,10 @@
       "protocolConfig": {
         "topic": "carteiro/flow-runner/test",
         "payload": "{\"source\":\"carteiro-flow\",\"status\":\"online\"}"
-      }
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     },
     {
       "id": "flow-realtime-sse",
@@ -149,7 +172,10 @@
       "headerParams": [],
       "auth": {
         "type": "none"
-      }
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
     }
   ],
   "environments": [
@@ -195,7 +221,7 @@
         {
           "id": "flow-env-sse",
           "key": "SSE_URL",
-          "value": "https://express-eventsource.hieunguyen.dev/events",
+          "value": "https://sse.tools.typinks.com/api/story",
           "enabled": true,
           "show": false
         }
@@ -203,5 +229,87 @@
     }
   ],
   "activeEnvId": "flow-runner-public-services",
-  "flows": []
+  "flows": [
+    {
+      "id": "flow-http-custom-methods",
+      "name": "Flow - HTTP custom methods",
+      "globalDelayMs": 250,
+      "steps": [
+        {
+          "id": "flow-http-report-step",
+          "requestId": "flow-http-custom-report",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "env.set('flowStartedAt', Date.now());",
+          "testScript": "test('custom REPORT method succeeds', () => {\n  expect(response.status).toBe(200);\n  expect(response.json().method).toBe('REPORT');\n});",
+          "postRequestScript": "assert(response.status === 200, 'REPORT returned HTTP 200');"
+        },
+        {
+          "id": "flow-http-purge-step",
+          "requestId": "flow-http-custom-purge",
+          "delayMs": 100,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "test('custom PURGE method succeeds', () => {\n  expect(response.status).toBe(200);\n  expect(response.json().method).toBe('PURGE');\n  expect(ct.env.get('flowStartedAt')).toBeDefined();\n});",
+          "postRequestScript": ""
+        }
+      ],
+      "createdAt": 1770000000000,
+      "updatedAt": 1770000000000
+    },
+    {
+      "id": "flow-realtime-rpc",
+      "name": "Flow - Realtime and RPC protocols",
+      "globalDelayMs": 0,
+      "steps": [
+        {
+          "id": "flow-grpc-health-step",
+          "requestId": "flow-rpc-health",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "env.set('rpcStartedAt', Date.now());",
+          "testScript": "test('gRPC returns a decoded response', () => {\n  expect(response.status).toBe(200);\n  expect(response.json().status).toBeDefined();\n});",
+          "postRequestScript": "assert(response.headers['content-type'] === 'application/grpc', 'native gRPC transport was used');"
+        },
+        {
+          "id": "flow-websocket-step",
+          "requestId": "flow-realtime-websocket",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "test('WebSocket returns an echo response', () => {\n  expect(response.status).toBe(101);\n  expect(response.body).toContain('carteiro-flow');\n});",
+          "postRequestScript": ""
+        },
+        {
+          "id": "flow-socketio-step",
+          "requestId": "flow-realtime-socketio",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "test('Socket.IO receives an acknowledgement', () => {\n  expect(response.status).toBe(101);\n  expect(response.body).toBeDefined();\n});",
+          "postRequestScript": ""
+        },
+        {
+          "id": "flow-mqtt-step",
+          "requestId": "flow-realtime-mqtt",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "test('MQTT publish response identifies the topic', () => {\n  expect(response.status).toBe(200);\n  expect(response.json().topic).toBe('carteiro/flow-runner/test');\n});",
+          "postRequestScript": ""
+        },
+        {
+          "id": "flow-sse-step",
+          "requestId": "flow-realtime-sse",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "test('SSE returns the first event', () => {\n  expect(response.status).toBe(200);\n  expect(response.body).toBeDefined();\n});",
+          "postRequestScript": ""
+        }
+      ],
+      "createdAt": 1770000000000,
+      "updatedAt": 1770000000000
+    }
+  ]
 }

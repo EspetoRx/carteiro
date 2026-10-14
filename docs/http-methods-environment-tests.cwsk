@@ -1,5 +1,5 @@
 {
-  "id": "ws-1791826176276-fpx7x",
+  "id": "workspace-http-methods-environment-tests",
   "name": "HTTP Methods - Environment Variables",
   "folders": [
     {
@@ -9,90 +9,494 @@
       "order": 0
     }
   ],
-  "requests": [],
-  "environments": [],
-  "activeEnvId": "env-1791826186610-hixkd50",
-  "flows": [],
-  "projectVersion": 1,
-  "requestFiles": [
+  "requests": [
     {
       "id": "env-http-get-jsonplaceholder",
-      "name": "GET - Read a post using URL variables",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-get-jsonplaceholder.creq"
+      "order": 0,
+      "name": "GET - Read a post using URL variables",
+      "method": "GET",
+      "url": "{{jsonPlaceholderBaseUrl}}/posts/{{postId}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"returns the selected post\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().id).toBe(Number(ct.env.get(\"postId\")));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-get-httpbin",
-      "name": "GET - Echo environment query values",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-get-httpbin.creq"
+      "order": 1,
+      "name": "GET - Echo environment query values",
+      "method": "GET",
+      "url": "{{httpbinBaseUrl}}/get",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "env-get-query-source",
+          "key": "source",
+          "value": "{{requestSource}}",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        },
+        {
+          "id": "env-get-query-post-id",
+          "key": "postId",
+          "value": "{{postId}}",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"echoes environment query values\", () => {\n  expect(response.status).toBe(200);\n  const args = response.json().args;\n  expect(args.source).toBe(ct.env.get(\"requestSource\"));\n  expect(args.postId).toBe(ct.env.get(\"postId\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-post-jsonplaceholder",
-      "name": "POST - Create using environment body values (simulated)",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-post-jsonplaceholder.creq"
+      "order": 2,
+      "name": "POST - Create using environment body values (simulated)",
+      "method": "POST",
+      "url": "{{jsonPlaceholderBaseUrl}}/posts",
+      "reqBody": "{\n  \"title\": \"{{postTitle}}\",\n  \"body\": \"Created from the {{environmentLabel}} environment.\",\n  \"userId\": {{userId}}\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-post-jsonplaceholder-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"accepts the environment-driven post\", () => {\n  expect(response.status).toBe(201);\n  expect(response.json().title).toBe(ct.env.get(\"postTitle\"));\n  expect(response.json().userId).toBe(Number(ct.env.get(\"userId\")));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-post-httpbin",
-      "name": "POST - Echo environment values in JSON body",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-post-httpbin.creq"
+      "order": 3,
+      "name": "POST - Echo environment values in JSON body",
+      "method": "POST",
+      "url": "{{httpbinBaseUrl}}/post",
+      "reqBody": "{\n  \"message\": \"{{message}}\",\n  \"environment\": \"{{environmentLabel}}\",\n  \"method\": \"POST\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-post-httpbin-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"echoes environment-driven body values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.message).toBe(ct.env.get(\"message\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-put-jsonplaceholder",
-      "name": "PUT - Replace a post using environment values (simulated)",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-put-jsonplaceholder.creq"
+      "order": 4,
+      "name": "PUT - Replace a post using environment values (simulated)",
+      "method": "PUT",
+      "url": "{{jsonPlaceholderBaseUrl}}/posts/{{postId}}",
+      "reqBody": "{\n  \"id\": {{postId}},\n  \"title\": \"{{putTitle}}\",\n  \"body\": \"Replaced from the {{environmentLabel}} environment.\",\n  \"userId\": {{userId}}\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-put-jsonplaceholder-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"accepts the environment-driven replacement\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().title).toBe(ct.env.get(\"putTitle\"));\n  expect(response.json().id).toBe(Number(ct.env.get(\"postId\")));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-put-httpbin",
-      "name": "PUT - Echo environment replacement body",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-put-httpbin.creq"
+      "order": 5,
+      "name": "PUT - Echo environment replacement body",
+      "method": "PUT",
+      "url": "{{httpbinBaseUrl}}/put",
+      "reqBody": "{\n  \"resource\": \"{{resourceName}}\",\n  \"environment\": \"{{environmentLabel}}\",\n  \"method\": \"PUT\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-put-httpbin-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"echoes the replacement values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.resource).toBe(ct.env.get(\"resourceName\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-patch-jsonplaceholder",
-      "name": "PATCH - Update a post using environment values (simulated)",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-patch-jsonplaceholder.creq"
+      "order": 6,
+      "name": "PATCH - Update a post using environment values (simulated)",
+      "method": "PATCH",
+      "url": "{{jsonPlaceholderBaseUrl}}/posts/{{postId}}",
+      "reqBody": "{\n  \"title\": \"{{patchTitle}}\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-patch-jsonplaceholder-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"accepts the environment-driven partial update\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().title).toBe(ct.env.get(\"patchTitle\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-patch-httpbin",
-      "name": "PATCH - Echo environment partial update",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-patch-httpbin.creq"
+      "order": 7,
+      "name": "PATCH - Echo environment partial update",
+      "method": "PATCH",
+      "url": "{{httpbinBaseUrl}}/patch",
+      "reqBody": "{\n  \"changedField\": \"{{patchTitle}}\",\n  \"environment\": \"{{environmentLabel}}\",\n  \"method\": \"PATCH\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-patch-httpbin-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"echoes the partial update values\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.changedField).toBe(ct.env.get(\"patchTitle\"));\n  expect(response.json().json.environment).toBe(ct.env.get(\"environmentLabel\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-delete-jsonplaceholder",
-      "name": "DELETE - Delete a post using environment URL (simulated)",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-delete-jsonplaceholder.creq"
+      "order": 8,
+      "name": "DELETE - Delete a post using environment URL (simulated)",
+      "method": "DELETE",
+      "url": "{{jsonPlaceholderBaseUrl}}/posts/{{postId}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"accepts the simulated deletion\", () => {\n  expect(response.status).toBe(200);\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "env-http-delete-httpbin",
-      "name": "DELETE - Echo environment query values",
       "folderId": "folder-http-environment-methods",
-      "relativePath": "requests/env-http-delete-httpbin.creq"
+      "order": 9,
+      "name": "DELETE - Echo environment query values",
+      "method": "DELETE",
+      "url": "{{httpbinBaseUrl}}/delete",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "env-delete-query-resource",
+          "key": "resource",
+          "value": "{{resourceName}}",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"echoes the environment resource value\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().args.resource).toBe(ct.env.get(\"resourceName\"));\n});",
+      "protocol": "http",
+      "postRequestScript": ""
     }
   ],
-  "environmentFiles": [
+  "environments": [
     {
-      "id": "env-1791826186610-hixkd50",
-      "name": "Test 123",
-      "relativePath": "environments/env-1791826186610-hixkd50.cenv"
+      "id": "env-http-methods-test",
+      "name": "Test",
+      "variables": [
+        {
+          "id": "test-jsonplaceholder-url",
+          "key": "jsonPlaceholderBaseUrl",
+          "value": "https://jsonplaceholder.typicode.com",
+          "enabled": true
+        },
+        {
+          "id": "test-httpbin-url",
+          "key": "httpbinBaseUrl",
+          "value": "https://httpbin.org",
+          "enabled": true
+        },
+        {
+          "id": "test-post-id",
+          "key": "postId",
+          "value": "1",
+          "enabled": true
+        },
+        {
+          "id": "test-user-id",
+          "key": "userId",
+          "value": "1",
+          "enabled": true
+        },
+        {
+          "id": "test-post-title",
+          "key": "postTitle",
+          "value": "Test environment post",
+          "enabled": true
+        },
+        {
+          "id": "test-put-title",
+          "key": "putTitle",
+          "value": "Test environment replacement",
+          "enabled": true
+        },
+        {
+          "id": "test-patch-title",
+          "key": "patchTitle",
+          "value": "Test environment partial update",
+          "enabled": true
+        },
+        {
+          "id": "test-request-source",
+          "key": "requestSource",
+          "value": "carteiro-test",
+          "enabled": true
+        },
+        {
+          "id": "test-message",
+          "key": "message",
+          "value": "Hello from the Test environment",
+          "enabled": true
+        },
+        {
+          "id": "test-environment-label",
+          "key": "environmentLabel",
+          "value": "Test",
+          "enabled": true
+        },
+        {
+          "id": "test-resource-name",
+          "key": "resourceName",
+          "value": "test-resource",
+          "enabled": true
+        }
+      ]
     },
     {
-      "id": "env-1791826186610-locqypo",
-      "name": "Alternative 123",
-      "relativePath": "environments/env-1791826186610-locqypo.cenv"
+      "id": "env-http-methods-alternative",
+      "name": "Alternative",
+      "variables": [
+        {
+          "id": "alt-jsonplaceholder-url",
+          "key": "jsonPlaceholderBaseUrl",
+          "value": "https://jsonplaceholder.typicode.com",
+          "enabled": true
+        },
+        {
+          "id": "alt-httpbin-url",
+          "key": "httpbinBaseUrl",
+          "value": "https://httpbin.org",
+          "enabled": true
+        },
+        {
+          "id": "alt-post-id",
+          "key": "postId",
+          "value": "2",
+          "enabled": true
+        },
+        {
+          "id": "alt-user-id",
+          "key": "userId",
+          "value": "2",
+          "enabled": true
+        },
+        {
+          "id": "alt-post-title",
+          "key": "postTitle",
+          "value": "Alternative environment post",
+          "enabled": true
+        },
+        {
+          "id": "alt-put-title",
+          "key": "putTitle",
+          "value": "Alternative environment replacement",
+          "enabled": true
+        },
+        {
+          "id": "alt-patch-title",
+          "key": "patchTitle",
+          "value": "Alternative environment partial update",
+          "enabled": true
+        },
+        {
+          "id": "alt-request-source",
+          "key": "requestSource",
+          "value": "carteiro-alternative",
+          "enabled": true
+        },
+        {
+          "id": "alt-message",
+          "key": "message",
+          "value": "Hello from the Alternative environment",
+          "enabled": true
+        },
+        {
+          "id": "alt-environment-label",
+          "key": "environmentLabel",
+          "value": "Alternative",
+          "enabled": true
+        },
+        {
+          "id": "alt-resource-name",
+          "key": "resourceName",
+          "value": "alternative-resource",
+          "enabled": true
+        }
+      ]
     }
   ],
-  "flowFiles": [
+  "activeEnvId": "env-http-methods-test",
+  "flows": [
     {
       "id": "flow-env-http-methods-sequence",
       "name": "Run environment-variable HTTP methods in sequence",
-      "relativePath": "flows/flow-env-http-methods-sequence.cflow"
+      "globalDelayMs": 250,
+      "steps": [
+        {
+          "id": "step-env-http-get-jsonplaceholder",
+          "requestId": "env-http-get-jsonplaceholder",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-get-httpbin",
+          "requestId": "env-http-get-httpbin",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-post-jsonplaceholder",
+          "requestId": "env-http-post-jsonplaceholder",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-post-httpbin",
+          "requestId": "env-http-post-httpbin",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-put-jsonplaceholder",
+          "requestId": "env-http-put-jsonplaceholder",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-put-httpbin",
+          "requestId": "env-http-put-httpbin",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-patch-jsonplaceholder",
+          "requestId": "env-http-patch-jsonplaceholder",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-patch-httpbin",
+          "requestId": "env-http-patch-httpbin",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-delete-jsonplaceholder",
+          "requestId": "env-http-delete-jsonplaceholder",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        },
+        {
+          "id": "step-env-http-delete-httpbin",
+          "requestId": "env-http-delete-httpbin",
+          "delayMs": 0,
+          "preRequestScript": "",
+          "testScript": ""
+        }
+      ],
+      "createdAt": 1791300000000,
+      "updatedAt": 1791300000000
     }
   ]
 }

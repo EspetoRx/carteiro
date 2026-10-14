@@ -1,5 +1,5 @@
 {
-  "id": "ws-1791830683179-4y4ry",
+  "id": "workspace-http-additional-methods-tests",
   "name": "Additional HTTP Methods Test Workspace",
   "folders": [
     {
@@ -9,55 +9,188 @@
       "order": 0
     }
   ],
-  "requests": [],
-  "environments": [],
-  "activeEnvId": null,
-  "flows": [],
-  "projectVersion": 1,
-  "requestFiles": [
+  "requests": [
     {
       "id": "http-method-options-httpbingo",
-      "name": "OPTIONS - Inspect supported methods (httpbingo)",
       "folderId": "folder-http-additional-methods",
-      "relativePath": "requests/http-method-options-httpbingo.creq"
+      "order": 0,
+      "name": "OPTIONS - Inspect supported methods (httpbingo)",
+      "method": "OPTIONS",
+      "url": "https://httpbingo.org/anything/carteiro-test",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-head-httpbingo",
-      "name": "HEAD - Read response headers (httpbingo)",
       "folderId": "folder-http-additional-methods",
-      "relativePath": "requests/http-method-head-httpbingo.creq"
+      "order": 1,
+      "name": "HEAD - Read response headers (httpbingo)",
+      "method": "HEAD",
+      "url": "https://httpbingo.org/anything/carteiro-test",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-trace-httpbingo",
-      "name": "TRACE - Echo request (httpbingo)",
       "folderId": "folder-http-additional-methods",
-      "relativePath": "requests/http-method-trace-httpbingo.creq"
+      "order": 2,
+      "name": "TRACE - Echo request (httpbingo)",
+      "method": "TRACE",
+      "url": "https://httpbingo.org/anything/carteiro-test",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-connect-httpbingo",
-      "name": "CONNECT - Test tunnel request (httpbin; rejection is expected)",
       "folderId": "folder-http-additional-methods",
-      "relativePath": "requests/http-method-connect-httpbingo.creq"
+      "order": 3,
+      "name": "CONNECT - Test tunnel request (httpbin; rejection is expected)",
+      "method": "CONNECT",
+      "url": "https://httpbin.org/anything/carteiro-test",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
       "id": "http-method-custom-propfind-httpbingo",
-      "name": "Custom PROPFIND - Echo custom method (httpbingo)",
       "folderId": "folder-http-additional-methods",
-      "relativePath": "requests/http-method-custom-propfind-httpbingo.creq"
+      "order": 4,
+      "name": "Custom PROPFIND - Echo custom method (httpbingo)",
+      "method": "PROPFIND",
+      "url": "https://httpbingo.org/anything/carteiro-test",
+      "reqBody": "{\n  \"purpose\": \"Carteiro custom method test\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "custom-method-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
     },
     {
-      "id": "req-1791843170726",
       "name": "JSONPlaceholder - Scripts em todas as etapas",
+      "method": "GET",
+      "url": "https://jsonplaceholder.typicode.com/posts/{{samplePostId}}?source={{sampleSource}}",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "ct.env.set(\"samplePostId\", \"1\");\nct.env.set(\"sampleSource\", \"carteiro-script-demo\");",
+      "testScript": "test(\"returns HTTP 200\", () => {\n  expect(response.status).toBe(200);\n});\n\ntest(\"returns the requested post\", () => {\n  const post = response.json();\n  expect(post.id).toBe(1);\n  expect(post.title).toBeTruthy();\n});",
+      "postRequestScript": "const post = response.json();\n\nassert(response.status === 200, \"HTTP status is 200\");\nassert(post.id === 1, \"Post ID matches the pre-request variable\");\nassert(typeof post.title === \"string\" && post.title.length > 0, \"Post has a title\");\n\nct.env.set(\"lastPostTitle\", post.title);\nconsole.log(\"Saved response title to the active environment:\", post.title);",
+      "protocol": "http",
+      "id": "http-additional-script-all-phases",
       "folderId": null,
-      "relativePath": "requests/req-1791843170726.creq"
+      "reqBody": "",
+      "order": 5
     }
   ],
-  "environmentFiles": [],
-  "flowFiles": [
+  "environments": [],
+  "activeEnvId": null,
+  "flows": [
     {
-      "id": "flow-1791843356599-o802l2",
-      "name": "New Flow 1",
-      "relativePath": "flows/flow-1791843356599-o802l2.cflow"
+      "id": "flow-http-additional-methods",
+      "name": "Run additional HTTP methods (desktop required for TRACE/CONNECT)",
+      "globalDelayMs": 100,
+      "steps": [
+        {
+          "id": "additional-step-1",
+          "requestId": "http-method-options-httpbingo",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "",
+          "postRequestScript": ""
+        },
+        {
+          "id": "additional-step-2",
+          "requestId": "http-method-head-httpbingo",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "",
+          "postRequestScript": ""
+        },
+        {
+          "id": "additional-step-3",
+          "requestId": "http-method-trace-httpbingo",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "",
+          "postRequestScript": ""
+        },
+        {
+          "id": "additional-step-4",
+          "requestId": "http-method-connect-httpbingo",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "",
+          "postRequestScript": ""
+        },
+        {
+          "id": "additional-step-5",
+          "requestId": "http-method-custom-propfind-httpbingo",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "",
+          "postRequestScript": ""
+        },
+        {
+          "id": "additional-step-6",
+          "requestId": "http-additional-script-all-phases",
+          "delayMs": 0,
+          "repeat": 1,
+          "preRequestScript": "",
+          "testScript": "",
+          "postRequestScript": ""
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onUnmounted } from "vue";
+import { ref, watch, onUnmounted } from "vue";
 import type { Tab } from "../../types/tab";
 import type { ProtocolMessage, ConnectionStatus } from "../../types/protocol";
 import UrlInput from "../common/UrlInput.vue";
@@ -25,8 +25,13 @@ const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 const ws = ref<WebSocket | null>(null);
 const status = ref<ConnectionStatus>("disconnected");
 const messages = ref<ProtocolMessage[]>([]);
-const messageToSend = ref("");
+const messageToSend = ref(props.tab.protocolConfig?.message || "");
 const filterText = ref("");
+
+watch(messageToSend, (message) => {
+  props.tab.protocolConfig ??= {};
+  props.tab.protocolConfig.message = message;
+});
 
 function resolveUrl(url: string): string {
   if (!props.envVariables) return url;

@@ -1,10 +1,10 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-13T02:32:07.219Z",
-  "name": "SWAPI GraphQL (Star Wars)",
+  "name": "Star Wars - Films",
   "request": {
-    "name": "SWAPI GraphQL (Star Wars)",
-    "method": "GET",
+    "name": "Star Wars - Films",
+    "method": "POST",
     "protocol": "graphql",
     "url": "https://swapi-graphql.netlify.app/.netlify/functions/index",
     "queryParams": [],
@@ -13,6 +13,11 @@
       "type": "none"
     },
     "body": "",
+    "protocolConfig": {
+      "query": "query { allFilms { films { title director releaseDate } } }",
+      "variables": "{}",
+      "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+    },
     "preRequestScript": "",
     "testScript": "",
     "postRequestScript": ""

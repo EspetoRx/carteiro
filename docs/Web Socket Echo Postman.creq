@@ -1,12 +1,12 @@
 {
   "version": "1.0",
   "savedAt": "2026-10-13T02:00:43.764Z",
-  "name": "WS Request",
+  "name": "WebSocket - Postman Echo",
   "request": {
-    "name": "WS Request",
+    "name": "WebSocket - Postman Echo",
     "method": "GET",
     "protocol": "websocket",
-    "url": "https://ws.postman-echo.com/raw",
+    "url": "wss://ws.postman-echo.com/raw",
     "queryParams": [],
     "headerParams": [],
     "auth": {
@@ -15,6 +15,9 @@
     "body": "",
     "preRequestScript": "",
     "testScript": "",
-    "postRequestScript": ""
+    "postRequestScript": "",
+    "protocolConfig": {
+      "message": "Hello from Carteiro!"
+    }
   }
 }
