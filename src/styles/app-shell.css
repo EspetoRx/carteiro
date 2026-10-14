@@ -1030,31 +1030,51 @@ body,
 
 @media (max-width: 520px) {
   .app-status-bar {
-    gap: 4px;
-    padding-right: 5px;
-    padding-left: 5px;
+    gap: 0;
+    padding-right: 4px;
+    padding-left: 4px;
   }
 
   .app-status-bar .status-item--right {
     margin-left: 0;
   }
 
+  .app-status-bar > * {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .app-status-bar > .status-item:first-child {
+    gap: 3px;
+  }
+
   .app-status-bar > .status-item:first-child .status-label {
-    display: none;
+    display: inline;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+  }
+
+  .app-status-bar .status-item {
+    gap: 3px;
+  }
+
+  .app-status-bar .git-status-indicator > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
 @media (max-width: 760px) {
   .app-status-bar {
-    gap: 5px;
-    padding-right: 8px;
-    padding-left: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .app-status-bar::-webkit-scrollbar {
-    display: none;
+    justify-content: space-between;
+    gap: 0;
+    padding-right: 6px;
+    padding-left: 6px;
+    overflow-x: hidden;
   }
 
   .app-status-bar > .footer-workspace-selector:not(.footer-icon-menu) {
@@ -1082,7 +1102,15 @@ body,
   }
 
   .app-status-bar .status-item {
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .app-status-bar > * {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
   }
 
   .app-status-bar .status-metric-label,

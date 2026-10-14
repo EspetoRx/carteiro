@@ -144,6 +144,9 @@ const openEnvSubmenu = ref<string | null>(null);
 const isMaximized = ref(false);
 const isFullscreen = ref(false);
 let isChangingWindowSize = false;
+let brandDragTimer: number | null = null;
+let brandDragStarted = false;
+const isBrandDragCursorVisible = ref(false);
 
 function toggleEnvSubmenu(name: string) {
   openEnvSubmenu.value = openEnvSubmenu.value === name ? null : name;
@@ -264,14 +267,45 @@ async function minimizeWindow() {
   }
 }
 
-async function startWindowDragging(event: MouseEvent) {
-  if (event.button !== 0) return;
+async function startWindowDragging(event?: MouseEvent) {
+  if (event && event.button !== 0) return;
 
   try {
     await getCurrentWindow().startDragging();
   } catch (error) {
     console.error("Unable to drag the application window.", error);
   }
+}
+
+function startBrandDragOnHold(event: MouseEvent) {
+  if (event.button !== 0) return;
+  if (brandDragTimer !== null) window.clearTimeout(brandDragTimer);
+  brandDragStarted = false;
+  isBrandDragCursorVisible.value = false;
+  brandDragTimer = window.setTimeout(() => {
+    brandDragTimer = null;
+    brandDragStarted = true;
+    isBrandDragCursorVisible.value = true;
+    void startWindowDragging();
+  }, 250);
+}
+
+function finishBrandDragHold() {
+  if (brandDragTimer !== null) {
+    window.clearTimeout(brandDragTimer);
+    brandDragTimer = null;
+  }
+
+  isBrandDragCursorVisible.value = false;
+  if (brandDragStarted) window.setTimeout(() => (brandDragStarted = false), 0);
+}
+
+function handleBrandMenuClick() {
+  if (brandDragStarted) {
+    brandDragStarted = false;
+    return;
+  }
+  toggleMenu("app");
 }
 
 async function toggleMaximizeWindow() {
@@ -317,9 +351,14 @@ function handleDocumentClick(event: MouseEvent) {
   if (!target.closest(".app-menu")) closeMenus();
 }
 
-onMounted(() => document.addEventListener("click", handleDocumentClick));
+onMounted(() => {
+  document.addEventListener("click", handleDocumentClick);
+  window.addEventListener("mouseup", finishBrandDragHold);
+});
 onUnmounted(() => {
   document.removeEventListener("click", handleDocumentClick);
+  window.removeEventListener("mouseup", finishBrandDragHold);
+  if (brandDragTimer !== null) window.clearTimeout(brandDragTimer);
 });
 </script>
 
@@ -332,10 +371,14 @@ onUnmounted(() => {
       >
         <button
           class="brand-menu-trigger"
-          :class="{ active: openMenu === 'app' }"
+          :class="{
+            active: openMenu === 'app',
+            'brand-menu-dragging': isBrandDragCursorVisible,
+          }"
           type="button"
           aria-label="Carteiro application menu"
-          @click.stop="toggleMenu('app')"
+          @mousedown.left="startBrandDragOnHold"
+          @click.stop="handleBrandMenuClick"
         >
           <img
             class="app-logo"
