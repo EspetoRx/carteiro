@@ -164,6 +164,8 @@ const ja: Record<MessageKey, string> = {
   "docs.testsDownloads.flowWorkspace": "フローランナーのテスト workspace (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "5つの公開 Socket.IO 接続 workspace (.cwsk)",
+  "docs.testsDownloads.pastedRequests":
+    "貼り付けられた20件のリクエスト workspace (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - 投稿を取得",
   "docs.downloads.httpbin": "httpbin - クエリパラメーターを確認",
   "docs.downloads.postmanEcho": "Postman Echo - JSONを送信",

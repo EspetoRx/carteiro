@@ -84,6 +84,14 @@ const documentationDownloads = [
     fileName: "realtime-protocols-test-workspace.cwsk",
   },
   {
+    label: "docs.testsDownloads.pastedRequests",
+    href: new URL(
+      "../../../docs/pasted-requests-test-workspace.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "pasted-requests-test-workspace.cwsk",
+  },
+  {
     label: "docs.testsDownloads.flowHttpCustomMethods",
     href: new URL(
       "../../../docs/flow-http-custom-methods.cflow",

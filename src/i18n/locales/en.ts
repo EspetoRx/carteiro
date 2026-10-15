@@ -163,6 +163,8 @@ const en = {
   "docs.testsDownloads.flowWorkspace": "Flow runner test workspace (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "Workspace with five public Socket.IO connections (.cwsk)",
+  "docs.testsDownloads.pastedRequests":
+    "Workspace with 20 pasted requests (cURL, Fetch, Axios, Python, PHP, Go)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Get a post",
   "docs.downloads.httpbin": "httpbin - Inspect query parameters",
   "docs.downloads.postmanEcho": "Postman Echo - Send JSON",

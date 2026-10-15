@@ -171,6 +171,8 @@ const fr: Record<MessageKey, string> = {
   "docs.testsDownloads.flowWorkspace": "Workspace de test du flow runner (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "Workspace avec cinq connexions Socket.IO publiques (.cwsk)",
+  "docs.testsDownloads.pastedRequests":
+    "Workspace avec 20 requêtes collées (cURL, Fetch, Axios, Python, PHP, Go)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Obtenir un post",
   "docs.downloads.httpbin": "httpbin - Examiner les paramètres",
   "docs.downloads.postmanEcho": "Postman Echo - Envoyer du JSON",

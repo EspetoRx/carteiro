@@ -107,7 +107,28 @@ function scanExpression(source: string, start: number) {
     }
     return source.slice(index);
   }
-  const end = source.slice(index).search(/[,\r\n)]/);
+  if (opening === "(") {
+    let depth = 1;
+    let quote = "";
+    let escaped = false;
+    for (let cursor = index + 1; cursor < source.length; cursor++) {
+      const char = source[cursor];
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (char === "\\") escaped = true;
+        else if (char === quote) quote = "";
+        continue;
+      }
+      if (char === '"' || char === "'") quote = char;
+      else if (char === "(") depth++;
+      else if (char === ")") {
+        depth--;
+        if (depth === 0) return source.slice(index, cursor + 1);
+      }
+    }
+    return source.slice(index);
+  }
+  const end = source.slice(index).search(/[,\r\n);]/);
   return source.slice(index, end < 0 ? undefined : index + end).trim();
 }
 
@@ -137,45 +158,46 @@ function extractUrl(source: string) {
 }
 
 function extractMethod(source: string): HttpMethod {
+  if (/(?:^|\s)(?:-I|--head)\b/.test(source)) return "HEAD";
+  if (/CURLOPT_NOBODY\s*[,=]>?\s*(?:true|1)\b/i.test(source)) return "HEAD";
+  if (/CURLOPT_POST\s*[,=]>?\s*(?:true|1)\b/i.test(source)) return "POST";
+  if (/CURLOPT_HTTPGET\s*[,=]>?\s*(?:true|1)\b/i.test(source)) return "GET";
+
+  const directCall =
+    /(?:requests|axios|client|\$http|http)\.(get|post|put|patch|delete|head|options)\s*\(/i.exec(
+      source,
+    );
+  if (directCall) {
+    return directCall[1].toUpperCase() as HttpMethod;
+  }
+
   const patterns = [
     /(?:--request(?:=|\s+)|(?:^|\s)-X\s+)([!#$%&'*+.^_`|~0-9A-Za-z-]+)/i,
-    /(?:--method=|:\s*method\s*[:=]\s*|method\s*[:=]\s*)["']?([!#$%&'*+.^_`|~0-9A-Za-z-]+)/i,
-    /:method\s+:?([!#$%&'*+.^_`|~0-9A-Za-z-]+)/i,
-    /^\s*([!#$%&'*+.^_`|~0-9A-Za-z-]+)\s+\S+\s+HTTP\/\d/i,
-    /^\s*http\s+([!#$%&'*+.^_`|~0-9A-Za-z-]+)\s+['"]?https?:/im,
-    /(?:--request(?:=|\s+)|(?:^|\s)-X\s+)(GET|POST|PUT|PATCH|DELETE)\b/i,
-    /(?:--method=|:\s*method\s*[:=]\s*|method\s*[:=]\s*)["']?(GET|POST|PUT|PATCH|DELETE)\b/i,
-    /:method\s+:?(GET|POST|PUT|PATCH|DELETE)\b/i,
-    /HttpMethod\.(Get|Post|Put|Patch|Delete)\b/i,
-    /METH_(GET|POST|PUT|PATCH|DELETE)\b/i,
-    /CURLOPT_CUSTOMREQUEST\s*[,=]>?\s*["'](GET|POST|PUT|PATCH|DELETE)["']/i,
-    /(?:\.open|\.request|\.run_request|\.method|VERB|Dsl\.request|new\s+Request|new\s+HttpRequestMessage|new\s+HttpRequest|Client\.Request)\s*\(\s*["'](GET|POST|PUT|PATCH|DELETE)["']/i,
-    /(?:->request|unirest|http\\Client\\Request)\s*\(\s*['"]?(GET|POST|PUT|PATCH|DELETE)\b/i,
-    /reqwest::Method::(GET|POST|PUT|PATCH|DELETE)\b/i,
-    /http\.NewRequest\s*\(\s*["'](GET|POST|PUT|PATCH|DELETE)["']/i,
-    /Net::HTTP::(Get|Post|Put|Patch|Delete)\b/i,
-    /HttpRequest::METH_(GET|POST|PUT|PATCH|DELETE)\b/i,
-    /Unirest\.(get|post|put|patch|delete)\s*\(/i,
-    /http\s+(GET|POST|PUT|PATCH|DELETE)\s+['"]?https?:/im,
-    /HTTP::Client\.exec\s*\(\s*["'](GET|POST|PUT|PATCH|DELETE)["']/i,
-    /request\.HTTPMethod\s*=\s*@?["'](GET|POST|PUT|PATCH|DELETE)["']/i,
-    /Client\.call[\s\S]{0,160}?\s`(GET|POST|PUT|PATCH|DELETE)\b/i,
-    /HttpRequestMessage\(\s*HttpMethod\.(Get|Post|Put|Patch|Delete)/i,
-    /^\s*(GET|POST|PUT|PATCH|DELETE)\s+\S+\s+HTTP\/\d/i,
-    /^\s*http\s+(GET|POST|PUT|PATCH|DELETE)\s+['"]?https?:/im,
+    /(?:--method=|:\s*method\s*[:=]\s*|method\s*[:=]\s*)["']?([A-Za-z-]+)["']?/i,
+    /:method\s+:?([A-Za-z-]+)/i,
+    /^\s*([A-Za-z-]+)\s+\S+\s+HTTP\/\d/i,
+    /^\s*http\s+([A-Za-z-]+)\s+['"]?https?:/im,
+    /HttpMethod\.(Get|Post|Put|Patch|Delete|Head|Options)\b/i,
+    /METH_(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/i,
+    /CURLOPT_CUSTOMREQUEST\s*[,=]>?\s*["']([A-Za-z-]+)["']/i,
+    /(?:\.open|\.request|\.run_request|\.method|VERB|Dsl\.request|new\s+Request|new\s+HttpRequestMessage|new\s+HttpRequest|Client\.Request)\s*\(\s*["']([A-Za-z-]+)["']/i,
+    /(?:->request|unirest|http\\Client\\Request)\s*\(\s*['"]?([A-Za-z-]+)\b/i,
+    /reqwest::Method::([A-Za-z-]+)\b/i,
+    /http\.NewRequest\s*\(\s*["']([A-Za-z-]+)["']/i,
+    /Net::HTTP::([A-Za-z-]+)\b/i,
+    /HttpRequest::METH_(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/i,
+    /Unirest\.(get|post|put|patch|delete|head|options)\s*\(/i,
+    /HTTP::Client\.exec\s*\(\s*["']([A-Za-z-]+)["']/i,
+    /request\.HTTPMethod\s*=\s*@?["']([A-Za-z-]+)["']/i,
+    /Client\.call[\s\S]{0,160}?\s`([A-Za-z-]+)\b/i,
+    /HttpRequestMessage\(\s*HttpMethod\.(Get|Post|Put|Patch|Delete|Head|Options)/i,
   ];
+
   for (const pattern of patterns) {
     const match = pattern.exec(source);
     if (match) {
-      const method = (match[1].startsWith("get") ||
-      match[1].startsWith("post") ||
-      match[1].startsWith("put") ||
-      match[1].startsWith("patch") ||
-      match[1].startsWith("delete")
-        ? match[1].replace(/^(get|post|put|patch|delete)$/i, "$1")
-        : match[1]
-      ).toUpperCase();
-      return method as HttpMethod;
+      const clean = match[1].replace(/^["']+|["']+$/g, "").toUpperCase();
+      return clean as HttpMethod;
     }
   }
   return "GET";
@@ -311,16 +333,81 @@ function extractHeaders(source: string) {
       }
     }
   }
+  // Automatic content-type inference if not provided
+  const hasContentType = [...headers.keys()].some(
+    (k) => k.toLowerCase() === "content-type",
+  );
+  if (!hasContentType) {
+    if (/http_build_query\s*\(/i.test(source)) {
+      add("Content-Type", "application/x-www-form-urlencoded");
+    } else if (/(?:requests\.\w+\s*\([\s\S]*?[,\s])json\s*=/i.test(source)) {
+      add("Content-Type", "application/json");
+    }
+  }
+
   return [...headers.entries()];
 }
 
+function parseBodyExpression(expr: string): string {
+  const trimmed = expr.trim();
+  if (!trimmed) return "";
+
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    const decoded = decodeString(trimmed);
+    try {
+      const parsed = JSON.parse(decoded);
+      if (typeof parsed === "object" && parsed !== null) {
+        return JSON.stringify(parsed, null, 2);
+      }
+    } catch {}
+    return decoded;
+  }
+
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (typeof parsed === "object" && parsed !== null) {
+      return JSON.stringify(parsed, null, 2);
+    }
+    if (typeof parsed === "string") return parsed;
+  } catch {}
+
+  try {
+    const pythonFixed = trimmed
+      .replace(/\bTrue\b/g, "true")
+      .replace(/\bFalse\b/g, "false")
+      .replace(/\bNone\b/g, "null");
+    const evaluated = new Function(`"use strict"; return (${pythonFixed});`)();
+    if (typeof evaluated === "string") {
+      try {
+        const parsed = JSON.parse(evaluated);
+        if (typeof parsed === "object" && parsed !== null) {
+          return JSON.stringify(parsed, null, 2);
+        }
+      } catch {}
+      return evaluated;
+    }
+    if (typeof evaluated === "object" && evaluated !== null) {
+      return JSON.stringify(evaluated, null, 2);
+    }
+  } catch {}
+
+  return trimmed;
+}
+
 function extractBody(source: string) {
+  // 1. Shell body (-d, --data, --data-raw, --data-binary, --raw, --body-data)
   const shellBody =
-    /(?:--data(?:-raw|-binary)?|--raw|--body-data)(?:=|\s+)("(?:\\.|[^"\\])*"|'(?:[^']|'\\'')*')/i.exec(
+    /(?:--data(?:-raw|-binary)?|--raw|--body-data|(?:^|\s)-d)(?:=|\s+)("(?:\\.|[^"\\])*"|'(?:[^']|'\\'')*'|\S+)/i.exec(
       source,
     );
-  if (shellBody) return decodeShellString(shellBody[1]);
+  if (shellBody) {
+    return parseBodyExpression(decodeShellString(shellBody[1]));
+  }
 
+  // 2. Raw HTTP request body
   const rawRequest = /^\s*[!#$%&'*+.^_`|~0-9A-Za-z-]+\s+\S+\s+HTTP\/\d\.\d\r?\n([\s\S]*)$/im.exec(source)?.[1];
   if (rawRequest) {
     const lines = rawRequest.split(/\r?\n/);
@@ -333,42 +420,87 @@ function extractBody(source: string) {
       if (line.trim()) bodyLines.push(line);
     }
     const body = bodyLines.join("\n").trim();
+    if (body) return parseBodyExpression(body);
+  }
+
+  // 3. PHP CURLOPT_POSTFIELDS with http_build_query
+  const buildQueryMatch = /http_build_query\s*\(\s*(\[[\s\S]*?\]|array\s*\([\s\S]*?\))\s*\)/i.exec(source);
+  if (buildQueryMatch) {
+    const arrayContent = buildQueryMatch[1];
+    const pairs: Array<[string, string]> = [];
+    for (const match of arrayContent.matchAll(/['"]([^'"]+)['"]\s*=>\s*['"]([^'"]+)['"]/g)) {
+      pairs.push([match[1], match[2]]);
+    }
+    if (pairs.length > 0) {
+      return new URLSearchParams(pairs).toString();
+    }
+  }
+
+  // 4. Axios: axios.post / axios.put / axios.patch(url, data, config)
+  const axiosCall = /axios\.(?:post|put|patch)\s*\([^,]+,\s*/i.exec(source);
+  if (axiosCall) {
+    const start = axiosCall.index + axiosCall[0].length;
+    const expr = scanExpression(source, start);
+    const body = parseBodyExpression(expr);
     if (body) return body;
   }
 
+  // 5. Python requests: requests.post/put/patch(..., json=payload) or (..., data=payload)
+  const requestsJson = /(?:requests\.\w+\s*\([\s\S]*?[,\s])(?:json|data)\s*=\s*([A-Za-z0-9_$]+|\{[\s\S]*?\})/i.exec(source);
+  if (requestsJson) {
+    const identifier = requestsJson[1].trim();
+    if (identifier.startsWith("{")) {
+      return parseBodyExpression(identifier);
+    }
+    const varDecl = new RegExp(`(?:^|\\n)\\s*${identifier}\\s*=\\s*`, "m").exec(source);
+    if (varDecl) {
+      const start = varDecl.index + varDecl[0].length;
+      const expr = scanExpression(source, start);
+      const body = parseBodyExpression(expr);
+      if (body) return body;
+    }
+  }
+
+  // 6. Fetch / object option `body:`
+  const fetchBody = /(?:^|[{,\s])body\s*:\s*/i.exec(source);
+  if (fetchBody) {
+    let start = fetchBody.index + fetchBody[0].length;
+    while (/\s/.test(source[start] || "")) start++;
+    const after = source.slice(start);
+    if (!/^\s*=>/.test(after)) {
+      const stringifyMatch = /^JSON\.stringify\s*\(/i.exec(after);
+      if (stringifyMatch) {
+        const innerStart = start + stringifyMatch[0].length;
+        const innerExpr = scanExpression(source, innerStart);
+        const body = parseBodyExpression(innerExpr);
+        if (body && !/^(?:null|nil|None|\$?null)$/i.test(body)) return body;
+      }
+      const expr = scanExpression(source, start);
+      const body = parseBodyExpression(expr);
+      if (body && !/^(?:null|nil|None|\$?null)$/i.test(body)) return body;
+    }
+  }
+
+  // 7. General body patterns
   const patterns = [
-    /--data(?:-raw|-binary)?(?:=|\s+)/i,
-    /--raw(?:=|\s+)/i,
     /CURLOPT_POSTFIELDS\s*=>/i,
     /CURLOPT_POSTFIELDS\s*,\s*/i,
     /(?:new\s+StringContent|RequestBody\.create|strings\.NewReader)\s*\(/i,
     /Cohttp_lwt\.Body\.of_string\s+/i,
     /request\.HTTPBody\s*=\s*/i,
-    /["']?\b(?:body|data)\b["']?\s*(?:=>|[:=])\s*/i,
     /(?:setBody|set_body|ofString|\.body)\s*\(/i,
     /(?:req\.write|\.send)\s*\(/i,
     /(?:request\.body|Body)\s*=\s*/i,
     /\.run_request\s*\(\s*["'][!#$%&'*+.^_`|~0-9A-Za-z-]+["']\s*,\s*["'][^"']+["']\s*,\s*/i,
     /:body\s+/i,
   ];
+
   for (const pattern of patterns) {
     const match = pattern.exec(source);
     if (!match) continue;
     let start = match.index + match[0].length;
-    if (
-      /setBody|set_body|ofString|StringContent|RequestBody\.create|NewReader|Cohttp_lwt\.Body\.of_string|toRequestBody|\.body/i.test(
-        match[0],
-      ) ||
-      /req\.write|\.send|run_request|HTTPBody/i.test(match[0])
-    ) {
-      while (/\s/.test(source[start] || "")) start++;
-      if (source[start] === "@" || source[start] === "\\") start++;
-    }
-    if (/request\.HTTPBody/i.test(match[0]) && source[start] === "[") {
-      start++;
-      while (/\s/.test(source[start] || "")) start++;
-      if (source[start] === "@") start++;
-    }
+    while (/\s/.test(source[start] || "")) start++;
+    if (source[start] === "@" || source[start] === "\\") start++;
     const expression = scanExpression(source, start);
     let body = literalFromExpression(expression);
     if (/^[A-Za-z_$][\w$]*$/.test(body)) {
@@ -382,8 +514,9 @@ function extractBody(source: string) {
       } else continue;
     }
     if (!body || /^(?:null|nil|None|\$?null)$/i.test(body)) continue;
-    return body;
+    return parseBodyExpression(body);
   }
+
   return "";
 }
 
@@ -397,7 +530,7 @@ function detectLanguage(source: string) {
     [/clj-http\.client|http\/request/i, "Clojure · clj-http"],
     [/HTTP::Client\.exec|require ["']http\/client/i, "Crystal · HTTP::Client"],
     [/HttpRequestMessage|HttpClient/, "C# · HttpClient"],
-    [/http\.NewRequest|package main[\s\S]*net\/http/, "Go · net/http"],
+    [/http\.NewRequest|http\.Head|http\.Get|http\.Post|package main[\s\S]*net\/http/, "Go · net/http"],
     [/HTTP\/1\.[01]/, "HTTP · Raw request"],
     [/org\.asynchttpclient|asyncHttpClient/, "Java · AsyncHttpClient"],
     [/java\.net\.http\.HttpClient|BodyPublishers/, "Java · HttpClient"],

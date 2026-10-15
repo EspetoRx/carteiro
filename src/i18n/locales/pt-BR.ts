@@ -168,6 +168,8 @@ const ptBR: Record<MessageKey, string> = {
     "Workspace de testes do flow runner (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "Workspace com cinco conexões Socket.IO públicas (.cwsk)",
+  "docs.testsDownloads.pastedRequests":
+    "Workspace com 20 requisições coladas (cURL, Fetch, Axios, Python, PHP, Go)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Consultar post",
   "docs.downloads.httpbin": "httpbin - Inspecionar parâmetros da URL",
   "docs.downloads.postmanEcho": "Postman Echo - Enviar JSON",

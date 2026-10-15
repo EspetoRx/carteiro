@@ -145,6 +145,8 @@ const zhCN: Record<MessageKey, string> = {
   "docs.testsDownloads.flowWorkspace": "Flow runner 测试工作区 (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "包含五个公开 Socket.IO 连接的工作区 (.cwsk)",
+  "docs.testsDownloads.pastedRequests":
+    "包含20个粘贴请求的工作区 (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - 获取帖子",
   "docs.downloads.httpbin": "httpbin - 查看查询参数",
   "docs.downloads.postmanEcho": "Postman Echo - 发送 JSON",

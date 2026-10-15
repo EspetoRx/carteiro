@@ -1,0 +1,474 @@
+{
+  "id": "workspace-pasted-requests-tests",
+  "name": "Pasted Requests Test Workspace",
+  "folders": [
+    {
+      "id": "folder-pasted-requests",
+      "name": "Coleção de Requisições Coladas",
+      "parentId": null,
+      "order": 0
+    }
+  ],
+  "requests": [
+    {
+      "id": "pasted-req-01",
+      "folderId": "folder-pasted-requests",
+      "order": 0,
+      "name": "01 - GET JSONPlaceholder User 1 (cURL)",
+      "method": "GET",
+      "url": "https://jsonplaceholder.typicode.com/users/1",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-1-1",
+          "key": "Accept",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-02",
+      "folderId": "folder-pasted-requests",
+      "order": 1,
+      "name": "02 - GET Httpbin Parameters (Fetch)",
+      "method": "GET",
+      "url": "https://httpbin.org/get?origem=testador_api&versao=1.0",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-2-1",
+          "key": "X-Custom-Header",
+          "value": "MeuTestadorAPI",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-03",
+      "folderId": "folder-pasted-requests",
+      "order": 2,
+      "name": "03 - GET Cat Fact (Python Requests)",
+      "method": "GET",
+      "url": "https://catfact.ninja/fact",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-04",
+      "folderId": "folder-pasted-requests",
+      "order": 3,
+      "name": "04 - POST JSONPlaceholder Create Post (Axios)",
+      "method": "POST",
+      "url": "https://jsonplaceholder.typicode.com/posts",
+      "reqBody": "{\n  \"title\": \"Teste de API\",\n  \"body\": \"Este é o corpo da postagem enviada pelo testador.\",\n  \"userId\": 42\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-4-1",
+          "key": "Content-Type",
+          "value": "application/json; charset=UTF-8",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-05",
+      "folderId": "folder-pasted-requests",
+      "order": 4,
+      "name": "05 - POST Httpbin Form URL-Encoded (PHP cURL)",
+      "method": "POST",
+      "url": "https://httpbin.org/post",
+      "reqBody": "usuario=lucas&acao=teste_formulario",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-5-1",
+          "key": "Content-Type",
+          "value": "application/x-www-form-urlencoded",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-06",
+      "folderId": "folder-pasted-requests",
+      "order": 5,
+      "name": "06 - POST ReqRes Register (Python Requests)",
+      "method": "POST",
+      "url": "https://reqres.in/api/register",
+      "reqBody": "{\n  \"email\": \"eve.holt@reqres.in\",\n  \"password\": \"password123\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-6-1",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-07",
+      "folderId": "folder-pasted-requests",
+      "order": 6,
+      "name": "07 - PUT JSONPlaceholder Update Post 1 (cURL)",
+      "method": "PUT",
+      "url": "https://jsonplaceholder.typicode.com/posts/1",
+      "reqBody": "{\n  \"id\": 1,\n  \"title\": \"Título Atualizado Total\",\n  \"body\": \"Conteúdo completamente reescrito.\",\n  \"userId\": 1\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-7-1",
+          "key": "Content-Type",
+          "value": "application/json; charset=UTF-8",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-08",
+      "folderId": "folder-pasted-requests",
+      "order": 7,
+      "name": "08 - PUT ReqRes Update User 2 (Fetch)",
+      "method": "PUT",
+      "url": "https://reqres.in/api/users/2",
+      "reqBody": "{\n  \"name\": \"Lucas Carvalho\",\n  \"job\": \"Software Developer\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-8-1",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-09",
+      "folderId": "folder-pasted-requests",
+      "order": 8,
+      "name": "09 - PATCH JSONPlaceholder Partial Update Post 1 (Python Requests)",
+      "method": "PATCH",
+      "url": "https://jsonplaceholder.typicode.com/posts/1",
+      "reqBody": "{\n  \"title\": \"Apenas o Título Modificado via PATCH\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-9-1",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-10",
+      "folderId": "folder-pasted-requests",
+      "order": 9,
+      "name": "10 - PATCH Httpbin Update Status with Bearer (cURL)",
+      "method": "PATCH",
+      "url": "https://httpbin.org/patch",
+      "reqBody": "{\n  \"status\": \"ativo\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-10-1",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        },
+        {
+          "id": "header-10-2",
+          "key": "Authorization",
+          "value": "Bearer token_exemplo_123",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-11",
+      "folderId": "folder-pasted-requests",
+      "order": 10,
+      "name": "11 - DELETE JSONPlaceholder Delete Post 1 (Fetch)",
+      "method": "DELETE",
+      "url": "https://jsonplaceholder.typicode.com/posts/1",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-12",
+      "folderId": "folder-pasted-requests",
+      "order": 11,
+      "name": "12 - DELETE ReqRes Delete User 2 (Python Requests)",
+      "method": "DELETE",
+      "url": "https://reqres.in/api/users/2",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-13",
+      "folderId": "folder-pasted-requests",
+      "order": 12,
+      "name": "13 - HEAD Httpbin Headers (cURL -I)",
+      "method": "HEAD",
+      "url": "https://httpbin.org/get",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-14",
+      "folderId": "folder-pasted-requests",
+      "order": 13,
+      "name": "14 - HEAD Httpbin Headers (Go net/http)",
+      "method": "HEAD",
+      "url": "https://httpbin.org/get",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-15",
+      "folderId": "folder-pasted-requests",
+      "order": 14,
+      "name": "15 - OPTIONS Httpbin Allowed Methods (cURL)",
+      "method": "OPTIONS",
+      "url": "https://httpbin.org/get",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-16",
+      "folderId": "folder-pasted-requests",
+      "order": 15,
+      "name": "16 - OPTIONS Httpbin XML Allowed Methods (Fetch)",
+      "method": "OPTIONS",
+      "url": "https://httpbin.org/xml",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-17",
+      "folderId": "folder-pasted-requests",
+      "order": 16,
+      "name": "17 - GET Httpbin 404 Not Found (Python Requests)",
+      "method": "GET",
+      "url": "https://httpbin.org/status/404",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-18",
+      "folderId": "folder-pasted-requests",
+      "order": 17,
+      "name": "18 - GET Httpbin 500 Server Error (Fetch)",
+      "method": "GET",
+      "url": "https://httpbin.org/status/500",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-19",
+      "folderId": "folder-pasted-requests",
+      "order": 18,
+      "name": "19 - GET Httpbin Delay (cURL)",
+      "method": "GET",
+      "url": "https://httpbin.org/delay/2",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "header-19-1",
+          "key": "Accept",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    },
+    {
+      "id": "pasted-req-20",
+      "folderId": "folder-pasted-requests",
+      "order": 19,
+      "name": "20 - GET Httpbin Gzip Encoded (Python Requests)",
+      "method": "GET",
+      "url": "https://httpbin.org/gzip",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "protocol": "http",
+      "postRequestScript": ""
+    }
+  ],
+  "flows": [],
+  "environments": []
+}
