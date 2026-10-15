@@ -119,7 +119,9 @@ const requestProgressState = computed(() => {
 });
 
 function isRenameProtected(tab: Tab): boolean {
-  return Boolean(tab.documentation || tab.gitDiff || tab.gitHistory || tab.gitFileHistory);
+  return Boolean(
+    tab.documentation || tab.gitDiff || tab.gitHistory || tab.gitFileHistory,
+  );
 }
 
 const editingTabId = ref<string | null>(null);
@@ -418,16 +420,10 @@ watch(
             @click="handleTabClick(tab, $event)"
             @contextmenu.prevent="handleContextMenu(tab, $event)"
           >
-            <span
-              v-if="tab.documentation"
-              class="tab-method-badge settings"
-            >
+            <span v-if="tab.documentation" class="tab-method-badge settings">
               DOC
             </span>
-            <span
-              v-else-if="tab.isSettings"
-              class="tab-method-badge settings"
-            >
+            <span v-else-if="tab.isSettings" class="tab-method-badge settings">
               SET
             </span>
             <span
@@ -436,10 +432,7 @@ watch(
             >
               VARS
             </span>
-            <span
-              v-else-if="tab.gitDiff"
-              class="tab-method-badge git-diff"
-            >
+            <span v-else-if="tab.gitDiff" class="tab-method-badge git-diff">
               DIFF
             </span>
             <span
@@ -460,19 +453,22 @@ watch(
               :class="tab.protocol.toLowerCase()"
             >
               {{
-                tab.protocol === 'websocket'
-                  ? 'WS'
-                  : tab.protocol === 'socketio'
-                    ? 'SIO'
-                    : tab.protocol === 'graphql'
-                      ? 'GQL'
-                      : tab.protocol === 'grpc'
-                        ? 'GRPC'
-                        : tab.protocol === 'mqtt'
-                          ? 'MQTT'
-                          : tab.protocol === 'eventstream'
-                            ? 'SSE'
-                            : tab.protocol.toUpperCase()
+                tab.protocol === "websocket"
+                  ? "WS"
+                  : tab.protocol === "socketio"
+                    ? "SIO"
+                    : tab.protocol === "graphql"
+                      ? "GQL"
+                      : tab.protocol === "grpc"
+                        ? "GRPC"
+                        : tab.protocol === "mqtt"
+                          ? "MQTT"
+                          : tab.protocol === "eventstream"
+                            ? "SSE"
+                            : (typeof tab.protocol === "string"
+                                ? tab.protocol
+                                : "OTHER"
+                              ).toUpperCase()
               }}
             </span>
             <span
@@ -482,12 +478,7 @@ watch(
             >
               {{ tab.method }}
             </span>
-            <span
-              v-else
-              class="tab-method-badge flow"
-            >
-              FLOW
-            </span>
+            <span v-else class="tab-method-badge flow"> FLOW </span>
 
             <span
               v-if="tab.savedRequestId || tab.flowId"
@@ -499,9 +490,7 @@ watch(
                 boxShadow: `0 0 6px ${getCollectionColor(tab.savedRequestId || tab.flowId)}`,
               }"
               :title="
-                tab.flowId
-                  ? 'Flow aberto em aba'
-                  : 'Vinculado à Collection'
+                tab.flowId ? 'Flow aberto em aba' : 'Vinculado à Collection'
               "
             ></span>
 
@@ -564,16 +553,28 @@ watch(
           class="context-menu-item"
           @click="handleRenameTab"
         >
-          <PhPencilSimple class="context-menu-icon" :size="16" aria-hidden="true" />
+          <PhPencilSimple
+            class="context-menu-icon"
+            :size="16"
+            aria-hidden="true"
+          />
           <span>Rename tab</span>
         </button>
 
         <button
-          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings && !currentContextTab?.documentation"
+          v-if="
+            !currentContextTab?.environmentId &&
+            !currentContextTab?.isSettings &&
+            !currentContextTab?.documentation
+          "
           class="context-menu-item"
           @click="handleSaveTab"
         >
-          <PhFloppyDisk class="context-menu-icon" :size="16" aria-hidden="true" />
+          <PhFloppyDisk
+            class="context-menu-icon"
+            :size="16"
+            aria-hidden="true"
+          />
           <span>Save JSON</span>
         </button>
 
@@ -588,12 +589,20 @@ watch(
           class="context-menu-item"
           @click="handleSaveToCollection"
         >
-          <PhBookmarkSimple class="context-menu-icon" :size="16" aria-hidden="true" />
+          <PhBookmarkSimple
+            class="context-menu-icon"
+            :size="16"
+            aria-hidden="true"
+          />
           <span>Save to Collection</span>
         </button>
 
         <button
-          v-if="!currentContextTab?.environmentId && !currentContextTab?.isSettings && !currentContextTab?.documentation"
+          v-if="
+            !currentContextTab?.environmentId &&
+            !currentContextTab?.isSettings &&
+            !currentContextTab?.documentation
+          "
           class="context-menu-item"
           @click="handleDuplicateTab"
         >
@@ -615,7 +624,11 @@ watch(
           class="context-menu-item"
           @click="handleCloseTabsLeft"
         >
-          <PhCaretDoubleLeft class="context-menu-icon" :size="16" aria-hidden="true" />
+          <PhCaretDoubleLeft
+            class="context-menu-icon"
+            :size="16"
+            aria-hidden="true"
+          />
           <span>Close tabs to left</span>
         </button>
 
@@ -624,13 +637,21 @@ watch(
           class="context-menu-item"
           @click="handleCloseTabsRight"
         >
-          <PhCaretDoubleRight class="context-menu-icon" :size="16" aria-hidden="true" />
+          <PhCaretDoubleRight
+            class="context-menu-icon"
+            :size="16"
+            aria-hidden="true"
+          />
           <span>Close tabs to right</span>
         </button>
 
         <div v-if="otherTabs.length > 0" class="context-menu-subsection">
           <button class="context-menu-item" @click="toggleMoveTabMenu">
-            <PhListBullets class="context-menu-icon" :size="16" aria-hidden="true" />
+            <PhListBullets
+              class="context-menu-icon"
+              :size="16"
+              aria-hidden="true"
+            />
             <span>Move tab</span>
           </button>
 
@@ -641,7 +662,11 @@ watch(
                 @click.stop="toggleBeforeMenu"
               >
                 <span class="context-menu-label">
-                  <PhArrowBendUpLeft class="context-menu-icon" :size="16" aria-hidden="true" />
+                  <PhArrowBendUpLeft
+                    class="context-menu-icon"
+                    :size="16"
+                    aria-hidden="true"
+                  />
                   <span>Before</span>
                 </span>
               </button>
@@ -687,19 +712,22 @@ watch(
                       :class="tab.protocol.toLowerCase()"
                     >
                       {{
-                        tab.protocol === 'websocket'
-                          ? 'WS'
-                          : tab.protocol === 'socketio'
-                            ? 'SIO'
-                            : tab.protocol === 'graphql'
-                              ? 'GQL'
-                              : tab.protocol === 'grpc'
-                                ? 'GRPC'
-                                : tab.protocol === 'mqtt'
-                                  ? 'MQTT'
-                                  : tab.protocol === 'eventstream'
-                                    ? 'SSE'
-                                    : tab.protocol.toUpperCase()
+                        tab.protocol === "websocket"
+                          ? "WS"
+                          : tab.protocol === "socketio"
+                            ? "SIO"
+                            : tab.protocol === "graphql"
+                              ? "GQL"
+                              : tab.protocol === "grpc"
+                                ? "GRPC"
+                                : tab.protocol === "mqtt"
+                                  ? "MQTT"
+                                  : tab.protocol === "eventstream"
+                                    ? "SSE"
+                                    : (typeof tab.protocol === "string"
+                                        ? tab.protocol
+                                        : ""
+                                      ).toUpperCase()
                       }}
                     </span>
                     <span
@@ -721,7 +749,11 @@ watch(
                 @click.stop="toggleAfterMenu"
               >
                 <span class="context-menu-label">
-                  <PhArrowBendDownRight class="context-menu-icon" :size="16" aria-hidden="true" />
+                  <PhArrowBendDownRight
+                    class="context-menu-icon"
+                    :size="16"
+                    aria-hidden="true"
+                  />
                   <span>After</span>
                 </span>
               </button>
@@ -767,19 +799,22 @@ watch(
                       :class="tab.protocol.toLowerCase()"
                     >
                       {{
-                        tab.protocol === 'websocket'
-                          ? 'WS'
-                          : tab.protocol === 'socketio'
-                            ? 'SIO'
-                            : tab.protocol === 'graphql'
-                              ? 'GQL'
-                              : tab.protocol === 'grpc'
-                                ? 'GRPC'
-                                : tab.protocol === 'mqtt'
-                                  ? 'MQTT'
-                                  : tab.protocol === 'eventstream'
-                                    ? 'SSE'
-                                    : tab.protocol.toUpperCase()
+                        tab.protocol === "websocket"
+                          ? "WS"
+                          : tab.protocol === "socketio"
+                            ? "SIO"
+                            : tab.protocol === "graphql"
+                              ? "GQL"
+                              : tab.protocol === "grpc"
+                                ? "GRPC"
+                                : tab.protocol === "mqtt"
+                                  ? "MQTT"
+                                  : tab.protocol === "eventstream"
+                                    ? "SSE"
+                                    : (typeof tab.protocol === "string"
+                                        ? tab.protocol
+                                        : ""
+                                      ).toUpperCase()
                       }}
                     </span>
                     <span
@@ -811,13 +846,23 @@ watch(
           class="context-menu-item"
           @click="handleCloseAllTabs"
         >
-          <PhTrashSimple class="context-menu-icon" :size="16" aria-hidden="true" />
+          <PhTrashSimple
+            class="context-menu-icon"
+            :size="16"
+            aria-hidden="true"
+          />
           <span>{{ t("tabs.closeAll") }}</span>
         </button>
       </div>
 
       <div
-        v-if="activeTab && !activeTab.documentation && !activeTab.environmentId && !activeTab.isSettings && (!activeTab.protocol || activeTab.protocol === 'http')"
+        v-if="
+          activeTab &&
+          !activeTab.documentation &&
+          !activeTab.environmentId &&
+          !activeTab.isSettings &&
+          (!activeTab.protocol || activeTab.protocol === 'http')
+        "
         class="tabs-right-actions"
       >
         <button
