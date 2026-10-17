@@ -1,4 +1,4 @@
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -16,18 +16,20 @@ const allowed = {
   close: ["x", "close", "backdrop"],
 };
 
-for (const arg of process.argv.slice(2)) {
-  const match = /^--(target|open|close|runs)=(.+)$/.exec(arg);
-  if (!match) throw new Error(`Unknown argument: ${arg}. Use --target=both|web|desktop, --open=menu|shortcut, --close=x|close|backdrop, --runs=N.`);
-  const [, key, value] = match;
-  if (key === "runs") {
-    if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) {
-      throw new Error("--runs must be a positive safe integer.");
+function readOptions() {
+  for (const arg of process.argv.slice(2)) {
+    const match = /^--(target|open|close|runs)=(.+)$/.exec(arg);
+    if (!match) throw new Error(`Unknown argument: ${arg}. Use --target=both|web|desktop, --open=menu|shortcut, --close=x|close|backdrop, --runs=N.`);
+    const [, key, value] = match;
+    if (key === "runs") {
+      if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) {
+        throw new Error("--runs must be a positive safe integer.");
+      }
+      options.runs = Number(value);
+    } else {
+      if (!allowed[key].includes(value)) throw new Error(`Invalid --${key}: ${value}`);
+      options[key] = value;
     }
-    options.runs = Number(value);
-  } else {
-    if (!allowed[key].includes(value)) throw new Error(`Invalid --${key}: ${value}`);
-    options[key] = value;
   }
 }
 
@@ -42,7 +44,7 @@ async function freePort() {
   return port;
 }
 
-async function createWeb() {
+export async function createWeb() {
   const vite = await createViteServer({
     root,
     server: { host: "127.0.0.1", port: await freePort(), open: false },
@@ -56,6 +58,7 @@ async function createWeb() {
     await page.locator(selectors.menu).waitFor({ state: "visible" });
     await page.locator(".app-loading-backdrop").waitFor({ state: "hidden" });
     return {
+      page,
       async click(name) {
         await page.locator(selectors[name]).click(
           name === "backdrop" ? { position: backdropPoint } : {},
@@ -84,15 +87,20 @@ async function createWeb() {
   }
 }
 
-async function createDesktop() {
+export async function createDesktop({ isolated = false } = {}) {
   if (!["darwin", "linux", "win32"].includes(process.platform)) {
     throw new Error(`Unsupported desktop platform: ${process.platform}`);
   }
   let binary = process.env.CARTEIRO_DESKTOP_BINARY;
+  if (isolated && binary && process.env.CARTEIRO_DESKTOP_ISOLATED !== "1") {
+    throw new Error("Downloadables imports require an incognito test binary. Omit CARTEIRO_DESKTOP_BINARY to build one, or confirm an incognito binary with CARTEIRO_DESKTOP_ISOLATED=1.");
+  }
   if (!binary) {
+    const config = JSON.parse(await readFile(path.join(root, "src-tauri/tauri.conf.json"), "utf8"));
     await run(process.execPath, [
       path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
       "build", "--debug", "--no-bundle",
+      ...(isolated ? ["--config", JSON.stringify({ app: { windows: config.app.windows.map(window => ({ ...window, incognito: true })) } })] : []),
     ], { cwd: root });
     binary = path.join(
       root, "src-tauri", "target", "debug",
@@ -108,20 +116,27 @@ async function createDesktop() {
   return createDesktopDriver(binary, driverPort, nativePort);
 }
 
-for (const target of options.target === "both" ? ["web", "desktop"] : [options.target]) {
-  console.log(`\n[${target}] Starting About modal test on ${process.platform}`);
-  const adapter = await (target === "web" ? createWeb() : createDesktop());
-  try {
-    for (let i = 1; i <= options.runs; i++) {
-      const paths = choosePaths(options);
-      console.log(`[${target}] Run ${i}/${options.runs}: open=${paths.open}, close=${paths.close}`);
-      await exerciseAbout(adapter, paths);
-      console.log(`[${target}] PASS: About opened and closed (${paths.open} / ${paths.close}).`);
+async function main() {
+  readOptions();
+  for (const target of options.target === "both" ? ["web", "desktop"] : [options.target]) {
+    console.log(`\n[${target}] Starting About modal test on ${process.platform}`);
+    const adapter = await (target === "web" ? createWeb() : createDesktop());
+    try {
+      for (let i = 1; i <= options.runs; i++) {
+        const paths = choosePaths(options);
+        console.log(`[${target}] Run ${i}/${options.runs}: open=${paths.open}, close=${paths.close}`);
+        await exerciseAbout(adapter, paths);
+        console.log(`[${target}] PASS: About opened and closed (${paths.open} / ${paths.close}).`);
+      }
+      console.log(`[${target}] Required footer Close check: open=menu, close=close`);
+      await exerciseAbout(adapter, { open: "menu", close: "close" });
+      console.log(`[${target}] PASS: About closed using the footer Close button.`);
+    } finally {
+      await adapter.dispose();
     }
-    console.log(`[${target}] Required footer Close check: open=menu, close=close`);
-    await exerciseAbout(adapter, { open: "menu", close: "close" });
-    console.log(`[${target}] PASS: About closed using the footer Close button.`);
-  } finally {
-    await adapter.dispose();
   }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
 }

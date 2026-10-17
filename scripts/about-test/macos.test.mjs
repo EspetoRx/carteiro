@@ -37,3 +37,32 @@ test("permission, syntax and process errors are not retried", async () => {
     assert.equal(calls, 1);
   }
 });
+
+test("a removed accessibility index is retried without being mistaken for a permission failure", async () => {
+  let calls = 0;
+  await waitForAccessibility(async () => {
+    calls++;
+    if (calls === 1) throw Object.assign(new Error("Stale index"), {
+      stderr: "Índice inválido. (-1719)",
+    });
+
+    return true;
+  }, "stable documentation tree");
+  assert.equal(calls, 2);
+});
+
+test("unresolved AX properties during navigation are retried, but other coercion errors fail", async () => {
+  let calls = 0;
+  await waitForAccessibility(async () => {
+    calls++;
+    if (calls === 1) throw Object.assign(new Error("Stale property"), {
+      stderr: 'Cannot make name of group "Overview" of application "System Events" into text. (-1700)',
+    });
+    return true;
+  }, "article name");
+  assert.equal(calls, 2);
+  const invalidType = Object.assign(new Error("Invalid type"), {
+    stderr: "Cannot make 42 into a specifier. (-1700)",
+  });
+  await assert.rejects(waitForAccessibility(async () => { throw invalidType; }, "article"), error => error === invalidType);
+});

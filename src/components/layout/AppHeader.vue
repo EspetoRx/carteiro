@@ -413,6 +413,7 @@ onUnmounted(() => {
             class="dropdown-item"
             type="button"
             @click="run(() => emit('documentation'))"
+            data-menu-action="open-documentation"
           >
             <span class="menu-icon"><PhFileDoc :size="18"></PhFileDoc></span>
             <span>{{ t("app.documentation") }}</span>
@@ -422,9 +423,11 @@ onUnmounted(() => {
             class="dropdown-item"
             type="button"
             @click="run(() => emit('release-notes'))"
+            data-menu-action="release-notes"
           >
             <span class="menu-icon"><PhFileDoc :size="18"></PhFileDoc></span>
             <span>{{ t("app.releaseNotes") }}</span>
+            <span class="menu-shortcut">{{ shortcut("release-notes") }}</span>
           </button>
           <div class="dropdown-divider"></div>
           <button
@@ -1242,7 +1245,7 @@ onUnmounted(() => {
           class="real-action-button"
           :class="{ active: openMenu === 'workspace-selector' }"
           type="button"
-          :aria-label="t('menu.workspaces')"
+          :aria-label="`${t('menu.workspaces')}: ${activeWorkspaceName}`"
           :title="t('menu.workspaces')"
           @click.stop="toggleMenu('workspace-selector')"
         >

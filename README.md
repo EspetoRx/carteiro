@@ -434,6 +434,170 @@ acessibilidade removidas durante uma leitura (`-1728`) geram aviso e nova tentat
 até o timeout; nunca são consideradas confirmação de fechamento. Erros de permissão
 ou sintaxe continuam interrompendo o teste.
 
+## Teste do menu Documentação
+
+Com os mesmos pré-requisitos do teste do About (Playwright para web e
+Acessibilidade/`tauri-driver` para desktop), execute:
+
+```bash
+pnpm test:documentation
+pnpm test:documentation --target=web --topics=8
+pnpm test:documentation --target=desktop --topics=5
+pnpm test:documentation --target=web --search-for-words=8
+pnpm test:documentation --search-for-words="HTTP,autenticação,termo inexistente"
+pnpm test:documentation --search-for-words='["release notes", "JSON", "palavra, com vírgula"]'
+pnpm test:documentation --downloadables-action=both
+```
+
+O comando abre web e desktop por padrão e encerra somente as instâncias que iniciou.
+Pode reutilizar um binário desktop compilado com `CARTEIRO_DESKTOP_BINARY`.
+Verifica a criação de uma aba **DOC** pelo menu Carteiro do App Header, sorteia
+cinco tópicos distintos e clica em cada um, conferindo a mudança do título e do
+conteúdo do artigo. Também verifica criação e reutilização da aba pelos atalhos e,
+no macOS, pelo clique no menu Carteiro nativo do Tauri. Windows/Linux usam o App
+Header e os atalhos via WebDriver; o clique na barra nativa não é automatizado
+nesses sistemas (Linux mantém sua barra nativa desativada).
+
+Os atalhos padrão, exibidos no App Header e no menu nativo quando disponível, são:
+
+| Ação | macOS | Windows/Linux |
+| --- | --- | --- |
+| Documentação | `Cmd+Shift+F1` | `Ctrl+Shift+F1` |
+| Notas da versão | `Cmd+Shift+F4` | `Ctrl+Shift+F4` |
+
+Notas da versão reutiliza a aba DOC, selecionando o tópico de versões; o teste
+confere esse comportamento pelos menus e atalhos. Mantenha os atalhos padrão no
+perfil usado pelo teste. No macOS, uma cópia temporária com nome de processo único
+evita ambiguidades na acessibilidade quando outra instância do Carteiro está aberta.
+Não execute dois testes desktop ao mesmo tempo: cliques físicos e atalhos compartilham
+o foco do sistema operacional.
+
+### Pesquisa na documentação
+
+`--search-for-words=N` sorteia **N termos distintos**, sem reposição, da lista
+`searchWords` em [search.mjs](scripts/documentation-test/search.mjs). A lista inclui
+termos técnicos e palavras inexistentes; o padrão é cinco. Um número maior que a
+lista disponível causa erro explícito. Para usar termos específicos, informe uma
+lista separada por vírgulas ou um array JSON (permite vírgulas dentro de um termo).
+Use aspas no shell para preservar espaços. Não há chamadas internas ao Vue: o teste
+interage com o campo de pesquisa e lê a interface renderizada/acessível.
+
+Para cada consulta, verifica contador, tópicos pertencentes à documentação, inclusão
+dos títulos correspondentes, artigo selecionado, abertura de um resultado, estado
+sem resultados e ausência de abas extras. Limpar o campo deve restaurar todos os
+tópicos. Além dos termos solicitados, sempre executa duas consultas de controle:
+um título existente e um termo sabidamente inexistente. Assim, um filtro que não
+funciona não passa apenas porque foram sorteadas palavras sem resultados.
+As buscas incluem o conteúdo e as palavras-chave, não apenas os títulos; termos
+livres podem legitimamente retornar zero resultados.
+
+### Regressão master
+
+```bash
+pnpm test:regression
+pnpm test:regression --target=web --runs=3
+pnpm test:regression --search-for-words="HTTP,JSON,termo inexistente"
+```
+
+O master executa **About e Documentação** em ambas as versões por padrão,
+compartilhando uma instância por versão/rodada. `--runs=N` repete a suíte inteira.
+Sorteia a ordem das versões e dos cenários, de uma a cinco rodadas do About,
+de um a oito tópicos da documentação e de um até todos os termos da lista.
+Os caminhos do About mantêm 50% por forma de abertura e 1/3 por fechamento,
+além da verificação obrigatória do Close do rodapé. `--search-for-words` permite
+fixar os termos ou sua quantidade também no master.
+
+Todos os cenários registrados são executados, sequencialmente, e os sorteios são
+impressos no console. Qualquer falha interrompe a suíte com código diferente de
+zero; as instâncias iniciadas pelo teste são encerradas inclusive em caso de erro.
+Novos cenários podem ser adicionados ao objeto `scenarios` em
+[regression.test.mjs](scripts/regression.test.mjs), sem alterar o executor.
+Os pré-requisitos de desktop são os mesmos do About, com as exigências de
+isolamento e os limites de plataforma de Downloadables descritos abaixo.
+
+### Downloadables: baixar e abrir cópia
+
+O teste de Documentação e o master agora visitam **Downloadables** obrigatoriamente.
+Também executam a etapa quando o tópico é acessado durante a navegação sorteada ou
+selecionado nos resultados da pesquisa. A cada visita, há **50% de chance de Download
+e 50% de Open copy**, escolhendo um arquivo aleatório elegível para a ação.
+Guias Markdown não oferecem Open copy; participam somente de Download.
+
+- **Download:** abre o seletor, confere o nome sugerido, cancela e verifica ausência
+  de alterações nas abas/importações. Depois repete confirmando o salvamento e
+  compara o conteúdo completo com o arquivo de origem.
+- **Open copy:** verifica a importação e a interface resultante: workspace ativo,
+  abas das requests, ambiente e variáveis ou editor do flow. Na web também compara
+  requests, pastas, variáveis e passos com os dados persistidos pelo estado da aplicação.
+  Conflitos de nomes são resolvidos pela interface com nomes exclusivos de teste.
+  Nenhuma request/flow é enviada ou executada pelo teste.
+
+Para forçar um caminho na Documentação ou no master:
+
+```bash
+pnpm test:documentation --target=web --downloadables-action=download
+pnpm test:documentation --target=desktop --downloadables-action=open
+pnpm test:regression --downloadables-action=both
+```
+
+`--downloadables-action` aceita `random` (padrão), `download`, `open` e `both`.
+Com `both`, o arquivo sorteado passa pelas duas ações quando oferece Open copy.
+
+O comando dedicado percorre **todos os arquivos disponíveis na interface**:
+
+```bash
+pnpm test:downloadables
+pnpm test:downloadables --target=web --action=both
+pnpm test:downloadables --target=desktop --action=download
+pnpm test:downloadables --target=web --action=open
+```
+
+`--target=both|web|desktop` usa `both` por padrão.
+`--action=both|download|open|random` usa `both` por padrão:
+`download` testa salvamento e cancelamento de todos; `open` importa todas as cópias
+suportadas; `both` cobre ambos e baixa os guias Markdown; `random` sorteia uma das
+duas ações para o catálogo inteiro. Arquivos sem Open copy são explicitamente
+informados como somente download em `both`.
+
+**Isolamento e limites da automação:**
+
+- Web usa um contexto Chromium novo. Seu seletor de salvamento é um **test double**
+  da File System Access API (valida nome, filtro e cancelamento), mas retorna
+  handles reais do armazenamento privado do navegador (OPFS). A aplicação grava
+  o arquivo normalmente e o teste lê seu conteúdo após a gravação. Isso não valida
+  o diálogo nativo do navegador. As importações usam as ações reais da aplicação,
+  sem mocks de importação.
+- Desktop **macOS** usa o diálogo nativo real de salvar, via Acessibilidade, e
+  confere o arquivo gravado em uma pasta temporária exclusiva. Os arquivos gerados
+  são removidos ao terminar, inclusive em caso de falha.
+- Os testes com Downloadables compilam uma configuração Tauri **incognito**,
+  sem alterar a configuração normal do projeto. As cópias não vão para o perfil
+  pessoal nem permanecem após encerrar a instância de teste.
+- Ao reutilizar um binário, ele **deve ter sido compilado com incognito**. Confirme
+  isso explicitamente com `CARTEIRO_DESKTOP_ISOLATED=1`; apenas definir essa variável
+  não transforma um binário comum em isolado. Sem a confirmação, o teste recusa
+  `CARTEIRO_DESKTOP_BINARY` para impedir importações no perfil pessoal.
+- Downloadables desktop ainda **não automatiza diálogos nativos Windows/Linux**.
+  Nesses sistemas, o cenário falha explicitamente; use `--target=web`. About
+  permanece disponível via WebDriver. Não execute dois testes desktop simultaneamente.
+
+### Referência dos comandos de teste
+
+| Comando | Cobertura / opções |
+| --- | --- |
+| `pnpm test:desktop:about` | Teste original macOS: menu nativo Carteiro → About |
+| `pnpm test:about` | About; `--target`, `--runs`, `--open=menu\|shortcut`, `--close=x\|close\|backdrop` |
+| `pnpm test:documentation` | Abas, tópicos, pesquisa e Downloadables; `--target`, `--topics=N`, `--search-for-words=N\|lista`, `--downloadables-action` |
+| `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
+| `pnpm test:regression` | About + Documentação incluindo Downloadables; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action` |
+| `node --test scripts/about-test/*.test.mjs scripts/documentation-test/*.test.mjs scripts/sync-version.test.mjs` | Testes unitários dos cenários, sorteios, acessibilidade, executor master e sincronização de versão |
+
+Para validar o sorteio e as verificações de abas sem abrir a interface:
+
+```bash
+node --test scripts/documentation-test/scenario.test.mjs scripts/documentation-test/search.test.mjs
+```
+
 ## Contribuição
 
 Contribuições são bem-vindas. Abra uma issue para discutir mudanças maiores ou envie um pull request com uma descrição objetiva do comportamento alterado e das verificações realizadas.

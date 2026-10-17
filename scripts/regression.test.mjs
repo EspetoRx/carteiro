@@ -1,0 +1,61 @@
+import { randomInt } from "node:crypto";
+import { createWeb, createDesktop } from "./about.test.mjs";
+import { choosePaths, exerciseAbout } from "./about-test/shared.mjs";
+import { createDOMAdapter } from "./documentation-test/dom.mjs";
+import { createMacDocumentationAdapter } from "./documentation-test/macos.mjs";
+import { exerciseDocumentation } from "./documentation-test/scenario.mjs";
+import { exerciseSearch, selectSearchWords, searchWords } from "./documentation-test/search.mjs";
+import { runRegression, shuffled } from "./regression-plan.mjs";
+import { exerciseDownloadables } from "./documentation-test/downloadables.mjs";
+import { createDownloadablesAdapter, downloadablesAction } from "./documentation-test/downloadables-adapter.mjs";
+
+const options = { target: "both", runs: 1, action: "random" };
+for (const arg of process.argv.slice(2)) {
+  const match = /^--(target|runs|search-for-words|downloadables-action)=(.+)$/.exec(arg);
+  if (!match) throw new Error(`Unknown option: ${arg}`);
+  const [, key, value] = match;
+  if (key === "target") {
+    if (!["both", "web", "desktop"].includes(value)) throw new Error(`Invalid target: ${value}`);
+    options.target = value;
+  } else if (key === "runs") {
+    if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) throw new Error("--runs must be a positive safe integer.");
+    options.runs = Number(value);
+  } else if (key === "downloadables-action") options.action = downloadablesAction(value);
+  else options.words = selectSearchWords(value);
+}
+
+// Register additional independent UI scenarios here. Execution remains sequential.
+const scenarios = {
+  async about(runtime, log) {
+    const runs = randomInt(1, 6);
+    for (let i = 0; i < runs; i++) {
+      const paths = choosePaths({});
+      log(`About ${i + 1}/${runs}: ${JSON.stringify(paths)}`);
+      await exerciseAbout(runtime, paths);
+    }
+    await exerciseAbout(runtime, { open: "menu", close: "close" });
+  },
+  async documentation(runtime, log) {
+    const adapter = runtime.appleScript ? createMacDocumentationAdapter(runtime) : createDOMAdapter(runtime);
+    const topics = randomInt(1, 9);
+    const words = options.words ?? selectSearchWords(String(randomInt(1, searchWords.length + 1)));
+    log(`Documentation: topics=${topics}, words=${JSON.stringify(words)}`);
+    const downloads = createDownloadablesAdapter(runtime);
+    const checkDownloads = () => exerciseDownloadables(downloads, { action: options.action, log });
+    await exerciseDocumentation(adapter, topics, log, checkDownloads);
+    await exerciseSearch(adapter, words, log, checkDownloads);
+    await checkDownloads();
+  },
+};
+
+for (let round = 1; round <= options.runs; round++) {
+  for (const target of shuffled(options.target === "both" ? ["web", "desktop"] : [options.target])) {
+    const log = text => console.log(`[round ${round}/${options.runs}][${target}] ${text}`);
+    const runtime = await (target === "web" ? createWeb() : createDesktop({ isolated: true }));
+    try {
+      await runRegression(runtime, scenarios, log);
+    } finally {
+      await runtime.dispose();
+    }
+  }
+}

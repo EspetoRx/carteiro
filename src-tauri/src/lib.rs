@@ -1959,9 +1959,9 @@ pub fn run() {
             let about_carteiro = MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
                 .accelerator("CmdOrCtrl+Shift+F2")
                 .build(app)?;
-            #[cfg(target_os = "macos")]
-            let release_notes =
-                MenuItemBuilder::with_id("release-notes", "Release Notes").build(app)?;
+            let release_notes = MenuItemBuilder::with_id("release-notes", "Release Notes")
+                .accelerator("CmdOrCtrl+Shift+F4")
+                .build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
             let file_menu = SubmenuBuilder::with_id(app, "menu-file", "Requests")
@@ -2134,30 +2134,17 @@ pub fn run() {
             let settings = MenuItemBuilder::with_id("open-settings", "Settings")
                 .accelerator("CmdOrCtrl+Comma")
                 .build(app)?;
-            #[cfg(target_os = "macos")]
             let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
-                    &documentation,
-                    &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::minimize(app, None)?,
                     &PredefinedMenuItem::close_window(app, None)?,
                 ])
                 .build()?;
-            #[cfg(not(target_os = "macos"))]
-            let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
-                .items(&[
-                    &settings,
-                    &documentation,
-                    &PredefinedMenuItem::separator(app)?,
-                    &PredefinedMenuItem::minimize(app, None)?,
-                    &PredefinedMenuItem::close_window(app, None)?,
-                ])
-                .build()?;
-
             #[cfg(target_os = "macos")]
             let app_menu = SubmenuBuilder::new(app, "Carteiro")
                 .items(&[
                     &about_carteiro,
+                    &documentation,
                     &release_notes,
                     &PredefinedMenuItem::separator(app)?,
                     &settings,
@@ -2168,6 +2155,17 @@ pub fn run() {
                     &PredefinedMenuItem::show_all(app, None)?,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::quit(app, None)?,
+                ])
+                .build()?;
+
+            #[cfg(not(target_os = "macos"))]
+            let app_menu = SubmenuBuilder::new(app, "Carteiro")
+                .items(&[
+                    &about_carteiro,
+                    &documentation,
+                    &release_notes,
+                    &PredefinedMenuItem::separator(app)?,
+                    &settings,
                 ])
                 .build()?;
 
@@ -2186,6 +2184,7 @@ pub fn run() {
             ]);
             #[cfg(not(target_os = "macos"))]
             let menu_builder = menu_builder.items(&[
+                &app_menu,
                 &file_menu,
                 &workspace_menu,
                 &environment_menu,

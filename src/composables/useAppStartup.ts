@@ -22,12 +22,13 @@ export function useAppStartup(options: {
 
   function handleMenuShortcut(event: KeyboardEvent) {
     if (!isDesktop) {
-      if (
-        !event.repeat &&
-        matchesShortcut(getShortcutBinding("about-carteiro"), event)
-      ) {
+      const definition = shortcutDefinitions.find((item) =>
+        ["about-carteiro", "open-documentation", "release-notes"].includes(item.id) &&
+        matchesShortcut(getShortcutBinding(item.id), event),
+      );
+      if (!event.repeat && definition) {
         event.preventDefault();
-        options.nativeMenuActions["native-menu:about-carteiro"]();
+        dispatchNativeMenu(definition.action);
       }
       return;
     }

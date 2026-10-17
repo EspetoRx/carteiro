@@ -31,6 +31,7 @@ export const shortcutDefinitions: readonly ShortcutDefinition[] = [
   { id: "export-workspace", action: "native-menu:export-workspace", labelKey: "ws.export", defaultBinding: "mod+shift+e" },
   { id: "delete-workspace", action: "native-menu:delete-workspace", labelKey: "ws.delete", defaultBinding: "mod+shift+d" },
   { id: "open-documentation", action: "native-menu:open-documentation", labelKey: "app.documentation", defaultBinding: "mod+shift+f1" },
+  { id: "release-notes", action: "native-menu:release-notes", labelKey: "app.releaseNotes", defaultBinding: "mod+shift+f4" },
   { id: "open-settings", action: "native-menu:open-settings", labelKey: "app.settings", defaultBinding: "mod+comma" },
   { id: "about-carteiro", action: "native-menu:about-carteiro", labelKey: "app.about", defaultBinding: "mod+shift+f2" },
   { id: "new-environment", action: "native-menu:new-environment", labelKey: "env.new", defaultBinding: "mod+alt+n" },

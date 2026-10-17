@@ -741,6 +741,7 @@ function pageHasSectionContent(section: DocumentationSection) {
               :key="page.id"
               type="button"
               :class="{ active: page.id === activePageId }"
+              :aria-current="page.id === activePageId ? 'page' : undefined"
               @click="selectPage(page.id)"
             >
               <span class="docs-nav-dot" aria-hidden="true"></span>
@@ -763,10 +764,11 @@ function pageHasSectionContent(section: DocumentationSection) {
             activePage && visiblePages.some((page) => page.id === activePage.id)
           "
           class="docs-article"
+          aria-labelledby="docs-page-title"
         >
           <header class="docs-page-heading">
             <span class="docs-category-pill">{{ activePage.category }}</span>
-            <h1>{{ activePage.title }}</h1>
+            <h1 id="docs-page-title">{{ activePage.title }}</h1>
             <p>{{ activePage.summary }}</p>
           </header>
 
@@ -842,6 +844,9 @@ function pageHasSectionContent(section: DocumentationSection) {
                     v-for="download in downloads"
                     :key="download.fileName"
                     class="docs-download-card"
+                    role="group"
+                    :aria-label="download.fileName"
+                    :data-download-file="download.fileName"
                   >
                     <div class="docs-download-card__content">
                       <strong>{{ downloadTitle(download) }}</strong>

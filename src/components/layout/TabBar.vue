@@ -416,6 +416,8 @@ watch(
             :key="tab.id"
             :data-tab-id="tab.id"
             class="tab-item"
+            role="group"
+            :aria-label="tab.documentation ? `DOC ${getTabLabel(tab)}` : getTabLabel(tab)"
             :class="{ active: tab.id === activeTabId }"
             @click="handleTabClick(tab, $event)"
             @contextmenu.prevent="handleContextMenu(tab, $event)"

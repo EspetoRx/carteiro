@@ -83,6 +83,7 @@ export async function createDesktopDriver(binary, port, nativePort) {
     await waitFor(() => visible(selectors.menu), "desktop app header", 30_000);
     await waitFor(async () => !(await visible(".app-loading-backdrop")), "desktop loading screen to close");
     return {
+      command,
       click,
       async shortcut() {
         await command("POST", "/actions", {

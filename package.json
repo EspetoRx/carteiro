@@ -11,7 +11,10 @@
     "sync:version": "node scripts/sync-version.mjs",
     "version": "node scripts/sync-version.mjs",
     "test:desktop:about": "node scripts/about-menu.desktop.mjs",
-    "test:about": "node scripts/about.test.mjs"
+    "test:about": "node scripts/about.test.mjs",
+    "test:documentation": "node scripts/documentation-menu.test.mjs",
+    "test:regression": "node scripts/regression.test.mjs",
+    "test:downloadables": "node scripts/downloadables.test.mjs"
   },
   "dependencies": {
     "@guolao/vue-monaco-editor": "^1.6.0",

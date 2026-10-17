@@ -1,5 +1,8 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { backdropPoint, start, stop, waitFor } from "./shared.mjs";
 
 const exec = promisify(execFile);
@@ -11,7 +14,11 @@ export async function waitForAccessibility(check, description, timeout = 15_000)
       try {
         return await check();
       } catch (error) {
-        if (!error.stderr?.includes("(-1728)")) throw error;
+        const staleIndex = error.stderr?.includes("(-1719)") &&
+          /invalid index|índice inválido/i.test(error.stderr);
+        const staleProperty = error.stderr?.includes("(-1700)") &&
+          /(?:name|value) of/.test(error.stderr) && error.stderr.includes('application "System Events"');
+        if (!error.stderr?.includes("(-1728)") && !staleIndex && !staleProperty) throw error;
         if (!staleReference) {
           console.warn(`[desktop] Accessibility tree changed while checking ${description}; retrying.`);
         }
@@ -28,22 +35,29 @@ export async function waitForAccessibility(check, description, timeout = 15_000)
 }
 
 export async function createMacDesktop(binary) {
-  // Match our own PID, never an unrelated Carteiro instance.
-  const app = start(binary, []);
+  // System Events re-serializes AX references by process name, even when queried by PID.
+  const directory = await mkdtemp(path.join(tmpdir(), "carteiro-desktop-test-"));
+  const executable = path.join(directory, path.basename(directory));
+  let app;
+  async function dispose() {
+    try { await stop(app); }
+    finally { await rm(directory, { recursive: true, force: true }); }
+  }
 
   async function appleScript(body) {
     try {
       const { stdout } = await exec("osascript", ["-e", `
         tell application "System Events"
-          set appProcess to first application process whose unix id is ${app.child.pid}
-          tell appProcess
+          set appProcessId to id of first application process whose unix id is ${app.child.pid}
+          tell application process id appProcessId
             ${body}
           end tell
         end tell
       `], { timeout: 20_000 });
       return stdout.trim();
     } catch (error) {
-      if (error.stderr?.includes("(-1719)")) {
+      if (error.stderr?.includes("(-1719)") &&
+          !/invalid index|índice inválido/i.test(error.stderr)) {
         throw new Error("Enable Accessibility for your terminal/IDE in System Settings > Privacy & Security > Accessibility.", { cause: error });
       }
       throw error;
@@ -77,6 +91,8 @@ export async function createMacDesktop(binary) {
   }
 
   try {
+    await copyFile(binary, executable);
+    app = start(executable, []);
     await waitFor(async () => {
       const { stdout } = await exec("osascript", ["-e",
         `tell application "System Events" to count (application processes whose unix id is ${app.child.pid})`,
@@ -86,18 +102,18 @@ export async function createMacDesktop(binary) {
     await appleScript("set frontmost to true");
     await waitForAccessibility(async () => (await appleScript(`
       if (count of windows) is 0 then return "loading"
+      set webRoot to UI element 1 of scroll area 1 of group 1 of group 1 of front window
+      if exists group "Carteiro loading dialog" of webRoot then return "loading"
       set uiElements to entire contents of front window
-      set headerReady to false
-      set loadingVisible to false
       repeat with uiElement in uiElements
-        if role of uiElement is "AXButton" and name of uiElement is "Carteiro application menu" then set headerReady to true
-        if name of uiElement is "Carteiro loading dialog" then set loadingVisible to true
+        if role of uiElement is "AXButton" and name of uiElement is "Carteiro application menu" then return "ready"
       end repeat
-      if headerReady and not loadingVisible then return "ready"
       return "loading"
     `)) === "ready", "desktop app header and loading screen dismissal", 30_000);
 
     return {
+      appleScript,
+      clickButton,
       async click(name) {
         if (name === "menu") {
           await clickButton('name of uiElement is "Carteiro application menu"');
@@ -155,10 +171,10 @@ export async function createMacDesktop(binary) {
       async assertClosed() {
         await waitForAccessibility(async () => !(await dialogVisible()), "About dialog to disappear from the accessibility tree");
       },
-      async dispose() { await stop(app); },
+      dispose,
     };
   } catch (error) {
-    await stop(app);
+    await dispose();
     throw error;
   }
 }
