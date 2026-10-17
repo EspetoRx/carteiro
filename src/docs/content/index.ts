@@ -1,4 +1,5 @@
 import overview from "./overview";
+import appearance from "./appearance";
 import requests from "./requests";
 import scripts from "./scripts";
 import responses from "./responses";
@@ -20,6 +21,7 @@ import releaseNotes from "./release-notes";
 
 export const documentationPages = [
   overview,
+  appearance,
   requests,
   ...scripts,
   responses,

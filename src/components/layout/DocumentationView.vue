@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useI18n } from "../../i18n";
+import { useI18n, type MessageKey } from "../../i18n";
 import { save, writeTextFile } from "../../utils/fileSystem";
 import { documentationPages } from "../../docs/content";
 import type { DocumentationSection } from "../../docs/content/types";
@@ -20,7 +20,11 @@ const emit = defineEmits<{
   (event: "update:page-id", pageId: string): void;
   (
     event: "open-documentation-file",
-    payload: { fileName: string; contents: string; dependencyWorkspaceContents?: string },
+    payload: {
+      fileName: string;
+      contents: string;
+      dependencyWorkspaceContents?: string;
+    },
   ): void;
 }>();
 const props = withDefaults(
@@ -31,12 +35,21 @@ const props = withDefaults(
 );
 const { t, locale } = useI18n();
 const searchQuery = ref("");
-const activePageId = ref(props.initialPageId || documentationPages[0]?.id || "");
-const documentationDownloads = [
+const activePageId = ref(
+  props.initialPageId || documentationPages[0]?.id || "",
+);
+const documentationDownloads: Array<{
+  label?: MessageKey;
+  title?: string;
+  href: string;
+  fileName: string;
+}> = [
   {
     label: "docs.testsDownloads.httpMethods",
-    href: new URL("../../../docs/http-methods-test-workspace.cwsk", import.meta.url)
-      .href,
+    href: new URL(
+      "../../../docs/http-methods-test-workspace.cwsk",
+      import.meta.url,
+    ).href,
     fileName: "http-methods-test-workspace.cwsk",
   },
   {
@@ -101,10 +114,8 @@ const documentationDownloads = [
   },
   {
     label: "docs.testsDownloads.flowRealtimeRpc",
-    href: new URL(
-      "../../../docs/flow-realtime-rpc.cflow",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/flow-realtime-rpc.cflow", import.meta.url)
+      .href,
     fileName: "flow-realtime-rpc.cflow",
   },
   {
@@ -125,10 +136,8 @@ const documentationDownloads = [
   },
   {
     label: "docs.downloads.httpbin",
-    href: new URL(
-      "../../../docs/samples-httpbin-get.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-httpbin-get.creq", import.meta.url)
+      .href,
     fileName: "samples-httpbin-get.creq",
   },
   {
@@ -173,26 +182,20 @@ const documentationDownloads = [
   },
   {
     label: "docs.downloads.agify",
-    href: new URL(
-      "../../../docs/samples-agify-name-age.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-agify-name-age.creq", import.meta.url)
+      .href,
     fileName: "samples-agify-name-age.creq",
   },
   {
     label: "docs.downloads.pokeApi",
-    href: new URL(
-      "../../../docs/samples-pokeapi-pokemon.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-pokeapi-pokemon.creq", import.meta.url)
+      .href,
     fileName: "samples-pokeapi-pokemon.creq",
   },
   {
     label: "docs.downloads.catFact",
-    href: new URL(
-      "../../../docs/samples-catfact-random.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-catfact-random.creq", import.meta.url)
+      .href,
     fileName: "samples-catfact-random.creq",
   },
   {
@@ -221,18 +224,14 @@ const documentationDownloads = [
   },
   {
     title: "WebSocket — public echo server",
-    href: new URL(
-      "../../../docs/samples-websocket-echo.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-websocket-echo.creq", import.meta.url)
+      .href,
     fileName: "samples-websocket-echo.creq",
   },
   {
     title: "Socket.IO — group join (authentication required)",
-    href: new URL(
-      "../../../docs/samples-socketio-chat.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-socketio-chat.creq", import.meta.url)
+      .href,
     fileName: "samples-socketio-chat.creq",
   },
   {
@@ -253,26 +252,19 @@ const documentationDownloads = [
   },
   {
     title: "MQTT — public EMQX broker",
-    href: new URL(
-      "../../../docs/samples-mqtt-emqx.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-mqtt-emqx.creq", import.meta.url).href,
     fileName: "samples-mqtt-emqx.creq",
   },
   {
     title: "EventStream (SSE) — public event stream",
-    href: new URL(
-      "../../../docs/samples-eventstream-sse.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-eventstream-sse.creq", import.meta.url)
+      .href,
     fileName: "samples-eventstream-sse.creq",
   },
   {
     label: "docs.downloads.environment",
-    href: new URL(
-      "../../../docs/samples-public-apis.cenv",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/samples-public-apis.cenv", import.meta.url)
+      .href,
     fileName: "samples-public-apis.cenv",
   },
   {
@@ -325,10 +317,8 @@ const documentationDownloads = [
   },
   {
     title: "WebSocket — Postman Echo",
-    href: new URL(
-      "../../../docs/Web Socket Echo Postman.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/Web Socket Echo Postman.creq", import.meta.url)
+      .href,
     fileName: "Web Socket Echo Postman.creq",
   },
   {
@@ -357,10 +347,8 @@ const documentationDownloads = [
   },
   {
     title: "WebSocket — Postman Echo (WSS)",
-    href: new URL(
-      "../../../docs/postman_echo__wss_.creq",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/postman_echo__wss_.creq", import.meta.url)
+      .href,
     fileName: "postman_echo__wss_.creq",
   },
   {
@@ -386,31 +374,27 @@ const documentationDownloads = [
   },
   {
     title: "EventStream (SSE) — story events",
-    href: new URL("../../../docs/serverside_events_tester.creq", import.meta.url).href,
+    href: new URL(
+      "../../../docs/serverside_events_tester.creq",
+      import.meta.url,
+    ).href,
     fileName: "serverside_events_tester.creq",
   },
   {
     title: "Authentication testing guide",
-    href: new URL(
-      "../../../docs/authentication-testing.md",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/authentication-testing.md", import.meta.url)
+      .href,
     fileName: "authentication-testing.md",
   },
   {
     title: "Cookie Manager testing guide",
-    href: new URL(
-      "../../../docs/cookie-manager-tests.md",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/cookie-manager-tests.md", import.meta.url)
+      .href,
     fileName: "cookie-manager-tests.md",
   },
   {
     title: "Response file testing guide",
-    href: new URL(
-      "../../../docs/response-file-tests.md",
-      import.meta.url,
-    ).href,
+    href: new URL("../../../docs/response-file-tests.md", import.meta.url).href,
     fileName: "response-file-tests.md",
   },
   {
@@ -420,10 +404,8 @@ const documentationDownloads = [
   },
 ];
 
-function downloadTitle(
-  download: (typeof documentationDownloads)[number],
-) {
-  return "label" in download ? t(download.label) : download.title;
+function downloadTitle(download: (typeof documentationDownloads)[number]) {
+  return download.label ? t(download.label) : download.title;
 }
 
 function downloadFormat(download: (typeof documentationDownloads)[number]) {
@@ -478,8 +460,12 @@ const downloadGroups = computed(() => {
   return [...byFormat.entries()]
     .sort(
       ([formatA], [formatB]) =>
-        (formatOrder.indexOf(formatA) === -1 ? 99 : formatOrder.indexOf(formatA)) -
-        (formatOrder.indexOf(formatB) === -1 ? 99 : formatOrder.indexOf(formatB)),
+        (formatOrder.indexOf(formatA) === -1
+          ? 99
+          : formatOrder.indexOf(formatA)) -
+        (formatOrder.indexOf(formatB) === -1
+          ? 99
+          : formatOrder.indexOf(formatB)),
     )
     .map(([format, themes]) => ({
       format,
@@ -492,7 +478,9 @@ async function loadDocumentationFile(
 ) {
   const response = await fetch(download.href);
   if (!response.ok) {
-    throw new Error(`Unable to load ${download.fileName} (${response.status}).`);
+    throw new Error(
+      `Unable to load ${download.fileName} (${response.status}).`,
+    );
   }
   const contents = await response.text();
   if (downloadFormat(download) !== "md") {
@@ -535,9 +523,13 @@ async function openDocumentationFile(
 ) {
   try {
     const contents = await loadDocumentationFile(download);
-    const dependencyWorkspace = ["cflow", "cflw"].includes(downloadFormat(download))
-        ? documentationDownloads.find(item => item.fileName === "flow-runner-protocol-tests.cwsk")
-        : undefined;
+    const dependencyWorkspace = ["cflow", "cflw"].includes(
+      downloadFormat(download),
+    )
+      ? documentationDownloads.find(
+          (item) => item.fileName === "flow-runner-protocol-tests.cwsk",
+        )
+      : undefined;
     emit("open-documentation-file", {
       fileName: download.fileName,
       contents,
@@ -577,6 +569,10 @@ function searchableText(
       ...(section.code || []).flatMap((snippet) => [
         snippet.language,
         snippet.content,
+      ]),
+      ...(section.images || []).flatMap((image) => [
+        image.alt,
+        image.caption || "",
       ]),
       section.callout?.title || "",
       section.callout?.content || "",
@@ -623,21 +619,20 @@ const activePage = computed(
 
 const activeArtwork = computed(() => {
   if (!activePage.value?.artwork) return null;
-  const artworkText =
-    activePage.value.id === "overview"
-      ? {
-          alt: t("docs.artwork.requestAlt"),
-          caption: t("docs.artwork.requestCaption"),
-        }
-      : activePage.value.id === "responses"
-        ? {
-            alt: t("docs.artwork.responseAlt"),
-            caption: t("docs.artwork.responseCaption"),
-          }
-        : {
-            alt: t("docs.artwork.cookieAlt"),
-            caption: t("docs.artwork.cookieCaption"),
-          };
+  const artworkTextByPage: Record<string, { alt: string; caption: string }> = {
+    overview: {
+      alt: t("docs.artwork.requestAlt"),
+      caption: t("docs.artwork.requestCaption"),
+    },
+    responses: {
+      alt: t("docs.artwork.responseAlt"),
+      caption: t("docs.artwork.responseCaption"),
+    },
+  };
+  const artworkText = artworkTextByPage[activePage.value.id] ?? {
+    alt: activePage.value.artwork.alt,
+    caption: activePage.value.artwork.caption,
+  };
   return { ...activePage.value.artwork, ...artworkText };
 });
 
@@ -700,6 +695,7 @@ function pageHasSectionContent(section: DocumentationSection) {
     section.bullets?.length ||
     section.steps?.length ||
     section.code?.length ||
+    section.images?.length ||
     section.callout,
   );
 }
@@ -728,7 +724,6 @@ function pageHasSectionContent(section: DocumentationSection) {
           {{ visiblePages.length }} / {{ localizedDocumentationPages.length }}
         </span>
       </label>
-
     </header>
 
     <div class="docs-layout">
@@ -811,6 +806,18 @@ function pageHasSectionContent(section: DocumentationSection) {
               <strong>{{ section.callout.title }}</strong>
               <p>{{ section.callout.content }}</p>
             </aside>
+            <div v-if="section.images?.length" class="docs-section-figures">
+              <figure
+                v-for="image in section.images"
+                :key="image.src"
+                class="docs-figure"
+              >
+                <img :src="image.src" :alt="image.alt" loading="lazy" />
+                <figcaption v-if="image.caption">
+                  {{ image.caption }}
+                </figcaption>
+              </figure>
+            </div>
             <hr v-if="pageHasSectionContent(section)" />
           </section>
 
@@ -872,7 +879,10 @@ function pageHasSectionContent(section: DocumentationSection) {
               "
               @click="navigatePage(-1)"
             >
-              <span><PhArrowLeft :size="14" aria-hidden="true" /> {{ t("docs.previous") }}</span>
+              <span
+                ><PhArrowLeft :size="14" aria-hidden="true" />
+                {{ t("docs.previous") }}</span
+              >
               <strong>{{
                 visiblePages[
                   visiblePages.findIndex((page) => page.id === activePage.id) -
@@ -888,7 +898,10 @@ function pageHasSectionContent(section: DocumentationSection) {
               "
               @click="navigatePage(1)"
             >
-              <span>{{ t("docs.next") }} <PhArrowRight :size="14" aria-hidden="true" /></span>
+              <span
+                >{{ t("docs.next") }}
+                <PhArrowRight :size="14" aria-hidden="true"
+              /></span>
               <strong>{{
                 visiblePages[
                   visiblePages.findIndex((page) => page.id === activePage.id) +
