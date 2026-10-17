@@ -325,6 +325,21 @@ cargo build --manifest-path src-tauri/Cargo.toml
 
 Os comandos de empacotamento do aplicativo podem ser executados pelo CLI do Tauri, conforme a configuração e as dependências instaladas para cada plataforma.
 
+## Versão do projeto
+
+A única fonte da versão atual é o campo `version` do [package.json](./package.json).
+Altere esse campo e execute `pnpm sync:version`, ou use `npm version patch --no-git-tag-version`
+(também aceita `minor`, `major` ou uma versão explícita).
+
+O Tauri lê a versão diretamente desse arquivo. O Vite injeta o mesmo valor no About e no
+User-Agent desktop. `pnpm sync:version` sincroniza a versão do pacote Rust e os indicadores
+atuais do README; essa sincronização também ocorre ao iniciar o Vite, executar um build ou
+usar `pnpm tauri`. O Cargo atualiza seu lockfile gerado na próxima compilação.
+Antes de compilar somente com Cargo, execute `pnpm sync:version`.
+
+Os workflows de release e Homebrew já leem o `package.json`. As notas de lançamento e os
+títulos de versões anteriores são históricos: não são reescritos ao subir a versão.
+
 ## Documentação
 
 A documentação incorporada à aplicação detalha requests, respostas, autenticação, headers e cookies, ambientes, workspaces, flows, histórico, arquivos, snippets, preferências, segurança e solução de problemas. A árvore de código-fonte também está em [docs/source-tree.md](docs/source-tree.md).
@@ -338,6 +353,86 @@ node --test scripts/documentation-examples.test.mjs
 ```
 
 **Carteiro → Documentação** abre uma aba única com prefixo **DOC**, título **Documentação** e sem renomeação. Acionar novamente seleciona a aba existente; **Notas da versão** reutiliza a mesma aba no tópico de versões. A aba pode ser fechada e não participa de exportação de requisições ou salvamento na Collection.
+
+## Teste do modal About (web e desktop)
+
+Instale as dependências e o navegador de teste:
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+```
+
+No Linux/CI, caso faltem bibliotecas do Chromium, use
+`pnpm exec playwright install --with-deps chromium`.
+
+Execute o mesmo cenário nas duas versões:
+
+```bash
+pnpm test:about
+```
+
+Cada execução, em cada versão, sorteia independentemente:
+
+- **Abertura:** 50% pelo atalho padrão (`Cmd+Shift+F2` no macOS, `Ctrl+Shift+F2`
+  no Windows/Linux); 50% clicando no menu **Carteiro do App Header** e depois em
+  **Sobre o Carteiro**. Este teste não usa o clique no menu nativo do sistema.
+- **Fechamento:** 1/3 pelo **X**, 1/3 pelo botão **Close**, 1/3 pelo **backdrop**.
+
+Além das rodadas sorteadas, cada versão executa uma verificação obrigatória:
+abre o About pelo menu do App Header e fecha pelo botão **Close do rodapé**.
+Essa verificação adicional ocorre também ao usar `--open` ou `--close`.
+
+O teste confirma que o About estava fechado, verifica o diálogo visível e seu título
+depois da abertura e verifica seu desaparecimento depois do fechamento. Uma falha
+encerra o comando com código diferente de zero. Os caminhos sorteados são impressos.
+O navegador e a instância desktop iniciados pelo teste são encerrados ao terminar,
+inclusive em caso de falha; não é necessário iniciar servidores manualmente.
+
+Para repetir ou reproduzir um caminho específico:
+
+```bash
+pnpm test:about --target=web --runs=10
+pnpm test:about --target=desktop --open=menu --close=backdrop
+pnpm test:about --open=shortcut --close=x
+```
+
+`--target` aceita `both` (padrão), `web` ou `desktop`; `--close` aceita `x`, `close`
+ou `backdrop`. Sem opções forçadas, o sorteio não garante que todos os caminhos
+ocorram em uma amostra pequena.
+
+### Requisitos do desktop
+
+- **Todos:** pré-requisitos de build do Tauri e sessão gráfica disponível. O teste
+  gera um binário debug com o frontend compilado (`tauri build --debug --no-bundle`).
+  Para reutilizar um binário já compilado, defina `CARTEIRO_DESKTOP_BINARY` com seu
+  caminho. Não use um binário de `tauri dev` que dependa de servidor externo.
+  Mantenha o atalho padrão do About no perfil desktop.
+- **macOS:** permita Acessibilidade para o terminal/IDE em **Ajustes do Sistema →
+  Privacidade e Segurança → Acessibilidade**. O teste usa AppleScript e a árvore de
+  acessibilidade da janela, identificando a instância pelo PID.
+- **Windows:** instale `tauri-driver` (`cargo install tauri-driver --locked`) e
+  `msedgedriver` compatível com a versão instalada do WebView2; disponibilize ambos
+  no `PATH`.
+- **Linux:** instale `tauri-driver` (`cargo install tauri-driver --locked`) e o
+  `WebKitWebDriver` correspondente ao WebKitGTK do Tauri (Ubuntu/Debian:
+  `sudo apt install webkit2gtk-driver`). Em CI sem monitor, use
+  `xvfb-run pnpm test:about`.
+
+No Windows/Linux, `TAURI_DRIVER` e `TAURI_NATIVE_DRIVER` permitem especificar os
+caminhos dos executáveis fora do `PATH`. O teste usa WebDriver para cliques e teclas
+reais, sem invocar diretamente a função que abre o modal.
+
+Para validar o sorteio e a sequência de verificações sem abrir a interface:
+
+```bash
+node --test scripts/about-test/paths.test.mjs scripts/about-test/macos.test.mjs
+```
+
+No macOS, o teste aguarda o fim do loading antes de interagir. Referências de
+acessibilidade removidas durante uma leitura (`-1728`) geram aviso e nova tentativa
+até o timeout; nunca são consideradas confirmação de fechamento. Erros de permissão
+ou sintaxe continuam interrompendo o teste.
 
 ## Contribuição
 

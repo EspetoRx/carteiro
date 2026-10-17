@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "node scripts/sync-version.mjs && tauri",
+    "sync:version": "node scripts/sync-version.mjs",
+    "version": "node scripts/sync-version.mjs",
+    "test:desktop:about": "node scripts/about-menu.desktop.mjs",
+    "test:about": "node scripts/about.test.mjs"
   },
   "dependencies": {
     "@guolao/vue-monaco-editor": "^1.6.0",
@@ -24,6 +28,7 @@
   "devDependencies": {
     "@tauri-apps/cli": "^2",
     "@vitejs/plugin-vue": "^5.2.1",
+    "playwright": "^1.56.0",
     "vite": "^6.0.3"
   }
 }

@@ -1,0 +1,127 @@
+import { access } from "node:fs/promises";
+import { createServer } from "node:net";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { chromium } from "playwright";
+import { createServer as createViteServer } from "vite";
+import { backdropPoint, choosePaths, exerciseAbout, run, selectors } from "./about-test/shared.mjs";
+import { createMacDesktop } from "./about-test/macos.mjs";
+import { createDesktopDriver } from "./about-test/webdriver.mjs";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const options = { target: "both", runs: 1 };
+const allowed = {
+  target: ["both", "web", "desktop"],
+  open: ["shortcut", "menu"],
+  close: ["x", "close", "backdrop"],
+};
+
+for (const arg of process.argv.slice(2)) {
+  const match = /^--(target|open|close|runs)=(.+)$/.exec(arg);
+  if (!match) throw new Error(`Unknown argument: ${arg}. Use --target=both|web|desktop, --open=menu|shortcut, --close=x|close|backdrop, --runs=N.`);
+  const [, key, value] = match;
+  if (key === "runs") {
+    if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) {
+      throw new Error("--runs must be a positive safe integer.");
+    }
+    options.runs = Number(value);
+  } else {
+    if (!allowed[key].includes(value)) throw new Error(`Invalid --${key}: ${value}`);
+    options[key] = value;
+  }
+}
+
+async function freePort() {
+  const server = createServer();
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const { port } = server.address();
+  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  return port;
+}
+
+async function createWeb() {
+  const vite = await createViteServer({
+    root,
+    server: { host: "127.0.0.1", port: await freePort(), open: false },
+  });
+  let browser;
+  try {
+    await vite.listen();
+    browser = await chromium.launch();
+    const page = await browser.newPage();
+    await page.goto(vite.resolvedUrls.local[0]);
+    await page.locator(selectors.menu).waitFor({ state: "visible" });
+    await page.locator(".app-loading-backdrop").waitFor({ state: "hidden" });
+    return {
+      async click(name) {
+        await page.locator(selectors[name]).click(
+          name === "backdrop" ? { position: backdropPoint } : {},
+        );
+      },
+      async shortcut() {
+        await page.keyboard.press(process.platform === "darwin" ? "Meta+Shift+F2" : "Control+Shift+F2");
+      },
+      async assertOpen() {
+        const dialog = page.getByRole("dialog", { name: "About Carteiro", exact: true });
+        await dialog.waitFor({ state: "visible" });
+        await dialog.getByRole("heading", { name: "About Carteiro", exact: true }).waitFor();
+      },
+      async assertClosed() {
+        await page.locator(selectors.dialog).waitFor({ state: "detached" });
+      },
+      async dispose() {
+        try { await browser.close(); }
+        finally { await vite.close(); }
+      },
+    };
+  } catch (error) {
+    try { await browser?.close(); }
+    finally { await vite.close(); }
+    throw error;
+  }
+}
+
+async function createDesktop() {
+  if (!["darwin", "linux", "win32"].includes(process.platform)) {
+    throw new Error(`Unsupported desktop platform: ${process.platform}`);
+  }
+  let binary = process.env.CARTEIRO_DESKTOP_BINARY;
+  if (!binary) {
+    await run(process.execPath, [
+      path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
+      "build", "--debug", "--no-bundle",
+    ], { cwd: root });
+    binary = path.join(
+      root, "src-tauri", "target", "debug",
+      process.platform === "win32" ? "carteiro.exe" : "carteiro",
+    );
+  }
+  binary = path.resolve(binary);
+  await access(binary);
+  if (process.platform === "darwin") return createMacDesktop(binary);
+  const driverPort = await freePort();
+  let nativePort = await freePort();
+  while (nativePort === driverPort) nativePort = await freePort();
+  return createDesktopDriver(binary, driverPort, nativePort);
+}
+
+for (const target of options.target === "both" ? ["web", "desktop"] : [options.target]) {
+  console.log(`\n[${target}] Starting About modal test on ${process.platform}`);
+  const adapter = await (target === "web" ? createWeb() : createDesktop());
+  try {
+    for (let i = 1; i <= options.runs; i++) {
+      const paths = choosePaths(options);
+      console.log(`[${target}] Run ${i}/${options.runs}: open=${paths.open}, close=${paths.close}`);
+      await exerciseAbout(adapter, paths);
+      console.log(`[${target}] PASS: About opened and closed (${paths.open} / ${paths.close}).`);
+    }
+    console.log(`[${target}] Required footer Close check: open=menu, close=close`);
+    await exerciseAbout(adapter, { open: "menu", close: "close" });
+    console.log(`[${target}] PASS: About closed using the footer Close button.`);
+  } finally {
+    await adapter.dispose();
+  }
+}

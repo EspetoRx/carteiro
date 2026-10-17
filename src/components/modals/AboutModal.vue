@@ -1,6 +1,9 @@
 <!-- src/components/modals/AboutModal.vue -->
 <script setup lang="ts">
 import BaseModal from "./BaseModal.vue";
+import { PhX } from "@phosphor-icons/vue";
+
+const appVersion = __APP_VERSION__;
 
 defineProps<{
   isOpen: boolean;
@@ -19,16 +22,29 @@ defineEmits<{
     dialog-class="about-dialog"
     @close="$emit('close')"
   >
-    <img class="about-logo" src="../../assets/carteiro.png" alt="Carteiro" />
-    <h1>Carteiro</h1>
-    <span class="about-version">Version 1.3.0</span>
+    <template #header="{ titleId }">
+      <header class="save-choice-header">
+        <h3 :id="titleId" class="about-title" aria-label="About Carteiro">
+          About
+          <span class="about-wordmark">Carteiro</span>
+        </h3>
+      </header>
+    </template>
+    <div class="about-brand">
+      <img class="about-logo" src="../../assets/carteiro.png" alt="" />
+      <h1>
+        <span class="about-wordmark">Carteiro</span>
+      </h1>
+    </div>
+    <span class="about-version">Version {{ appVersion }}</span>
     <p>
       A desktop and web HTTP client for sending requests, managing environments, and
       automating API checks with scripts.
     </p>
     <template #actions>
       <button class="about-action" type="button" @click="$emit('close')">
-        Close
+        <PhX :size="16" aria-hidden="true" />
+        <span>Close</span>
       </button>
     </template>
   </BaseModal>

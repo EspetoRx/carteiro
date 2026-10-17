@@ -766,17 +766,54 @@ body {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
 }
 
+.about-dialog .save-choice-header {
+  align-self: stretch;
+  padding-left: 0;
+  padding-right: 32px;
+  text-align: left;
+}
+
+.about-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-title .about-wordmark {
+  font-size: 24px;
+}
+
+.about-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  margin: 8px 0 8px;
+}
+
 .about-logo {
-  width: 72px;
-  height: 72px;
+  width: 90px;
+  height: 90px;
   border-radius: 8px;
   object-fit: cover;
 }
 
 .about-dialog h1 {
-  margin: 16px 0 4px;
+  min-width: 0;
+  margin: 0;
   font-size: 22px;
   font-weight: 600;
+  line-height: 1.2;
+}
+
+.about-wordmark {
+  display: block;
+  font-family: "Pacifico", cursive;
+  font-size: 40px;
+  font-weight: 400;
+  color: var(--text-main);
 }
 
 .about-version {
@@ -811,13 +848,19 @@ body {
 }
 
 .about-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 92px;
   border: 1px solid var(--accent-hover);
   border-radius: 4px;
   background: var(--accent-color);
   color: var(--text-on-accent);
   cursor: pointer;
-  font-size: 13px;
+  font-family: "Pacifico", cursive;
+  font-weight: 400;
+  font-size: 16px;
   padding: 7px 14px;
 }
 

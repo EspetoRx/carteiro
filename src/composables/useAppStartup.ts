@@ -20,7 +20,17 @@ export function useAppStartup(options: {
   const { syncNativeShortcuts } = useShortcuts();
   let unlistenNativeMenu: UnlistenFn | undefined;
 
-  function handleLinuxMenuShortcut(event: KeyboardEvent) {
+  function handleMenuShortcut(event: KeyboardEvent) {
+    if (!isDesktop) {
+      if (
+        !event.repeat &&
+        matchesShortcut(getShortcutBinding("about-carteiro"), event)
+      ) {
+        event.preventDefault();
+        options.nativeMenuActions["native-menu:about-carteiro"]();
+      }
+      return;
+    }
     if (
       !navigator.platform.toLowerCase().includes("linux") ||
       !event.ctrlKey ||
@@ -63,7 +73,7 @@ export function useAppStartup(options: {
 
     try {
       loadingProgress.value = 30;
-      window.addEventListener("keydown", handleLinuxMenuShortcut);
+      window.addEventListener("keydown", handleMenuShortcut);
       window.addEventListener("resize", options.onResize);
       options.onResize();
       loadingProgress.value = 50;
@@ -120,7 +130,7 @@ export function useAppStartup(options: {
   });
 
   onUnmounted(() => {
-    window.removeEventListener("keydown", handleLinuxMenuShortcut);
+    window.removeEventListener("keydown", handleMenuShortcut);
     window.removeEventListener("resize", options.onResize);
     unlistenNativeMenu?.();
   });
