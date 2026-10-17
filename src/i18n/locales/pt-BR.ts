@@ -14,6 +14,7 @@ const ptBR: Record<MessageKey, string> = {
   "app.documentation": "Documentação",
   "app.releaseNotes": "Notas da versão",
   "app.settings": "Configurações",
+  "app.loading": "Carregando aplicação…",
   "app.quit": "Sair do Carteiro",
   "settings.title": "Configurações gerais",
   "settings.subtitle": "Preferências aplicadas a toda a aplicação",

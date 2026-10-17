@@ -14,6 +14,7 @@ const fr: Record<MessageKey, string> = {
   "app.documentation": "Documentation",
   "app.releaseNotes": "Notes de version",
   "app.settings": "Paramètres",
+  "app.loading": "Chargement de l’application…",
   "app.quit": "Quitter Carteiro",
   "settings.title": "Paramètres généraux",
   "settings.subtitle": "Préférences appliquées à toute l’application",

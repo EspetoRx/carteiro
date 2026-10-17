@@ -13,6 +13,7 @@ const en = {
   "app.documentation": "Documentation",
   "app.releaseNotes": "Release Notes",
   "app.settings": "Settings",
+  "app.loading": "Loading application…",
   "app.quit": "Quit Carteiro",
   "settings.title": "General Settings",
   "settings.subtitle": "Preferences applied to the whole application",

@@ -1,15 +1,11 @@
+<!-- Terminal Panel Component 
+  src/components/layout/TerminalPanel.vue
+-->
 <script setup lang="ts">
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
-import {
-  computed,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
 import {
   PhCpu,
@@ -72,7 +68,10 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   (event: "toggle"): void;
-  (event: "select-view", view: "terminal" | "performance" | "console" | "git-output"): void;
+  (
+    event: "select-view",
+    view: "terminal" | "performance" | "console" | "git-output",
+  ): void;
   (event: "clear-console"): void;
   (event: "clear-git-output"): void;
   (event: "update-git-log-level", level: GitLogLevel): void;
@@ -118,13 +117,24 @@ const filteredConsoleEntries = computed(() => {
   );
 });
 const filteredGitEntries = computed(() => {
-  const terms = gitFilter.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const terms = gitFilter.value
+    .trim()
+    .toLocaleLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
   if (props.gitLogLevel === "off") return [];
-  const levels: Exclude<GitLogLevel, "off">[] = ["trace", "debug", "info", "warn", "error"];
+  const levels: Exclude<GitLogLevel, "off">[] = [
+    "trace",
+    "debug",
+    "info",
+    "warn",
+    "error",
+  ];
   const minimumLevel = levels.indexOf(props.gitLogLevel);
   return props.gitEntries.filter((entry) => {
     if (levels.indexOf(entry.level) < minimumLevel) return false;
-    const searchable = `${entry.level} ${entry.command} ${entry.message}`.toLocaleLowerCase();
+    const searchable =
+      `${entry.level} ${entry.command} ${entry.message}`.toLocaleLowerCase();
     return terms.every((term) => searchable.includes(term));
   });
 });
@@ -137,7 +147,8 @@ watch(
     isGitAutoScrollEnabled.value,
   ],
   async () => {
-    if (!isGitAutoScrollEnabled.value || props.activeView !== "git-output") return;
+    if (!isGitAutoScrollEnabled.value || props.activeView !== "git-output")
+      return;
     await nextTick();
     const output = gitOutputViewport.value;
     if (output) output.scrollTop = output.scrollHeight;
@@ -642,10 +653,7 @@ onUnmounted(() => {
       v-show="displayActiveView === 'terminal'"
     >
       <div class="terminal-panel__sessions-toolbar">
-        <div
-          v-if="sessions.length"
-          class="terminal-panel__sessions-nav"
-        >
+        <div v-if="sessions.length" class="terminal-panel__sessions-nav">
           <button
             v-if="hasSessionOverflow"
             type="button"
@@ -822,7 +830,10 @@ onUnmounted(() => {
       :aria-label="t('devTools.console')"
     >
       <div class="terminal-panel__console-toolbar">
-        <label v-if="isConsoleFilterOpen" class="terminal-panel__console-filter">
+        <label
+          v-if="isConsoleFilterOpen"
+          class="terminal-panel__console-filter"
+        >
           <input
             v-model="consoleFilter"
             type="search"
@@ -901,7 +912,12 @@ onUnmounted(() => {
           <select
             :value="gitLogLevel"
             :aria-label="t('devTools.gitLogLevel')"
-            @change="emit('update-git-log-level', ($event.target as HTMLSelectElement).value as GitLogLevel)"
+            @change="
+              emit(
+                'update-git-log-level',
+                ($event.target as HTMLSelectElement).value as GitLogLevel,
+              )
+            "
           >
             <option value="trace">{{ t("devTools.logLevel.trace") }}</option>
             <option value="debug">{{ t("devTools.logLevel.debug") }}</option>
@@ -916,8 +932,16 @@ onUnmounted(() => {
             type="button"
             class="terminal-panel__action"
             :class="{ 'is-active': isGitAutoScrollEnabled }"
-            :title="isGitAutoScrollEnabled ? t('devTools.disableAutoScroll') : t('devTools.enableAutoScroll')"
-            :aria-label="isGitAutoScrollEnabled ? t('devTools.disableAutoScroll') : t('devTools.enableAutoScroll')"
+            :title="
+              isGitAutoScrollEnabled
+                ? t('devTools.disableAutoScroll')
+                : t('devTools.enableAutoScroll')
+            "
+            :aria-label="
+              isGitAutoScrollEnabled
+                ? t('devTools.disableAutoScroll')
+                : t('devTools.enableAutoScroll')
+            "
             :aria-pressed="isGitAutoScrollEnabled"
             @click="isGitAutoScrollEnabled = !isGitAutoScrollEnabled"
           >
@@ -935,8 +959,15 @@ onUnmounted(() => {
           </button>
         </div>
       </div>
-      <div ref="gitOutputViewport" class="terminal-panel__console-output" aria-live="polite">
-        <p v-if="!filteredGitEntries.length" class="terminal-panel__console-empty">
+      <div
+        ref="gitOutputViewport"
+        class="terminal-panel__console-output"
+        aria-live="polite"
+      >
+        <p
+          v-if="!filteredGitEntries.length"
+          class="terminal-panel__console-empty"
+        >
           {{
             gitLogLevel === "off"
               ? t("devTools.gitOutputOff")
@@ -953,7 +984,9 @@ onUnmounted(() => {
           <time :datetime="new Date(entry.timestamp).toISOString()">
             {{ new Date(entry.timestamp).toLocaleTimeString() }}
           </time>
-          <strong :class="`terminal-panel__git-level--${entry.level}`">{{ entry.level.toUpperCase() }} · {{ entry.command }}</strong>
+          <strong :class="`terminal-panel__git-level--${entry.level}`"
+            >{{ entry.level.toUpperCase() }} · {{ entry.command }}</strong
+          >
           <pre>{{ entry.message }}</pre>
         </article>
       </div>

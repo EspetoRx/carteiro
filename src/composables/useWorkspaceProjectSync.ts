@@ -1,3 +1,12 @@
+/**
+ * Composable for synchronizing workspace projects.
+ *
+ * @param workspaces - A reactive reference to the list of workspaces.
+ * @param onWorkspaceLoaded - Callback invoked when a workspace is successfully loaded.
+ * @returns A function to stop watching the workspaces.
+ *
+ * src/composables/useWorkspaceProjectSync.ts
+ */
 import { watch, type Ref } from "vue";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Workspace } from "../types/sidebar";
@@ -18,7 +27,11 @@ export function useWorkspaceProjectSync(
   const assigningRoots = new Set<string>();
 
   function ensureWorkspaceDirectory(workspace: Workspace) {
-    if (!isTauri() || workspace.projectPath || assigningRoots.has(workspace.id)) {
+    if (
+      !isTauri() ||
+      workspace.projectPath ||
+      assigningRoots.has(workspace.id)
+    ) {
       return;
     }
     assigningRoots.add(workspace.id);
@@ -98,7 +111,8 @@ export function useWorkspaceProjectSync(
             continue;
           }
         }
-        if (loading.has(workspace.id) || loadFailures.has(workspace.id)) continue;
+        if (loading.has(workspace.id) || loadFailures.has(workspace.id))
+          continue;
         const existingTimer = timers.get(workspace.id);
         if (existingTimer) clearTimeout(existingTimer);
         timers.set(

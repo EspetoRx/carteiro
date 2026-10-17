@@ -14,6 +14,7 @@ const ja: Record<MessageKey, string> = {
   "app.documentation": "ドキュメント",
   "app.releaseNotes": "リリースノート",
   "app.settings": "設定",
+  "app.loading": "アプリケーションを読み込み中…",
   "app.quit": "Carteiro を終了",
   "settings.title": "一般設定",
   "settings.subtitle": "アプリケーション全体に適用される設定",

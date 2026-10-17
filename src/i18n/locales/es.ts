@@ -14,6 +14,7 @@ const es: Record<MessageKey, string> = {
   "app.documentation": "Documentación",
   "app.releaseNotes": "Notas de la versión",
   "app.settings": "Configuración",
+  "app.loading": "Cargando aplicación…",
   "app.quit": "Salir de Carteiro",
   "settings.title": "Configuración general",
   "settings.subtitle": "Preferencias aplicadas a toda la aplicación",

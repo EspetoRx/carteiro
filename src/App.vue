@@ -3,7 +3,7 @@
 import RequestBar from "./components/requests/RequestBar.vue";
 import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
 import EmptyStateView from "./components/common/EmptyStateView.vue";
-
+import AppLoadingScreen from "./components/common/AppLoadingScreen.vue";
 import WorkspaceCreateModal from "./components/modals/WorkspaceCreateModal.vue";
 import GitCloneModal from "./components/modals/GitCloneModal.vue";
 import WorkspaceImportRenameModal from "./components/modals/WorkspaceImportRenameModal.vue";
@@ -17,6 +17,63 @@ import EnvironmentModals from "./components/modals/EnvironmentModals.vue";
 import CreateRequestModal from "./components/modals/CreateRequestModal.vue";
 import AboutModal from "./components/modals/AboutModal.vue";
 import CookieManagerModal from "./components/modals/CookieManagerModal.vue";
+import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
+import { useI18n, type Locale } from "./i18n";
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from "vue";
+import {
+  getShortcutBinding,
+  matchesShortcut,
+  shortcutDefinitions,
+  useShortcuts,
+} from "./utils/shortcuts";
+
+import { useAppState } from "./composables/useAppState";
+import { useEnvironments } from "./composables/useEnvironments";
+import { useEnvironmentActions } from "./composables/useEnvironmentActions";
+import { useFlowActions } from "./composables/useFlowActions";
+import FlowDeleteModal from "./components/modals/FlowDeleteModal.vue";
+import { useWorkspaceActions } from "./composables/useWorkspaceActions";
+import { useSystemMetrics } from "./composables/useSystemMetrics";
+import { isDesktopRuntime } from "./utils/httpTransport";
+import { readTextFile } from "./utils/fileSystem";
+import { useAppTheme } from "./composables/useAppTheme";
+import AlertModal from "./components/modals/AlertModal.vue";
+import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
+import PasteRequestModal from "./components/modals/PasteRequestModal.vue";
+import FileSessionRecoveryModal from "./components/modals/FileSessionRecoveryModal.vue";
+import type { ParsedRequestCode } from "./utils/requestCodeParser";
+import { getEffectiveHeaders } from "./utils/codeGenerators";
+import {
+  completeFileSessionRecovery,
+  forgetPersistedFileSession,
+  pendingFileSessionRecoveries,
+  registerFileSession,
+  totalOpenFileSizeBytes,
+  unregisterFileSessionsByOwner,
+  type PersistedFileSession,
+} from "./composables/useFileSessions";
+import { registerWorkspaceFileSession } from "./composables/useWorkspaceFileSession";
+import { registerEnvironmentFileSession } from "./composables/useEnvironmentActions";
+import { registerFlowFileSession } from "./composables/useFlowFileHandler";
+import { useWorkspaceProjectSync } from "./composables/useWorkspaceProjectSync";
+import { useResizablePanels } from "./composables/useResizablePanels";
+import {
+  loadWorkspaceProject,
+  syncWorkspaceProject,
+} from "./utils/workspaceProject";
+import type { Flow } from "./types/flow";
+import type { Environment, Workspace } from "./types/sidebar";
+import type { Tab } from "./types/tab";
+
 const RequestPanel = defineAsyncComponent(
   () => import("./components/requests/RequestPanel.vue"),
 );
@@ -83,63 +140,6 @@ const EventStreamPanel = defineAsyncComponent(
 const DocumentationView = defineAsyncComponent(
   () => import("./components/layout/DocumentationView.vue"),
 );
-
-import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { invoke } from "@tauri-apps/api/core";
-import { useI18n, type Locale } from "./i18n";
-import {
-  computed,
-  defineAsyncComponent,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from "vue";
-import {
-  getShortcutBinding,
-  matchesShortcut,
-  shortcutDefinitions,
-  useShortcuts,
-} from "./utils/shortcuts";
-
-import { useAppState } from "./composables/useAppState";
-import { useEnvironments } from "./composables/useEnvironments";
-import { useEnvironmentActions } from "./composables/useEnvironmentActions";
-import { useFlowActions } from "./composables/useFlowActions";
-import FlowDeleteModal from "./components/modals/FlowDeleteModal.vue";
-import { useWorkspaceActions } from "./composables/useWorkspaceActions";
-import { useSystemMetrics } from "./composables/useSystemMetrics";
-import { isDesktopRuntime } from "./utils/httpTransport";
-import { readTextFile } from "./utils/fileSystem";
-import { useAppTheme } from "./composables/useAppTheme";
-import AlertModal from "./components/modals/AlertModal.vue";
-import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
-import PasteRequestModal from "./components/modals/PasteRequestModal.vue";
-import FileSessionRecoveryModal from "./components/modals/FileSessionRecoveryModal.vue";
-import type { ParsedRequestCode } from "./utils/requestCodeParser";
-import { getEffectiveHeaders } from "./utils/codeGenerators";
-import {
-  completeFileSessionRecovery,
-  forgetPersistedFileSession,
-  pendingFileSessionRecoveries,
-  registerFileSession,
-  totalOpenFileSizeBytes,
-  unregisterFileSessionsByOwner,
-  type PersistedFileSession,
-} from "./composables/useFileSessions";
-import { registerWorkspaceFileSession } from "./composables/useWorkspaceFileSession";
-import { registerEnvironmentFileSession } from "./composables/useEnvironmentActions";
-import { registerFlowFileSession } from "./composables/useFlowFileHandler";
-import { useWorkspaceProjectSync } from "./composables/useWorkspaceProjectSync";
-import { useResizablePanels } from "./composables/useResizablePanels";
-import {
-  loadWorkspaceProject,
-  syncWorkspaceProject,
-} from "./utils/workspaceProject";
-import type { Flow } from "./types/flow";
-import type { Environment, Workspace } from "./types/sidebar";
-import type { Tab } from "./types/tab";
 
 const {
   tabs,
@@ -276,7 +276,10 @@ function uniqueWorkspaceName(name: string) {
   return candidate;
 }
 
-async function handleGitRepositoryCloned(payload: { path: string; name: string }) {
+async function handleGitRepositoryCloned(payload: {
+  path: string;
+  name: string;
+}) {
   try {
     const files = await invoke<Array<{ path: string; isDirectory: boolean }>>(
       "git_workspace_list_files",
@@ -289,7 +292,11 @@ async function handleGitRepositoryCloned(payload: { path: string; name: string }
     if (hasManifest) {
       try {
         const importedWorkspace = await loadWorkspaceProject(payload.path);
-        if (workspaces.value.some((workspace) => workspace.id === importedWorkspace.id)) {
+        if (
+          workspaces.value.some(
+            (workspace) => workspace.id === importedWorkspace.id,
+          )
+        ) {
           const originalWorkspaceId = importedWorkspace.id;
           const clonedWorkspaceId = `ws-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
           await invoke("git_workspace_rebind_project", {
@@ -303,27 +310,41 @@ async function handleGitRepositoryCloned(payload: { path: string; name: string }
         await refreshActiveWorkspaceGitStatus();
         return;
       } catch (error) {
-        console.error("Unable to load the cloned Carteiro workspace manifest.", error);
+        console.error(
+          "Unable to load the cloned Carteiro workspace manifest.",
+          error,
+        );
         const workspaceName = uniqueWorkspaceName(payload.name);
         if (!handleCreateWorkspace(workspaceName)) {
-          throw new Error("Unable to create a workspace for the cloned repository.");
+          throw new Error(
+            "Unable to create a workspace for the cloned repository.",
+          );
         }
-        const workspace = workspaces.value.find((item) => item.id === activeWorkspaceId.value);
-        if (!workspace) throw new Error("The new workspace could not be found.");
+        const workspace = workspaces.value.find(
+          (item) => item.id === activeWorkspaceId.value,
+        );
+        if (!workspace)
+          throw new Error("The new workspace could not be found.");
         workspace.projectPath = payload.path;
         workspace.projectPathSelected = true;
         workspace.projectInitialized = true;
         await refreshActiveWorkspaceGitStatus();
-        alert(`The repository was cloned and remains available in Git, but Carteiro could not safely load or link its workspace.cwsk: ${String(error)}`);
+        alert(
+          `The repository was cloned and remains available in Git, but Carteiro could not safely load or link its workspace.cwsk: ${String(error)}`,
+        );
         return;
       }
     }
 
     const workspaceName = uniqueWorkspaceName(payload.name);
     if (!handleCreateWorkspace(workspaceName)) {
-      throw new Error("Unable to create a workspace for the cloned repository.");
+      throw new Error(
+        "Unable to create a workspace for the cloned repository.",
+      );
     }
-    const workspace = workspaces.value.find((item) => item.id === activeWorkspaceId.value);
+    const workspace = workspaces.value.find(
+      (item) => item.id === activeWorkspaceId.value,
+    );
     if (!workspace) throw new Error("The new workspace could not be found.");
     workspace.projectPath = payload.path;
     workspace.projectPathSelected = true;
@@ -332,13 +353,23 @@ async function handleGitRepositoryCloned(payload: { path: string; name: string }
       await syncWorkspaceProject(workspace);
       workspace.projectInitialized = true;
     } catch (error) {
-      console.error("The cloned repository is connected, but project files could not be initialized.", error);
-      alert(`The repository was cloned and connected, but Carteiro could not initialize its workspace files: ${String(error)}`);
+      console.error(
+        "The cloned repository is connected, but project files could not be initialized.",
+        error,
+      );
+      alert(
+        `The repository was cloned and connected, but Carteiro could not initialize its workspace files: ${String(error)}`,
+      );
     }
     await refreshActiveWorkspaceGitStatus();
   } catch (error) {
-    console.error("Unable to create a workspace from the cloned Git repository.", error);
-    alert(`The repository was cloned, but Carteiro could not connect it to a workspace: ${String(error)}`);
+    console.error(
+      "Unable to create a workspace from the cloned Git repository.",
+      error,
+    );
+    alert(
+      `The repository was cloned, but Carteiro could not connect it to a workspace: ${String(error)}`,
+    );
   }
 }
 
@@ -363,27 +394,40 @@ function openGitFile(payload: {
   const match = fileName.match(/^(.*)\.(creq|cflow|cenv)$/i);
   if (match) {
     const [, fileToken, extension] = match;
-    const workspace = workspaces.value.find((item) => item.id === payload.workspaceId);
+    const workspace = workspaces.value.find(
+      (item) => item.id === payload.workspaceId,
+    );
     if (!workspace) {
-      console.error(`Cannot open ${payload.path}: its workspace is no longer available.`);
+      console.error(
+        `Cannot open ${payload.path}: its workspace is no longer available.`,
+      );
       return;
     }
-    const pathToken = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, "_") || "item";
+    const pathToken = (value: string) =>
+      value.replace(/[^a-zA-Z0-9_-]/g, "_") || "item";
     activeWorkspaceId.value = workspace.id;
 
     if (extension.toLowerCase() === "creq") {
-      const request = workspace.requests.find((item) => pathToken(item.id) === fileToken);
+      const request = workspace.requests.find(
+        (item) => pathToken(item.id) === fileToken,
+      );
       if (!request) {
-        console.error(`Cannot find the workspace request associated with ${payload.path}.`);
+        console.error(
+          `Cannot find the workspace request associated with ${payload.path}.`,
+        );
         return;
       }
       onOpenSavedRequest(request);
       return;
     }
     if (extension.toLowerCase() === "cflow") {
-      const flow = workspace.flows?.find((item) => pathToken(item.id) === fileToken);
+      const flow = workspace.flows?.find(
+        (item) => pathToken(item.id) === fileToken,
+      );
       if (!flow) {
-        console.error(`Cannot find the workspace flow associated with ${payload.path}.`);
+        console.error(
+          `Cannot find the workspace flow associated with ${payload.path}.`,
+        );
         return;
       }
       openFlow(flow.id);
@@ -393,10 +437,14 @@ function openGitFile(payload: {
       (item) => pathToken(item.id) === fileToken,
     );
     if (!projectEnvironment) {
-      console.error(`Cannot find the workspace environment associated with ${payload.path}.`);
+      console.error(
+        `Cannot find the workspace environment associated with ${payload.path}.`,
+      );
       return;
     }
-    const environment = globalEnvironments.value.find((item) => item.id === projectEnvironment.id);
+    const environment = globalEnvironments.value.find(
+      (item) => item.id === projectEnvironment.id,
+    );
     if (environment) Object.assign(environment, projectEnvironment);
     else globalEnvironments.value.push(projectEnvironment);
     openEnvironmentVariables(projectEnvironment.id);
@@ -446,7 +494,8 @@ function renameGitFile(payload: {
     const file = tab.gitFileEditor;
     if (
       file?.workspaceId !== payload.workspaceId ||
-      (file.path !== payload.oldPath && !file.path.startsWith(`${payload.oldPath}/`))
+      (file.path !== payload.oldPath &&
+        !file.path.startsWith(`${payload.oldPath}/`))
     ) {
       continue;
     }
@@ -459,13 +508,18 @@ async function reloadWorkspaceAfterGitFileSave(payload: {
   workspaceId: string;
   path: string;
 }) {
-  const workspace = workspaces.value.find((item) => item.id === payload.workspaceId);
+  const workspace = workspaces.value.find(
+    (item) => item.id === payload.workspaceId,
+  );
   if (!workspace?.projectPath) return;
   try {
     const loadedWorkspace = await loadWorkspaceProject(workspace.projectPath);
     loadedWorkspace.id = workspace.id;
     reloadWorkspaceProject(loadedWorkspace);
-    workspaceProjectSync.markWorkspaceLoaded(workspace.id, workspace.projectPath);
+    workspaceProjectSync.markWorkspaceLoaded(
+      workspace.id,
+      workspace.projectPath,
+    );
     for (const environment of loadedWorkspace.environments) {
       const globalEnvironment = globalEnvironments.value.find(
         (item) => item.id === environment.id,
@@ -474,8 +528,13 @@ async function reloadWorkspaceAfterGitFileSave(payload: {
       else globalEnvironments.value.push(environment);
     }
   } catch (error) {
-    console.error(`Unable to reload workspace after saving ${payload.path}.`, error);
-    alert(`The file was saved, but Carteiro could not reload the workspace data: ${String(error)}`);
+    console.error(
+      `Unable to reload workspace after saving ${payload.path}.`,
+      error,
+    );
+    alert(
+      `The file was saved, but Carteiro could not reload the workspace data: ${String(error)}`,
+    );
   }
   await refreshActiveWorkspaceGitStatus();
 }
@@ -515,11 +574,18 @@ async function openDocumentationFileCopy(payload: {
         : parsed?.request
           ? [parsed.request]
           : [];
-      if (!requests.length || requests.some((request: unknown) =>
-        !request || typeof request !== "object" ||
-        !("method" in request) || typeof request.method !== "string" ||
-        !("url" in request) || typeof request.url !== "string",
-      )) {
+      if (
+        !requests.length ||
+        requests.some(
+          (request: unknown) =>
+            !request ||
+            typeof request !== "object" ||
+            !("method" in request) ||
+            typeof request.method !== "string" ||
+            !("url" in request) ||
+            typeof request.url !== "string",
+        )
+      ) {
         throw new Error("The request example does not contain valid requests.");
       }
 
@@ -591,7 +657,10 @@ async function openDocumentationFileCopy(payload: {
         !parsed.steps.every((step: unknown) => {
           if (!step || typeof step !== "object") return false;
           const candidate = step as { id?: unknown; requestId?: unknown };
-          return typeof candidate.id === "string" && typeof candidate.requestId === "string";
+          return (
+            typeof candidate.id === "string" &&
+            typeof candidate.requestId === "string"
+          );
         })
       ) {
         throw new Error("The flow example is invalid.");
@@ -602,7 +671,7 @@ async function openDocumentationFileCopy(payload: {
       if (!workspace) throw new Error("No active workspace is available.");
       const containsFlowRequests = (candidate: Workspace) =>
         parsed.steps.every((step: { requestId: string }) =>
-          candidate.requests.some(request => request.id === step.requestId),
+          candidate.requests.some((request) => request.id === step.requestId),
         );
       if (!containsFlowRequests(workspace)) {
         const existingWorkspace = workspaces.value.find(containsFlowRequests);
@@ -610,21 +679,29 @@ async function openDocumentationFileCopy(payload: {
           workspace = existingWorkspace;
           activeWorkspaceId.value = workspace.id;
         } else if (payload.dependencyWorkspaceContents) {
-          const dependencyWorkspace = JSON.parse(payload.dependencyWorkspaceContents);
-          if (!dependencyWorkspace.name ||
+          const dependencyWorkspace = JSON.parse(
+            payload.dependencyWorkspaceContents,
+          );
+          if (
+            !dependencyWorkspace.name ||
             !Array.isArray(dependencyWorkspace.requests) ||
             !Array.isArray(dependencyWorkspace.folders) ||
-            !containsFlowRequests(dependencyWorkspace)) {
+            !containsFlowRequests(dependencyWorkspace)
+          ) {
             throw new Error("The flow dependency workspace is invalid.");
           }
           const imported = await handleWorkspaceImport(dependencyWorkspace);
           if (!imported) return;
           workspace = imported;
         } else {
-          throw new Error("Import the Flow Runner protocol tests workspace before opening this flow.");
+          throw new Error(
+            "Import the Flow Runner protocol tests workspace before opening this flow.",
+          );
         }
       }
-      const existingFlow = workspace.flows?.find((flow) => flow.id === parsed.id);
+      const existingFlow = workspace.flows?.find(
+        (flow) => flow.id === parsed.id,
+      );
       if (existingFlow) {
         openFlow(existingFlow.id);
         return;
@@ -705,7 +782,10 @@ const activeFlowCode = computed(() => {
   const workspace =
     workspaces.value.find(
       (item) => item.id === (tab.workspaceId || activeWorkspaceId.value),
-    ) || workspaces.value.find((item) => item.flows?.some((flow) => flow.id === tab.flowId));
+    ) ||
+    workspaces.value.find((item) =>
+      item.flows?.some((flow) => flow.id === tab.flowId),
+    );
   const flow = workspace?.flows?.find((item) => item.id === tab.flowId);
   if (!workspace || !flow) return null;
 
@@ -732,6 +812,10 @@ const {
 
 const { themeMode, setTheme } = useAppTheme();
 const { t, locale, setLocale, nativeMenuLabels } = useI18n();
+const isAppReady = ref(!isDesktopRuntime());
+const isAppLoadingVisible = ref(isDesktopRuntime());
+const loadingProgress = ref(15);
+const loadingStatusText = computed(() => t("app.loading"));
 const {
   memoryUsage,
   cpuUsage,
@@ -839,9 +923,7 @@ watch(
   () => {
     const entries = collectNamedEntities();
     return {
-      signature: entries
-        .map((entry) => `${entry.key}:${entry.name}`)
-        .join("|"),
+      signature: entries.map((entry) => `${entry.key}:${entry.name}`).join("|"),
       importModalOpen: pendingImportRenames.value !== null,
     };
   },
@@ -1090,7 +1172,9 @@ async function restorePersistedFileSessions() {
       const fileData = JSON.parse(fileContent);
 
       if (session.kind === "request") {
-        const fileRequests: Array<Record<string, any>> = Array.isArray(fileData.requests)
+        const fileRequests: Array<Record<string, any>> = Array.isArray(
+          fileData.requests,
+        )
           ? fileData.requests
           : fileData.request
             ? [fileData.request]
@@ -1128,7 +1212,8 @@ async function restorePersistedFileSessions() {
           (item) => item.id === session.entityId,
         );
         if (!workspace) {
-          if (!session.entityId) throw new Error("Workspace identity is missing.");
+          if (!session.entityId)
+            throw new Error("Workspace identity is missing.");
           const recoveredWorkspace: Workspace = {
             ...fileData,
             id: session.entityId,
@@ -1151,18 +1236,20 @@ async function restorePersistedFileSessions() {
         if (!fileData.name || !Array.isArray(fileData.variables)) {
           throw new Error("Environment file is invalid.");
         }
-        let environment: Environment | undefined = globalEnvironments.value.find(
-          (item) => item.id === session.entityId,
-        );
+        let environment: Environment | undefined =
+          globalEnvironments.value.find((item) => item.id === session.entityId);
         if (!environment) {
-          if (!session.entityId) throw new Error("Environment identity is missing.");
+          if (!session.entityId)
+            throw new Error("Environment identity is missing.");
           environment = {
             id: session.entityId,
             name: fileData.name,
-            variables: fileData.variables.map((variable: any, index: number) => ({
-              id: variable.id || `recovered-variable-${index}`,
-              ...variable,
-            })),
+            variables: fileData.variables.map(
+              (variable: any, index: number) => ({
+                id: variable.id || `recovered-variable-${index}`,
+                ...variable,
+              }),
+            ),
           };
           globalEnvironments.value.push(environment);
         }
@@ -1232,7 +1319,8 @@ type GitOutputEntry = {
 function getStoredGitLogLevel(): GitLogLevel {
   try {
     const stored = localStorage.getItem("carteiro:git-log-level");
-    return stored && ["trace", "debug", "info", "warn", "error", "off"].includes(stored)
+    return stored &&
+      ["trace", "debug", "info", "warn", "error", "off"].includes(stored)
       ? (stored as GitLogLevel)
       : "info";
   } catch (error) {
@@ -1241,12 +1329,15 @@ function getStoredGitLogLevel(): GitLogLevel {
   }
 }
 
-const activeBottomPanel = ref<"terminal" | "performance" | "console" | "git-output">(
-  isDesktopRuntime() ? "terminal" : "console",
-);
+const activeBottomPanel = ref<
+  "terminal" | "performance" | "console" | "git-output"
+>(isDesktopRuntime() ? "terminal" : "console");
 const gitOutputEntries = ref<GitOutputEntry[]>([]);
 const gitLogLevel = ref<GitLogLevel>(getStoredGitLogLevel());
-const gitActionStatus = ref<{ message: string; state: "success" | "error" } | null>(null);
+const gitActionStatus = ref<{
+  message: string;
+  state: "success" | "error";
+} | null>(null);
 const gitHistoryRefreshKey = ref(0);
 let gitStatusTimeout: number | undefined;
 const postRequestConsoleEntries = ref<
@@ -1299,7 +1390,10 @@ function updateGitLogLevel(level: GitLogLevel) {
   }
 }
 
-function showGitActionStatus(status: { message: string; state: "success" | "error" }) {
+function showGitActionStatus(status: {
+  message: string;
+  state: "success" | "error";
+}) {
   gitActionStatus.value = status;
   gitHistoryRefreshKey.value += 1;
   if (gitStatusTimeout !== undefined) window.clearTimeout(gitStatusTimeout);
@@ -1336,10 +1430,7 @@ watch(
   (run) => {
     if (!run) return;
 
-    if (
-      run.runId &&
-      (run.status === "running" || run.status === "paused")
-    ) {
+    if (run.runId && (run.status === "running" || run.status === "paused")) {
       observedFlowRunIds.add(run.runId);
     }
     if (!run.runId || !observedFlowRunIds.has(run.runId)) return;
@@ -1467,7 +1558,9 @@ function selectEnvironment(environmentId: string) {
 
 async function deleteEnvironmentAndSyncWorkspaces(environmentId: string) {
   const linkedWorkspaces = workspaces.value.filter((workspace) =>
-    workspace.environments.some((environment) => environment.id === environmentId),
+    workspace.environments.some(
+      (environment) => environment.id === environmentId,
+    ),
   );
   for (const workspace of linkedWorkspaces) {
     workspace.environments = workspace.environments.filter(
@@ -1538,159 +1631,202 @@ watch(
 );
 
 onMounted(async () => {
-  window.addEventListener("keydown", handleLinuxMenuShortcut);
-  window.addEventListener("resize", closeSidebarOnCompactViewport);
-  closeSidebarOnCompactViewport();
-  await syncNativeShortcuts();
+  const safetyTimeout = setTimeout(() => {
+    loadingProgress.value = 100;
+    isAppReady.value = true;
+    isAppLoadingVisible.value = false;
+  }, 500);
 
   try {
-    unlistenNativeMenu = await listen<string>("native-menu", (event) => {
-      switch (event.payload) {
-        case "native-menu:new-request":
-          openCreateRequestModal();
-          break;
-        case "native-menu:paste-request":
-          isPasteRequestModalOpen.value = true;
-          break;
-        case "native-menu:close-request":
-          closeTab(activeTabId.value);
-          break;
-        case "native-menu:close-all-requests":
-          closeAllTabs();
-          break;
-        case "native-menu:open-request":
-          openRequestFile(openRequestFromFile, true);
-          break;
-        case "native-menu:save-request":
-          handleSaveRequest();
-          break;
-        case "native-menu:save-multiple-requests":
-          saveMultipleRequestsToFile(tabs.value);
-          break;
-        case "native-menu:save-to-collection":
-          handleSaveTabToCollection(activeTabId.value);
-          break;
-        case "native-menu:save-multiple-to-collection":
-          handleSaveMultipleTabsToCollection();
-          break;
-        case "native-menu:new-workspace":
-          isCreateWorkspaceModalOpen.value = true;
-          break;
-        case "native-menu:clone-workspace-from-git":
-          openGitCloneModal();
-          break;
-        case "native-menu:import-workspace":
-          triggerImportFromHeader();
-          break;
-        case "native-menu:next-workspace":
-          changeWorkspace(1);
-          break;
-        case "native-menu:previous-workspace":
-          changeWorkspace(-1);
-          break;
-        case "native-menu:export-workspace":
-          triggerExportWorkspaceFromHeader();
-          break;
-        case "native-menu:delete-workspace":
-          if (workspaces.value.length <= 1) {
-            alertTitle.value = "Cannot Delete Workspace";
-            alertMessage.value =
-              "You must have at least one workspace. The last workspace cannot be deleted.";
-            isAlertModalOpen.value = true;
-            return;
-          }
-          const activeWs = workspaces.value.find(
-            (w) => w.id === activeWorkspaceId.value,
-          );
-          if (activeWs) {
-            promptDeleteWorkspace(activeWs);
-          }
-          break;
-        case "native-menu:about-carteiro":
-          openAbout();
-          break;
-        case "native-menu:cookie-manager":
-          isCookieManagerOpen.value = true;
-          break;
-        case "native-menu:open-documentation":
-          openDocumentationTab();
-          break;
-        case "native-menu:release-notes":
-          openDocumentationTab("release-notes");
-          break;
-        case "native-menu:open-settings":
-          openSettingsTab();
-          break;
-        case "native-menu:new-environment":
-          openModal("create");
-          break;
-        case "native-menu:add-variable":
-          openModal("add-variable");
-          break;
-        case "native-menu:import-environment":
-          importEnvironmentFromFile();
-          break;
-        case "native-menu:export-active-environment":
-          exportActiveEnvironment();
-          break;
-        case "native-menu:next-environment":
-          changeEnvironment(1);
-          break;
-        case "native-menu:previous-environment":
-          changeEnvironment(-1);
-          break;
-        case "native-menu:delete-active-environment":
-          openDeleteActive();
-          break;
-        case "native-menu:theme-dark":
-          setTheme("dark-default");
-          break;
-        case "native-menu:theme-light":
-          setTheme("light-default");
-          break;
-        case "native-menu:theme-system":
-          setTheme("system");
-          break;
-        case "native-menu:toggle-dev-tools":
-          toggleDevToolsPanel();
-          break;
-        case "native-menu:new-flow":
-          createFlow();
-          break;
-        case "native-menu:import-flow":
-          importFlow();
-          break;
-        case "native-menu:clear-history":
-          clearHistory();
-          break;
-        default: {
-          const language = event.payload.match(/^native-menu:language-(.+)$/);
-          if (language) {
-            setLocale(language[1] as Locale);
+    loadingProgress.value = 30;
+    window.addEventListener("keydown", handleLinuxMenuShortcut);
+    window.addEventListener("resize", closeSidebarOnCompactViewport);
+    closeSidebarOnCompactViewport();
+    loadingProgress.value = 50;
+    await syncNativeShortcuts();
+
+    try {
+      unlistenNativeMenu = await listen<string>("native-menu", (event) => {
+        switch (event.payload) {
+          case "native-menu:new-request":
+            openCreateRequestModal();
+            break;
+          case "native-menu:paste-request":
+            isPasteRequestModalOpen.value = true;
+            break;
+          case "native-menu:close-request":
+            closeTab(activeTabId.value);
+            break;
+          case "native-menu:close-all-requests":
+            closeAllTabs();
+            break;
+          case "native-menu:open-request":
+            openRequestFile(openRequestFromFile, true);
+            break;
+          case "native-menu:save-request":
+            handleSaveRequest();
+            break;
+          case "native-menu:save-multiple-requests":
+            saveMultipleRequestsToFile(tabs.value);
+            break;
+          case "native-menu:save-to-collection":
+            handleSaveTabToCollection(activeTabId.value);
+            break;
+          case "native-menu:save-multiple-to-collection":
+            handleSaveMultipleTabsToCollection();
+            break;
+          case "native-menu:new-workspace":
+            isCreateWorkspaceModalOpen.value = true;
+            break;
+          case "native-menu:clone-workspace-from-git":
+            openGitCloneModal();
+            break;
+          case "native-menu:import-workspace":
+            triggerImportFromHeader();
+            break;
+          case "native-menu:next-workspace":
+            changeWorkspace(1);
+            break;
+          case "native-menu:previous-workspace":
+            changeWorkspace(-1);
+            break;
+          case "native-menu:export-workspace":
+            triggerExportWorkspaceFromHeader();
+            break;
+          case "native-menu:delete-workspace":
+            if (workspaces.value.length <= 1) {
+              alertTitle.value = "Cannot Delete Workspace";
+              alertMessage.value =
+                "You must have at least one workspace. The last workspace cannot be deleted.";
+              isAlertModalOpen.value = true;
+              return;
+            }
+            const activeWs = workspaces.value.find(
+              (w) => w.id === activeWorkspaceId.value,
+            );
+            if (activeWs) {
+              promptDeleteWorkspace(activeWs);
+            }
+            break;
+          case "native-menu:about-carteiro":
+            openAbout();
+            break;
+          case "native-menu:cookie-manager":
+            isCookieManagerOpen.value = true;
+            break;
+          case "native-menu:open-documentation":
+            openDocumentationTab();
+            break;
+          case "native-menu:release-notes":
+            openDocumentationTab("release-notes");
+            break;
+          case "native-menu:open-settings":
+            openSettingsTab();
+            break;
+          case "native-menu:new-environment":
+            openModal("create");
+            break;
+          case "native-menu:add-variable":
+            openModal("add-variable");
+            break;
+          case "native-menu:import-environment":
+            importEnvironmentFromFile();
+            break;
+          case "native-menu:export-active-environment":
+            exportActiveEnvironment();
+            break;
+          case "native-menu:next-environment":
+            changeEnvironment(1);
+            break;
+          case "native-menu:previous-environment":
+            changeEnvironment(-1);
+            break;
+          case "native-menu:delete-active-environment":
+            openDeleteActive();
+            break;
+          case "native-menu:theme-dark":
+            setTheme("dark-default");
+            break;
+          case "native-menu:theme-light":
+            setTheme("light-default");
+            break;
+          case "native-menu:theme-system":
+            setTheme("system");
+            break;
+          case "native-menu:toggle-dev-tools":
+            toggleDevToolsPanel();
+            break;
+          case "native-menu:new-flow":
+            createFlow();
+            break;
+          case "native-menu:import-flow":
+            importFlow();
+            break;
+          case "native-menu:clear-history":
+            clearHistory();
+            break;
+          default: {
+            const language = event.payload.match(/^native-menu:language-(.+)$/);
+            if (language) {
+              setLocale(language[1] as Locale);
+              break;
+            }
+            const [, action, id] =
+              event.payload.match(/^native-menu:([a-z-]+):(.+)$/) || [];
+            if (!id) break;
+            if (action === "export-environment") exportEnvironmentById(id);
+            else if (action === "delete-environment") openDeleteById(id);
+            else if (action === "export-flow") exportFlowById(id);
+            else if (action === "delete-flow") promptDeleteFlow(id);
+            else if (action === "delete-history") removeHistoryItem(id);
             break;
           }
-          const [, action, id] =
-            event.payload.match(/^native-menu:([a-z-]+):(.+)$/) || [];
-          if (!id) break;
-          if (action === "export-environment") exportEnvironmentById(id);
-          else if (action === "delete-environment") openDeleteById(id);
-          else if (action === "export-flow") exportFlowById(id);
-          else if (action === "delete-flow") promptDeleteFlow(id);
-          else if (action === "delete-history") removeHistoryItem(id);
-          break;
         }
-      }
-    });
-  } catch {
-    // Web preview fallback
-  }
+      });
+    } catch {
+      // Web preview fallback
+    }
 
-  await nextTick();
-  try {
-    await restorePersistedFileSessions();
-  } catch (error) {
-    console.error("Unable to restore persisted file sessions:", error);
-    fileRecoveryIssues.value = [...pendingFileSessionRecoveries.value];
+    await nextTick();
+    try {
+      loadingProgress.value = 75;
+      await restorePersistedFileSessions();
+    } catch (error) {
+      console.error("Unable to restore persisted file sessions:", error);
+      fileRecoveryIssues.value = [...pendingFileSessionRecoveries.value];
+    }
+  } finally {
+    clearTimeout(safetyTimeout);
+    if (isDesktopRuntime()) {
+      // Modo de teste temporário: duração de 10 segundos com progresso gradual
+      const totalTestMs = 1000;
+      const intervalMs = 100;
+      const stepIncrement =
+        (100 - loadingProgress.value) / (totalTestMs / intervalMs);
+      await new Promise<void>((resolve) => {
+        const timer = setInterval(() => {
+          loadingProgress.value = Math.min(
+            100,
+            loadingProgress.value + stepIncrement,
+          );
+          if (loadingProgress.value >= 100) {
+            clearInterval(timer);
+            resolve();
+          }
+        }, intervalMs);
+      });
+    } else {
+      loadingProgress.value = 100;
+    }
+    await nextTick();
+    isAppReady.value = true;
+    if (isDesktopRuntime()) {
+      setTimeout(() => {
+        isAppLoadingVisible.value = false;
+      }, 500);
+    } else {
+      isAppLoadingVisible.value = false;
+    }
   }
 });
 
@@ -1813,8 +1949,7 @@ function openGitDiff(payload: {
       tab.gitDiff?.path === payload.path &&
       tab.gitDiff?.historyCommit?.commitHash ===
         payload.historyCommit?.commitHash &&
-      (!tab.gitDiff.workspaceId ||
-        tab.gitDiff.workspaceId === workspaceId),
+      (!tab.gitDiff.workspaceId || tab.gitDiff.workspaceId === workspaceId),
   );
   if (existingTab?.gitDiff) {
     Object.assign(existingTab.gitDiff, payload, {
@@ -1860,11 +1995,13 @@ function openMarkdownFile(payload: {
   });
 }
 
-function updateActiveWorkspaceGitStatus(payload: {
-  workspaceId: string;
-  isRepository: boolean;
-  branch: string;
-} | null) {
+function updateActiveWorkspaceGitStatus(
+  payload: {
+    workspaceId: string;
+    isRepository: boolean;
+    branch: string;
+  } | null,
+) {
   if (payload && payload.workspaceId === activeWorkspaceId.value) {
     activeWorkspaceGitStatus.value = payload;
   }
@@ -2024,7 +2161,10 @@ watch(
 </script>
 
 <template>
-  <div class="app-layout">
+  <div
+    class="app-layout"
+    :class="{ 'app-layout--loading': isAppLoadingVisible && !isAppReady }"
+  >
     <AppHeader
       :tab-count="tabs.length"
       :can-save-to-collection="canSaveToCollection"
@@ -2311,10 +2451,10 @@ watch(
                   :horizontal-layout="isPanelsHorizontal"
                   :show-layout-toggle="!isCompactViewport"
                   @cookie-manager="isCookieManagerOpen = true"
-                  @run-post-request-script="
-                    runPostRequestScript(activeTab)
+                  @run-post-request-script="runPostRequestScript(activeTab)"
+                  @toggle-panel-layout="
+                    isPanelsHorizontal = !isPanelsHorizontal
                   "
-                  @toggle-panel-layout="isPanelsHorizontal = !isPanelsHorizontal"
                 />
                 <div
                   v-if="!isCompactViewport"
@@ -2356,7 +2496,11 @@ watch(
           </main>
 
           <ExportSidebar
-            v-if="!activeTab.environmentId && !activeTab.isSettings && !activeTab.documentation"
+            v-if="
+              !activeTab.environmentId &&
+              !activeTab.isSettings &&
+              !activeTab.documentation
+            "
             :tab="activeTab"
             :flow="activeFlowCode?.flow"
             :flow-requests="activeFlowCode?.requests"
@@ -2403,10 +2547,12 @@ watch(
       @select-env="selectEnvironment"
       :tab-count="tabs.length"
       :dev-tools-open="isTerminalOpen"
-      :git-connected="Boolean(
-        activeWorkspaceGitStatus?.workspaceId === activeWorkspaceId &&
-        activeWorkspaceGitStatus?.isRepository
-      )"
+      :git-connected="
+        Boolean(
+          activeWorkspaceGitStatus?.workspaceId === activeWorkspaceId &&
+          activeWorkspaceGitStatus?.isRepository,
+        )
+      "
       :git-branch="
         activeWorkspaceGitStatus?.workspaceId === activeWorkspaceId
           ? activeWorkspaceGitStatus.branch
@@ -2417,7 +2563,9 @@ watch(
     />
 
     <!-- Insira este bloco logo antes do último </div> do template principal -->
-    <EnvironmentModals @delete-environment="deleteEnvironmentAndSyncWorkspaces" />
+    <EnvironmentModals
+      @delete-environment="deleteEnvironmentAndSyncWorkspaces"
+    />
 
     <AboutModal :is-open="isAboutOpen" @close="isAboutOpen = false" />
     <CookieManagerModal
@@ -2492,14 +2640,18 @@ watch(
 
     <FileSessionRecoveryModal
       :sessions="fileRecoveryIssues"
-      @keep="(id) => {
-        const session = fileRecoveryIssues.find((item) => item.id === id);
-        if (session) keepRecoveredStructure(session);
-      }"
-      @discard="(id) => {
-        const session = fileRecoveryIssues.find((item) => item.id === id);
-        if (session) discardRecoveredStructure(session);
-      }"
+      @keep="
+        (id) => {
+          const session = fileRecoveryIssues.find((item) => item.id === id);
+          if (session) keepRecoveredStructure(session);
+        }
+      "
+      @discard="
+        (id) => {
+          const session = fileRecoveryIssues.find((item) => item.id === id);
+          if (session) discardRecoveredStructure(session);
+        }
+      "
     />
 
     <PasteRequestModal
@@ -2515,6 +2667,13 @@ watch(
     />
 
     <WindowResizeHandles />
+
+    <AppLoadingScreen
+      v-if="isAppLoadingVisible"
+      :progress="loadingProgress"
+      :status-text="loadingStatusText"
+      :is-fading-out="isAppReady"
+    />
   </div>
 </template>
 

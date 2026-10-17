@@ -440,6 +440,21 @@ body {
   border: 1px solid var(--border-color);
   border-radius: 12px;
   background-color: var(--bg-dark);
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease,
+    background-color 0.4s ease;
+}
+
+.app-layout--loading {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-layout--loading > *:not(.app-loading-backdrop):not(.resize-handle) {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
 }
 
 .main-body-container {

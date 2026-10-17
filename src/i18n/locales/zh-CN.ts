@@ -14,6 +14,7 @@ const zhCN: Record<MessageKey, string> = {
   "app.documentation": "文档",
   "app.releaseNotes": "发行说明",
   "app.settings": "设置",
+  "app.loading": "正在加载应用…",
   "app.quit": "退出 Carteiro",
   "settings.title": "常规设置",
   "settings.subtitle": "应用于整个应用程序的首选项",

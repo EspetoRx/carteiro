@@ -260,6 +260,7 @@ onUnmounted(() => {
         </button>
 
         <button
+          v-if="isDesktop"
           class="icon-btn"
           :class="{ active: isOpen && activeTab === 'git' }"
           :aria-pressed="isOpen && activeTab === 'git'"
@@ -270,7 +271,7 @@ onUnmounted(() => {
         </button>
 
         <button
-          v-if="hasGitRepository"
+          v-if="isDesktop && hasGitRepository"
           class="icon-btn"
           :class="{ active: isOpen && activeTab === 'git-files' }"
           :aria-pressed="isOpen && activeTab === 'git-files'"

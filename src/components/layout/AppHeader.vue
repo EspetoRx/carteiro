@@ -583,6 +583,7 @@ onUnmounted(() => {
               <span class="menu-shortcut">{{ shortcut("new-workspace") }}</span>
             </button>
             <button
+              v-if="isDesktop"
               class="dropdown-item"
               type="button"
               @click="run(() => emit('clone-workspace-from-git'))"
