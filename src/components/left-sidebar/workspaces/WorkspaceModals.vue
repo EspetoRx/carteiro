@@ -3,8 +3,8 @@
 import type { HttpMethod } from "../../../types/http";
 import type { ProtocolType } from "../../../types/protocol";
 import { useI18n } from "../../../i18n";
-import { PhX } from "@phosphor-icons/vue";
 import HttpMethodSelect from "../../requests/HttpMethodSelect.vue";
+import BaseModal from "../../modals/BaseModal.vue";
 
 const { t } = useI18n();
 
@@ -43,96 +43,69 @@ const emit = defineEmits<{
 <template>
   <div>
     <!-- Modal Confirmação Exclusão de Pasta -->
-    <div
-      v-if="folderToDelete"
-      class="save-choice-overlay"
-      @click="emit('cancel-delete-folder')"
+    <BaseModal
+      :open="Boolean(folderToDelete)"
+      :title="t('common.delete')"
+      :description="
+        folderToDelete
+          ? t('modal.deleteFolder', { name: folderToDelete.name })
+          : undefined
+      "
+      actions-class="modal-actions-spaced"
+      @close="emit('cancel-delete-folder')"
     >
-      <div class="save-choice-modal" @click.stop>
+      <template #actions>
         <button
-          class="base-modal-close"
-          type="button"
-          :aria-label="t('common.close')"
-          :title="t('common.close')"
+          class="save-choice-secondary"
           @click="emit('cancel-delete-folder')"
         >
-          <PhX :size="16" aria-hidden="true" />
+          {{ t("common.cancel") }}
         </button>
-        <div class="save-choice-header">
-          <h3>{{ t("common.delete") }}</h3>
-          <p>{{ t("modal.deleteFolder", { name: folderToDelete.name }) }}</p>
-        </div>
-        <div class="save-choice-actions" style="margin-top: 20px">
-          <button class="save-choice-secondary" @click="emit('cancel-delete-folder')">
-            {{ t("common.cancel") }}
-          </button>
-          <button
-            class="save-choice-primary"
-            style="background: #c0392b"
-            @click="emit('confirm-delete-folder')"
-          >
-            {{ t("common.delete") }}
-          </button>
-        </div>
-      </div>
-    </div>
+        <button
+          class="save-choice-primary base-modal-confirm-danger"
+          @click="emit('confirm-delete-folder')"
+        >
+          {{ t("common.delete") }}
+        </button>
+      </template>
+    </BaseModal>
 
     <!-- Modal Confirmação Exclusão de Requisição -->
-    <div
-      v-if="requestToDelete"
-      class="save-choice-overlay"
-      @click="emit('cancel-delete-request')"
+    <BaseModal
+      :open="Boolean(requestToDelete)"
+      :title="t('common.delete')"
+      :description="
+        requestToDelete
+          ? t('modal.deleteRequest', { name: requestToDelete.name })
+          : undefined
+      "
+      actions-class="modal-actions-spaced"
+      @close="emit('cancel-delete-request')"
     >
-      <div class="save-choice-modal" @click.stop>
+      <template #actions>
         <button
-          class="base-modal-close"
-          type="button"
-          :aria-label="t('common.close')"
-          :title="t('common.close')"
+          class="save-choice-secondary"
           @click="emit('cancel-delete-request')"
         >
-          <PhX :size="16" aria-hidden="true" />
+          {{ t("common.cancel") }}
         </button>
-        <div class="save-choice-header">
-          <h3>{{ t("common.delete") }}</h3>
-          <p>{{ t("modal.deleteRequest", { name: requestToDelete.name }) }}</p>
-        </div>
-        <div class="save-choice-actions" style="margin-top: 20px">
-          <button class="save-choice-secondary" @click="emit('cancel-delete-request')">
-            {{ t("common.cancel") }}
-          </button>
-          <button
-            class="save-choice-primary"
-            style="background: #c0392b"
-            @click="emit('confirm-delete-request')"
-          >
-            {{ t("common.delete") }}
-          </button>
-        </div>
-      </div>
-    </div>
+        <button
+          class="save-choice-primary base-modal-confirm-danger"
+          @click="emit('confirm-delete-request')"
+        >
+          {{ t("common.delete") }}
+        </button>
+      </template>
+    </BaseModal>
 
     <!-- Modal Criar Requisição -->
-    <div
-      v-if="showNewRequestInput"
-      class="save-choice-overlay"
-      @click="emit('cancel-create-request')"
+    <BaseModal
+      :open="showNewRequestInput"
+      :title="t('empty.newRequest')"
+      :description="t('modal.requestNamePlaceholder')"
+      dialog-class="create-request-dialog"
+      @close="emit('cancel-create-request')"
     >
-      <div class="save-choice-modal create-request-dialog" @click.stop>
-        <button
-          class="base-modal-close"
-          type="button"
-          :aria-label="t('common.close')"
-          :title="t('common.close')"
-          @click="emit('cancel-create-request')"
-        >
-          <PhX :size="16" aria-hidden="true" />
-        </button>
-        <div class="save-choice-header">
-          <h3>{{ t("empty.newRequest") }}</h3>
-          <p>{{ t("modal.requestNamePlaceholder") }}</p>
-        </div>
-
         <div class="modal-form-fields" style="margin: 16px 0; display: flex; flex-direction: column; gap: 14px;">
           <div class="field-row" style="display: flex; gap: 12px; align-items: flex-end;">
             <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
@@ -179,7 +152,7 @@ const emit = defineEmits<{
           </div>
         </div>
 
-        <div class="save-choice-actions">
+    <template #actions>
           <button class="save-choice-secondary" @click="emit('cancel-create-request')">
             {{ t("common.cancel") }}
           </button>
@@ -190,31 +163,17 @@ const emit = defineEmits<{
           >
             {{ t("common.create") }}
           </button>
-        </div>
-      </div>
-    </div>
+    </template>
+    </BaseModal>
 
     <!-- Modal Criar Pasta -->
-    <div
-      v-if="showNewFolderInput"
-      class="save-choice-overlay"
-      @click="emit('cancel-create-folder')"
+    <BaseModal
+      :open="showNewFolderInput"
+      :title="t('collection.newFolder')"
+      :description="t('modal.folderNamePlaceholder')"
+      dialog-class="create-folder-dialog"
+      @close="emit('cancel-create-folder')"
     >
-      <div class="save-choice-modal create-folder-dialog" @click.stop>
-        <button
-          class="base-modal-close"
-          type="button"
-          :aria-label="t('common.close')"
-          :title="t('common.close')"
-          @click="emit('cancel-create-folder')"
-        >
-          <PhX :size="16" aria-hidden="true" />
-        </button>
-        <div class="save-choice-header">
-          <h3>{{ t("collection.newFolder") }}</h3>
-          <p>{{ t("modal.folderNamePlaceholder") }}</p>
-        </div>
-
         <div class="modal-form-fields" style="margin: 16px 0;">
           <input
             type="text"
@@ -228,7 +187,7 @@ const emit = defineEmits<{
           />
         </div>
 
-        <div class="save-choice-actions">
+    <template #actions>
           <button class="save-choice-secondary" @click="emit('cancel-create-folder')">
             {{ t("common.cancel") }}
           </button>
@@ -239,9 +198,8 @@ const emit = defineEmits<{
           >
             {{ t("common.create") }}
           </button>
-        </div>
-      </div>
-    </div>
+    </template>
+    </BaseModal>
   </div>
 </template>
 

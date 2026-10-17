@@ -1,0 +1,265 @@
+<script setup lang="ts">
+import type { useAppState } from "../../composables/useAppState";
+import type { useAppTheme } from "../../composables/useAppTheme";
+import type { useDeveloperTools } from "../../composables/useDeveloperTools";
+import type { useEnvironments } from "../../composables/useEnvironments";
+import type { useEnvironmentActions } from "../../composables/useEnvironmentActions";
+import type { useFlowActions } from "../../composables/useFlowActions";
+import type { useGitWorkspaceIntegration } from "../../composables/useGitWorkspaceIntegration";
+import type { useWorkspaceActions } from "../../composables/useWorkspaceActions";
+import type { useWorkspaceFileHandler } from "../../composables/useWorkspaceFileHandler";
+import type { useWorkspaceNavigation } from "../../composables/useWorkspaceNavigation";
+import { AppHeader, LeftSidebar, TabBar } from "./lazyAppComponents";
+
+const props = defineProps<{
+  app: ReturnType<typeof useAppState>;
+  theme: ReturnType<typeof useAppTheme>;
+  developerTools: ReturnType<typeof useDeveloperTools>;
+  environments: ReturnType<typeof useEnvironments>;
+  environmentActions: ReturnType<typeof useEnvironmentActions>;
+  flows: ReturnType<typeof useFlowActions>;
+  git: ReturnType<typeof useGitWorkspaceIntegration>;
+  workspaceActions: ReturnType<typeof useWorkspaceActions>;
+  workspaceFiles: ReturnType<typeof useWorkspaceFileHandler>;
+  navigation: ReturnType<typeof useWorkspaceNavigation>;
+  openAbout: () => void;
+}>();
+const emit = defineEmits<{
+  (event: "new-request"): void;
+  (event: "paste-request"): void;
+  (event: "cookie-manager"): void;
+}>();
+
+const {
+  tabs,
+  activeTabId,
+  activeTab,
+  closeTab,
+  getTabLabel,
+  renameTab,
+  duplicateTab,
+  closeTabsExcept,
+  closeTabsToLeft,
+  closeTabsToRight,
+  moveTab,
+  reorderTabs,
+  workspaces,
+  activeWorkspaceId,
+  environments,
+  activeEnvId,
+  handleDeleteWorkspace,
+  handleCreateFolder,
+  handleDeleteFolder,
+  handleCreateRequest,
+  handleDeleteRequest,
+  openFlow,
+  handleSaveTabToCollection,
+  handleSaveMultipleTabsToCollection,
+  canSaveToCollection,
+  canSaveMultipleToCollection,
+  clearHistory,
+  removeHistoryItem,
+  history,
+  saveRequestToFile,
+  saveMultipleRequestsToFile,
+  openRequestFile,
+  isSidebarOpen,
+  isLeftSidebarOpen,
+  leftSidebarTab,
+  onSelectHistory,
+  onOpenSavedRequest,
+  openRequestFromFile,
+  closeAllTabs,
+  handleSaveRequest,
+} = props.app;
+const { themeMode, setTheme } = props.theme;
+const { isTerminalOpen, gitLogLevel, appendGitOutput, showGitActionStatus } =
+  props.developerTools;
+const {
+  environments: globalEnvironments,
+  activeEnvId: globalActiveEnvId,
+} = props.environments;
+const {
+  openDeleteActive,
+  openDeleteById,
+  exportActiveEnvironment,
+  exportEnvironmentById,
+  importEnvironmentFromFile,
+} = props.environmentActions;
+const { flows, createFlow, importFlow, exportFlowById, promptDeleteFlow } =
+  props.flows;
+const {
+  hasActiveGitRepository,
+  openGitCloneModal,
+  openGitDiff,
+  openGitHistory,
+  openMarkdownFile,
+  openGitFile,
+  renameGitFile,
+  updateActiveWorkspaceGitStatus,
+  updateWorkspaceProjectPath,
+  reloadWorkspaceProject,
+} = props.git;
+const { isCreateWorkspaceModalOpen, promptDeleteWorkspace } =
+  props.workspaceActions;
+const {
+  exportActiveWorkspace: triggerExportWorkspaceFromHeader,
+  exportWorkspaceById: triggerExportWorkspaceById,
+  handleWorkspaceImport,
+} = props.workspaceFiles;
+const {
+  openSettingsTab,
+  openDocumentationTab,
+  openEnvironmentVariables,
+  selectEnvironment,
+  changeEnvironment,
+  changeWorkspace,
+  promptDeleteWorkspaceById,
+} = props.navigation;
+</script>
+
+<template>
+  <AppHeader
+    :tab-count="tabs.length"
+    :can-save-to-collection="canSaveToCollection"
+    :can-save-multiple-to-collection="canSaveMultipleToCollection"
+    :theme-mode="themeMode"
+    :workspaces="workspaces"
+    :active-workspace-id="activeWorkspaceId"
+    :environments="globalEnvironments"
+    :active-env-id="globalActiveEnvId"
+    @select-env="selectEnvironment"
+    @create-env="environmentActions.openModal('create')"
+    @add-variable="environmentActions.openModal('add-variable')"
+    @import-env="importEnvironmentFromFile"
+    @export-active-env="exportActiveEnvironment"
+    @export-env="exportEnvironmentById"
+    @delete-active-env="openDeleteActive"
+    @delete-env="openDeleteById"
+    @next-env="changeEnvironment(1)"
+    @previous-env="changeEnvironment(-1)"
+    :flows="flows"
+    :history="history"
+    @create-flow="createFlow"
+    @import-flow="importFlow"
+    @export-flow="exportFlowById"
+    @delete-flow="promptDeleteFlow"
+    @select-history="onSelectHistory"
+    @delete-history="removeHistoryItem"
+    @clear-history="clearHistory"
+    @new-tab="emit('new-request')"
+    @paste-request="emit('paste-request')"
+    @close-tab="closeTab(activeTabId)"
+    @close-all-tabs="closeAllTabs"
+    @open="openRequestFile(openRequestFromFile, true)"
+    @save="handleSaveRequest()"
+    @save-multiple="saveMultipleRequestsToFile(tabs)"
+    @save-to-collection="handleSaveTabToCollection(activeTabId)"
+    @save-multiple-to-collection="handleSaveMultipleTabsToCollection"
+    :current-url="activeTab?.url || ''"
+    :dev-tools-open="isTerminalOpen"
+    @cookie-manager="emit('cookie-manager')"
+    @documentation="openDocumentationTab()"
+    @release-notes="openDocumentationTab('release-notes')"
+    @settings="openSettingsTab"
+    @about="openAbout"
+    @set-theme="setTheme"
+    @toggle-dev-tools="developerTools.toggleDevToolsPanel"
+    @create-workspace="isCreateWorkspaceModalOpen = true"
+    @clone-workspace-from-git="openGitCloneModal"
+    @select-workspace="activeWorkspaceId = $event"
+    @import-workspace="workspaceFiles.importWorkspaceFromFile"
+    @export-workspace="triggerExportWorkspaceFromHeader"
+    @next-workspace="changeWorkspace(1)"
+    @previous-workspace="changeWorkspace(-1)"
+    @export-workspace-by-id="triggerExportWorkspaceById"
+    @delete-workspace-by-id="promptDeleteWorkspaceById"
+    @delete-workspace="
+      () => {
+        const activeWs = workspaces.find(
+          (workspace) => workspace.id === activeWorkspaceId,
+        );
+        if (activeWs) promptDeleteWorkspace(activeWs);
+      }
+    "
+  />
+
+  <div class="main-body-container">
+    <LeftSidebar
+      v-model:active-tab="leftSidebarTab"
+      v-model:is-open="isLeftSidebarOpen"
+      :history="history"
+      :workspaces="workspaces"
+      :active-workspace-id="activeWorkspaceId"
+      :environments="environments"
+      :active-env-id="activeEnvId"
+      :tabs="tabs"
+      :initial-flow-id="activeTab?.flowId"
+      :initial-request-id="activeTab?.savedRequestId"
+      :has-git-repository="hasActiveGitRepository"
+      :git-log-level="gitLogLevel"
+      :active-git-file-path="
+        activeTab?.gitFileEditor?.workspaceId === activeWorkspaceId
+          ? activeTab.gitFileEditor.path
+          : undefined
+      "
+      @select-history="onSelectHistory"
+      @delete-history="removeHistoryItem"
+      @clear-history="clearHistory"
+      @select-workspace="activeWorkspaceId = $event"
+      @create-workspace="isCreateWorkspaceModalOpen = true"
+      @delete-workspace="handleDeleteWorkspace"
+      @create-folder="handleCreateFolder"
+      @delete-folder="handleDeleteFolder"
+      @create-request="handleCreateRequest"
+      @open-request="onOpenSavedRequest"
+      @delete-request="handleDeleteRequest"
+      @select-env="selectEnvironment"
+      @open-environment="openEnvironmentVariables"
+      @open-flow="openFlow"
+      @import-workspace="handleWorkspaceImport"
+      @export-workspace="triggerExportWorkspaceFromHeader"
+      @close-tab="closeTab"
+      @update-workspace-path="updateWorkspaceProjectPath"
+      @reload-workspace="reloadWorkspaceProject"
+      @open-git-diff="openGitDiff"
+      @open-git-history="openGitHistory"
+      @open-markdown-file="openMarkdownFile"
+      @open-git-file="openGitFile"
+      @rename-git-file="renameGitFile"
+      @repository-status="updateActiveWorkspaceGitStatus"
+      @git-output="appendGitOutput"
+      @git-status="showGitActionStatus"
+    />
+
+    <div class="content-container">
+      <TabBar
+        v-if="tabs.length > 0"
+        :tabs="tabs"
+        :active-tab-id="activeTabId"
+        :get-tab-label="getTabLabel"
+        :is-sidebar-open="isSidebarOpen"
+        @select="activeTabId = $event"
+        @close="closeTab"
+        @close-other-tabs="closeTabsExcept"
+        @close-tabs-left="closeTabsToLeft"
+        @close-tabs-right="closeTabsToRight"
+        @close-all-tabs="closeAllTabs"
+        @move-tab="moveTab"
+        @reorder-tabs="reorderTabs"
+        @save-tab="
+          (id: string) => {
+            const tab = tabs.find((item) => item.id === id);
+            if (tab) saveRequestToFile(tab);
+          }
+        "
+        @save-to-collection="handleSaveTabToCollection"
+        @duplicate-tab="duplicateTab"
+        @add="emit('new-request')"
+        @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
+        @rename="({ id, name }: { id: string; name: string }) => renameTab(id, name)"
+      />
+      <slot />
+    </div>
+  </div>
+</template>

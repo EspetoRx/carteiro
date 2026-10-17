@@ -34,6 +34,7 @@ watch(
       props.conflictingEnvironments.map(({ index, name }) => [index, name]),
     );
   },
+  { immediate: true },
 );
 
 const isWorkspaceNameDuplicate = computed(() => {

@@ -13,6 +13,7 @@ import {
   PhX,
 } from "@phosphor-icons/vue";
 import { isDesktopRuntime } from "../../utils/httpTransport";
+import BaseModal from "./BaseModal.vue";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -134,24 +135,27 @@ function close() {
   draft.value = null;
   emit("close");
 }
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape") close();
+}
 </script>
 
 <template>
-  <div
-    v-if="isOpen"
-    class="cookie-manager-overlay"
-    @click.self="close"
-    @keydown.esc="close"
+  <BaseModal
+    :open="isOpen"
+    :title="t('cookies.title')"
+    :description="desktopRuntime ? t('cookies.subtitle') : undefined"
+    overlay-class="cookie-manager-overlay"
+    dialog-class="cookie-manager"
+    :show-close-button="false"
+    @keydown="handleKeydown"
+    @close="close"
   >
-    <section
-      class="cookie-manager"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="t('cookies.title')"
-    >
+    <template #header="{ titleId }">
       <header class="cookie-manager__header">
         <div>
-          <h2>{{ t("cookies.title") }}</h2>
+          <h2 :id="titleId">{{ t("cookies.title") }}</h2>
           <p v-if="desktopRuntime">{{ t("cookies.subtitle") }}</p>
         </div>
         <button
@@ -163,10 +167,11 @@ function close() {
           <PhX :size="16" weight="bold" aria-hidden="true" />
         </button>
       </header>
+    </template>
 
-      <p v-if="!desktopRuntime" class="cookie-manager__browser-notice">
+    <p v-if="!desktopRuntime" class="cookie-manager__browser-notice">
         {{ t("cookies.browserNotice") }}
-      </p>
+    </p>
 
       <div v-if="desktopRuntime" class="cookie-manager__toolbar">
         <label class="cookie-manager__search">
@@ -370,8 +375,7 @@ function close() {
           </div>
         </div>
       </div>
-    </section>
-  </div>
+  </BaseModal>
 </template>
 
 <style scoped src="../../styles/modals/cookie-manager-modal.css"></style>

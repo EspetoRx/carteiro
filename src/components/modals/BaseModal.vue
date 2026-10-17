@@ -3,10 +3,22 @@ import { PhX } from "@phosphor-icons/vue";
 import { useId } from "vue";
 import { useI18n } from "../../i18n";
 
+export interface ConfirmationModalSpec {
+  kind: "confirmation";
+  open: boolean;
+  title: string;
+  description?: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  dialogClass?: string;
+  actionsClass?: string;
+}
+
 const props = withDefaults(
   defineProps<{
-    open: boolean;
-    title: string;
+    open?: boolean;
+    title?: string;
     description?: string;
     descriptionClass?: string;
     dialogClass?: string;
@@ -14,6 +26,7 @@ const props = withDefaults(
     actionsClass?: string;
     closeOnOverlay?: boolean;
     showCloseButton?: boolean;
+    spec?: ConfirmationModalSpec;
   }>(),
   {
     description: undefined,
@@ -29,10 +42,16 @@ const props = withDefaults(
 const emit = defineEmits<{
   (event: "close"): void;
   (event: "keydown", keyboardEvent: KeyboardEvent): void;
+  (event: "confirm"): void;
 }>();
 
 const { t } = useI18n();
 const titleId = `modal-title-${useId()}`;
+const isOpen = () => props.spec?.open ?? props.open;
+const title = () => props.spec?.title ?? props.title ?? "";
+const description = () =>
+  props.spec?.description ?? props.description;
+const dialogClass = () => props.spec?.dialogClass ?? props.dialogClass;
 
 function closeFromOverlay() {
   if (props.closeOnOverlay) emit("close");
@@ -41,7 +60,7 @@ function closeFromOverlay() {
 
 <template>
   <div
-    v-if="open"
+    v-if="isOpen()"
     class="save-choice-overlay"
     :class="overlayClass"
     @click.self="closeFromOverlay"
@@ -49,15 +68,19 @@ function closeFromOverlay() {
   >
     <section
       class="save-choice-modal"
-      :class="dialogClass"
+      :class="dialogClass()"
       role="dialog"
       aria-modal="true"
       :aria-labelledby="titleId"
     >
-      <header class="save-choice-header">
-        <h3 :id="titleId">{{ title }}</h3>
-        <p v-if="description" :class="descriptionClass">{{ description }}</p>
-      </header>
+      <slot name="header" :title-id="titleId">
+        <header class="save-choice-header">
+          <h3 :id="titleId">{{ title() }}</h3>
+          <p v-if="description()" :class="descriptionClass">
+            {{ description() }}
+          </p>
+        </header>
+      </slot>
       <button
         v-if="showCloseButton"
         class="base-modal-close"
@@ -71,8 +94,32 @@ function closeFromOverlay() {
 
       <slot />
 
+      <template v-if="spec?.kind === 'confirmation'">
+        <footer
+          class="save-choice-actions"
+          :class="[actionsClass, spec.actionsClass]"
+        >
+          <button
+            v-if="spec.cancelLabel"
+            class="save-choice-secondary"
+            type="button"
+            @click="emit('close')"
+          >
+            {{ spec.cancelLabel }}
+          </button>
+          <button
+            class="save-choice-primary"
+            :class="{ 'base-modal-confirm-danger': spec.danger }"
+            type="button"
+            @click="emit('confirm')"
+          >
+            {{ spec.confirmLabel }}
+          </button>
+        </footer>
+      </template>
+
       <footer
-        v-if="$slots.actions"
+        v-else-if="$slots.actions"
         class="save-choice-actions"
         :class="actionsClass"
       >
@@ -82,12 +129,16 @@ function closeFromOverlay() {
   </div>
 </template>
 
-<style scoped>
+<style>
 .save-choice-actions.modal-actions-spaced {
   margin-top: 20px;
 }
 
 .save-choice-header .alert-modal-description {
   margin-top: 8px;
+}
+
+.base-modal-confirm-danger {
+  background: #c0392b;
 }
 </style>

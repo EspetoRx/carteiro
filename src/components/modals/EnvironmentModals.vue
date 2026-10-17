@@ -90,18 +90,22 @@ const confirmLabel = computed(
 );
 
 // Reinicia os campos e pré-seleciona o environment em uso a cada abertura.
-watch(modalKind, (kind) => {
-  if (!kind) return;
-  envName.value =
-    kind === "import-rename" ? (pendingImport.value?.name ?? "") : "";
-  varKey.value = "";
-  varValue.value = "";
-  targetEnvId.value =
-    lockedEnvId.value ??
-    (environments.value.some((e) => e.id === activeEnvId.value)
-      ? activeEnvId.value
-      : (environments.value[0]?.id ?? ""));
-});
+watch(
+  modalKind,
+  (kind) => {
+    if (!kind) return;
+    envName.value =
+      kind === "import-rename" ? (pendingImport.value?.name ?? "") : "";
+    varKey.value = "";
+    varValue.value = "";
+    targetEnvId.value =
+      lockedEnvId.value ??
+      (environments.value.some((e) => e.id === activeEnvId.value)
+        ? activeEnvId.value
+        : (environments.value[0]?.id ?? ""));
+  },
+  { immediate: true },
+);
 
 async function confirm() {
   if (!canConfirm.value) return;

@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
+import type { DuplicateNameEntry } from "../../types/duplicateName";
 import BaseModal from "./BaseModal.vue";
-
-export interface DuplicateNameEntry {
-  key: string;
-  id: string;
-  kind: "workspace" | "environment";
-  name: string;
-}
 
 const props = defineProps<{
   duplicates: DuplicateNameEntry[];

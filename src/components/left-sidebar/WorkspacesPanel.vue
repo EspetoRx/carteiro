@@ -8,8 +8,7 @@ import type { Tab } from "../../types/tab";
 import WorkspaceFolder from "./workspaces/WorkspaceFolder.vue";
 import WorkspaceItem from "./workspaces/WorkspaceItem.vue";
 import WorkspaceModals from "./workspaces/WorkspaceModals.vue";
-import WorkspaceDeleteModal from "./../modals/WorkspaceDeleteModal.vue";
-import AlertModal from "./../modals/AlertModal.vue";
+import BaseModal from "../modals/BaseModal.vue";
 import { useWorkspaceActions } from "../../composables/useWorkspaceActions";
 import { useI18n } from "../../i18n";
 import {
@@ -426,18 +425,34 @@ watch(
       @cancel-create-folder="cancelCreateFolder"
     />
 
-    <WorkspaceDeleteModal
-      :is-open="Boolean(workspaceToDelete)"
-      :workspace="workspaceToDelete"
+    <BaseModal
+      v-if="workspaceToDelete"
+      :spec="{
+        kind: 'confirmation',
+        open: true,
+        title: t('modal.deleteWorkspace'),
+        description: t('modal.deleteWorkspaceMessage', { name: workspaceToDelete.name }),
+        confirmLabel: t('common.delete'),
+        cancelLabel: t('common.cancel'),
+        danger: true,
+        dialogClass: 'delete-confirm-box',
+      }"
       @close="cancelDeleteWorkspace"
       @confirm="confirmDeleteWorkspace"
     />
 
-    <AlertModal
-      :is-open="isAlertModalOpen"
-      title="Cannot Delete Workspace"
-      :message="alertMessage"
+    <BaseModal
+      v-if="isAlertModalOpen"
+      :spec="{
+        kind: 'confirmation',
+        open: true,
+        title: 'Cannot Delete Workspace',
+        description: alertMessage,
+        confirmLabel: 'OK',
+        dialogClass: 'delete-confirm-box',
+      }"
       @close="isAlertModalOpen = false"
+      @confirm="isAlertModalOpen = false"
     />
 
     <div class="workspace-tree" v-if="currentWorkspace">
