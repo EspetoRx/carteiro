@@ -1,14 +1,14 @@
 import { randomInt } from "node:crypto";
-import { createWeb, createDesktop } from "./about.test.mjs";
-import { choosePaths, exerciseAbout } from "./about-test/shared.mjs";
-import { createDOMAdapter } from "./documentation-test/dom.mjs";
-import { createMacDocumentationAdapter } from "./documentation-test/macos.mjs";
-import { exerciseDocumentation } from "./documentation-test/scenario.mjs";
-import { exerciseSearch, selectSearchWords, searchWords } from "./documentation-test/search.mjs";
+import { createWeb, createDesktop } from "../about-test/about.test.mjs";
+import { choosePaths, exerciseAbout } from "../about-test/shared.mjs";
+import { createDOMAdapter } from "../documentation-test/dom.mjs";
+import { createMacDocumentationAdapter } from "../documentation-test/macos.mjs";
+import { exerciseDocumentation } from "../documentation-test/scenario.mjs";
+import { exerciseSearch, selectSearchWords, searchWords } from "../documentation-test/search.mjs";
 import { runRegression, shuffled } from "./regression-plan.mjs";
-import { exerciseDownloadables } from "./documentation-test/downloadables.mjs";
-import { createDownloadablesAdapter, downloadablesAction } from "./documentation-test/downloadables-adapter.mjs";
-import { createSettingsAdapter, exerciseSettings, selectSettingsActions } from "./settings-test/scenario.mjs";
+import { exerciseDownloadables } from "../documentation-test/downloadables.mjs";
+import { createDownloadablesAdapter, downloadablesAction } from "../documentation-test/downloadables-adapter.mjs";
+import { createSettingsAdapter, exerciseSettings, selectSettingsActions } from "../settings-test/scenario.mjs";
 
 const options = { target: "both", runs: 1, action: "random" };
 for (const arg of process.argv.slice(2)) {

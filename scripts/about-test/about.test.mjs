@@ -4,11 +4,11 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { chromium } from "playwright";
 import { createServer as createViteServer } from "vite";
-import { backdropPoint, choosePaths, exerciseAbout, run, selectors } from "./about-test/shared.mjs";
-import { createMacDesktop } from "./about-test/macos.mjs";
-import { createDesktopDriver } from "./about-test/webdriver.mjs";
+import { backdropPoint, choosePaths, exerciseAbout, run, selectors } from "./shared.mjs";
+import { createMacDesktop } from "./macos.mjs";
+import { createDesktopDriver } from "./webdriver.mjs";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
+const root = fileURLToPath(new URL("../../", import.meta.url));
 const options = { target: "both", runs: 1 };
 const allowed = {
   target: ["both", "web", "desktop"],

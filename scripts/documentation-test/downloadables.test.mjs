@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { chooseDownloadAction, exerciseDownloadables } from "./downloadables.mjs";
+import { chooseDownloadAction, exerciseDownloadables, findDownloadFile } from "./downloadables.mjs";
 import { downloadablesAction } from "./downloadables-adapter.mjs";
 import { exerciseDocumentation } from "./scenario.mjs";
 
@@ -17,7 +17,9 @@ function adapter() {
     async cancelDownload(name) { actions.push(`cancel:${name}`); },
     async saveDownload(name) {
       actions.push(`save:${name}`);
-      return readFile(new URL(`../../docs/${name}`, import.meta.url), "utf8");
+      const source = await findDownloadFile(name);
+      assert.ok(source, `Downloadable file not found: ${name}`);
+      return readFile(source, "utf8");
     },
     async openCopy(name) { actions.push(`open:${name}`); imports++; },
     async resolveImportConflict() {},

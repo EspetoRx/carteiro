@@ -10,12 +10,12 @@
     "tauri": "node scripts/sync-version.mjs && tauri",
     "sync:version": "node scripts/sync-version.mjs",
     "version": "node scripts/sync-version.mjs",
-    "test:desktop:about": "node scripts/about-menu.desktop.mjs",
-    "test:about": "node scripts/about.test.mjs",
-    "test:documentation": "node scripts/documentation-menu.test.mjs",
-    "test:settings": "node scripts/settings-menu.test.mjs",
-    "test:regression": "node scripts/regression.test.mjs",
-    "test:downloadables": "node scripts/downloadables.test.mjs"
+    "test:desktop:about": "node scripts/about-test/about-menu.desktop.mjs",
+    "test:about": "node scripts/about-test/about.test.mjs",
+    "test:documentation": "node scripts/documentation-test/documentation-menu.test.mjs",
+    "test:settings": "node scripts/settings-test/settings-menu.test.mjs",
+    "test:regression": "node scripts/regression-test/regression.test.mjs",
+    "test:downloadables": "node scripts/documentation-test/downloadables-menu.test.mjs"
   },
   "dependencies": {
     "@guolao/vue-monaco-editor": "^1.6.0",

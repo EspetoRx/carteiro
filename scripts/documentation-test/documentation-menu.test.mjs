@@ -1,10 +1,10 @@
-import { createWeb, createDesktop } from "./about.test.mjs";
-import { createDOMAdapter } from "./documentation-test/dom.mjs";
-import { createMacDocumentationAdapter } from "./documentation-test/macos.mjs";
-import { exerciseDocumentation } from "./documentation-test/scenario.mjs";
-import { exerciseSearch, selectSearchWords } from "./documentation-test/search.mjs";
-import { exerciseDownloadables } from "./documentation-test/downloadables.mjs";
-import { createDownloadablesAdapter, downloadablesAction } from "./documentation-test/downloadables-adapter.mjs";
+import { createWeb, createDesktop } from "../about-test/about.test.mjs";
+import { createDOMAdapter } from "./dom.mjs";
+import { createMacDocumentationAdapter } from "./macos.mjs";
+import { exerciseDocumentation } from "./scenario.mjs";
+import { exerciseSearch, selectSearchWords } from "./search.mjs";
+import { exerciseDownloadables } from "./downloadables.mjs";
+import { createDownloadablesAdapter, downloadablesAction } from "./downloadables-adapter.mjs";
 
 const options = { target: "both", topics: 5, words: selectSearchWords(), action: "random" };
 for (const arg of process.argv.slice(2)) {

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import ts from "typescript";
 import { parse } from "vue/compiler-sfc";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
+const root = fileURLToPath(new URL("../../", import.meta.url));
 const areas = new Set([
   "app", "common", "developer-tools", "documentation", "environments",
   "files", "flows", "git", "history", "requests", "settings", "workspaces",

@@ -1,5 +1,5 @@
-import { createWeb, createDesktop } from "./about.test.mjs";
-import { createSettingsAdapter, exerciseSettings, selectSettingsActions, settingsActions } from "./settings-test/scenario.mjs";
+import { createWeb, createDesktop } from "../about-test/about.test.mjs";
+import { createSettingsAdapter, exerciseSettings, selectSettingsActions, settingsActions } from "./scenario.mjs";
 
 const options = { target: "both", actions: settingsActions };
 for (const arg of process.argv.slice(2)) {

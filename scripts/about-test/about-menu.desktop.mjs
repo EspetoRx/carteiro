@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const appBundleId = "com.lucascarvalho.carteiro";
 const appProcessName = "carteiro";
 const appPath = process.env.CARTEIRO_DESKTOP_APP;

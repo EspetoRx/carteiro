@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exerciseSearch, selectSearchWords, searchWords } from "./search.mjs";
-import { runRegression, shuffled } from "../regression-plan.mjs";
+import { runRegression, shuffled } from "../regression-test/regression-plan.mjs";
 
 test("numeric searches sample unique terms without replacement and validate bounds", () => {
   assert.deepEqual(selectSearchWords("3", () => 0), searchWords.slice(0, 3));

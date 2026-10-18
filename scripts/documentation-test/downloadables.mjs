@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import { randomInt } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { waitFor } from "../about-test/shared.mjs";
+
+export async function findDownloadFile(name, directory = new URL("../../docs/", import.meta.url)) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const file = new URL(`${encodeURIComponent(entry.name)}${entry.isDirectory() ? "/" : ""}`, directory);
+    if (entry.isDirectory()) {
+      const nestedFile = await findDownloadFile(name, file);
+      if (nestedFile) return nestedFile;
+    } else if (entry.name === name) {
+      return file;
+    }
+  }
+  return undefined;
+}
 
 export function chooseDownloadAction(draw = randomInt) {
   return ["download", "open"][draw(2)];
@@ -29,7 +42,9 @@ export async function exerciseDownloadables(adapter, {
   log(`Downloadables: action=${selectedAction}, files=${selected.map(file => file.name).join(", ")}`);
   for (const file of selected) {
     await adapter.visit();
-    const source = await readFile(new URL(`../../docs/${encodeURIComponent(file.name)}`, import.meta.url), "utf8");
+    const sourceUrl = await findDownloadFile(file.name);
+    assert.ok(sourceUrl, `Downloadable file not found: ${file.name}`);
+    const source = await readFile(sourceUrl, "utf8");
     if (selectedAction === "download" || selectedAction === "both") {
       const before = await adapter.state();
       await adapter.cancelDownload(file.name);

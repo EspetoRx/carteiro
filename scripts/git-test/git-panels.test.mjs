@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createWeb } from "./about.test.mjs";
-import { waitFor } from "./about-test/shared.mjs";
+import { createWeb } from "../about-test/about.test.mjs";
+import { waitFor } from "../about-test/shared.mjs";
 
 async function mountGit(page, component) {
   await page.route("**/src/utils/workspaces/workspaceProject.ts", route => route.fulfill({

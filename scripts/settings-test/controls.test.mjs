@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { X509Certificate } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { createWeb } from "../about.test.mjs";
+import { createWeb } from "../about-test/about.test.mjs";
 import { createSettingsAdapter, exerciseSettings, settingsActions } from "./scenario.mjs";
 
 test("public CA fixture is the official ISRG Root X1, not a private credential", () => {

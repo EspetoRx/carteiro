@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exerciseSettings, exerciseSettingsNavigation, selectSettingsActions, settingsActions } from "./scenario.mjs";
 import { sections } from "./shared.mjs";
-import { runRegression } from "../regression-plan.mjs";
+import { runRegression } from "../regression-test/regression-plan.mjs";
 
 function fakeAdapter() {
   let active = "general";

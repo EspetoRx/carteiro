@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomInt } from "node:crypto";
-import { shuffled } from "../regression-plan.mjs";
+import { shuffled } from "../regression-test/regression-plan.mjs";
 import { createDOMSettingsAdapter } from "./dom.mjs";
 import { createMacSettingsAdapter } from "./macos.mjs";
 import { createCertificateFixtures } from "./fixtures.mjs";

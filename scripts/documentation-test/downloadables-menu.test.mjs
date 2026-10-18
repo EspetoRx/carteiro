@@ -1,6 +1,6 @@
-import { createWeb, createDesktop } from "./about.test.mjs";
-import { createDownloadablesAdapter, downloadablesAction } from "./documentation-test/downloadables-adapter.mjs";
-import { exerciseDownloadables } from "./documentation-test/downloadables.mjs";
+import { createWeb, createDesktop } from "../about-test/about.test.mjs";
+import { createDownloadablesAdapter, downloadablesAction } from "./downloadables-adapter.mjs";
+import { exerciseDownloadables } from "./downloadables.mjs";
 
 const options = { target: "both", action: "both" };
 for (const arg of process.argv.slice(2)) {

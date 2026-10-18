@@ -11,7 +11,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.testsDownloads.httpMethods",
     href: new URL(
-      "../../docs/http-methods-test-workspace.cwsk",
+      "../../docs/workspaces/http-methods/http-methods-test-workspace.cwsk",
       import.meta.url,
     ).href,
     fileName: "http-methods-test-workspace.cwsk",
@@ -19,7 +19,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.testsDownloads.additionalMethods",
     href: new URL(
-      "../../docs/http-additional-methods-test-workspace.cwsk",
+      "../../docs/workspaces/http-methods/http-additional-methods-test-workspace.cwsk",
       import.meta.url,
     ).href,
     fileName: "http-additional-methods-test-workspace.cwsk",
@@ -27,27 +27,27 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.testsDownloads.environment",
     href: new URL(
-      "../../docs/http-methods-environment-tests.cwsk",
+      "../../docs/workspaces/http-methods/http-methods-environment-tests.cwsk",
       import.meta.url,
     ).href,
     fileName: "http-methods-environment-tests.cwsk",
   },
   {
     label: "docs.testsDownloads.cookieManager",
-    href: new URL("../../docs/cookie-manager-tests.cwsk", import.meta.url)
+    href: new URL("../../docs/workspaces/cookies/cookie-manager-tests.cwsk", import.meta.url)
       .href,
     fileName: "cookie-manager-tests.cwsk",
   },
   {
     label: "docs.testsDownloads.responseFiles",
-    href: new URL("../../docs/response-file-tests.cwsk", import.meta.url)
+    href: new URL("../../docs/workspaces/response-files/response-file-tests.cwsk", import.meta.url)
       .href,
     fileName: "response-file-tests.cwsk",
   },
   {
     label: "docs.testsDownloads.socketioWorkspace",
     href: new URL(
-      "../../docs/socketio-public-connections.cwsk",
+      "../../docs/workspaces/realtime/socketio-public-connections.cwsk",
       import.meta.url,
     ).href,
     fileName: "socketio-public-connections.cwsk",
@@ -55,7 +55,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     title: "Realtime protocols — complete public workspace",
     href: new URL(
-      "../../docs/realtime-protocols-test-workspace.cwsk",
+      "../../docs/workspaces/realtime/realtime-protocols-test-workspace.cwsk",
       import.meta.url,
     ).href,
     fileName: "realtime-protocols-test-workspace.cwsk",
@@ -63,7 +63,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.testsDownloads.pastedRequests",
     href: new URL(
-      "../../docs/pasted-requests-test-workspace.cwsk",
+      "../../docs/workspaces/requests/pasted-requests-test-workspace.cwsk",
       import.meta.url,
     ).href,
     fileName: "pasted-requests-test-workspace.cwsk",
@@ -71,21 +71,21 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.testsDownloads.flowHttpCustomMethods",
     href: new URL(
-      "../../docs/flow-http-custom-methods.cflow",
+      "../../docs/flows/http/flow-http-custom-methods.cflow",
       import.meta.url,
     ).href,
     fileName: "flow-http-custom-methods.cflow",
   },
   {
     label: "docs.testsDownloads.flowRealtimeRpc",
-    href: new URL("../../docs/flow-realtime-rpc.cflow", import.meta.url)
+    href: new URL("../../docs/flows/realtime-rpc/flow-realtime-rpc.cflow", import.meta.url)
       .href,
     fileName: "flow-realtime-rpc.cflow",
   },
   {
     label: "docs.testsDownloads.flowWorkspace",
     href: new URL(
-      "../../docs/flow-runner-protocol-tests.cwsk",
+      "../../docs/workspaces/flows/flow-runner-protocol-tests.cwsk",
       import.meta.url,
     ).href,
     fileName: "flow-runner-protocol-tests.cwsk",
@@ -93,21 +93,21 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.jsonPlaceholder",
     href: new URL(
-      "../../docs/samples-jsonplaceholder-post.creq",
+      "../../docs/requests/http/samples-jsonplaceholder-post.creq",
       import.meta.url,
     ).href,
     fileName: "samples-jsonplaceholder-post.creq",
   },
   {
     label: "docs.downloads.httpbin",
-    href: new URL("../../docs/samples-httpbin-get.creq", import.meta.url)
+    href: new URL("../../docs/requests/http/samples-httpbin-get.creq", import.meta.url)
       .href,
     fileName: "samples-httpbin-get.creq",
   },
   {
     label: "docs.downloads.postmanEcho",
     href: new URL(
-      "../../docs/samples-postman-echo-post.creq",
+      "../../docs/requests/http/samples-postman-echo-post.creq",
       import.meta.url,
     ).href,
     fileName: "samples-postman-echo-post.creq",
@@ -115,7 +115,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.dummyJson",
     href: new URL(
-      "../../docs/samples-dummyjson-product.creq",
+      "../../docs/requests/http/samples-dummyjson-product.creq",
       import.meta.url,
     ).href,
     fileName: "samples-dummyjson-product.creq",
@@ -123,7 +123,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.github",
     href: new URL(
-      "../../docs/samples-github-repository.creq",
+      "../../docs/requests/http/samples-github-repository.creq",
       import.meta.url,
     ).href,
     fileName: "samples-github-repository.creq",
@@ -131,7 +131,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.openMeteo",
     href: new URL(
-      "../../docs/samples-open-meteo-current.creq",
+      "../../docs/requests/http/samples-open-meteo-current.creq",
       import.meta.url,
     ).href,
     fileName: "samples-open-meteo-current.creq",
@@ -139,33 +139,33 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.dogCeo",
     href: new URL(
-      "../../docs/samples-dog-ceo-random-image.creq",
+      "../../docs/requests/http/samples-dog-ceo-random-image.creq",
       import.meta.url,
     ).href,
     fileName: "samples-dog-ceo-random-image.creq",
   },
   {
     label: "docs.downloads.agify",
-    href: new URL("../../docs/samples-agify-name-age.creq", import.meta.url)
+    href: new URL("../../docs/requests/http/samples-agify-name-age.creq", import.meta.url)
       .href,
     fileName: "samples-agify-name-age.creq",
   },
   {
     label: "docs.downloads.pokeApi",
-    href: new URL("../../docs/samples-pokeapi-pokemon.creq", import.meta.url)
+    href: new URL("../../docs/requests/http/samples-pokeapi-pokemon.creq", import.meta.url)
       .href,
     fileName: "samples-pokeapi-pokemon.creq",
   },
   {
     label: "docs.downloads.catFact",
-    href: new URL("../../docs/samples-catfact-random.creq", import.meta.url)
+    href: new URL("../../docs/requests/http/samples-catfact-random.creq", import.meta.url)
       .href,
     fileName: "samples-catfact-random.creq",
   },
   {
     label: "docs.downloads.preRequestScript",
     href: new URL(
-      "../../docs/samples-script-pre-request.creq",
+      "../../docs/requests/scripts/samples-script-pre-request.creq",
       import.meta.url,
     ).href,
     fileName: "samples-script-pre-request.creq",
@@ -173,7 +173,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.postResponseScript",
     href: new URL(
-      "../../docs/samples-script-post-response.creq",
+      "../../docs/requests/scripts/samples-script-post-response.creq",
       import.meta.url,
     ).href,
     fileName: "samples-script-post-response.creq",
@@ -181,27 +181,27 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.allScripts",
     href: new URL(
-      "../../docs/samples-script-all-phases.creq",
+      "../../docs/requests/scripts/samples-script-all-phases.creq",
       import.meta.url,
     ).href,
     fileName: "samples-script-all-phases.creq",
   },
   {
     title: "WebSocket — public echo server",
-    href: new URL("../../docs/samples-websocket-echo.creq", import.meta.url)
+    href: new URL("../../docs/requests/realtime/websocket/samples-websocket-echo.creq", import.meta.url)
       .href,
     fileName: "samples-websocket-echo.creq",
   },
   {
     title: "Socket.IO — group join (authentication required)",
-    href: new URL("../../docs/samples-socketio-chat.creq", import.meta.url)
+    href: new URL("../../docs/requests/realtime/socketio/samples-socketio-chat.creq", import.meta.url)
       .href,
     fileName: "samples-socketio-chat.creq",
   },
   {
     title: "GraphQL — public Countries API",
     href: new URL(
-      "../../docs/samples-graphql-countries.creq",
+      "../../docs/requests/graphql/samples-graphql-countries.creq",
       import.meta.url,
     ).href,
     fileName: "samples-graphql-countries.creq",
@@ -209,32 +209,32 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     title: "gRPC — public health check",
     href: new URL(
-      "../../docs/samples-grpc-health-check.creq",
+      "../../docs/requests/realtime/grpc/samples-grpc-health-check.creq",
       import.meta.url,
     ).href,
     fileName: "samples-grpc-health-check.creq",
   },
   {
     title: "MQTT — public EMQX broker",
-    href: new URL("../../docs/samples-mqtt-emqx.creq", import.meta.url).href,
+    href: new URL("../../docs/requests/realtime/mqtt/samples-mqtt-emqx.creq", import.meta.url).href,
     fileName: "samples-mqtt-emqx.creq",
   },
   {
     title: "EventStream (SSE) — public event stream",
-    href: new URL("../../docs/samples-eventstream-sse.creq", import.meta.url)
+    href: new URL("../../docs/requests/realtime/eventstream/samples-eventstream-sse.creq", import.meta.url)
       .href,
     fileName: "samples-eventstream-sse.creq",
   },
   {
     label: "docs.downloads.environment",
-    href: new URL("../../docs/samples-public-apis.cenv", import.meta.url)
+    href: new URL("../../docs/envs/public-apis/samples-public-apis.cenv", import.meta.url)
       .href,
     fileName: "samples-public-apis.cenv",
   },
   {
     label: "docs.downloads.socketioNow",
     href: new URL(
-      "../../docs/samples-socketio-now-chat.creq",
+      "../../docs/requests/realtime/socketio/samples-socketio-now-chat.creq",
       import.meta.url,
     ).href,
     fileName: "samples-socketio-now-chat.creq",
@@ -242,7 +242,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.socketioGlitch",
     href: new URL(
-      "../../docs/samples-socketio-glitch-chat.creq",
+      "../../docs/requests/realtime/socketio/samples-socketio-glitch-chat.creq",
       import.meta.url,
     ).href,
     fileName: "samples-socketio-glitch-chat.creq",
@@ -250,7 +250,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.socketioHeroku",
     href: new URL(
-      "../../docs/samples-socketio-heroku-chat.creq",
+      "../../docs/requests/realtime/socketio/samples-socketio-heroku-chat.creq",
       import.meta.url,
     ).href,
     fileName: "samples-socketio-heroku-chat.creq",
@@ -258,7 +258,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.socketioRender",
     href: new URL(
-      "../../docs/samples-socketio-render-chat.creq",
+      "../../docs/requests/realtime/socketio/samples-socketio-render-chat.creq",
       import.meta.url,
     ).href,
     fileName: "samples-socketio-render-chat.creq",
@@ -266,7 +266,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     label: "docs.downloads.socketioBasic",
     href: new URL(
-      "../../docs/samples-socketio-basic-chat.creq",
+      "../../docs/requests/realtime/socketio/samples-socketio-basic-chat.creq",
       import.meta.url,
     ).href,
     fileName: "samples-socketio-basic-chat.creq",
@@ -274,21 +274,21 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     title: "GraphQL — GraphQLZero / users and posts",
     href: new URL(
-      "../../docs/Alternativa 1- API de Livros - Biblioteca (Space-Books).creq",
+      "../../docs/requests/graphql/Alternativa 1- API de Livros - Biblioteca (Space-Books).creq",
       import.meta.url,
     ).href,
     fileName: "Alternativa 1- API de Livros - Biblioteca (Space-Books).creq",
   },
   {
     title: "WebSocket — Postman Echo",
-    href: new URL("../../docs/Web Socket Echo Postman.creq", import.meta.url)
+    href: new URL("../../docs/requests/realtime/websocket/Web Socket Echo Postman.creq", import.meta.url)
       .href,
     fileName: "Web Socket Echo Postman.creq",
   },
   {
     title: "GraphQL — Countries / South America",
     href: new URL(
-      "../../docs/counties_graphql_api__geografia_global_.creq",
+      "../../docs/requests/graphql/counties_graphql_api__geografia_global_.creq",
       import.meta.url,
     ).href,
     fileName: "counties_graphql_api__geografia_global_.creq",
@@ -296,7 +296,7 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     title: "GraphQL — Rick and Morty / characters",
     href: new URL(
-      "../../docs/new_request_rick_and_moty_api__desenhos_animados__.creq",
+      "../../docs/requests/graphql/new_request_rick_and_moty_api__desenhos_animados__.creq",
       import.meta.url,
     ).href,
     fileName: "new_request_rick_and_moty_api__desenhos_animados__.creq",
@@ -304,21 +304,21 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     title: "GraphQL — Pokémon / first ten Pokémon",
     href: new URL(
-      "../../docs/poke_api_grapql__pokemon_.creq",
+      "../../docs/requests/graphql/poke_api_grapql__pokemon_.creq",
       import.meta.url,
     ).href,
     fileName: "poke_api_grapql__pokemon_.creq",
   },
   {
     title: "WebSocket — Postman Echo (WSS)",
-    href: new URL("../../docs/postman_echo__wss_.creq", import.meta.url)
+    href: new URL("../../docs/requests/realtime/websocket/postman_echo__wss_.creq", import.meta.url)
       .href,
     fileName: "postman_echo__wss_.creq",
   },
   {
     title: "GraphQL — SpaceX / Launch schema",
     href: new URL(
-      "../../docs/space_x_land__dados_especiais_.creq",
+      "../../docs/requests/graphql/space_x_land__dados_especiais_.creq",
       import.meta.url,
     ).href,
     fileName: "space_x_land__dados_especiais_.creq",
@@ -326,44 +326,44 @@ export const documentationDownloads: DocumentationDownload[] = [
   {
     title: "GraphQL — SWAPI / Star Wars films",
     href: new URL(
-      "../../docs/swapi_graphql__star_wars_.creq",
+      "../../docs/requests/graphql/swapi_graphql__star_wars_.creq",
       import.meta.url,
     ).href,
     fileName: "swapi_graphql__star_wars_.creq",
   },
   {
     title: "MQTT — Mosquitto public broker",
-    href: new URL("../../docs/test_mosquito_org.creq", import.meta.url).href,
+    href: new URL("../../docs/requests/realtime/mqtt/test_mosquito_org.creq", import.meta.url).href,
     fileName: "test_mosquito_org.creq",
   },
   {
     title: "EventStream (SSE) — story events",
     href: new URL(
-      "../../docs/serverside_events_tester.creq",
+      "../../docs/requests/realtime/eventstream/serverside_events_tester.creq",
       import.meta.url,
     ).href,
     fileName: "serverside_events_tester.creq",
   },
   {
     title: "Authentication testing guide",
-    href: new URL("../../docs/authentication-testing.md", import.meta.url)
+    href: new URL("../../docs/markdown/authentication/authentication-testing.md", import.meta.url)
       .href,
     fileName: "authentication-testing.md",
   },
   {
     title: "Cookie Manager testing guide",
-    href: new URL("../../docs/cookie-manager-tests.md", import.meta.url)
+    href: new URL("../../docs/markdown/cookies/cookie-manager-tests.md", import.meta.url)
       .href,
     fileName: "cookie-manager-tests.md",
   },
   {
     title: "Response file testing guide",
-    href: new URL("../../docs/response-file-tests.md", import.meta.url).href,
+    href: new URL("../../docs/markdown/responses/response-file-tests.md", import.meta.url).href,
     fileName: "response-file-tests.md",
   },
   {
     title: "Source tree guide",
-    href: new URL("../../docs/source-tree.md", import.meta.url).href,
+    href: new URL("../../docs/markdown/project/source-tree.md", import.meta.url).href,
     fileName: "source-tree.md",
   },
 ];

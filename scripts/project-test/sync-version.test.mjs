@@ -3,8 +3,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { syncVersion } from "./sync-version.mjs";
-import { createWeb } from "./about.test.mjs";
+import { syncVersion } from "../sync-version.mjs";
+import { createWeb } from "../about-test/about.test.mjs";
 
 function fixture(t, version) {
   const root = mkdtempSync(path.join(tmpdir(), "carteiro-version-"));
@@ -129,7 +129,7 @@ test("invalid release, Tauri and lockfile targets fail before any file is change
 });
 
 test("About and generated User-Agent display the package version through Vite", async () => {
-  const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+  const version = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
   const runtime = await createWeb();
   try {
     await runtime.click("menu");

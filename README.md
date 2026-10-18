@@ -145,7 +145,7 @@ O painel Git oferece descarte de alterações por arquivo ou em lote, sempre com
 
 - **Suporte a múltiplos protocolos nas Collections e Abas**: suporte nativo a requisições e conexões de **WebSocket**, **Socket.IO**, **GraphQL**, **gRPC**, **MQTT** e **EventStream (SSE)** com abas dedicadas e badges de protocolo exclusivas.
 - **Painéis dedicados para cada protocolo**: interfaces especializadas para envio de mensagens, escuta contínua de streams, edição de queries GraphQL e mensagens protobuf de gRPC.
-- **Coleção com chamadas públicas para testes**: inclusão do workspace `docs/realtime-protocols-test-workspace.cwsk` com chamadas públicas funcionais prontas para teste.
+- **Coleção com chamadas públicas para testes**: inclusão do workspace `docs/workspaces/realtime/realtime-protocols-test-workspace.cwsk` com chamadas públicas funcionais prontas para teste.
 - **Scripts unificados (Pre-request e Post-response)**: unificação das abas de script no painel de requisições sob uma única aba `Script` com seletor de fase (Pre-request ou Post-response) e editor Monaco dedicado.
 - **Post-response Scripts e Script Output**: suporte completo à execução de scripts pós-resposta, com aba `Script Output` dedicada no painel de respostas e exibição em tempo real de logs de execução.
 - **Dev Tools integrado (Terminal, Performance e Console)**: fusão dos atalhos da barra de status em um único botão `Dev Tools` alinhado e expansível, incluindo:
@@ -374,14 +374,14 @@ geram erro, exceto o lockfile opcional.
 
 ## Documentação
 
-A documentação incorporada à aplicação detalha requests, respostas, autenticação, headers e cookies, ambientes, workspaces, flows, histórico, arquivos, snippets, preferências, segurança e solução de problemas. A árvore de código-fonte também está em [docs/source-tree.md](docs/source-tree.md).
+A documentação incorporada à aplicação detalha requests, respostas, autenticação, headers e cookies, ambientes, workspaces, flows, histórico, arquivos, snippets, preferências, segurança e solução de problemas. A árvore de código-fonte também está em [docs/markdown/project/source-tree.md](docs/markdown/project/source-tree.md).
 
 No menu Carteiro → Documentação, os tópicos **Git no desktop** e **Explorador de arquivos no desktop** cobrem o uso das integrações locais: configuração por Workspace, commits, sincronização, histórico/diffs, branches/remotes/stash/tags e operações de arquivos com edição e salvamento automático.
 
 Para validar o catálogo de downloads, os formatos dos exemplos e as referências de requisições dos Flows:
 
 ```bash
-node --test scripts/documentation-examples.test.mjs
+node --test scripts/documentation-test/documentation-examples.test.mjs
 ```
 
 **Carteiro → Documentação** abre uma aba única com prefixo **DOC**, título **Documentação** e sem renomeação. Acionar novamente seleciona a aba existente; **Notas da versão** reutiliza a mesma aba no tópico de versões. A aba pode ser fechada e não participa de exportação de requisições ou salvamento na Collection.
@@ -392,7 +392,7 @@ Com as dependências instaladas e o Chromium do Playwright disponível
 (`pnpm exec playwright install chromium`), execute:
 
 ```bash
-node --test scripts/tab-bar.test.mjs
+node --test scripts/app-test/tab-bar.test.mjs
 ```
 
 Verifica badges e proteção de nomes, seleção, renomeação por Enter/Escape/blur,
@@ -406,7 +406,7 @@ e o servidor Vite ao terminar.
 Com o Chromium do Playwright instalado:
 
 ```bash
-node --test scripts/terminal-panel.test.mjs
+node --test scripts/app-test/terminal-panel.test.mjs
 ```
 
 Verifica Console, filtros de texto/nível Git, autoscroll, preservação de estado
@@ -501,7 +501,7 @@ Para validar todos os artigos, tipos de seção, navegação anterior/próxima,
 troca entre os seis idiomas, pesquisa pelo nome de um arquivo e layout responsivo:
 
 ```bash
-node --test scripts/documentation-view.test.mjs
+node --test scripts/documentation-test/documentation-view.test.mjs
 ```
 
 Esse teste usa componentes reais em uma instância isolada no Chromium do Playwright.
@@ -581,7 +581,7 @@ Todos os cenários registrados são executados, sequencialmente, e os sorteios s
 impressos no console. Qualquer falha interrompe a suíte com código diferente de
 zero; as instâncias iniciadas pelo teste são encerradas inclusive em caso de erro.
 Novos cenários podem ser adicionados ao objeto `scenarios` em
-[regression.test.mjs](scripts/regression.test.mjs), sem alterar o executor.
+[regression.test.mjs](scripts/regression-test/regression.test.mjs), sem alterar o executor.
 Os pré-requisitos de desktop são os mesmos do About, com as exigências de
 isolamento e os limites de plataforma de Downloadables descritos abaixo.
 
@@ -659,7 +659,7 @@ pnpm test:settings --target=desktop
 pnpm test:settings --target=web --settings-actions=random
 pnpm test:settings --target=web --settings-actions=8
 pnpm test:settings --target=web --settings-actions=general-timeout,proxy-profile,certificates-ca
-node --test scripts/settings-test/*.test.mjs
+node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs
 ```
 
 O comando dedicado executa **todas as 41 ações por padrão**, em perfis isolados.
@@ -739,19 +739,19 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
 | `pnpm test:settings` | Configurações: seis seções e 41 ações; `--target`, `--settings-actions=all\|random\|N\|id,id` |
 | `pnpm test:regression` | About + Documentação/Downloadables + Configurações; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
-| `node --test scripts/settings-test/*.test.mjs` | Testes separados por controle, efeitos no transporte, persistência, fixtures públicas e seleção aleatória/reprodução dos cenários |
-| `node --test scripts/tab-bar.test.mjs` | Apresentação e interações da barra de abas no Chromium |
-| `node --test scripts/terminal-panel.test.mjs` | Ferramentas de desenvolvimento e sessões xterm com IPC simulado |
-| `node --test scripts/documentation-view.test.mjs` | Todos os artigos, seções, idiomas, navegação e estilos da documentação |
-| `node --test scripts/flow-editor.test.mjs` | Edição de passos/scripts, arraste real, controles, resultados e exportação/download no Chromium; Monaco substituído por um editor de teste |
-| `node --test scripts/git-panels.test.mjs` | Painel Git, explorador e histórico no Chromium com IPC e acesso ao projeto simulados; não executa comandos no repositório real |
-| `node --test scripts/request-settings-panels.test.mjs` | Requisições, respostas e preferências no Chromium: modelos, headers/auth, scripts, busca/prévia, downloads, temas, idiomas, atalhos e navegação; Monaco substituído por um editor de teste |
-| `node --test scripts/source-structure.test.mjs` | Organização dos módulos por área, ausência de TypeScript avulso nos componentes e resolução de imports, estilos e componentes lazy |
-| `node --test scripts/code-generators.test.mjs` | Comparação exata de 1.464 saídas de snippets e flows, resolução de variáveis, autenticação e headers |
-| `node --test scripts/core-composables.test.mjs` | Estado do app/workspaces, sessões e importação/exportação de arquivos, execução de flows e integração Git no Chromium, com disco, IPC e transportes simulados |
-| `node --test scripts/pasted-requests.test.mjs` | Importação de snippets cURL, Fetch, Axios, Python, PHP e Go pelo parser de requisições |
-| `node --test scripts/sync-version.test.mjs` | Sincronização de versão, SemVer, idempotência, preservação do histórico/dependências, falhas sem escrita parcial e verificação de Sobre/User-Agent no Chromium |
-| `node --test scripts/about-test/*.test.mjs scripts/documentation-test/*.test.mjs` | Testes unitários dos cenários, sorteios, acessibilidade e executor master |
+| `node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs` | Testes separados por controle, efeitos no transporte, persistência, fixtures públicas e seleção aleatória/reprodução dos cenários |
+| `node --test scripts/app-test/tab-bar.test.mjs` | Apresentação e interações da barra de abas no Chromium |
+| `node --test scripts/app-test/terminal-panel.test.mjs` | Ferramentas de desenvolvimento e sessões xterm com IPC simulado |
+| `node --test scripts/documentation-test/documentation-view.test.mjs` | Todos os artigos, seções, idiomas, navegação e estilos da documentação |
+| `node --test scripts/flows-test/flow-editor.test.mjs` | Edição de passos/scripts, arraste real, controles, resultados e exportação/download no Chromium; Monaco substituído por um editor de teste |
+| `node --test scripts/git-test/git-panels.test.mjs` | Painel Git, explorador e histórico no Chromium com IPC e acesso ao projeto simulados; não executa comandos no repositório real |
+| `node --test scripts/requests-test/request-settings-panels.test.mjs` | Requisições, respostas e preferências no Chromium: modelos, headers/auth, scripts, busca/prévia, downloads, temas, idiomas, atalhos e navegação; Monaco substituído por um editor de teste |
+| `node --test scripts/project-test/source-structure.test.mjs` | Organização dos módulos por área, ausência de TypeScript avulso nos componentes e resolução de imports, estilos e componentes lazy |
+| `node --test scripts/requests-test/code-generators.test.mjs` | Comparação exata de 1.464 saídas de snippets e flows, resolução de variáveis, autenticação e headers |
+| `node --test scripts/app-test/core-composables.test.mjs` | Estado do app/workspaces, sessões e importação/exportação de arquivos, execução de flows e integração Git no Chromium, com disco, IPC e transportes simulados |
+| `node --test scripts/requests-test/pasted-requests.test.mjs` | Importação de snippets cURL, Fetch, Axios, Python, PHP e Go pelo parser de requisições |
+| `node --test scripts/project-test/sync-version.test.mjs` | Sincronização de versão, SemVer, idempotência, preservação do histórico/dependências, falhas sem escrita parcial e verificação de Sobre/User-Agent no Chromium |
+| `node --test scripts/about-test/paths.test.mjs scripts/about-test/macos.test.mjs scripts/documentation-test/scenario.test.mjs scripts/documentation-test/search.test.mjs scripts/documentation-test/downloadables.test.mjs` | Testes unitários dos cenários, sorteios, acessibilidade e executor master |
 
 Para validar o sorteio e as verificações de abas sem abrir a interface:
 
@@ -807,7 +807,7 @@ O painel de desenvolvimento usa visões em
 níveis de log. Os tipos compartilhados com `useDeveloperTools` ficam em
 `src/types/developer-tools/developerTools.ts`. Os estilos continuam em
 `src/styles/developer-tools/terminal-panel.css`.
-O mapa de arquivos está em [Source Structure](docs/source-tree.md).
+O mapa de arquivos está em [Source Structure](docs/markdown/project/source-tree.md).
 
 A documentação é composta em [documentation](src/components/documentation):
 toolbar de pesquisa, índice de tópicos, artigo, seções, navegação e Downloadables.

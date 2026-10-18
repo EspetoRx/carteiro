@@ -1,10 +1,23 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-const docs = new URL("../docs/", import.meta.url);
-const examples = fs.readdirSync(docs);
-const read = (name) => JSON.parse(fs.readFileSync(new URL(name, docs), "utf8"));
+const docs = new URL("../../docs/", import.meta.url);
+const docsPath = fileURLToPath(docs);
+function listFiles(directory, parent = "") {
+  return fs.readdirSync(path.join(directory, parent), { withFileTypes: true }).flatMap(entry => {
+    const relativePath = path.join(parent, entry.name);
+    return entry.isDirectory() ? listFiles(directory, relativePath) : [relativePath];
+  });
+}
+
+const examplePaths = listFiles(docsPath).filter(file => /\.(creq|cwsk|cflow|cenv|md)$/.test(file));
+const examples = examplePaths.map(file => path.basename(file));
+const pathsByName = new Map(examplePaths.map(file => [path.basename(file), file]));
+assert.equal(pathsByName.size, examples.length, "Distributed example filenames must be unique");
+const read = (name) => JSON.parse(fs.readFileSync(path.join(docsPath, pathsByName.get(name)), "utf8"));
 const protocols = new Set(["http", "graphql", "websocket", "socketio", "grpc", "mqtt", "eventstream"]);
 
 function checkRequest(request, bodyKey) {
@@ -63,7 +76,7 @@ function checkFlow(flow, requestIds) {
 }
 
 test("Downloadables lists every distributed example exactly once", () => {
-  const source = fs.readFileSync(new URL("../src/docs/downloads.ts", import.meta.url), "utf8");
+  const source = fs.readFileSync(new URL("../../src/docs/downloads.ts", import.meta.url), "utf8");
   const names = [...source.matchAll(/fileName: "([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(names).size, names.length);
   assert.deepEqual(names.sort(), examples.sort());
