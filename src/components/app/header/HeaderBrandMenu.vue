@@ -21,6 +21,7 @@ const {
   run,
   startBrandDragOnHold,
   handleBrandMenuClick,
+  toggleMaximizeWindow,
   quitCarteiro,
   history,
   emit,
@@ -42,6 +43,7 @@ const {
       aria-label="Carteiro application menu"
       @mousedown.left="startBrandDragOnHold"
       @click.stop="handleBrandMenuClick"
+      @dblclick.prevent.stop="toggleMaximizeWindow"
     >
       <img
         class="app-logo"

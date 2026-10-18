@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { backdropPoint, start, stop, waitFor } from "./shared.mjs";
@@ -62,6 +62,138 @@ export async function createMacDesktop(binary) {
       }
       throw error;
     }
+  }
+
+  async function jxa(source) {
+    const { stdout } = await exec("osascript", ["-l", "JavaScript", "-e", source], { timeout: 20_000 });
+    return stdout.trim();
+  }
+
+  async function windowRect() {
+    const position = (await appleScript("return position of front window")).split(",").map(Number);
+    const size = (await appleScript("return size of front window")).split(",").map(Number);
+    if (position.length !== 2 || size.length !== 2 || ![...position, ...size].every(Number.isFinite)) {
+      throw new Error(`Invalid desktop window geometry: ${position} / ${size}`);
+    }
+    return { x: position[0], y: position[1], width: size[0], height: size[1] };
+  }
+
+  async function windowAreaPoint(area, origin) {
+    if (area === "region") {
+      const buttons = await appleScript(`
+        set uiElements to entire contents of front window
+        set boundsList to ""
+        repeat with uiElement in uiElements
+          if role of uiElement is "AXButton" then
+            try
+              set elementPosition to position of uiElement
+              set elementSize to size of uiElement
+              set elementName to name of uiElement as text
+              set boundsList to boundsList & elementName & "|" & (item 1 of elementPosition as text) & "," & (item 2 of elementPosition as text) & "," & (item 1 of elementSize as text) & "," & (item 2 of elementSize as text) & linefeed
+            end try
+          end if
+        end repeat
+        return boundsList
+      `);
+      const headerButtons = buttons.split("\n").flatMap(line => {
+        const [name, rawBounds] = line.split("|");
+        const bounds = rawBounds?.split(",").map(Number);
+        if (!name || bounds?.length !== 4 || !bounds.every(Number.isFinite)) return [];
+        const [x, y, width, height] = bounds;
+        if (width <= 0 || height <= 0 || y < origin.y || y > origin.y + 44) return [];
+        return [{ name, x, y, width, height }];
+      }).sort((left, right) => left.x - right.x);
+      const gaps = headerButtons.slice(1).map((right, index) => {
+        const left = headerButtons[index];
+        return { left, right, width: right.x - (left.x + left.width) };
+      }).filter(gap => gap.width >= 12);
+      gaps.sort((left, right) => right.width - left.width);
+      const gap = gaps[0];
+      if (!gap) throw new Error("The macOS titlebar drag region could not be located from accessibility bounds.");
+      return { x: gap.left.x + gap.left.width + gap.width / 2, y: origin.y + 22 };
+    }
+    const bounds = (await appleScript(`
+      set uiElements to entire contents of front window
+      repeat with uiElement in uiElements
+        if role of uiElement is "AXButton" and name of uiElement contains "Carteiro" then
+          set elementPosition to position of uiElement
+          set elementSize to size of uiElement
+          return (item 1 of elementPosition as text) & "," & (item 2 of elementPosition as text) & "," & (item 1 of elementSize as text) & "," & (item 2 of elementSize as text)
+        end if
+      end repeat
+      error "The Carteiro menu button bounds were not found."
+    `)).split(",").map(Number);
+    if (bounds.length !== 4 || !bounds.every(Number.isFinite)) {
+      throw new Error(`Invalid Carteiro menu button bounds: ${bounds}`);
+    }
+    return { x: bounds[0] + bounds[2] / 2, y: bounds[1] + bounds[3] / 2 };
+  }
+
+  async function screenRect() {
+    const value = await jxa(`
+      ObjC.import("AppKit");
+      const screen = $.NSScreen.mainScreen;
+      const frame = screen.frame;
+      const visible = screen.visibleFrame;
+      JSON.stringify({
+        x: Number(visible.origin.x - frame.origin.x),
+        y: Number(frame.origin.y + frame.size.height - visible.origin.y - visible.size.height),
+        width: Number(visible.size.width),
+        height: Number(visible.size.height),
+      });
+    `);
+    return JSON.parse(value);
+  }
+
+  async function cursorState(area) {
+    const css = await readFile(new URL("../../src/styles/app/app-header.css", import.meta.url), "utf8");
+    const regionCursor = /\.titlebar-drag-region\s*\{[^}]*cursor:\s*move/s.test(css);
+    const brandCursor = /\.brand-menu-trigger\.brand-menu-dragging\s*\{[^}]*cursor:\s*move/s.test(css);
+    if (!regionCursor || !brandCursor) throw new Error("The header drag cursor is not configured as move.");
+    return { cursor: "move", dragging: area === "brand" };
+  }
+
+  async function dragWindow(area, dx, dy, holdMs = 100) {
+    await appleScript("set frontmost to true");
+    const origin = await windowRect();
+    const { x, y } = await windowAreaPoint(area, origin);
+    const drag = await jxa(`
+      ObjC.import("CoreGraphics");
+      ObjC.import("Foundation");
+      const post = (type, x, y) => {
+        const event = $.CGEventCreateMouseEvent(null, type, {x, y}, 0);
+        if (type === 6) $.CGEventSetFlags(event, $.kCGEventFlagMaskLeftMouse);
+        $.CGEventPost(0, event);
+      };
+      post(1, ${x}, ${y});
+      $.NSThread.sleepForTimeInterval(${holdMs / 1000});
+      post(6, ${x + dx}, ${y + dy});
+      $.NSThread.sleepForTimeInterval(0.2);
+      post(2, ${x + dx}, ${y + dy});
+      $.NSThread.sleepForTimeInterval(0.25);
+      "dragged";
+    `);
+    if (drag !== "dragged") throw new Error("Unable to drag the desktop window.");
+    return cursorState(area);
+  }
+
+  async function doubleClickWindowArea(area) {
+    await appleScript("set frontmost to true");
+    const origin = await windowRect();
+    const { x, y } = await windowAreaPoint(area, origin);
+    await jxa(`
+      ObjC.import("CoreGraphics");
+      ObjC.import("Foundation");
+      const click = (x, y, count) => {
+        const down = $.CGEventCreateMouseEvent(null, 1, {x, y}, 0);
+        $.CGEventSetIntegerValueField(down, 1, count);
+        $.CGEventPost(0, down);
+        $.CGEventPost(0, $.CGEventCreateMouseEvent(null, 2, {x, y}, 0));
+      };
+      click(${x}, ${y}, 1);
+      $.NSThread.sleepForTimeInterval(0.12);
+      click(${x}, ${y}, 2);
+    `);
   }
 
   async function clickButton(condition) {
@@ -185,6 +317,50 @@ export async function createMacDesktop(binary) {
           end repeat
           error "The native Quit Carteiro menu item was not found."
         `);
+      },
+      windowRect,
+      screenRect,
+      cursorState,
+      dragWindow,
+      doubleClickWindowArea,
+      async clickWindowControl(name) {
+        const accessibleName = await this.windowControlLabel(name);
+        if (!accessibleName) throw new Error(`Window control not found: ${name}`);
+        await clickButton(`name of uiElement is "${accessibleName}"`);
+      },
+      async exitNativeFullScreen() {
+        await appleScript("set frontmost to true");
+        // The native traffic-light controls appear at the top edge in macOS full screen.
+        await jxa(`
+          ObjC.import("CoreGraphics");
+          const click = (type) => $.CGEventPost(0, $.CGEventCreateMouseEvent(null, type, {x: 65, y: 19}, 0));
+          click(1);
+          click(2);
+        `);
+      },
+      async windowControlLabel(name) {
+        await appleScript("set frontmost to true");
+        const value = await appleScript(`
+          set uiElements to entire contents of front window
+          repeat with uiElement in uiElements
+            if role of uiElement is "AXButton" and ((name of uiElement as text) contains "${name === "maximize" ? "full screen" : name}") then return name of uiElement as text
+          end repeat
+          return ""
+        `);
+        return value;
+      },
+      async assertMinimized() {
+        await waitForAccessibility(async () =>
+          (await appleScript('return value of attribute "AXMinimized" of window 1')) === "true",
+        "desktop window to become minimized");
+      },
+      async restoreMinimized() {
+        await appleScript('set value of attribute "AXMinimized" of window 1 to false\nset frontmost to true');
+      },
+      async assertWindowClosed() {
+        await waitFor(async () =>
+          Number(await appleScript("return count of windows")) === 0,
+        "desktop window to close", 15_000);
       },
       async assertQuit() {
         await waitFor(async () => app.child.exitCode !== null || app.child.signalCode !== null, "Carteiro desktop process to quit", 15_000);

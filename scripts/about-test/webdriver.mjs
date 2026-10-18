@@ -30,6 +30,10 @@ export async function createDesktopDriver(binary, port, nativePort) {
     return command("POST", "/elements", { using: "css selector", value: selector });
   }
 
+  async function execute(script, args = []) {
+    return command("POST", "/execute/sync", { script, args });
+  }
+
   function elementId(element) {
     return element["element-6066-11e4-a52e-4f735466cecf"];
   }
@@ -100,6 +104,119 @@ export async function createDesktopDriver(binary, port, nativePort) {
     }, "desktop application to quit", 15_000);
   }
 
+  async function windowRect() {
+    return command("GET", "/window/rect");
+  }
+
+  async function screenRect() {
+    return execute("return {x: screen.availLeft, y: screen.availTop, width: screen.availWidth, height: screen.availHeight}");
+  }
+
+  async function cursorState(area) {
+    const selector = area === "brand" ? selectors.brandMenu : selectors.dragRegion;
+    return execute(`const element = document.querySelector(arguments[0]); return {cursor: getComputedStyle(element).cursor, dragging: element.classList.contains('brand-menu-dragging')}`, [selector]);
+  }
+
+  async function dragWindow(area, dx, dy, holdMs = 100) {
+    const selector = area === "brand" ? selectors.brandMenu : selectors.dragRegion;
+    const [element] = await elements(selector);
+    if (!element) throw new Error(`Window drag area not found: ${area}`);
+    const rect = await command("GET", `/element/${elementId(element)}/rect`);
+    const x = Math.round(rect.x + rect.width / 2);
+    const y = Math.round(rect.y + rect.height / 2);
+    await command("POST", "/actions", {
+      actions: [{
+        type: "pointer", id: "window-drag", parameters: { pointerType: "mouse" },
+        actions: [
+          { type: "pointerMove", duration: 0, origin: "viewport", x, y },
+          { type: "pointerDown", button: 0 },
+          { type: "pause", duration: holdMs },
+        ],
+      }],
+    });
+    const cursor = await cursorState(area);
+    try {
+      await command("POST", "/actions", {
+        actions: [{
+          type: "pointer", id: "window-drag", parameters: { pointerType: "mouse" },
+          actions: [
+            { type: "pointerMove", duration: 500, origin: "pointer", x: dx, y: dy },
+            { type: "pointerUp", button: 0 },
+          ],
+        }],
+      });
+    } finally {
+      await command("DELETE", "/actions");
+    }
+    return cursor;
+  }
+
+  async function doubleClickWindowArea(area) {
+    const selector = area === "brand" ? selectors.brandMenu : selectors.dragRegion;
+    const [element] = await elements(selector);
+    if (!element) throw new Error(`Window drag area not found: ${area}`);
+    const rect = await command("GET", `/element/${elementId(element)}/rect`);
+    const x = Math.round(rect.x + rect.width / 2);
+    const y = Math.round(rect.y + rect.height / 2);
+    await command("POST", "/actions", {
+      actions: [{
+        type: "pointer", id: "window-double-click", parameters: { pointerType: "mouse" },
+        actions: [
+          { type: "pointerMove", duration: 0, origin: "viewport", x, y },
+          { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 },
+          { type: "pause", duration: 100 },
+          { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 },
+        ],
+      }],
+    });
+    await command("DELETE", "/actions");
+  }
+
+  async function clickWindowControl(name) {
+    const selector = {
+      minimize: selectors.windowMinimize,
+      maximize: selectors.windowMaximize,
+      close: selectors.windowClose,
+    }[name];
+    if (!selector) throw new Error(`Unknown window control: ${name}`);
+    const [element] = await elements(selector);
+    if (!element) throw new Error(`Window control not found: ${name}`);
+    await command("POST", `/element/${elementId(element)}/click`, {});
+  }
+
+  async function windowControlLabel(name) {
+    const selector = {
+      minimize: selectors.windowMinimize,
+      maximize: selectors.windowMaximize,
+      close: selectors.windowClose,
+    }[name];
+    const [element] = await elements(selector);
+    if (!element) return null;
+    return command("GET", `/element/${elementId(element)}/attribute/aria-label`);
+  }
+
+  async function assertMinimized() {
+    await waitFor(async () => await execute("return document.visibilityState") === "hidden", "desktop window to become minimized");
+  }
+
+  async function restoreMinimized(rect) {
+    await command("POST", "/window/rect", rect);
+    await waitFor(async () => await execute("return document.visibilityState") === "visible", "desktop window to be restored");
+  }
+
+  async function assertWindowClosed() {
+    await waitFor(async () => {
+      try {
+        await command("GET", "/window/handles");
+        return false;
+      } catch (error) {
+        if (/invalid session|no such window|session not found/i.test(error.message)) return true;
+        throw error;
+      }
+    }, "desktop window to close", 15_000);
+    quitConfirmed = true;
+  }
+
   try {
     const readiness = waitFor(async () => {
       try {
@@ -127,6 +244,16 @@ export async function createDesktopDriver(binary, port, nativePort) {
       click,
       quit,
       assertQuit,
+      windowRect,
+      screenRect,
+      cursorState,
+      dragWindow,
+      doubleClickWindowArea,
+      clickWindowControl,
+      windowControlLabel,
+      assertMinimized,
+      restoreMinimized,
+      assertWindowClosed,
       async shortcut() {
         await command("POST", "/actions", {
           actions: [{

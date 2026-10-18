@@ -9,6 +9,7 @@ import { runRegression, shuffled } from "./regression-plan.mjs";
 import { exerciseDownloadables } from "../documentation-test/downloadables.mjs";
 import { createDownloadablesAdapter, downloadablesAction } from "../documentation-test/downloadables-adapter.mjs";
 import { createSettingsAdapter, exerciseSettings, selectSettingsActions } from "../settings-test/scenario.mjs";
+import { exerciseWindowControls } from "../window-control-test/scenario.mjs";
 
 const options = { target: "both", runs: 1, action: "random" };
 for (const arg of process.argv.slice(2)) {
@@ -72,6 +73,14 @@ for (let round = 1; round <= options.runs; round++) {
       }
     } finally {
       await runtime.dispose();
+    }
+    if (target === "desktop") {
+      const windowRuntime = await createDesktop({ isolated: true });
+      try {
+        await exerciseWindowControls(windowRuntime, process.platform === "darwin" ? "macos" : process.platform === "win32" ? "windows" : "linux", log);
+      } finally {
+        await windowRuntime.dispose();
+      }
     }
   }
 }

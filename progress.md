@@ -47,6 +47,7 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 - [x] Adicionado `docs/markdown/project/source-tree.md` com as árvores das pastas `src` e `src-tauri`, sem os artefatos gerados de `target`.
 - [x] Ampliado o README para descrever funcionalidades atuais, formatos, armazenamento local, ressalvas de segurança e instruções de desenvolvimento.
 - [x] Reorganizados scripts de teste e exemplos/documentação em `docs` por área e assunto; regressão desktop agora valida Quit Carteiro via clique ou atalho.
+- [x] Regressão desktop valida minimizar, maximizar/restaurar, fechar, cursor de movimento, arraste/snap nas quatro bordas e duplo clique nas áreas de título da janela.
 
 ## Distribuição e releases\*\*
 

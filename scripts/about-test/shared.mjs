@@ -5,6 +5,11 @@ import { setTimeout as delay } from "node:timers/promises";
 export const selectors = {
   menu: '.app-header button[aria-label="Carteiro application menu"]',
   quit: '.app-header .app-brand-menu [data-menu-action="quit"]',
+  windowMinimize: ".app-header .window-control-minimize",
+  windowMaximize: ".app-header .window-control-maximize",
+  windowClose: ".app-header .window-control-close",
+  dragRegion: ".app-header .titlebar-drag-region",
+  brandMenu: ".app-header .brand-menu-trigger",
   about: ".app-header .app-brand-menu .dropdown-item.history-entry",
   dialog: '.about-dialog[role="dialog"]',
   x: ".about-dialog .base-modal-close",
