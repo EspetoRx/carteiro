@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { syncVersion } from "./sync-version.mjs";
+import { createWeb } from "./about.test.mjs";
 
 function fixture(t, version) {
   const root = mkdtempSync(path.join(tmpdir(), "carteiro-version-"));
@@ -13,6 +14,18 @@ function fixture(t, version) {
   writeFileSync(
     path.join(root, "src-tauri", "Cargo.toml"),
     '[package]\nname = "carteiro"\nversion = "1.3.0"\n\n[dependencies]\nserde = { version = "1" }\n',
+  );
+  writeFileSync(
+    path.join(root, "src-tauri", "tauri.conf.json"),
+    JSON.stringify({ version: "1.3.0", productName: "Carteiro", bundle: { active: true } }),
+  );
+  writeFileSync(
+    path.join(root, "src-tauri", "Cargo.lock"),
+    'version = 4\n\n[[package]]\nname = "carteiro"\nversion = "1.3.0"\ndependencies = ["serde"]\n\n[[package]]\nname = "serde"\nversion = "1.0.0"\n',
+  );
+  writeFileSync(
+    path.join(root, "RELEASE_NOTES.md"),
+    "# Carteiro 1.3.0\n\n## Versão 1.3.0 — 14 de outubro de 2026\n\nHistórico 1.3.0.\n",
   );
   writeFileSync(
     path.join(root, "README.md"),
@@ -32,9 +45,19 @@ test("changing only package.json synchronizes current versions, preserving histo
   assert.match(readme, /alt="Versão 2\.4\.6"/);
   assert.match(readme, /\| Web 2\.4\.6 \|/);
   assert.match(readme, /## Novidades da versão 1\.3\.0/);
+  assert.deepEqual(JSON.parse(readFileSync(path.join(root, "src-tauri/tauri.conf.json"), "utf8")), {
+    version: "../package.json", productName: "Carteiro", bundle: { active: true },
+  });
+  const lock = readFileSync(path.join(root, "src-tauri/Cargo.lock"), "utf8");
+  assert.match(lock, /name = "carteiro"\nversion = "2\.4\.6"/);
+  assert.match(lock, /name = "serde"\nversion = "1\.0\.0"/);
+  const notes = readFileSync(path.join(root, "RELEASE_NOTES.md"), "utf8");
+  assert.match(notes, /^# Carteiro 2\.4\.6\n/);
+  assert.match(notes, /## Versão 1\.3\.0 — 14 de outubro de 2026\n\nHistórico 1\.3\.0/);
+  const files = ["src-tauri/Cargo.toml", "src-tauri/Cargo.lock", "src-tauri/tauri.conf.json", "README.md", "RELEASE_NOTES.md"];
+  const before = files.map(file => readFileSync(path.join(root, file), "utf8"));
   syncVersion(root);
-  assert.equal(readFileSync(path.join(root, "src-tauri", "Cargo.toml"), "utf8"), cargo);
-  assert.equal(readFileSync(path.join(root, "README.md"), "utf8"), readme);
+  assert.deepEqual(files.map(file => readFileSync(path.join(root, file), "utf8")), before);
 });
 
 test("prerelease and build versions are preserved and badge hyphens are escaped", (t) => {
@@ -44,6 +67,8 @@ test("prerelease and build versions are preserved and badge hyphens are escaped"
     readFileSync(path.join(root, "README.md"), "utf8"),
     /Version-2\.0\.0--beta\.1\+build\.42-blue/,
   );
+  assert.match(readFileSync(path.join(root, "RELEASE_NOTES.md"), "utf8"), /^# Carteiro 2\.0\.0-beta\.1\+build\.42\n/);
+  assert.match(readFileSync(path.join(root, "src-tauri/Cargo.lock"), "utf8"), /name = "carteiro"\nversion = "2\.0\.0-beta\.1\+build\.42"/);
 });
 
 test("invalid versions fail without modifying derived files", (t) => {
@@ -64,4 +89,72 @@ test("missing synchronization targets fail explicitly before writing files", (t)
     '[package]\nname = "carteiro"\n[dependencies.example]\nversion = "1.0.0"\n',
   );
   assert.throws(() => syncVersion(root), /package version/);
+});
+
+test("missing optional Cargo.lock is not created", (t) => {
+  const root = fixture(t, "2.0.0");
+  rmSync(path.join(root, "src-tauri/Cargo.lock"));
+  assert.equal(syncVersion(root), "2.0.0");
+  assert.throws(() => readFileSync(path.join(root, "src-tauri/Cargo.lock")), { code: "ENOENT" });
+});
+
+test("Windows line endings and unrelated lockfile packages are preserved", (t) => {
+  const root = fixture(t, "2.0.0");
+  const files = ["src-tauri/Cargo.lock", "RELEASE_NOTES.md"];
+  for (const file of files) {
+    const filename = path.join(root, file);
+    writeFileSync(filename, readFileSync(filename, "utf8").replaceAll("\n", "\r\n"));
+  }
+  syncVersion(root);
+  assert.match(readFileSync(path.join(root, "RELEASE_NOTES.md"), "utf8"), /^# Carteiro 2\.0\.0\r\n/);
+  const lock = readFileSync(path.join(root, "src-tauri/Cargo.lock"), "utf8");
+  assert.match(lock, /name = "carteiro"\r\nversion = "2\.0\.0"/);
+  assert.match(lock, /name = "serde"\r\nversion = "1\.0\.0"/);
+});
+
+test("invalid release, Tauri and lockfile targets fail before any file is changed", (t) => {
+  for (const [file, content, message] of [
+    ["RELEASE_NOTES.md", "Missing title", /current release title/],
+    ["src-tauri/tauri.conf.json", "{}", /application version/],
+    ["src-tauri/tauri.conf.json", "{invalid", /JSON/],
+    ["src-tauri/Cargo.lock", '[[package]]\nname = "other"\nversion = "1.0.0"\n', /carteiro package version/],
+  ]) {
+    const root = fixture(t, "2.0.0");
+    writeFileSync(path.join(root, file), content);
+    const files = ["src-tauri/Cargo.toml", "src-tauri/Cargo.lock", "src-tauri/tauri.conf.json", "README.md", "RELEASE_NOTES.md"];
+    const before = files.map(file => readFileSync(path.join(root, file), "utf8"));
+    assert.throws(() => syncVersion(root), message);
+    assert.deepEqual(files.map(file => readFileSync(path.join(root, file), "utf8")), before);
+  }
+});
+
+test("About and generated User-Agent display the package version through Vite", async () => {
+  const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+  const runtime = await createWeb();
+  try {
+    await runtime.click("menu");
+    await runtime.click("about");
+    await runtime.assertOpen();
+    assert.equal(await runtime.page.locator(".about-version").innerText(), `Version ${version}`);
+    const userAgent = await runtime.page.evaluate(async () => {
+      const { ref, effectScope } = await import("/node_modules/.vite/deps/vue.js");
+      const { useRequestHeaders } = await import("/src/composables/requests/request/useRequestHeaders.ts");
+      const scope = effectScope();
+      try {
+        const headerParams = ref([]);
+        scope.run(() => useRequestHeaders(
+          { method: "GET", url: "https://example.test" },
+          { headerParams, auth: ref({ type: "none" }), reqBody: ref(""), queryParams: ref([]) },
+          ref("json"),
+          ref({}),
+        ));
+        return headerParams.value.find(header => header.key === "User-Agent")?.value;
+      } finally {
+        scope.stop();
+      }
+    });
+    assert.equal(userAgent, `Carteiro/${version}`);
+  } finally {
+    await runtime.dispose();
+  }
 });

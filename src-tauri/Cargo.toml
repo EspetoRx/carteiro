@@ -1,6 +1,6 @@
 [package]
 name = "carteiro"
-version = "1.3.0"
+version = "1.4.0"
 description = "A Postman copy"
 authors = ["Lucas Carvalho (EspetoRx)"]
 edition = "2021"

@@ -1,6 +1,74 @@
-# Carteiro 1.3.0
+# Carteiro 1.4.0
 
 Cliente de APIs desktop e web inicial, construído com Vue 3 e Tauri 2.
+
+## Versão 1.4.0 — 17 de outubro de 2026
+
+Consolidação do intervalo após `59926ef` até a preparação desta versão, incluindo as refatorações e validações concluídas no estado atual.
+
+### Exemplos, arquivos e importação de snippets
+
+- Revisão dos Downloadables: Workspaces antes incompletos passam a conter requests, ambientes e Flows; exemplos GraphQL recebem URLs/queries configuradas e exemplos realtime recebem ajustes de endpoints, mensagens e configurações.
+- Exemplos HTTP individuais usam valores concretos e descartam headers automáticos obsoletos. Foram revisados exemplos de métodos HTTP, cookies, respostas em arquivo, scripts, WebSocket, Socket.IO, MQTT e EventStream.
+- O Workspace de Flow Runner contém os dois Flows; abrir cópias resolve/importa dependências. Downloads e abertura validam JSON e preservam protocolos, scripts e bodies.
+- Parser de código ampliado para cURL, Fetch, Axios, Python requests, PHP cURL e Go: interpretação de variáveis, objetos de headers/body, JSON, formulários e métodos HTTP.
+- Novo Workspace de testes de colagem com 20 snippets, acompanhado de verificações dos métodos, URLs, headers e corpos interpretados.
+
+### Interface, inicialização, temas e menus
+
+- Corrigidos dimensionamento e overflow da TabBar; badges de protocolos e tipos opcionais recebem tratamento mais robusto.
+- Barra de abas dividida em apresentação, renomeação, rolagem, arraste, menus e progresso, preservando eventos, indicadores de Collection e proteção de abas de documentação/histórico/diff.
+- Tela de carregamento desktop com progresso, status localizado, wordmarks para temas claros/escuros e transição para a aplicação. Inicialização coordena atalhos, listeners, resize e recuperação de sessões; a web não exige a tela nativa.
+- Cabeçalho e status bar separados em menus, seletores e indicadores especializados; controles da janela e redimensionamento mantêm suas responsabilidades próprias.
+- Sobre, Documentação e Notas da versão reunidos no menu Carteiro também em Windows/Linux. Notas da versão recebe o atalho Ctrl/Cmd+Shift+F4; atalhos de Sobre/Documentação/Notas também são tratados na web.
+- Modais compatíveis reutilizam BaseModal; o host centraliza especificações e coordenação, mantendo conteúdo e comportamento dos diálogos de requests, ambientes, Workspaces, Git, arquivos, nomes duplicados e confirmações.
+- CSS de componentes extraído por área, incluindo controles de redimensionamento, ambientes, arquivos, Flows, Git, histórico, requests, configurações e Workspaces. Estilo de nomes duplicados também passa a arquivo próprio; escopo dos seletores e coerência dos temas preservados.
+
+### Arquitetura e manutenção
+
+- App desacoplado em composição de estado, ações, navegação, painéis, atalhos, inicialização e coordenação dos modais.
+- Terminal separado em sessões xterm/IPC, navegação, resize e predefinições; documentação separada em toolbar, índice, artigos, seções, navegação e downloads.
+- FlowEditor dividido em componentes de passos, scripts, controles e resultados. GitFilesPanel, GitHistoryTab e GitPanel separados por responsabilidade.
+- RequestPanel separado em abas, autenticação/headers/parâmetros, body e scripts; ResponsePanel em busca, prévias, resultados e arquivos; SettingsTab em navegação, seções, atalhos e preferências.
+- Corrigidos erros de IDE em TerminalPanel, GitPanel, MqttPanel, ExportSidebar e WorkspaceItem; corrigidos bindings extraídos e preservadas referências DOM e reatividade dos controllers.
+- Todos os módulos TypeScript avulsos saíram de components e foram distribuídos entre composables, utils e types por área funcional. Imports estáticos/dinâmicos, estilos externos e mapa lazy foram atualizados.
+- Tipos de ambientes, histórico, Workspaces e navegação foram separados por domínio; catálogos e predefinições ficaram em utils.
+- Dez módulos extensos foram divididos: geração de código por família de linguagem e preparação da requisição; parser por expressões/metadados/headers/body; Flow Runner por agendamento, passos/scripts e transportes; sessões por registry, persistência/recuperação, autorização e autosave; importação/exportação por operação; estado do app por navegação/sincronização; Workspaces por persistência/mutações; integração Git por abas/clone/status; controller Git por estado/comandos/refresh; Explorer por árvore/listeners e ações.
+- APIs públicas, identidade singleton, controle de concorrência/races, cleanup e persistência foram preservados. Nenhum módulo nas três pastas ultrapassa 310 linhas nesta entrega; geração de código mantém exatamente as 1.464 saídas comparadas.
+
+### Documentação e testes
+
+- Artigos dedicados a Git e Explorer; guia de aparência com 13 paletas, modo Automático e ilustrações de menus, famílias de temas e carregamento.
+- README ampliado com organização de componentes, estilos e TypeScript, comandos/opções dos testes e orientações de execução multiplataforma; mapa de fontes atualizado.
+- Novos executores de Sobre, Documentação e Downloadables para web/desktop, com automação macOS e WebDriver. Cenários incluem menu/atalho, formas de fechar, reutilização da aba DOC, tópicos, busca, download, cancelamento, conteúdo exato e abertura de cópias.
+- Executor de regressão combina Sobre e Documentação/Downloadables; cenários sorteados e parâmetros de rodadas, tópicos, palavras e ações são documentados.
+- Testes Chromium de barra de abas, terminal, documentação, Flows, Git, requisição/resposta e configurações; testes de composables cobrem sincronização de coleções/abas, persistência, sessões, autorização, concorrência de escrita, importação/exportação, scripts, transportes simulados, clone e races de status Git.
+- Testes de estrutura validam ausência de TypeScript avulso em components, organização por área e resolução de imports/exports, estilos e componentes lazy.
+- Validação da entrega: 123 testes aprovados, regressão web aprovada, TypeScript/build aprovados e nenhum diagnóstico de IDE. Operações Git, disco e serviços de protocolo são simuladas nos testes de integração; isso não substitui validação nativa em todas as plataformas.
+
+### Versão e ferramentas
+
+- Versão 1.4.0 definida em package.json e propagada pelo script existente `pnpm sync:version`: Cargo e badge/tabela de suporte atuais do README são sincronizados sem reescrever versões históricas.
+- Tauri referencia package.json; Vite injeta a versão atual usada pela interface/Sobre e o desktop deriva o User-Agent dos metadados do pacote.
+- Sincronização integrada aos comandos Tauri, ao build/dev Vite e ao workflow que publica o README; testes verificam SemVer, preservação do histórico, idempotência e falhas explícitas.
+- TypeScript incluído nas dependências de desenvolvimento e configuração de tipos ajustada.
+- README e notas integradas em português/inglês atualizados. Não foram criados commit, tag, deploy ou release GitHub; limites da web, CORS e exclusividade desktop de integrações nativas continuam válidos.
+
+### Commits incluídos após a base
+
+| Commit | Alteração |
+| --- | --- |
+| `e082815` | Ajustes baixáveis |
+| `2632459` | Ajuste documentação |
+| `42f8b7d` | Correção de inserção de código fonte |
+| `ca5d3be` | Correção da TabBar |
+| `dcf9d4b` | Correção das tabs |
+| `13428be` | Application Loading |
+| `045ce43` | Documentação dos temas e correção de arquivos com erros |
+| `a2a985b` | Refatoração de fonte 1 |
+| `87a7877` | Teste do menu Sobre |
+| `8372bbc` | Testes da documentação |
+| `05e64e2` | Refatoração de fonte 2 |
 
 ## Versão 1.3.0 — 14 de outubro de 2026
 

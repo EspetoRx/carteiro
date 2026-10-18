@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange?logo=githubactions&logoColor=white" alt="Em desenvolvimento" />
-  <img src="https://img.shields.io/badge/Version-1.3.0-blue?logo=semver&logoColor=white" alt="Versão 1.3.0" />
+  <img src="https://img.shields.io/badge/Version-1.4.0-blue?logo=semver&logoColor=white" alt="Versão 1.4.0" />
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
@@ -14,6 +14,25 @@
 </p>
 
 O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e Linux e uma versão web inicial. A interface Vue 3 é compartilhada: no desktop, Tauri 2 e Rust fornecem transporte HTTP e integrações nativas; na web, as chamadas partem diretamente do navegador do usuário. O suporte completo a HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE) continua na versão desktop, sujeito aos requisitos de cada protocolo.
+
+## Novidades da versão 1.4.0
+
+Consolidação das alterações após o commit `59926ef`, até a preparação desta versão em 17 de outubro de 2026:
+
+- **Exemplos baixáveis revisados**: Workspaces autocontidos com requests, ambientes e Flows; correções de URLs, queries GraphQL, mensagens WebSocket/Socket.IO e configurações de MQTT/SSE. Exemplos HTTP usam valores concretos e removem headers automáticos obsoletos; o workspace de Flow Runner inclui ambos os Flows. Download e abertura validam o conteúdo; abrir uma cópia de Flow resolve suas dependências.
+- **Importação de código de requisição**: parser ampliado para snippets cURL, Fetch, Axios, Python requests, PHP cURL e Go, incluindo variáveis, objetos de headers/body, JSON e formulários. Adicionado um Workspace com 20 exemplos de colagem e testes dos métodos, URLs, headers e corpos resultantes.
+- **Abas mais robustas**: correções do dimensionamento e overflow da TabBar, apresentação dos badges por protocolo e tratamento defensivo dos tipos. Arraste, rolagem, renomeação, menus, progresso e proteção de abas auxiliares foram preservados e cobertos por testes.
+- **Inicialização com identidade visual**: tela de carregamento desktop com progresso, texto localizado, wordmark apropriado ao tema e transição para a aplicação; coordenação da restauração de sessões e inicialização dos listeners. A web continua sem exigir o carregamento nativo.
+- **Documentação ampliada**: artigos de Git e Explorer, guia das 13 paletas e modo Automático com ilustrações, documentação dos exemplos de colagem e instruções dos novos testes. Catálogo Downloadables mantém abertura de cópias, cancelamento e salvamento; notas de versão continuam na aba DOC reutilizável.
+- **Menus e atalhos consistentes**: Sobre, Documentação e Notas da versão agrupados no menu Carteiro das plataformas desktop; Notas da versão recebe `Ctrl/Cmd+Shift+F4`. Atalhos correspondentes também funcionam na web; traduções de menus, testes e carregamento foram complementadas.
+- **Estrutura da aplicação desacoplada**: responsabilidades do App distribuídas entre navegação, painéis, ações, inicialização e estado; cabeçalho, barra de abas e status divididos por função. Modais usam uma base compartilhada, com coordenação e especificações centralizadas, preservando conteúdos e fluxos especializados.
+- **Painéis menores e focados**: terminal, documentação, editor de Flows, painéis Git, requisição, resposta e configurações foram divididos em componentes e composables. Corrigidos diagnósticos de IDE em terminal, Git, MQTT, exportação e itens de Workspace, além de bindings e referências DOM afetados pelas extrações.
+- **Estilos e TypeScript por área**: CSS extraído dos componentes e do tratamento de nomes duplicados para arquivos próprios, mantendo escopo e temas. TypeScript avulso saiu de `components`; `composables`, `utils` e `types` seguem as áreas da aplicação, com imports, lazy loading, testes e mapa de fontes atualizados.
+- **Módulos extensos divididos**: geração/parser de código, execução de Flows e transportes, sessões/importação/exportação de arquivos, persistência de Workspaces, navegação de abas e integração Git agora têm responsabilidades separadas. Nenhum módulo em `composables`, `utils` ou `types` ultrapassa 310 linhas nesta entrega; APIs públicas e estado singleton foram preservados.
+- **Testes automatizados ampliados**: executores para Sobre, Documentação e Downloadables em web/desktop, incluindo automação macOS e WebDriver; regressão combinada, cenários sorteados, pesquisa e verificação de conteúdo. Testes Chromium cobrem painéis, temas, atalhos, arquivos, Flows e Git com IO simulado. Validação da entrega: 123 testes aprovados, regressão web e 1.464 saídas de geração de código idênticas às anteriores.
+- **Versão centralizada**: `package.json` é a fonte da versão; `pnpm sync:version` sincroniza Cargo e indicadores atuais do README, Vite injeta a versão da interface e Tauri referencia o manifesto npm. O fluxo de publicação do README também executa a sincronização; TypeScript foi incluído nas ferramentas de desenvolvimento.
+
+A versão web continua inicial, com as restrições de CORS e integrações nativas já documentadas. Esta atualização não implica publicação, tag, deploy ou release no GitHub.
 
 ## Novidades da versão 1.3.0
 
@@ -51,7 +70,7 @@ Apanhado das alterações após o commit `3272edf`, incluindo as mudanças desta
 
 O serviço de hospedagem serve somente arquivos estáticos. Requisições e credenciais não passam por um proxy ou backend do Carteiro; vão do navegador ao destino indicado. Os dados do app continuam no perfil local do navegador.
 
-| Recurso | Desktop | Web 1.3.0 |
+| Recurso | Desktop | Web 1.4.0 |
 | --- | --- | --- |
 | HTTP e HTTP/GraphQL em Flows | Transporte Rust | Fetch direto, sujeito a CORS |
 | Cookies | Cookie jar editável | Gerenciados pelo navegador, com `credentials: include` |
@@ -331,14 +350,27 @@ A única fonte da versão atual é o campo `version` do [package.json](./package
 Altere esse campo e execute `pnpm sync:version`, ou use `npm version patch --no-git-tag-version`
 (também aceita `minor`, `major` ou uma versão explícita).
 
-O Tauri lê a versão diretamente desse arquivo. O Vite injeta o mesmo valor no About e no
-User-Agent desktop. `pnpm sync:version` sincroniza a versão do pacote Rust e os indicadores
-atuais do README; essa sincronização também ocorre ao iniciar o Vite, executar um build ou
-usar `pnpm tauri`. O Cargo atualiza seu lockfile gerado na próxima compilação.
+O [script de sincronização](./scripts/sync-version.mjs) atualiza:
+
+- a versão do pacote Rust em [Cargo.toml](./src-tauri/Cargo.toml);
+- somente a entrada `carteiro` em [Cargo.lock](./src-tauri/Cargo.lock), quando o arquivo existe, sem alterar dependências;
+- a referência de versão do [Tauri](./src-tauri/tauri.conf.json) para `../package.json`;
+- o badge de versão e a tabela de suporte atuais deste README;
+- o título principal de [RELEASE_NOTES.md](./RELEASE_NOTES.md).
+
+O [Vite](./vite.config.js) executa a sincronização e injeta o mesmo valor no
+[modal Sobre](./src/components/app/AboutModal.vue) e no
+[User-Agent gerado](./src/composables/requests/request/useRequestHeaders.ts).
+Esses consumidores usam `__APP_VERSION__`, sem números fixos para o script substituir.
+A sincronização também ocorre ao executar um build ou usar `pnpm tauri`.
 Antes de compilar somente com Cargo, execute `pnpm sync:version`.
 
-Os workflows de release e Homebrew já leem o `package.json`. As notas de lançamento e os
-títulos de versões anteriores são históricos: não são reescritos ao subir a versão.
+Os workflows de release e Homebrew já leem o `package.json`. As seções, datas, resumos e
+conteúdos das notas de lançamento, inclusive as notas integradas em português/inglês,
+são históricos: não são reescritos ao subir a versão. Redija a seção da nova versão
+separadamente; o script atualiza apenas os indicadores atuais, sem inventar um changelog.
+Todos os alvos são validados antes de gravar as alterações; alvos ausentes ou inválidos
+geram erro, exceto o lockfile opcional.
 
 ## Documentação
 
@@ -638,7 +670,8 @@ informados como somente download em `both`.
 | `node --test scripts/code-generators.test.mjs` | Comparação exata de 1.464 saídas de snippets e flows, resolução de variáveis, autenticação e headers |
 | `node --test scripts/core-composables.test.mjs` | Estado do app/workspaces, sessões e importação/exportação de arquivos, execução de flows e integração Git no Chromium, com disco, IPC e transportes simulados |
 | `node --test scripts/pasted-requests.test.mjs` | Importação de snippets cURL, Fetch, Axios, Python, PHP e Go pelo parser de requisições |
-| `node --test scripts/about-test/*.test.mjs scripts/documentation-test/*.test.mjs scripts/sync-version.test.mjs` | Testes unitários dos cenários, sorteios, acessibilidade, executor master e sincronização de versão |
+| `node --test scripts/sync-version.test.mjs` | Sincronização de versão, SemVer, idempotência, preservação do histórico/dependências, falhas sem escrita parcial e verificação de Sobre/User-Agent no Chromium |
+| `node --test scripts/about-test/*.test.mjs scripts/documentation-test/*.test.mjs` | Testes unitários dos cenários, sorteios, acessibilidade e executor master |
 
 Para validar o sorteio e as verificações de abas sem abrir a interface:
 

@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,26 +15,58 @@ export function syncVersion(root = projectRoot) {
     throw new Error("package.json must contain a valid SemVer version.");
   }
 
-  const cargoPath = path.join(root, "src-tauri", "Cargo.toml");
-  const cargo = readFileSync(cargoPath, "utf8");
-  const packageSection = /(\[package\](?:(?!^\[)[\s\S])*?^version\s*=\s*")[^"]+(")/m;
-  if (!packageSection.test(cargo)) {
-    throw new Error("Cannot find the package version in src-tauri/Cargo.toml.");
-  }
-  const readmePath = path.join(root, "README.md");
-  const readme = readFileSync(readmePath, "utf8");
-  const badge = /Version-[^"]+-blue\?logo=semver&logoColor=white" alt="Versão [^"]+"/;
-  const table = /\| Recurso \| Desktop \| Web [^|]+\|/;
-  if (!badge.test(readme) || !table.test(readme)) {
-    throw new Error("Cannot find the current version badge or support table in README.md.");
+  const updates = [];
+  function update(file, transform) {
+    const filename = path.join(root, file);
+    const original = readFileSync(filename, "utf8");
+    const content = transform(original);
+    if (original !== content) updates.push({ filename, content });
   }
 
-  const updatedCargo = cargo.replace(packageSection, (_, prefix, suffix) => `${prefix}${version}${suffix}`);
-  const updatedReadme = readme
-    .replace(badge, `Version-${version.replaceAll("-", "--")}-blue?logo=semver&logoColor=white" alt="Versão ${version}"`)
-    .replace(table, `| Recurso | Desktop | Web ${version} |`);
-  if (cargo !== updatedCargo) writeFileSync(cargoPath, updatedCargo);
-  if (readme !== updatedReadme) writeFileSync(readmePath, updatedReadme);
+  const packageSection = /(\[package\](?:(?!^\[)[\s\S])*?^version\s*=\s*")[^"]+(")/m;
+  update("src-tauri/Cargo.toml", cargo => {
+    if (!packageSection.test(cargo)) {
+      throw new Error("Cannot find the package version in src-tauri/Cargo.toml.");
+    }
+    return cargo.replace(packageSection, (_, prefix, suffix) => `${prefix}${version}${suffix}`);
+  });
+  update("src-tauri/tauri.conf.json", content => {
+    const config = JSON.parse(content);
+    if (typeof config.version !== "string") {
+      throw new Error("Cannot find the application version in src-tauri/tauri.conf.json.");
+    }
+    if (config.version === "../package.json") return content;
+    config.version = "../package.json";
+    return `${JSON.stringify(config, null, 2)}\n`;
+  });
+  if (existsSync(path.join(root, "src-tauri/Cargo.lock"))) {
+    update("src-tauri/Cargo.lock", content => {
+      const application = /(^\[\[package\]\]\r?\nname = "carteiro"\r?\nversion = ")[^"]+(")/m;
+      if (!application.test(content)) {
+        throw new Error("Cannot find the carteiro package version in src-tauri/Cargo.lock.");
+      }
+      return content.replace(application, (_, prefix, suffix) => `${prefix}${version}${suffix}`);
+    });
+  }
+  update("README.md", readme => {
+    const badge = /Version-[^"]+-blue\?logo=semver&logoColor=white" alt="Versão [^"]+"/;
+    const table = /\| Recurso \| Desktop \| Web [^|]+\|/;
+    if (!badge.test(readme) || !table.test(readme)) {
+      throw new Error("Cannot find the current version badge or support table in README.md.");
+    }
+    return readme
+      .replace(badge, `Version-${version.replaceAll("-", "--")}-blue?logo=semver&logoColor=white" alt="Versão ${version}"`)
+      .replace(table, `| Recurso | Desktop | Web ${version} |`);
+  });
+  update("RELEASE_NOTES.md", notes => {
+    const title = /^# Carteiro [^\r\n]+(?=\r?$)/m;
+    if (!title.test(notes)) {
+      throw new Error("Cannot find the current release title in RELEASE_NOTES.md.");
+    }
+    return notes.replace(title, () => `# Carteiro ${version}`);
+  });
+
+  for (const { filename, content } of updates) writeFileSync(filename, content);
   return version;
 }
 
