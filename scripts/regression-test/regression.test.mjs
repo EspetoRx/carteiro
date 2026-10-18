@@ -55,7 +55,7 @@ const scenarios = {
     log(`Documentation: topics=${topics}, words=${JSON.stringify(words)}`);
     const downloads = createDownloadablesAdapter(runtime);
     const downloadAction = downloadablesActionForTarget(options.action, runtime.page ? "web" : "desktop");
-    if (downloadAction !== options.action) log("Windows desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on macOS and the web.");
+    if (downloadAction !== options.action) log("Windows/Linux desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on macOS and the web.");
     const checkDownloads = () => exerciseDownloadables(downloads, { action: downloadAction, log });
     await exerciseDocumentation(adapter, topics, log, checkDownloads);
     await exerciseSearch(adapter, words, log, checkDownloads);

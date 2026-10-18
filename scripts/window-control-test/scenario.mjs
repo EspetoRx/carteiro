@@ -26,9 +26,11 @@ export async function exerciseWindowControls(runtime, platform, log = console.lo
   assert.equal(brandCursor.dragging, true, "Holding the Carteiro menu must activate its drag state.");
   log("PASS move cursor: held Carteiro menu and blank titlebar region");
 
-  const edges = platform === "windows" ? [] : ["right", "bottom", "top", "left"];
+  const edges = platform === "windows" || platform === "linux" ? [] : ["right", "bottom", "top", "left"];
   if (platform === "windows") {
     log("SKIP screen-edge drag checks: Windows WebDriver cannot move the native window during a drag.");
+  } else if (platform === "linux") {
+    log("SKIP screen-edge drag checks: WebKitGTK WebDriver cannot keep pointer coordinates in bounds while the window moves.");
   }
   for (const edge of edges) {
     const before = await runtime.windowRect();
@@ -61,8 +63,11 @@ export async function exerciseWindowControls(runtime, platform, log = console.lo
     log(`PASS double-click maximize/restore: ${area}`);
   }
 
-  if (platform === "windows") {
-    log("SKIP minimize/restore: Windows WebDriver cannot restore a minimized native window.");
+  if (platform === "windows" || platform === "linux") {
+    const reason = platform === "windows"
+      ? "Windows WebDriver cannot restore a minimized native window."
+      : "Xvfb does not provide a window manager to minimize and restore the native window.";
+    log(`SKIP minimize/restore: ${reason}`);
   } else {
     const beforeMinimize = await runtime.windowRect();
     await runtime.clickWindowControl("minimize");

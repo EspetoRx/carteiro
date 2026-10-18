@@ -4,7 +4,9 @@ import { createWindowsDownloadablesAdapter } from "./downloadables-windows.mjs";
 
 export function createDownloadablesAdapter(runtime) {
   if (runtime.appleScript) return createMacDownloadablesAdapter(runtime);
-  if (!runtime.page && process.platform === "win32") return createWindowsDownloadablesAdapter(runtime);
+  if (!runtime.page && ["win32", "linux"].includes(process.platform)) {
+    return createWindowsDownloadablesAdapter(runtime);
+  }
   return createDOMDownloadablesAdapter(runtime);
 }
 
@@ -16,7 +18,7 @@ export function downloadablesAction(value) {
 }
 
 export function downloadablesActionForTarget(action, target, platform = process.platform) {
-  if (target === "desktop" && platform === "win32" && ["random", "both"].includes(action)) {
+  if (target === "desktop" && ["win32", "linux"].includes(platform) && ["random", "both"].includes(action)) {
     return "open";
   }
   return action;

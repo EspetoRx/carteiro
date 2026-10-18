@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { waitFor } from "../about-test/shared.mjs";
+import { clickWebDriverSelector } from "../about-test/webdriver-interactions.mjs";
 import { createDOMAdapter } from "./dom.mjs";
 
 const elementKey = "element-6066-11e4-a52e-4f735466cecf";
@@ -21,14 +22,11 @@ export function createWindowsDownloadablesAdapter(runtime) {
   }
 
   async function click(selector) {
-    const found = await elements(selector);
-    if (found.length !== 1) throw new Error(`Expected one element for ${selector}, found ${found.length}.`);
-    await execute(selector => document.querySelector(selector)?.scrollIntoView({ block: "center" }), selector);
-    await command("POST", `/element/${found[0][elementKey]}/click`, {});
+    await clickWebDriverSelector(command, selector);
   }
 
   async function unsupportedDownload() {
-    throw new Error("Windows desktop does not automate native save dialogs; use --target=web or macOS for download scenarios.");
+    throw new Error("Windows/Linux desktop does not automate native save dialogs; use --target=web or macOS for download scenarios.");
   }
 
   const state = () => execute(() => ({

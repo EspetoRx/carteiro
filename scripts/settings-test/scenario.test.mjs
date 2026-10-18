@@ -35,10 +35,12 @@ test("settings random selection is bounded, without duplicates, replayable and d
   }
 });
 
-test("Windows desktop filters only native certificate picker actions", () => {
-  const actions = settingsActionsForTarget("desktop", "win32");
-  assert.ok(!actions.some(action => ["certificates-ca", "certificates-client-pair", "certificates-cancel-picker"].includes(action.id)));
-  assert.equal(settingsActionsForTarget("web", "win32").length, settingsActions.length);
+test("Windows and Linux desktop filter only native certificate picker actions", () => {
+  for (const platform of ["win32", "linux"]) {
+    const actions = settingsActionsForTarget("desktop", platform);
+    assert.ok(!actions.some(action => ["certificates-ca", "certificates-client-pair", "certificates-cancel-picker"].includes(action.id)));
+    assert.equal(settingsActionsForTarget("web", platform).length, settingsActions.length);
+  }
   assert.equal(settingsActionsForTarget("desktop", "darwin").length, settingsActions.length);
 });
 

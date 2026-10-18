@@ -1,10 +1,17 @@
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, rm } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { homedir } from "node:os";
 import { chromium } from "playwright";
 import { createServer as createViteServer } from "vite";
 import { backdropPoint, choosePaths, exerciseAbout, run, selectors } from "./shared.mjs";
+import {
+  aboutShortcutForPlatform,
+  desktopAdapterKind,
+  isolatedDesktopWindowConfig,
+} from "./platform.mjs";
 import { createMacDesktop } from "./macos.mjs";
 import { createDesktopDriver } from "./webdriver.mjs";
 
@@ -65,7 +72,7 @@ export async function createWeb() {
         );
       },
       async shortcut() {
-        await page.keyboard.press(process.platform === "darwin" ? "Meta+Shift+F2" : "Control+Shift+F2");
+        await page.keyboard.press(aboutShortcutForPlatform(process.platform));
       },
       async assertOpen() {
         const dialog = page.getByRole("dialog", { name: "About Carteiro", exact: true });
@@ -88,32 +95,68 @@ export async function createWeb() {
 }
 
 export async function createDesktop({ isolated = false } = {}) {
-  if (!["darwin", "linux", "win32"].includes(process.platform)) {
-    throw new Error(`Unsupported desktop platform: ${process.platform}`);
-  }
+  const adapterKind = desktopAdapterKind(process.platform);
+  let isolatedProfileDirectories = [];
+  const linuxTestDataDirectory = isolated && process.platform === "linux"
+    ? `carteiro-test-${randomUUID()}`
+    : undefined;
   let binary = process.env.CARTEIRO_DESKTOP_BINARY;
   if (isolated && binary && process.env.CARTEIRO_DESKTOP_ISOLATED !== "1") {
-    throw new Error("Isolated desktop scenarios require an incognito test binary. Omit CARTEIRO_DESKTOP_BINARY to build one, or confirm an incognito binary with CARTEIRO_DESKTOP_ISOLATED=1.");
+    const profileDescription = process.platform === "linux" ? "an isolated test binary" : "an incognito test binary";
+    throw new Error(`Isolated desktop scenarios require ${profileDescription}. Omit CARTEIRO_DESKTOP_BINARY to build one, or confirm a test binary with CARTEIRO_DESKTOP_ISOLATED=1.`);
   }
-  if (!binary) {
-    const config = JSON.parse(await readFile(path.join(root, "src-tauri/tauri.conf.json"), "utf8"));
-    await run(process.execPath, [
-      path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
-      "build", "--debug", "--no-bundle",
-      ...(isolated ? ["--config", JSON.stringify({ app: { windows: config.app.windows.map(window => ({ ...window, incognito: true })) } })] : []),
-    ], { cwd: root });
-    binary = path.join(
-      root, "src-tauri", "target", "debug",
-      process.platform === "win32" ? "carteiro.exe" : "carteiro",
-    );
+  try {
+    if (!binary) {
+      const config = JSON.parse(await readFile(path.join(root, "src-tauri/tauri.conf.json"), "utf8"));
+      if (linuxTestDataDirectory) {
+        const dataHome = process.env.XDG_DATA_HOME ?? path.join(homedir(), ".local", "share");
+        isolatedProfileDirectories = config.app.windows.map(window =>
+          path.join(dataHome, config.identifier, window.label ?? "main", linuxTestDataDirectory),
+        );
+      }
+      await run(process.execPath, [
+        path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
+        "build", "--debug", "--no-bundle",
+        ...(isolated ? ["--config", JSON.stringify({
+          app: {
+            windows: config.app.windows.map(window => isolatedDesktopWindowConfig(
+              window, process.platform, linuxTestDataDirectory,
+            )),
+          },
+        })] : []),
+      ], { cwd: root });
+      binary = path.join(
+        root, "src-tauri", "target", "debug",
+        process.platform === "win32" ? "carteiro.exe" : "carteiro",
+      );
+    }
+    binary = path.resolve(binary);
+    await access(binary);
+    if (adapterKind === "macos") return createMacDesktop(binary);
+    const driverPort = await freePort();
+    let nativePort = await freePort();
+    while (nativePort === driverPort) nativePort = await freePort();
+    const adapter = await createDesktopDriver(binary, driverPort, nativePort);
+    if (!isolatedProfileDirectories.length) return adapter;
+    return {
+      ...adapter,
+      async dispose() {
+        try { await adapter.dispose(); }
+        finally {
+          await Promise.all(isolatedProfileDirectories.map(directory =>
+            rm(directory, { recursive: true, force: true }),
+          ));
+        }
+      },
+    };
+  } catch (error) {
+    if (isolatedProfileDirectories.length) {
+      await Promise.all(isolatedProfileDirectories.map(directory =>
+        rm(directory, { recursive: true, force: true }),
+      ));
+    }
+    throw error;
   }
-  binary = path.resolve(binary);
-  await access(binary);
-  if (process.platform === "darwin") return createMacDesktop(binary);
-  const driverPort = await freePort();
-  let nativePort = await freePort();
-  while (nativePort === driverPort) nativePort = await freePort();
-  return createDesktopDriver(binary, driverPort, nativePort);
 }
 
 async function main() {

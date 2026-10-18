@@ -487,7 +487,13 @@ ocorram em uma amostra pequena.
 - **Linux:** instale `tauri-driver` (`cargo install tauri-driver --locked`) e o
   `WebKitWebDriver` correspondente ao WebKitGTK do Tauri (Ubuntu/Debian:
   `sudo apt install webkit2gtk-driver`). Em CI sem monitor, use
-  `xvfb-run pnpm test:about`
+  `xvfb-run -a pnpm test:about`. No WSL, confirme que `node` e `pnpm` são os
+  executáveis Linux (`command -v node` e `command -v pnpm`): o `pnpm` do Windows
+  em `/mnt/c/...` não executa corretamente nesse contexto; instale Node.js e pnpm
+  dentro da distribuição Linux. Nos testes desktop isolados, o WebKitGTK usa
+  um diretório de dados temporário em vez do modo incognito, que não consegue
+  criar o contexto WebDriver no WSL; a janela de teste também é limitada a
+  1200 px para caber na resolução padrão do Xvfb.
 
 No Windows/Linux, `TAURI_DRIVER` e `TAURI_NATIVE_DRIVER` permitem especificar os
 caminhos dos executáveis fora do `PATH`. O teste usa WebDriver para cliques e teclas
@@ -496,7 +502,7 @@ reais, sem invocar diretamente a função que abre o modal.
 Para validar o sorteio e a sequência de verificações sem abrir a interface:
 
 ```bash
-node --test scripts/about-test/paths.test.mjs scripts/about-test/macos.test.mjs
+node --test scripts/about-test/paths.test.mjs scripts/about-test/macos.test.mjs scripts/about-test/platform.test.mjs scripts/about-test/webdriver.test.mjs
 ```
 
 No macOS, o teste aguarda o fim do loading antes de interagir. Referências de
@@ -665,13 +671,14 @@ informados como somente download em `both`.
 - Desktop **Windows** automatiza cenários que não dependem de diálogos nativos.
   Ações `random`/`both` usam Open copy; o salvamento não é suportado no desktop
   Windows. Para cobrir certificados e salvamento, rode o alvo web ou macOS.
-- Os testes com Downloadables compilam uma configuração Tauri **incognito**,
-  sem alterar a configuração normal do projeto. As cópias não vão para o perfil
-  pessoal nem permanecem após encerrar a instância de teste.
-- Ao reutilizar um binário, ele **deve ter sido compilado com incognito**. Confirme
-  isso explicitamente com `CARTEIRO_DESKTOP_ISOLATED=1`; apenas definir essa variável
-  não transforma um binário comum em isolado. Sem a confirmação, o teste recusa
-  `CARTEIRO_DESKTOP_BINARY` para impedir importações no perfil pessoal.
+- Os testes com Downloadables compilam uma configuração Tauri isolada, sem alterar
+  a configuração normal do projeto. macOS e Windows usam WebView incognito; Linux
+  usa um diretório de dados temporário porque o modo incognito do WebKitGTK não
+  cria o contexto WebDriver no WSL. Os dados temporários são removidos após o teste.
+- Ao reutilizar um binário, ele **deve ter sido compilado para testes isolados**.
+  Confirme isso explicitamente com `CARTEIRO_DESKTOP_ISOLATED=1`; apenas definir
+  essa variável não transforma um binário comum em isolado. Sem a confirmação,
+  o teste recusa `CARTEIRO_DESKTOP_BINARY` para impedir alterações no perfil pessoal.
 - Linux ainda **não automatiza diálogos nativos** de arquivos; nesse sistema, use
   `--target=web` para cenários que baixam ou selecionam arquivos. About permanece
   disponível via WebDriver. Não execute dois testes desktop simultaneamente.

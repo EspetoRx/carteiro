@@ -1,4 +1,5 @@
 import { waitFor } from "../about-test/shared.mjs";
+import { clickWebDriverElement, clickWebDriverSelector } from "../about-test/webdriver-interactions.mjs";
 
 export const docsSelectors = {
   tabs: ".tab-item",
@@ -31,11 +32,7 @@ export function createDOMAdapter(runtime) {
   }
   async function click(selector) {
     if (page) await page.locator(selector).click();
-    else {
-      const found = await elements(selector);
-      if (found.length !== 1) throw new Error(`Expected one element for ${selector}, found ${found.length}.`);
-      await command("POST", `/element/${found[0][elementKey]}/click`, {});
-    }
+    else await clickWebDriverSelector(command, selector);
   }
   async function execute(fn, arg) {
     if (page) return page.evaluate(fn, arg);
@@ -72,8 +69,9 @@ export function createDOMAdapter(runtime) {
       else {
         const [field] = await elements(selector);
         if (!field) throw new Error("Documentation search field not found.");
-        const id = field[elementKey];
-        await command("POST", `/element/${id}/click`, {});
+        await clickWebDriverSelector(command, selector);
+        const [activeField] = await elements(selector);
+        const id = activeField[elementKey];
         await command("POST", "/actions", {
           actions: [{ type: "key", id: "search", actions: [
             { type: "keyDown", value: "\uE009" }, { type: "keyDown", value: "a" },
@@ -147,7 +145,14 @@ export function createDOMAdapter(runtime) {
             if (!topic) throw new Error(`Documentation topic not found: ${topicTitle}`);
             topic.scrollIntoView({ block: "center" });
           }, { title, selector: docsSelectors.topics });
-          await command("POST", `/element/${id}/click`, {});
+          const refreshed = [];
+          for (const candidate of await elements(docsSelectors.topics)) {
+            if ((await command("GET", `/element/${candidate[elementKey]}/text`)).trim() === title) {
+              refreshed.push(candidate);
+            }
+          }
+          if (refreshed.length !== 1) throw new Error(`Expected one current documentation topic named ${title}, found ${refreshed.length}.`);
+          await clickWebDriverElement(command, refreshed[0][elementKey]);
           return;
         }
       }

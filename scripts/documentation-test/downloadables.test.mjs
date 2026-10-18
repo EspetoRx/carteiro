@@ -38,11 +38,13 @@ test("Downloadables chooses two equally likely actions and rejects unsupported f
   assert.throws(() => downloadablesAction("skip"), /Invalid Downloadables action/);
 });
 
-test("Windows desktop maps random and both to Open copy but preserves explicit unsupported downloads", () => {
-  assert.equal(downloadablesActionForTarget("random", "desktop", "win32"), "open");
-  assert.equal(downloadablesActionForTarget("both", "desktop", "win32"), "open");
-  assert.equal(downloadablesActionForTarget("download", "desktop", "win32"), "download");
-  assert.equal(downloadablesActionForTarget("both", "web", "win32"), "both");
+test("Windows and Linux desktop map random and both to Open copy but preserve explicit unsupported downloads", () => {
+  for (const platform of ["win32", "linux"]) {
+    assert.equal(downloadablesActionForTarget("random", "desktop", platform), "open");
+    assert.equal(downloadablesActionForTarget("both", "desktop", platform), "open");
+    assert.equal(downloadablesActionForTarget("download", "desktop", platform), "download");
+    assert.equal(downloadablesActionForTarget("both", "web", platform), "both");
+  }
   assert.equal(downloadablesActionForTarget("both", "desktop", "darwin"), "both");
 });
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { waitFor } from "../about-test/shared.mjs";
+import { clickWebDriverSelector } from "../about-test/webdriver-interactions.mjs";
 
 export function createDOMSettingsAdapter(runtime) {
   const { page, command } = runtime;
@@ -39,7 +40,7 @@ export function createDOMSettingsAdapter(runtime) {
     },
     async click(id) {
       if (page) await page.locator(`#${id}`).click();
-      else await command("POST", `/element/${await element(id)}/click`, {});
+      else await clickWebDriverSelector(command, `#${id}`);
     },
     async fill(id, text) {
       if (page) {
@@ -79,10 +80,7 @@ export function createDOMSettingsAdapter(runtime) {
         await adapter.key("Control+,");
       } else {
         if (page) await page.locator('button[aria-label="Carteiro application menu"]').click();
-        else {
-          const [menu] = await command("POST", "/elements", { using: "css selector", value: 'button[aria-label="Carteiro application menu"]' });
-          await command("POST", `/element/${menu[elementKey]}/click`, {});
-        }
+        else await clickWebDriverSelector(command, 'button[aria-label="Carteiro application menu"]');
         await adapter.click("settings-open-header");
       }
       await waitFor(async () => (await adapter.read("settings-view")).exists, `Settings opened via ${method}`);

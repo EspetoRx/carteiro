@@ -54,15 +54,19 @@ function adapter() {
   };
 }
 
-test("desktop window regression exercises dragging, snapping, double-click, controls and close", async () => {
+test("desktop window regression exercises supported dragging, double-click, controls and close", async () => {
   const app = adapter();
-  await exerciseWindowControls(app, "linux", () => {});
+  const logs = [];
+  await exerciseWindowControls(app, "linux", text => logs.push(text));
+  assert.ok(logs.some(text => text.includes("SKIP screen-edge drag checks")));
+  assert.ok(logs.some(text => text.includes("SKIP minimize/restore")));
   assert.deepEqual(app.events.filter(event => event.startsWith("double:")), [
     "double:region", "double:region", "double:brand", "double:brand",
   ]);
   assert.deepEqual(app.events.filter(event => event.startsWith("control:")), [
-    "control:minimize", "control:maximize", "control:maximize", "control:close",
+    "control:maximize", "control:maximize", "control:close",
   ]);
+  assert.ok(!app.events.includes("control:minimize"));
 });
 
 test("Windows WebDriver skips native window drag checks but tests remaining controls", async () => {

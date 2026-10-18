@@ -1,7 +1,15 @@
 import { backdropPoint, selectors, start, stop, waitFor } from "./shared.mjs";
 
+export function isTransientDriverStartupError(error) {
+  if (error.name === "TimeoutError" || error.cause?.code === "ECONNREFUSED") return true;
+  return error instanceof TypeError &&
+    error.message === "fetch failed" &&
+    error.cause?.code === "UND_ERR_SOCKET";
+}
+
 export async function createDesktopDriver(binary, port, nativePort) {
   const base = `http://127.0.0.1:${port}`;
+  const nativeBase = `http://127.0.0.1:${nativePort}`;
   const args = ["--port", String(port), "--native-port", String(nativePort)];
   if (process.env.TAURI_NATIVE_DRIVER) args.push("--native-driver", process.env.TAURI_NATIVE_DRIVER);
   const driver = start(process.env.TAURI_DRIVER ?? "tauri-driver", args);
@@ -17,7 +25,8 @@ export async function createDesktopDriver(binary, port, nativePort) {
     });
     const result = await response.json();
     if (!response.ok || result.value?.error) {
-      throw new Error(`WebDriver ${endpoint}: ${result.value?.message ?? response.statusText}`);
+      const message = result.value?.message || result.value?.error || response.statusText;
+      throw new Error(`WebDriver ${endpoint} (${response.status}): ${message}`);
     }
     return result.value;
   }
@@ -84,7 +93,7 @@ export async function createDesktopDriver(binary, port, nativePort) {
         }],
       });
     } catch (error) {
-      if (/invalid session|no such window|session not found|disconnected/i.test(error.message)) return;
+      if (/invalid session|no such window|session not found|disconnected|session terminated without a reply|session deleted because of page crash or hang/i.test(error.message)) return;
       throw error;
     }
   }
@@ -95,7 +104,7 @@ export async function createDesktopDriver(binary, port, nativePort) {
         await command("GET", "/window/handles");
         return false;
       } catch (error) {
-        if (/invalid session|no such window|session not found/i.test(error.message)) {
+        if (/invalid session|no such window|session not found|session terminated without a reply|session deleted because of page crash or hang/i.test(error.message)) {
           quitConfirmed = true;
           return true;
         }
@@ -181,7 +190,12 @@ export async function createDesktopDriver(binary, port, nativePort) {
     if (!selector) throw new Error(`Unknown window control: ${name}`);
     const [element] = await elements(selector);
     if (!element) throw new Error(`Window control not found: ${name}`);
-    await command("POST", `/element/${elementId(element)}/click`, {});
+    try {
+      await command("POST", `/element/${elementId(element)}/click`, {});
+    } catch (error) {
+      if (name === "close" && /session terminated without a reply|session deleted because of page crash or hang/i.test(error.message)) return;
+      throw error;
+    }
   }
 
   async function windowControlLabel(name) {
@@ -217,7 +231,7 @@ export async function createDesktopDriver(binary, port, nativePort) {
         await command("GET", "/window/handles");
         return false;
       } catch (error) {
-        if (/invalid session|no such window|session not found/i.test(error.message)) return true;
+        if (/invalid session|no such window|session not found|session terminated without a reply|session deleted because of page crash or hang/i.test(error.message)) return true;
         throw error;
       }
     }, "desktop window to close", 15_000);
@@ -225,19 +239,38 @@ export async function createDesktopDriver(binary, port, nativePort) {
   }
 
   try {
-    const readiness = waitFor(async () => {
-      try {
-        const response = await fetch(`${base}/status`, { signal: AbortSignal.timeout(1_000) });
-        return response.ok;
-      } catch (error) {
-        if (error.name === "TimeoutError" || error.cause?.code === "ECONNREFUSED") return false;
+    async function waitForEndpoint(url, description) {
+      let lastConnectionError;
+      const readiness = waitFor(async () => {
+        try {
+          const response = await fetch(url, { signal: AbortSignal.timeout(1_000) });
+          return response.ok;
+        } catch (error) {
+          if (isTransientDriverStartupError(error)) {
+            lastConnectionError = error;
+            return false;
+          }
+          throw error;
+        }
+      }, description).catch(error => {
+        if (lastConnectionError && error.message === `Timed out waiting for ${description}.`) {
+          throw new Error(
+            `${error.message} Last WebDriver connection error: ${lastConnectionError.message}`,
+            { cause: lastConnectionError },
+          );
+        }
         throw error;
-      }
-    }, "tauri-driver to start");
-    await Promise.race([
-      readiness,
-      driver.exited.then(({ code }) => { throw new Error(`tauri-driver exited before readiness (${code}).`); }),
-    ]);
+      });
+      await Promise.race([
+        readiness,
+        driver.exited.then(({ code }) => {
+          throw new Error(`tauri-driver exited before ${description} (${code}).`);
+        }),
+      ]);
+    }
+
+    await waitForEndpoint(`${nativeBase}/status`, "WebKitWebDriver to start");
+    await waitForEndpoint(`${base}/status`, "tauri-driver to start");
     const session = await request("POST", "/session", {
       capabilities: {
         alwaysMatch: { "tauri:options": { application: binary } },
