@@ -1,0 +1,195 @@
+<script setup lang="ts">
+import { toRefs } from "vue";
+import type { HeaderContext } from "../../../composables/app/header/useHeaderController";
+import {
+  PhExport,
+  PhPlus,
+  PhDownloadSimple,
+  PhTrashSimple,
+  PhArrowDown,
+  PhArrowUp,
+  PhDesk,
+  PhCaretDown,
+  PhCaretRight,
+  PhGitBranch,
+} from "@phosphor-icons/vue";
+
+const props = defineProps<{ context: HeaderContext }>();
+const {
+  t,
+  isDesktop,
+  shortcut,
+  openMenu,
+  openEnvSubmenu,
+  toggleEnvSubmenu,
+  canGoToNextWorkspace,
+  canGoToPreviousWorkspace,
+  toggleMenu,
+  activateMenuOnHover,
+  run,
+  workspaces,
+  emit,
+} = toRefs(props.context);
+</script>
+
+<template>
+  <div class="app-menu" @mouseenter="activateMenuOnHover('workspaces')">
+    <button
+      class="icon-menu-btn"
+      :class="{ active: openMenu === 'workspaces' }"
+      type="button"
+      @click.stop="toggleMenu('workspaces')"
+    >
+      <PhDesk :size="20"></PhDesk>
+      {{ t("menu.workspaces") }}
+    </button>
+    <div v-if="openMenu === 'workspaces'" class="dropdown-menu">
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('create-workspace'))"
+      >
+        <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
+        <span>{{ t("ws.new") }}</span>
+        <span class="menu-shortcut">{{ shortcut("new-workspace") }}</span>
+      </button>
+      <button
+        v-if="isDesktop"
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('clone-workspace-from-git'))"
+      >
+        <span class="menu-icon"><PhGitBranch :size="18" /></span>
+        <span>{{ t("ws.cloneFromGit") }}</span>
+        <span class="menu-shortcut">{{ shortcut("clone-workspace-from-git") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('import-workspace'))"
+      >
+        <span class="menu-icon"
+          ><PhDownloadSimple :size="18"></PhDownloadSimple
+        ></span>
+        <span>{{ t("ws.import") }}</span>
+        <span class="menu-shortcut">{{ shortcut("import-workspace") }}</span>
+      </button>
+      <div class="dropdown-divider"></div>
+      <button
+        class="dropdown-item"
+        type="button"
+        :disabled="!canGoToNextWorkspace"
+        @click="run(() => emit('next-workspace'))"
+      >
+        <span class="menu-icon"><PhArrowDown :size="18" /></span>
+        <span>{{ t("ws.next") }}</span>
+        <span class="menu-shortcut">{{ shortcut("next-workspace") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        :disabled="!canGoToPreviousWorkspace"
+        @click="run(() => emit('previous-workspace'))"
+      >
+        <span class="menu-icon"><PhArrowUp :size="18" /></span>
+        <span>{{ t("ws.previous") }}</span>
+        <span class="menu-shortcut">{{ shortcut("previous-workspace") }}</span>
+      </button>
+      <div class="dropdown-divider"></div>
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('export-workspace'))"
+      >
+        <span class="menu-icon"><PhExport :size="18" /></span>
+        <span>{{ t("ws.export") }}</span>
+        <span class="menu-shortcut">{{ shortcut("export-workspace") }}</span>
+      </button>
+      <div class="dropdown-submenu">
+        <button
+          class="dropdown-submenu-toggle"
+          type="button"
+          :disabled="workspaces.length === 0"
+          :aria-expanded="openEnvSubmenu === 'workspace-export-any'"
+          @click.stop="toggleEnvSubmenu('workspace-export-any')"
+        >
+          <span class="menu-icon"><PhExport :size="18" /></span>
+          <span>{{ t("ws.exportAny") }}</span>
+          <span class="submenu-chevron">
+            <PhCaretDown
+              v-if="openEnvSubmenu === 'workspace-export-any'"
+              :size="14"
+              aria-hidden="true"
+            />
+            <PhCaretRight v-else :size="14" aria-hidden="true" />
+          </span>
+        </button>
+        <div
+          v-if="openEnvSubmenu === 'workspace-export-any'"
+          class="dropdown-submenu-options"
+        >
+          <button
+            v-for="workspace in workspaces"
+            :key="workspace.id"
+            class="dropdown-item"
+            type="button"
+            @click="run(() => emit('export-workspace-by-id', workspace.id))"
+          >
+            <span class="linha-alinhada">
+              <PhDesk :size="18" aria-hidden="true" />
+              {{ workspace.name }}
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="dropdown-divider"></div>
+      <button
+        class="dropdown-item delete-workspace-item"
+        type="button"
+        :disabled="workspaces.length <= 1"
+        @click="run(() => emit('delete-workspace'))"
+      >
+        <span class="menu-icon"><PhTrashSimple :size="18" /></span>
+        <span>{{ t("ws.delete") }}</span>
+        <span class="menu-shortcut">{{ shortcut("delete-workspace") }}</span>
+      </button>
+      <div class="dropdown-submenu">
+        <button
+          class="dropdown-submenu-toggle delete-workspace-item"
+          type="button"
+          :disabled="workspaces.length <= 1"
+          :aria-expanded="openEnvSubmenu === 'workspace-delete-any'"
+          @click.stop="toggleEnvSubmenu('workspace-delete-any')"
+        >
+          <span class="menu-icon"><PhTrashSimple :size="18" /></span>
+          <span>{{ t("ws.deleteAny") }}</span>
+          <span class="submenu-chevron">
+            <PhCaretDown
+              v-if="openEnvSubmenu === 'workspace-delete-any'"
+              :size="14"
+              aria-hidden="true"
+            />
+            <PhCaretRight v-else :size="14" aria-hidden="true" />
+          </span>
+        </button>
+        <div
+          v-if="openEnvSubmenu === 'workspace-delete-any'"
+          class="dropdown-submenu-options"
+        >
+          <button
+            v-for="workspace in workspaces"
+            :key="workspace.id"
+            class="dropdown-item delete-workspace-item"
+            type="button"
+            @click="run(() => emit('delete-workspace-by-id', workspace.id))"
+          >
+            <span class="linha-alinhada">
+              <PhDesk :size="18" aria-hidden="true" />
+              {{ workspace.name }}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

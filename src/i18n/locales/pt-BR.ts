@@ -426,6 +426,7 @@ const ptBR: Record<MessageKey, string> = {
   "sidebar.history": "Histórico",
   "sidebar.git": "Git",
   "git.refresh": "Atualizar estado do Git",
+  "git.running": "Executando…",
   "git.noWorkspace": "Selecione um Workspace para usar o Git.",
   "git.folderRequired": "Escolha uma pasta no disco para os arquivos deste Workspace.",
   "git.chooseFolder": "Escolher pasta do Workspace",

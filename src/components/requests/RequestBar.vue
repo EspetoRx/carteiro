@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HttpMethod } from "../../types/http";
+import type { HttpMethod } from "../../types/requests/http";
 import HttpMethodSelect from "./HttpMethodSelect.vue";
 import UrlInput from "../../components/common/UrlInput.vue";
 import { PhPaperPlaneTilt } from "@phosphor-icons/vue";
@@ -44,6 +44,4 @@ defineEmits<{
   </div>
 </template>
 
-<style scoped>
-@import "./../../styles/components/request-bar.css";
-</style>
+<style scoped src="../../styles/requests/request-bar.css"></style>

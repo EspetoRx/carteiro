@@ -63,7 +63,7 @@ function checkFlow(flow, requestIds) {
 }
 
 test("Downloadables lists every distributed example exactly once", () => {
-  const source = fs.readFileSync(new URL("../src/components/layout/DocumentationView.vue", import.meta.url), "utf8");
+  const source = fs.readFileSync(new URL("../src/docs/downloads.ts", import.meta.url), "utf8");
   const names = [...source.matchAll(/fileName: "([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(names).size, names.length);
   assert.deepEqual(names.sort(), examples.sort());

@@ -422,6 +422,7 @@ const en = {
   "sidebar.history": "History",
   "sidebar.git": "Git",
   "git.refresh": "Refresh Git status",
+  "git.running": "Running…",
   "git.noWorkspace": "Select a workspace to use Git.",
   "git.folderRequired": "Choose a folder on disk to store this workspace's project files.",
   "git.chooseFolder": "Choose workspace folder",

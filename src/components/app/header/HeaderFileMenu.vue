@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import { toRefs } from "vue";
+import type { HeaderContext } from "../../../composables/app/header/useHeaderController";
+import {
+  PhCookie,
+  PhExport,
+  PhFile,
+  PhPlus,
+  PhX,
+  PhXCircle,
+  PhFiles,
+  PhBracketsCurly,
+  PhBookmarkSimple,
+} from "@phosphor-icons/vue";
+
+const props = defineProps<{ context: HeaderContext }>();
+const {
+  t,
+  shortcut,
+  openMenu,
+  toggleMenu,
+  activateMenuOnHover,
+  run,
+  handleCloseTab,
+  handleCloseAllTabs,
+  tabCount,
+  canSaveToCollection,
+  canSaveMultipleToCollection,
+  emit,
+} = toRefs(props.context);
+</script>
+
+<template>
+  <div class="app-menu" @mouseenter="activateMenuOnHover('file')">
+    <button
+      class="icon-menu-btn"
+      :class="{ active: openMenu === 'file' }"
+      type="button"
+      @click.stop="toggleMenu('file')"
+    >
+      <PhFile :size="18"></PhFile>
+      {{ t("menu.file") }}
+    </button>
+    <div v-if="openMenu === 'file'" class="dropdown-menu">
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('new-tab'))"
+      >
+        <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
+        <span>{{ t("file.newRequest") }}</span>
+        <span class="menu-shortcut">{{ shortcut("new-request") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('paste-request'))"
+      >
+        <span class="menu-icon"><PhBracketsCurly :size="18"></PhBracketsCurly></span>
+        <span>{{ t("file.pasteRequest") }}</span>
+        <span class="menu-shortcut">{{ shortcut("paste-request") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        :disabled="tabCount == 0"
+        @click="run(handleCloseTab)"
+      >
+        <span class="menu-icon"><PhX :size="18"></PhX></span>
+        <span>{{ t("file.closeRequest") }}</span>
+        <span class="menu-shortcut">{{ shortcut("close-request") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        :disabled="tabCount == 0"
+        @click="run(handleCloseAllTabs)"
+      >
+        <span class="menu-icon"><PhXCircle :size="18"></PhXCircle></span>
+        <span>{{ t("file.closeAll") }}</span>
+        <span class="menu-shortcut">{{ shortcut("close-all-requests") }}</span>
+      </button>
+      <div class="dropdown-divider"></div>
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('open'))"
+      >
+        <span class="menu-icon"><PhFile :size="18"></PhFile></span>
+        <span>{{ t("file.open") }}</span>
+        <span class="menu-shortcut">{{ shortcut("open-request") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('save'))"
+      >
+        <span class="menu-icon"><PhExport :size="18"></PhExport></span>
+        <span>{{ t("file.save") }}</span>
+        <span class="menu-shortcut">{{ shortcut("save-request") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        :disabled="tabCount === 0"
+        @click="run(() => emit('save-multiple'))"
+      >
+        <span class="menu-icon"><PhFiles :size="18"></PhFiles></span>
+        <span>{{ t("file.saveMultiple") }}</span>
+        <span class="menu-shortcut">{{ shortcut("save-multiple-requests") }}</span>
+      </button>
+      <button
+        v-if="canSaveToCollection"
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('save-to-collection'))"
+      >
+        <span class="menu-icon"><PhBookmarkSimple :size="18" /></span>
+        <span>{{ t("file.saveToCollection") }}</span>
+        <span class="menu-shortcut">{{ shortcut("save-to-collection") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        :disabled="!canSaveMultipleToCollection"
+        @click="run(() => emit('save-multiple-to-collection'))"
+      >
+        <span class="menu-icon"><PhFiles :size="18" /></span>
+        <span>{{ t("file.saveMultipleToCollection") }}</span>
+      </button>
+      <div class="dropdown-divider"></div>
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('cookie-manager'))"
+      >
+        <span class="menu-icon"><PhCookie :size="18"></PhCookie></span>
+        <span>{{ t("cookies.open") }}</span>
+        <span class="menu-shortcut">{{ shortcut("cookie-manager") }}</span>
+      </button>
+    </div>
+  </div>
+</template>

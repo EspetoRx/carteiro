@@ -1,0 +1,85 @@
+<script setup lang="ts">
+import { PhX } from "@phosphor-icons/vue";
+import type { Tab } from "../../../types/app/tab";
+import { getCollectionColor } from "../../../utils/workspaces/collectionColors";
+import { isRenameProtected } from "../../../utils/app/tab-bar/tabPresentation";
+import { useTabRenaming } from "../../../composables/app/tab-bar/useTabRenaming";
+import TabBadge from "./TabBadge.vue";
+
+const props = defineProps<{
+  tab: Tab;
+  activeTabId: string;
+  getTabLabel: (tab: Tab) => string;
+}>();
+const emit = defineEmits<{
+  (event: "select", id: string): void;
+  (event: "close", id: string, sourceEvent: Event): void;
+  (event: "context-menu", tab: Tab, sourceEvent: MouseEvent): void;
+  (event: "rename", payload: { id: string; name: string }): void;
+}>();
+const editingTabId = defineModel<string | null>("editingTabId", { required: true });
+const { editingTitle, titleInputRef, startEditing, saveTitle, cancelEditing } =
+  useTabRenaming(props, editingTabId, payload => emit("rename", payload));
+
+function handleTabClick(event: MouseEvent) {
+  if (event.button === 0) emit("select", props.tab.id);
+}
+</script>
+
+<template>
+  <div
+    :data-tab-id="tab.id"
+    class="tab-item"
+    role="group"
+    :aria-label="tab.documentation ? `DOC ${getTabLabel(tab)}` : getTabLabel(tab)"
+    :class="{ active: tab.id === activeTabId }"
+    @click="handleTabClick"
+    @contextmenu.prevent="emit('context-menu', tab, $event)"
+  >
+    <TabBadge :tab="tab" />
+
+    <span
+      v-if="tab.savedRequestId || tab.flowId"
+      class="collection-indicator"
+      :style="{
+        backgroundColor: getCollectionColor(
+          tab.savedRequestId || tab.flowId,
+        ),
+        boxShadow: `0 0 6px ${getCollectionColor(tab.savedRequestId || tab.flowId)}`,
+      }"
+      :title="
+        tab.flowId ? 'Flow aberto em aba' : 'Vinculado à Collection'
+      "
+    ></span>
+
+    <input
+      v-if="editingTabId === tab.id"
+      ref="titleInputRef"
+      v-model="editingTitle"
+      class="tab-title-input"
+      @keyup.enter="saveTitle"
+      @keyup.esc="cancelEditing"
+      @blur="saveTitle"
+      @click.stop
+    />
+
+    <span
+      v-else
+      class="tab-title"
+      :title="getTabLabel(tab)"
+      :class="{ 'tab-title--fixed': isRenameProtected(tab) }"
+      @dblclick.stop="startEditing"
+    >
+      {{ getTabLabel(tab) }}
+    </span>
+
+    <button
+      class="tab-close-btn"
+      draggable="false"
+      @click.stop="emit('close', tab.id, $event)"
+      title="Close tab"
+    >
+      <PhX :size="15" weight="bold" aria-hidden="true" />
+    </button>
+  </div>
+</template>

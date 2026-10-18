@@ -408,6 +408,7 @@ const ja: Record<MessageKey, string> = {
   "sidebar.history": "履歴",
   "sidebar.git": "Git",
   "git.refresh": "Git の状態を更新",
+  "git.running": "実行中…",
   "git.noWorkspace": "Git を使うワークスペースを選択してください。",
   "git.folderRequired": "ワークスペースのファイルを保存するフォルダーを選択してください。",
   "git.chooseFolder": "ワークスペースフォルダーを選択",

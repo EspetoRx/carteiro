@@ -1,0 +1,6 @@
+.method-select--custom {
+  box-sizing: border-box;
+  width: 118px;
+  min-width: 92px;
+  cursor: text;
+}

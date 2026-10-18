@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
+import { createServer as createHttpServer } from "node:http";
 import { test } from "node:test";
-import { parseRequestCode } from "../src/utils/requestCodeParser.ts";
+import { createServer } from "vite";
+
+const server = await createServer({
+  configFile: false,
+  server: { middlewareMode: true, hmr: { server: createHttpServer() } },
+  optimizeDeps: { noDiscovery: true, include: [] },
+  appType: "custom",
+});
+const { parseRequestCode } = await server.ssrLoadModule("/src/utils/requests/requestCodeParser.ts");
+await server.close();
 
 const testCases = [
   {
@@ -380,4 +390,3 @@ for (const tc of testCases) {
     }
   });
 }
-

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "../../i18n";
-import { STANDARD_HTTP_METHODS, type HttpMethod } from "../../types/http";
+import { STANDARD_HTTP_METHODS, type HttpMethod } from "../../types/requests/http";
 
 const method = defineModel<HttpMethod>({ required: true });
 const { t } = useI18n();
@@ -65,11 +65,4 @@ function updateCustomMethod(event: Event) {
   />
 </template>
 
-<style scoped>
-.method-select--custom {
-  box-sizing: border-box;
-  width: 118px;
-  min-width: 92px;
-  cursor: text;
-}
-</style>
+<style scoped src="../../styles/requests/http-method-select.css"></style>

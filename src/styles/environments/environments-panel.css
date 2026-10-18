@@ -1,0 +1,63 @@
+.panel-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  transition: all 0.2s ease-in-out;
+}
+
+.panel-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color, #2b2b2b);
+}
+
+.panel-top-bar :deep(.panel-header) {
+  flex: 1;
+  border-bottom: none;
+}
+
+.expand-toggle-btn {
+  margin-right: 6px;
+  background: var(--text-main, #fff);
+  border: none;
+  color: var(--text-muted, #888);
+  cursor: pointer;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.expand-toggle-btn:hover {
+  color: var(--text-main, #fff);
+  background-color: var(--bg-hover, rgba(255, 255, 255, 0.05));
+}
+
+.action-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #aaa);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.action-btn {
+  color: var(--text-main);
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.action-btn:hover {
+  background: #2a2d2e;
+  color: var(--text-main);
+}
+html[data-theme="light"] .action-btn:hover {
+  background: #e9eef2 !important;
+  color: var(--text-main) !important;
+}

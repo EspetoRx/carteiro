@@ -1,0 +1,25 @@
+.save-choice-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.workspace-create-body {
+  margin: 16px 0;
+}
+
+.workspace-create-input {
+  width: 94.5%;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color, #ccc);
+  background: var(--bg-input, transparent);
+  color: inherit;
+}
+
+.workspace-create-error {
+  color: #e5484d;
+  font-size: 12px;
+  margin-top: 6px;
+  display: block;
+}

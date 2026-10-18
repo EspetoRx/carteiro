@@ -1,0 +1,71 @@
+:deep(.recovery-modal) {
+  width: min(680px, calc(100vw - 32px));
+  max-width: 680px;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+}
+
+.recovery-list {
+  display: grid;
+  gap: 10px;
+  max-height: 55vh;
+  margin: 16px 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.recovery-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-secondary, rgba(127, 127, 127, 0.08));
+}
+
+.recovery-file-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-main);
+}
+
+.recovery-file-info span,
+.recovery-file-info small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.recovery-file-info small {
+  overflow-wrap: anywhere;
+}
+
+.recovery-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.recovery-actions button {
+  padding: 7px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.recovery-discard {
+  background: #a83232;
+}
+
+@media (max-width: 560px) {
+  .recovery-list li {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .recovery-actions {
+    justify-content: flex-end;
+  }
+}

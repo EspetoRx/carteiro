@@ -1,0 +1,78 @@
+.git-files-panel.git-files-panel { display:flex; flex-direction:column; height:100%; min-height:0; overflow:hidden; color:var(--text-primary);
+}
+.git-files-panel .git-files-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 8px 8px 12px; border-bottom:1px solid var(--border-color);
+}
+.git-files-panel .git-files-title { min-width:0;
+}
+.git-files-panel .git-files-header h2 { margin:0; font-size:13px;
+}
+.git-files-panel .git-files-header p { overflow:hidden; margin:4px 0 0; color:var(--text-secondary); font-size:11px; text-overflow:ellipsis; white-space:nowrap;
+}
+.git-files-panel .git-files-header-actions { display:flex; flex:0 0 auto; gap:3px;
+}
+.git-files-panel .git-files-header-actions button,.git-files-panel .git-files-create-row > button { display:grid; place-items:center; width:26px; height:26px; border:0; border-radius:4px; background:transparent; color:var(--text-secondary); cursor:pointer;
+}
+.git-files-panel .git-files-header-actions button:hover,.git-files-panel .git-files-create-row > button:hover { background:var(--surface-secondary); color:var(--text-primary);
+}
+.git-files-panel .git-files-header-actions button:disabled { opacity:.5; cursor:default;
+}
+.git-files-panel .git-files-tree { flex:1 1 auto; min-height:0; overflow:auto; padding:5px 0;
+}
+.git-files-panel .git-files-entry { position:relative; display:flex; align-items:center; gap:4px; width:100%; min-height:25px; box-sizing:border-box; padding-right:4px; border:0; background:transparent; color:var(--text-primary); text-align:left; font:inherit; font-size:11px; cursor:pointer; user-select:none; -webkit-user-select:none;
+}
+.git-files-panel .git-files-entry:hover { background:var(--bg-hover);
+}
+.git-files-panel .git-files-entry.selected,.git-files-panel .git-files-entry.active-document { background:var(--bg-hover); box-shadow:inset 2px 0 0 var(--accent-color);
+}
+.git-files-panel .git-files-entry.open .git-files-entry-name { font-weight:600;
+}
+.git-files-panel .git-files-open-indicator { flex:0 0 6px; width:6px; height:6px; border-radius:50%; background:var(--text-muted);
+}
+.git-files-panel .git-files-open-indicator.active { background:var(--accent-color);
+}
+.git-files-panel .git-files-entry.cut { opacity:.55;
+}
+.git-files-panel .git-files-expander,.git-files-panel .git-files-expander-spacer { display:grid; flex:0 0 16px; place-items:center; width:16px; height:20px; padding:0; border:0; background:transparent; color:var(--text-secondary);
+}
+.git-files-panel .git-files-expander { cursor:pointer;
+}
+.git-files-panel .git-files-expander:hover { color:var(--text-primary);
+}
+.git-files-panel .git-files-entry-name { overflow:hidden; flex:1; min-width:0; text-overflow:ellipsis; white-space:nowrap;
+}
+.git-files-panel .git-files-context { position:relative; display:none; flex:0 0 22px;
+}
+.git-files-panel .git-files-entry:hover .git-files-context,.git-files-panel .git-files-entry.selected .git-files-context,.git-files-panel .git-files-context:has(.git-files-context-menu) { display:block;
+}
+.git-files-panel .git-files-context-trigger { display:grid; place-items:center; width:22px; height:21px; padding:0; border:0; border-radius:3px; background:transparent; color:var(--text-primary); cursor:pointer;
+}
+.git-files-panel .git-files-context-trigger:hover { background:var(--bg-hover);
+}
+.git-files-panel .git-files-context-menu { position:absolute; z-index:30; top:20px; right:0; display:flex; flex-direction:column; min-width:172px; padding:4px; border:1px solid var(--border-color); border-radius:5px; background:var(--surface-primary,var(--bg-card)); box-shadow:0 5px 18px rgba(0,0,0,.32);
+}
+.git-files-panel .git-files-context-menu button { display:flex; align-items:center; gap:8px; min-height:28px; padding:0 8px; border:0; border-radius:3px; background:transparent; color:var(--text-primary); text-align:left; font:inherit; font-size:11px; cursor:pointer;
+}
+.git-files-panel .git-files-context-menu button:hover:not(:disabled) { background:var(--surface-secondary);
+}
+.git-files-panel .git-files-context-menu button:disabled { opacity:.45; cursor:default;
+}
+.git-files-panel .git-files-context-menu button.danger { color:var(--error-color,#e66);
+}
+.git-files-panel .git-files-context-divider { height:1px; margin:4px 2px; background:var(--border-color);
+}
+.git-files-panel .git-files-create-row { gap:4px; color:var(--accent-color);
+}
+.git-files-panel .git-files-create-row input { flex:1; min-width:0; height:22px; padding:0 4px; border:1px solid var(--accent-color); border-radius:3px; outline:none; background:var(--surface-primary,var(--bg-card)); color:var(--text-primary); font:inherit; font-size:11px; user-select:text; -webkit-user-select:text;
+}
+.git-files-panel .git-files-create-row > button { width:20px; height:22px;
+}
+.git-files-panel .git-files-footer { flex:0 0 auto; padding:7px 10px; border-top:1px solid var(--border-color); color:var(--text-secondary);
+}
+.git-files-panel .git-files-footer p { margin:0; font-size:10px; line-height:1.4; overflow-wrap:anywhere;
+}
+.git-files-panel .git-files-footer .git-files-clipboard { margin-top:4px; color:var(--text-main,var(--text-primary));
+}
+.git-files-panel .git-files-empty { margin:8px; color:var(--text-secondary); font-size:10px;
+}
+.git-files-panel .git-files-error { margin:8px; color:var(--error-color,#e66); font-size:11px; overflow-wrap:anywhere;
+}

@@ -1,11 +1,11 @@
 <!-- src/App.vue -->
 <script setup lang="ts">
-import WindowResizeHandles from "./components/layout/WindowResizeHandles.vue";
-import EmptyStateView from "./components/common/EmptyStateView.vue";
-import AppLoadingScreen from "./components/common/AppLoadingScreen.vue";
-import ModalHost from "./components/modals/ModalHost.vue";
-import AppTabWorkspace from "./components/layout/AppTabWorkspace.vue";
-import AppNavigation from "./components/layout/AppNavigation.vue";
+import WindowResizeHandles from "./components/app/WindowResizeHandles.vue";
+import EmptyStateView from "./components/app/EmptyStateView.vue";
+import AppLoadingScreen from "./components/app/AppLoadingScreen.vue";
+import ModalHost from "./components/app/ModalHost.vue";
+import AppTabWorkspace from "./components/app/AppTabWorkspace.vue";
+import AppNavigation from "./components/app/AppNavigation.vue";
 import { useI18n, type Locale } from "./i18n";
 import {
   computed,
@@ -13,29 +13,29 @@ import {
   watch,
 } from "vue";
 
-import { AppStatusBar, TerminalPanel } from "./components/layout/lazyAppComponents";
-import { useAppStartup } from "./composables/useAppStartup";
-import { useAppState } from "./composables/useAppState";
-import { useDuplicateNameHandling } from "./composables/useDuplicateNameHandling";
-import { useDocumentationExamples } from "./composables/useDocumentationExamples";
-import { useFileSessionRecovery } from "./composables/useFileSessionRecovery";
-import { usePastedRequest } from "./composables/usePastedRequest";
-import { useGitWorkspaceIntegration } from "./composables/useGitWorkspaceIntegration";
-import { useDeveloperTools } from "./composables/useDeveloperTools";
-import { useWorkspaceNavigation } from "./composables/useWorkspaceNavigation";
-import { useNativeMenuSync } from "./composables/useNativeMenuSync";
-import { useEnvironments } from "./composables/useEnvironments";
-import { useEnvironmentActions } from "./composables/useEnvironmentActions";
-import { useFlowActions } from "./composables/useFlowActions";
-import { useWorkspaceActions } from "./composables/useWorkspaceActions";
-import { useSystemMetrics } from "./composables/useSystemMetrics";
-import { useAppTheme } from "./composables/useAppTheme";
-import { useWorkspaceFileHandler } from "./composables/useWorkspaceFileHandler";
+import { AppStatusBar, TerminalPanel } from "./utils/app/lazyAppComponents";
+import { useAppStartup } from "./composables/app/useAppStartup";
+import { useAppState } from "./composables/app/useAppState";
+import { useDuplicateNameHandling } from "./composables/common/useDuplicateNameHandling";
+import { useDocumentationExamples } from "./composables/documentation/useDocumentationExamples";
+import { useFileSessionRecovery } from "./composables/files/useFileSessionRecovery";
+import { usePastedRequest } from "./composables/requests/usePastedRequest";
+import { useGitWorkspaceIntegration } from "./composables/git/useGitWorkspaceIntegration";
+import { useDeveloperTools } from "./composables/developer-tools/useDeveloperTools";
+import { useWorkspaceNavigation } from "./composables/workspaces/useWorkspaceNavigation";
+import { useNativeMenuSync } from "./composables/app/useNativeMenuSync";
+import { useEnvironments } from "./composables/environments/useEnvironments";
+import { useEnvironmentActions } from "./composables/environments/useEnvironmentActions";
+import { useFlowActions } from "./composables/flows/useFlowActions";
+import { useWorkspaceActions } from "./composables/workspaces/useWorkspaceActions";
+import { useSystemMetrics } from "./composables/developer-tools/useSystemMetrics";
+import { useAppTheme } from "./composables/app/useAppTheme";
+import { useWorkspaceFileHandler } from "./composables/workspaces/useWorkspaceFileHandler";
 import {
   pendingFileSessionRecoveries,
   totalOpenFileSizeBytes,
-} from "./composables/useFileSessions";
-import type { Flow } from "./types/flow";
+} from "./composables/files/useFileSessions";
+import type { Flow } from "./types/flows/flow";
 
 const appState = useAppState();
 const {
@@ -94,8 +94,8 @@ function openCreateRequestModal() {
 
 function handleConfirmCreateRequest(payload: {
   name: string;
-  method: import("./types/http").HttpMethod;
-  protocol: import("./types/protocol").ProtocolType;
+  method: import("./types/requests/http").HttpMethod;
+  protocol: import("./types/requests/protocol").ProtocolType;
 }) {
   addNewTab({
     name: payload.name,
@@ -640,5 +640,5 @@ const modalOptions = {
 </template>
 
 <style>
-@import "./styles/app-shell.css";
+@import "./styles/app/app-shell.css";
 </style>

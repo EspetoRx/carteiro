@@ -418,6 +418,7 @@ const es: Record<MessageKey, string> = {
   "sidebar.history": "Historial",
   "sidebar.git": "Git",
   "git.refresh": "Actualizar estado de Git",
+  "git.running": "Ejecutando…",
   "git.noWorkspace": "Selecciona un workspace para usar Git.",
   "git.folderRequired": "Elige una carpeta para guardar los archivos del workspace.",
   "git.chooseFolder": "Elegir carpeta del workspace",

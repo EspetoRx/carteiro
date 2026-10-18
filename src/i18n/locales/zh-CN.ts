@@ -381,6 +381,7 @@ const zhCN: Record<MessageKey, string> = {
   "sidebar.history": "历史记录",
   "sidebar.git": "Git",
   "git.refresh": "刷新 Git 状态",
+  "git.running": "运行中…",
   "git.noWorkspace": "选择一个工作区以使用 Git。",
   "git.folderRequired": "选择一个文件夹来保存此工作区的项目文件。",
   "git.chooseFolder": "选择工作区文件夹",

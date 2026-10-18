@@ -1,0 +1,299 @@
+import { ref, watch, computed } from "vue";
+import { unregisterFileSession } from "../files/useFileSessions";
+import type { Environment } from "../../types/environments/environment";
+
+const ENVS_STORAGE_KEY = "carteiro_environments";
+const ACTIVE_ENV_STORAGE_KEY = "carteiro_active_env_id";
+
+const defaultEnvs: Environment[] = [
+  {
+    id: "dev-env",
+    name: "Development",
+    variables: [
+      {
+        id: "1",
+        key: "baseUrl",
+        value: "https://jsonplaceholder.typicode.com",
+        enabled: true,
+      },
+    ],
+  },
+];
+
+function loadEnvsFromStorage(): Environment[] {
+  try {
+    const raw = localStorage.getItem(ENVS_STORAGE_KEY);
+    if (raw === null) return [...defaultEnvs];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [...defaultEnvs];
+  } catch {
+    return [...defaultEnvs];
+  }
+}
+
+function loadActiveEnvIdFromStorage(): string {
+  return localStorage.getItem(ACTIVE_ENV_STORAGE_KEY) || defaultEnvs[0].id;
+}
+
+const environments = ref<Environment[]>([]);
+const activeEnvId = ref<string>("");
+
+function hydratePersistedEnvironmentState() {
+  try {
+    const storedEnvs = loadEnvsFromStorage();
+    const storedActiveEnvId = loadActiveEnvIdFromStorage();
+
+    environments.value = storedEnvs;
+
+    if (
+      storedActiveEnvId &&
+      environments.value.some((env) => env.id === storedActiveEnvId)
+    ) {
+      activeEnvId.value = storedActiveEnvId;
+    } else {
+      activeEnvId.value = environments.value[0]?.id || "";
+    }
+  } catch {
+    environments.value = [...defaultEnvs];
+    activeEnvId.value = defaultEnvs[0].id;
+  }
+}
+
+hydratePersistedEnvironmentState();
+
+watch(
+  environments,
+  (newEnvs) => {
+    localStorage.setItem(ENVS_STORAGE_KEY, JSON.stringify(newEnvs));
+  },
+  { deep: true },
+);
+
+watch(activeEnvId, (newId) => {
+  localStorage.setItem(ACTIVE_ENV_STORAGE_KEY, newId);
+});
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function useEnvironments() {
+  const activeEnvironment = computed(() =>
+    environments.value.find((e) => e.id === activeEnvId.value),
+  );
+
+  function addEnvironment(name: string) {
+    const normalizedName = name.trim().toLowerCase();
+    if (
+      !normalizedName ||
+      environments.value.some(
+        (environment) =>
+          environment.name.trim().toLowerCase() === normalizedName,
+      )
+    ) {
+      return null;
+    }
+
+    const newEnv: Environment = {
+      id: `env-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      name: name.trim(),
+      variables: [],
+    };
+    environments.value.push(newEnv);
+    activeEnvId.value = newEnv.id;
+    return newEnv;
+  }
+
+  function deleteEnvironment(id: string) {
+    environments.value = environments.value.filter((e) => e.id !== id);
+    unregisterFileSession(`environment:${id}`);
+    if (activeEnvId.value === id) {
+      activeEnvId.value = environments.value[0]?.id || "";
+    }
+  }
+
+  function addVariable(envId: string) {
+    const env = environments.value.find((e) => e.id === envId);
+    if (!env) return;
+    env.variables.push({
+      id: `var-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      key: "",
+      value: "",
+      enabled: true,
+    });
+  }
+
+  function addVariableToEnvironment(envId: string, key: string, value: string) {
+    const env = environments.value.find((e) => e.id === envId);
+    const normalizedKey = key.trim();
+    if (!env || !normalizedKey) return;
+
+    const existing = env.variables.find((v) => v.key.trim() === normalizedKey);
+    if (existing) {
+      existing.value = value;
+      existing.enabled = true;
+      return;
+    }
+    env.variables.push({
+      id: `var-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      key: normalizedKey,
+      value,
+      enabled: true,
+    });
+  }
+
+  function updateVariable(
+    envId: string,
+    varId: string,
+    key: string,
+    value: string,
+    enabled: boolean,
+  ) {
+    const env = environments.value.find((e) => e.id === envId);
+    if (!env) return;
+    const variable = env.variables.find((v) => v.id === varId);
+    if (variable) {
+      variable.key = key;
+      variable.value = value;
+      variable.enabled = enabled;
+    }
+  }
+
+  function deleteVariable(envId: string, varId: string) {
+    const env = environments.value.find((e) => e.id === envId);
+    if (!env) return;
+    env.variables = env.variables.filter((v) => v.id !== varId);
+  }
+
+  function importEnvironment(
+    parsedData: any,
+    customName?: string,
+  ): Environment | null {
+    const parsedName =
+      typeof parsedData?.name === "string" ? parsedData.name.trim() : "";
+    const finalName = customName?.trim() || parsedName || "Imported Environment";
+    const normalizedName = finalName.trim().toLowerCase();
+    if (
+      !normalizedName ||
+      environments.value.some(
+        (environment) =>
+          environment.name.trim().toLowerCase() === normalizedName,
+      )
+    ) {
+      return null;
+    }
+
+    const newEnv: Environment = {
+      id: `env-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      name: finalName,
+      variables: Array.isArray(parsedData.variables)
+        ? parsedData.variables.map((v: any) => ({
+            id: `var-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+            key: v.key || "",
+            value: v.value || "",
+            enabled: typeof v.enabled === "boolean" ? v.enabled : true,
+            show: typeof v.show === "boolean" ? v.show : true,
+          }))
+        : [],
+    };
+    environments.value.push(newEnv);
+    activeEnvId.value = newEnv.id;
+    return newEnv;
+  }
+
+  function resolveVariables(data: string): string;
+  function resolveVariables<T>(data: T): T;
+  function resolveVariables(data: any): any {
+    if (data === null || data === undefined) return data;
+
+    const activeEnv = environments.value.find(
+      (e) => e.id === activeEnvId.value,
+    );
+    if (
+      !activeEnv ||
+      !activeEnv.variables ||
+      activeEnv.variables.length === 0
+    ) {
+      return data;
+    }
+
+    if (typeof data === "string") {
+      let result = data;
+      activeEnv.variables.forEach((v) => {
+        if (v.enabled && v.key && v.key.trim()) {
+          const escapedKey = escapeRegex(v.key.trim());
+          // Flexibiliza para que espaços na chave combinem com espaço, '+' ou '%20' na URL
+          const keyPattern = escapedKey.replace(/ /g, "(?:\\s|\\+|%20)+");
+          const regex = new RegExp(`{{\\s*${keyPattern}\\s*}}`, "g");
+          const replacementVal = v.value ?? "";
+          result = result.replace(regex, () => replacementVal);
+        }
+      });
+      return result;
+    }
+
+    if (Array.isArray(data)) {
+      return data.map((item) => resolveVariables(item));
+    }
+
+    if (typeof data === "object") {
+      const copy: Record<string, any> = {};
+      for (const [key, value] of Object.entries(data)) {
+        const resolvedKey = resolveVariables(key);
+        copy[resolvedKey] = resolveVariables(value);
+      }
+      return copy;
+    }
+
+    return data;
+  }
+
+  function getEnvironmentVariable(key: string): string | undefined {
+    const normalizedKey = key.trim();
+    if (!normalizedKey) return undefined;
+
+    const variable = activeEnvironment.value?.variables.find(
+      (item) => item.enabled && item.key.trim() === normalizedKey,
+    );
+    return variable?.value;
+  }
+
+  function setEnvironmentVariable(key: string, value: unknown): void {
+    const normalizedKey = key.trim();
+    if (!normalizedKey || !activeEnvironment.value) return;
+
+    const normalizedValue = String(value ?? "");
+    const variable = activeEnvironment.value.variables.find(
+      (item) => item.key.trim() === normalizedKey,
+    );
+
+    if (variable) {
+      variable.value = normalizedValue;
+      variable.enabled = true;
+      return;
+    }
+
+    activeEnvironment.value.variables.push({
+      id: `var-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      key: normalizedKey,
+      value: normalizedValue,
+      enabled: true,
+    });
+  }
+
+  return {
+    environments,
+    activeEnvId,
+    activeEnvironment,
+    addEnvironment,
+    deleteEnvironment,
+    addVariable,
+    addVariableToEnvironment,
+    updateVariable,
+    deleteVariable,
+    importEnvironment,
+    resolveVariables,
+    getEnvironmentVariable,
+    setEnvironmentVariable,
+  };
+}
