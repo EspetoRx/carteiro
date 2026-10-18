@@ -1,5 +1,5 @@
 import { createWeb, createDesktop } from "../about-test/about.test.mjs";
-import { createSettingsAdapter, exerciseSettings, selectSettingsActions, settingsActions } from "./scenario.mjs";
+import { createSettingsAdapter, exerciseSettings, selectSettingsActions, settingsActions, settingsActionsForTarget } from "./scenario.mjs";
 
 const options = { target: "both", actions: settingsActions };
 for (const arg of process.argv.slice(2)) {
@@ -16,8 +16,14 @@ for (const target of options.target === "both" ? ["web", "desktop"] : [options.t
   const runtime = await (target === "web" ? createWeb() : createDesktop({ isolated: true }));
   try {
     const log = text => console.log(`[${target}] ${text}`);
-    log(`Settings actions (${options.actions.length}): ${options.actions.map(action => action.id).join(",")}`);
-    await exerciseSettings(createSettingsAdapter(runtime), options.actions, log);
+    const available = settingsActionsForTarget(target);
+    const actions = options.actions.filter(action => available.includes(action));
+    const skipped = options.actions.filter(action => !available.includes(action));
+    if (skipped.length) log(`SKIP native Windows file-picker actions: ${skipped.map(action => action.id).join(",")}; run them with --target=web.`);
+    if (actions.length) {
+      log(`Settings actions (${actions.length}): ${actions.map(action => action.id).join(",")}`);
+      await exerciseSettings(createSettingsAdapter(runtime), actions, log);
+    }
   } finally {
     await runtime.dispose();
   }

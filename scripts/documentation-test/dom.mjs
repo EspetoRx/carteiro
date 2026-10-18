@@ -58,9 +58,13 @@ export function createDOMAdapter(runtime) {
   const snapshot = () => page
     ? page.evaluate(readDOM, docsSelectors)
     : execute(readDOM, docsSelectors);
+  const windowsDesktop = !page && process.platform === "win32";
   return {
-    documentationMethods: ["header", "shortcut"],
-    releaseMethods: ["header", "shortcut"],
+    documentationMethods: windowsDesktop ? ["header"] : ["header", "shortcut"],
+    releaseMethods: windowsDesktop ? ["header"] : ["header", "shortcut"],
+    unsupportedMethods: windowsDesktop
+      ? ["Windows WebDriver cannot trigger the native F1/F4 menu accelerators; shortcut routes are skipped."]
+      : [],
     snapshot,
     async search(value) {
       const selector = '.docs-search input';
@@ -69,7 +73,15 @@ export function createDOMAdapter(runtime) {
         const [field] = await elements(selector);
         if (!field) throw new Error("Documentation search field not found.");
         const id = field[elementKey];
-        await command("POST", `/element/${id}/clear`, {});
+        await command("POST", `/element/${id}/click`, {});
+        await command("POST", "/actions", {
+          actions: [{ type: "key", id: "search", actions: [
+            { type: "keyDown", value: "\uE009" }, { type: "keyDown", value: "a" },
+            { type: "keyUp", value: "a" }, { type: "keyUp", value: "\uE009" },
+            { type: "keyDown", value: "\uE003" }, { type: "keyUp", value: "\uE003" },
+          ] }],
+        });
+        await command("DELETE", "/actions");
         if (value) await command("POST", `/element/${id}/value`, { text: value });
       }
       await waitFor(async () => (await this.searchSnapshot()).query === value, "documentation search input");
@@ -129,6 +141,12 @@ export function createDOMAdapter(runtime) {
       for (const el of found) {
         const id = el[elementKey];
         if ((await command("GET", `/element/${id}/text`)).trim() === title) {
+          await execute(({ title: topicTitle, selector }) => {
+            const topic = [...document.querySelectorAll(selector)]
+              .find(element => element.textContent.trim() === topicTitle);
+            if (!topic) throw new Error(`Documentation topic not found: ${topicTitle}`);
+            topic.scrollIntoView({ block: "center" });
+          }, { title, selector: docsSelectors.topics });
           await command("POST", `/element/${id}/click`, {});
           return;
         }

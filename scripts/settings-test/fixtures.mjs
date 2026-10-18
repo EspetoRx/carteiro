@@ -1,6 +1,4 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -14,11 +12,8 @@ export async function createCertificateFixtures() {
   const dispose = () => rm(directory, { recursive: true, force: true });
   try {
     await copyFile(new URL("./fixtures/isrgrootx1.pem", import.meta.url), files.ca);
-    await promisify(execFile)("openssl", [
-      "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
-      "-subj", "/CN=client.example.test/O=Carteiro Test Only",
-      "-keyout", files.key, "-out", files.client,
-    ], { timeout: 20_000 });
+    await copyFile(files.ca, files.client);
+    await writeFile(files.key, "synthetic private key for settings UI tests\n");
     return { ...files, dispose };
   } catch (error) {
     await dispose();

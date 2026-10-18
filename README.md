@@ -29,7 +29,7 @@ Consolidação das alterações após o commit `59926ef`, até a preparação de
 - **Painéis menores e focados**: terminal, documentação, editor de Flows, painéis Git, requisição, resposta e configurações foram divididos em componentes e composables. Corrigidos diagnósticos de IDE em terminal, Git, MQTT, exportação e itens de Workspace, além de bindings e referências DOM afetados pelas extrações.
 - **Estilos e TypeScript por área**: CSS extraído dos componentes e do tratamento de nomes duplicados para arquivos próprios, mantendo escopo e temas. TypeScript avulso saiu de `components`; `composables`, `utils` e `types` seguem as áreas da aplicação, com imports, lazy loading, testes e mapa de fontes atualizados.
 - **Módulos extensos divididos**: geração/parser de código, execução de Flows e transportes, sessões/importação/exportação de arquivos, persistência de Workspaces, navegação de abas e integração Git agora têm responsabilidades separadas. Nenhum módulo em `composables`, `utils` ou `types` ultrapassa 310 linhas nesta entrega; APIs públicas e estado singleton foram preservados.
-- **Testes automatizados ampliados**: executores para Sobre, Documentação e Downloadables em web/desktop, incluindo automação macOS e WebDriver; regressão combinada, cenários sorteados, pesquisa e verificação de conteúdo. Testes Chromium cobrem painéis, temas, atalhos, arquivos, Flows e Git com IO simulado. Validação da entrega: 123 testes aprovados, regressão web e 1.464 saídas de geração de código idênticas às anteriores.
+- **Testes automatizados ampliados**: executores para Sobre, Documentação e Downloadables em web/desktop, incluindo automação nativa no macOS e WebDriver no Windows; regressão combinada, cenários sorteados, pesquisa e verificação de conteúdo. Testes Chromium cobrem painéis, temas, atalhos, arquivos, Flows e Git com IO simulado. Validação da entrega: 123 testes aprovados, regressão web e 1.464 saídas de geração de código idênticas às anteriores.
 - **Versão centralizada**: `package.json` é a fonte da versão; `pnpm sync:version` sincroniza Cargo e indicadores atuais do README, Vite injeta a versão da interface e Tauri referencia o manifesto npm. O fluxo de publicação do README também executa a sincronização; TypeScript foi incluído nas ferramentas de desenvolvimento.
 
 A versão web continua inicial, com as restrições de CORS e integrações nativas já documentadas. Esta atualização não implica publicação, tag, deploy ou release no GitHub.
@@ -433,11 +433,13 @@ Execute o mesmo cenário nas duas versões:
 pnpm test:about
 ```
 
-Cada execução, em cada versão, sorteia independentemente:
+Nas versões web, macOS e Linux, cada execução sorteia independentemente:
 
 - **Abertura:** 50% pelo atalho padrão (`Cmd+Shift+F2` no macOS, `Ctrl+Shift+F2`
   no Windows/Linux); 50% clicando no menu **Carteiro do App Header** e depois em
   **Sobre o Carteiro**. Este teste não usa o clique no menu nativo do sistema.
+  No desktop Windows, o atalho F2 é explicitamente ignorado porque o WebDriver
+  não dispara aceleradores nativos de teclas de função; o App Header é usado.
 - **Fechamento:** 1/3 pelo **X**, 1/3 pelo botão **Close**, 1/3 pelo **backdrop**.
 
 Além das rodadas sorteadas, cada versão executa uma verificação obrigatória:
@@ -475,10 +477,17 @@ ocorram em uma amostra pequena.
 - **Windows:** instale `tauri-driver` (`cargo install tauri-driver --locked`) e
   `msedgedriver` compatível com a versão instalada do WebView2; disponibilize ambos
   no `PATH`.
+  Confira a versão instalada do WebView2 no PowerShell:
+  `(Get-ItemProperty -Path "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}").pv`.
+  Baixe a versão correspondente de
+  [Microsoft Edge WebDriver](https://developer.microsoft.com/pt-br/microsoft-edge/tools/webdriver/),
+  extraia `msedgedriver.exe` e adicione sua pasta ao `PATH` (por exemplo,
+  `C:\WebDriver\`). Abra um terminal novo e confirme com `tauri-driver --help`
+  e `msedgedriver --version`.
 - **Linux:** instale `tauri-driver` (`cargo install tauri-driver --locked`) e o
   `WebKitWebDriver` correspondente ao WebKitGTK do Tauri (Ubuntu/Debian:
   `sudo apt install webkit2gtk-driver`). Em CI sem monitor, use
-  `xvfb-run pnpm test:about`.
+  `xvfb-run pnpm test:about`
 
 No Windows/Linux, `TAURI_DRIVER` e `TAURI_NATIVE_DRIVER` permitem especificar os
 caminhos dos executáveis fora do `PATH`. O teste usa WebDriver para cliques e teclas
@@ -525,8 +534,11 @@ Verifica a criação de uma aba **DOC** pelo menu Carteiro do App Header, sortei
 cinco tópicos distintos e clica em cada um, conferindo a mudança do título e do
 conteúdo do artigo. Também verifica criação e reutilização da aba pelos atalhos e,
 no macOS, pelo clique no menu Carteiro nativo do Tauri. Windows/Linux usam o App
-Header e os atalhos via WebDriver; o clique na barra nativa não é automatizado
-nesses sistemas (Linux mantém sua barra nativa desativada).
+Header via WebDriver; o clique na barra nativa não é automatizado nesses sistemas
+(Linux mantém sua barra nativa desativada). Linux também testa os atalhos via
+WebDriver. No Windows, o
+WebDriver não consegue disparar os aceleradores nativos F1/F4; os testes de
+atalhos da documentação são explicitamente ignorados nessa plataforma.
 
 Os atalhos padrão, exibidos no App Header e no menu nativo quando disponível, são:
 
@@ -536,7 +548,7 @@ Os atalhos padrão, exibidos no App Header e no menu nativo quando disponível, 
 | Notas da versão | `Cmd+Shift+F4` | `Ctrl+Shift+F4` |
 
 Notas da versão reutiliza a aba DOC, selecionando o tópico de versões; o teste
-confere esse comportamento pelos menus e atalhos. Mantenha os atalhos padrão no
+confere esse comportamento pelos menus e atalhos suportados. Mantenha os atalhos padrão no
 perfil usado pelo teste. No macOS, uma cópia temporária com nome de processo único
 evita ambiguidades na acessibilidade quando outra instância do Carteiro está aberta.
 Não execute dois testes desktop ao mesmo tempo: cliques físicos e atalhos compartilham
@@ -583,6 +595,10 @@ outros sistemas, usa o menu Carteiro do cabeçalho. Em outra instância isolada,
 também testa minimizar, maximizar/restaurar e fechar; move a janela pelos quatro
 limites do monitor pelo menu Carteiro e pela área vazia do cabeçalho, verifica o
 cursor de movimento e valida duplo clique para preencher/restaurar o monitor.
+No Windows, o WebDriver não consegue mover a janela nativa durante um arraste,
+restaurá-la após minimizar ou dar duplo clique confiável no botão da marca (que
+também abre o menu). Esses casos são explicitamente ignorados; o duplo clique na
+área vazia do cabeçalho, maximizar e fechar continuam cobertos.
 
 Todos os cenários registrados são executados, sequencialmente, e os sorteios são
 impressos no console. Qualquer falha interrompe a suíte com código diferente de
@@ -625,7 +641,7 @@ O comando dedicado percorre **todos os arquivos disponíveis na interface**:
 ```bash
 pnpm test:downloadables
 pnpm test:downloadables --target=web --action=both
-pnpm test:downloadables --target=desktop --action=download
+pnpm test:downloadables --target=web --action=download
 pnpm test:downloadables --target=web --action=open
 ```
 
@@ -645,8 +661,10 @@ informados como somente download em `both`.
   o diálogo nativo do navegador. As importações usam as ações reais da aplicação,
   sem mocks de importação.
 - Desktop **macOS** usa o diálogo nativo real de salvar, via Acessibilidade, e
-  confere o arquivo gravado em uma pasta temporária exclusiva. Os arquivos gerados
-  são removidos ao terminar, inclusive em caso de falha.
+  confere os arquivos em uma pasta temporária exclusiva, removida ao terminar.
+- Desktop **Windows** automatiza cenários que não dependem de diálogos nativos.
+  Ações `random`/`both` usam Open copy; o salvamento não é suportado no desktop
+  Windows. Para cobrir certificados e salvamento, rode o alvo web ou macOS.
 - Os testes com Downloadables compilam uma configuração Tauri **incognito**,
   sem alterar a configuração normal do projeto. As cópias não vão para o perfil
   pessoal nem permanecem após encerrar a instância de teste.
@@ -654,9 +672,9 @@ informados como somente download em `both`.
   isso explicitamente com `CARTEIRO_DESKTOP_ISOLATED=1`; apenas definir essa variável
   não transforma um binário comum em isolado. Sem a confirmação, o teste recusa
   `CARTEIRO_DESKTOP_BINARY` para impedir importações no perfil pessoal.
-- Downloadables desktop ainda **não automatiza diálogos nativos Windows/Linux**.
-  Nesses sistemas, o cenário falha explicitamente; use `--target=web`. About
-  permanece disponível via WebDriver. Não execute dois testes desktop simultaneamente.
+- Linux ainda **não automatiza diálogos nativos** de arquivos; nesse sistema, use
+  `--target=web` para cenários que baixam ou selecionam arquivos. About permanece
+  disponível via WebDriver. Não execute dois testes desktop simultaneamente.
 
 ## Teste do menu Configurações
 
@@ -669,7 +687,8 @@ pnpm test:settings --target=web --settings-actions=general-timeout,proxy-profile
 node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs
 ```
 
-O comando dedicado executa **todas as 41 ações por padrão**, em perfis isolados.
+O comando dedicado executa **todas as 41 ações por padrão**, em perfis isolados
+(38 no desktop Windows; três ações de seletor nativo são explicitamente ignoradas).
 Abre Configurações pelo menu Carteiro do App Header na web e no desktop. No macOS
 também clica no item do menu nativo Tauri; Windows/Linux usam seu acelerador
 `Ctrl+,` via WebDriver, não o clique na barra nativa. Verifica a navegação entre
@@ -701,17 +720,16 @@ exemplos pela [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606), e credenciais
 sintéticas. Nenhuma request é encaminhada a um proxy público. A fixture de CA é o
 [ISRG Root X1 público do Let's Encrypt](https://letsencrypt.org/certificates/),
 obtido de `https://letsencrypt.org/certs/isrgrootx1.pem` e conferido por fingerprint.
-Um certificado/chave cliente autocontido é gerado com `openssl` em uma pasta
-temporária exclusiva e removido no final, inclusive em falhas. O OpenSSL deve
-estar no `PATH` para as ações de arquivos de certificado.
+Um arquivo de chave cliente sintético é gravado diretamente, sem OpenSSL, em uma
+pasta temporária exclusiva; os arquivos são removidos no final, inclusive em falhas.
 
 Os cenários de certificado verificam seleção, validação e persistência dos
 caminhos, **não uma conexão TLS/mTLS ou confiança real de uma CA**. Na web,
 Playwright controla o input convencional de arquivo; no macOS, Acessibilidade
-controla o diálogo nativo. Windows/Linux não automatizam esses seletores: ações
-que os utilizam falham explicitamente, sem resultado falso de sucesso. Nesses
-sistemas, use a web para o catálogo completo ou uma lista de ações sem seletores
-para desktop. O restante dos controles usa WebDriver.
+controla o diálogo nativo. Windows/Linux não automatizam os seletores nativos;
+use a web para o catálogo completo ou uma lista de ações sem seletores para desktop.
+Na regressão desktop Windows, ações de certificado que abrem seletores são omitidas;
+o alvo web executa essas mesmas ações. O restante dos controles usa WebDriver.
 
 Cada ação restaura seus valores globais ou exclui seus perfis; as seções são
 remontadas entre ações para não compartilhar formulários incompletos. Desktop

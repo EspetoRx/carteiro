@@ -7,8 +7,8 @@ import { exerciseDocumentation } from "../documentation-test/scenario.mjs";
 import { exerciseSearch, selectSearchWords, searchWords } from "../documentation-test/search.mjs";
 import { runRegression, shuffled } from "./regression-plan.mjs";
 import { exerciseDownloadables } from "../documentation-test/downloadables.mjs";
-import { createDownloadablesAdapter, downloadablesAction } from "../documentation-test/downloadables-adapter.mjs";
-import { createSettingsAdapter, exerciseSettings, selectSettingsActions } from "../settings-test/scenario.mjs";
+import { createDownloadablesAdapter, downloadablesAction, downloadablesActionForTarget } from "../documentation-test/downloadables-adapter.mjs";
+import { createSettingsAdapter, exerciseSettings, selectSettingsActions, settingsActionsForTarget } from "../settings-test/scenario.mjs";
 import { exerciseWindowControls } from "../window-control-test/scenario.mjs";
 
 const options = { target: "both", runs: 1, action: "random" };
@@ -32,14 +32,17 @@ for (const arg of process.argv.slice(2)) {
 // Register additional independent UI scenarios here. Execution remains sequential.
 const scenarios = {
   async settings(runtime, log) {
-    const actions = selectSettingsActions(options.settingsActions);
+    const available = settingsActionsForTarget(runtime.page ? "web" : "desktop");
+    const actions = selectSettingsActions(options.settingsActions, randomInt, available);
     log(`Settings actions (${actions.length}): ${actions.map(action => action.id).join(",")}`);
     await exerciseSettings(createSettingsAdapter(runtime), actions, log);
   },
   async about(runtime, log) {
     const runs = randomInt(1, 6);
+    const windowsDesktop = !runtime.page && !runtime.appleScript && process.platform === "win32";
+    if (windowsDesktop) log("SKIP About shortcut: Windows WebDriver cannot trigger the native F2 accelerator; using the App Header menu.");
     for (let i = 0; i < runs; i++) {
-      const paths = choosePaths({});
+      const paths = choosePaths(windowsDesktop ? { open: "menu" } : {});
       log(`About ${i + 1}/${runs}: ${JSON.stringify(paths)}`);
       await exerciseAbout(runtime, paths);
     }
@@ -51,7 +54,9 @@ const scenarios = {
     const words = options.words ?? selectSearchWords(String(randomInt(1, searchWords.length + 1)));
     log(`Documentation: topics=${topics}, words=${JSON.stringify(words)}`);
     const downloads = createDownloadablesAdapter(runtime);
-    const checkDownloads = () => exerciseDownloadables(downloads, { action: options.action, log });
+    const downloadAction = downloadablesActionForTarget(options.action, runtime.page ? "web" : "desktop");
+    if (downloadAction !== options.action) log("Windows desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on macOS and the web.");
+    const checkDownloads = () => exerciseDownloadables(downloads, { action: downloadAction, log });
     await exerciseDocumentation(adapter, topics, log, checkDownloads);
     await exerciseSearch(adapter, words, log, checkDownloads);
     await checkDownloads();

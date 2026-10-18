@@ -120,10 +120,12 @@ async function main() {
   readOptions();
   for (const target of options.target === "both" ? ["web", "desktop"] : [options.target]) {
     console.log(`\n[${target}] Starting About modal test on ${process.platform}`);
+    const windowsDesktop = target === "desktop" && process.platform === "win32";
+    if (windowsDesktop) console.log("[desktop] SKIP About shortcut: Windows WebDriver cannot trigger the native F2 accelerator; using the App Header menu.");
     const adapter = await (target === "web" ? createWeb() : createDesktop());
     try {
       for (let i = 1; i <= options.runs; i++) {
-        const paths = choosePaths(options);
+        const paths = choosePaths(windowsDesktop ? { ...options, open: "menu" } : options);
         console.log(`[${target}] Run ${i}/${options.runs}: open=${paths.open}, close=${paths.close}`);
         await exerciseAbout(adapter, paths);
         console.log(`[${target}] PASS: About opened and closed (${paths.open} / ${paths.close}).`);

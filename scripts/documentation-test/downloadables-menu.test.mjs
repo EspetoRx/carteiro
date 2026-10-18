@@ -1,5 +1,5 @@
 import { createWeb, createDesktop } from "../about-test/about.test.mjs";
-import { createDownloadablesAdapter, downloadablesAction } from "./downloadables-adapter.mjs";
+import { createDownloadablesAdapter, downloadablesAction, downloadablesActionForTarget } from "./downloadables-adapter.mjs";
 import { exerciseDownloadables } from "./downloadables.mjs";
 
 const options = { target: "both", action: "both" };
@@ -15,8 +15,10 @@ for (const arg of process.argv.slice(2)) {
 for (const target of options.target === "both" ? ["web", "desktop"] : [options.target]) {
   const runtime = await (target === "web" ? createWeb() : createDesktop({ isolated: true }));
   try {
+    const action = downloadablesActionForTarget(options.action, target);
+    if (action !== options.action) console.log("[desktop] Windows desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on macOS and the web.");
     await exerciseDownloadables(createDownloadablesAdapter(runtime), {
-      action: options.action, all: true, log: text => console.log(`[${target}] ${text}`),
+      action, all: true, log: text => console.log(`[${target}] ${text}`),
     });
   } finally {
     await runtime.dispose();

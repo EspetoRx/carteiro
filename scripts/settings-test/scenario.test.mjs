@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { exerciseSettings, exerciseSettingsNavigation, selectSettingsActions, settingsActions } from "./scenario.mjs";
+import { exerciseSettings, exerciseSettingsNavigation, selectSettingsActions, settingsActions, settingsActionsForTarget } from "./scenario.mjs";
 import { sections } from "./shared.mjs";
 import { runRegression } from "../regression-test/regression-plan.mjs";
 
@@ -33,6 +33,13 @@ test("settings random selection is bounded, without duplicates, replayable and d
   for (const value of ["0", "-1", "1.5", "unknown", "general-ssl,general-ssl", String(original.length + 1), ""]) {
     assert.throws(() => selectSettingsActions(value));
   }
+});
+
+test("Windows desktop filters only native certificate picker actions", () => {
+  const actions = settingsActionsForTarget("desktop", "win32");
+  assert.ok(!actions.some(action => ["certificates-ca", "certificates-client-pair", "certificates-cancel-picker"].includes(action.id)));
+  assert.equal(settingsActionsForTarget("web", "win32").length, settingsActions.length);
+  assert.equal(settingsActionsForTarget("desktop", "darwin").length, settingsActions.length);
 });
 
 test("settings navigation exercises header/native routes and every section", async () => {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { chooseDownloadAction, exerciseDownloadables, findDownloadFile } from "./downloadables.mjs";
-import { downloadablesAction } from "./downloadables-adapter.mjs";
+import { downloadablesAction, downloadablesActionForTarget } from "./downloadables-adapter.mjs";
 import { exerciseDocumentation } from "./scenario.mjs";
 
 const names = ["samples-jsonplaceholder-post.creq", "samples-public-apis.cenv", "source-tree.md"];
@@ -36,6 +36,14 @@ test("Downloadables chooses two equally likely actions and rejects unsupported f
   assert.deepEqual(limits, [2, 2]);
   for (const action of ["random", "download", "open", "both"]) assert.equal(downloadablesAction(action), action);
   assert.throws(() => downloadablesAction("skip"), /Invalid Downloadables action/);
+});
+
+test("Windows desktop maps random and both to Open copy but preserves explicit unsupported downloads", () => {
+  assert.equal(downloadablesActionForTarget("random", "desktop", "win32"), "open");
+  assert.equal(downloadablesActionForTarget("both", "desktop", "win32"), "open");
+  assert.equal(downloadablesActionForTarget("download", "desktop", "win32"), "download");
+  assert.equal(downloadablesActionForTarget("both", "web", "win32"), "both");
+  assert.equal(downloadablesActionForTarget("both", "desktop", "darwin"), "both");
 });
 
 test("all-files mode verifies cancel/save contents and import for each supported file", async () => {

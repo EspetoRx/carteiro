@@ -196,6 +196,13 @@ export async function createDesktopDriver(binary, port, nativePort) {
   }
 
   async function assertMinimized() {
+    if (process.platform === "win32") {
+      await waitFor(async () => {
+        const rect = await windowRect();
+        return rect.x <= -30_000 && rect.y <= -30_000;
+      }, "desktop window to become minimized");
+      return;
+    }
     await waitFor(async () => await execute("return document.visibilityState") === "hidden", "desktop window to become minimized");
   }
 

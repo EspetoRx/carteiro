@@ -4,7 +4,7 @@ import { createMacDocumentationAdapter } from "./macos.mjs";
 import { exerciseDocumentation } from "./scenario.mjs";
 import { exerciseSearch, selectSearchWords } from "./search.mjs";
 import { exerciseDownloadables } from "./downloadables.mjs";
-import { createDownloadablesAdapter, downloadablesAction } from "./downloadables-adapter.mjs";
+import { createDownloadablesAdapter, downloadablesAction, downloadablesActionForTarget } from "./downloadables-adapter.mjs";
 
 const options = { target: "both", topics: 5, words: selectSearchWords(), action: "random" };
 for (const arg of process.argv.slice(2)) {
@@ -34,7 +34,9 @@ for (const target of options.target === "both" ? ["web", "desktop"] : [options.t
       : createDOMAdapter(runtime);
     const log = text => console.log(`[${target}] ${text}`);
     const downloads = createDownloadablesAdapter(runtime);
-    const checkDownloads = () => exerciseDownloadables(downloads, { action: options.action, log });
+    const action = downloadablesActionForTarget(options.action, target);
+    if (action !== options.action) log("Windows desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on macOS and the web.");
+    const checkDownloads = () => exerciseDownloadables(downloads, { action, log });
     await exerciseDocumentation(adapter, options.topics, log, checkDownloads);
     await exerciseSearch(adapter, options.words, log, checkDownloads);
     await checkDownloads();

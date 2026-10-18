@@ -47,7 +47,9 @@ export function createDOMSettingsAdapter(runtime) {
         await page.locator(`#${id}`).press("Tab");
       } else {
         const key = await element(id);
-        await command("POST", `/element/${key}/clear`, {});
+        await adapter.click(id);
+        await adapter.key("Control+a");
+        await adapter.key("Backspace");
         if (String(text)) await command("POST", `/element/${key}/value`, { text: String(text) });
         await adapter.key("Tab");
       }
@@ -63,7 +65,7 @@ export function createDOMSettingsAdapter(runtime) {
     },
     async key(key) {
       if (page) return page.keyboard.press(key);
-      const values = { Control: "\uE009", Shift: "\uE008", Alt: "\uE00A", Meta: "\uE03D", Tab: "\uE004", Escape: "\uE00C", Home: "\uE011", ArrowDown: "\uE015", Enter: "\uE007" };
+      const values = { Control: "\uE009", Shift: "\uE008", Alt: "\uE00A", Meta: "\uE03D", Tab: "\uE004", Escape: "\uE00C", Home: "\uE011", ArrowDown: "\uE015", Enter: "\uE007", Backspace: "\uE003" };
       const keys = key.split("+").map(part => values[part] ?? part);
       await command("POST", "/actions", { actions: [{ type: "key", id: "settings-keyboard", actions: [
         ...keys.map(value => ({ type: "keyDown", value })),
@@ -89,7 +91,7 @@ export function createDOMSettingsAdapter(runtime) {
         .filter(el => el.textContent.trim() === "SET").length), 1, "Settings tab is reused, not duplicated");
     },
     async chooseFile(id, file) {
-      if (!page) throw new Error("Settings certificate OS pickers require the macOS accessibility adapter; Windows/Linux WebDriver cannot automate native file dialogs.");
+      if (!page) throw new Error("Settings certificate OS pickers require native file-dialog automation, which is currently supported on macOS only.");
       // Exercise the conventional browser file input without mocking application IO.
       const original = await page.evaluate(() => {
         const supported = !!window.showOpenFilePicker;

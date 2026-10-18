@@ -13,6 +13,7 @@ export function randomTopics(topics, count, currentTitle, draw = randomInt) {
 }
 
 export async function exerciseDocumentation(adapter, count, log = console.log, onDownloadables) {
+  for (const reason of adapter.unsupportedMethods ?? []) log(`SKIP ${reason}`);
   await adapter.removeDocumentationTab();
   const before = await adapter.snapshot();
   await adapter.open("header");

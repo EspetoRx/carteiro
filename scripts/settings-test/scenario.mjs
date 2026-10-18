@@ -12,22 +12,28 @@ import { section, sections } from "./shared.mjs";
 
 export const settingsActions = [...generalActions, ...proxyActions, ...certificateActions, ...presentationActions, ...shortcutActions];
 
-export function selectSettingsActions(value = "random", draw = randomInt) {
-  if (value === "all") return [...settingsActions];
+export function selectSettingsActions(value = "random", draw = randomInt, catalogue = settingsActions) {
+  if (value === "all") return [...catalogue];
   if (value === "random" || /^[1-9]\d*$/.test(value)) {
-    const count = value === "random" ? draw(1, settingsActions.length + 1) : Number(value);
-    if (!Number.isSafeInteger(count) || count < 1 || count > settingsActions.length) {
-      throw new Error(`--settings-actions must be between 1 and ${settingsActions.length}, all, random, or a comma-separated list of action IDs.`);
+    const count = value === "random" ? draw(1, catalogue.length + 1) : Number(value);
+    if (!Number.isSafeInteger(count) || count < 1 || count > catalogue.length) {
+      throw new Error(`--settings-actions must be between 1 and ${catalogue.length}, all, random, or a comma-separated list of action IDs.`);
     }
-    return shuffled(settingsActions, draw).slice(0, count);
+    return shuffled(catalogue, draw).slice(0, count);
   }
   const ids = value.split(",");
   if (new Set(ids).size !== ids.length) throw new Error("Settings action IDs must be unique.");
   return ids.map(id => {
-    const found = settingsActions.find(action => action.id === id);
+    const found = catalogue.find(action => action.id === id);
     if (!found) throw new Error(`Unknown settings action: ${id}`);
     return found;
   });
+}
+
+export function settingsActionsForTarget(target, platform = process.platform, catalogue = settingsActions) {
+  if (target !== "desktop" || platform !== "win32") return [...catalogue];
+  const nativePickerActions = new Set(["certificates-ca", "certificates-client-pair", "certificates-cancel-picker"]);
+  return catalogue.filter(action => !nativePickerActions.has(action.id));
 }
 
 export const createSettingsAdapter = runtime => runtime.appleScript

@@ -46,3 +46,20 @@ test("opening content without creating a new tab cannot pass", async () => {
   app.snapshot = async () => ({ tabs: 2, docs: 1, title: "Overview", body: "Text" });
   await assert.rejects(exerciseDocumentation(app, 1, () => {}), /must open in a new tab/);
 });
+
+test("unsupported opening routes are reported and omitted", async () => {
+  const app = adapter();
+  app.documentationMethods = ["header"];
+  app.releaseMethods = ["header"];
+  app.unsupportedMethods = ["native function-key shortcuts are not controllable"];
+  const logs = [];
+  await exerciseDocumentation(app, 1, text => logs.push(text));
+  assert.ok(logs.some(text => text.includes("SKIP native function-key shortcuts")));
+  assert.deepEqual(app.visited.filter(value => value.includes(":")), [
+    "documentation:header",
+    "documentation:header",
+    "documentation:header",
+    "documentation:header",
+    "release:header",
+  ]);
+});
