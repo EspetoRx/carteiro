@@ -63,6 +63,13 @@ for (let round = 1; round <= options.runs; round++) {
     const runtime = await (target === "web" ? createWeb() : createDesktop({ isolated: true }));
     try {
       await runRegression(runtime, scenarios, log);
+      if (target === "desktop") {
+        const method = ["click", "shortcut"][randomInt(2)];
+        log(`Quit Carteiro: method=${method}, platform=${process.platform}`);
+        await runtime.quit(method);
+        await runtime.assertQuit();
+        log(`PASS Quit Carteiro via ${method}`);
+      }
     } finally {
       await runtime.dispose();
     }

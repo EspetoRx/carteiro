@@ -13,6 +13,7 @@ const props = defineProps<{ context: HeaderContext }>();
 const {
   t,
   isDesktop,
+  platform,
   shortcut,
   openMenu,
   isBrandDragCursorVisible,
@@ -97,11 +98,12 @@ const {
         v-if="isDesktop"
         class="dropdown-item"
         type="button"
+        data-menu-action="quit"
         @click="run(quitCarteiro)"
       >
         <span class="menu-icon"><PhPower :size="18"></PhPower></span>
         <span>{{ t("app.quit") }}</span>
-        <span class="menu-shortcut">Cmd/Ctrl+Q</span>
+        <span class="menu-shortcut">{{ platform === "macos" ? "Cmd+Q" : "Ctrl+Q" }}</span>
       </button>
     </div>
   </div>

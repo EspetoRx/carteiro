@@ -576,6 +576,10 @@ de um a oito tópicos da documentação e de um até todos os termos da lista.
 Os caminhos do About mantêm 50% por forma de abertura e 1/3 por fechamento,
 além da verificação obrigatória do Close do rodapé. `--search-for-words` permite
 fixar os termos ou sua quantidade também no master.
+No destino desktop, depois de todos os cenários, a regressão sorteia entre clicar
+em **Sair do Carteiro** e usar `Cmd+Q` no macOS ou `Ctrl+Q` no Windows/Linux,
+confirmando que a aplicação encerrou. No macOS, o clique usa o menu nativo; nos
+outros sistemas, usa o menu Carteiro do cabeçalho.
 
 Todos os cenários registrados são executados, sequencialmente, e os sorteios são
 impressos no console. Qualquer falha interrompe a suíte com código diferente de
@@ -738,7 +742,7 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:documentation` | Abas, tópicos, pesquisa e Downloadables; `--target`, `--topics=N`, `--search-for-words=N\|lista`, `--downloadables-action` |
 | `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
 | `pnpm test:settings` | Configurações: seis seções e 41 ações; `--target`, `--settings-actions=all\|random\|N\|id,id` |
-| `pnpm test:regression` | About + Documentação/Downloadables + Configurações; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `pnpm test:regression` | About + Documentação/Downloadables + Configurações; valida Quit Carteiro no desktop; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
 | `node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs` | Testes separados por controle, efeitos no transporte, persistência, fixtures públicas e seleção aleatória/reprodução dos cenários |
 | `node --test scripts/app-test/tab-bar.test.mjs` | Apresentação e interações da barra de abas no Chromium |
 | `node --test scripts/app-test/terminal-panel.test.mjs` | Ferramentas de desenvolvimento e sessões xterm com IPC simulado |

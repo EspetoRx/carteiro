@@ -4,6 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 export const selectors = {
   menu: '.app-header button[aria-label="Carteiro application menu"]',
+  quit: '.app-header .app-brand-menu [data-menu-action="quit"]',
   about: ".app-header .app-brand-menu .dropdown-item.history-entry",
   dialog: '.about-dialog[role="dialog"]',
   x: ".about-dialog .base-modal-close",

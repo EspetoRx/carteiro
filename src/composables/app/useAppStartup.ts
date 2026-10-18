@@ -1,5 +1,6 @@
 import { computed, onMounted, onUnmounted, ref, nextTick } from "vue";
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
 import { useI18n } from "../../i18n";
 import { getShortcutBinding, matchesShortcut, shortcutDefinitions, useShortcuts } from "../../utils/settings/shortcuts";
 import { isDesktopRuntime } from "../../utils/requests/httpTransport";
@@ -32,13 +33,25 @@ export function useAppStartup(options: {
       }
       return;
     }
+    const platform = navigator.platform.toLowerCase();
+    const quitModifier = !platform.startsWith("mac") && event.ctrlKey;
+    const otherModifier = platform.startsWith("mac") ? event.ctrlKey : event.metaKey;
     if (
-      !navigator.platform.toLowerCase().includes("linux") ||
-      !event.ctrlKey ||
-      event.repeat
+      event.key.toLowerCase() === "q" &&
+      quitModifier &&
+      !otherModifier &&
+      !event.altKey &&
+      !event.shiftKey &&
+      !event.repeat
     ) {
+      event.preventDefault();
+      void invoke("quit_application").catch((error) => {
+        console.error("Unable to quit Carteiro with the keyboard shortcut.", error);
+      });
       return;
     }
+
+    if (!platform.includes("linux") || !event.ctrlKey || event.repeat) return;
     const definition = shortcutDefinitions.find((item) =>
       matchesShortcut(getShortcutBinding(item.id, "linux"), event),
     );

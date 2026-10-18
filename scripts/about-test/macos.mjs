@@ -165,6 +165,34 @@ export async function createMacDesktop(binary) {
           key code 120 using {command down, shift down}
         `);
       },
+      async quit(method) {
+        if (method === "shortcut") {
+          await appleScript("set frontmost to true\nkey code 12 using {command down}");
+          return;
+        }
+        await appleScript(`
+          set frontmost to true
+          click menu bar item "Carteiro" of menu bar 1
+          set menuItems to entire contents of menu 1 of menu bar item "Carteiro" of menu bar 1
+          repeat with menuItem in menuItems
+            if role of menuItem is "AXMenuItem" then
+              set itemName to name of menuItem as text
+              if itemName is "Quit Carteiro" or itemName is "Quitter Carteiro" or itemName is "Salir de Carteiro" or itemName is "Sair do Carteiro" or itemName is "退出 Carteiro" or itemName is "Carteiro を終了" then
+                click menuItem
+                return "clicked " & itemName
+              end if
+            end if
+          end repeat
+          error "The native Quit Carteiro menu item was not found."
+        `);
+      },
+      async assertQuit() {
+        await waitFor(async () => app.child.exitCode !== null || app.child.signalCode !== null, "Carteiro desktop process to quit", 15_000);
+        const result = await app.exited;
+        if (result.code !== 0) {
+          throw new Error(`Carteiro exited unexpectedly (${result.signal ?? result.code}).`);
+        }
+      },
       async assertOpen() {
         await waitForAccessibility(dialogVisible, "About dialog to appear in the accessibility tree");
       },

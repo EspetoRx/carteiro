@@ -6,6 +6,7 @@ export async function createDesktopDriver(binary, port, nativePort) {
   if (process.env.TAURI_NATIVE_DRIVER) args.push("--native-driver", process.env.TAURI_NATIVE_DRIVER);
   const driver = start(process.env.TAURI_DRIVER ?? "tauri-driver", args);
   let sessionId;
+  let quitConfirmed = false;
 
   async function request(method, endpoint, body) {
     const response = await fetch(`${base}${endpoint}`, {
@@ -60,6 +61,45 @@ export async function createDesktopDriver(binary, port, nativePort) {
     }
   }
 
+  async function quit(method) {
+    try {
+      if (method === "click") {
+        await click("menu");
+        await click("quit");
+        return;
+      }
+      await command("POST", "/actions", {
+        actions: [{
+          type: "key", id: "keyboard",
+          actions: [
+            { type: "keyDown", value: "\uE009" },
+            { type: "keyDown", value: "q" },
+            { type: "keyUp", value: "q" },
+            { type: "keyUp", value: "\uE009" },
+          ],
+        }],
+      });
+    } catch (error) {
+      if (/invalid session|no such window|session not found|disconnected/i.test(error.message)) return;
+      throw error;
+    }
+  }
+
+  async function assertQuit() {
+    await waitFor(async () => {
+      try {
+        await command("GET", "/window/handles");
+        return false;
+      } catch (error) {
+        if (/invalid session|no such window|session not found/i.test(error.message)) {
+          quitConfirmed = true;
+          return true;
+        }
+        throw error;
+      }
+    }, "desktop application to quit", 15_000);
+  }
+
   try {
     const readiness = waitFor(async () => {
       try {
@@ -85,6 +125,8 @@ export async function createDesktopDriver(binary, port, nativePort) {
     return {
       command,
       click,
+      quit,
+      assertQuit,
       async shortcut() {
         await command("POST", "/actions", {
           actions: [{
@@ -112,7 +154,9 @@ export async function createDesktopDriver(binary, port, nativePort) {
         await waitFor(async () => (await elements(selectors.dialog)).length === 0, "About dialog to be removed");
       },
       async dispose() {
-        try { await request("DELETE", `/session/${sessionId}`); }
+        try {
+          if (sessionId && !quitConfirmed) await request("DELETE", `/session/${sessionId}`);
+        }
         finally { await stop(driver); }
       },
     };
