@@ -15,7 +15,7 @@ import {
   PhFolder,
   PhPlus,
   PhLightning,
-  PhFiles,
+  PhFolderOpen,
   PhClipboard,
 } from "@phosphor-icons/vue";
 
@@ -371,7 +371,7 @@ watch(
     <div class="workspace-actions-bar">
       <span class="panel-title"
         ><span class="linha-alinhada text-title"
-          ><PhFiles :size="20"></PhFiles>{{ t("collection.title") }}</span
+          ><PhFolderOpen :size="20" weight="bold"></PhFolderOpen>{{ t("collection.title") }}</span
         ></span
       >
       <div class="action-buttons">

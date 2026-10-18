@@ -65,6 +65,8 @@
 
 .request-setting__copy {
   display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 4px;
   color: var(--text-main);
 }
@@ -111,6 +113,7 @@
 
 .request-setting__switch {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 0.6rem;
   padding: 0.4rem 0;
@@ -118,6 +121,12 @@
   color: var(--text-main);
   background: transparent;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.settings-section .request-setting__switch:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .request-setting__switch-track {
@@ -134,6 +143,10 @@
   background: var(--accent-color);
 }
 
+.settings-section .request-setting__switch[aria-checked="true"] .request-setting__switch-track {
+  justify-content: flex-end;
+}
+
 .request-setting__switch-thumb {
   width: 1rem;
   height: 1rem;
@@ -143,7 +156,7 @@
 }
 
 .request-setting__switch[aria-checked="true"] .request-setting__switch-thumb {
-  transform: translateX(1rem);
+  transform: none;
 }
 
 .settings-error {

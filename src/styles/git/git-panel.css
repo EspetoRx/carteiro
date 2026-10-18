@@ -1,10 +1,10 @@
 .git-panel.git-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 0;
   height: 100%;
   overflow: auto;
-  padding: 16px 12px;
+  padding: 0 12px;
   color: var(--text-primary);
 }
 .git-panel .git-panel-header,
@@ -33,7 +33,9 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-muted);
+  font: inherit;
+  text-transform: inherit;
   text-align: left;
   cursor: pointer;
 }
@@ -43,22 +45,19 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 13px;
-  font-weight: 650;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 600;
 }
 .git-panel .git-section-toggle > svg {
   flex: 0 0 auto;
-  color: var(--text-secondary);
+  color: inherit;
 }
 .git-panel .git-section-content {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-}
-.git-panel .git-repository-section {
-  padding-top: 0;
-  border-top: 0;
 }
 .git-panel .git-repository-section .git-section-content > p:first-child {
   margin: 0;
@@ -190,8 +189,27 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding-top: 11px;
-  border-top: 1px solid var(--border-color);
+  padding-top: 0;
+}
+.git-panel .git-section-heading {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.git-panel .git-section-toggle h2,
+.git-panel .git-section-toggle h3,
+.git-panel .git-section-toggle h4 {
+  font-size: inherit;
+}
+.git-panel .git-section + .git-section {
+  margin-top: 10px;
 }
 .git-panel .git-hover-actions {
   display: inline-flex;
@@ -436,11 +454,12 @@
   background: color-mix(in srgb, var(--surface-secondary) 45%, transparent);
 }
 .git-panel .git-working-tree .git-section-heading {
-  min-height: 22px;
+  margin: 0;
+  padding: 0;
 }
 .git-panel .git-working-tree .git-section-toggle h4 {
   margin: 0;
-  font-size: 11px;
+  font-size: inherit;
   font-weight: 650;
 }
 .git-panel .git-working-tree-count,
