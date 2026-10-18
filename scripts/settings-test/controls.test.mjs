@@ -12,6 +12,26 @@ test("public CA fixture is the official ISRG Root X1, not a private credential",
   assert.equal(cert.ca, true);
 });
 
+test("language selectors share the correct country flag for each locale", async () => {
+  const runtime = await createWeb();
+  try {
+    const flags = await runtime.page.evaluate(async () => {
+      const { SUPPORTED_LOCALES } = await import("/src/i18n/index.ts");
+      return Object.fromEntries(SUPPORTED_LOCALES.map(locale => [locale.code, locale.flag]));
+    });
+    assert.deepEqual(flags, {
+      en: "flag:us-4x3",
+      "pt-BR": "flag:br-4x3",
+      es: "flag:es-4x3",
+      fr: "flag:fr-4x3",
+      "zh-CN": "flag:cn-4x3",
+      ja: "flag:jp-4x3",
+    });
+  } finally {
+    await runtime.dispose();
+  }
+});
+
 for (const action of settingsActions) {
   test(`Settings ${action.section}: ${action.id}`, async () => {
     const runtime = await createWeb();

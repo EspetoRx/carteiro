@@ -23,7 +23,7 @@ export const SUPPORTED_LOCALES: ReadonlyArray<{
   { code: "pt-BR", label: "Português (Brasil)", flag: "flag:br-4x3" },
   { code: "es", label: "Español", flag: "flag:es-4x3" },
   { code: "fr", label: "Français", flag: "flag:fr-4x3" },
-  { code: "zh-CN", label: "简体中文", flag: "flag:ch-4x3" },
+  { code: "zh-CN", label: "简体中文", flag: "flag:cn-4x3" },
   { code: "ja", label: "日本語", flag: "flag:jp-4x3" },
 ];
 
