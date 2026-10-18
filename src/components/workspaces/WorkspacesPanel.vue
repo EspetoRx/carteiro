@@ -207,27 +207,26 @@ function handleReorderRequest(payload: {
   const ws = currentWorkspace.value;
   if (!ws) return;
 
-  const siblingRequests = ws.requests.filter(
-    (request) => request.folderId === payload.parentId,
+  const siblingEntries = getOrderedSiblingEntries(payload.parentId);
+  const sourceIndex = siblingEntries.findIndex(
+    (entry) => entryId(entry) === payload.requestId,
   );
-  const sourceIndex = siblingRequests.findIndex(
-    (request) => request.id === payload.requestId,
-  );
-  const targetIndex = siblingRequests.findIndex(
-    (request) => request.id === payload.targetId,
-  );
+  if (sourceIndex < 0) return;
 
-  if (sourceIndex < 0 || targetIndex < 0) return;
-
-  const [movedRequest] = siblingRequests.splice(sourceIndex, 1);
-  const insertAt =
-    payload.position === "before" ? targetIndex : targetIndex + 1;
-  siblingRequests.splice(insertAt, 0, movedRequest);
-
-  const remainingRequests = ws.requests.filter(
-    (request) => request.folderId !== payload.parentId,
+  const [movedEntry] = siblingEntries.splice(sourceIndex, 1);
+  const targetIndex = siblingEntries.findIndex(
+    (entry) => entryId(entry) === payload.targetId,
   );
-  ws.requests = [...remainingRequests, ...siblingRequests];
+  if (targetIndex < 0) return;
+
+  siblingEntries.splice(
+    payload.position === "before" ? targetIndex : targetIndex + 1,
+    0,
+    movedEntry,
+  );
+  applyOrder(siblingEntries);
+  ws.folders = [...ws.folders];
+  ws.requests = [...ws.requests];
 }
 
 const rootEntries = computed(() => getOrderedSiblingEntries(null));

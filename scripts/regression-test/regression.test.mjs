@@ -10,6 +10,7 @@ import { exerciseDownloadables } from "../documentation-test/downloadables.mjs";
 import { createDownloadablesAdapter, downloadablesAction, downloadablesActionForTarget } from "../documentation-test/downloadables-adapter.mjs";
 import { createSettingsAdapter, exerciseSettings, selectSettingsActions, settingsActionsForTarget } from "../settings-test/scenario.mjs";
 import { exerciseWindowControls } from "../window-control-test/scenario.mjs";
+import { exerciseCollectionVisualTests } from "./collections-visual.mjs";
 
 const options = { target: "both", runs: 1, action: "random" };
 for (const arg of process.argv.slice(2)) {
@@ -69,6 +70,9 @@ for (let round = 1; round <= options.runs; round++) {
     const runtime = await (target === "web" ? createWeb() : createDesktop({ isolated: true }));
     try {
       await runRegression(runtime, scenarios, log);
+      log("START collections visual tests (final regression scenario)");
+      await exerciseCollectionVisualTests(runtime, log);
+      log("PASS collections visual tests (final regression scenario)");
       if (target === "desktop") {
         const method = ["click", "shortcut"][randomInt(2)];
         log(`Quit Carteiro: method=${method}, platform=${process.platform}`);

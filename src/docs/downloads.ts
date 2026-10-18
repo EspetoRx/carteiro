@@ -69,6 +69,14 @@ export const documentationDownloads: DocumentationDownload[] = [
     fileName: "pasted-requests-test-workspace.cwsk",
   },
   {
+    title: "Collections & Requests — Left Sidebar visual tests",
+    href: new URL(
+      "../../docs/workspaces/collections/left-sidebar-collections-requests-visual-tests.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "left-sidebar-collections-requests-visual-tests.cwsk",
+  },
+  {
     label: "docs.testsDownloads.flowHttpCustomMethods",
     href: new URL(
       "../../docs/flows/http/flow-http-custom-methods.cflow",

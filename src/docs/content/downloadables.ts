@@ -48,6 +48,20 @@ const page: DocumentationPage = {
       ],
     },
     {
+      title: "Testes visuais de coleções e requisições",
+      paragraphs: [
+        "Importe left-sidebar-collections-requests-visual-tests.cwsk pela seção de downloads para obter um workspace de demonstração com mais de 30 requests, pastas raiz e aninhadas, payloads, parâmetros, autenticações, scripts e protocolos realtime. Os tokens e credenciais são placeholders; substitua-os apenas se quiser testar autenticação real.",
+      ],
+      bullets: [
+        "Crie requests e pastas pela raiz e dentro das pastas; mova requests entre raiz, pastas raiz e pastas aninhadas. Arraste requests e pastas entre esses destinos e reordene itens irmãos na raiz e dentro das pastas.",
+        "Use as ações rápidas da pasta e da request para criar itens e excluir requests. Exclua também a pasta vazia e a pasta aninhada de demonstração; confirme as caixas de diálogo quando forem exibidas.",
+        "No menu de contexto de uma request, teste Delete request, Copy request e Paste request. Em Move to..., percorra Before e After e escolha diferentes requests; em Move to folder, teste Root, pastas raiz e aninhadas.",
+        "No menu de contexto de uma pasta, teste Delete folder e Paste request here. Para habilitar as ações de colagem, copie primeiro uma request pelo menu de contexto.",
+        "A coleção inclui HTTP GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS, formulários, testes de resposta e scripts pré/pós-request, exemplos de autenticação com valores fictícios, GraphQL, WebSocket, Socket.IO, gRPC, MQTT e SSE. As requests de protocolos públicos podem depender da disponibilidade dos serviços externos.",
+        "A regressão web executa esse fluxo como etapa final com `npm run test:regression -- --target=web`, incluindo arraste de pastas entre raiz e níveis aninhados.",
+      ],
+    },
+    {
       title: "Conexões Socket.IO públicas",
       paragraphs: [
         "O workspace socketio-public-connections.cwsk reúne cinco requests .creq independentes com URLs parametrizadas no ambiente Socket.IO public services.",
