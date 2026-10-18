@@ -8,10 +8,11 @@ import { exerciseSearch, selectSearchWords, searchWords } from "./documentation-
 import { runRegression, shuffled } from "./regression-plan.mjs";
 import { exerciseDownloadables } from "./documentation-test/downloadables.mjs";
 import { createDownloadablesAdapter, downloadablesAction } from "./documentation-test/downloadables-adapter.mjs";
+import { createSettingsAdapter, exerciseSettings, selectSettingsActions } from "./settings-test/scenario.mjs";
 
 const options = { target: "both", runs: 1, action: "random" };
 for (const arg of process.argv.slice(2)) {
-  const match = /^--(target|runs|search-for-words|downloadables-action)=(.+)$/.exec(arg);
+  const match = /^--(target|runs|search-for-words|downloadables-action|settings-actions)=(.+)$/.exec(arg);
   if (!match) throw new Error(`Unknown option: ${arg}`);
   const [, key, value] = match;
   if (key === "target") {
@@ -20,12 +21,20 @@ for (const arg of process.argv.slice(2)) {
   } else if (key === "runs") {
     if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) throw new Error("--runs must be a positive safe integer.");
     options.runs = Number(value);
+  } else if (key === "settings-actions") {
+    selectSettingsActions(value);
+    options.settingsActions = value;
   } else if (key === "downloadables-action") options.action = downloadablesAction(value);
   else options.words = selectSearchWords(value);
 }
 
 // Register additional independent UI scenarios here. Execution remains sequential.
 const scenarios = {
+  async settings(runtime, log) {
+    const actions = selectSettingsActions(options.settingsActions);
+    log(`Settings actions (${actions.length}): ${actions.map(action => action.id).join(",")}`);
+    await exerciseSettings(createSettingsAdapter(runtime), actions, log);
+  },
   async about(runtime, log) {
     const runs = randomInt(1, 6);
     for (let i = 0; i < runs; i++) {

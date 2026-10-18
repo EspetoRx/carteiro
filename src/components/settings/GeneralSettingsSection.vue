@@ -62,6 +62,7 @@ function toggleSslVerification() {
             <small>{{ t("settings.request.httpVersionHelp") }}</small>
           </span>
           <select
+            id="settings-http-version"
             class="request-setting__control"
             :value="requestSettings.httpVersion"
             @change="setHttpVersion"
@@ -78,6 +79,7 @@ function toggleSslVerification() {
           </span>
           <span class="request-setting__input-wrap">
             <input
+              id="settings-timeout"
               class="request-setting__control request-setting__number"
               type="number"
               min="0"
@@ -97,6 +99,7 @@ function toggleSslVerification() {
           </span>
           <span class="request-setting__input-wrap">
             <input
+              id="settings-response-size"
               class="request-setting__control request-setting__number"
               type="number"
               min="0"
@@ -115,6 +118,7 @@ function toggleSslVerification() {
             <small>{{ t("settings.request.sslVerificationHelp") }}</small>
           </span>
           <button
+            id="settings-ssl"
             type="button"
             class="request-setting__switch"
             role="switch"

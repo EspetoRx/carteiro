@@ -24,7 +24,7 @@ const shortcuts = useSettingsShortcuts();
 </script>
 
 <template>
-  <section class="settings-tab">
+  <section id="settings-view" class="settings-tab">
     <header class="settings-tab__header">
       <PhGear :size="20" weight="bold" aria-hidden="true" />
       <div class="settings-tab__heading">

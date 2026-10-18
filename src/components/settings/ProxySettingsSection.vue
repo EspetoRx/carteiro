@@ -165,6 +165,7 @@ async function deleteProfile(profile: ProxyProfile) {
       <header class="profile-panel__header">
         <h3>{{ t("settings.proxy.active") }}</h3>
         <select
+          id="settings-proxy-active"
           class="settings-control"
           :value="requestSettings.activeProxyId ?? ''"
           @change="selectActiveProxy"
@@ -182,19 +183,21 @@ async function deleteProfile(profile: ProxyProfile) {
 
       <div class="profile-list">
         <div
-          v-for="profile in requestSettings.proxyProfiles"
+          v-for="(profile, index) in requestSettings.proxyProfiles"
           :key="profile.id"
+          :id="`settings-proxy-row-${index}`"
           class="profile-list__item"
         >
           <span>
-            <strong>{{ profile.name }}</strong>
-            <small>{{ profile.url }}</small>
+            <strong :id="`settings-proxy-name-${index}`" role="group" :aria-label="profile.name">{{ profile.name }}</strong>
+            <small :id="`settings-proxy-url-${index}`" role="group" :aria-label="profile.url">{{ profile.url }}</small>
           </span>
           <span class="profile-actions">
-            <button type="button" class="text-button" @click="editProfile(profile)">
+            <button :id="`settings-proxy-edit-${index}`" type="button" class="text-button" @click="editProfile(profile)">
               {{ t("settings.common.edit") }}
             </button>
             <button
+              :id="`settings-proxy-delete-${index}`"
               type="button"
               class="text-button text-button--danger"
               @click="deleteProfile(profile)"
@@ -216,11 +219,12 @@ async function deleteProfile(profile: ProxyProfile) {
       </h3>
       <label class="form-field">
         <span>{{ t("settings.common.name") }}</span>
-        <input v-model="name" class="settings-control" autocomplete="off" />
+        <input id="settings-proxy-name" v-model="name" class="settings-control" autocomplete="off" />
       </label>
       <label class="form-field">
         <span>{{ t("settings.proxy.url") }}</span>
         <input
+          id="settings-proxy-url"
           v-model="url"
           class="settings-control"
           type="url"
@@ -230,13 +234,14 @@ async function deleteProfile(profile: ProxyProfile) {
         <small>{{ t("settings.proxy.urlHelp") }}</small>
       </label>
       <label class="form-toggle">
-        <input v-model="useAuthentication" type="checkbox" />
+        <input id="settings-proxy-auth" v-model="useAuthentication" type="checkbox" />
         <span>{{ t("settings.proxy.authentication") }}</span>
       </label>
       <template v-if="useAuthentication">
         <label class="form-field">
           <span>{{ t("settings.proxy.username") }}</span>
           <input
+            id="settings-proxy-username"
             v-model="username"
             class="settings-control"
             autocomplete="username"
@@ -245,6 +250,7 @@ async function deleteProfile(profile: ProxyProfile) {
         <label class="form-field">
           <span>{{ t("settings.proxy.password") }}</span>
           <input
+            id="settings-proxy-password"
             v-model="password"
             class="settings-control"
             type="password"
@@ -258,11 +264,12 @@ async function deleteProfile(profile: ProxyProfile) {
           <small>{{ t("settings.proxy.passwordHelp") }}</small>
         </label>
       </template>
-      <p v-if="errorMessage" class="settings-error" role="alert">
+      <p id="settings-proxy-error" v-if="errorMessage" class="settings-error" role="alert">
         {{ errorMessage }}
       </p>
       <div class="form-actions">
         <button
+          id="settings-proxy-save"
           type="submit"
           class="primary-button"
           :disabled="saving"
@@ -270,6 +277,7 @@ async function deleteProfile(profile: ProxyProfile) {
           {{ saving ? t("settings.common.saving") : t("settings.common.save") }}
         </button>
         <button
+          id="settings-proxy-cancel"
           v-if="editingId"
           type="button"
           class="text-button"

@@ -29,6 +29,7 @@ const { t } = useI18n();
       <button
         v-for="item in shortcuts.shortcutPlatforms"
         :key="item.id"
+        :id="`settings-platform-${item.id}`"
         type="button"
         role="tab"
         class="shortcut-platform"
@@ -53,6 +54,9 @@ const { t } = useI18n();
       <div
         v-for="definition in shortcutDefinitions"
         :key="definition.id"
+        :id="`settings-shortcut-row-${definition.id}`"
+        role="group"
+        :aria-label="`${t(definition.labelKey)} ${shortcuts.conflictWith(definition.id) ? t('settings.shortcuts.conflictWith', { name: shortcuts.conflictWith(definition.id) || '' }) : ''}`"
         class="shortcut-row"
         :class="{
           conflict: shortcuts.conflictWith(definition.id),
@@ -72,11 +76,12 @@ const { t } = useI18n();
 
         <div class="shortcut-row__actions">
           <button
+            :id="`settings-shortcut-${definition.id}`"
             type="button"
             class="shortcut-keys"
             :class="{ recording: shortcuts.recordingId === definition.id }"
             :aria-label="
-              t('settings.shortcuts.editAria', { name: t(definition.labelKey) })
+              `${t('settings.shortcuts.editAria', { name: t(definition.labelKey) })} (${shortcuts.shortcutKeys(definition.id).join(' ') || t('settings.shortcuts.empty')})`
             "
             @click="shortcuts.startRecording(definition.id)"
           >
@@ -102,6 +107,7 @@ const { t } = useI18n();
           </button>
 
           <button
+            id="settings-shortcut-cancel"
             v-if="shortcuts.recordingId === definition.id"
             type="button"
             class="shortcut-action"
@@ -112,6 +118,7 @@ const { t } = useI18n();
           </button>
           <template v-else>
             <button
+              :id="`settings-shortcut-edit-${definition.id}`"
               type="button"
               class="shortcut-action icon"
               :title="t('settings.shortcuts.edit')"
@@ -123,6 +130,7 @@ const { t } = useI18n();
               <PhPencilSimple :size="15" weight="bold" aria-hidden="true" />
             </button>
             <button
+              :id="`settings-shortcut-reset-${definition.id}`"
               type="button"
               class="shortcut-action icon"
               :disabled="!shortcuts.isCustomized(definition.id)"
@@ -141,7 +149,7 @@ const { t } = useI18n();
       </div>
     </div>
 
-    <button type="button" class="shortcut-reset" @click="shortcuts.resetShortcuts">
+    <button id="settings-shortcuts-reset" type="button" class="shortcut-reset" @click="shortcuts.resetShortcuts">
       {{ t("settings.shortcuts.reset") }}
     </button>
   </section>

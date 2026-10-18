@@ -85,6 +85,8 @@ const {
         class="dropdown-item"
         type="button"
         @click="run(() => emit('settings'))"
+        data-menu-action="open-settings"
+        id="settings-open-header"
       >
         <span class="menu-icon"><PhGear :size="18"></PhGear></span>
         <span>{{ t("app.settings") }}</span>

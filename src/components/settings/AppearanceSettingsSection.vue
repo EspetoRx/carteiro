@@ -39,6 +39,7 @@ function themePreviewStyle(themeId: ThemeId) {
         <button
           v-for="option in group.options"
           :key="option.id"
+          :id="`settings-theme-${option.id}`"
           type="button"
           class="theme-card"
           :class="{ selected: themeMode === option.id }"
@@ -86,6 +87,7 @@ function themePreviewStyle(themeId: ThemeId) {
     </div>
 
     <button
+      id="settings-theme-system"
       type="button"
       class="system-theme-card"
       :class="{ selected: themeMode === systemThemeOption.id }"

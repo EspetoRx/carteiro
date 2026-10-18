@@ -93,7 +93,7 @@ export async function createDesktop({ isolated = false } = {}) {
   }
   let binary = process.env.CARTEIRO_DESKTOP_BINARY;
   if (isolated && binary && process.env.CARTEIRO_DESKTOP_ISOLATED !== "1") {
-    throw new Error("Downloadables imports require an incognito test binary. Omit CARTEIRO_DESKTOP_BINARY to build one, or confirm an incognito binary with CARTEIRO_DESKTOP_ISOLATED=1.");
+    throw new Error("Isolated desktop scenarios require an incognito test binary. Omit CARTEIRO_DESKTOP_BINARY to build one, or confirm an incognito binary with CARTEIRO_DESKTOP_ISOLATED=1.");
   }
   if (!binary) {
     const config = JSON.parse(await readFile(path.join(root, "src-tauri/tauri.conf.json"), "utf8"));

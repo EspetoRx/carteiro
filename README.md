@@ -651,6 +651,84 @@ informados como somente download em `both`.
   Nesses sistemas, o cenário falha explicitamente; use `--target=web`. About
   permanece disponível via WebDriver. Não execute dois testes desktop simultaneamente.
 
+## Teste do menu Configurações
+
+```bash
+pnpm test:settings --target=web
+pnpm test:settings --target=desktop
+pnpm test:settings --target=web --settings-actions=random
+pnpm test:settings --target=web --settings-actions=8
+pnpm test:settings --target=web --settings-actions=general-timeout,proxy-profile,certificates-ca
+node --test scripts/settings-test/*.test.mjs
+```
+
+O comando dedicado executa **todas as 41 ações por padrão**, em perfis isolados.
+Abre Configurações pelo menu Carteiro do App Header na web e no desktop. No macOS
+também clica no item do menu nativo Tauri; Windows/Linux usam seu acelerador
+`Ctrl+,` via WebDriver, não o clique na barra nativa. Verifica a navegação entre
+General, Proxy, Certificates, Appearance, Language e Keyboard Shortcuts e a
+seleção/visibilidade de cada painel.
+
+O [catálogo de ações](scripts/settings-test/scenario.mjs) mantém casos separados:
+
+| Seção | Alterações verificadas |
+| --- | --- |
+| General | HTTP/1.1 e HTTP/2; timeout e limite em MB, inclusive zero e rejeição de números inválidos; alternância de verificação SSL |
+| Proxy | Criar, editar, cancelar edição, selecionar, desativar e excluir perfil; HTTP/HTTPS/SOCKS5/SOCKS5h; validação de campos, protocolo, credenciais embutidas e autenticação |
+| Certificates | Criar/editar/cancelar/selecionar/desativar/excluir perfil; selecionar/remover CA; par certificado/chave cliente obrigatório; limpar par e cancelar cada seletor |
+| Appearance | Cada uma das 13 paletas e Automático; seleção, persistência e aplicação no documento |
+| Language | Cada um dos seis idiomas; seleção, tradução da navegação e atributo de idioma do documento |
+| Keyboard Shortcuts | Gravação e restauração em macOS/Windows/Linux; botões editar/cancelar, Escape, troca de plataforma durante gravação, conflitos e reset global |
+
+Os testes separados em [settings-test](scripts/settings-test) também verificam
+persistência após reload, mudança claro/escuro do sistema no modo Automático,
+timeout e limite de resposta no transporte web real com respostas locais simuladas,
+rejeição explícita de HTTP/1.1 forçado/SSL desativado/proxy/certificados na web,
+encaminhamento das configurações para o transporte nativo, falhas do keyring e
+execução do novo atalho de Sobre após gravação/restauração.
+O IPC nativo e o keyring são simulados nesses testes de contrato: nenhuma senha
+é gravada no cofre pessoal.
+
+**Dados e isolamento:** proxies usam `proxy.example.com`, domínio reservado para
+exemplos pela [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606), e credenciais
+sintéticas. Nenhuma request é encaminhada a um proxy público. A fixture de CA é o
+[ISRG Root X1 público do Let's Encrypt](https://letsencrypt.org/certificates/),
+obtido de `https://letsencrypt.org/certs/isrgrootx1.pem` e conferido por fingerprint.
+Um certificado/chave cliente autocontido é gerado com `openssl` em uma pasta
+temporária exclusiva e removido no final, inclusive em falhas. O OpenSSL deve
+estar no `PATH` para as ações de arquivos de certificado.
+
+Os cenários de certificado verificam seleção, validação e persistência dos
+caminhos, **não uma conexão TLS/mTLS ou confiança real de uma CA**. Na web,
+Playwright controla o input convencional de arquivo; no macOS, Acessibilidade
+controla o diálogo nativo. Windows/Linux não automatizam esses seletores: ações
+que os utilizam falham explicitamente, sem resultado falso de sucesso. Nesses
+sistemas, use a web para o catálogo completo ou uma lista de ações sem seletores
+para desktop. O restante dos controles usa WebDriver.
+
+Cada ação restaura seus valores globais ou exclui seus perfis; as seções são
+remontadas entre ações para não compartilhar formulários incompletos. Desktop
+usa o mesmo binário **incognito** dos testes de Downloadables; reutilização exige
+`CARTEIRO_DESKTOP_ISOLATED=1`. Não execute testes desktop simultaneamente.
+
+### Configurações na regressão
+
+`pnpm test:regression` inclui Configurações junto de Sobre e Documentação, em
+ordem sorteada. A cada rodada/alvo sorteia de **1 a 41 ações distintas**, sem
+reposição; os IDs sorteados e cada START/PASS aparecem no log para reprodução.
+
+```bash
+pnpm test:regression --target=web --settings-actions=random
+pnpm test:regression --target=web --settings-actions=6
+pnpm test:regression --target=web --settings-actions=all
+pnpm test:regression --target=web --settings-actions=general-ssl,appearance-nord,language-fr
+```
+
+`--settings-actions` aceita `random`, `all`, quantidade entre 1 e 41 ou IDs
+separados por vírgula. Valores inválidos, IDs duplicados/desconhecidos e
+quantidades maiores que o catálogo geram erro antes de abrir a aplicação.
+Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
+
 ### Referência dos comandos de teste
 
 | Comando | Cobertura / opções |
@@ -659,7 +737,9 @@ informados como somente download em `both`.
 | `pnpm test:about` | About; `--target`, `--runs`, `--open=menu\|shortcut`, `--close=x\|close\|backdrop` |
 | `pnpm test:documentation` | Abas, tópicos, pesquisa e Downloadables; `--target`, `--topics=N`, `--search-for-words=N\|lista`, `--downloadables-action` |
 | `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
-| `pnpm test:regression` | About + Documentação incluindo Downloadables; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action` |
+| `pnpm test:settings` | Configurações: seis seções e 41 ações; `--target`, `--settings-actions=all\|random\|N\|id,id` |
+| `pnpm test:regression` | About + Documentação/Downloadables + Configurações; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `node --test scripts/settings-test/*.test.mjs` | Testes separados por controle, efeitos no transporte, persistência, fixtures públicas e seleção aleatória/reprodução dos cenários |
 | `node --test scripts/tab-bar.test.mjs` | Apresentação e interações da barra de abas no Chromium |
 | `node --test scripts/terminal-panel.test.mjs` | Ferramentas de desenvolvimento e sessões xterm com IPC simulado |
 | `node --test scripts/documentation-view.test.mjs` | Todos os artigos, seções, idiomas, navegação e estilos da documentação |

@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { exerciseSettings, exerciseSettingsNavigation, selectSettingsActions, settingsActions } from "./scenario.mjs";
+import { sections } from "./shared.mjs";
+import { runRegression } from "../regression-plan.mjs";
+
+function fakeAdapter() {
+  let active = "general";
+  const calls = [];
+  return {
+    calls,
+    methods: ["header", "native"],
+    open: async method => { calls.push(`open:${method}`); },
+    click: async id => { active = id.replace("settings-tab-", ""); calls.push(`click:${id}`); },
+    read: async id => ({
+      exists: id === `settings-panel-${active}`,
+      pressed: id === `settings-tab-${active}`,
+    }),
+  };
+}
+
+test("settings random selection is bounded, without duplicates, replayable and does not mutate the catalogue", () => {
+  const original = settingsActions.map(action => action.id);
+  assert.equal(new Set(original).size, original.length);
+  assert.deepEqual(new Set(settingsActions.map(action => action.section)), new Set(sections));
+  assert.equal(selectSettingsActions("random", (min, max) => max ? min : 0).length, 1);
+  assert.equal(selectSettingsActions("random", (min, max) => max ? max - 1 : min - 1).length, original.length);
+  const selected = selectSettingsActions("7", () => 0);
+  assert.equal(new Set(selected.map(action => action.id)).size, 7);
+  assert.deepEqual(selectSettingsActions(selected.map(action => action.id).join(",")), selected);
+  assert.deepEqual(selectSettingsActions("all").map(action => action.id), original);
+  assert.deepEqual(settingsActions.map(action => action.id), original);
+  for (const value of ["0", "-1", "1.5", "unknown", "general-ssl,general-ssl", String(original.length + 1), ""]) {
+    assert.throws(() => selectSettingsActions(value));
+  }
+});
+
+test("settings navigation exercises header/native routes and every section", async () => {
+  const a = fakeAdapter();
+  await exerciseSettingsNavigation(a, () => {});
+  assert.deepEqual(a.calls.filter(call => call.startsWith("open:")), ["open:header", "open:native"]);
+  for (const name of sections) assert.equal(a.calls.filter(call => call === `click:settings-tab-${name}`).length, 2);
+});
+
+test("settings actions run once with their own section and clean certificate fixtures even on failure", async () => {
+  const a = fakeAdapter();
+  let disposed = false;
+  let executed = false;
+  const fixtures = { ca: "public.pem", dispose: async () => { disposed = true; } };
+  const actions = [{
+    id: "certificates-ca", section: "certificates",
+    run: async (_, files) => { executed = true; assert.equal(files, fixtures); throw new Error("fixture failure"); },
+  }];
+  const log = [];
+  await assert.rejects(exerciseSettings(a, actions, text => log.push(text), async () => fixtures), /fixture failure/);
+  assert.equal(executed, true);
+  assert.equal(disposed, true);
+  assert.ok(!log.some(text => text === "PASS settings action: certificates-ca"));
+});
+
+test("a broken settings tab cannot be reported as passing navigation", async () => {
+  const a = fakeAdapter();
+  a.read = async id => ({ exists: true, pressed: id !== "settings-tab-proxy" });
+  await assert.rejects(exerciseSettingsNavigation(a, () => {}), /proxy is the selected tab/);
+});
+
+test("regression includes settings once in randomized order alongside the other menus", async () => {
+  const calls = [];
+  await runRegression({}, Object.fromEntries(["about", "documentation", "settings"].map(name => [
+    name, async () => { calls.push(name); },
+  ])), () => {}, () => 0);
+  assert.deepEqual(new Set(calls), new Set(["about", "documentation", "settings"]));
+  assert.equal(calls.length, 3);
+  assert.notEqual(calls[0], "about");
+});

@@ -26,6 +26,7 @@ function changeLocale(code: Locale) {
       <button
         v-for="option in locales"
         :key="option.code"
+        :id="`settings-language-${option.code}`"
         type="button"
         class="language-card"
         :class="{ selected: locale === option.code }"

@@ -147,6 +147,7 @@ function deleteProfile(profile: CertificateProfile) {
       <header class="profile-panel__header">
         <h3>{{ t("settings.certificates.active") }}</h3>
         <select
+          id="settings-certificate-active"
           class="settings-control"
           :value="requestSettings.activeCertificateId ?? ''"
           @change="selectActiveCertificate"
@@ -164,12 +165,13 @@ function deleteProfile(profile: CertificateProfile) {
 
       <div class="profile-list">
         <div
-          v-for="profile in requestSettings.certificateProfiles"
+          v-for="(profile, index) in requestSettings.certificateProfiles"
           :key="profile.id"
           class="profile-list__item"
+          :id="`settings-certificate-row-${index}`"
         >
           <span>
-            <strong>{{ profile.name }}</strong>
+            <strong :id="`settings-certificate-name-${index}`" role="group" :aria-label="profile.name">{{ profile.name }}</strong>
             <small>
               {{
                 t("settings.certificates.caCount", {
@@ -179,10 +181,11 @@ function deleteProfile(profile: CertificateProfile) {
             </small>
           </span>
           <span class="profile-actions">
-            <button type="button" class="text-button" @click="editProfile(profile)">
+            <button :id="`settings-certificate-edit-${index}`" type="button" class="text-button" @click="editProfile(profile)">
               {{ t("settings.common.edit") }}
             </button>
             <button
+              :id="`settings-certificate-delete-${index}`"
               type="button"
               class="text-button text-button--danger"
               @click="deleteProfile(profile)"
@@ -204,16 +207,17 @@ function deleteProfile(profile: CertificateProfile) {
       </h3>
       <label class="form-field">
         <span>{{ t("settings.common.name") }}</span>
-        <input v-model="name" class="settings-control" autocomplete="off" />
+        <input id="settings-certificate-name" v-model="name" class="settings-control" autocomplete="off" />
       </label>
 
       <div class="form-field">
         <span>{{ t("settings.certificates.caCertificates") }}</span>
         <small>{{ t("settings.certificates.caHelp") }}</small>
         <ul v-if="caCertificatePaths.length" class="path-list">
-          <li v-for="path in caCertificatePaths" :key="path">
-            <span>{{ path }}</span>
+          <li v-for="(path, index) in caCertificatePaths" :key="path">
+            <span :id="`settings-ca-path-${index}`" role="group" :aria-label="path">{{ path }}</span>
             <button
+              :id="`settings-ca-remove-${index}`"
               type="button"
               class="text-button text-button--danger"
               :aria-label="t('settings.certificates.removeFile', { path })"
@@ -223,7 +227,7 @@ function deleteProfile(profile: CertificateProfile) {
             </button>
           </li>
         </ul>
-        <button type="button" class="secondary-button" @click="addCaCertificates">
+        <button id="settings-ca-add" type="button" class="secondary-button" @click="addCaCertificates">
           {{ t("settings.certificates.addCa") }}
         </button>
       </div>
@@ -232,8 +236,10 @@ function deleteProfile(profile: CertificateProfile) {
         <span>{{ t("settings.certificates.clientCertificate") }}</span>
         <small>{{ t("settings.certificates.clientHelp") }}</small>
         <div class="file-picker-row">
-          <span>{{ clientCertificatePath || t("settings.certificates.noFile") }}</span>
+          <span id="settings-client-path" role="group" :aria-label="`${t('settings.certificates.clientCertificate')}: ${clientCertificatePath || t('settings.certificates.noFile')}`">{{ clientCertificatePath || t("settings.certificates.noFile") }}</span>
           <button
+            id="settings-client-choose"
+            :aria-label="`${t('settings.certificates.clientCertificate')}: ${t('settings.certificates.chooseFile')}`"
             type="button"
             class="secondary-button"
             @click="chooseClientCertificate"
@@ -246,8 +252,10 @@ function deleteProfile(profile: CertificateProfile) {
       <div class="form-field">
         <span>{{ t("settings.certificates.privateKey") }}</span>
         <div class="file-picker-row">
-          <span>{{ clientPrivateKeyPath || t("settings.certificates.noFile") }}</span>
+          <span id="settings-key-path" role="group" :aria-label="`${t('settings.certificates.privateKey')}: ${clientPrivateKeyPath || t('settings.certificates.noFile')}`">{{ clientPrivateKeyPath || t("settings.certificates.noFile") }}</span>
           <button
+            id="settings-key-choose"
+            :aria-label="`${t('settings.certificates.privateKey')}: ${t('settings.certificates.chooseFile')}`"
             type="button"
             class="secondary-button"
             @click="choosePrivateKey"
@@ -256,6 +264,7 @@ function deleteProfile(profile: CertificateProfile) {
           </button>
         </div>
         <button
+          id="settings-client-clear"
           v-if="clientCertificatePath || clientPrivateKeyPath"
           type="button"
           class="text-button text-button--danger clear-pair-button"
@@ -268,14 +277,15 @@ function deleteProfile(profile: CertificateProfile) {
         </button>
       </div>
 
-      <p v-if="errorMessage" class="settings-error" role="alert">
+      <p id="settings-certificate-error" v-if="errorMessage" class="settings-error" role="alert">
         {{ errorMessage }}
       </p>
       <div class="form-actions">
-        <button type="submit" class="primary-button">
+        <button id="settings-certificate-save" type="submit" class="primary-button">
           {{ t("settings.common.save") }}
         </button>
         <button
+          id="settings-certificate-cancel"
           v-if="editingId"
           type="button"
           class="text-button"
