@@ -4,7 +4,10 @@ import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { waitFor } from "../about-test/shared.mjs";
 import { waitForAccessibility } from "../about-test/macos.mjs";
-import { waitForWebDriverAppReady } from "../about-test/webdriver-interactions.mjs";
+import {
+  clickWebDriverSelector,
+  waitForWebDriverAppReady,
+} from "../about-test/webdriver-interactions.mjs";
 
 const exec = promisify(execFile);
 const elementKey = "element-6066-11e4-a52e-4f735466cecf";
@@ -75,12 +78,7 @@ function createDOMAdapter(runtime) {
       await page.locator(selector).click();
       return;
     }
-    const [element] = await command("POST", "/elements", {
-      using: "css selector",
-      value: selector,
-    });
-    assert.ok(element, `Desktop element not found: ${selector}`);
-    await command("POST", `/element/${element[elementKey]}/click`, {});
+    await clickWebDriverSelector(command, selector);
   }
 
   async function press(binding) {
