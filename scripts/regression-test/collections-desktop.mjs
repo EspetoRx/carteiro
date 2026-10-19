@@ -422,19 +422,22 @@ function createMacControls(runtime, log) {
   async function fillAccessibleField(candidates, value) {
     await traceStep(log, `Enter "${value}" in dialog`, () => waitForAccessibility(async () => {
       return (await appleScript(`
-        set webRoot to UI element 1 of scroll area 1 of group 1 of group 1 of front window
-        set uiElements to groups of webRoot whose subrole is "AXApplicationDialog"
+        -- Collection dialogs are nested inside the sidebar, not direct webRoot children.
+        set uiElements to entire contents of front window
         repeat with uiElement in uiElements
           if role of uiElement is "AXGroup" and subrole of uiElement is "AXApplicationDialog" then
             set dialogElements to entire contents of uiElement
             repeat with dialogElement in dialogElements
               if role of dialogElement is "AXTextField" then
-                set focused of dialogElement to true
-                set value of dialogElement to ${quote(value)}
-                key code 124 using {command down}
-                keystroke " "
-                key code 51
-                return "filled"
+                if (name of dialogElement as text) is in {${candidates.map(quote).join(", ")}} or (description of dialogElement as text) is in {${candidates.map(quote).join(", ")}} then
+                  set frontmost to true
+                  set focused of dialogElement to true
+                  keystroke "a" using {command down}
+                  keystroke ${quote(value)}
+                  key code 48
+                  if (value of dialogElement as text) is ${quote(value)} then return "filled"
+                  error "Collection dialog field did not retain the expected text: ${value}"
+                end if
               end if
             end repeat
           end if
@@ -442,6 +445,29 @@ function createMacControls(runtime, log) {
         return "missing"
       `)) === "filled";
     }, `enter desktop dialog text ${value}`));
+  }
+
+  async function confirmDialog(candidates, description) {
+    await traceStep(log, description, () => waitForAccessibility(async () =>
+      (await appleScript(`
+        set uiElements to entire contents of front window
+        repeat with uiElement in uiElements
+          if role of uiElement is "AXGroup" and subrole of uiElement is "AXApplicationDialog" then
+            set dialogElements to entire contents of uiElement
+            repeat with dialogElement in dialogElements
+              if role of dialogElement is "AXButton" then
+                if (name of dialogElement as text) is in {${candidates.map(quote).join(", ")}} then
+                  if not enabled of dialogElement then return "waiting"
+                  set frontmost to true
+                  perform action "AXPress" of dialogElement
+                  return "confirmed"
+                end if
+              end if
+            end repeat
+          end if
+        end repeat
+        return "missing"
+      `)) === "confirmed", `enabled dialog confirmation: ${description}`));
   }
 
   async function waitText(text) {
@@ -454,7 +480,7 @@ function createMacControls(runtime, log) {
       `)) === "visible", `desktop text "${text}"`));
   }
 
-  async function matchingButtons(candidateGroups) {
+  async function matchingButtons(candidateGroups, exact = false) {
     const output = await appleScript(`
       set candidateGroups to {${candidateGroups.map(candidates =>
         `{${candidates.map(quote).join(", ")}}`).join(", ")}}
@@ -467,10 +493,14 @@ function createMacControls(runtime, log) {
           repeat with groupIndex from 1 to count candidateGroups
             if groupIndex is not in matchedGroups then
               repeat with candidate in (item groupIndex of candidateGroups)
-                if buttonName contains candidate or buttonDescription contains candidate then
-                  set end of matchedGroups to groupIndex
-                  exit repeat
-                end if
+                considering case
+                  if ${exact
+                    ? "buttonName is candidate or buttonDescription is candidate"
+                    : "buttonName contains candidate or buttonDescription contains candidate"} then
+                    set end of matchedGroups to groupIndex
+                    exit repeat
+                  end if
+                end considering
               end repeat
             end if
           end repeat
@@ -524,8 +554,10 @@ function createMacControls(runtime, log) {
   }
 
   async function waitNoButton(candidates) {
-    await waitForAccessibility(async () => !(await hasButton(candidates)),
-      `desktop context-menu button ${candidates.join(" / ")} to disappear`);
+    await traceStep(log, `Wait for context-menu button ${candidates.join(" / ")} to disappear`, () =>
+      waitForAccessibility(async () => !(await matchingButtons([candidates], true)).has(1),
+        `desktop context-menu button ${candidates.join(" / ")} to disappear`),
+    );
   }
 
   return {
@@ -535,6 +567,7 @@ function createMacControls(runtime, log) {
     rightClick: rightClickAccessibleText,
     rightClickTab,
     fill: fillAccessibleField,
+    confirmDialog,
     waitText,
     waitButton,
     waitButtons,
@@ -806,12 +839,12 @@ async function runMacScenario(runtime, log) {
 
   await ui.click(labels.rootFolder, "New root folder");
   await ui.fill(labels.folderPlaceholder, "Desktop root folder");
-  await ui.click(labels.create, "Create folder");
+  await ui.confirmDialog(labels.create, "Create folder");
   await ui.waitText("Desktop root folder");
 
   await ui.click(labels.rootRequest, "New root request");
   await ui.fill(labels.requestPlaceholder, "Desktop root request");
-  await ui.click(labels.create, "Create request");
+  await ui.confirmDialog(labels.create, "Create request");
   await ui.waitText("Desktop root request");
 
   await ui.clickText("Desktop root folder");
@@ -819,20 +852,20 @@ async function runMacScenario(runtime, log) {
   await ui.waitButton(labels.createSubfolder, "create subfolder context action");
   await ui.click(labels.createSubfolder);
   await ui.fill(labels.folderPlaceholder, "Desktop nested folder");
-  await ui.click(labels.create, "Create nested folder");
+  await ui.confirmDialog(labels.create, "Create nested folder");
   await ui.waitText("Desktop nested folder");
   await ui.clickText("Desktop nested folder");
   await ui.rightClick("Desktop nested folder");
   await ui.waitButton(labels.createRequest, "create request context action");
   await ui.click(labels.createRequest);
   await ui.fill(labels.requestPlaceholder, "Desktop nested request");
-  await ui.click(labels.create, "Create nested request");
+  await ui.confirmDialog(labels.create, "Create nested request");
   await ui.waitText("Desktop nested request");
   await ui.rightClick("Desktop root folder");
   await ui.waitButton(labels.createRequest, "create request context action");
   await ui.click(labels.createRequest);
   await ui.fill(labels.requestPlaceholder, "Desktop folder request");
-  await ui.click(labels.create, "Create request in root folder");
+  await ui.confirmDialog(labels.create, "Create request in root folder");
   await ui.waitText("Desktop folder request");
 
   await ui.rightClick("Desktop root request");
@@ -895,12 +928,12 @@ async function runMacScenario(runtime, log) {
   await ui.rightClick("Desktop root request");
   await ui.click(["Delete request"]);
   await ui.waitButton(labels.delete, "Confirm request deletion");
-  await ui.click(labels.delete, "Confirm request deletion");
+  await ui.confirmDialog(labels.delete, "Confirm request deletion");
   await ui.rightClick("Desktop root folder");
   await ui.waitButton(["Delete folder"], "Delete folder");
   await ui.click(["Delete folder"]);
   await ui.waitButton(labels.delete, "Confirm folder deletion");
-  await ui.click(labels.delete, "Confirm folder deletion");
+  await ui.confirmDialog(labels.delete, "Confirm folder deletion");
   log("PASS desktop creation buttons and request/folder context menu actions");
 }
 

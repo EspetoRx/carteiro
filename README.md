@@ -658,7 +658,8 @@ inclusive quando o botão está dentro do rodapé do modal.
 As listas de acessibilidade do modal são materializadas antes dos laços AppleScript,
 evitando o erro de conversão `-1700` ao consultar os botões. Os cliques de
 Collections combinam movimento e clique em uma única chamada ao `osascript`,
-preservando a espera de hover. O preenchimento busca apenas os diálogos, e o
+preservando a espera de hover. O preenchimento encontra diálogos em qualquer
+profundidade da janela e busca os campos dentro deles, e o
 drag-and-drop consulta origem e destino na mesma varredura. Os logs `DONE` de
 Collections incluem a duração de cada passo em milissegundos para identificar
 eventuais gargalos na máquina de execução.
@@ -672,6 +673,13 @@ o menu Workspaces do cabeçalho.
 No WebKit do macOS, botões com `aria-pressed` são expostos como `AXCheckBox`.
 O helper de Collections aceita esse papel e `AXButton`, e não clica novamente
 quando Collections já está ativo, evitando recolher o painel.
+O preenchimento dos modais de Collections seleciona o campo pelo nome acessível,
+digita via teclado e verifica o texto resultante. A confirmação usa `AXPress`
+somente no botão habilitado dentro do diálogo, sem buscar "Criar" na janela inteira.
+A espera pelo fechamento dos menus compara os nomes exatos e diferencia
+maiúsculas/minúsculas: "Delete request" do menu não deve ser confundido com
+"Delete Request", botão de exclusão permanente na árvore. A espera é registrada
+como um único passo, sem imprimir uma linha para cada tentativa de consulta.
 Novos cenários podem ser adicionados ao objeto `scenarios` em
 [regression.test.mjs](scripts/regression-test/regression.test.mjs), sem alterar o executor.
 Os pré-requisitos de desktop são os mesmos do About, com as exigências de
