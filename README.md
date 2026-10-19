@@ -587,6 +587,8 @@ pnpm test:regression --target=web --runs=3
 pnpm test:regression --search-for-words="HTTP,JSON,termo inexistente"
 ```
 
+Os testes web fixam o locale do Chromium em `en-US` para manter estáveis os
+seletores de interface em sistemas Windows/Linux configurados em outros idiomas.
 O master executa **About, Documentação e Configurações** em ambas as versões por
 padrão, compartilhando uma instância por versão/rodada. `--runs=N` repete a suíte inteira.
 Sorteia a ordem das versões e dos cenários, de uma a cinco rodadas do About,
@@ -642,6 +644,23 @@ No Windows, o WebDriver não consegue mover a janela nativa durante um arraste,
 restaurá-la após minimizar ou dar duplo clique confiável no botão da marca (que
 também abre o menu). Esses casos são explicitamente ignorados; o duplo clique na
 área vazia do cabeçalho, maximizar e fechar continuam cobertos.
+
+O redimensionamento dos testes Windows usa PowerShell e `SetWindowPos` apenas no
+PID da instância iniciada pelo teste. O comando `/window/rect` do Edge WebDriver
+redimensiona a WebView, não a janela Tauri, e pode recortar o conteúdo à direita
+e embaixo. O adaptador consulta os limites nativos, respeita a escala DPI,
+mantém a janela inicial dentro da área útil do monitor e aguarda a WebView
+acompanhar o tamanho real. O teste responsivo também verifica os limites
+verticais dos seletores do cabeçalho e do rodapé.
+Após cada recarga da tab-bar, o teste aguarda o cabeçalho e o fim do overlay
+de carregamento antes de interagir ou passar ao próximo cenário. Isso evita
+`element not interactable` ao abrir Documentação ou Configurações em seguida,
+sem simular cliques por JavaScript nem ignorar a cobertura de menus.
+Os helpers de prontidão e janela podem ser validados sem abrir a aplicação:
+
+```bash
+node --test scripts/about-test/windows-window.test.mjs scripts/about-test/webdriver-interactions.test.mjs
+```
 
 Todos os cenários registrados são executados em ordem aleatória, incluindo
 Collections Desktop no alvo desktop e drag-and-drop nos alvos web e desktop; os

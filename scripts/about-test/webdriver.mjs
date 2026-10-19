@@ -1,4 +1,6 @@
 import { backdropPoint, selectors, start, stop, waitFor } from "./shared.mjs";
+import { createWindowsWindowAdapter } from "./windows-window.mjs";
+import { waitForWebDriverAppReady } from "./webdriver-interactions.mjs";
 
 export function isTransientDriverStartupError(error) {
   if (error.name === "TimeoutError" || error.cause?.code === "ECONNREFUSED") return true;
@@ -15,6 +17,7 @@ export async function createDesktopDriver(binary, port, nativePort) {
   const driver = start(process.env.TAURI_DRIVER ?? "tauri-driver", args);
   let sessionId;
   let quitConfirmed = false;
+  const windowsWindow = process.platform === "win32" ? createWindowsWindowAdapter(command) : undefined;
 
   async function request(method, endpoint, body) {
     const response = await fetch(`${base}${endpoint}`, {
@@ -114,10 +117,12 @@ export async function createDesktopDriver(binary, port, nativePort) {
   }
 
   async function windowRect() {
+    if (windowsWindow) return windowsWindow.windowRect();
     return command("GET", "/window/rect");
   }
 
   async function setWindowRect(rect) {
+    if (windowsWindow) return windowsWindow.setWindowRect(rect);
     return command("POST", "/window/rect", rect);
   }
 
@@ -225,7 +230,7 @@ export async function createDesktopDriver(binary, port, nativePort) {
   }
 
   async function restoreMinimized(rect) {
-    await command("POST", "/window/rect", rect);
+    await setWindowRect(rect);
     await waitFor(async () => await execute("return document.visibilityState") === "visible", "desktop window to be restored");
   }
 
@@ -281,8 +286,19 @@ export async function createDesktopDriver(binary, port, nativePort) {
       },
     });
     sessionId = session.sessionId;
-    await waitFor(() => visible(selectors.menu), "desktop app header", 30_000);
-    await waitFor(async () => !(await visible(".app-loading-backdrop")), "desktop loading screen to close");
+    await waitForWebDriverAppReady(command);
+    if (windowsWindow) {
+      const rect = await windowRect();
+      const screen = await screenRect();
+      const width = Math.min(rect.width, screen.width);
+      const height = Math.min(rect.height, screen.height);
+      await setWindowRect({
+        x: Math.max(screen.x, Math.min(rect.x, screen.x + screen.width - width)),
+        y: Math.max(screen.y, Math.min(rect.y, screen.y + screen.height - height)),
+        width,
+        height,
+      });
+    }
     return {
       command,
       click,

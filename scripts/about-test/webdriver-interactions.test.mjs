@@ -1,6 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clickWebDriverElement, clickWebDriverSelector } from "./webdriver-interactions.mjs";
+import {
+  clickWebDriverElement, clickWebDriverSelector, waitForWebDriverAppReady,
+} from "./webdriver-interactions.mjs";
+
+test("desktop readiness waits for both the header and the loading overlay without stale element references", async () => {
+  let headerVisible = false;
+  let loading = true;
+  let calls = 0;
+  await waitForWebDriverAppReady(async (method, endpoint, body) => {
+    assert.equal(endpoint, "/execute/sync");
+    const document = {
+      querySelector(selector) {
+        const visible = selector === ".app-loading-backdrop" ? loading : headerVisible;
+        return visible ? { getClientRects: () => [{}] } : null;
+      },
+    };
+    const ready = new Function("document", body.script)(document);
+    calls += 1;
+    if (calls === 1) headerVisible = true;
+    if (calls === 2) loading = false;
+    return ready;
+  });
+  assert.equal(calls, 3);
+});
 
 test("WebDriver element click uses platform-supported native pointer input", async () => {
   const calls = [];

@@ -212,6 +212,7 @@ async function domMetrics(runtime) {
     ];
     return {
       innerWidth,
+      innerHeight,
       header: {
         left: header.getBoundingClientRect().left,
         right: header.getBoundingClientRect().right,
@@ -268,6 +269,8 @@ async function domMetrics(runtime) {
         return {
           id,
           width: rect.width,
+          top: rect.top,
+          bottom: rect.bottom,
           right: rect.right,
           parentRight: parentRect.right,
           maxWidth,
@@ -367,6 +370,8 @@ async function assertDomLayout(runtime, viewport, log) {
   assertWindowControlsVisible(metrics, viewport, log, !runtime.page);
   assert.equal(metrics.selectors.length, 4);
   for (const selector of metrics.selectors) {
+    assert.ok(selector.top >= 0 && selector.bottom <= metrics.innerHeight + 1,
+      `${viewport.name}: ${selector.id} is clipped vertically or outside the viewport`);
     assert.ok(
       selector.width <= selector.maxWidth + 1,
       `${viewport.name}: ${selector.id} width ${selector.width}px exceeds ${selector.maxWidth}px`,

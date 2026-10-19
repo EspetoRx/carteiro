@@ -61,7 +61,7 @@ export async function createWeb() {
   try {
     await vite.listen();
     browser = await chromium.launch();
-    const page = await browser.newPage();
+    const page = await browser.newPage({ locale: "en-US" });
     await page.goto(vite.resolvedUrls.local[0]);
     await page.locator(selectors.menu).waitFor({ state: "visible" });
     await page.locator(".app-loading-backdrop").waitFor({ state: "hidden" });

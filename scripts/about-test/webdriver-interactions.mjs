@@ -1,3 +1,17 @@
+import { waitFor } from "./shared.mjs";
+
+export async function waitForWebDriverAppReady(command) {
+  await waitFor(() => command("POST", "/execute/sync", {
+    script: `
+      const header = document.querySelector('.app-header button[aria-label="Carteiro application menu"]');
+      const backdrop = document.querySelector(".app-loading-backdrop");
+      return Boolean(header && header.getClientRects().length) &&
+        !(backdrop && backdrop.getClientRects().length);
+    `,
+    args: [],
+  }), "desktop app header and loading screen to be ready", 30_000);
+}
+
 export async function clickWebDriverElement(command, elementId) {
   if (process.platform !== "linux") {
     await command("POST", `/element/${elementId}/click`, {});

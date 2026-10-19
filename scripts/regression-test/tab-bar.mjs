@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { waitFor } from "../about-test/shared.mjs";
 import { waitForAccessibility } from "../about-test/macos.mjs";
+import { waitForWebDriverAppReady } from "../about-test/webdriver-interactions.mjs";
 
 const elementKey = "element-6066-11e4-a52e-4f735466cecf";
 const labels = {
@@ -325,6 +326,7 @@ async function exerciseWebDriverTabBar(runtime, log) {
     localStorage.setItem("carteiro_open_tabs", JSON.stringify({ tabs: [], activeTabId: "" }));
   });
   await command("POST", "/refresh", {});
+  await waitForWebDriverAppReady(command);
   await waitTabCount(0);
 
   log("STEP Create requests in the real desktop app");
@@ -355,7 +357,6 @@ async function exerciseWebDriverTabBar(runtime, log) {
   await click(".tab-context-menu .context-menu-item", "Rename tab context action");
   await waitVisible(".tabs-shell .tab-title-input", "tab rename input");
   const renameInput = await element(".tabs-shell .tab-title-input");
-  await command("POST", `/element/${renameInput[elementKey]}/clear`, {});
   await command("POST", `/element/${renameInput[elementKey]}/value`, { text: "Desktop tab renamed" });
   await command("POST", "/actions", {
     actions: [{ type: "key", id: "rename-tab", actions: [
@@ -420,6 +421,7 @@ async function exerciseWebDriverTabBar(runtime, log) {
     }));
   });
   await command("POST", "/refresh", {});
+  await waitForWebDriverAppReady(command);
   await waitTabCount(100);
   const overflow = await execute(() => ({
     documentX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -435,21 +437,22 @@ async function exerciseWebDriverTabBar(runtime, log) {
     scrollAreaY: "hidden",
     scrollRight: true,
   });
-  const lastTab = await element('.tabs-shell .tab-item[data-tab-id="desktop-regression-99"]');
+  const firstTab = await element('.tabs-shell .tab-item[data-tab-id="desktop-regression-0"]');
   await command("POST", "/actions", {
     actions: [{
       type: "pointer",
       id: "close-all-tabs-context-menu",
       parameters: { pointerType: "mouse" },
       actions: [
-        { type: "pointerMove", duration: 0, origin: { [elementKey]: lastTab[elementKey] }, x: 0, y: 0 },
+        { type: "pointerMove", duration: 0, origin: { [elementKey]: firstTab[elementKey] }, x: 0, y: 0 },
         { type: "pointerDown", button: 2 },
         { type: "pointerUp", button: 2 },
       ],
     }],
   });
   await command("DELETE", "/actions");
-  await click(".tab-context-menu .context-menu-item:last-child", "Close all tabs context action");
+  await waitVisible(".tab-context-menu", "tab context menu for the 100-tab layout");
+  await clickContextAction(labels.closeAllTabs, "Close all tabs context action");
   await waitTabCount(0);
   await waitVisible(".empty-state-container", "empty state after closing all tabs");
   log("PASS Desktop TabBar creation, rename, plus/Code visibility, 100 tabs, and overflow containment");
