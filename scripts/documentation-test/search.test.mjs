@@ -63,20 +63,25 @@ test("regression shuffles without mutating inputs and runs each registered scena
   assert.deepEqual(shuffled(original, () => 0), ["documentation", "future", "about"]);
   assert.deepEqual(original, ["about", "documentation", "future"]);
   const visited = [];
-  const runtime = {};
-  await runRegression(runtime, Object.fromEntries(original.map(name => [name, async actual => {
+  const runtime = { async dispose() {} };
+  await runRegression(async () => runtime, Object.fromEntries(original.map(name => [name, async actual => {
     assert.equal(actual, runtime);
     visited.push(name);
   }])), () => {}, () => 0);
   assert.deepEqual(visited, ["documentation", "future", "about"]);
 });
 
-test("regression fails immediately and does not report success after a scenario error", async () => {
+test("regression continues independently and does not report success after a scenario error", async () => {
   const messages = [];
   const error = new Error("Broken UI");
-  await assert.rejects(runRegression({}, {
+  let continued = false;
+  const failures = await runRegression(async () => ({ async dispose() {} }), {
     broken: async () => { throw error; },
-    unreachable: async () => assert.fail("Must not execute after a failure"),
-  }, message => messages.push(message), limit => limit - 1), failure => failure === error);
-  assert.deepEqual(messages, ["START broken"]);
+    independent: async () => { continued = true; },
+  }, message => messages.push(message), limit => limit - 1);
+  assert.deepEqual(failures, [{ name: "broken", phase: "scenario", error }]);
+  assert.equal(continued, true);
+  assert.ok(messages.some(message => message.includes("\u001b[31mNÃO PASSOU broken")));
+  assert.ok(!messages.includes("PASS broken"));
+  assert.ok(messages.includes("PASS independent"));
 });

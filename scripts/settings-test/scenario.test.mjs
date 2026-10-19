@@ -124,7 +124,7 @@ test("a broken settings tab cannot be reported as passing navigation", async () 
 
 test("regression includes settings once in randomized order alongside the other menus", async () => {
   const calls = [];
-  await runRegression({}, Object.fromEntries(["about", "documentation", "settings"].map(name => [
+  await runRegression(async () => ({ async dispose() {} }), Object.fromEntries(["about", "documentation", "settings"].map(name => [
     name, async () => { calls.push(name); },
   ])), () => {}, () => 0);
   assert.deepEqual(new Set(calls), new Set(["about", "documentation", "settings"]));

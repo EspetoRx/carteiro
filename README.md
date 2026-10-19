@@ -591,6 +591,17 @@ Os testes web fixam o locale do Chromium em `en-US` para manter estáveis os
 seletores de interface em sistemas Windows/Linux configurados em outros idiomas.
 O master executa **About, Documentação e Configurações** em ambas as versões por
 padrão, compartilhando uma instância por versão/rodada. `--runs=N` repete a suíte inteira.
+Se um cenário falhar, o console mostra **NÃO PASSOU** em vermelho e o executor
+interrompe somente as etapas restantes desse cenário, pois podem depender da ação
+que falhou. A instância é descartada e o próximo cenário independente começa em
+uma nova instância, evitando que modais abertos ou estado incompleto contaminem
+outros testes. Falhas de inicialização e de limpeza também são registradas, sem
+interromper os próximos cenários, alvos ou rodadas. Esse comportamento vale para
+web e desktop no Linux (inclusive WSL), macOS e Windows, incluindo os cenários
+finais de coleções, Quit e controles da janela. Ao final, um resumo lista todas
+as falhas com rodada, alvo, plataforma, cenário, etapa e motivo; o comando termina
+com código de saída `1` se houver qualquer falha. Cenários com `SKIP` não são
+tratados como falhas.
 Sorteia a ordem das versões e dos cenários, de uma a cinco rodadas do About,
 de um a oito tópicos da documentação e de um até todos os termos da lista.
 Os caminhos do About mantêm 50% por forma de abertura e 1/3 por fechamento,

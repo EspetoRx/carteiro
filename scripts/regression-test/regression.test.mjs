@@ -6,7 +6,7 @@ import { createDOMAdapter } from "../documentation-test/dom.mjs";
 import { createMacDocumentationAdapter } from "../documentation-test/macos.mjs";
 import { exerciseDocumentation } from "../documentation-test/scenario.mjs";
 import { exerciseSearch, selectSearchWords, searchWords } from "../documentation-test/search.mjs";
-import { runRegression, shuffled } from "./regression-plan.mjs";
+import { runRegressionSuite } from "./regression-plan.mjs";
 import { exerciseDownloadables } from "../documentation-test/downloadables.mjs";
 import { createDownloadablesAdapter, downloadablesAction, downloadablesActionForTarget } from "../documentation-test/downloadables-adapter.mjs";
 import { createSettingsAdapter, exerciseSettings, selectSettingsActions, settingsActionsForTarget } from "../settings-test/scenario.mjs";
@@ -43,7 +43,7 @@ const scenarios = {
   async collectionsDesktop(runtime, log) {
     if (runtime.page) {
       log("SKIP desktop-only collections workflow on the web target");
-      return;
+      return false;
     }
     await exerciseDesktopCollectionTests(runtime, log);
   },
@@ -98,38 +98,29 @@ if (options.scenario && !scenarios[options.scenario]) {
   throw new Error(`Unknown regression scenario: ${options.scenario}`);
 }
 
-for (let round = 1; round <= options.runs; round++) {
-  for (const target of shuffled(options.target === "both" ? ["web", "desktop"] : [options.target])) {
-    const log = text => console.log(`[round ${round}/${options.runs}][${target}] ${text}`);
-    const runtime = await (target === "web" ? createWeb() : createDesktop({ isolated: true }));
-    try {
-      const selectedScenarios = options.scenario
-        ? { [options.scenario]: scenarios[options.scenario] }
-        : scenarios;
-      await runRegression(runtime, selectedScenarios, log);
-      if (!options.scenario) {
-        log("START collections visual tests (final regression scenario)");
-        if (await exerciseCollectionVisualTests(runtime, log)) {
-          log("PASS collections visual tests (final regression scenario)");
-        }
-      }
-      if (target === "desktop" && !options.scenario) {
-        const method = ["click", "shortcut"][randomInt(2)];
-        log(`Quit Carteiro: method=${method}, platform=${process.platform}`);
-        await runtime.quit(method);
-        await runtime.assertQuit();
-        log(`PASS Quit Carteiro via ${method}`);
-      }
-    } finally {
-      await runtime.dispose();
-    }
-    if (target === "desktop" && !options.scenario) {
-      const windowRuntime = await createDesktop({ isolated: true });
-      try {
-        await exerciseWindowControls(windowRuntime, process.platform === "darwin" ? "macos" : process.platform === "win32" ? "windows" : "linux", log);
-      } finally {
-        await windowRuntime.dispose();
-      }
-    }
-  }
-}
+const failures = await runRegressionSuite({
+  targets: options.target === "both" ? ["web", "desktop"] : [options.target],
+  runs: options.runs,
+  scenarios: options.scenario ? { [options.scenario]: scenarios[options.scenario] } : scenarios,
+  createRuntime: target => target === "web" ? createWeb() : createDesktop({ isolated: true }),
+  finalScenarios: options.scenario ? {} : {
+    collectionsVisual: exerciseCollectionVisualTests,
+    async quit(runtime, log) {
+      if (runtime.page) return false;
+      const method = ["click", "shortcut"][randomInt(2)];
+      log(`Quit Carteiro: method=${method}, platform=${process.platform}`);
+      await runtime.quit(method);
+      await runtime.assertQuit();
+      log(`PASS Quit Carteiro via ${method}`);
+    },
+  },
+  desktopScenarios: options.scenario ? {} : {
+    windowControls: (runtime, log) => exerciseWindowControls(
+      runtime,
+      process.platform === "darwin" ? "macos" : process.platform === "win32" ? "windows" : "linux",
+      log,
+    ),
+  },
+});
+
+if (failures.length) process.exitCode = 1;
