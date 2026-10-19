@@ -372,6 +372,23 @@ const {
     },
     "native-menu:close-request": () => closeTab(activeTabId.value),
     "native-menu:close-all-requests": closeAllTabs,
+    "native-menu:rename-tab": () => {
+      const tab = activeTab.value;
+      if (tab && !tab.isSettings && !tab.documentation) {
+        window.dispatchEvent(new CustomEvent("tabbar:rename-active"));
+      }
+    },
+    "native-menu:duplicate-tab": () => {
+      const tab = activeTab.value;
+      if (
+        tab &&
+        !tab.environmentId &&
+        !tab.isSettings &&
+        !tab.documentation
+      ) {
+        duplicateTab(tab.id);
+      }
+    },
     "native-menu:open-request": () => openRequestFile(openRequestFromFile, true),
     "native-menu:save-request": handleSaveRequest,
     "native-menu:save-multiple-requests": () =>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 import { PhCaretLeft, PhCaretRight, PhPlus, PhCode } from "@phosphor-icons/vue";
 import TabItem from "./tab-bar/TabItem.vue";
@@ -28,6 +28,19 @@ const {
 } = useTabScrolling(props);
 const context = useTabContextMenu(props, emit, id => {
   editingTabId.value = id;
+});
+
+function renameActiveTab() {
+  const tab = activeTab.value;
+  if (tab && !tab.isSettings && !tab.documentation) editingTabId.value = tab.id;
+}
+
+onMounted(() => {
+  window.addEventListener("tabbar:rename-active", renameActiveTab);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("tabbar:rename-active", renameActiveTab);
 });
 </script>
 
@@ -81,7 +94,13 @@ const context = useTabContextMenu(props, emit, id => {
           />
         </Draggable>
 
-        <button class="add-tab-btn" @click="emit('add')" title="New tab">
+        <button
+          class="add-tab-btn"
+          type="button"
+          aria-label="New tab"
+          title="New tab"
+          @click="emit('add')"
+        >
           <PhPlus :size="16" weight="bold" aria-hidden="true" />
         </button>
       </div>
@@ -116,6 +135,8 @@ const context = useTabContextMenu(props, emit, id => {
           v-if="!activeTab?.environmentId && !activeTab?.isSettings"
           class="code-export-btn"
           :class="{ active: isSidebarOpen }"
+          aria-label="Export Code / cURL"
+          type="button"
           @click="emit('toggle-sidebar')"
           title="Export Code / cURL"
         >

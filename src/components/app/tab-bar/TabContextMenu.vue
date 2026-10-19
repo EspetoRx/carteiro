@@ -17,6 +17,10 @@ import {
 import type { Tab } from "../../../types/app/tab";
 import { useI18n } from "../../../i18n";
 import { isRenameProtected } from "../../../utils/app/tab-bar/tabPresentation";
+import {
+  formatShortcut,
+  getShortcutBinding,
+} from "../../../utils/settings/shortcuts";
 import type { TabContextMenuController } from "../../../composables/app/tab-bar/useTabContextMenu";
 import TabMoveTargets from "./TabMoveTargets.vue";
 
@@ -26,6 +30,9 @@ const props = defineProps<{
   getTabLabel: (tab: Tab) => string;
 }>();
 const { t } = useI18n();
+function shortcut(id: string) {
+  return formatShortcut(getShortcutBinding(id));
+}
 const {
   contextMenu,
   currentContextTab,
@@ -62,7 +69,11 @@ const {
     @contextmenu.prevent="closeContextMenu"
   >
     <button
-      v-if="currentContextTab && !isRenameProtected(currentContextTab)"
+      v-if="
+        currentContextTab &&
+        !currentContextTab.isSettings &&
+        !isRenameProtected(currentContextTab)
+      "
       class="context-menu-item"
       @click="handleRenameTab"
     >
@@ -71,7 +82,8 @@ const {
         :size="16"
         aria-hidden="true"
       />
-      <span>Rename tab</span>
+      <span>{{ t("tabs.rename") }}</span>
+      <span class="context-menu-shortcut">{{ shortcut("rename-tab") }}</span>
     </button>
 
     <button
@@ -88,7 +100,7 @@ const {
         :size="16"
         aria-hidden="true"
       />
-      <span>Save JSON</span>
+      <span>{{ t("tabs.saveCreQ") }}</span>
     </button>
 
     <button
@@ -120,7 +132,8 @@ const {
       @click="handleDuplicateTab"
     >
       <PhCopy class="context-menu-icon" :size="16" aria-hidden="true" />
-      <span>Duplicate tab</span>
+      <span>{{ t("tabs.duplicate") }}</span>
+      <span class="context-menu-shortcut">{{ shortcut("duplicate-tab") }}</span>
     </button>
 
     <button
@@ -232,6 +245,7 @@ const {
     >
       <PhX class="context-menu-icon" :size="16" aria-hidden="true" />
       <span>Close tab</span>
+      <span class="context-menu-shortcut">{{ shortcut("close-request") }}</span>
     </button>
 
     <button
@@ -245,6 +259,7 @@ const {
         aria-hidden="true"
       />
       <span>{{ t("tabs.closeAll") }}</span>
+      <span class="context-menu-shortcut">{{ shortcut("close-all-requests") }}</span>
     </button>
   </div>
 </template>

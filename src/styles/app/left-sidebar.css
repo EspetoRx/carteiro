@@ -108,6 +108,17 @@
   background-color: var(--bg-card, #252526);
 }
 
+.sidebar-content-panel :deep(.panel-header),
+.sidebar-content-panel :deep(.workspace-actions-bar),
+.sidebar-content-panel :deep(.flows-list-header),
+.sidebar-content-panel :deep(.git-section-heading),
+.sidebar-content-panel :deep(.git-files-header) {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
 .sidebar-resize-handle {
   position: absolute;
   z-index: 5;

@@ -14,6 +14,8 @@ export interface ShortcutDefinition {
 const STORAGE_KEY = "carteiro-shortcuts";
 
 export const shortcutDefinitions: readonly ShortcutDefinition[] = [
+  { id: "rename-tab", action: "native-menu:rename-tab", labelKey: "tabs.rename", defaultBinding: "mod+alt+r" },
+  { id: "duplicate-tab", action: "native-menu:duplicate-tab", labelKey: "tabs.duplicate", defaultBinding: "mod+alt+shift+d" },
   { id: "new-request", action: "native-menu:new-request", labelKey: "file.newRequest", defaultBinding: "mod+n" },
   { id: "paste-request", action: "native-menu:paste-request", labelKey: "file.pasteRequest", defaultBinding: "mod+shift+v" },
   { id: "close-request", action: "native-menu:close-request", labelKey: "file.closeRequest", defaultBinding: "mod+w" },

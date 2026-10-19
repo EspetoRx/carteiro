@@ -39,6 +39,39 @@ export function useTabScrolling(props: TabBarProps) {
       updateScrollButtons();
     }
   }
+
+  function scrollActiveTabIntoView() {
+    const container = scrollContainer.value;
+    if (!container) return;
+
+    const activeTabElement = container.querySelector<HTMLElement>(
+      `[data-tab-id="${props.activeTabId}"]`,
+    );
+    if (!activeTabElement) return;
+
+    const containerBounds = container.getBoundingClientRect();
+    const activeBounds = activeTabElement.getBoundingClientRect();
+    if (activeBounds.left < containerBounds.left) {
+      container.scrollTo({
+        left:
+          container.scrollLeft +
+          activeBounds.left -
+          containerBounds.left -
+          12,
+        behavior: "smooth",
+      });
+    } else if (activeBounds.right > containerBounds.right) {
+      container.scrollTo({
+        left:
+          container.scrollLeft +
+          activeBounds.right -
+          containerBounds.right +
+          12,
+        behavior: "smooth",
+      });
+    }
+  }
+
   onMounted(() => {
     window.addEventListener("resize", updateScrollButtons);
     updateScrollButtons();
@@ -53,34 +86,8 @@ export function useTabScrolling(props: TabBarProps) {
   );
 
   watch(
-    () => props.activeTabId,
-    () => {
-      nextTick(() => {
-        const container = scrollContainer.value;
-        if (!container) return;
-
-        const activeTabElement = container.querySelector<HTMLElement>(
-          `[data-tab-id="${props.activeTabId}"]`,
-        );
-
-        if (activeTabElement) {
-          const left = activeTabElement.offsetLeft;
-          const width = activeTabElement.offsetWidth;
-          const containerWidth = container.clientWidth;
-
-          if (left < container.scrollLeft) {
-            container.scrollTo({ left: left - 12, behavior: "smooth" });
-          } else if (left + width > container.scrollLeft + containerWidth) {
-            container.scrollTo({
-              left: left + width - containerWidth + 12,
-              behavior: "smooth",
-            });
-          }
-        }
-
-        updateScrollButtons();
-      });
-    },
+    [() => props.activeTabId, canScrollLeft, canScrollRight],
+    () => nextTick(scrollActiveTabIntoView),
   );
   return {
     scrollContainer,

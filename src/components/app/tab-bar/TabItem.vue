@@ -57,6 +57,7 @@ function handleTabClick(event: MouseEvent) {
       ref="titleInputRef"
       v-model="editingTitle"
       class="tab-title-input"
+      :aria-label="getTabLabel(tab)"
       @keyup.enter="saveTitle"
       @keyup.esc="cancelEditing"
       @blur="saveTitle"

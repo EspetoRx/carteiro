@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { createWeb, createDesktop } from "../about-test/about.test.mjs";
-import { choosePaths, exerciseAbout } from "../about-test/shared.mjs";
+import { choosePaths, exerciseAbout, run } from "../about-test/shared.mjs";
 import { createDOMAdapter } from "../documentation-test/dom.mjs";
 import { createMacDocumentationAdapter } from "../documentation-test/macos.mjs";
 import { exerciseDocumentation } from "../documentation-test/scenario.mjs";
@@ -14,10 +15,12 @@ import { exerciseCollectionVisualTests } from "./collections-visual.mjs";
 import { exerciseDesktopCollectionTests } from "./collections-desktop.mjs";
 import { exerciseCollectionDragDrop } from "./collections-drag-drop.mjs";
 import { exerciseResponsiveSelectors } from "../responsive-test/selectors-visual.mjs";
+import { exerciseTabBarRegression } from "./tab-bar.mjs";
 
-const options = { target: "both", runs: 1, action: "random" };
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const options = { target: "both", runs: 1, action: "random", scenario: null };
 for (const arg of process.argv.slice(2)) {
-  const match = /^--(target|runs|search-for-words|downloadables-action|settings-actions)=(.+)$/.exec(arg);
+  const match = /^--(target|runs|scenario|search-for-words|downloadables-action|settings-actions)=(.+)$/.exec(arg);
   if (!match) throw new Error(`Unknown option: ${arg}`);
   const [, key, value] = match;
   if (key === "target") {
@@ -29,6 +32,8 @@ for (const arg of process.argv.slice(2)) {
   } else if (key === "settings-actions") {
     selectSettingsActions(value);
     options.settingsActions = value;
+  } else if (key === "scenario") {
+    options.scenario = value;
   } else if (key === "downloadables-action") options.action = downloadablesAction(value);
   else options.words = selectSearchWords(value);
 }
@@ -47,6 +52,15 @@ const scenarios = {
   },
   async responsiveSelectors(runtime, log) {
     await exerciseResponsiveSelectors(runtime, log);
+  },
+  async tabBar(runtime, log) {
+    if (runtime.page) {
+      log("START full web TabBar regression test");
+      await run(process.execPath, ["--test", "scripts/app-test/tab-bar.test.mjs"], { cwd: root });
+      log("PASS full web TabBar regression test");
+      return;
+    }
+    await exerciseTabBarRegression(runtime, log);
   },
   async settings(runtime, log) {
     const available = settingsActionsForTarget(runtime.page ? "web" : "desktop");
@@ -80,17 +94,26 @@ const scenarios = {
   },
 };
 
+if (options.scenario && !scenarios[options.scenario]) {
+  throw new Error(`Unknown regression scenario: ${options.scenario}`);
+}
+
 for (let round = 1; round <= options.runs; round++) {
   for (const target of shuffled(options.target === "both" ? ["web", "desktop"] : [options.target])) {
     const log = text => console.log(`[round ${round}/${options.runs}][${target}] ${text}`);
     const runtime = await (target === "web" ? createWeb() : createDesktop({ isolated: true }));
     try {
-      await runRegression(runtime, scenarios, log);
-      log("START collections visual tests (final regression scenario)");
-      if (await exerciseCollectionVisualTests(runtime, log)) {
-        log("PASS collections visual tests (final regression scenario)");
+      const selectedScenarios = options.scenario
+        ? { [options.scenario]: scenarios[options.scenario] }
+        : scenarios;
+      await runRegression(runtime, selectedScenarios, log);
+      if (!options.scenario) {
+        log("START collections visual tests (final regression scenario)");
+        if (await exerciseCollectionVisualTests(runtime, log)) {
+          log("PASS collections visual tests (final regression scenario)");
+        }
       }
-      if (target === "desktop") {
+      if (target === "desktop" && !options.scenario) {
         const method = ["click", "shortcut"][randomInt(2)];
         log(`Quit Carteiro: method=${method}, platform=${process.platform}`);
         await runtime.quit(method);
@@ -100,7 +123,7 @@ for (let round = 1; round <= options.runs; round++) {
     } finally {
       await runtime.dispose();
     }
-    if (target === "desktop") {
+    if (target === "desktop" && !options.scenario) {
       const windowRuntime = await createDesktop({ isolated: true });
       try {
         await exerciseWindowControls(windowRuntime, process.platform === "darwin" ? "macos" : process.platform === "win32" ? "windows" : "linux", log);

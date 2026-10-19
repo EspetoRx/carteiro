@@ -23,8 +23,7 @@ export function useContextMenuDismissal({
       (event.key !== "Escape" &&
         event.key !== "Esc" &&
         event.code !== "Escape" &&
-        event.keyCode !== 27 &&
-        event.keyCode !== 53) ||
+        event.keyCode !== 27) ||
       !isOpen()
     ) return;
     event.preventDefault();

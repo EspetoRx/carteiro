@@ -22,9 +22,25 @@ export function useAppStartup(options: {
   let unlistenNativeMenu: UnlistenFn | undefined;
 
   function handleMenuShortcut(event: KeyboardEvent) {
+    const tabAction = shortcutDefinitions.find((item) =>
+      ["rename-tab", "duplicate-tab"].includes(item.id) &&
+      matchesShortcut(getShortcutBinding(item.id), event),
+    );
+    if (!event.repeat && tabAction) {
+      event.preventDefault();
+      dispatchNativeMenu(tabAction.action);
+      return;
+    }
+
     if (!isDesktop) {
       const definition = shortcutDefinitions.find((item) =>
-        ["about-carteiro", "open-documentation", "release-notes"].includes(item.id) &&
+        [
+          "about-carteiro",
+          "open-documentation",
+          "release-notes",
+          "close-request",
+          "close-all-requests",
+        ].includes(item.id) &&
         matchesShortcut(getShortcutBinding(item.id), event),
       );
       if (!event.repeat && definition) {
