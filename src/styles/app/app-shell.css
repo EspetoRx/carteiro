@@ -918,6 +918,7 @@ html[data-theme="light"] .about-dialog .about-action:hover {
   margin: 0 0 8px;
   font-size: 20px;
   color: var(--text-main, #ffffff);
+  overflow-wrap: anywhere;
 }
 
 .save-choice-header p {

@@ -11,6 +11,8 @@ import { createDownloadablesAdapter, downloadablesAction, downloadablesActionFor
 import { createSettingsAdapter, exerciseSettings, selectSettingsActions, settingsActionsForTarget } from "../settings-test/scenario.mjs";
 import { exerciseWindowControls } from "../window-control-test/scenario.mjs";
 import { exerciseCollectionVisualTests } from "./collections-visual.mjs";
+import { exerciseDesktopCollectionTests } from "./collections-desktop.mjs";
+import { exerciseCollectionDragDrop } from "./collections-drag-drop.mjs";
 
 const options = { target: "both", runs: 1, action: "random" };
 for (const arg of process.argv.slice(2)) {
@@ -32,6 +34,16 @@ for (const arg of process.argv.slice(2)) {
 
 // Register additional independent UI scenarios here. Execution remains sequential.
 const scenarios = {
+  async collectionsDesktop(runtime, log) {
+    if (runtime.page) {
+      log("SKIP desktop-only collections workflow on the web target");
+      return;
+    }
+    await exerciseDesktopCollectionTests(runtime, log);
+  },
+  async collectionsDragDrop(runtime, log) {
+    await exerciseCollectionDragDrop(runtime, log);
+  },
   async settings(runtime, log) {
     const available = settingsActionsForTarget(runtime.page ? "web" : "desktop");
     const actions = selectSettingsActions(options.settingsActions, randomInt, available);

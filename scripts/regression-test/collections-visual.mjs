@@ -25,6 +25,63 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     has: page.locator(".req-name").getByText(name, { exact: true }),
   });
   const contextMenu = page.locator(".collection-context-menu");
+  const locales = {
+    en: {
+      rootFolder: "New root folder",
+      requestRoot: "Create New Request in Root",
+      requestInFolder: name => `Create New Request in "${name}"`,
+      folderInFolder: name => `New folder in "${name}"`,
+      subfolderAction: "New subfolder",
+      requestAction: "New request",
+    },
+    "pt-BR": {
+      rootFolder: "Nova pasta na raiz",
+      requestRoot: "Criar Nova Requisição na Raiz",
+      requestInFolder: name => `Criar Nova Requisição em "${name}"`,
+      folderInFolder: name => `Nova pasta em "${name}"`,
+      subfolderAction: "Nova subpasta",
+      requestAction: "Nova requisição",
+    },
+    es: {
+      rootFolder: "Nueva carpeta en la raíz",
+      requestRoot: "Crear nueva solicitud en la raíz",
+      requestInFolder: name => `Crear nueva solicitud en "${name}"`,
+      folderInFolder: name => `Nueva carpeta en "${name}"`,
+      subfolderAction: "Nueva subcarpeta",
+      requestAction: "Nueva solicitud",
+    },
+    fr: {
+      rootFolder: "Nouveau dossier à la racine",
+      requestRoot: "Créer une nouvelle requête à la racine",
+      requestInFolder: name => `Créer une nouvelle requête dans "${name}"`,
+      folderInFolder: name => `Nouveau dossier dans "${name}"`,
+      subfolderAction: "Nouveau sous-dossier",
+      requestAction: "Nouvelle requête",
+    },
+    ja: {
+      rootFolder: "ルートに新規フォルダ",
+      requestRoot: "ルートに新しいリクエストを作成",
+      requestInFolder: name => `「${name}」に新しいリクエストを作成`,
+      folderInFolder: name => `「${name}」に新しいフォルダ`,
+      subfolderAction: "新しいサブフォルダ",
+      requestAction: "新しいリクエスト",
+    },
+    "zh-CN": {
+      rootFolder: "在根目录新建文件夹",
+      requestRoot: "在根目录创建新请求",
+      requestInFolder: name => `在"${name}"中创建新请求`,
+      folderInFolder: name => `在"${name}"中新建文件夹`,
+      subfolderAction: "新建子文件夹",
+      requestAction: "新建请求",
+    },
+  };
+  async function currentLocale() {
+    return (await page.locator("html").getAttribute("lang")) || "en";
+  }
+  async function localizedText(key, ...args) {
+    const locale = locales[await currentLocale()] ?? locales.en;
+    return typeof locale[key] === "function" ? locale[key](...args) : locale[key];
+  }
 
   async function clickMenuItem(name) {
     await contextMenu.getByRole("button", { name, exact: true }).click();
@@ -58,35 +115,103 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     await contextMenu.waitFor({ state: "visible" });
   }
 
-  async function createFolder(name, parentName) {
+  async function createFolder(name, parentName, { viaContextMenu = false } = {}) {
     if (parentName) {
       await expandFolder(parentName);
       const parent = folderHeader(parentName);
-      await parent.getByRole("button", { name: "New Subfolder" }).click();
+      if (viaContextMenu) {
+        await openFolderContextMenu(parentName);
+        await clickMenuItem(await localizedText("subfolderAction"));
+      } else {
+        await parent.getByRole("button", { name: "New Subfolder" }).click();
+      }
     } else {
       await page.locator(".workspace-actions-bar .action-btn").nth(0).click();
     }
     const dialog = page.locator(".create-folder-dialog");
     await dialog.waitFor({ state: "visible" });
+    const expectedTitle = parentName
+      ? await localizedText("folderInFolder", parentName)
+      : await localizedText("rootFolder");
+    const title = dialog.locator(".save-choice-header h3");
+    assert.equal(await title.innerText(), expectedTitle);
+    assert.equal(
+      await title.evaluate(element => element.scrollWidth <= element.clientWidth),
+      true,
+      "Creation modal title must wrap without horizontal overflow.",
+    );
     await dialog.locator("input").fill(name);
     await dialog.locator(".save-choice-primary").click();
     await folderHeader(name).waitFor({ state: "visible" });
   }
 
-  async function createRequest(name, { parentName, protocol = "http" } = {}) {
+  async function createRequest(name, { parentName, protocol = "http", viaContextMenu = false } = {}) {
     if (parentName) {
       await expandFolder(parentName);
       const parent = folderHeader(parentName);
-      await parent.getByRole("button", { name: "New Request" }).click();
+      if (viaContextMenu) {
+        await openFolderContextMenu(parentName);
+        await clickMenuItem(await localizedText("requestAction"));
+      } else {
+        await parent.getByRole("button", { name: "New Request" }).click();
+      }
     } else {
       await page.locator(".workspace-actions-bar .action-btn").nth(1).click();
     }
     const dialog = page.locator(".create-request-dialog");
     await dialog.waitFor({ state: "visible" });
+    const expectedTitle = parentName
+      ? await localizedText("requestInFolder", parentName)
+      : await localizedText("requestRoot");
+    const title = dialog.locator(".save-choice-header h3");
+    assert.equal(await title.innerText(), expectedTitle);
+    assert.equal(
+      await title.evaluate(element => element.scrollWidth <= element.clientWidth),
+      true,
+      "Creation modal title must wrap without horizontal overflow.",
+    );
     await dialog.locator("input").fill(name);
     await dialog.locator("select.protocol-select").selectOption(protocol);
     await dialog.locator(".save-choice-primary").click();
     await requestRow(name).waitFor({ state: "visible" });
+  }
+
+  async function assertIconState(icon, active) {
+    assert.equal(await icon.getAttribute("aria-pressed"), String(active));
+    assert.equal(await icon.evaluate(element => element.classList.contains("active")), active);
+  }
+
+  async function exerciseSidebarIconStates() {
+    const icons = page.locator(".sidebar-icon-bar .icon-bar-top .icon-btn");
+    const workspacesIcon = icons.nth(0);
+    const environmentsIcon = icons.nth(1);
+    const sidebar = page.locator(".left-sidebar-container");
+
+    await assertIconState(workspacesIcon, true);
+    await workspacesIcon.click();
+    await assertIconState(workspacesIcon, false);
+    assert.equal(await sidebar.evaluate(element => element.classList.contains("collapsed")), true);
+    await page.locator(".sidebar-content-panel").waitFor({ state: "detached" });
+
+    await workspacesIcon.click();
+    await assertIconState(workspacesIcon, true);
+    await page.locator(".workspaces-panel").waitFor({ state: "visible" });
+
+    await environmentsIcon.click();
+    await assertIconState(workspacesIcon, false);
+    await assertIconState(environmentsIcon, true);
+    assert.equal(await sidebar.evaluate(element => element.classList.contains("collapsed")), false);
+    await page.locator(".workspaces-panel").waitFor({ state: "detached" });
+
+    await environmentsIcon.click();
+    await assertIconState(environmentsIcon, false);
+    assert.equal(await sidebar.evaluate(element => element.classList.contains("collapsed")), true);
+    await page.locator(".sidebar-content-panel").waitFor({ state: "detached" });
+
+    await workspacesIcon.click();
+    await assertIconState(workspacesIcon, true);
+    await page.locator(".workspaces-panel").waitFor({ state: "visible" });
+    log("PASS LeftSidebar icon states: active/inactive, panel switching, and collapse/reopen");
   }
 
   async function confirmDelete() {
@@ -102,6 +227,12 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     });
   }
 
+  async function folderIdOf(name) {
+    return folderHeader(name).evaluate(header =>
+      header.closest(".tree-item-wrapper").getAttribute("data-entry-id")
+    );
+  }
+
   async function orderOf(element) {
     return element.evaluate(item => {
       const wrapper = item.closest(".tree-item-wrapper");
@@ -113,6 +244,15 @@ export async function exerciseCollectionVisualTests(runtime, log) {
   async function moveRequestToFolder(name, destination) {
     await openRequestContextMenu(name);
     await clickMenuItem("Move to folder");
+    const nestedTarget = contextMenu.locator(
+      '.folder-target-node[data-folder-id="folder-visual-delete-nested"]',
+    );
+    const nestedParent = nestedTarget.locator("xpath=../..");
+    assert.equal(
+      await nestedParent.getAttribute("data-folder-id"),
+      "folder-visual-move-lab",
+      "Move-to-folder destinations must render nested folders as a tree.",
+    );
     await contextMenu.getByRole("button", { name: destination, exact: true }).click();
   }
 
@@ -151,16 +291,26 @@ export async function exerciseCollectionVisualTests(runtime, log) {
       await page.locator(".sidebar-icon-bar .icon-bar-top .icon-btn").first().click();
     }
     await page.locator(".workspaces-panel").waitFor({ state: "visible" });
+    await exerciseSidebarIconStates();
     assert.equal(fixture.requests.length, 31, "The fixture must include at least 20 distinct requests.");
 
     await createFolder("Regression root folder");
     await createRequest("Regression root request", { protocol: "http" });
-    await createFolder("Regression nested folder", "02 - Move & reorder lab");
+    await createRequest("Regression request in root folder", {
+      parentName: "Regression root folder",
+      protocol: "http",
+    });
+    await createFolder("Regression nested folder", "02 - Move & reorder lab", {
+      viaContextMenu: true,
+    });
     await createRequest("Regression nested MQTT request", {
       parentName: "Regression nested folder",
       protocol: "mqtt",
+      viaContextMenu: true,
     });
     assert.equal(await locationOf("Regression root request"), null);
+    assert.equal(await locationOf("Regression request in root folder"), await folderIdOf("Regression root folder"));
+    assert.equal(await locationOf("Regression nested MQTT request"), await folderIdOf("Regression nested folder"));
 
     const rootFolderList = page.locator(".draggable-list");
     const rootFolderSource = rootFolderList.locator('[data-entry-id="folder-visual-realtime"]');
@@ -270,6 +420,15 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     await confirmDelete();
     await requestRow("Regression root request").waitFor({ state: "detached" });
 
+    await requestRow("Regression request in root folder").hover();
+    await requestRow("Regression request in root folder").locator('[title="Delete Request"]').click();
+    await confirmDelete();
+    await requestRow("Regression request in root folder").waitFor({ state: "detached" });
+    await folderHeader("Regression root folder").hover();
+    await folderHeader("Regression root folder").getByRole("button", { name: "Delete Folder" }).click();
+    await confirmDelete();
+    await folderHeader("Regression root folder").waitFor({ state: "detached" });
+
     await openFolderContextMenu("Delete me - empty folder");
     assert.equal(await contextMenu.getByRole("button", { name: "Delete folder", exact: true }).count(), 1);
     assert.equal(await contextMenu.getByRole("button", { name: "Paste request here", exact: true }).count(), 1);
@@ -294,7 +453,7 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     await folderHeader("Delete me - nested folder").waitFor({ state: "detached" });
 
     assert.deepEqual(applicationErrors, [], "Collection interactions must not cause application errors.");
-    log("PASS collection visual tests: creation at root/nested levels, deletion, drag and context-menu ordering/movement, folder/request context menus, and 31-request multi-protocol fixture");
+    log("PASS collection visual tests: sidebar icon states, root/folder/nested creation, deletion, drag and context-menu ordering/movement, folder/request context menus, and 31-request multi-protocol fixture");
   } finally {
     page.off("pageerror", onPageError);
   }

@@ -3,6 +3,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { SavedRequest, Workspace } from "../../types/workspaces/workspace";
 import { getCollectionColor } from "../../utils/workspaces/collectionColors";
+import WorkspaceFolderTarget from "./WorkspaceFolderTarget.vue";
+import { useI18n } from "../../i18n";
 import {
   PhArrowElbowRightDown,
   PhArrowElbowRightUp,
@@ -29,6 +31,7 @@ const props = defineProps<{
 }>();
 
 const indicatorColor = getCollectionColor(props.request.id);
+const { t } = useI18n();
 const contextMenu = ref<{ x: number; y: number } | null>(null);
 const showMoveToFolderMenu = ref(false);
 const showMoveToMenu = ref(false);
@@ -66,40 +69,9 @@ const siblingRequests = computed(() => {
   );
 });
 
-const folderTargetOptions = computed(() => {
-  if (!props.workspace)
-    return [] as Array<{ id: string | null; label: string }>;
-
-  const options: Array<{ id: string | null; label: string }> = [];
-
-  const addFolderOptions = (parentId: string | null, depth: number) => {
-    const children = props
-      .workspace!.folders.filter((folder) => folder.parentId === parentId)
-      .filter((folder) => folder.id !== props.request.folderId);
-
-    for (const folder of children) {
-      options.push({
-        id: folder.id,
-        label: `${"  ".repeat(depth)}${folder.name}`,
-      });
-      addFolderOptions(folder.id, depth + 1);
-    }
-  };
-
-  const visibleRoots = props.workspace.folders.filter(
-    (folder) => folder.parentId == null,
-  );
-
-  for (const folder of visibleRoots) {
-    options.push({
-      id: folder.id,
-      label: `${"  ".repeat(0)}${folder.name}`,
-    });
-    addFolderOptions(folder.id, 1);
-  }
-
-  return options.filter((option) => option.id !== props.request.folderId);
-});
+const hasFolderTargets = computed(() =>
+  Boolean(props.workspace?.folders.some((folder) => folder.parentId == null)),
+);
 
 function openContextMenu(event: MouseEvent) {
   event.preventDefault();
@@ -335,7 +307,7 @@ onBeforeUnmount(() => {
     <div
       v-if="
         workspace &&
-        (folderTargetOptions.length > 0 || request.folderId !== null)
+        (hasFolderTargets || request.folderId !== null)
       "
       class="context-menu-subsection"
     >
@@ -366,20 +338,19 @@ onBeforeUnmount(() => {
             <span>Root</span>
           </span>
         </button>
-
-        <button
-          v-for="folderOption in folderTargetOptions"
-          :key="folderOption.id ?? 'root'"
-          class="context-menu-item submenu-item"
-          @click="handleMoveToFolder(folderOption.id)"
+        <div
+          v-if="workspace"
+          class="folder-target-tree"
+          role="tree"
+          :aria-label="t('collection.folders')"
         >
-          <span class="context-menu-label">
-            <span class="context-menu-icon" aria-hidden="true"
-              ><PhFolder :size="14"></PhFolder
-            ></span>
-            <span>{{ folderOption.label }}</span>
-          </span>
-        </button>
+          <WorkspaceFolderTarget
+            :folders="workspace.folders"
+            :parent-id="null"
+            :excluded-folder-id="request.folderId"
+            @select="handleMoveToFolder"
+          />
+        </div>
       </div>
     </div>
   </div>

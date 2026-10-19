@@ -69,6 +69,49 @@ export async function createMacDesktop(binary) {
     return stdout.trim();
   }
 
+  async function movePointer(x, y) {
+    await jxa(`
+      ObjC.import("CoreGraphics");
+      const event = $.CGEventCreateMouseEvent(null, 5, {x: ${x}, y: ${y}}, 0);
+      $.CGEventPost(0, event);
+      $.NSThread.sleepForTimeInterval(0.1);
+      "moved";
+    `);
+  }
+
+  async function clickPointer(x, y, button = "left") {
+    const [down, up, buttonIndex] = button === "right" ? [3, 4, 1] : [1, 2, 0];
+    await jxa(`
+      ObjC.import("CoreGraphics");
+      const point = {x: ${x}, y: ${y}};
+      $.CGEventPost(0, $.CGEventCreateMouseEvent(null, ${down}, point, ${buttonIndex}));
+      $.CGEventPost(0, $.CGEventCreateMouseEvent(null, ${up}, point, ${buttonIndex}));
+      "clicked";
+    `);
+  }
+
+  async function dragPointer(startX, startY, endX, endY) {
+    await jxa(`
+      ObjC.import("CoreGraphics");
+      ObjC.import("Foundation");
+      const post = (type, x, y) => {
+        const event = $.CGEventCreateMouseEvent(null, type, {x, y}, 0);
+        if (type === 6) $.CGEventSetFlags(event, $.kCGEventFlagMaskLeftMouse);
+        $.CGEventPost(0, event);
+      };
+      post(1, ${startX}, ${startY});
+      $.NSThread.sleepForTimeInterval(0.15);
+      for (let step = 1; step <= 12; step++) {
+        const x = ${startX} + (${endX} - ${startX}) * step / 12;
+        const y = ${startY} + (${endY} - ${startY}) * step / 12;
+        post(6, x, y);
+        $.NSThread.sleepForTimeInterval(0.04);
+      }
+      post(2, ${endX}, ${endY});
+      "dragged";
+    `);
+  }
+
   async function windowRect() {
     const position = (await appleScript("return position of front window")).split(",").map(Number);
     const size = (await appleScript("return size of front window")).split(",").map(Number);
@@ -246,6 +289,9 @@ export async function createMacDesktop(binary) {
     return {
       appleScript,
       clickButton,
+      movePointer,
+      clickPointer,
+      dragPointer,
       async click(name) {
         if (name === "menu") {
           await clickButton('name of uiElement is "Carteiro application menu"');
@@ -304,8 +350,9 @@ export async function createMacDesktop(binary) {
         }
         await appleScript(`
           set frontmost to true
-          click menu bar item "Carteiro" of menu bar 1
-          set menuItems to entire contents of menu 1 of menu bar item "Carteiro" of menu bar 1
+          set appMenu to menu bar item 1 of menu bar 1
+          click appMenu
+          set menuItems to entire contents of menu 1 of appMenu
           repeat with menuItem in menuItems
             if role of menuItem is "AXMenuItem" then
               set itemName to name of menuItem as text

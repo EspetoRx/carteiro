@@ -14,6 +14,8 @@ withDefaults(
     requestToDelete: { id: string; name: string } | null;
     showNewRequestInput: boolean;
     showNewFolderInput: boolean;
+    newRequestFolderName?: string | null;
+    newFolderParentName?: string | null;
     newRequestMethod: HttpMethod;
     newRequestProtocol?: ProtocolType;
     newRequestName: string;
@@ -101,7 +103,11 @@ const emit = defineEmits<{
     <!-- Modal Criar Requisição -->
     <BaseModal
       :open="showNewRequestInput"
-      :title="t('empty.newRequest')"
+      :title="
+        newRequestFolderName
+          ? t('collection.createRequestInFolder', { name: newRequestFolderName })
+          : t('collection.createRequestInRoot')
+      "
       :description="t('modal.requestNamePlaceholder')"
       dialog-class="create-request-dialog"
       @close="emit('cancel-create-request')"
@@ -169,7 +175,11 @@ const emit = defineEmits<{
     <!-- Modal Criar Pasta -->
     <BaseModal
       :open="showNewFolderInput"
-      :title="t('collection.newFolder')"
+      :title="
+        newFolderParentName
+          ? t('collection.createSubfolderInFolder', { name: newFolderParentName })
+          : t('collection.newFolder')
+      "
       :description="t('modal.folderNamePlaceholder')"
       dialog-class="create-folder-dialog"
       @close="emit('cancel-create-folder')"

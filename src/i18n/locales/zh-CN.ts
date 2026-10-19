@@ -474,6 +474,12 @@ const zhCN: Record<MessageKey, string> = {
   "collection.title": "集合",
   "collection.newFolder": "在根目录新建文件夹",
   "collection.newRequest": "在根目录新建请求",
+  "collection.createRequestInRoot": "在根目录创建新请求",
+  "collection.createRequestInFolder": '在"{name}"中创建新请求',
+  "collection.createSubfolderInFolder": '在"{name}"中新建文件夹',
+  "collection.createSubfolder": "新建子文件夹",
+  "collection.createRequest": "新建请求",
+  "collection.folders": "文件夹",
   "collection.paste": "在根目录粘贴请求",
   "collection.empty": "您的集合为空。新建或导入一个请求即可开始。",
 

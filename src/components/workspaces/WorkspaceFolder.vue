@@ -18,6 +18,7 @@ import {
   PhX,
   PhPlus,
 } from "@phosphor-icons/vue";
+import { useI18n } from "../../i18n";
 
 type SiblingEntry =
   | { kind: "folder"; folder: Folder }
@@ -32,6 +33,7 @@ const props = defineProps<{
   activeRequestId?: string | null;
   expandedFolderIds?: string[];
 }>();
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (e: "create-folder", parentId: string | null): void;
@@ -271,6 +273,34 @@ onBeforeUnmount(() => {
           ><PhTrash :size="14"></PhTrash
         ></span>
         <span>Delete folder</span>
+      </span>
+    </button>
+    <button
+      class="context-menu-item"
+      @click="
+        emit('create-folder', folder.id);
+        closeContextMenu();
+      "
+    >
+      <span class="context-menu-label">
+        <span class="context-menu-icon" aria-hidden="true"
+          ><PhFolder :size="14"></PhFolder
+        ></span>
+        <span>{{ t("collection.createSubfolder") }}</span>
+      </span>
+    </button>
+    <button
+      class="context-menu-item"
+      @click="
+        emit('create-request', folder.id);
+        closeContextMenu();
+      "
+    >
+      <span class="context-menu-label">
+        <span class="context-menu-icon" aria-hidden="true"
+          ><PhLightning :size="14"></PhLightning
+        ></span>
+        <span>{{ t("collection.createRequest") }}</span>
       </span>
     </button>
     <button

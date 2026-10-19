@@ -511,6 +511,12 @@ const es: Record<MessageKey, string> = {
   "collection.title": "Colección",
   "collection.newFolder": "Nueva carpeta en la raíz",
   "collection.newRequest": "Nueva solicitud en la raíz",
+  "collection.createRequestInRoot": "Crear nueva solicitud en la raíz",
+  "collection.createRequestInFolder": 'Crear nueva solicitud en "{name}"',
+  "collection.createSubfolderInFolder": 'Nueva carpeta en "{name}"',
+  "collection.createSubfolder": "Nueva subcarpeta",
+  "collection.createRequest": "Nueva solicitud",
+  "collection.folders": "Carpetas",
   "collection.paste": "Pegar solicitud en la raíz",
   "collection.empty":
     "Tu colección está vacía. Crea una nueva solicitud o importa una para empezar.",

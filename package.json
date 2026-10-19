@@ -15,6 +15,10 @@
     "test:documentation": "node scripts/documentation-test/documentation-menu.test.mjs",
     "test:settings": "node scripts/settings-test/settings-menu.test.mjs",
     "test:regression": "node scripts/regression-test/regression.test.mjs",
+    "test:regression:collections": "node scripts/regression-test/collections-visual.test.mjs",
+    "test:desktop:collections": "node scripts/regression-test/collections-visual.test.mjs",
+    "test:collections:drag-drop": "node scripts/regression-test/collections-drag-drop.test.mjs",
+    "test:desktop:collections:drag-drop": "node scripts/regression-test/collections-drag-drop.test.mjs --target=desktop",
     "test:downloadables": "node scripts/documentation-test/downloadables-menu.test.mjs"
   },
   "dependencies": {

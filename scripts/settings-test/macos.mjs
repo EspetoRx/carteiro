@@ -29,8 +29,12 @@ export function createMacSettingsAdapter(runtime) {
         if targetElement is missing value then return "missing"
         set textValue to ""
         set fieldValue to ""
+        set classValue to ""
         set selectedValue to "false"
         set enabledValue to enabled of targetElement as text
+        try
+          set classValue to value of attribute "AXDOMClassList" of targetElement as text
+        end try
         try
           set textValue to name of targetElement as text
           if textValue is "missing value" then set textValue to ""
@@ -47,11 +51,12 @@ export function createMacSettingsAdapter(runtime) {
           if role of childElement is "AXStaticText" then set textValue to textValue & (value of childElement as text)
         end repeat
         ` : ""}
-        return textValue & (character id 31) & fieldValue & (character id 31) & selectedValue & (character id 31) & enabledValue
+        return textValue & (character id 31) & fieldValue & (character id 31) & selectedValue & (character id 31) & enabledValue & (character id 31) & classValue
       `);
       if (output === "missing") return { exists: false };
-      const [text, value, selected, enabled] = output.split("\u001f");
-      return { exists: true, text: text || value, value, pressed: selected === "true", checked: selected === "true", disabled: enabled === "false" };
+      const [text, value, selected, enabled, classValue = ""] = output.split("\u001f");
+      const pressed = selected === "true" || classValue.split(/[\s,]+/).includes("selected");
+      return { exists: true, text: text || value, value, pressed, checked: pressed, disabled: enabled === "false" };
     },
     async click(id) {
       await waitForAccessibility(async () => (await appleScript(`${find(id)}

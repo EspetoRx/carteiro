@@ -1,0 +1,683 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { findDownloadFile } from "../documentation-test/downloadables.mjs";
+import { createDownloadablesAdapter } from "../documentation-test/downloadables-adapter.mjs";
+import { waitFor } from "../about-test/shared.mjs";
+import { waitForAccessibility } from "../about-test/macos.mjs";
+
+const workspaceFile = "left-sidebar-collections-requests-visual-tests.cwsk";
+const elementKey = "element-6066-11e4-a52e-4f735466cecf";
+
+const labels = {
+  rootFolder: ["New root folder", "Nova pasta na raiz", "Nouveau dossier à la racine", "Nueva carpeta en la raíz", "ルートに新規フォルダ", "在根目录新建文件夹"],
+  rootRequest: ["New root request", "Nova requisição na raiz", "Nouvelle requête à la racine", "Nueva solicitud en la raíz", "ルートに新規リクエスト", "在根目录新建请求"],
+  createRequestRoot: ["Create New Request in Root", "Criar Nova Requisição na Raiz", "Créer une nouvelle requête à la racine", "Crear nueva solicitud en la raíz", "ルートに新しいリクエストを作成", "在根目录创建新请求"],
+  createSubfolder: ["New subfolder", "Nova subpasta", "Nouveau sous-dossier", "Nueva subcarpeta", "新しいサブフォルダ", "新建子文件夹"],
+  createRequest: ["New request", "Nova requisição", "Nouvelle requête", "Nueva solicitud", "新しいリクエスト", "新建请求"],
+  folderPlaceholder: ["Folder name", "Nome da pasta", "Nom du dossier", "Nombre de la carpeta", "フォルダ名", "文件夹名称"],
+  requestPlaceholder: ["Request name", "Nome da requisição", "Nom de la requête", "Nombre de la solicitud", "リクエスト名", "请求名称"],
+  create: ["Create", "Criar", "Créer", "Crear", "作成", "创建"],
+  delete: ["Delete", "Excluir", "Supprimer", "Eliminar", "削除", "删除"],
+  workspaces: ["Workspaces", "ワークスペース", "工作区"],
+};
+const localeIndexes = { en: 0, "pt-BR": 1, fr: 2, es: 3, ja: 4, "zh-CN": 5 };
+
+function contextualTitles(kind, name) {
+  if (kind === "root-request") return labels.createRequestRoot;
+  if (kind === "folder") {
+    return [
+      `New folder in "${name}"`,
+      `Nova pasta em "${name}"`,
+      `Nouveau dossier dans "${name}"`,
+      `Nueva carpeta en "${name}"`,
+      `「${name}」に新しいフォルダ`,
+      `在"${name}"中新建文件夹`,
+    ];
+  }
+  return [
+    `Create New Request in "${name}"`,
+    `Criar Nova Requisição em "${name}"`,
+    `Créer une nouvelle requête dans "${name}"`,
+    `Crear nueva solicitud en "${name}"`,
+    `「${name}」に新しいリクエストを作成`,
+    `在"${name}"中创建新请求`,
+  ];
+}
+
+function quote(value) {
+  return JSON.stringify(value);
+}
+
+async function traceStep(log, description, action) {
+  log(`[collections] STEP ${description}`);
+  const result = await action();
+  log(`[collections] DONE ${description}`);
+  return result;
+}
+
+function createWebDriverControls(runtime, log) {
+  const { command } = runtime;
+
+  async function execute(fn, args = []) {
+    return command("POST", "/execute/sync", {
+      script: `return (${fn.toString()})(...arguments);`,
+      args,
+    });
+  }
+
+  async function elements(selector) {
+    return command("POST", "/elements", { using: "css selector", value: selector });
+  }
+
+  async function element(selector, description = selector) {
+    const found = await elements(selector);
+    assert.ok(found.length, `Desktop element not found: ${description}`);
+    return found[0];
+  }
+
+  async function clickElement(found) {
+    await command("POST", `/element/${found[elementKey]}/click`, {});
+  }
+
+  async function click(selector, description) {
+    await traceStep(log, `Click ${description}`, async () =>
+      clickElement(await element(selector, description)),
+    );
+  }
+
+  async function clickText(selector, text) {
+    await traceStep(log, `Click "${text}"`, async () => {
+      const found = await execute((query, exactText) => {
+        const nodes = [...document.querySelectorAll(query)];
+        return nodes.findIndex(node => node.textContent.trim() === exactText);
+      }, [selector, text]);
+      assert.ok(found >= 0, `Desktop text not found: ${text}`);
+      await clickElement((await elements(selector))[found]);
+    });
+  }
+
+  async function waitVisible(selector, description = selector) {
+    await traceStep(log, `Wait for ${description}`, () =>
+      waitFor(() => execute(query => {
+        const element = document.querySelector(query);
+        return !!element && element.getClientRects().length > 0;
+      }, [selector]), `${description} to appear in desktop app`),
+    );
+  }
+
+  async function type(selector, value, description = selector) {
+    await traceStep(log, `Type "${value}" into ${description}`, async () => {
+      const found = await element(selector, description);
+      await command("POST", `/element/${found[elementKey]}/clear`, {});
+      await command("POST", `/element/${found[elementKey]}/value`, { text: value });
+    });
+  }
+
+  async function select(selector, value) {
+    await traceStep(log, `Select "${value}" in ${selector}`, async () => {
+      await element(selector);
+      await execute((query, option) => {
+        const selectElement = document.querySelector(query);
+        selectElement.value = option;
+        selectElement.dispatchEvent(new Event("change", { bubbles: true }));
+      }, [selector, value]);
+    });
+  }
+
+  async function rightClick(selector, description = selector) {
+    const found = await element(selector, description);
+    await rightClickElementWithLog(found, description);
+  }
+
+  async function rightClickElement(found) {
+    await command("POST", "/actions", {
+      actions: [{
+        type: "pointer",
+        id: "collection-context-menu",
+        parameters: { pointerType: "mouse" },
+        actions: [
+          { type: "pointerMove", duration: 0, origin: { [elementKey]: found[elementKey] }, x: 0, y: 0 },
+          { type: "pointerDown", button: 2 },
+          { type: "pointerUp", button: 2 },
+        ],
+      }],
+    });
+    await command("DELETE", "/actions");
+  }
+
+  async function rightClickElementWithLog(found, description = "desktop element") {
+    await traceStep(log, `Open context menu for ${description}`, () =>
+      rightClickElement(found),
+    );
+  }
+
+  async function folderHeader(name) {
+    const index = await execute(folderName => [...document.querySelectorAll(".folder-header")]
+      .findIndex(header => header.querySelector(".folder-name")?.textContent.trim() === folderName), [name]);
+    assert.ok(index >= 0, `Folder not found in desktop app: ${name}`);
+    return (await elements(".folder-header"))[index];
+  }
+
+  async function clickFolderAction(folderName, title) {
+    await traceStep(log, `Click ${title} in folder "${folderName}"`, async () => {
+      const found = await execute((name, actionTitle) => {
+        const header = [...document.querySelectorAll(".folder-header")]
+          .find(item => item.querySelector(".folder-name")?.textContent.trim() === name);
+        return header?.querySelector(`.folder-actions button[title="${actionTitle}"]`) ?? null;
+      }, [folderName, title]);
+      assert.ok(found, `Folder action not found: ${title} in ${folderName}`);
+      await clickElement(found);
+    });
+  }
+
+  async function requestRow(name) {
+    const index = await execute(requestName => [...document.querySelectorAll(".request-item")]
+      .findIndex(row => row.querySelector(".req-name")?.textContent.trim() === requestName), [name]);
+    assert.ok(index >= 0, `Request not found in desktop app: ${name}`);
+    return (await elements(".request-item"))[index];
+  }
+
+  async function menuButton(name) {
+    await clickText(".collection-context-menu .context-menu-item", name);
+  }
+
+  return {
+    log,
+    async evaluate(fn, args = []) {
+      return execute(fn, args);
+    },
+    async language() {
+      return execute(() => document.documentElement.lang || "en");
+    },
+    async visible(selector) {
+      return execute(query => {
+        const element = document.querySelector(query);
+        return !!element && element.getClientRects().length > 0;
+      }, [selector]);
+    },
+    waitVisible,
+    click,
+    clickText,
+    type,
+    select,
+    rightClick,
+    rightClickElement: rightClickElementWithLog,
+    folderHeader,
+    requestRow,
+    menuButton,
+    clickFolderAction,
+    async clickElement(found) {
+      await traceStep(log, "Click desktop element", () => clickElement(found));
+    },
+    async count(selector) {
+      return (await elements(selector)).length;
+    },
+    async text(selector) {
+      return execute(query => document.querySelector(query)?.innerText ?? "", [selector]);
+    },
+  };
+}
+
+function createMacControls(runtime, log) {
+  const { appleScript, clickButton, movePointer, clickPointer } = runtime;
+
+  async function clickAccessibleButton(candidates, description = candidates.join(" / ")) {
+    return traceStep(log, `Click ${description}`, async () => {
+    const bounds = await appleScript(`
+      set frontmost to true
+      set uiElements to entire contents of front window
+      set bestBounds to ""
+      set bestRank to 2
+      set bestX to 999999
+      repeat with uiElement in uiElements
+        if role of uiElement is "AXButton" then
+          set buttonRank to 2
+          try
+            set buttonName to name of uiElement as text
+            repeat with candidate in {${candidates.map(quote).join(", ")}}
+              if buttonName is candidate then set buttonRank to 0
+              if buttonName contains candidate and buttonRank > 1 then set buttonRank to 1
+            end repeat
+          end try
+          try
+            set buttonDescription to description of uiElement as text
+            repeat with candidate in {${candidates.map(quote).join(", ")}}
+              if buttonDescription is candidate then set buttonRank to 0
+              if buttonDescription contains candidate and buttonRank > 1 then set buttonRank to 1
+            end repeat
+          end try
+          if buttonRank < 2 then
+            try
+              set itemPosition to position of uiElement
+              set itemSize to size of uiElement
+              set itemX to item 1 of itemPosition
+              if (item 1 of itemSize) > 0 and (item 2 of itemSize) > 0 then
+                if buttonRank < bestRank or (buttonRank is bestRank and itemX < bestX) then
+                  set bestRank to buttonRank
+                  set bestX to itemX
+                  set bestBounds to (item 1 of itemPosition as text) & "," & (item 2 of itemPosition as text) & "," & (item 1 of itemSize as text) & "," & (item 2 of itemSize as text)
+                end if
+              end if
+            end try
+          end if
+        end if
+      end repeat
+      return bestBounds
+    `);
+    if (!bounds) {
+      const fallback = candidates.map(candidate =>
+        `name of uiElement is ${quote(candidate)} or description of uiElement is ${quote(candidate)}`
+      ).join(" or ");
+      await clickButton(fallback);
+      return;
+    }
+    const [x, y, width, height] = bounds.split(",").map(Number);
+    if (![x, y, width, height].every(Number.isFinite)) throw new Error(`Invalid desktop button bounds: ${description} (${bounds})`);
+    const clickX = Math.round(x + width / 2);
+    const clickY = Math.round(y + height / 2);
+    await movePointer(clickX, clickY);
+    await clickPointer(clickX, clickY);
+    return { x: clickX, y: clickY };
+    });
+  }
+
+  async function accessibleTextBounds(text) {
+    const bounds = await appleScript(`
+      set uiElements to entire contents of front window
+      repeat with uiElement in uiElements
+        if role of uiElement is "AXStaticText" then
+          if (value of uiElement as text) is ${quote(text)} then
+            set itemPosition to position of uiElement
+            set itemSize to size of uiElement
+            return (item 1 of itemPosition as text) & "," & (item 2 of itemPosition as text) & "," & (item 1 of itemSize as text) & "," & (item 2 of itemSize as text)
+          end if
+        end if
+      end repeat
+      error "Desktop text bounds not found: ${text.replaceAll('"', '\\"')}"
+    `);
+    const [x, y, width, height] = bounds.split(",").map(Number);
+    if (![x, y, width, height].every(Number.isFinite)) throw new Error(`Invalid accessibility bounds for ${text}: ${bounds}`);
+    return { x, y, width, height };
+  }
+
+  async function clickAccessibleText(text) {
+    await traceStep(log, `Click "${text}"`, async () => {
+      const { x, y, width, height } = await accessibleTextBounds(text);
+      await movePointer(Math.round(x + width / 2), Math.round(y + height / 2));
+      await appleScript(`
+      set frontmost to true
+      click at {${Math.round(x + width / 2)}, ${Math.round(y + height / 2)}}
+    `);
+    });
+  }
+
+  async function hoverAccessibleText(text) {
+    await traceStep(log, `Move pointer over "${text}"`, async () => {
+      const { x, y, width, height } = await accessibleTextBounds(text);
+      await movePointer(Math.round(x + width / 2), Math.round(y + height / 2));
+    });
+  }
+
+  async function rightClickAccessibleText(text) {
+    await traceStep(log, `Open context menu for "${text}"`, async () => {
+      const { x, y, width, height } = await accessibleTextBounds(text);
+      const clickX = Math.round(x + width / 2);
+      const clickY = Math.round(y + height / 2);
+      await movePointer(clickX, clickY);
+      await clickPointer(clickX, clickY, "right");
+    });
+  }
+
+  async function fillAccessibleField(candidates, value) {
+    await traceStep(log, `Enter "${value}" in dialog`, () => waitForAccessibility(async () => {
+      await appleScript(`
+        set uiElements to entire contents of front window
+        repeat with uiElement in uiElements
+          if role of uiElement is "AXGroup" and subrole of uiElement is "AXApplicationDialog" then
+            set dialogElements to entire contents of uiElement
+            repeat with dialogElement in dialogElements
+              if role of dialogElement is "AXTextField" then
+                set focused of dialogElement to true
+                set value of dialogElement to ${quote(value)}
+                key code 124 using {command down}
+                keystroke " "
+                key code 51
+                return "filled"
+              end if
+            end repeat
+          end if
+        end repeat
+        error "Desktop dialog text field not found: ${candidates.join(" / ")}"
+      `);
+      return true;
+    }, `enter desktop dialog text ${value}`));
+  }
+
+  async function waitText(text) {
+    await traceStep(log, `Wait for text "${text}"`, () => waitForAccessibility(async () => (await appleScript(`
+        set uiElements to entire contents of front window
+        repeat with uiElement in uiElements
+          if role of uiElement is "AXStaticText" and (value of uiElement as text) is ${quote(text)} then return "visible"
+        end repeat
+        return "hidden"
+      `)) === "visible", `desktop text "${text}"`));
+  }
+
+  async function waitButton(candidates, description = candidates.join(" / ")) {
+    await traceStep(log, `Wait for button ${description}`, () => waitForAccessibility(async () => (await appleScript(`
+      set uiElements to entire contents of front window
+      repeat with uiElement in uiElements
+        if role of uiElement is "AXButton" then
+          set buttonMatches to false
+          try
+            set buttonName to name of uiElement as text
+            repeat with candidate in {${candidates.map(quote).join(", ")}}
+              if buttonName is candidate or buttonName contains candidate then set buttonMatches to true
+            end repeat
+          end try
+          try
+            set buttonDescription to description of uiElement as text
+            repeat with candidate in {${candidates.map(quote).join(", ")}}
+              if buttonDescription is candidate or buttonDescription contains candidate then set buttonMatches to true
+            end repeat
+          end try
+          if buttonMatches then return "visible"
+        end if
+      end repeat
+      return "hidden"
+    `)) === "visible", `desktop button ${description}`));
+  }
+
+  async function hasButton(candidates) {
+    return traceStep(log, `Check for button ${candidates.join(" / ")}`, async () =>
+      (await appleScript(`
+      set uiElements to entire contents of front window
+      repeat with uiElement in uiElements
+        if role of uiElement is "AXButton" then
+          set buttonMatches to false
+          try
+            set buttonName to name of uiElement as text
+            repeat with candidate in {${candidates.map(quote).join(", ")}}
+              if buttonName is candidate or buttonName contains candidate then set buttonMatches to true
+            end repeat
+          end try
+          try
+            set buttonDescription to description of uiElement as text
+            repeat with candidate in {${candidates.map(quote).join(", ")}}
+              if buttonDescription is candidate or buttonDescription contains candidate then set buttonMatches to true
+            end repeat
+          end try
+          if buttonMatches then return "yes"
+        end if
+      end repeat
+      return "no"
+    `)) === "yes",
+    );
+  }
+
+  return {
+    click: clickAccessibleButton,
+    clickText: clickAccessibleText,
+    hoverText: hoverAccessibleText,
+    rightClick: rightClickAccessibleText,
+    fill: fillAccessibleField,
+    waitText,
+    waitButton,
+    hasButton,
+  };
+}
+
+async function importWorkspace(runtime, log) {
+  const adapter = createDownloadablesAdapter(runtime);
+  log("[collections] STEP Open the visual collection fixture");
+  await adapter.visit();
+  const fileUrl = await findDownloadFile(workspaceFile);
+  assert.ok(fileUrl, `Missing collection test fixture: ${workspaceFile}`);
+  const fixture = JSON.parse(await readFile(fileUrl, "utf8"));
+  const before = await adapter.state();
+  log("[collections] STEP Import the visual collection fixture");
+  await adapter.openCopy(workspaceFile);
+  let imported;
+  await waitFor(async () => {
+    await adapter.resolveImportConflict();
+    imported = await adapter.state();
+    return adapter.imported(workspaceFile, fixture, before, imported);
+  }, `desktop import of ${workspaceFile}`);
+  await adapter.assertImported(workspaceFile, fixture, before, imported);
+  log("[collections] DONE Import the visual collection fixture");
+  return adapter;
+}
+
+async function runWebDriverScenario(runtime, log) {
+  const ui = createWebDriverControls(runtime, log);
+  const language = await ui.language();
+  const localeIndex = localeIndexes[language] ?? 0;
+  await importWorkspace(runtime, log);
+  if (!(await ui.visible(".workspaces-panel"))) {
+    await ui.click(".sidebar-icon-bar .icon-bar-top .icon-btn", "Collections sidebar icon");
+  }
+  await ui.waitVisible(".workspaces-panel", "Collections panel");
+
+  const icons = ".sidebar-icon-bar .icon-bar-top .icon-btn";
+  const workspaceIcon = (await runtime.command("POST", "/elements", { using: "css selector", value: icons }))[0];
+  const environmentIcon = (await runtime.command("POST", "/elements", { using: "css selector", value: icons }))[1];
+  const pressed = async button => runtime.command("GET", `/element/${button[elementKey]}/attribute/aria-pressed`);
+  assert.equal(await pressed(workspaceIcon), "true");
+  await ui.clickElement(workspaceIcon);
+  assert.equal(await pressed(workspaceIcon), "false");
+  assert.equal(await ui.visible(".sidebar-content-panel"), false);
+  await ui.clickElement(workspaceIcon);
+  await ui.waitVisible(".workspaces-panel");
+  await ui.clickElement(environmentIcon);
+  assert.equal(await pressed(workspaceIcon), "false");
+  assert.equal(await pressed(environmentIcon), "true");
+  await ui.clickElement(environmentIcon);
+  assert.equal(await ui.visible(".sidebar-content-panel"), false);
+  await ui.clickElement(workspaceIcon);
+  await ui.waitVisible(".workspaces-panel");
+  log("PASS desktop sidebar icon activation, panel switching, and collapse/reopen");
+
+  await ui.click(".workspace-actions-bar .action-btn:nth-child(1)", "New root folder button");
+  await ui.waitVisible(".create-folder-dialog");
+  await ui.type(".create-folder-dialog input", "Desktop root folder");
+  await ui.click(".create-folder-dialog .save-choice-primary", "Create root folder");
+  await ui.waitVisible(".folder-header", "new root folder");
+
+  await ui.click(".workspace-actions-bar .action-btn:nth-child(2)", "New root request button");
+  await ui.waitVisible(".create-request-dialog");
+  assert.equal(
+    await ui.text(".create-request-dialog .save-choice-header h3"),
+    contextualTitles("root-request")[localeIndex],
+    "Root request modal should identify the root destination.",
+  );
+  await ui.type(".create-request-dialog input", "Desktop root request");
+  await ui.click(".create-request-dialog .save-choice-primary", "Create root request");
+  await ui.waitVisible(".request-item", "new root request");
+
+  await ui.rightClickElement(await ui.folderHeader("Desktop root folder"));
+  await ui.waitVisible(".collection-context-menu", "Folder context menu");
+  await ui.menuButton(labels.createSubfolder[localeIndex]);
+  await ui.waitVisible(".create-folder-dialog");
+  assert.equal(
+    await ui.text(".create-folder-dialog .save-choice-header h3"),
+    contextualTitles("folder", "Desktop root folder")[localeIndex],
+    "Subfolder modal should identify its parent folder.",
+  );
+  await ui.type(".create-folder-dialog input", "Desktop nested folder");
+  await ui.click(".create-folder-dialog .save-choice-primary", "Create nested folder");
+  await ui.waitVisible(".folder-header", "new nested folder");
+
+  await ui.rightClickElement(await ui.folderHeader("Desktop root folder"));
+  await ui.menuButton(labels.createRequest[localeIndex]);
+  await ui.waitVisible(".create-request-dialog");
+  assert.equal(
+    await ui.text(".create-request-dialog .save-choice-header h3"),
+    contextualTitles("request", "Desktop root folder")[localeIndex],
+    "Folder request modal should identify its parent folder.",
+  );
+  await ui.type(".create-request-dialog input", "Desktop folder request");
+  await ui.click(".create-request-dialog .save-choice-primary", "Create folder request");
+  await waitVisibleText(ui, ".req-name", "Desktop folder request");
+
+  await ui.rightClickElement(await ui.folderHeader("Desktop nested folder"));
+  await ui.menuButton(labels.createRequest[localeIndex]);
+  await ui.waitVisible(".create-request-dialog");
+  assert.equal(
+    await ui.text(".create-request-dialog .save-choice-header h3"),
+    contextualTitles("request", "Desktop nested folder")[localeIndex],
+    "Nested request modal should identify its parent folder.",
+  );
+  await ui.type(".create-request-dialog input", "Desktop nested request");
+  await ui.click(".create-request-dialog .save-choice-primary", "Create nested request");
+  await waitVisibleText(ui, ".req-name", "Desktop nested request");
+
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.waitVisible(".collection-context-menu", "Request context menu");
+  for (const label of ["Delete request", "Copy request", "Move to...", "Move to folder"]) {
+    assert.ok((await ui.text(".collection-context-menu")).includes(label), `Request context menu contains ${label}`);
+  }
+  await ui.menuButton("Copy request");
+  await ui.rightClickElement(await ui.folderHeader("Desktop root folder"));
+  await ui.waitVisible(".collection-context-menu", "Folder context menu");
+  assert.ok((await ui.text(".collection-context-menu")).includes("Delete folder"));
+  assert.ok((await ui.text(".collection-context-menu")).includes("Paste request here"));
+  await ui.menuButton("Paste request here");
+  await waitVisibleText(ui, ".req-name", "Desktop root request Copy");
+
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.menuButton("Move to...");
+  await ui.menuButton("Before");
+  await ui.menuButton("Desktop root request");
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.menuButton("Move to...");
+  await ui.menuButton("After");
+  await ui.menuButton("Root - GET echo with query params");
+
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.menuButton("Move to folder");
+  const nestedTreeParent = await ui.evaluate(() => {
+    const node = document.querySelector(
+      '.folder-target-node[data-folder-id="folder-visual-nested"]',
+    );
+    return node?.parentElement?.parentElement?.getAttribute("data-folder-id") ?? null;
+  });
+  assert.equal(nestedTreeParent, "folder-visual-move-lab", "Folder destinations should be nested in a directory tree.");
+  await ui.menuButton("Desktop nested folder");
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.menuButton("Move to folder");
+  await ui.menuButton("Root");
+
+  await ui.rightClickElement(await ui.requestRow("Desktop root request Copy"));
+  await ui.menuButton("Delete request");
+  await ui.click(".save-choice-modal .base-modal-confirm-danger", "Confirm request deletion");
+  await ui.rightClickElement(await ui.folderHeader("Desktop root folder"));
+  await ui.menuButton("Delete folder");
+  await ui.click(".save-choice-modal .base-modal-confirm-danger", "Confirm folder deletion");
+  log("PASS desktop creation buttons and request/folder context menu actions");
+}
+
+async function runMacScenario(runtime, log) {
+  const ui = createMacControls(runtime, log);
+  await importWorkspace(runtime, log);
+  if (await ui.hasButton(["Show Sidebar"])) {
+    await ui.click(labels.workspaces, "Collections sidebar icon");
+  }
+  await ui.waitButton(labels.rootFolder, "New root folder");
+  await ui.click(["Hide Sidebar"], "Collapse sidebar button");
+  await ui.waitButton(["Show Sidebar"], "Show Sidebar toggle");
+  await ui.click(["Show Sidebar"], "Expand sidebar button");
+  await ui.waitButton(["Hide Sidebar"], "Hide Sidebar toggle");
+  await ui.waitButton(labels.rootFolder, "New root folder");
+
+  await ui.click(labels.rootFolder, "New root folder");
+  await ui.fill(labels.folderPlaceholder, "Desktop root folder");
+  await ui.click(labels.create, "Create folder");
+  await ui.waitText("Desktop root folder");
+
+  await ui.click(labels.rootRequest, "New root request");
+  await ui.fill(labels.requestPlaceholder, "Desktop root request");
+  await ui.click(labels.create, "Create request");
+  await ui.waitText("Desktop root request");
+
+  await ui.clickText("Desktop root folder");
+  await ui.rightClick("Desktop root folder");
+  await ui.waitButton(labels.createSubfolder, "create subfolder context action");
+  await ui.click(labels.createSubfolder);
+  await ui.fill(labels.folderPlaceholder, "Desktop nested folder");
+  await ui.click(labels.create, "Create nested folder");
+  await ui.waitText("Desktop nested folder");
+  await ui.clickText("Desktop nested folder");
+  await ui.rightClick("Desktop nested folder");
+  await ui.waitButton(labels.createRequest, "create request context action");
+  await ui.click(labels.createRequest);
+  await ui.fill(labels.requestPlaceholder, "Desktop nested request");
+  await ui.click(labels.create, "Create nested request");
+  await ui.waitText("Desktop nested request");
+  await ui.rightClick("Desktop root folder");
+  await ui.waitButton(labels.createRequest, "create request context action");
+  await ui.click(labels.createRequest);
+  await ui.fill(labels.requestPlaceholder, "Desktop folder request");
+  await ui.click(labels.create, "Create request in root folder");
+  await ui.waitText("Desktop folder request");
+
+  await ui.rightClick("Desktop root request");
+  for (const item of ["Delete request", "Copy request", "Move to...", "Move to folder"]) {
+    await ui.waitButton([item], `request menu item ${item}`);
+  }
+  await ui.click(["Copy request"]);
+  await ui.rightClick("Desktop root folder");
+  await ui.waitButton(["Paste request here"], "Paste request here");
+  await ui.click(["Paste request here"]);
+  await ui.waitText("Desktop root request Copy");
+
+  await ui.rightClick("Desktop root request");
+  await ui.waitButton(["Paste request"], "Paste request");
+  await ui.click(["Paste request"]);
+  await ui.waitText("Desktop root request Copy 2");
+
+  await ui.rightClick("Desktop root request");
+  await ui.click(["Move to..."]);
+  await ui.click(["Before"]);
+  await ui.waitButton(["Desktop root request Copy 2"], "before target");
+  await ui.click(["Desktop root request Copy 2"]);
+  await ui.rightClick("Desktop root request");
+  await ui.click(["Move to..."]);
+  await ui.click(["After"]);
+  await ui.waitButton(["Root - GET echo with query params"], "after target");
+  await ui.click(["Root - GET echo with query params"]);
+
+  await ui.rightClick("Desktop nested request");
+  await ui.click(["Move to folder"]);
+  await ui.waitButton(["Root"], "move request to root");
+  await ui.click(["Root"]);
+  await ui.rightClick("Desktop root request Copy 2");
+  await ui.click(["Move to folder"]);
+  await ui.waitButton(["Desktop nested folder"], "move request to nested folder");
+  await ui.click(["Desktop nested folder"]);
+  await ui.waitText("Desktop root request Copy 2");
+
+  await ui.rightClick("Desktop root request");
+  await ui.click(["Delete request"]);
+  await ui.waitButton(labels.delete, "Confirm request deletion");
+  await ui.click(labels.delete, "Confirm request deletion");
+  await ui.rightClick("Desktop root folder");
+  await ui.waitButton(["Delete folder"], "Delete folder");
+  await ui.click(["Delete folder"]);
+  await ui.waitButton(labels.delete, "Confirm folder deletion");
+  await ui.click(labels.delete, "Confirm folder deletion");
+  log("PASS desktop creation buttons and request/folder context menu actions");
+}
+
+export async function exerciseDesktopCollectionTests(runtime, log) {
+  if (runtime.appleScript) {
+    await runMacScenario(runtime, log);
+  } else {
+    await runWebDriverScenario(runtime, log);
+  }
+}
+
+async function waitVisibleText(ui, selector, text) {
+  await traceStep(ui.log ?? (() => {}), `Wait for text "${text}"`, () =>
+    waitFor(async () => (await ui.text(selector)).split(/\r?\n/).includes(text), `desktop text "${text}"`),
+  );
+}

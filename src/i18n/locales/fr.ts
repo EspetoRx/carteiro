@@ -514,6 +514,12 @@ const fr: Record<MessageKey, string> = {
   "collection.title": "Collection",
   "collection.newFolder": "Nouveau dossier à la racine",
   "collection.newRequest": "Nouvelle requête à la racine",
+  "collection.createRequestInRoot": "Créer une nouvelle requête à la racine",
+  "collection.createRequestInFolder": 'Créer une nouvelle requête dans "{name}"',
+  "collection.createSubfolderInFolder": 'Nouveau dossier dans "{name}"',
+  "collection.createSubfolder": "Nouveau sous-dossier",
+  "collection.createRequest": "Nouvelle requête",
+  "collection.folders": "Dossiers",
   "collection.paste": "Coller la requête à la racine",
   "collection.empty":
     "Votre collection est vide. Créez une nouvelle requête ou importez-en une pour commencer.",

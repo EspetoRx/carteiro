@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { exerciseSettings, exerciseSettingsNavigation, selectSettingsActions, settingsActions, settingsActionsForTarget } from "./scenario.mjs";
 import { sections } from "./shared.mjs";
 import { runRegression } from "../regression-test/regression-plan.mjs";
+import { createMacSettingsAdapter } from "./macos.mjs";
 
 function fakeAdapter() {
   let active = "general";
@@ -42,6 +43,13 @@ test("Windows and Linux desktop filter only native certificate picker actions", 
     assert.equal(settingsActionsForTarget("web", platform).length, settingsActions.length);
   }
   assert.equal(settingsActionsForTarget("desktop", "darwin").length, settingsActions.length);
+});
+
+test("macOS settings detects selected controls from their accessibility class", async () => {
+  const adapter = createMacSettingsAdapter({
+    appleScript: async () => ["Theme", "0", "false", "true", "theme-card, selected"].join("\u001f"),
+  });
+  assert.equal((await adapter.read("settings-theme-system")).pressed, true);
 });
 
 test("settings navigation exercises header/native routes and every section", async () => {

@@ -654,6 +654,12 @@ const en = {
   "collection.title": "Collection",
   "collection.newFolder": "New root folder",
   "collection.newRequest": "New root request",
+  "collection.createRequestInRoot": "Create New Request in Root",
+  "collection.createRequestInFolder": 'Create New Request in "{name}"',
+  "collection.createSubfolderInFolder": 'New folder in "{name}"',
+  "collection.createSubfolder": "New subfolder",
+  "collection.createRequest": "New request",
+  "collection.folders": "Folders",
   "collection.paste": "Paste request in root",
   "collection.empty":
     "Your collection is empty. Create a new request or import one to get started.",

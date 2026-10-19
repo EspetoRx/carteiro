@@ -16,6 +16,7 @@ import { createMacDesktop } from "./macos.mjs";
 import { createDesktopDriver } from "./webdriver.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+let isolatedMacDesktopBinary;
 const options = { target: "both", runs: 1 };
 const allowed = {
   target: ["both", "web", "desktop"],
@@ -107,28 +108,40 @@ export async function createDesktop({ isolated = false } = {}) {
   }
   try {
     if (!binary) {
-      const config = JSON.parse(await readFile(path.join(root, "src-tauri/tauri.conf.json"), "utf8"));
-      if (linuxTestDataDirectory) {
-        const dataHome = process.env.XDG_DATA_HOME ?? path.join(homedir(), ".local", "share");
-        isolatedProfileDirectories = config.app.windows.map(window =>
-          path.join(dataHome, config.identifier, window.label ?? "main", linuxTestDataDirectory),
-        );
+      if (process.platform === "darwin" && isolated && isolatedMacDesktopBinary) {
+        try {
+          await access(isolatedMacDesktopBinary);
+          binary = isolatedMacDesktopBinary;
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+          isolatedMacDesktopBinary = undefined;
+        }
       }
-      await run(process.execPath, [
-        path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
-        "build", "--debug", "--no-bundle",
-        ...(isolated ? ["--config", JSON.stringify({
-          app: {
-            windows: config.app.windows.map(window => isolatedDesktopWindowConfig(
-              window, process.platform, linuxTestDataDirectory,
-            )),
-          },
-        })] : []),
-      ], { cwd: root });
-      binary = path.join(
-        root, "src-tauri", "target", "debug",
-        process.platform === "win32" ? "carteiro.exe" : "carteiro",
-      );
+      if (!binary) {
+        const config = JSON.parse(await readFile(path.join(root, "src-tauri/tauri.conf.json"), "utf8"));
+        if (linuxTestDataDirectory) {
+          const dataHome = process.env.XDG_DATA_HOME ?? path.join(homedir(), ".local", "share");
+          isolatedProfileDirectories = config.app.windows.map(window =>
+            path.join(dataHome, config.identifier, window.label ?? "main", linuxTestDataDirectory),
+          );
+        }
+        await run(process.execPath, [
+          path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
+          "build", "--debug", "--no-bundle",
+          ...(isolated ? ["--config", JSON.stringify({
+            app: {
+              windows: config.app.windows.map(window => isolatedDesktopWindowConfig(
+                window, process.platform, linuxTestDataDirectory,
+              )),
+            },
+          })] : []),
+        ], { cwd: root });
+        binary = path.join(
+          root, "src-tauri", "target", "debug",
+          process.platform === "win32" ? "carteiro.exe" : "carteiro",
+        );
+        if (process.platform === "darwin" && isolated) isolatedMacDesktopBinary = binary;
+      }
     }
     binary = path.resolve(binary);
     await access(binary);

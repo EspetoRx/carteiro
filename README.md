@@ -594,6 +594,19 @@ de um a oito tópicos da documentação e de um até todos os termos da lista.
 Os caminhos do About mantêm 50% por forma de abertura e 1/3 por fechamento,
 além da verificação obrigatória do Close do rodapé. `--search-for-words` permite
 fixar os termos ou sua quantidade também no master.
+O fluxo visual de coleções e requisições é executado por último no alvo web.
+`pnpm test:desktop:collections` inicia uma instância desktop isolada e verifica
+pela interface visual os ícones da LeftSidebar, a criação de pastas e
+requisições na raiz e em pastas aninhadas, além dos itens dos menus de contexto
+de pastas e requisições. Também valida os títulos contextuais dos modais e a
+árvore de destinos de "Move to folder" nos cenários WebDriver. Ele roda de forma
+independente da regressão combinada e imprime cada ação executada no console.
+`pnpm test:collections:drag-drop` roda separadamente o teste visual que arrasta
+uma pasta e uma requisição para alterar suas posições na árvore de Coleção; use
+`--target=web` ou `--target=desktop` para selecionar o alvo.
+`pnpm test:desktop:collections:drag-drop` executa somente esse cenário na
+aplicação desktop.
+O comando legado `pnpm test:regression:collections` continua disponível como alias.
 No destino desktop, depois de todos os cenários, a regressão sorteia entre clicar
 em **Sair do Carteiro** e usar `Cmd+Q` no macOS ou `Ctrl+Q` no Windows/Linux,
 confirmando que a aplicação encerrou. No macOS, o clique usa o menu nativo; nos
@@ -606,9 +619,11 @@ restaurá-la após minimizar ou dar duplo clique confiável no botão da marca (
 também abre o menu). Esses casos são explicitamente ignorados; o duplo clique na
 área vazia do cabeçalho, maximizar e fechar continuam cobertos.
 
-Todos os cenários registrados são executados, sequencialmente, e os sorteios são
-impressos no console. Qualquer falha interrompe a suíte com código diferente de
-zero; as instâncias iniciadas pelo teste são encerradas inclusive em caso de erro.
+Todos os cenários registrados são executados em ordem aleatória, incluindo
+Collections Desktop no alvo desktop e drag-and-drop nos alvos web e desktop; os
+sorteios e passos são impressos no console. Qualquer falha interrompe a suíte
+com código diferente de zero; as instâncias iniciadas pelo teste são encerradas
+inclusive em caso de erro.
 Novos cenários podem ser adicionados ao objeto `scenarios` em
 [regression.test.mjs](scripts/regression-test/regression.test.mjs), sem alterar o executor.
 Os pré-requisitos de desktop são os mesmos do About, com as exigências de
@@ -770,7 +785,11 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:documentation` | Abas, tópicos, pesquisa e Downloadables; `--target`, `--topics=N`, `--search-for-words=N\|lista`, `--downloadables-action` |
 | `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
 | `pnpm test:settings` | Configurações: seis seções e 41 ações; `--target`, `--settings-actions=all\|random\|N\|id,id` |
-| `pnpm test:regression` | About + Documentação/Downloadables + Configurações; valida Quit e controles/arraste da janela desktop; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `pnpm test:regression` | About + Documentação/Downloadables + Configurações e cenários aleatórios de Collections/drag-and-drop; valida Quit e controles/arraste da janela desktop; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `pnpm test:desktop:collections` | Teste visual independente na aplicação desktop: LeftSidebar, criação e menus de contexto |
+| `pnpm test:collections:drag-drop` | Teste visual independente de reordenação por arraste de pastas e requisições; `--target=web\|desktop\|both` |
+| `pnpm test:desktop:collections:drag-drop` | Teste de reordenação por arraste de pastas e requisições na aplicação desktop |
+| `pnpm test:regression:collections` | Alias legado do teste visual desktop de collections |
 | `node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs` | Testes separados por controle, efeitos no transporte, persistência, fixtures públicas e seleção aleatória/reprodução dos cenários |
 | `node --test scripts/app-test/tab-bar.test.mjs` | Apresentação e interações da barra de abas no Chromium |
 | `node --test scripts/app-test/terminal-panel.test.mjs` | Ferramentas de desenvolvimento e sessões xterm com IPC simulado |

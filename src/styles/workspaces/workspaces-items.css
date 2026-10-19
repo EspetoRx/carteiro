@@ -192,3 +192,25 @@
   justify-content: center;
   font-size: 12px;
 }
+
+.folder-target-tree {
+  display: flex;
+  flex-direction: column;
+}
+
+.folder-target-tree :deep(.folder-target-children) {
+  margin-left: 10px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.folder-target-tree :deep(.folder-target-option) {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.folder-target-tree :deep(.folder-target-name) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

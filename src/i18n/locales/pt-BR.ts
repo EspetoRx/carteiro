@@ -658,6 +658,12 @@ const ptBR: Record<MessageKey, string> = {
   "collection.title": "Coleção",
   "collection.newFolder": "Nova pasta na raiz",
   "collection.newRequest": "Nova requisição na raiz",
+  "collection.createRequestInRoot": "Criar Nova Requisição na Raiz",
+  "collection.createRequestInFolder": 'Criar Nova Requisição em "{name}"',
+  "collection.createSubfolderInFolder": 'Nova pasta em "{name}"',
+  "collection.createSubfolder": "Nova subpasta",
+  "collection.createRequest": "Nova requisição",
+  "collection.folders": "Pastas",
   "collection.paste": "Colar requisição na raiz",
   "collection.empty":
     "Sua coleção está vazia. Crie uma nova requisição ou importe uma para começar.",

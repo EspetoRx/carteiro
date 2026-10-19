@@ -501,6 +501,12 @@ const ja: Record<MessageKey, string> = {
   "collection.title": "コレクション",
   "collection.newFolder": "ルートに新規フォルダ",
   "collection.newRequest": "ルートに新規リクエスト",
+  "collection.createRequestInRoot": "ルートに新しいリクエストを作成",
+  "collection.createRequestInFolder": "「{name}」に新しいリクエストを作成",
+  "collection.createSubfolderInFolder": "「{name}」に新しいフォルダ",
+  "collection.createSubfolder": "新しいサブフォルダ",
+  "collection.createRequest": "新しいリクエスト",
+  "collection.folders": "フォルダ",
   "collection.paste": "ルートにリクエストを貼り付け",
   "collection.empty":
     "コレクションは空です。新しいリクエストを作成するか、インポートして始めましょう。",

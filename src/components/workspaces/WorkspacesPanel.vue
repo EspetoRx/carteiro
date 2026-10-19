@@ -84,8 +84,10 @@ const {
   newRequestName,
   newRequestMethod,
   newRequestProtocol,
+  pendingFolderId,
   showNewFolderInput,
   newFolderName,
+  pendingParentId,
   folderToDelete,
   requestToDelete,
   workspaceToDelete,
@@ -120,6 +122,13 @@ const currentWorkspace = computed(() => {
     props.workspaces[0]
   );
 });
+
+const newRequestFolderName = computed(() =>
+  currentWorkspace.value?.folders.find((folder) => folder.id === pendingFolderId.value)?.name ?? null,
+);
+const newFolderParentName = computed(() =>
+  currentWorkspace.value?.folders.find((folder) => folder.id === pendingParentId.value)?.name ?? null,
+);
 
 // Estado reativo persistente para guardar quais pastas estão abertas por ID
 const manualExpandedFolderIds = ref<string[]>([]);
@@ -410,6 +419,8 @@ watch(
       :request-to-delete="requestToDelete"
       :show-new-request-input="showNewRequestInput"
       :show-new-folder-input="showNewFolderInput"
+      :new-request-folder-name="newRequestFolderName"
+      :new-folder-parent-name="newFolderParentName"
       v-model:new-request-method="newRequestMethod"
       v-model:new-request-protocol="newRequestProtocol"
       v-model:new-request-name="newRequestName"
