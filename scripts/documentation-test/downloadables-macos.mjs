@@ -16,6 +16,18 @@ const region = `
   set articleElement to first group of articleArea whose subrole is "AXDocumentArticle"
 `;
 const renameTitles = ["Rename before importing", "Renomear antes de importar", "Renommer avant l'importation", "Renombrar antes de importar", "インポート前に名前を変更", "导入前重命名"];
+const importLabels = ["Import", "Importar", "Importer", "インポート", "导入"];
+const renameDialog = `
+  set webRoot to UI element 1 of scroll area 1 of group 1 of group 1 of front window
+  set importDialog to missing value
+  set importDialogs to groups of webRoot whose subrole is "AXApplicationDialog"
+  repeat with dialogElement in importDialogs
+    if name of dialogElement is in {${renameTitles.map(quote).join(", ")}} then
+      set importDialog to contents of dialogElement
+      exit repeat
+    end if
+  end repeat
+`;
 
 export function createMacDownloadablesAdapter(runtime) {
   const docs = createMacDocumentationAdapter(runtime);
@@ -180,33 +192,47 @@ export function createMacDownloadablesAdapter(runtime) {
       });
     },
     state,
+    closeDocumentation: () => docs.removeDocumentationTab(),
     cancelDownload: name => download(name, true),
     saveDownload: name => download(name, false),
     openCopy: name => press(name, "Open copy"),
     async resolveImportConflict() {
-      await read(`
-        set webRoot to UI element 1 of scroll area 1 of group 1 of group 1 of front window
-        set uiElements to groups of webRoot whose subrole is "AXApplicationDialog"
-        repeat with uiElement in uiElements
-          if role of uiElement is "AXGroup" and subrole of uiElement is "AXApplicationDialog" then
-            if name of uiElement is in {${renameTitles.map(quote).join(", ")}} then
-              set dialogElements to entire contents of uiElement
-              repeat with dialogElement in dialogElements
-                if role of dialogElement is "AXTextField" then
-                  set focused of dialogElement to true
-                  set value of dialogElement to (value of dialogElement as text) & ${quote(` Test-${randomUUID().slice(0, 8)}`)}
-                  key code 124 using {command down}
-                  keystroke " "
-                  key code 51
-                end if
-              end repeat
-              click last button of uiElement
-              return "renamed"
+      const result = await read(`${renameDialog}
+        if importDialog is missing value then return "none"
+        set frontmost to true
+        set dialogElements to entire contents of importDialog
+        repeat with dialogElement in dialogElements
+          if role of dialogElement is "AXTextField" then
+            set newName to (value of dialogElement as text) & ${quote(` Test-${randomUUID().slice(0, 8)}`)}
+            set focused of dialogElement to true
+            set value of dialogElement to newName
+            key code 124 using {command down}
+            keystroke " "
+            key code 51
+          end if
+        end repeat
+        return "edited"
+      `, "import rename dialog");
+      if (result === "none") return;
+      await waitForAccessibility(async () => (await appleScript(`${renameDialog}
+        if importDialog is missing value then return "closed"
+        -- Materialize AX lists before iterating to avoid lazy specifier coercion.
+        set dialogElements to entire contents of importDialog
+        repeat with dialogElement in dialogElements
+          if role of dialogElement is "AXButton" then
+            if name of dialogElement is in {${importLabels.map(quote).join(", ")}} then
+              if not enabled of dialogElement then return "waiting"
+              click dialogElement
+              return "confirmed"
             end if
           end if
         end repeat
-        return "none"
-      `, "import rename dialog");
+        error "Import confirmation button not found in rename dialog."
+      `)) !== "waiting", "enabled import confirmation button");
+      await waitForAccessibility(async () => (await appleScript(`${renameDialog}
+        if importDialog is missing value then return "closed"
+        return "open"
+      `)) === "closed", "import rename dialog dismissal");
     },
     imported,
     async assertImported(name, parsed, before, after) {

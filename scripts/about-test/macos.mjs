@@ -7,6 +7,32 @@ import { backdropPoint, start, stop, waitFor } from "./shared.mjs";
 
 const exec = promisify(execFile);
 
+export async function activateMacCollections(runtime) {
+  await waitForAccessibility(async () => (await runtime.appleScript(`
+    set uiElements to entire contents of front window
+    repeat with uiElement in uiElements
+      -- WebKit exposes aria-pressed buttons as AXCheckBox on macOS.
+      if role of uiElement is in {"AXButton", "AXCheckBox"} then
+        set elementId to ""
+        try
+          set elementId to value of attribute "AXDOMIdentifier" of uiElement
+        on error errorText number errorNumber
+          if errorNumber is not -25205 and errorNumber is not -1728 then error errorText number errorNumber
+        end try
+        if elementId is "sidebar-collections-toggle" then
+          if role of uiElement is "AXCheckBox" then
+            if (value of uiElement as text) is "1" then return "ready"
+          end if
+          set frontmost to true
+          perform action "AXPress" of uiElement
+          return "ready"
+        end if
+      end if
+    end repeat
+    return "missing"
+  `)) === "ready", "Collections sidebar icon");
+}
+
 export async function waitForAccessibility(check, description, timeout = 15_000) {
   let staleReference;
   try {
@@ -83,7 +109,10 @@ export async function createMacDesktop(binary) {
     const [down, up, buttonIndex] = button === "right" ? [3, 4, 1] : [1, 2, 0];
     await jxa(`
       ObjC.import("CoreGraphics");
+      ObjC.import("Foundation");
       const point = {x: ${x}, y: ${y}};
+      $.CGEventPost(0, $.CGEventCreateMouseEvent(null, 5, point, 0));
+      $.NSThread.sleepForTimeInterval(0.1);
       $.CGEventPost(0, $.CGEventCreateMouseEvent(null, ${down}, point, ${buttonIndex}));
       $.CGEventPost(0, $.CGEventCreateMouseEvent(null, ${up}, point, ${buttonIndex}));
       "clicked";

@@ -217,10 +217,12 @@ onUnmounted(() => {
     <div class="sidebar-icon-bar">
       <div class="icon-bar-top">
         <button
+          id="sidebar-collections-toggle"
           class="icon-btn"
           :class="{ active: isOpen && activeTab === 'workspaces' }"
           :aria-pressed="isOpen && activeTab === 'workspaces'"
           :title="t('sidebar.workspaces')"
+          :aria-label="t('sidebar.workspaces')"
           @click="handleIconClick('workspaces')"
         >
           <PhFolderOpen :size="22" weight="bold" />

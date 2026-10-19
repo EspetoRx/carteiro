@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { findDownloadFile } from "../documentation-test/downloadables.mjs";
 import { createDownloadablesAdapter } from "../documentation-test/downloadables-adapter.mjs";
 import { waitFor } from "../about-test/shared.mjs";
-import { waitForAccessibility } from "../about-test/macos.mjs";
+import { activateMacCollections, waitForAccessibility } from "../about-test/macos.mjs";
 
 const workspaceFile = "left-sidebar-collections-requests-visual-tests.cwsk";
 const elementKey = "element-6066-11e4-a52e-4f735466cecf";
@@ -50,8 +50,9 @@ function quote(value) {
 
 async function traceStep(log, description, action) {
   log(`[collections] STEP ${description}`);
+  const started = performance.now();
   const result = await action();
-  log(`[collections] DONE ${description}`);
+  log(`[collections] DONE ${description} (${Math.round(performance.now() - started)} ms)`);
   return result;
 }
 
@@ -341,7 +342,6 @@ function createMacControls(runtime, log) {
     if (![x, y, width, height].every(Number.isFinite)) throw new Error(`Invalid desktop button bounds: ${description} (${bounds})`);
     const clickX = Math.round(x + width / 2);
     const clickY = Math.round(y + height / 2);
-    await movePointer(clickX, clickY);
     await clickPointer(clickX, clickY);
     return { x: clickX, y: clickY };
     });
@@ -369,11 +369,7 @@ function createMacControls(runtime, log) {
   async function clickAccessibleText(text) {
     await traceStep(log, `Click "${text}"`, async () => {
       const { x, y, width, height } = await accessibleTextBounds(text);
-      await movePointer(Math.round(x + width / 2), Math.round(y + height / 2));
-      await appleScript(`
-      set frontmost to true
-      click at {${Math.round(x + width / 2)}, ${Math.round(y + height / 2)}}
-    `);
+      await clickPointer(Math.round(x + width / 2), Math.round(y + height / 2));
     });
   }
 
@@ -389,7 +385,6 @@ function createMacControls(runtime, log) {
       const { x, y, width, height } = await accessibleTextBounds(text);
       const clickX = Math.round(x + width / 2);
       const clickY = Math.round(y + height / 2);
-      await movePointer(clickX, clickY);
       await clickPointer(clickX, clickY, "right");
     });
   }
@@ -420,7 +415,6 @@ function createMacControls(runtime, log) {
       if (![x, y, width, height].every(Number.isFinite)) {
         throw new Error(`Tab label bounds not found: ${text}`);
       }
-      await movePointer(Math.round(x + width / 2), Math.round(y + height / 2));
       await clickPointer(Math.round(x + width / 2), Math.round(y + height / 2), "right");
     });
   }
@@ -428,7 +422,8 @@ function createMacControls(runtime, log) {
   async function fillAccessibleField(candidates, value) {
     await traceStep(log, `Enter "${value}" in dialog`, () => waitForAccessibility(async () => {
       return (await appleScript(`
-        set uiElements to entire contents of front window
+        set webRoot to UI element 1 of scroll area 1 of group 1 of group 1 of front window
+        set uiElements to groups of webRoot whose subrole is "AXApplicationDialog"
         repeat with uiElement in uiElements
           if role of uiElement is "AXGroup" and subrole of uiElement is "AXApplicationDialog" then
             set dialogElements to entire contents of uiElement
@@ -459,55 +454,54 @@ function createMacControls(runtime, log) {
       `)) === "visible", `desktop text "${text}"`));
   }
 
-  async function waitButton(candidates, description = candidates.join(" / ")) {
-    await traceStep(log, `Wait for button ${description}`, () => waitForAccessibility(async () => (await appleScript(`
+  async function matchingButtons(candidateGroups) {
+    const output = await appleScript(`
+      set candidateGroups to {${candidateGroups.map(candidates =>
+        `{${candidates.map(quote).join(", ")}}`).join(", ")}}
+      set matchedGroups to {}
       set uiElements to entire contents of front window
       repeat with uiElement in uiElements
         if role of uiElement is "AXButton" then
-          set buttonMatches to false
-          try
-            set buttonName to name of uiElement as text
-            repeat with candidate in {${candidates.map(quote).join(", ")}}
-              if buttonName is candidate or buttonName contains candidate then set buttonMatches to true
-            end repeat
-          end try
-          try
-            set buttonDescription to description of uiElement as text
-            repeat with candidate in {${candidates.map(quote).join(", ")}}
-              if buttonDescription is candidate or buttonDescription contains candidate then set buttonMatches to true
-            end repeat
-          end try
-          if buttonMatches then return "visible"
+          set buttonName to name of uiElement as text
+          set buttonDescription to description of uiElement as text
+          repeat with groupIndex from 1 to count candidateGroups
+            if groupIndex is not in matchedGroups then
+              repeat with candidate in (item groupIndex of candidateGroups)
+                if buttonName contains candidate or buttonDescription contains candidate then
+                  set end of matchedGroups to groupIndex
+                  exit repeat
+                end if
+              end repeat
+            end if
+          end repeat
+          if (count matchedGroups) is (count candidateGroups) then exit repeat
         end if
       end repeat
-      return "hidden"
-    `)) === "visible", `desktop button ${description}`));
+      set output to ""
+      repeat with groupIndex in matchedGroups
+        set output to output & (groupIndex as text) & ","
+      end repeat
+      return output
+    `);
+    return new Set(output.split(",").filter(Boolean).map(Number));
+  }
+
+  async function waitButtons(candidateGroups, description) {
+    await traceStep(log, `Wait for buttons ${description}`, () =>
+      waitForAccessibility(async () => {
+        const matches = await matchingButtons(candidateGroups);
+        return matches.size === candidateGroups.length;
+      }, `desktop buttons ${description}: ${candidateGroups.map(group => group.join(" / ")).join(", ")}`),
+    );
+  }
+
+  async function waitButton(candidates, description = candidates.join(" / ")) {
+    await waitButtons([candidates], description);
   }
 
   async function hasButton(candidates) {
     return traceStep(log, `Check for button ${candidates.join(" / ")}`, async () =>
-      (await appleScript(`
-      set uiElements to entire contents of front window
-      repeat with uiElement in uiElements
-        if role of uiElement is "AXButton" then
-          set buttonMatches to false
-          try
-            set buttonName to name of uiElement as text
-            repeat with candidate in {${candidates.map(quote).join(", ")}}
-              if buttonName is candidate or buttonName contains candidate then set buttonMatches to true
-            end repeat
-          end try
-          try
-            set buttonDescription to description of uiElement as text
-            repeat with candidate in {${candidates.map(quote).join(", ")}}
-              if buttonDescription is candidate or buttonDescription contains candidate then set buttonMatches to true
-            end repeat
-          end try
-          if buttonMatches then return "yes"
-        end if
-      end repeat
-      return "no"
-    `)) === "yes",
+      (await matchingButtons([candidates])).has(1),
     );
   }
 
@@ -543,6 +537,7 @@ function createMacControls(runtime, log) {
     fill: fillAccessibleField,
     waitText,
     waitButton,
+    waitButtons,
     hasButton,
     pressEscape,
     clickOutsideContextMenu,
@@ -567,6 +562,7 @@ async function importWorkspace(runtime, log) {
     return adapter.imported(workspaceFile, fixture, before, imported);
   }, `desktop import of ${workspaceFile}`);
   await adapter.assertImported(workspaceFile, fixture, before, imported);
+  if (runtime.appleScript) await adapter.closeDocumentation();
   log("[collections] DONE Import the visual collection fixture");
   return adapter;
 }
@@ -798,8 +794,8 @@ async function runMacScenario(runtime, log) {
   await importWorkspace(runtime, log);
   const fixtureUrl = await findDownloadFile(workspaceFile);
   const fixture = JSON.parse(await readFile(fixtureUrl, "utf8"));
-  if (await ui.hasButton(["Show Sidebar"])) {
-    await ui.click(labels.workspaces, "Collections sidebar icon");
+  if (!(await ui.hasButton(labels.rootFolder))) {
+    await traceStep(log, "Activate Collections sidebar icon", () => activateMacCollections(runtime));
   }
   await ui.waitButton(labels.rootFolder, "New root folder");
   await ui.click(["Hide Sidebar"], "Collapse sidebar button");
@@ -840,9 +836,10 @@ async function runMacScenario(runtime, log) {
   await ui.waitText("Desktop folder request");
 
   await ui.rightClick("Desktop root request");
-  for (const item of ["Delete request", "Copy request", "Move to...", "Move to folder"]) {
-    await ui.waitButton([item], `request menu item ${item}`);
-  }
+  await ui.waitButtons(
+    ["Delete request", "Copy request", "Move to...", "Move to folder"].map(item => [item]),
+    "request context-menu actions",
+  );
   await ui.click(["Copy request"]);
   await ui.rightClick("Desktop root folder");
   await ui.waitButton(["Paste request here"], "Paste request here");
@@ -871,13 +868,11 @@ async function runMacScenario(runtime, log) {
   await ui.click(["Root"]);
   await ui.rightClick("Desktop root request Copy 2");
   await ui.click(["Move to folder"]);
-  for (const folder of [
+  await ui.waitButtons([
     ...fixture.folders.map(item => item.name),
     "Desktop root folder",
     "Desktop nested folder",
-  ]) {
-    await ui.waitButton([folder], `move-to-folder destination ${folder}`);
-  }
+  ].map(folder => [folder]), "move-to-folder destinations");
   await ui.click(["Desktop nested folder"]);
   await ui.waitText("Desktop root request Copy 2");
 

@@ -1,6 +1,39 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { waitForAccessibility } from "./macos.mjs";
+import { activateMacCollections, waitForAccessibility } from "./macos.mjs";
+
+test("Collections activation supports native pressed-button roles and guards against closing an active panel", async () => {
+  let calls = 0;
+  await activateMacCollections({
+    async appleScript(script) {
+      calls++;
+      assert.match(script, /role of uiElement is in \{"AXButton", "AXCheckBox"\}/);
+      assert.match(script, /AXDOMIdentifier/);
+      assert.match(script, /sidebar-collections-toggle/);
+      const activeCheck = script.indexOf('if (value of uiElement as text) is "1" then return "ready"');
+      assert.ok(activeCheck >= 0 && activeCheck < script.indexOf('perform action "AXPress"'));
+      return "ready";
+    },
+  });
+  assert.equal(calls, 1);
+});
+
+test("Collections activation retries an unavailable control instead of treating it as success", async () => {
+  let calls = 0;
+  await activateMacCollections({
+    async appleScript() {
+      return ++calls === 1 ? "missing" : "ready";
+    },
+  });
+  assert.equal(calls, 2);
+});
+
+test("Collections activation preserves unexpected automation errors", async () => {
+  const failure = new Error("Native automation failed");
+  await assert.rejects(activateMacCollections({
+    async appleScript() { throw failure; },
+  }), error => error === failure);
+});
 
 function staleReference() {
   return Object.assign(new Error("Loading dialog was removed"), {

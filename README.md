@@ -648,6 +648,30 @@ Collections Desktop no alvo desktop e drag-and-drop nos alvos web e desktop; os
 sorteios e passos são impressos no console. Qualquer falha interrompe a suíte
 com código diferente de zero; as instâncias iniciadas pelo teste são encerradas
 inclusive em caso de erro.
+No macOS, os cenários de Collections e drag-and-drop fecham a aba de documentação
+após importar o fixture, evitando percorrer seus cartões em cada consulta de
+acessibilidade. As verificações de ações e destinos de pastas são agrupadas em
+uma única varredura por tentativa, sem remover cenários ou reduzir os tempos-limite.
+Quando há conflito de nomes na importação, o adaptador renomeia os campos,
+aguarda o botão **Importar** ficar habilitado e confirma pelo nome da ação,
+inclusive quando o botão está dentro do rodapé do modal.
+As listas de acessibilidade do modal são materializadas antes dos laços AppleScript,
+evitando o erro de conversão `-1700` ao consultar os botões. Os cliques de
+Collections combinam movimento e clique em uma única chamada ao `osascript`,
+preservando a espera de hover. O preenchimento busca apenas os diálogos, e o
+drag-and-drop consulta origem e destino na mesma varredura. Os logs `DONE` de
+Collections incluem a duração de cada passo em milissegundos para identificar
+eventuais gargalos na máquina de execução.
+No macOS, Collections e drag-and-drop verificam a presença do botão de nova pasta
+antes de iniciar; se a sidebar estiver fechada ou mostrando outro painel, ativam
+Collections pelo ícone. Isso mantém os cenários independentes da ordem sorteada.
+Os botões de criação de pasta/requisição têm nomes acessíveis explícitos, sem
+depender de como o macOS expõe o tooltip. A ativação de Collections usa o
+identificador do botão da sidebar e `AXPress`, evitando selecionar por engano
+o menu Workspaces do cabeçalho.
+No WebKit do macOS, botões com `aria-pressed` são expostos como `AXCheckBox`.
+O helper de Collections aceita esse papel e `AXButton`, e não clica novamente
+quando Collections já está ativo, evitando recolher o painel.
 Novos cenários podem ser adicionados ao objeto `scenarios` em
 [regression.test.mjs](scripts/regression-test/regression.test.mjs), sem alterar o executor.
 Os pré-requisitos de desktop são os mesmos do About, com as exigências de

@@ -386,6 +386,7 @@ watch(
         <button
           class="action-btn"
           :title="t('collection.newFolder')"
+          :aria-label="t('collection.newFolder')"
           @click="handleCreateRootFolder"
         >
           <span class="linha-alinhada">
@@ -396,6 +397,7 @@ watch(
         <button
           class="action-btn"
           :title="t('collection.newRequest')"
+          :aria-label="t('collection.newRequest')"
           @click="handleCreateRootRequest()"
         >
           <span class="linha-alinhada">
@@ -407,6 +409,7 @@ watch(
           v-if="copiedRequest"
           class="action-btn"
           :title="t('collection.paste')"
+          :aria-label="t('collection.paste')"
           @click="pasteRequest(null)"
         >
           <PhClipboard :size="18"></PhClipboard>
