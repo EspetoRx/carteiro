@@ -121,6 +121,47 @@ export async function createMacDesktop(binary) {
     return { x: position[0], y: position[1], width: size[0], height: size[1] };
   }
 
+  async function selectorBounds(fragment) {
+    const escaped = fragment.replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+    const output = await appleScript(`
+      set uiElements to entire contents of front window
+      set boundsList to ""
+      repeat with uiElement in uiElements
+        if role of uiElement is "AXButton" then
+          try
+            if (name of uiElement as text) contains "${escaped}" then
+              set itemPosition to position of uiElement
+              set itemSize to size of uiElement
+              set boundsList to boundsList & (item 1 of itemPosition as text) & "," & (item 2 of itemPosition as text) & "," & (item 1 of itemSize as text) & "," & (item 2 of itemSize as text) & linefeed
+            end if
+          end try
+        end if
+      end repeat
+      return boundsList
+    `);
+    return output.split("\n").filter(Boolean).map(line => {
+      const [x, y, width, height] = line.split(",").map(Number);
+      if (![x, y, width, height].every(Number.isFinite)) {
+        throw new Error(`Invalid selector accessibility bounds: ${line}`);
+      }
+      return { x, y, width, height };
+    });
+  }
+
+  async function setWindowRect(rect) {
+    await appleScript(`
+      set position of front window to {${Math.round(rect.x)}, ${Math.round(rect.y)}}
+      set size of front window to {${Math.round(rect.width)}, ${Math.round(rect.height)}}
+    `);
+    await waitFor(async () => {
+      const current = await windowRect();
+      return Math.abs(current.x - rect.x) <= 2 &&
+        Math.abs(current.y - rect.y) <= 2 &&
+        Math.abs(current.width - rect.width) <= 2 &&
+        Math.abs(current.height - rect.height) <= 2;
+    }, `desktop window to resize to ${rect.width}x${rect.height}`);
+  }
+
   async function windowAreaPoint(area, origin) {
     if (area === "region") {
       const buttons = await appleScript(`
@@ -366,6 +407,8 @@ export async function createMacDesktop(binary) {
         `);
       },
       windowRect,
+      selectorBounds,
+      setWindowRect,
       screenRect,
       cursorState,
       dragWindow,

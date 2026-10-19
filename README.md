@@ -606,6 +606,14 @@ uma pasta e uma requisição para alterar suas posições na árvore de Coleçã
 `--target=web` ou `--target=desktop` para selecionar o alvo.
 `pnpm test:desktop:collections:drag-drop` executa somente esse cenário na
 aplicação desktop.
+`pnpm test:responsive:selectors` mede visualmente os seletores de workspace e
+environment no header e na status bar em viewports de telefone (390×844),
+tablet (768×1000), notebook (1366×768) e monitor grande (1600×900), tanto na
+web quanto na aplicação desktop. No desktop, o tamanho é limitado à área útil
+do monitor disponível. Nomes longos verificam truncamento, limites de largura
+e ausência de overflow. Use `--target=web` ou `--target=desktop` para executar
+um único alvo; `pnpm test:desktop:responsive:selectors` executa apenas o
+desktop. O adaptador seleciona automaticamente macOS, Windows ou Linux.
 O comando legado `pnpm test:regression:collections` continua disponível como alias.
 No destino desktop, depois de todos os cenários, a regressão sorteia entre clicar
 em **Sair do Carteiro** e usar `Cmd+Q` no macOS ou `Ctrl+Q` no Windows/Linux,
@@ -789,6 +797,8 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:desktop:collections` | Teste visual independente na aplicação desktop: LeftSidebar, criação e menus de contexto |
 | `pnpm test:collections:drag-drop` | Teste visual independente de reordenação por arraste de pastas e requisições; `--target=web\|desktop\|both` |
 | `pnpm test:desktop:collections:drag-drop` | Teste de reordenação por arraste de pastas e requisições na aplicação desktop |
+| `pnpm test:responsive:selectors` | Layout dos seletores de workspace/environment em quatro tamanhos, na web e desktop; `--target=web\|desktop\|both` |
+| `pnpm test:desktop:responsive:selectors` | Layout responsivo dos seletores somente na aplicação desktop |
 | `pnpm test:regression:collections` | Alias legado do teste visual desktop de collections |
 | `node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs` | Testes separados por controle, efeitos no transporte, persistência, fixtures públicas e seleção aleatória/reprodução dos cenários |
 | `node --test scripts/app-test/tab-bar.test.mjs` | Apresentação e interações da barra de abas no Chromium |

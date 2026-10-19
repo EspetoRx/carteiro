@@ -117,6 +117,10 @@ export async function createDesktopDriver(binary, port, nativePort) {
     return command("GET", "/window/rect");
   }
 
+  async function setWindowRect(rect) {
+    return command("POST", "/window/rect", rect);
+  }
+
   async function screenRect() {
     return execute("return {x: screen.availLeft, y: screen.availTop, width: screen.availWidth, height: screen.availHeight}");
   }
@@ -285,6 +289,7 @@ export async function createDesktopDriver(binary, port, nativePort) {
       quit,
       assertQuit,
       windowRect,
+      setWindowRect,
       screenRect,
       cursorState,
       dragWindow,

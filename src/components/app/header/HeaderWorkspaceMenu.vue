@@ -38,6 +38,7 @@ const {
       class="icon-menu-btn"
       :class="{ active: openMenu === 'workspaces' }"
       type="button"
+      data-testid="header-workspaces-menu"
       @click.stop="toggleMenu('workspaces')"
     >
       <PhDesk :size="20"></PhDesk>

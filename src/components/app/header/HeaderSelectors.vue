@@ -35,8 +35,9 @@ const {
         class="real-action-button"
         :class="{ active: openMenu === 'env-selector' }"
         type="button"
-        :aria-label="t('menu.environments')"
+        :aria-label="`${t('menu.environments')}: ${activeEnvName}`"
         :title="t('menu.environments')"
+        data-testid="header-environment-selector"
         @click.stop="toggleMenu('env-selector')"
       >
         <span class="linha-alinhada-2">
@@ -88,6 +89,7 @@ const {
         type="button"
         :aria-label="`${t('menu.workspaces')}: ${activeWorkspaceName}`"
         :title="t('menu.workspaces')"
+        data-testid="header-workspace-selector"
         @click.stop="toggleMenu('workspace-selector')"
       >
         <span class="ws-icon"><PhDesk :size="18"></PhDesk></span>

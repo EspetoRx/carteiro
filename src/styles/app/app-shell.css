@@ -494,6 +494,28 @@ body {
   flex: 0 0 auto;
 }
 
+.app-status-bar .footer-context-selector {
+  flex: 0 1 320px;
+  max-width: 320px;
+  min-width: 0;
+}
+
+.app-status-bar .footer-context-selector .footer-workspace-btn {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 220px;
+  min-width: 0;
+}
+
+.app-status-bar .footer-context-selector .footer-selector-value {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .status-item {
   display: inline-flex;
   align-items: center;
@@ -1102,6 +1124,11 @@ body,
     flex: 1 1 0;
     min-width: 0;
     justify-content: center;
+  }
+
+  .app-status-bar > .footer-context-selector {
+    flex: 1 1 0;
+    max-width: 320px;
   }
 
   .app-status-bar > .status-item:first-child {

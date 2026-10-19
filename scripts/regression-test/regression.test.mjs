@@ -13,6 +13,7 @@ import { exerciseWindowControls } from "../window-control-test/scenario.mjs";
 import { exerciseCollectionVisualTests } from "./collections-visual.mjs";
 import { exerciseDesktopCollectionTests } from "./collections-desktop.mjs";
 import { exerciseCollectionDragDrop } from "./collections-drag-drop.mjs";
+import { exerciseResponsiveSelectors } from "../responsive-test/selectors-visual.mjs";
 
 const options = { target: "both", runs: 1, action: "random" };
 for (const arg of process.argv.slice(2)) {
@@ -43,6 +44,9 @@ const scenarios = {
   },
   async collectionsDragDrop(runtime, log) {
     await exerciseCollectionDragDrop(runtime, log);
+  },
+  async responsiveSelectors(runtime, log) {
+    await exerciseResponsiveSelectors(runtime, log);
   },
   async settings(runtime, log) {
     const available = settingsActionsForTarget(runtime.page ? "web" : "desktop");

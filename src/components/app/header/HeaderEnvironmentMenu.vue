@@ -40,6 +40,7 @@ const {
       class="icon-menu-btn"
       :class="{ active: openMenu === 'environments' }"
       type="button"
+      data-testid="header-environments-menu"
       @click.stop="toggleMenu('environments')"
     >
       <PhPassword :size="20"></PhPassword>
