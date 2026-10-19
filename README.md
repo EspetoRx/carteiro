@@ -585,12 +585,14 @@ livres podem legitimamente retornar zero resultados.
 pnpm test:regression
 pnpm test:regression --target=web --runs=3
 pnpm test:regression --search-for-words="HTTP,JSON,termo inexistente"
+pnpm test:regression:requests-menu
 ```
 
 Os testes web fixam o locale do Chromium em `en-US` para manter estáveis os
 seletores de interface em sistemas Windows/Linux configurados em outros idiomas.
-O master executa **About, Documentação e Configurações** em ambas as versões por
-padrão, compartilhando uma instância por versão/rodada. `--runs=N` repete a suíte inteira.
+O master executa **About, Documentação, Configurações, menu Requisições** e os
+demais cenários registrados em ambas as versões por padrão, compartilhando uma
+instância por versão/rodada. `--runs=N` repete a suíte inteira.
 Se um cenário falhar, o console mostra **NÃO PASSOU** em vermelho e o executor
 interrompe somente as etapas restantes desse cenário, pois podem depender da ação
 que falhou. A instância é descartada e o próximo cenário independente começa em
@@ -608,6 +610,12 @@ Os caminhos do About mantêm 50% por forma de abertura e 1/3 por fechamento,
 além da verificação obrigatória do Close do rodapé. `--search-for-words` permite
 fixar os termos ou sua quantidade também no master.
 O fluxo visual de coleções e requisições é executado por último no alvo web.
+`pnpm test:regression:requests-menu` executa o cenário determinístico do menu
+Requisições em Web e Desktop: verifica todos os itens e atalhos apresentados,
+as condições de disponibilidade com zero, uma e várias abas, e exercita ações
+pelo menu do cabeçalho e por atalhos. Também aciona o menu nativo Tauri em
+macOS/Windows; Web e Linux registram esse caminho como não aplicável porque não
+possuem esse menu nativo.
 `pnpm test:desktop:collections` inicia uma instância desktop isolada e verifica
 pela interface visual os ícones da LeftSidebar, a criação de pastas e
 requisições na raiz e em pastas aninhadas, além dos itens dos menus de contexto
@@ -872,6 +880,7 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
 | `pnpm test:settings` | Configurações: seis seções e 41 ações; `--target`, `--settings-actions=all\|random\|N\|id,id` |
 | `pnpm test:regression` | About + Documentação/Downloadables + Configurações e cenários aleatórios de Collections/drag-and-drop; valida árvore e fechamento dos menus de contexto na web/desktop, Quit e controles/arraste da janela desktop; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `pnpm test:regression:requests-menu` | Cenário determinístico do menu Requisições em Web/Desktop: itens, atalhos, estados por quantidade de abas e ações por header/atalho; clique no menu nativo em macOS/Windows |
 | `pnpm test:desktop:collections` | Teste visual independente na aplicação desktop: LeftSidebar, criação e menus de contexto |
 | `pnpm test:collections:drag-drop` | Teste visual independente de reordenação por arraste de pastas e requisições; `--target=web\|desktop\|both` |
 | `pnpm test:desktop:collections:drag-drop` | Teste de reordenação por arraste de pastas e requisições na aplicação desktop |

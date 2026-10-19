@@ -33,6 +33,8 @@ const {
 <template>
   <div class="app-menu" @mouseenter="activateMenuOnHover('file')">
     <button
+      id="requests-menu-trigger"
+      data-testid="requests-menu-trigger"
       class="icon-menu-btn"
       :class="{ active: openMenu === 'file' }"
       type="button"
@@ -43,6 +45,8 @@ const {
     </button>
     <div v-if="openMenu === 'file'" class="dropdown-menu">
       <button
+        id="requests-menu-new-request"
+        data-menu-action="new-request"
         class="dropdown-item"
         type="button"
         @click="run(() => emit('new-tab'))"
@@ -52,6 +56,8 @@ const {
         <span class="menu-shortcut">{{ shortcut("new-request") }}</span>
       </button>
       <button
+        id="requests-menu-paste-request"
+        data-menu-action="paste-request"
         class="dropdown-item"
         type="button"
         @click="run(() => emit('paste-request'))"
@@ -61,6 +67,8 @@ const {
         <span class="menu-shortcut">{{ shortcut("paste-request") }}</span>
       </button>
       <button
+        id="requests-menu-close-request"
+        data-menu-action="close-request"
         class="dropdown-item"
         type="button"
         :disabled="tabCount == 0"
@@ -71,6 +79,8 @@ const {
         <span class="menu-shortcut">{{ shortcut("close-request") }}</span>
       </button>
       <button
+        id="requests-menu-close-all-requests"
+        data-menu-action="close-all-requests"
         class="dropdown-item"
         type="button"
         :disabled="tabCount == 0"
@@ -82,6 +92,8 @@ const {
       </button>
       <div class="dropdown-divider"></div>
       <button
+        id="requests-menu-open-request"
+        data-menu-action="open-request"
         class="dropdown-item"
         type="button"
         @click="run(() => emit('open'))"
@@ -91,8 +103,11 @@ const {
         <span class="menu-shortcut">{{ shortcut("open-request") }}</span>
       </button>
       <button
+        id="requests-menu-save-request"
+        data-menu-action="save-request"
         class="dropdown-item"
         type="button"
+        :disabled="tabCount === 0"
         @click="run(() => emit('save'))"
       >
         <span class="menu-icon"><PhExport :size="18"></PhExport></span>
@@ -100,6 +115,8 @@ const {
         <span class="menu-shortcut">{{ shortcut("save-request") }}</span>
       </button>
       <button
+        id="requests-menu-save-multiple-requests"
+        data-menu-action="save-multiple-requests"
         class="dropdown-item"
         type="button"
         :disabled="tabCount === 0"
@@ -110,6 +127,8 @@ const {
         <span class="menu-shortcut">{{ shortcut("save-multiple-requests") }}</span>
       </button>
       <button
+        id="requests-menu-save-to-collection"
+        data-menu-action="save-to-collection"
         v-if="canSaveToCollection"
         class="dropdown-item"
         type="button"
@@ -120,6 +139,8 @@ const {
         <span class="menu-shortcut">{{ shortcut("save-to-collection") }}</span>
       </button>
       <button
+        id="requests-menu-save-multiple-to-collection"
+        data-menu-action="save-multiple-to-collection"
         class="dropdown-item"
         type="button"
         :disabled="!canSaveMultipleToCollection"
@@ -130,6 +151,8 @@ const {
       </button>
       <div class="dropdown-divider"></div>
       <button
+        id="requests-menu-cookie-manager"
+        data-menu-action="cookie-manager"
         class="dropdown-item"
         type="button"
         @click="run(() => emit('cookie-manager'))"

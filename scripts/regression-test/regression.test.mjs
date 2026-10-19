@@ -16,6 +16,7 @@ import { exerciseDesktopCollectionTests } from "./collections-desktop.mjs";
 import { exerciseCollectionDragDrop } from "./collections-drag-drop.mjs";
 import { exerciseResponsiveSelectors } from "../responsive-test/selectors-visual.mjs";
 import { exerciseTabBarRegression } from "./tab-bar.mjs";
+import { exerciseRequestsMenu } from "./requests-menu.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const options = { target: "both", runs: 1, action: "random", scenario: null };
@@ -62,6 +63,9 @@ const scenarios = {
       return;
     }
     await exerciseTabBarRegression(runtime, log);
+  },
+  async requestsMenu(runtime, log) {
+    await exerciseRequestsMenu(runtime, log);
   },
   async settings(runtime, log) {
     const available = settingsActionsForTarget(runtime.page ? "web" : "desktop");

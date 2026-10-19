@@ -68,6 +68,7 @@ function handleKeydown(event: KeyboardEvent) {
     @close="emit('close')"
   >
     <textarea
+      id="paste-request-input"
       v-model="code"
       class="paste-request-input"
       autofocus
@@ -84,7 +85,11 @@ function handleKeydown(event: KeyboardEvent) {
     </div>
 
     <template #actions>
-      <button class="save-choice-secondary btn-cancel" @click="emit('close')">
+      <button
+        id="paste-request-cancel"
+        class="save-choice-secondary btn-cancel"
+        @click="emit('close')"
+      >
         {{ t("request.pasteCode.cancel") }}
       </button>
       <button

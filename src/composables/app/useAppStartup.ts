@@ -38,8 +38,15 @@ export function useAppStartup(options: {
           "about-carteiro",
           "open-documentation",
           "release-notes",
+          "new-request",
+          "paste-request",
           "close-request",
           "close-all-requests",
+          "open-request",
+          "save-request",
+          "save-multiple-requests",
+          "save-to-collection",
+          "cookie-manager",
         ].includes(item.id) &&
         matchesShortcut(getShortcutBinding(item.id), event),
       );

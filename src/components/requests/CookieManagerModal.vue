@@ -159,6 +159,7 @@ function handleKeydown(event: KeyboardEvent) {
           <p v-if="desktopRuntime">{{ t("cookies.subtitle") }}</p>
         </div>
         <button
+          id="cookie-manager-close"
           class="cookie-manager__icon-button"
           type="button"
           :title="t('cookies.close')"

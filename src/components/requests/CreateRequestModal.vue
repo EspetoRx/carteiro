@@ -120,6 +120,7 @@ function handleClose() {
       <div class="field-group request-name-field">
         <label class="request-field-label">{{ t("modal.requestNamePlaceholder") }}</label>
         <input
+          id="create-request-name"
           ref="nameInput"
           type="text"
           v-model="name"
