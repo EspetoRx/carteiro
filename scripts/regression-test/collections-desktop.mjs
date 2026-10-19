@@ -89,7 +89,8 @@ function createWebDriverControls(runtime, log) {
     await traceStep(log, `Click "${text}"`, async () => {
       const found = await execute((query, exactText) => {
         const nodes = [...document.querySelectorAll(query)];
-        return nodes.findIndex(node => node.textContent.trim() === exactText);
+        return nodes.findIndex(node => node.textContent.trim() === exactText
+          || [...node.querySelectorAll("span")].some(span => span.textContent.trim() === exactText));
       }, [selector, text]);
       assert.ok(found >= 0, `Desktop text not found: ${text}`);
       await clickElement((await elements(selector))[found]);
@@ -103,6 +104,20 @@ function createWebDriverControls(runtime, log) {
         return !!element && element.getClientRects().length > 0;
       }, [selector]), `${description} to appear in desktop app`),
     );
+  }
+
+  async function waitInteractable(selector, description = selector) {
+    await waitFor(() => execute(query => {
+      const element = document.querySelector(query);
+      if (!element || !element.getClientRects().length) return false;
+      element.scrollIntoView({ block: "nearest", inline: "nearest" });
+      const rect = element.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      return x >= 0 && y >= 0 && x < innerWidth && y < innerHeight &&
+        (hit === element || element.contains(hit));
+    }, [selector]), `${description} to be interactable`);
   }
 
   async function type(selector, value, description = selector) {
@@ -158,6 +173,23 @@ function createWebDriverControls(runtime, log) {
     return (await elements(".folder-header"))[index];
   }
 
+  async function isFolderExpanded(name) {
+    return execute(folderName => {
+      const header = [...document.querySelectorAll(".folder-header")]
+        .find(item => item.querySelector(".folder-name")?.textContent.trim() === folderName);
+      return !!header?.parentElement.querySelector(":scope > .folder-content");
+    }, [name]);
+  }
+
+  async function expandFolder(name) {
+    if (await isFolderExpanded(name)) return;
+    await execute(folderName => [...document.querySelectorAll(".folder-header")]
+      .find(item => item.querySelector(".folder-name")?.textContent.trim() === folderName)
+      ?.scrollIntoView({ block: "center", inline: "nearest" }), [name]);
+    await clickElement(await folderHeader(name));
+    await waitFor(() => isFolderExpanded(name), `folder "${name}" to expand`);
+  }
+
   async function clickFolderAction(folderName, title) {
     await traceStep(log, `Click ${title} in folder "${folderName}"`, async () => {
       const found = await execute((name, actionTitle) => {
@@ -203,17 +235,28 @@ function createWebDriverControls(runtime, log) {
     rightClick,
     rightClickElement: rightClickElementWithLog,
     folderHeader,
+    expandFolder,
     requestRow,
     menuButton,
     clickFolderAction,
     async clickElement(found) {
       await traceStep(log, "Click desktop element", () => clickElement(found));
     },
+    async clickInteractable(selector, description) {
+      await traceStep(log, `Click ${description}`, async () => {
+        await waitInteractable(selector, description);
+        await clickElement(await element(selector, description));
+      });
+    },
     async count(selector) {
       return (await elements(selector)).length;
     },
     async text(selector) {
       return execute(query => document.querySelector(query)?.innerText ?? "", [selector]);
+    },
+    async hasText(selector, text) {
+      return execute((query, expected) => [...document.querySelectorAll(query)]
+        .some(element => element.innerText.trim() === expected), [selector, text]);
     },
   };
 }
@@ -459,21 +502,23 @@ async function runWebDriverScenario(runtime, log) {
   await ui.waitVisible(".workspaces-panel", "Collections panel");
 
   const icons = ".sidebar-icon-bar .icon-bar-top .icon-btn";
-  const workspaceIcon = (await runtime.command("POST", "/elements", { using: "css selector", value: icons }))[0];
-  const environmentIcon = (await runtime.command("POST", "/elements", { using: "css selector", value: icons }))[1];
-  const pressed = async button => runtime.command("GET", `/element/${button[elementKey]}/attribute/aria-pressed`);
-  assert.equal(await pressed(workspaceIcon), "true");
-  await ui.clickElement(workspaceIcon);
-  assert.equal(await pressed(workspaceIcon), "false");
+  const workspaceIcon = `${icons}:nth-child(1)`;
+  const environmentIcon = `${icons}:nth-child(2)`;
+  const pressed = index => ui.evaluate((buttonSelector, buttonIndex) =>
+    document.querySelectorAll(buttonSelector)[buttonIndex]?.getAttribute("aria-pressed"),
+  [icons, index]);
+  assert.equal(await pressed(0), "true");
+  await ui.clickInteractable(workspaceIcon, "Collections sidebar icon");
+  assert.equal(await pressed(0), "false");
   assert.equal(await ui.visible(".sidebar-content-panel"), false);
-  await ui.clickElement(workspaceIcon);
+  await ui.clickInteractable(workspaceIcon, "Collections sidebar icon");
   await ui.waitVisible(".workspaces-panel");
-  await ui.clickElement(environmentIcon);
-  assert.equal(await pressed(workspaceIcon), "false");
-  assert.equal(await pressed(environmentIcon), "true");
-  await ui.clickElement(environmentIcon);
+  await ui.clickInteractable(environmentIcon, "Environments sidebar icon");
+  assert.equal(await pressed(0), "false");
+  assert.equal(await pressed(1), "true");
+  await ui.clickInteractable(environmentIcon, "Environments sidebar icon");
   assert.equal(await ui.visible(".sidebar-content-panel"), false);
-  await ui.clickElement(workspaceIcon);
+  await ui.clickInteractable(workspaceIcon, "Collections sidebar icon");
   await ui.waitVisible(".workspaces-panel");
   log("PASS desktop sidebar icon activation, panel switching, and collapse/reopen");
 
@@ -507,6 +552,7 @@ async function runWebDriverScenario(runtime, log) {
   await ui.click(".create-folder-dialog .save-choice-primary", "Create nested folder");
   await ui.waitVisible(".folder-header", "new nested folder");
 
+  await ui.expandFolder("Desktop root folder");
   await ui.rightClickElement(await ui.folderHeader("Desktop root folder"));
   await ui.menuButton(labels.createRequest[localeIndex]);
   await ui.waitVisible(".create-request-dialog");
@@ -529,6 +575,7 @@ async function runWebDriverScenario(runtime, log) {
   );
   await ui.type(".create-request-dialog input", "Desktop nested request");
   await ui.click(".create-request-dialog .save-choice-primary", "Create nested request");
+  await ui.expandFolder("Desktop nested folder");
   await waitVisibleText(ui, ".req-name", "Desktop nested request");
 
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
@@ -547,7 +594,7 @@ async function runWebDriverScenario(runtime, log) {
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
   await ui.menuButton("Move to...");
   await ui.menuButton("Before");
-  await ui.menuButton("Desktop root request");
+  await ui.menuButton("Root - GET echo with query params");
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
   await ui.menuButton("Move to...");
   await ui.menuButton("After");
@@ -678,6 +725,6 @@ export async function exerciseDesktopCollectionTests(runtime, log) {
 
 async function waitVisibleText(ui, selector, text) {
   await traceStep(ui.log ?? (() => {}), `Wait for text "${text}"`, () =>
-    waitFor(async () => (await ui.text(selector)).split(/\r?\n/).includes(text), `desktop text "${text}"`),
+    waitFor(() => ui.hasText(selector, text), `desktop text "${text}"`),
   );
 }

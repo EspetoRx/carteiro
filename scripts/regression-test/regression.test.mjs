@@ -83,8 +83,9 @@ for (let round = 1; round <= options.runs; round++) {
     try {
       await runRegression(runtime, scenarios, log);
       log("START collections visual tests (final regression scenario)");
-      await exerciseCollectionVisualTests(runtime, log);
-      log("PASS collections visual tests (final regression scenario)");
+      if (await exerciseCollectionVisualTests(runtime, log)) {
+        log("PASS collections visual tests (final regression scenario)");
+      }
       if (target === "desktop") {
         const method = ["click", "shortcut"][randomInt(2)];
         log(`Quit Carteiro: method=${method}, platform=${process.platform}`);

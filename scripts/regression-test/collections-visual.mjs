@@ -8,8 +8,8 @@ const workspaceFile = "left-sidebar-collections-requests-visual-tests.cwsk";
 
 export async function exerciseCollectionVisualTests(runtime, log) {
   if (!runtime.page) {
-    log("SKIP collection visual tests: the native macOS adapter does not expose DOM interaction.");
-    return;
+    log("SKIP collection visual tests: this desktop adapter does not expose browser DOM interaction.");
+    return false;
   }
 
   const { page } = runtime;
@@ -457,4 +457,5 @@ export async function exerciseCollectionVisualTests(runtime, log) {
   } finally {
     page.off("pageerror", onPageError);
   }
+  return true;
 }

@@ -102,8 +102,11 @@ async function runWeb(runtime, log) {
 
 function createWebDriverControls(runtime, log) {
   const { command } = runtime;
-  async function execute(script, args = []) {
-    return command("POST", "/execute/sync", { script, args });
+  async function execute(fn, args = []) {
+    return command("POST", "/execute/sync", {
+      script: `return (${fn.toString()})(...arguments);`,
+      args,
+    });
   }
   async function elements(selector) {
     return command("POST", "/elements", { using: "css selector", value: selector });
@@ -115,16 +118,31 @@ function createWebDriverControls(runtime, log) {
     const sourceRect = await command("GET", `/element/${source[elementKey]}/rect`);
     const targetRect = await command("GET", `/element/${target[elementKey]}/rect`);
     log(`[collections-drag-drop] STEP Drag ${description}`);
+    const startX = sourceRect.x + sourceRect.width / 2;
+    const startY = sourceRect.y + sourceRect.height / 2;
+    const endX = targetRect.x + 12;
+    const endY = targetRect.y + 5;
+    const movements = Array.from({ length: 20 }, (_, index) => {
+      const progress = (index + 1) / 20;
+      return {
+        type: "pointerMove",
+        duration: 35,
+        origin: "viewport",
+        x: Math.round(startX + (endX - startX) * progress),
+        y: Math.round(startY + (endY - startY) * progress),
+      };
+    });
     await command("POST", "/actions", {
       actions: [{
         type: "pointer",
         id: "collections-drag-drop",
         parameters: { pointerType: "mouse" },
         actions: [
-          { type: "pointerMove", duration: 0, origin: "viewport", x: sourceRect.x + sourceRect.width / 2, y: sourceRect.y + sourceRect.height / 2 },
+          { type: "pointerMove", duration: 0, origin: "viewport", x: startX, y: startY },
           { type: "pointerDown", button: 0 },
-          { type: "pause", duration: 150 },
-          { type: "pointerMove", duration: 700, origin: "viewport", x: targetRect.x + 12, y: targetRect.y + 5 },
+          { type: "pause", duration: 250 },
+          ...movements,
+          { type: "pause", duration: 300 },
           { type: "pointerUp", button: 0 },
         ],
       }],
