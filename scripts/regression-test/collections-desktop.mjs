@@ -126,6 +126,16 @@ function createWebDriverControls(runtime, log) {
       const found = await element(selector, description);
       await command("POST", `/element/${found[elementKey]}/clear`, {});
       await command("POST", `/element/${found[elementKey]}/value`, { text: value });
+      // WebKitGTK may drop Shift for the first key typed after a context menu.
+      const typed = await execute(query => document.querySelector(query)?.value, [selector]);
+      if (typed !== value) {
+        log(`[collections] Typed text was "${typed}"; restoring "${value}" through an input event`);
+        await execute((query, text) => {
+          const input = document.querySelector(query);
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, text);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }, [selector, value]);
+      }
     });
   }
 
@@ -180,6 +190,27 @@ function createWebDriverControls(runtime, log) {
       }],
     });
     await command("DELETE", "/actions");
+  }
+
+  async function pointerClick(selector, description, button = 0) {
+    await traceStep(log, `${button === 2 ? "Right-click" : "Click"} ${description} with pointer actions`, async () => {
+      const found = await element(selector, description);
+      // Clicking the left padding avoids interactive controls at the element centre.
+      const rect = await execute(query => document.querySelector(query).getBoundingClientRect().toJSON(), [selector]);
+      await command("POST", "/actions", {
+        actions: [{
+          type: "pointer",
+          id: "outside-pointer-click",
+          parameters: { pointerType: "mouse" },
+          actions: [
+            { type: "pointerMove", duration: 0, origin: { [elementKey]: found[elementKey] }, x: Math.round(3 - rect.width / 2), y: 0 },
+            { type: "pointerDown", button },
+            { type: "pointerUp", button },
+          ],
+        }],
+      });
+      await command("DELETE", "/actions");
+    });
   }
 
   async function rightClickElementWithLog(found, description = "desktop element") {
@@ -257,6 +288,7 @@ function createWebDriverControls(runtime, log) {
     rightClick,
     pressEscape,
     waitHidden,
+    pointerClick,
     rightClickElement: rightClickElementWithLog,
     folderHeader,
     expandFolder,
@@ -700,6 +732,7 @@ async function runWebDriverScenario(runtime, log) {
   assert.ok((await ui.text(".collection-context-menu")).includes("Delete folder"));
   assert.ok((await ui.text(".collection-context-menu")).includes("Paste request here"));
   await ui.menuButton("Paste request here");
+  await ui.expandFolder("Desktop root folder");
   await waitVisibleText(ui, ".req-name", "Desktop root request Copy");
 
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
@@ -787,32 +820,35 @@ async function runWebDriverScenario(runtime, log) {
     return row?.closest(".tree-item-wrapper")?.parentElement?.getAttribute("data-parent-id") === "";
   }), "second pasted request to move back to the collection root");
 
+  // The header centre is a native drag region, which can swallow WebDriver clicks.
+  const outsideTarget = ".app-status-bar";
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
   await ui.pressEscape();
   await ui.waitHidden(".collection-context-menu", "request context menu");
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
-  await ui.click(".app-header", "outside request context menu");
+  await ui.pointerClick(outsideTarget, "outside request context menu");
   await ui.waitHidden(".collection-context-menu", "request context menu");
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
-  await ui.rightClick(".app-header", "outside request context menu");
+  await ui.pointerClick(outsideTarget, "outside request context menu", 2);
   await ui.waitHidden(".collection-context-menu", "request context menu");
 
-  await ui.rightClick(".tab-item", "tab context menu");
+  await ui.rightClick(".tabs-shell .tab-item.active", "tab context menu");
   await ui.waitVisible(".tab-context-menu", "tab context menu");
   await ui.pressEscape();
   await ui.waitHidden(".tab-context-menu", "tab context menu");
-  await ui.rightClick(".tab-item", "tab context menu");
+  await ui.rightClick(".tabs-shell .tab-item.active", "tab context menu");
   await ui.waitVisible(".tab-context-menu", "tab context menu");
-  await ui.click(".app-header", "outside tab context menu");
+  await ui.pointerClick(outsideTarget, "outside tab context menu");
   await ui.waitHidden(".tab-context-menu", "tab context menu");
-  await ui.rightClick(".tab-item", "tab context menu");
+  await ui.rightClick(".tabs-shell .tab-item.active", "tab context menu");
   await ui.waitVisible(".tab-context-menu", "tab context menu");
-  await ui.rightClick(".app-header", "outside tab context menu");
+  await ui.pointerClick(outsideTarget, "outside tab context menu", 2);
   await ui.waitHidden(".tab-context-menu", "tab context menu");
 
   await ui.rightClickElement(await ui.folderHeader("Desktop root folder"));
   await ui.pressEscape();
   await ui.waitHidden(".collection-context-menu", "folder context menu");
+  await ui.expandFolder("Desktop root folder");
   await ui.rightClickElement(await ui.requestRow("Desktop root request Copy"));
   await ui.menuButton("Delete request");
   await ui.click(".save-choice-modal .base-modal-confirm-danger", "Confirm request deletion");

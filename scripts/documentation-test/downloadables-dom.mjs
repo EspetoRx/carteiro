@@ -102,10 +102,12 @@ export function createDOMDownloadablesAdapter(runtime) {
     openCopy: name => card(name).getByRole("button", { name: "Open copy", exact: true }).click(),
     async resolveImportConflict() {
       const fields = page.locator(".import-rename-input");
-      for (const field of await fields.all()) {
+      const count = await fields.count();
+      for (let index = 0; index < count; index++) {
+        const field = fields.nth(index);
         await field.fill(`${await field.inputValue()} Test-${randomUUID().slice(0, 8)}`);
       }
-      if (await fields.count()) await page.locator('[role="dialog"]:has(.import-rename-input) .save-choice-primary').click();
+      if (count) await page.locator('[role="dialog"]:has(.import-rename-input) .save-choice-primary').click();
     },
     imported,
     async assertImported(name, parsed, before, after) {

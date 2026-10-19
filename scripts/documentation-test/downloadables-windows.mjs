@@ -70,15 +70,23 @@ export function createWindowsDownloadablesAdapter(runtime) {
     saveDownload: unsupportedDownload,
     openCopy: name => click(`.docs-download-card[data-download-file=${JSON.stringify(name)}] .docs-open-copy-button`),
     async resolveImportConflict() {
-      const fields = await elements(".import-rename-input");
       const currentValues = await execute(() =>
         [...document.querySelectorAll(".import-rename-input")].map(field => field.value));
+      const fields = await elements(".import-rename-input");
+      // The dialog may render between the two reads; the caller polls again.
+      if (fields.length !== currentValues.length) return;
       for (const [index, field] of fields.entries()) {
         const id = field[elementKey];
+        const text = `${currentValues[index]} Test-${randomUUID().slice(0, 8)}`;
         await command("POST", `/element/${id}/clear`, {});
-        await command("POST", `/element/${id}/value`, {
-          text: `${currentValues[index]} Test-${randomUUID().slice(0, 8)}`,
-        });
+        await command("POST", `/element/${id}/value`, { text });
+        // WebKitGTK may drop Shift on typed characters; restore the exact value.
+        await execute(({ index, text }) => {
+          const input = document.querySelectorAll(".import-rename-input")[index];
+          if (!input || input.value === text) return;
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, text);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }, { index, text });
       }
       if (fields.length) await click('[role="dialog"]:has(.import-rename-input) .save-choice-primary');
     },

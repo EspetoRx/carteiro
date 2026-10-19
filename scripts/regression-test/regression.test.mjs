@@ -34,6 +34,7 @@ for (const arg of process.argv.slice(2)) {
     options.settingsActions = value;
   } else if (key === "scenario") {
     options.scenario = value;
+    options.scenarioNames = value.split(",").map(name => name.trim());
   } else if (key === "downloadables-action") options.action = downloadablesAction(value);
   else options.words = selectSearchWords(value);
 }
@@ -94,14 +95,16 @@ const scenarios = {
   },
 };
 
-if (options.scenario && !scenarios[options.scenario]) {
-  throw new Error(`Unknown regression scenario: ${options.scenario}`);
+for (const name of options.scenarioNames ?? []) {
+  if (!scenarios[name]) throw new Error(`Unknown regression scenario: ${name}`);
 }
 
 const failures = await runRegressionSuite({
   targets: options.target === "both" ? ["web", "desktop"] : [options.target],
   runs: options.runs,
-  scenarios: options.scenario ? { [options.scenario]: scenarios[options.scenario] } : scenarios,
+  scenarios: options.scenario
+    ? Object.fromEntries(options.scenarioNames.map(name => [name, scenarios[name]]))
+    : scenarios,
   createRuntime: target => target === "web" ? createWeb() : createDesktop({ isolated: true }),
   finalScenarios: options.scenario ? {} : {
     collectionsVisual: exerciseCollectionVisualTests,

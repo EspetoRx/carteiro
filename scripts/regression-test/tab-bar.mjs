@@ -358,6 +358,15 @@ async function exerciseWebDriverTabBar(runtime, log) {
   await waitVisible(".tabs-shell .tab-title-input", "tab rename input");
   const renameInput = await element(".tabs-shell .tab-title-input");
   await command("POST", `/element/${renameInput[elementKey]}/value`, { text: "Desktop tab renamed" });
+  // WebKitGTK may drop Shift for the first key typed after a context menu.
+  if (await execute(() => document.querySelector(".tabs-shell .tab-title-input")?.value) !== "Desktop tab renamed") {
+    log("Rename text lost its first capital letter; restoring it through an input event");
+    await execute(text => {
+      const input = document.querySelector(".tabs-shell .tab-title-input");
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, text);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }, ["Desktop tab renamed"]);
+  }
   await command("POST", "/actions", {
     actions: [{ type: "key", id: "rename-tab", actions: [
       { type: "keyDown", value: "\uE007" }, { type: "keyUp", value: "\uE007" },
