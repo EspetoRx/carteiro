@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import type {
   Workspace,
   Folder,
@@ -19,6 +19,7 @@ import {
   PhPlus,
 } from "@phosphor-icons/vue";
 import { useI18n } from "../../i18n";
+import { useContextMenuDismissal } from "../../composables/common/useContextMenuDismissal";
 
 type SiblingEntry =
   | { kind: "folder"; folder: Folder }
@@ -124,14 +125,10 @@ function getOrderedSiblingEntries(): SiblingEntry[] {
   });
 }
 
-onMounted(() => {
-  document.addEventListener("click", closeContextMenu);
-  document.addEventListener("contextmenu", closeContextMenu, true);
-});
-
-onBeforeUnmount(() => {
-  document.removeEventListener("click", closeContextMenu);
-  document.removeEventListener("contextmenu", closeContextMenu, true);
+useContextMenuDismissal({
+  isOpen: () => contextMenu.value !== null,
+  close: closeContextMenu,
+  menuSelector: ".collection-context-menu",
 });
 </script>
 

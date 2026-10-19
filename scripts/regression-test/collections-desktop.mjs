@@ -144,6 +144,27 @@ function createWebDriverControls(runtime, log) {
     await rightClickElementWithLog(found, description);
   }
 
+  async function pressEscape() {
+    await traceStep(log, "Press Escape", () => command("POST", "/actions", {
+      actions: [{
+        type: "key",
+        id: "context-menu-dismissal",
+        actions: [
+          { type: "keyDown", value: "\uE00C" },
+          { type: "keyUp", value: "\uE00C" },
+        ],
+      }],
+    }));
+    await command("DELETE", "/actions");
+  }
+
+  async function waitHidden(selector, description = selector) {
+    await traceStep(log, `Wait for ${description} to close`, () =>
+      waitFor(() => execute(query => !document.querySelector(query), [selector]),
+        `${description} to close`),
+    );
+  }
+
   async function rightClickElement(found) {
     await command("POST", "/actions", {
       actions: [{
@@ -233,6 +254,8 @@ function createWebDriverControls(runtime, log) {
     type,
     select,
     rightClick,
+    pressEscape,
+    waitHidden,
     rightClickElement: rightClickElementWithLog,
     folderHeader,
     expandFolder,
@@ -262,7 +285,7 @@ function createWebDriverControls(runtime, log) {
 }
 
 function createMacControls(runtime, log) {
-  const { appleScript, clickButton, movePointer, clickPointer } = runtime;
+  const { appleScript, clickButton, movePointer, clickPointer, pressKey, windowRect } = runtime;
 
   async function clickAccessibleButton(candidates, description = candidates.join(" / ")) {
     return traceStep(log, `Click ${description}`, async () => {
@@ -371,9 +394,40 @@ function createMacControls(runtime, log) {
     });
   }
 
+  async function rightClickTab(text) {
+    await traceStep(log, `Open tab context menu for "${text}"`, async () => {
+      const bounds = await appleScript(`
+        set uiElements to entire contents of front window
+        set bestBounds to ""
+        set bestY to 999999
+        repeat with uiElement in uiElements
+          if role of uiElement is "AXStaticText" then
+            try
+              if (value of uiElement as text) is ${quote(text)} then
+                set itemPosition to position of uiElement
+                set itemSize to size of uiElement
+                if (item 2 of itemPosition) < bestY and (item 1 of itemSize) > 0 then
+                  set bestY to item 2 of itemPosition
+                  set bestBounds to (item 1 of itemPosition as text) & "," & (item 2 of itemPosition as text) & "," & (item 1 of itemSize as text) & "," & (item 2 of itemSize as text)
+                end if
+              end if
+            end try
+          end if
+        end repeat
+        return bestBounds
+      `);
+      const [x, y, width, height] = bounds.split(",").map(Number);
+      if (![x, y, width, height].every(Number.isFinite)) {
+        throw new Error(`Tab label bounds not found: ${text}`);
+      }
+      await movePointer(Math.round(x + width / 2), Math.round(y + height / 2));
+      await clickPointer(Math.round(x + width / 2), Math.round(y + height / 2), "right");
+    });
+  }
+
   async function fillAccessibleField(candidates, value) {
     await traceStep(log, `Enter "${value}" in dialog`, () => waitForAccessibility(async () => {
-      await appleScript(`
+      return (await appleScript(`
         set uiElements to entire contents of front window
         repeat with uiElement in uiElements
           if role of uiElement is "AXGroup" and subrole of uiElement is "AXApplicationDialog" then
@@ -390,9 +444,8 @@ function createMacControls(runtime, log) {
             end repeat
           end if
         end repeat
-        error "Desktop dialog text field not found: ${candidates.join(" / ")}"
-      `);
-      return true;
+        return "missing"
+      `)) === "filled";
     }, `enter desktop dialog text ${value}`));
   }
 
@@ -458,15 +511,42 @@ function createMacControls(runtime, log) {
     );
   }
 
+  async function pressEscape() {
+    await traceStep(log, "Press Escape", async () => {
+      await appleScript("set frontmost to true\ndelay 0.2");
+      await pressKey(53);
+    });
+  }
+
+  async function clickOutsideContextMenu(button = "left") {
+    await traceStep(log, `Click outside context menu with ${button} button`, async () => {
+      const window = await windowRect();
+      await clickPointer(
+        Math.round(window.x + window.width / 2),
+        Math.round(window.y + 22),
+        button,
+      );
+    });
+  }
+
+  async function waitNoButton(candidates) {
+    await waitForAccessibility(async () => !(await hasButton(candidates)),
+      `desktop context-menu button ${candidates.join(" / ")} to disappear`);
+  }
+
   return {
     click: clickAccessibleButton,
     clickText: clickAccessibleText,
     hoverText: hoverAccessibleText,
     rightClick: rightClickAccessibleText,
+    rightClickTab,
     fill: fillAccessibleField,
     waitText,
     waitButton,
     hasButton,
+    pressEscape,
+    clickOutsideContextMenu,
+    waitNoButton,
   };
 }
 
@@ -496,6 +576,8 @@ async function runWebDriverScenario(runtime, log) {
   const language = await ui.language();
   const localeIndex = localeIndexes[language] ?? 0;
   await importWorkspace(runtime, log);
+  const fixtureUrl = await findDownloadFile(workspaceFile);
+  const fixture = JSON.parse(await readFile(fixtureUrl, "utf8"));
   if (!(await ui.visible(".workspaces-panel"))) {
     await ui.click(".sidebar-icon-bar .icon-bar-top .icon-btn", "Collections sidebar icon");
   }
@@ -602,6 +684,43 @@ async function runWebDriverScenario(runtime, log) {
 
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
   await ui.menuButton("Move to folder");
+  const expectedFolderIds = [
+    ...fixture.folders.map(folder => folder.id),
+    await ui.evaluate(() => [...document.querySelectorAll(".folder-header")]
+      .find(header => header.querySelector(".folder-name")?.textContent.trim() === "Desktop root folder")
+      ?.closest(".tree-item-wrapper")?.getAttribute("data-entry-id")),
+    await ui.evaluate(() => [...document.querySelectorAll(".folder-header")]
+      .find(header => header.querySelector(".folder-name")?.textContent.trim() === "Desktop nested folder")
+      ?.closest(".tree-item-wrapper")?.getAttribute("data-entry-id")),
+  ];
+  const displayedFolderIds = await ui.evaluate(() =>
+    [...document.querySelectorAll(".collection-context-menu .folder-target-node")]
+      .map(node => node.getAttribute("data-folder-id")),
+  );
+  assert.equal(displayedFolderIds.length, expectedFolderIds.length);
+  assert.deepEqual([...displayedFolderIds].sort(), [...expectedFolderIds].sort());
+  const targetPresentation = await ui.evaluate(() => {
+    const menu = document.querySelector(".collection-context-menu");
+    const nested = document.querySelector(
+      '.folder-target-node[data-folder-id="folder-visual-nested"] .folder-target-option',
+    );
+    const parent = document.querySelector(
+      '.folder-target-node[data-folder-id="folder-visual-move-lab"] > .folder-target-option',
+    );
+    const style = getComputedStyle(menu);
+    return {
+      gap: style.rowGap,
+      padding: style.padding,
+      borderRadius: style.borderRadius,
+      nestedX: nested?.getBoundingClientRect().x,
+      parentX: parent?.getBoundingClientRect().x,
+    };
+  });
+  assert.deepEqual(
+    { gap: targetPresentation.gap, padding: targetPresentation.padding, borderRadius: targetPresentation.borderRadius },
+    { gap: "4px", padding: "8px", borderRadius: "8px" },
+  );
+  assert.ok(targetPresentation.nestedX > targetPresentation.parentX, "Nested destinations must be indented.");
   const nestedTreeParent = await ui.evaluate(() => {
     const node = document.querySelector(
       '.folder-target-node[data-folder-id="folder-visual-nested"]',
@@ -614,6 +733,42 @@ async function runWebDriverScenario(runtime, log) {
   await ui.menuButton("Move to folder");
   await ui.menuButton("Root");
 
+  await ui.rightClickElement(await ui.requestRow("Desktop root request Copy 2"));
+  await ui.menuButton("Move to folder");
+  const disabledCurrentFolder = await ui.evaluate(() =>
+    [...document.querySelectorAll(".folder-target-node")]
+      .find(node => node.querySelector(".folder-target-name")?.textContent.trim() === "Desktop nested folder")
+      ?.querySelector("button")?.disabled,
+  );
+  assert.equal(disabledCurrentFolder, true, "Current folder remains visible but is not selectable.");
+  await ui.menuButton("Root");
+
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.pressEscape();
+  await ui.waitHidden(".collection-context-menu", "request context menu");
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.click(".app-header", "outside request context menu");
+  await ui.waitHidden(".collection-context-menu", "request context menu");
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.rightClick(".app-header", "outside request context menu");
+  await ui.waitHidden(".collection-context-menu", "request context menu");
+
+  await ui.rightClick(".tab-item", "tab context menu");
+  await ui.waitVisible(".tab-context-menu", "tab context menu");
+  await ui.pressEscape();
+  await ui.waitHidden(".tab-context-menu", "tab context menu");
+  await ui.rightClick(".tab-item", "tab context menu");
+  await ui.waitVisible(".tab-context-menu", "tab context menu");
+  await ui.click(".app-header", "outside tab context menu");
+  await ui.waitHidden(".tab-context-menu", "tab context menu");
+  await ui.rightClick(".tab-item", "tab context menu");
+  await ui.waitVisible(".tab-context-menu", "tab context menu");
+  await ui.rightClick(".app-header", "outside tab context menu");
+  await ui.waitHidden(".tab-context-menu", "tab context menu");
+
+  await ui.rightClickElement(await ui.folderHeader("Desktop root folder"));
+  await ui.pressEscape();
+  await ui.waitHidden(".collection-context-menu", "folder context menu");
   await ui.rightClickElement(await ui.requestRow("Desktop root request Copy"));
   await ui.menuButton("Delete request");
   await ui.click(".save-choice-modal .base-modal-confirm-danger", "Confirm request deletion");
@@ -626,6 +781,8 @@ async function runWebDriverScenario(runtime, log) {
 async function runMacScenario(runtime, log) {
   const ui = createMacControls(runtime, log);
   await importWorkspace(runtime, log);
+  const fixtureUrl = await findDownloadFile(workspaceFile);
+  const fixture = JSON.parse(await readFile(fixtureUrl, "utf8"));
   if (await ui.hasButton(["Show Sidebar"])) {
     await ui.click(labels.workspaces, "Collections sidebar icon");
   }
@@ -690,8 +847,8 @@ async function runMacScenario(runtime, log) {
   await ui.rightClick("Desktop root request");
   await ui.click(["Move to..."]);
   await ui.click(["After"]);
-  await ui.waitButton(["Root - GET echo with query params"], "after target");
-  await ui.click(["Root - GET echo with query params"]);
+  await ui.waitButton(["Desktop root request Copy 2"], "after target");
+  await ui.click(["Desktop root request Copy 2"]);
 
   await ui.rightClick("Desktop nested request");
   await ui.click(["Move to folder"]);
@@ -699,9 +856,31 @@ async function runMacScenario(runtime, log) {
   await ui.click(["Root"]);
   await ui.rightClick("Desktop root request Copy 2");
   await ui.click(["Move to folder"]);
-  await ui.waitButton(["Desktop nested folder"], "move request to nested folder");
+  for (const folder of [
+    ...fixture.folders.map(item => item.name),
+    "Desktop root folder",
+    "Desktop nested folder",
+  ]) {
+    await ui.waitButton([folder], `move-to-folder destination ${folder}`);
+  }
   await ui.click(["Desktop nested folder"]);
   await ui.waitText("Desktop root request Copy 2");
+
+  await ui.rightClick("Desktop root request");
+  await ui.waitButton(["Delete request"], "request context menu");
+  await ui.pressEscape();
+  await ui.waitNoButton(["Delete request"]);
+  await ui.rightClick("Desktop root request");
+  await ui.clickOutsideContextMenu("left");
+  await ui.waitNoButton(["Delete request"]);
+  await ui.rightClick("Desktop root request");
+  await ui.clickOutsideContextMenu("right");
+  await ui.waitNoButton(["Delete request"]);
+
+  await ui.rightClickTab("Desktop root request");
+  await ui.waitButton(["Close tab"], "tab context menu");
+  await ui.pressEscape();
+  await ui.waitNoButton(["Close tab"]);
 
   await ui.rightClick("Desktop root request");
   await ui.click(["Delete request"]);

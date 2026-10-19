@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import type { Entry, FileRow, GitFilesEmit, GitFilesProps } from "../../../types/git/files";
 import { useGitFileActions } from "./useGitFileActions";
 import { useGitFileTree } from "./useGitFileTree";
+import { useContextMenuDismissal } from "../../common/useContextMenuDismissal";
 
 export function useGitFiles(props: GitFilesProps, emit: GitFilesEmit) {
   const entries = ref<Entry[]>([]);
@@ -10,6 +11,13 @@ export function useGitFiles(props: GitFilesProps, emit: GitFilesEmit) {
 
   const expandedPaths = ref(new Set<string>());
   const contextMenuPath = ref("");
+  useContextMenuDismissal({
+    isOpen: () => Boolean(contextMenuPath.value),
+    close: () => {
+      contextMenuPath.value = "";
+    },
+    menuSelector: ".git-files-context-menu",
+  });
   const error = ref("");
   const loading = ref(false);
   const initializedExpansion = ref(false);
@@ -131,7 +139,6 @@ export function useGitFiles(props: GitFilesProps, emit: GitFilesEmit) {
     if (target.closest(".git-files-context")) {
       return;
     }
-    contextMenuPath.value = "";
     if (!target.closest(".git-files-entry")) {
       selectedPath.value = "";
     }

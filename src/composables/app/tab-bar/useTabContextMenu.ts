@@ -1,7 +1,8 @@
-import { computed, ref, reactive, onMounted, onBeforeUnmount } from "vue";
+import { computed, ref, reactive } from "vue";
 import type { Tab } from "../../../types/app/tab";
 import type { TabBarProps, TabBarEmits } from "../../../types/app/tabBar";
 import { isRenameProtected } from "../../../utils/app/tab-bar/tabPresentation";
+import { useContextMenuDismissal } from "../../common/useContextMenuDismissal";
 
 export function useTabContextMenu(
   props: TabBarProps,
@@ -144,13 +145,10 @@ export function useTabContextMenu(
     emit("move-tab", contextMenu.value.tabId, targetId, position);
     closeContextMenu();
   }
-  onMounted(() => {
-    document.addEventListener("click", closeContextMenu);
-    document.addEventListener("contextmenu", closeContextMenu, true);
-  });
-  onBeforeUnmount(() => {
-    document.removeEventListener("click", closeContextMenu);
-    document.removeEventListener("contextmenu", closeContextMenu, true);
+  useContextMenuDismissal({
+    isOpen: () => Boolean(contextMenu.value.tabId),
+    close: closeContextMenu,
+    menuSelector: ".tab-context-menu",
   });
 
   return reactive({

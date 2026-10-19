@@ -90,6 +90,17 @@ export async function createMacDesktop(binary) {
     `);
   }
 
+  async function pressKey(keyCode) {
+    await jxa(`
+      ObjC.import("CoreGraphics");
+      const down = $.CGEventCreateKeyboardEvent(null, ${keyCode}, true);
+      const up = $.CGEventCreateKeyboardEvent(null, ${keyCode}, false);
+      $.CGEventPost(0, down);
+      $.CGEventPost(0, up);
+      "pressed";
+    `);
+  }
+
   async function dragPointer(startX, startY, endX, endY) {
     await jxa(`
       ObjC.import("CoreGraphics");
@@ -332,6 +343,7 @@ export async function createMacDesktop(binary) {
       clickButton,
       movePointer,
       clickPointer,
+      pressKey,
       dragPointer,
       async click(name) {
         if (name === "menu") {

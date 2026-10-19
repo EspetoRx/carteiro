@@ -12,6 +12,45 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     return false;
   }
 
+  async function exerciseContextMenuDismissal() {
+    const request = "Root - GET echo with query params";
+    const outsidePoint = { x: 1200, y: 1000 };
+
+    await openRequestContextMenu(request);
+    await page.keyboard.press("Escape");
+    await contextMenu.waitFor({ state: "detached" });
+
+    await openRequestContextMenu(request);
+    await page.mouse.click(outsidePoint.x, outsidePoint.y);
+    await contextMenu.waitFor({ state: "detached" });
+
+    await openRequestContextMenu(request);
+    await page.mouse.click(outsidePoint.x, outsidePoint.y, { button: "right" });
+    await contextMenu.waitFor({ state: "detached" });
+
+    await openFolderContextMenu("Regression root folder");
+    await page.keyboard.press("Escape");
+    await contextMenu.waitFor({ state: "detached" });
+
+    const tabContextMenu = page.locator(".tab-context-menu");
+    const tab = page.locator(".tab-item").first();
+    await tab.click({ button: "right" });
+    await tabContextMenu.waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await tabContextMenu.waitFor({ state: "detached" });
+
+    await tab.click({ button: "right" });
+    await tabContextMenu.waitFor({ state: "visible" });
+    await page.mouse.click(outsidePoint.x, outsidePoint.y);
+    await tabContextMenu.waitFor({ state: "detached" });
+
+    await tab.click({ button: "right" });
+    await tabContextMenu.waitFor({ state: "visible" });
+    await page.mouse.click(outsidePoint.x, outsidePoint.y, { button: "right" });
+    await tabContextMenu.waitFor({ state: "detached" });
+    log("PASS collection and tab context menus close on Escape and outside left/right clicks");
+  }
+
   const { page } = runtime;
   const applicationErrors = [];
   const onPageError = error => applicationErrors.push(error.message);
@@ -25,6 +64,7 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     has: page.locator(".req-name").getByText(name, { exact: true }),
   });
   const contextMenu = page.locator(".collection-context-menu");
+  let expectedFolderIds = [];
   const locales = {
     en: {
       rootFolder: "New root folder",
@@ -242,8 +282,30 @@ export async function exerciseCollectionVisualTests(runtime, log) {
   }
 
   async function moveRequestToFolder(name, destination) {
+    const sourceFolderId = await locationOf(name);
     await openRequestContextMenu(name);
     await clickMenuItem("Move to folder");
+    const targetNodes = contextMenu.locator(".folder-target-node");
+    const displayedFolderIds = await targetNodes.evaluateAll(nodes =>
+      nodes.map(node => node.getAttribute("data-folder-id")),
+    );
+    assert.equal(
+      displayedFolderIds.length,
+      expectedFolderIds.length,
+      "Move-to-folder must show every folder, including descendants of the current folder.",
+    );
+    assert.deepEqual(
+      [...displayedFolderIds].sort(),
+      [...expectedFolderIds].sort(),
+      "Move-to-folder must show each destination exactly once.",
+    );
+    if (sourceFolderId) {
+      assert.equal(
+        await contextMenu.locator(`.folder-target-node[data-folder-id="${sourceFolderId}"] button`).isDisabled(),
+        true,
+        "The request's current folder should remain in the tree but cannot be selected.",
+      );
+    }
     const nestedTarget = contextMenu.locator(
       '.folder-target-node[data-folder-id="folder-visual-delete-nested"]',
     );
@@ -253,6 +315,19 @@ export async function exerciseCollectionVisualTests(runtime, log) {
       "folder-visual-move-lab",
       "Move-to-folder destinations must render nested folders as a tree.",
     );
+    const nestedButton = nestedTarget.locator(".folder-target-option");
+    const parentButton = contextMenu.locator(
+      '.folder-target-node[data-folder-id="folder-visual-move-lab"] > .folder-target-option',
+    );
+    const nestedBounds = await nestedButton.boundingBox();
+    const parentBounds = await parentButton.boundingBox();
+    assert.ok(nestedBounds && parentBounds, "Folder destination buttons must be visible.");
+    assert.ok(nestedBounds.x > parentBounds.x, "Nested folder destinations must be indented under their parent.");
+    const menuStyle = await contextMenu.evaluate(element => {
+      const style = getComputedStyle(element);
+      return { gap: style.rowGap, padding: style.padding, borderRadius: style.borderRadius };
+    });
+    assert.deepEqual(menuStyle, { gap: "4px", padding: "8px", borderRadius: "8px" });
     await contextMenu.getByRole("button", { name: destination, exact: true }).click();
   }
 
@@ -311,6 +386,11 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     assert.equal(await locationOf("Regression root request"), null);
     assert.equal(await locationOf("Regression request in root folder"), await folderIdOf("Regression root folder"));
     assert.equal(await locationOf("Regression nested MQTT request"), await folderIdOf("Regression nested folder"));
+    expectedFolderIds = [
+      ...fixture.folders.map(folder => folder.id),
+      await folderIdOf("Regression root folder"),
+      await folderIdOf("Regression nested folder"),
+    ];
 
     const rootFolderList = page.locator(".draggable-list");
     const rootFolderSource = rootFolderList.locator('[data-entry-id="folder-visual-realtime"]');
@@ -391,6 +471,8 @@ export async function exerciseCollectionVisualTests(runtime, log) {
     await waitFor(async () => (await locationOf("PATCH - Nested reorder target")) === "folder-visual-nested", "move request to nested folder");
     await moveRequestToFolder("PATCH - Nested reorder target", "Root");
     await waitFor(async () => (await locationOf("PATCH - Nested reorder target")) === null, "move request back to root");
+
+    await exerciseContextMenuDismissal();
 
     await expandFolder("02 - Move & reorder lab");
     await expandFolder("Delete me - nested folder");

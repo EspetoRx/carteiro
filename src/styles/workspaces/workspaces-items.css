@@ -132,19 +132,21 @@
 .context-menu-submenu {
   display: flex;
   flex-direction: column;
-  padding-left: 12px;
+  gap: 2px;
+  margin: 2px 0 4px 10px;
+  padding-left: 10px;
   border-left: 1px solid rgba(255, 255, 255, 0.08);
-  margin-left: 8px;
-  margin-top: 2px;
   max-height: 220px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-right: 4px;
+  padding-right: 2px;
 }
 
 .submenu-item {
-  padding-left: 8px;
-  font-size: 11px;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  transition: background-color 0.15s ease;
 }
 
 .collection-context-menu {
@@ -152,7 +154,7 @@
   z-index: 9999;
   display: flex;
   flex-direction: column;
-  min-width: 170px;
+  min-width: 180px;
   max-height: calc(100vh - 16px);
   background: #1f1f1f;
   border: 1px solid #3a3a3a;
@@ -160,16 +162,31 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   overflow-y: auto;
   overflow-x: hidden;
+  gap: 4px;
+  padding: 8px;
+  box-sizing: border-box;
 }
 
 .context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: 6px;
   background: transparent;
   color: #e7e7e7;
   border: none;
   text-align: left;
-  padding: 8px 12px;
+  padding: 8px 10px;
   font-size: 12px;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.context-menu-item:disabled {
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.65;
 }
 
 .context-menu-item:hover {
@@ -196,20 +213,60 @@
 .folder-target-tree {
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  max-height: 240px;
+  overflow: auto;
 }
 
 .folder-target-tree :deep(.folder-target-children) {
-  margin-left: 10px;
-  padding-left: 8px;
+  margin: 2px 0 4px 10px;
+  padding-left: 10px;
   border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .folder-target-tree :deep(.folder-target-option) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   box-sizing: border-box;
+  min-height: 30px;
+  border: none;
+  background: transparent;
+  color: #e7e7e7;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.folder-target-tree :deep(.folder-target-option:hover:not(:disabled)) {
+  background: #2b2b2b;
+}
+
+.folder-target-tree :deep(.folder-target-option:disabled) {
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.65;
+}
+
+.folder-target-tree :deep(.context-menu-label) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-target-tree :deep(.context-menu-icon) {
+  flex-shrink: 0;
 }
 
 .folder-target-tree :deep(.folder-target-name) {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

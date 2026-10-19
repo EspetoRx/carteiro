@@ -1,10 +1,11 @@
 <!-- src/components/workspaces/WorkspaceItem.vue -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import type { SavedRequest, Workspace } from "../../types/workspaces/workspace";
 import { getCollectionColor } from "../../utils/workspaces/collectionColors";
 import WorkspaceFolderTarget from "./WorkspaceFolderTarget.vue";
 import { useI18n } from "../../i18n";
+import { useContextMenuDismissal } from "../../composables/common/useContextMenuDismissal";
 import {
   PhArrowElbowRightDown,
   PhArrowElbowRightUp,
@@ -117,14 +118,10 @@ function handleReorder(targetId: string, position: "before" | "after") {
   closeContextMenu();
 }
 
-onMounted(() => {
-  document.addEventListener("click", closeContextMenu);
-  document.addEventListener("contextmenu", closeContextMenu, true);
-});
-
-onBeforeUnmount(() => {
-  document.removeEventListener("click", closeContextMenu);
-  document.removeEventListener("contextmenu", closeContextMenu, true);
+useContextMenuDismissal({
+  isOpen: () => contextMenu.value !== null,
+  close: closeContextMenu,
+  menuSelector: ".collection-context-menu",
 });
 </script>
 
@@ -347,7 +344,7 @@ onBeforeUnmount(() => {
           <WorkspaceFolderTarget
             :folders="workspace.folders"
             :parent-id="null"
-            :excluded-folder-id="request.folderId"
+            :current-folder-id="request.folderId"
             @select="handleMoveToFolder"
           />
         </div>

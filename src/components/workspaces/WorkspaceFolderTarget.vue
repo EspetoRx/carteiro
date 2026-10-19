@@ -8,7 +8,7 @@ defineOptions({ name: "WorkspaceFolderTarget" });
 const props = defineProps<{
   folders: Folder[];
   parentId: string | null;
-  excludedFolderId: string | null;
+  currentFolderId: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -18,8 +18,10 @@ const emit = defineEmits<{
 const childFolders = computed(() =>
   props.folders.filter((folder) =>
     (folder.parentId === props.parentId ||
-      (props.parentId === null && folder.parentId === undefined)) &&
-    folder.id !== props.excludedFolderId
+      (props.parentId === null && folder.parentId === undefined))
+  ).sort((left, right) =>
+    (left.order ?? Number.MAX_SAFE_INTEGER) -
+    (right.order ?? Number.MAX_SAFE_INTEGER),
   ),
 );
 </script>
@@ -36,6 +38,8 @@ const childFolders = computed(() =>
     <button
       class="context-menu-item submenu-item folder-target-option"
       :title="folder.name"
+      :disabled="folder.id === currentFolderId"
+      :aria-current="folder.id === currentFolderId ? 'true' : undefined"
       @click="emit('select', folder.id)"
     >
       <span class="context-menu-label">
@@ -46,14 +50,14 @@ const childFolders = computed(() =>
       </span>
     </button>
     <div
-      v-if="folders.some((child) => child.parentId === folder.id && child.id !== excludedFolderId)"
+      v-if="folders.some((child) => child.parentId === folder.id)"
       class="folder-target-children"
       role="group"
     >
       <WorkspaceFolderTarget
         :folders="folders"
         :parent-id="folder.id"
-        :excluded-folder-id="excludedFolderId"
+        :current-folder-id="currentFolderId"
         @select="emit('select', $event)"
       />
     </div>

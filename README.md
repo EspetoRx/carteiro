@@ -598,9 +598,10 @@ O fluxo visual de coleções e requisições é executado por último no alvo we
 `pnpm test:desktop:collections` inicia uma instância desktop isolada e verifica
 pela interface visual os ícones da LeftSidebar, a criação de pastas e
 requisições na raiz e em pastas aninhadas, além dos itens dos menus de contexto
-de pastas e requisições. Também valida os títulos contextuais dos modais e a
-árvore de destinos de "Move to folder" nos cenários WebDriver. Ele roda de forma
-independente da regressão combinada e imprime cada ação executada no console.
+de pastas, requisições e abas. Também valida os títulos contextuais dos modais,
+a árvore completa de destinos de "Move to folder" e o fechamento dos menus por
+Escape e clique externo esquerdo/direito. Ele roda de forma independente da
+regressão combinada e imprime cada ação executada no console.
 `pnpm test:collections:drag-drop` roda separadamente o teste visual que arrasta
 uma pasta e uma requisição para alterar suas posições na árvore de Coleção; use
 `--target=web` ou `--target=desktop` para selecionar o alvo.
@@ -793,7 +794,7 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:documentation` | Abas, tópicos, pesquisa e Downloadables; `--target`, `--topics=N`, `--search-for-words=N\|lista`, `--downloadables-action` |
 | `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
 | `pnpm test:settings` | Configurações: seis seções e 41 ações; `--target`, `--settings-actions=all\|random\|N\|id,id` |
-| `pnpm test:regression` | About + Documentação/Downloadables + Configurações e cenários aleatórios de Collections/drag-and-drop; valida Quit e controles/arraste da janela desktop; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `pnpm test:regression` | About + Documentação/Downloadables + Configurações e cenários aleatórios de Collections/drag-and-drop; valida árvore e fechamento dos menus de contexto na web/desktop, Quit e controles/arraste da janela desktop; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
 | `pnpm test:desktop:collections` | Teste visual independente na aplicação desktop: LeftSidebar, criação e menus de contexto |
 | `pnpm test:collections:drag-drop` | Teste visual independente de reordenação por arraste de pastas e requisições; `--target=web\|desktop\|both` |
 | `pnpm test:desktop:collections:drag-drop` | Teste de reordenação por arraste de pastas e requisições na aplicação desktop |
