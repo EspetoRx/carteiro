@@ -609,12 +609,24 @@ uma pasta e uma requisição para alterar suas posições na árvore de Coleçã
 aplicação desktop.
 `pnpm test:responsive:selectors` mede visualmente os seletores de workspace e
 environment no header e na status bar em viewports de telefone (390×844),
-tablet (768×1000), notebook (1366×768) e monitor grande (1600×900), tanto na
-web quanto na aplicação desktop. No desktop, o tamanho é limitado à área útil
+janela compacta (640×600), tablet (768×1000), limites do modo compacto
+(1180×768 e 1181×768), notebook (1366×768) e monitor grande (1600×900), tanto na
+web quanto na aplicação desktop. Também percorre cada largura entre 761 e 781 px
+e as bordas de 760/782 px e 960/961 px para detectar regressões nos menus.
+No desktop, o tamanho é limitado à área útil
 do monitor disponível. Nomes longos verificam truncamento, limites de largura
 e ausência de overflow. Use `--target=web` ou `--target=desktop` para executar
 um único alvo; `pnpm test:desktop:responsive:selectors` executa apenas o
 desktop. O adaptador seleciona automaticamente macOS, Windows ou Linux.
+`pnpm test:desktop:window-control-visibility` executa esse mesmo cenário visual
+em uma instância desktop isolada, imprimindo cada ação no console. No Windows
+e Linux, também verifica se minimizar, maximizar e fechar estão dentro do
+cabeçalho e sem elementos cobrindo seus pontos de clique, incluindo a janela
+mínima de 320×480. O teste verifica visibilidade sem clicar nesses controles.
+Valida todos os botões do header na mesma linha, sem sobreposição ou overflow,
+e reprova aumentos de altura causados por quebra de linha. No Windows/Linux,
+os menus usam apenas ícones até 960 px; acima disso, exibem também os textos.
+Os pré-requisitos desktop são os mesmos do teste About.
 O comando legado `pnpm test:regression:collections` continua disponível como alias.
 No destino desktop, depois de todos os cenários, a regressão sorteia entre clicar
 em **Sair do Carteiro** e usar `Cmd+Q` no macOS ou `Ctrl+Q` no Windows/Linux,
@@ -798,8 +810,9 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:desktop:collections` | Teste visual independente na aplicação desktop: LeftSidebar, criação e menus de contexto |
 | `pnpm test:collections:drag-drop` | Teste visual independente de reordenação por arraste de pastas e requisições; `--target=web\|desktop\|both` |
 | `pnpm test:desktop:collections:drag-drop` | Teste de reordenação por arraste de pastas e requisições na aplicação desktop |
-| `pnpm test:responsive:selectors` | Layout dos seletores de workspace/environment em quatro tamanhos, na web e desktop; `--target=web\|desktop\|both` |
+| `pnpm test:responsive:selectors` | Layout dos seletores e botões do header, incluindo varredura de 761–781 px e limites responsivos, na web e desktop; `--target=web\|desktop\|both` |
 | `pnpm test:desktop:responsive:selectors` | Layout responsivo dos seletores somente na aplicação desktop |
+| `pnpm test:desktop:window-control-visibility` | Teste visual desktop com nomes longos e log de ações; no Windows/Linux verifica os três controles visíveis e desobstruídos, inclusive em 320×480 |
 | `pnpm test:regression:collections` | Alias legado do teste visual desktop de collections |
 | `node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs` | Testes separados por controle, efeitos no transporte, persistência, fixtures públicas e seleção aleatória/reprodução dos cenários |
 | `node --test scripts/app-test/tab-bar.test.mjs` | Apresentação e interações da barra de abas no Chromium |

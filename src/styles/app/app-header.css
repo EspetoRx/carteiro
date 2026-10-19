@@ -505,29 +505,34 @@ html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :f
   color: white;
 }
 
+.app-header.platform-windows .header-right,
 .app-header.platform-linux .header-right {
   flex: 0 1 auto;
   min-width: 0;
 }
 
+.app-header.platform-windows .header-right > .workspace-selector-menu,
 .app-header.platform-linux .header-right > .workspace-selector-menu {
   flex: 0 1 auto;
   min-width: 0;
   max-width: clamp(112px, 18vw, 240px);
 }
 
+.app-header.platform-windows .workspace-selector-menu .real-action-button,
 .app-header.platform-linux .workspace-selector-menu .real-action-button {
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
 }
 
+.app-header.platform-windows .workspace-selector-menu .linha-alinhada-2,
 .app-header.platform-linux .workspace-selector-menu .linha-alinhada-2 {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
 }
 
+.app-header.platform-windows .workspace-selector-menu .ws-name,
 .app-header.platform-linux .workspace-selector-menu .ws-name {
   display: block;
   min-width: 0;
@@ -536,15 +541,45 @@ html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :f
   white-space: nowrap;
 }
 
+.app-header.platform-windows .workspace-selector-menu .ws-icon,
+.app-header.platform-windows .workspace-selector-menu .ws-chevron,
 .app-header.platform-linux .workspace-selector-menu .ws-icon,
 .app-header.platform-linux .workspace-selector-menu .ws-chevron {
   flex: 0 0 auto;
 }
 
+.app-header.platform-windows .window-controls,
 .app-header.platform-linux .window-controls {
   z-index: 1;
   flex: 0 0 auto;
   margin-left: 8px;
+}
+
+.app-header.platform-windows .window-control,
+.app-header.platform-linux .window-control {
+  flex: 0 0 auto;
+}
+
+.app-header.platform-windows .header-left,
+.app-header.platform-linux .header-left {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.app-header.platform-windows .app-brand-menu,
+.app-header.platform-linux .app-brand-menu {
+  flex: 0 0 auto;
+}
+
+.app-header.platform-windows .app-menu-bar,
+.app-header.platform-linux .app-menu-bar {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.app-header.platform-windows .icon-menu-btn,
+.app-header.platform-linux .icon-menu-btn {
+  white-space: nowrap;
 }
 
 .app-header.platform-macos .window-controls {
@@ -672,9 +707,20 @@ html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :f
     display: none;
   }
 
+  .app-header.platform-windows .workspace-selector-menu .ws-name,
+  .app-header.platform-windows .workspace-selector-menu .ws-chevron,
+  .app-header.platform-linux .workspace-selector-menu .ws-name,
+  .app-header.platform-linux .workspace-selector-menu .ws-chevron,
   .app-header.platform-macos .workspace-selector-menu .ws-name,
   .app-header.platform-macos .workspace-selector-menu .ws-chevron {
     display: none;
+  }
+
+  .app-header.platform-windows .header-right,
+  .app-header.platform-linux .header-right,
+  .app-header.platform-windows .header-right > .workspace-selector-menu,
+  .app-header.platform-linux .header-right > .workspace-selector-menu {
+    flex: 0 0 auto;
   }
 
   .app-header .workspace-selector-menu .linha-alinhada-2 {
@@ -720,6 +766,16 @@ html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :f
   .app-header .icon-menu-btn svg {
     width: 17px;
     height: 17px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 960px) {
+  .app-header.platform-windows .icon-menu-btn,
+  .app-header.platform-linux .icon-menu-btn {
+    width: 32px;
+    padding: 4px;
+    font-size: 0;
+    gap: 0;
   }
 }
 
@@ -771,6 +827,29 @@ html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :f
   .app-header.platform-linux .window-control {
     width: 24px;
     height: 26px;
+  }
+
+  .app-header.platform-windows .titlebar-drag-region,
+  .app-header.platform-linux .titlebar-drag-region {
+    min-width: 0;
+  }
+
+  .app-header.platform-windows .workspace-selector-menu .real-action-button,
+  .app-header.platform-linux .workspace-selector-menu .real-action-button {
+    width: 24px;
+    padding: 2px;
+  }
+
+  .app-header.platform-windows .icon-menu-btn,
+  .app-header.platform-linux .icon-menu-btn {
+    box-sizing: border-box;
+    width: 22px;
+    padding: 2px;
+  }
+
+  .app-header.platform-windows .window-controls,
+  .app-header.platform-linux .window-controls {
+    margin-left: 0;
   }
 }
 

@@ -14,7 +14,7 @@ if (args.filter(argument => argument.startsWith("--target=")).length > 1) {
 }
 
 for (const currentTarget of target === "both" ? ["web", "desktop"] : [target]) {
-  console.log(`\n[${currentTarget}] Starting responsive workspace/environment selectors test`);
+  console.log(`\n[${currentTarget}] Starting responsive selectors and window-control visibility test`);
   const runtime = await (currentTarget === "web" ? createWeb() : createDesktop({ isolated: true }));
   try {
     await exerciseResponsiveSelectors(runtime, message => console.log(`[${currentTarget}] ${message}`));

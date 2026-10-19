@@ -21,6 +21,7 @@
     "test:desktop:collections:drag-drop": "node scripts/regression-test/collections-drag-drop.test.mjs --target=desktop",
     "test:responsive:selectors": "node scripts/responsive-test/selectors-visual.test.mjs",
     "test:desktop:responsive:selectors": "node scripts/responsive-test/selectors-visual.test.mjs --target=desktop",
+    "test:desktop:window-control-visibility": "node scripts/responsive-test/selectors-visual.test.mjs --target=desktop",
     "test:downloadables": "node scripts/documentation-test/downloadables-menu.test.mjs"
   },
   "dependencies": {
