@@ -1,87 +1,72 @@
 param(
-  [Parameter(Mandatory = $true)][ValidateRange(0, 10)][int]$ItemIndex
+  [Parameter(Mandatory = $true)][ValidateRange(1, 2147483647)][int]$ApplicationPid,
+  [Parameter(Mandatory = $true)][string]$MenuName,
+  [Parameter(Mandatory = $true)][ValidateRange(0, 3)][int]$ItemIndex
 )
 
 $ErrorActionPreference = "Stop"
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type @'
 using System;
+using System.Text;
 using System.Runtime.InteropServices;
 
 public static class RequestsMenuWindow {
   [DllImport("user32.dll")]
-  public static extern IntPtr GetForegroundWindow();
+  public static extern IntPtr GetMenu(IntPtr window);
+  [DllImport("user32.dll")]
+  public static extern IntPtr GetSubMenu(IntPtr menu, int index);
+  [DllImport("user32.dll")]
+  public static extern int GetMenuItemCount(IntPtr menu);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+  public static extern int GetMenuString(IntPtr menu, uint index, StringBuilder text, int capacity, uint flags);
+  [DllImport("user32.dll")]
+  public static extern uint GetMenuState(IntPtr menu, uint index, uint flags);
+  [DllImport("user32.dll")]
+  public static extern uint GetMenuItemID(IntPtr menu, int index);
+  [DllImport("user32.dll", SetLastError = true)]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  public static extern bool PostMessage(IntPtr window, uint message, UIntPtr wParam, IntPtr lParam);
 }
 '@
 
-$windowHandle = [RequestsMenuWindow]::GetForegroundWindow()
+$windowHandle = (Get-Process -Id $ApplicationPid).MainWindowHandle
 if ($windowHandle -eq [IntPtr]::Zero) {
-  throw "No foreground application window is available for the native Requests menu."
+  throw "No native application window for PID $ApplicationPid."
 }
 
-$window = [System.Windows.Automation.AutomationElement]::FromHandle($windowHandle)
-$menuBarCondition = [System.Windows.Automation.PropertyCondition]::new(
-  [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-  [System.Windows.Automation.ControlType]::MenuBar
-)
-$menuItemCondition = [System.Windows.Automation.PropertyCondition]::new(
-  [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-  [System.Windows.Automation.ControlType]::MenuItem
-)
-$menuCondition = [System.Windows.Automation.PropertyCondition]::new(
-  [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-  [System.Windows.Automation.ControlType]::Menu
-)
-$menuBar = $window.FindFirst(
-  [System.Windows.Automation.TreeScope]::Descendants,
-  $menuBarCondition
-)
-if ($null -eq $menuBar) {
-  throw "The foreground Carteiro window has no accessible native menu bar."
+$menuBar = [RequestsMenuWindow]::GetMenu($windowHandle)
+if ($menuBar -eq [IntPtr]::Zero) {
+  throw "The Carteiro window for PID $ApplicationPid has no native menu."
 }
 
-$requestsNames = @("Requests", "Requisições", "Solicitudes", "Requêtes", "リクエスト", "请求")
-$topLevelItems = $menuBar.FindAll(
-  [System.Windows.Automation.TreeScope]::Children,
-  $menuItemCondition
-)
-$requestsMenu = $null
-foreach ($item in $topLevelItems) {
-  $name = $item.Current.Name -replace "&", ""
-  if ($requestsNames -contains $name) {
-    $requestsMenu = $item
+$requestsMenu = [IntPtr]::Zero
+for ($index = 0; $index -lt [RequestsMenuWindow]::GetMenuItemCount($menuBar); $index++) {
+  $name = [Text.StringBuilder]::new(256)
+  [void][RequestsMenuWindow]::GetMenuString($menuBar, $index, $name, $name.Capacity, 0x0400)
+  if ($name.ToString().Replace("&", "") -eq $MenuName) {
+    $requestsMenu = [RequestsMenuWindow]::GetSubMenu($menuBar, $index)
     break
   }
 }
-if ($null -eq $requestsMenu) {
-  throw "The native Requests menu was not found in the foreground Carteiro window."
+if ($requestsMenu -eq [IntPtr]::Zero) {
+  throw "The native Requests menu '$MenuName' was not found for PID $ApplicationPid."
 }
 
-try {
-  $requestsMenu.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
-} catch {
-  $requestsMenu.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$itemCount = [RequestsMenuWindow]::GetMenuItemCount($requestsMenu)
+if ($itemCount -ne 13) {
+  throw "The native Requests menu exposes $itemCount entries; expected 11 actions and 2 separators."
 }
 
-Start-Sleep -Milliseconds 100
-$root = [System.Windows.Automation.AutomationElement]::RootElement
-$menus = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $menuCondition)
-$popup = $null
-foreach ($menu in $menus) {
-  $items = $menu.FindAll([System.Windows.Automation.TreeScope]::Children, $menuItemCondition)
-  if ($items.Count -ge 11) {
-    $popup = $menu
-    break
-  }
+$state = [RequestsMenuWindow]::GetMenuState($requestsMenu, $ItemIndex, 0x0400)
+if ($state -eq [uint32]::MaxValue -or ($state -band 0x0803) -ne 0) {
+  throw "Native Requests menu item $ItemIndex is missing, disabled, or a separator."
 }
-if ($null -eq $popup) {
-  throw "The native Requests menu did not expose its expected action items."
+$commandId = [RequestsMenuWindow]::GetMenuItemID($requestsMenu, $ItemIndex)
+if ($commandId -eq [uint32]::MaxValue) {
+  throw "Native Requests menu item $ItemIndex has no command ID."
 }
 
-$actions = $popup.FindAll([System.Windows.Automation.TreeScope]::Children, $menuItemCondition)
-if ($actions.Count -ne 11) {
-  throw "The native Requests menu exposes $($actions.Count) actions; expected 11."
+# Frameless windows have an HMENU but no UIA MenuBar. Dispatch its real WM_COMMAND.
+if (-not [RequestsMenuWindow]::PostMessage($windowHandle, 0x0111, [UIntPtr]::new($commandId), [IntPtr]::Zero)) {
+  throw [ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
 }
-$actions.Item($ItemIndex).GetCurrentPattern(
-  [System.Windows.Automation.InvokePattern]::Pattern
-).Invoke()

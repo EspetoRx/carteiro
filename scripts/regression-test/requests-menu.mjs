@@ -453,15 +453,37 @@ function createMacAdapter(runtime) {
   };
 }
 
-async function clickWindowsNativeAction(id) {
+async function windowsRequestsTarget(runtime) {
+  const target = await runtime.command("POST", "/execute/async", {
+    script: `
+      const done = arguments[arguments.length - 1];
+      window.__TAURI_INTERNALS__.invoke("get_process_id").then(
+        pid => done({ pid, menuName: document.querySelector("#requests-menu-trigger").textContent.trim() }),
+        error => done({ error: String(error) }));
+    `,
+    args: [],
+  });
+  if (target.error) throw new Error(`Cannot identify native Requests menu target: ${target.error}`);
+  assert.ok(Number.isSafeInteger(target.pid) && target.pid > 0, "Invalid native application PID");
+  assert.ok(target.menuName, "Requests menu label is missing");
+  return target;
+}
+
+async function clickWindowsNativeAction(runtime, id, execute = exec) {
+  assert.ok(Object.hasOwn(nativeMenuIndexes, id), `Unsupported native Requests action: ${id}`);
+  const target = await windowsRequestsTarget(runtime);
   const script = fileURLToPath(new URL("./requests-menu-windows.ps1", import.meta.url));
-  await exec("powershell.exe", [
+  await execute("powershell.exe", [
     "-NoProfile",
     "-NonInteractive",
     "-ExecutionPolicy",
     "Bypass",
     "-File",
     script,
+    "-ApplicationPid",
+    String(target.pid),
+    "-MenuName",
+    target.menuName,
     "-ItemIndex",
     String(nativeMenuIndexes[id]),
   ], { timeout: 15_000 });
@@ -502,7 +524,7 @@ export async function exerciseRequestsMenu(runtime, log = console.log) {
     log("Requests menu: exercise native Tauri menu items");
     const nativeClick = process.platform === "darwin"
       ? id => adapter.clickNativeAction(id)
-      : clickWindowsNativeAction;
+      : id => clickWindowsNativeAction(runtime, id);
     await nativeClick("new-request");
     await adapter.createRequest("Native Requests Menu");
     await nativeClick("paste-request");
@@ -555,47 +577,51 @@ export async function exerciseRequestsMenu(runtime, log = console.log) {
   await adapter.clickAction("close-all-requests");
   await adapter.waitForTitles([]);
 
-  log("Requests menu: verify keyboard shortcuts and collection/tab conditions");
-  await adapter.press(shortcuts["new-request"]);
-  await adapter.createRequest("Shortcut Requests Menu A");
-  await assertMenuState(adapter, 1, true);
-  await adapter.closeHeader();
+  if (runtime.page || process.platform !== "win32") {
+    log("Requests menu: verify keyboard shortcuts and collection/tab conditions");
+    await adapter.press(shortcuts["new-request"]);
+    await adapter.createRequest("Shortcut Requests Menu A");
+    await assertMenuState(adapter, 1, true);
+    await adapter.closeHeader();
 
-  if (runtime.page) {
-    await adapter.installPickerStubs();
-    await adapter.press(shortcuts["open-request"]);
-    await waitFor(async () => (await adapter.pickerCalls()).includes("open"),
-      "Open Request shortcut to request a file");
-    await adapter.press(shortcuts["save-request"]);
-    await waitFor(async () => (await adapter.pickerCalls()).includes("save"),
-      "Save Request shortcut to request a file");
-    await adapter.press(shortcuts["save-multiple-requests"]);
-    await waitFor(async () => (await adapter.pickerCalls()).includes("save-multiple"),
-      "Save Multiple Requests shortcut to request a folder");
+    if (runtime.page) {
+      await adapter.installPickerStubs();
+      await adapter.press(shortcuts["open-request"]);
+      await waitFor(async () => (await adapter.pickerCalls()).includes("open"),
+        "Open Request shortcut to request a file");
+      await adapter.press(shortcuts["save-request"]);
+      await waitFor(async () => (await adapter.pickerCalls()).includes("save"),
+        "Save Request shortcut to request a file");
+      await adapter.press(shortcuts["save-multiple-requests"]);
+      await waitFor(async () => (await adapter.pickerCalls()).includes("save-multiple"),
+        "Save Multiple Requests shortcut to request a folder");
+    } else {
+      log("SKIP native file-picker shortcut activation on desktop; entry states and shortcut labels are asserted");
+    }
+
+    await adapter.press(shortcuts["paste-request"]);
+    await adapter.cancelPaste();
+    await adapter.press(shortcuts["save-to-collection"]);
+    await waitFor(async () => {
+      await adapter.openHeader();
+      return !(await adapter.states())["save-to-collection"].visible;
+    }, "Save to Collection shortcut to save the active request");
+    await adapter.closeHeader();
+    await adapter.press(shortcuts["cookie-manager"]);
+    await adapter.closeCookieManager();
+    await adapter.press(shortcuts["close-request"]);
+    await adapter.waitForTitles([]);
+
+    await adapter.press(shortcuts["new-request"]);
+    await adapter.createRequest("Shortcut Requests Menu B");
+    await adapter.press(shortcuts["new-request"]);
+    await adapter.createRequest("Shortcut Requests Menu C");
+    await adapter.press(shortcuts["close-all-requests"]);
+    await adapter.waitForTitles([]);
+
+    if (runtime.page) await adapter.removePickerStubs();
   } else {
-    log("SKIP native file-picker shortcut activation on desktop; entry states and shortcut labels are asserted");
+    log("SKIP native keyboard shortcut activation on Windows desktop; automated input cannot trigger Tauri accelerators, but shortcut labels are asserted");
   }
-
-  await adapter.press(shortcuts["paste-request"]);
-  await adapter.cancelPaste();
-  await adapter.press(shortcuts["save-to-collection"]);
-  await waitFor(async () => {
-    await adapter.openHeader();
-    return !(await adapter.states())["save-to-collection"].visible;
-  }, "Save to Collection shortcut to save the active request");
-  await adapter.closeHeader();
-  await adapter.press(shortcuts["cookie-manager"]);
-  await adapter.closeCookieManager();
-  await adapter.press(shortcuts["close-request"]);
-  await adapter.waitForTitles([]);
-
-  await adapter.press(shortcuts["new-request"]);
-  await adapter.createRequest("Shortcut Requests Menu B");
-  await adapter.press(shortcuts["new-request"]);
-  await adapter.createRequest("Shortcut Requests Menu C");
-  await adapter.press(shortcuts["close-all-requests"]);
-  await adapter.waitForTitles([]);
-
-  if (runtime.page) await adapter.removePickerStubs();
-  log("PASS Requests menu: native/header/shortcut actions, all entries, and zero/one/multiple-tab states");
+  log("PASS Requests menu: native/header actions, shortcut labels and supported activations, and all tab states");
 }

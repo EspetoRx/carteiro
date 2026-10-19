@@ -613,9 +613,11 @@ O fluxo visual de coleções e requisições é executado por último no alvo we
 `pnpm test:regression:requests-menu` executa o cenário determinístico do menu
 Requisições em Web e Desktop: verifica todos os itens e atalhos apresentados,
 as condições de disponibilidade com zero, uma e várias abas, e exercita ações
-pelo menu do cabeçalho e por atalhos. Também aciona o menu nativo Tauri em
-macOS/Windows; Web e Linux registram esse caminho como não aplicável porque não
-possuem esse menu nativo.
+pelo menu do cabeçalho e por atalhos quando o alvo permite a automação do teclado.
+No Desktop Windows, o cenário verifica os rótulos dos atalhos e registra `SKIP`
+para acioná-los: a entrada automatizada não dispara os aceleradores nativos Tauri.
+Também aciona o menu nativo Tauri em macOS/Windows; Web e Linux registram esse
+caminho como não aplicável porque não possuem esse menu nativo.
 `pnpm test:desktop:collections` inicia uma instância desktop isolada e verifica
 pela interface visual os ícones da LeftSidebar, a criação de pastas e
 requisições na raiz e em pastas aninhadas, além dos itens dos menus de contexto
@@ -880,7 +882,7 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
 | `pnpm test:settings` | Configurações: seis seções e 41 ações; `--target`, `--settings-actions=all\|random\|N\|id,id` |
 | `pnpm test:regression` | About + Documentação/Downloadables + Configurações e cenários aleatórios de Collections/drag-and-drop; valida árvore e fechamento dos menus de contexto na web/desktop, Quit e controles/arraste da janela desktop; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
-| `pnpm test:regression:requests-menu` | Cenário determinístico do menu Requisições em Web/Desktop: itens, atalhos, estados por quantidade de abas e ações por header/atalho; clique no menu nativo em macOS/Windows |
+| `pnpm test:regression:requests-menu` | Cenário determinístico do menu Requisições em Web/Desktop: itens, atalhos, estados por quantidade de abas e ações por header/atalho quando suportado; no Windows desktop valida rótulos e registra `SKIP` para ativação por teclado; clique no menu nativo em macOS/Windows |
 | `pnpm test:desktop:collections` | Teste visual independente na aplicação desktop: LeftSidebar, criação e menus de contexto |
 | `pnpm test:collections:drag-drop` | Teste visual independente de reordenação por arraste de pastas e requisições; `--target=web\|desktop\|both` |
 | `pnpm test:desktop:collections:drag-drop` | Teste de reordenação por arraste de pastas e requisições na aplicação desktop |
