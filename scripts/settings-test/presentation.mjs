@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
+import { waitFor } from "../about-test/shared.mjs";
 import { action, activeChoice, expect, languages, section, themes } from "./shared.mjs";
+
+async function expectPersistedLocale(adapter, locale) {
+  if (!adapter.storage) return;
+  await waitFor(async () => {
+    const state = await adapter.storage();
+    return state.locale === locale && state.lang === locale;
+  }, `locale "${locale}" to be persisted and applied to the document`);
+}
 
 export const presentationActions = [
   ...themes.map(theme => action(`appearance-${theme}`, "appearance", async a => {
@@ -25,11 +34,7 @@ export const presentationActions = [
     try {
       await a.click(`settings-language-${locale}`);
       await expect(a, `settings-language-${locale}`, "pressed", true);
-      if (a.storage) {
-        const state = await a.storage();
-        assert.equal(state.locale, locale);
-        assert.equal(state.lang, locale);
-      }
+      await expectPersistedLocale(a, locale);
       if (before !== locale) assert.notEqual((await a.read("settings-tab-shortcuts")).text, oldHeading);
       await section(a, "general");
       await section(a, "language");
@@ -37,6 +42,7 @@ export const presentationActions = [
     } finally {
       await a.click(`settings-language-${before}`);
       await expect(a, `settings-language-${before}`, "pressed", true);
+      await expectPersistedLocale(a, before);
     }
   })),
 ];

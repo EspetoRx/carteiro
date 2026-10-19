@@ -674,6 +674,10 @@ async function runWebDriverScenario(runtime, log) {
   await waitVisibleText(ui, ".req-name", "Desktop root request Copy");
 
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
+  await ui.menuButton("Paste request");
+  await waitVisibleText(ui, ".req-name", "Desktop root request Copy 2");
+
+  await ui.rightClickElement(await ui.requestRow("Desktop root request"));
   await ui.menuButton("Move to...");
   await ui.menuButton("Before");
   await ui.menuButton("Root - GET echo with query params");
@@ -735,6 +739,12 @@ async function runWebDriverScenario(runtime, log) {
 
   await ui.rightClickElement(await ui.requestRow("Desktop root request Copy 2"));
   await ui.menuButton("Move to folder");
+  await ui.menuButton("Desktop nested folder");
+  await ui.expandFolder("Desktop root folder");
+  await ui.expandFolder("Desktop nested folder");
+  await waitVisibleText(ui, ".req-name", "Desktop root request Copy 2");
+  await ui.rightClickElement(await ui.requestRow("Desktop root request Copy 2"));
+  await ui.menuButton("Move to folder");
   const disabledCurrentFolder = await ui.evaluate(() =>
     [...document.querySelectorAll(".folder-target-node")]
       .find(node => node.querySelector(".folder-target-name")?.textContent.trim() === "Desktop nested folder")
@@ -742,6 +752,11 @@ async function runWebDriverScenario(runtime, log) {
   );
   assert.equal(disabledCurrentFolder, true, "Current folder remains visible but is not selectable.");
   await ui.menuButton("Root");
+  await waitFor(() => ui.evaluate(() => {
+    const row = [...document.querySelectorAll(".request-item")]
+      .find(item => item.querySelector(".req-name")?.textContent.trim() === "Desktop root request Copy 2");
+    return row?.closest(".tree-item-wrapper")?.parentElement?.getAttribute("data-parent-id") === "";
+  }), "second pasted request to move back to the collection root");
 
   await ui.rightClickElement(await ui.requestRow("Desktop root request"));
   await ui.pressEscape();

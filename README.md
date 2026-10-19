@@ -600,7 +600,10 @@ pela interface visual os ícones da LeftSidebar, a criação de pastas e
 requisições na raiz e em pastas aninhadas, além dos itens dos menus de contexto
 de pastas, requisições e abas. Também valida os títulos contextuais dos modais,
 a árvore completa de destinos de "Move to folder" e o fechamento dos menus por
-Escape e clique externo esquerdo/direito. Ele roda de forma independente da
+Escape e clique externo esquerdo/direito. No Windows/Linux, cria duas cópias
+pelas ações de colar na pasta e na requisição, move a segunda para uma pasta
+aninhada, verifica que a pasta atual está desabilitada no menu de destinos
+e confirma o retorno da cópia à raiz. Ele roda de forma independente da
 regressão combinada e imprime cada ação executada no console.
 `pnpm test:collections:drag-drop` roda separadamente o teste visual que arrasta
 uma pasta e uma requisição para alterar suas posições na árvore de Coleção; use
@@ -746,7 +749,7 @@ O [catálogo de ações](scripts/settings-test/scenario.mjs) mantém casos separ
 | Proxy | Criar, editar, cancelar edição, selecionar, desativar e excluir perfil; HTTP/HTTPS/SOCKS5/SOCKS5h; validação de campos, protocolo, credenciais embutidas e autenticação |
 | Certificates | Criar/editar/cancelar/selecionar/desativar/excluir perfil; selecionar/remover CA; par certificado/chave cliente obrigatório; limpar par e cancelar cada seletor |
 | Appearance | Cada uma das 13 paletas e Automático; seleção, persistência e aplicação no documento |
-| Language | Cada um dos seis idiomas; seleção, tradução da navegação e atributo de idioma do documento |
+| Language | Cada um dos seis idiomas; seleção, tradução da navegação, persistência assíncrona e atributo de idioma do documento, inclusive ao selecionar o idioma já detectado pelo navegador |
 | Keyboard Shortcuts | Gravação e restauração em macOS/Windows/Linux; botões editar/cancelar, Escape, troca de plataforma durante gravação, conflitos e reset global |
 
 Os testes separados em [settings-test](scripts/settings-test) também verificam

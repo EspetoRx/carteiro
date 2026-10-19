@@ -4,6 +4,47 @@ import { exerciseSettings, exerciseSettingsNavigation, selectSettingsActions, se
 import { sections } from "./shared.mjs";
 import { runRegression } from "../regression-test/regression-plan.mjs";
 import { createMacSettingsAdapter } from "./macos.mjs";
+import { presentationActions } from "./presentation.mjs";
+
+test("language action waits for persistence when the detected locale is already selected", async () => {
+  let selectedSection = "language";
+  let pending = false;
+  let locale = null;
+  let readsWhilePending = 0;
+  let clicks = 0;
+  const adapter = {
+    async click(id) {
+      if (id.startsWith("settings-tab-")) {
+        selectedSection = id.slice("settings-tab-".length);
+      } else {
+        assert.equal(id, "settings-language-pt-BR");
+        pending = true;
+        locale = null;
+        clicks++;
+      }
+    },
+    async read(id) {
+      return {
+        exists: id === `settings-panel-${selectedSection}`,
+        pressed: id === `settings-tab-${selectedSection}` || id === "settings-language-pt-BR",
+        text: "Atalhos de teclado",
+      };
+    },
+    async storage() {
+      if (pending) {
+        readsWhilePending++;
+        pending = false;
+        return { locale, lang: "pt-BR" };
+      }
+      locale = "pt-BR";
+      return { locale, lang: "pt-BR" };
+    },
+  };
+  await presentationActions.find(action => action.id === "language-pt-BR").run(adapter);
+  assert.equal(clicks, 2, "The action selects and restores the original language");
+  assert.equal(readsWhilePending, 2, "Selection and restoration both wait for persistence");
+  assert.equal(locale, "pt-BR");
+});
 
 function fakeAdapter() {
   let active = "general";
