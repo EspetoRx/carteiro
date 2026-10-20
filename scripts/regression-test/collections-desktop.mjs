@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { findDownloadFile } from "../documentation-test/downloadables.mjs";
 import { createDownloadablesAdapter } from "../documentation-test/downloadables-adapter.mjs";
 import { waitFor } from "../about-test/shared.mjs";
-import { activateMacCollections, waitForAccessibility } from "../about-test/macos.mjs";
+import { activateMacCollections, macTimeouts, waitForAccessibility } from "../about-test/macos.mjs";
 
 const workspaceFile = "left-sidebar-collections-requests-visual-tests.cwsk";
 const elementKey = "element-6066-11e4-a52e-4f735466cecf";
@@ -571,7 +571,7 @@ export function createMacControls(runtime, log) {
     return new Set(output.split(",").filter(Boolean).map(Number));
   }
 
-  async function waitButtons(candidateGroups, description, timeout = 15_000) {
+  async function waitButtons(candidateGroups, description, timeout = macTimeouts.ui) {
     await traceStep(log, `Wait for buttons ${description}`, () =>
       waitForAccessibility(async () => {
         const matches = await matchingButtons(candidateGroups);
@@ -591,7 +591,7 @@ export function createMacControls(runtime, log) {
     });
   }
 
-  async function waitRootFolderButton(timeout = 30_000) {
+  async function waitRootFolderButton(timeout = macTimeouts.ui) {
     await traceStep(log, "Wait for New root folder", () =>
       waitForAccessibility(
         hasRootFolderButton,
@@ -601,7 +601,7 @@ export function createMacControls(runtime, log) {
     );
   }
 
-  async function waitFolderContextAction(identifier, description, timeout = 30_000) {
+  async function waitFolderContextAction(identifier, description, timeout = macTimeouts.ui) {
     await traceStep(log, `Wait for ${description}`, () =>
       waitForAccessibility(
         () => hasAccessibilityElement({

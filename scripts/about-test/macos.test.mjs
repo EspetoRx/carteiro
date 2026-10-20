@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activateMacCollections, waitForAccessibility } from "./macos.mjs";
+import { activateMacCollections, macTimeouts, waitForAccessibility } from "./macos.mjs";
+
+test("macOS accessibility waits use the short UI deadline and preserve explicit overrides", async t => {
+  t.mock.timers.enable({ apis: ["Date"] });
+  assert.deepEqual(macTimeouts, { ui: 5_000, script: 8_000, startup: 15_000 });
+  for (const timeout of [undefined, 2_000]) {
+    let calls = 0;
+    await assert.rejects(waitForAccessibility(async () => {
+      calls++;
+      t.mock.timers.tick(1_000);
+      return false;
+    }, "missing control", timeout), /Timed out waiting for missing control/);
+    assert.equal(calls, (timeout ?? macTimeouts.ui) / 1_000);
+  }
+});
 
 test("Collections activation supports native pressed-button roles and guards against closing an active panel", async () => {
   let calls = 0;

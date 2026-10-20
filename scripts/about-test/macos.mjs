@@ -15,6 +15,12 @@ import {
 
 const exec = promisify(execFile);
 
+export const macTimeouts = Object.freeze({
+  ui: 5_000,
+  script: 8_000,
+  startup: 15_000,
+});
+
 export async function activateMacCollections(runtime) {
   await waitForAccessibility(async () => (await runtime.appleScript(`
     set uiElements to entire contents of front window
@@ -41,7 +47,7 @@ export async function activateMacCollections(runtime) {
   `)) === "ready", "Collections sidebar icon");
 }
 
-export async function waitForAccessibility(check, description, timeout = 15_000) {
+export async function waitForAccessibility(check, description, timeout = macTimeouts.ui) {
   let staleReference;
   try {
     await waitFor(async () => {
@@ -87,7 +93,7 @@ export async function createMacDesktop(binary) {
             ${body}
           end tell
         end tell
-      `], { timeout: 20_000 });
+      `], { timeout: macTimeouts.script });
       return stdout.trim();
     } catch (error) {
       if (error.stderr?.includes("(-1719)") &&
@@ -127,7 +133,7 @@ export async function createMacDesktop(binary) {
   }
 
   async function jxa(source) {
-    const { stdout } = await exec("osascript", ["-l", "JavaScript", "-e", source], { timeout: 20_000 });
+    const { stdout } = await exec("osascript", ["-l", "JavaScript", "-e", source], { timeout: macTimeouts.script });
     return stdout.trim();
   }
 
@@ -388,9 +394,9 @@ export async function createMacDesktop(binary) {
     await waitFor(async () => {
       const { stdout } = await exec("osascript", ["-e",
         `tell application "System Events" to count (application processes whose unix id is ${app.child.pid})`,
-      ]);
+      ], { timeout: macTimeouts.script });
       return Number(stdout.trim()) > 0;
-    }, "Carteiro desktop process", 30_000);
+    }, "Carteiro desktop process", macTimeouts.startup);
     await appleScript("set frontmost to true");
     await waitForAccessibility(async () => (await appleScript(`
       if (count of windows) is 0 then return "loading"
@@ -401,7 +407,7 @@ export async function createMacDesktop(binary) {
         if role of uiElement is "AXButton" and name of uiElement is "Carteiro application menu" then return "ready"
       end repeat
       return "loading"
-    `)) === "ready", "desktop app header and loading screen dismissal", 30_000);
+    `)) === "ready", "desktop app header and loading screen dismissal", macTimeouts.startup);
 
     return {
       appleScript,
@@ -457,7 +463,7 @@ export async function createMacDesktop(binary) {
             const point = {x: ${x + backdropPoint.x}, y: ${y + backdropPoint.y}};
             $.CGEventPost(0, $.CGEventCreateMouseEvent(null, 1, point, 0));
             $.CGEventPost(0, $.CGEventCreateMouseEvent(null, 2, point, 0));
-          `], { timeout: 20_000 });
+          `], { timeout: macTimeouts.script });
         }
       },
       async shortcut() {
@@ -532,10 +538,10 @@ export async function createMacDesktop(binary) {
       async assertWindowClosed() {
         await waitFor(async () =>
           Number(await appleScript("return count of windows")) === 0,
-        "desktop window to close", 15_000);
+        "desktop window to close", macTimeouts.ui);
       },
       async assertQuit() {
-        await waitFor(async () => app.child.exitCode !== null || app.child.signalCode !== null, "Carteiro desktop process to quit", 15_000);
+        await waitFor(async () => app.child.exitCode !== null || app.child.signalCode !== null, "Carteiro desktop process to quit", macTimeouts.ui);
         const result = await app.exited;
         if (result.code !== 0) {
           throw new Error(`Carteiro exited unexpectedly (${result.signal ?? result.code}).`);

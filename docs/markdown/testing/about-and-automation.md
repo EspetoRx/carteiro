@@ -89,3 +89,36 @@ The About workflow relies on a local Vite server and Playwright Chromium for
 Web; it does not need public HTTP endpoints. Close other desktop test runs
 before starting another one so that focus, keyboard input, window handles, and
 native automation permissions remain deterministic.
+
+### macOS wait budgets
+
+Native regression waits use `macTimeouts` in `scripts/about-test/macos.mjs`:
+
+| Operation | Previous limit | Current limit |
+| --- | --- | --- |
+| Accessibility state, dialogs, menu actions, close and quit | 15 s | 5 s |
+| Collection root-folder and folder-context controls | 30 s | 5 s |
+| AppleScript/JXA subprocess | 20 s | 8 s |
+| Process registration and initial app readiness | 30 s | 15 s |
+| Window geometry changes | 10 s | 5 s |
+
+These are deadlines, not mandatory delays: successful checks return immediately.
+A running AX query can complete after its polling deadline; its subprocess
+still has the separate 8-second watchdog. Startup retains a larger budget than
+ordinary controls. Shared Web/WebDriver polling defaults remain unchanged.
+
+Pointer move/click settling remains at 100 ms, and the collection Escape action
+retains its 200 ms focus-settling pause. Trials at 20 ms and 50 ms with repeated
+collection scenarios produced intermittent failures; shortening these pauses
+is not a reliable substitute for reducing failure deadlines. State assertions
+still wait for the resulting UI change. Drag holds, drag motion and double-click
+spacing are retained because they form the gesture itself, rather than an idle wait.
+The existing 2.5-second double-click geometry check remains shorter than the
+general window budget and still permits one recovery attempt.
+
+Validate the deadlines and the actual desktop flows with:
+
+```sh
+node --test scripts/about-test/macos.test.mjs scripts/regression-test/platforms/macos/collections.test.mjs scripts/window-control-test/scenario.test.mjs
+pnpm test:regression --target=desktop
+```

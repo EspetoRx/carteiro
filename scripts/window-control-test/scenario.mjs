@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { waitFor } from "../about-test/shared.mjs";
+import { macTimeouts } from "../about-test/macos.mjs";
 
 function near(value, expected, tolerance = 36) {
   return Math.abs(value - expected) <= tolerance;
 }
 
-async function waitForWindow(runtime, check, description, timeout = 10_000) {
+async function waitForWindow(runtime, check, description, timeout = runtime.appleScript ? macTimeouts.ui : 10_000) {
   let lastRect;
   try {
     await waitFor(async () => {
