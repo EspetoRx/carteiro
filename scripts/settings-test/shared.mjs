@@ -21,7 +21,18 @@ export async function section(adapter, name) {
 }
 
 export async function expect(adapter, id, property, expected) {
-  await waitFor(async () => (await adapter.read(id))[property] === expected, `${id}.${property} = ${JSON.stringify(expected)}`);
+  let observed;
+  try {
+    await waitFor(async () => {
+      observed = await adapter.read(id);
+      return observed[property] === expected;
+    }, `${id}.${property} = ${JSON.stringify(expected)}`);
+  } catch (cause) {
+    throw new Error(
+      `Failed waiting for ${id}.${property} = ${JSON.stringify(expected)}; last observed state: ${JSON.stringify(observed)}.`,
+      { cause },
+    );
+  }
 }
 
 export async function activeChoice(adapter, prefix, choices) {

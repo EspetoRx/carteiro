@@ -8,7 +8,7 @@ certificate fixtures do not use real credentials or the machine's keyring.
 ## Commands
 
 ```sh
-node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs
+node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs scripts/settings-test/dom.test.mjs
 pnpm test:settings --target=web --settings-actions=all
 pnpm test:settings --target=web --settings-actions=general-ssl,appearance-nord,language-fr
 pnpm test:regression --target=web --scenario=settings --settings-actions=6
@@ -55,15 +55,29 @@ themes, languages, shortcuts, and certificate fixtures.
 
 The `certificates-profile` action could time out waiting for
 `settings-certificate-active.value = "Test system trust"` after the profile
-had already been saved. The active-profile selects used `:value` with
-dynamically rendered options: the browser could apply the new value before
-the matching option existed, leaving the displayed selection out of sync.
+had already been saved. Changing the Vue binding alone did not resolve the
+reported Linux/WSL timeout.
 
 Both certificate and proxy selects now use Vue's `v-model` select directive,
 which synchronizes selection after the options are patched. Writable computed
 setters retain settings validation, persistence, and visible error reporting;
 they do not mutate the settings store directly. No timeout was increased and
 the selected-label assertion remains in place.
+
+The DOM adapter now reads the selected label from `options[selectedIndex]`
+rather than the live `selectedOptions` collection. This avoids depending on
+live-collection invalidation when dynamic options change in WebKitGTK. It still checks
+the actual DOM selection, never substitutes the stored profile name, and
+reports no selected label when `selectedIndex` is `-1`. Select reads also expose
+the index and raw value; failed expectations include the last observed state
+and retain their original error as the cause, so a genuine selection failure
+can be distinguished from an adapter or WebDriver failure.
+
+`dom.test.mjs` exercises both adapter execution paths with a deliberately stale
+`selectedOptions` collection, including selection, rename, disabled and absent
+selection states. These fixtures protect the read strategy but do not reproduce
+the Linux browser engine itself; the desktop command below remains the
+end-to-end validation.
 
 A dedicated browser regression case in `controls.test.mjs` covers option
 creation, disabling/re-enabling a profile, renaming the selected option, and

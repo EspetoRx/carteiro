@@ -26,9 +26,12 @@ export function createDOMSettingsAdapter(runtime) {
       return execute(id => {
         const el = document.getElementById(id);
         if (!el) return { exists: false };
+        const isSelect = el.tagName === "SELECT";
+        const selectedOption = isSelect ? el.options[el.selectedIndex] : undefined;
         return {
           exists: true,
-          value: el.tagName === "SELECT" ? el.selectedOptions[0]?.textContent.trim() : el.value,
+          value: isSelect ? selectedOption?.textContent.trim() : el.value,
+          ...(isSelect ? { selectedIndex: el.selectedIndex, selectedValue: el.value } : {}),
           text: el.textContent.trim(),
           pressed: el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-selected") === "true",
           checked: el.getAttribute("aria-checked") === "true" || el.checked === true,
