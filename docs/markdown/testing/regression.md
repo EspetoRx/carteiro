@@ -96,6 +96,39 @@ Escape and outside left/right clicks. It also collects browser page errors.
 The desktop runner is available as `pnpm test:desktop:collections`; the Web
 scenario runs at the end of the full regression suite.
 
+#### macOS collection context-menu matching
+
+The macOS adapter compares button names/descriptions exactly. In AppleScript,
+`repeat with candidate in ...` produces a reference to a list item, not its
+text value. Comparing a button label directly with that reference caused
+`Timed out waiting for desktop buttons request context-menu actions` even
+when **Delete request**, **Copy request**, **Move to...**, and **Move to folder**
+were present. The adapter now converts each candidate to text before comparing,
+both in batched presence checks and in the coordinate fallback's exact-match
+ranking. This fixes matching rather than increasing the timeout or accepting
+partial action names such as **Paste request here** for **Paste request**.
+
+The **Before** and **After** destination buttons explicitly use the sibling
+request's name as their accessible label; the visible HTTP method badge no
+longer changes that label to `GET <request name>`. Tab context-menu
+opening/dismissal is checked through the `tab-context-close` DOM identifier,
+not a window-wide **Close tab** label that can also belong to persistent
+tab-strip buttons.
+
+```sh
+node --test scripts/regression-test/platforms/macos/collections.test.mjs
+pnpm test:desktop:collections
+```
+
+The focused tests execute the adapter's generated AppleScript against fixture
+records on macOS. They cover exact names, localized descriptions, all four
+request actions in one query, rejection of partial labels/non-button roles,
+and exact-match priority in the pointer fallback. The tab-menu test verifies
+identifier-scoped presence and dismissal. AppleScript cases are explicitly
+skipped on Windows/Linux; their WebDriver path is unchanged. The desktop
+command remains the end-to-end validation of the real accessibility tree,
+copy/paste, reordering, folder movement, menu dismissal, and deletion.
+
 ### `regression.test.mjs`
 
 This is the executable master runner rather than a standalone assertion file.

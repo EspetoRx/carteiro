@@ -58,6 +58,24 @@ node --test scripts/about-test/accessibility.test.mjs scripts/about-test/macos.t
 These are adapter/helper tests, not a substitute for opening the actual About
 dialog. The integration runner above is the end-to-end check.
 
+### macOS collection matching regression
+
+Collection-specific adapter tests live in
+`scripts/regression-test/platforms/macos/collections.test.mjs`:
+
+```sh
+node --test scripts/regression-test/platforms/macos/collections.test.mjs
+```
+
+On macOS these tests execute the generated AppleScript with fixture records,
+without opening the application or reading the system accessibility tree.
+They protect the conversion of `repeat with` item references to text before
+exact comparisons, including batched menu lookups and pointer-fallback
+ranking. A separate case ensures tab-menu dismissal uses its action's DOM
+identifier instead of matching permanent tab-strip buttons. See
+[collection context-menu matching](./regression.md#macos-collection-context-menu-matching)
+for the original timeout, accessible-label changes, and end-to-end command.
+
 ## Desktop setup and isolation
 
 The runner builds a debug Tauri binary when `CARTEIRO_DESKTOP_BINARY` is not

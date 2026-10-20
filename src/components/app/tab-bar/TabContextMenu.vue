@@ -240,6 +240,7 @@ const {
 
     <button
       v-if="hasCloseableTabs"
+      id="tab-context-close"
       class="context-menu-item"
       @click="handleCloseTab"
     >

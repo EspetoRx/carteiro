@@ -257,6 +257,7 @@ useContextMenuDismissal({
             v-for="sibling in siblingRequests"
             :key="sibling.id"
             class="context-menu-item submenu-item"
+            :aria-label="sibling.name"
             @click="handleReorder(sibling.id, 'before')"
           >
             <span class="context-menu-label">
@@ -286,6 +287,7 @@ useContextMenuDismissal({
             v-for="sibling in siblingRequests"
             :key="sibling.id"
             class="context-menu-item submenu-item"
+            :aria-label="sibling.name"
             @click="handleReorder(sibling.id, 'after')"
           >
             <span class="context-menu-label">

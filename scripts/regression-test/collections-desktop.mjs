@@ -317,7 +317,7 @@ function createWebDriverControls(runtime, log) {
   };
 }
 
-function createMacControls(runtime, log) {
+export function createMacControls(runtime, log) {
   const {
     appleScript,
     clickButton,
@@ -345,15 +345,17 @@ function createMacControls(runtime, log) {
           try
             set buttonName to name of uiElement as text
             repeat with candidate in {${candidates.map(quote).join(", ")}}
-              if buttonName is candidate then set buttonRank to 0
-              if buttonName contains candidate and buttonRank > 1 then set buttonRank to 1
+              set candidateText to candidate as text
+              if buttonName is candidateText then set buttonRank to 0
+              if buttonName contains candidateText and buttonRank > 1 then set buttonRank to 1
             end repeat
           end try
           try
             set buttonDescription to description of uiElement as text
             repeat with candidate in {${candidates.map(quote).join(", ")}}
-              if buttonDescription is candidate then set buttonRank to 0
-              if buttonDescription contains candidate and buttonRank > 1 then set buttonRank to 1
+              set candidateText to candidate as text
+              if buttonDescription is candidateText then set buttonRank to 0
+              if buttonDescription contains candidateText and buttonRank > 1 then set buttonRank to 1
             end repeat
           end try
           if buttonRank < 2 then
@@ -545,10 +547,11 @@ function createMacControls(runtime, log) {
           repeat with groupIndex from 1 to count candidateGroups
             if groupIndex is not in matchedGroups then
               repeat with candidate in (item groupIndex of candidateGroups)
+                set candidateText to candidate as text
                 considering case
                   if ${exact
-                    ? "buttonName is candidate or buttonDescription is candidate"
-                    : "buttonName contains candidate or buttonDescription contains candidate"} then
+                    ? "buttonName is candidateText or buttonDescription is candidateText"
+                    : "buttonName contains candidateText or buttonDescription contains candidateText"} then
                     set end of matchedGroups to groupIndex
                     exit repeat
                   end if
@@ -691,6 +694,17 @@ function createMacControls(runtime, log) {
     );
   }
 
+  async function waitTabContextMenu(open) {
+    await traceStep(log, `Wait for tab context menu to ${open ? "open" : "close"}`, () =>
+      waitForAccessibility(async () =>
+        (await hasAccessibilityElement({
+          identifier: "tab-context-close",
+          roles: ["AXButton"],
+        })) === open,
+      `desktop tab context menu to ${open ? "open" : "close"}`),
+    );
+  }
+
   return {
     click: clickAccessibleButton,
     clickText: clickAccessibleText,
@@ -712,6 +726,7 @@ function createMacControls(runtime, log) {
     pressEscape,
     clickOutsideContextMenu,
     waitNoButton,
+    waitTabContextMenu,
   };
 }
 
@@ -1064,9 +1079,9 @@ async function runMacScenario(runtime, log) {
   await ui.waitNoButton(["Delete request"]);
 
   await ui.rightClickTab("Desktop root request");
-  await ui.waitButton(["Close tab"], "tab context menu");
+  await ui.waitTabContextMenu(true);
   await ui.pressEscape();
-  await ui.waitNoButton(["Close tab"]);
+  await ui.waitTabContextMenu(false);
 
   await ui.rightClick("Desktop root request");
   await ui.click(["Delete request"]);
