@@ -51,6 +51,29 @@ test("isolated scenarios dispose their runtime before the next scenario", async 
   ]);
 });
 
+test("a fresh-runtime workflow is isolated before and after otherwise shared scenarios", async () => {
+  const events = [];
+  let created = 0;
+  const exercise = name => async runtime => { events.push(`${name} ${runtime.id}`); };
+  const isolated = Object.assign(exercise("workspaces"), { freshRuntime: true });
+  const failures = await runRegression(async () => {
+    const id = ++created;
+    events.push(`setup ${id}`);
+    return { id, async dispose() { events.push(`dispose ${id}`); } };
+  }, {
+    first: exercise("first"),
+    workspaces: isolated,
+    last: exercise("last"),
+    shared: exercise("shared"),
+  }, () => {}, inOrder);
+  assert.deepEqual(failures, []);
+  assert.deepEqual(events, [
+    "setup 1", "first 1", "dispose 1",
+    "setup 2", "workspaces 2", "dispose 2",
+    "setup 3", "last 3", "shared 3", "dispose 3",
+  ]);
+});
+
 test("a timeout stops dependent steps, disposes the failed runtime and continues on a new one", async () => {
   const events = [];
   let created = 0;

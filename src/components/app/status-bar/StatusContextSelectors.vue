@@ -24,7 +24,7 @@ const { t } = useI18n();
 const activeWorkspaceName = computed(
   () =>
     props.workspaces.find(workspace => workspace.id === props.activeWorkspaceId)
-      ?.name ?? t("status.default"),
+      ?.name ?? t("ws.none"),
 );
 </script>
 
@@ -130,11 +130,7 @@ const activeWorkspaceName = computed(
       overflow: visible;
     "
   >
-    <span class="footer-selector-label">{{
-      t("status.workspace") != "Default"
-        ? t("status.workspace")
-        : "No Workspace"
-    }}</span>
+    <span class="footer-selector-label">{{ t("status.workspace") }}</span>
     <button
       type="button"
       class="footer-workspace-btn"
@@ -157,11 +153,7 @@ const activeWorkspaceName = computed(
       "
     >
       <PhDesk class="footer-selector-icon" :size="14" aria-hidden="true" />
-      <span class="footer-selector-value">{{
-        activeWorkspaceName !== "Default"
-          ? activeWorkspaceName
-          : "No Workspace"
-      }}</span>
+      <span class="footer-selector-value">{{ activeWorkspaceName }}</span>
       <PhCaretDown class="footer-selector-chevron" :size="12" aria-hidden="true" />
     </button>
 
@@ -169,6 +161,12 @@ const activeWorkspaceName = computed(
       v-if="openMenu === 'workspace'"
       class="footer-dropup"
     >
+      <button type="button" class="footer-dropup-item"
+        :class="{ selected: !activeWorkspaceId }"
+        @click="emit('select-workspace', ''); emit('close-menu');">
+        <PhDesk :size="18" aria-hidden="true" />
+        <span>{{ t("ws.none") }}</span>
+      </button>
       <button
         v-for="ws in workspaces"
         :key="ws.id"
@@ -186,7 +184,7 @@ const activeWorkspaceName = computed(
         <span v-else>
           <PhDesk :size="18" weight="regular"></PhDesk>
         </span>
-        <span>{{ ws.name != "Default" ? ws.name : "No Workspace" }}</span>
+        <span>{{ ws.name }}</span>
       </button>
     </div>
   </span>

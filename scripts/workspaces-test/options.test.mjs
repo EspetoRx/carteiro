@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { chooseWorkspaceRoute, workspaceOptions, countOptions } from "./options.mjs";
+
+test("each eligible Workspace route has exactly one equally likely draw slot", () => {
+  assert.deepEqual([0, 1, 2].map(index => chooseWorkspaceRoute(true, size => {
+    assert.equal(size, 3);
+    return index;
+  })), ["header", "native", "shortcut"]);
+  assert.deepEqual([0, 1].map(index => chooseWorkspaceRoute(false, size => {
+    assert.equal(size, 2);
+    return index;
+  })), ["header", "shortcut"]);
+});
+
+test("workspace counts reject unsafe, fractional, negative, unknown or non-surviving plans", () => {
+  assert.deepEqual(workspaceOptions(), countOptions);
+  for (const value of [-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, "2"]) {
+    assert.throws(() => workspaceOptions({ "create-how-many-workspaces": value }));
+  }
+  assert.throws(() => workspaceOptions({ unknown: 1 }));
+  assert.throws(() => workspaceOptions({ toString: 1 }));
+  assert.throws(() => workspaceOptions({ "create-how-many-workspaces": 1, "import-how-many-workspaces": 1 }), /greater/);
+  assert.throws(() => workspaceOptions({ "delete-how-many-workspaces": 3, "delete-how-many-actual-workspaces": 1 }), /greater/);
+  assert.equal(workspaceOptions({ "create-how-many-workspaces": 4 })["create-how-many-workspaces"], 4);
+  assert.doesNotThrow(() => workspaceOptions({
+    "create-how-many-workspaces": Number.MAX_SAFE_INTEGER,
+    "import-how-many-workspaces": 2,
+    "delete-how-many-workspaces": Number.MAX_SAFE_INTEGER,
+    "delete-how-many-actual-workspaces": 1,
+  }));
+});

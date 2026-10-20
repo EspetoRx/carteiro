@@ -44,6 +44,7 @@ function handleClose() {
 <template>
   <BaseModal
     :open="isOpen"
+    dialog-class="workspace-create-dialog"
     :title="t('modal.createWorkspace')"
     :description="t('modal.createWorkspaceDescription')"
     @close="handleClose"
@@ -51,13 +52,14 @@ function handleClose() {
     <div class="modal-body workspace-create-body">
       <input
         v-model="workspaceName"
+        id="workspace-create-name"
         type="text"
         :placeholder="t('modal.workspaceNamePlaceholder')"
         class="workspace-input workspace-create-input"
         autofocus
         @keyup.enter="handleConfirm"
       />
-      <span class="workspace-create-error"
+      <span class="workspace-create-error" role="alert"
         v-if="isDuplicate"
       >
         {{ t("modal.workspaceDuplicate") }}
@@ -65,11 +67,12 @@ function handleClose() {
     </div>
 
     <template #actions>
-      <button class="save-choice-secondary" @click="handleClose">
+      <button id="workspace-create-cancel" class="save-choice-secondary" @click="handleClose">
         {{ t("common.cancel") }}
       </button>
       <button
         class="save-choice-primary"
+        id="workspace-create-confirm"
         @click="handleConfirm"
         :disabled="isInvalid"
       >

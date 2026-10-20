@@ -195,6 +195,12 @@ export const localizedAdditionalPages: Partial<
       "Organiza solicitudes, carpetas, entornos y flows por proyecto.",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        s("Menú y selección de workspace", [
+          "El menú del encabezado permite crear, importar, navegar, exportar y eliminar. En desktop también puedes clonar desde Git; macOS y Windows ofrecen un menú nativo.",
+          "Los nombres deben ser únicos, sin distinguir mayúsculas ni espacios exteriores. Git valida el directorio padre, el nombre de carpeta según el sistema y los destinos no vacíos.",
+          "No Workspace conserva una selección vacía. Siguiente elige el primer proyecto desde ese estado; la navegación no vuelve al inicio. Eliminar el activo selecciona No Workspace; eliminar otro conserva la selección. No se puede eliminar el último workspace.",
+          "Exportar workspace... incluye los entornos del proyecto elegido sin cambiar la selección. Escape o un clic fuera cierra el menú. La guía de pruebas workspaces.md, con siete opciones de cantidad, está en Descargas.",
+        ]),
         s(
           "Estructura",
           [
@@ -745,6 +751,12 @@ export const localizedAdditionalPages: Partial<
       "Organisez requêtes, dossiers, environnements et flows par projet.",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        s("Menu et sélection du workspace", [
+          "Le menu de l’en-tête permet de créer, importer, parcourir, exporter et supprimer. Sur desktop, il permet aussi de cloner depuis Git ; macOS et Windows proposent un menu natif.",
+          "Les noms doivent être uniques, sans distinction de casse ni d’espaces aux extrémités. Le clonage valide le dossier parent, le nom selon le système et les destinations non vides.",
+          "No Workspace mémorise une sélection vide. Suivant choisit alors le premier projet ; la navigation ne boucle pas. Supprimer le workspace actif sélectionne No Workspace ; supprimer un autre conserve la sélection. Le dernier workspace ne peut pas être supprimé.",
+          "Exporter workspace... inclut les environnements du projet choisi sans changer la sélection. Échap ou un clic extérieur ferme le menu. Le guide de tests workspaces.md et ses sept options de quantité sont disponibles dans Téléchargements.",
+        ]),
         s(
           "Structure",
           [
@@ -1287,6 +1299,12 @@ export const localizedAdditionalPages: Partial<
       "プロジェクトごとに保存リクエスト、フォルダー、環境、Flow を整理します。",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        s("Workspace メニューと選択", [
+          "ヘッダーのメニューで作成、Import、移動、Export、削除を行います。Desktop では Git clone も利用でき、macOS と Windows にはネイティブメニューがあります。",
+          "名前は前後の空白と大文字小文字を無視して一意である必要があります。Git clone は親フォルダー、OS に適したフォルダー名、空でない保存先を検証します。",
+          "No Workspace は未選択状態を保存します。この状態で次へ進むと最初の Workspace を選び、移動は末尾から先頭に戻りません。アクティブな Workspace を削除すると No Workspace に移り、別の Workspace の削除では選択を維持します。最後の Workspace は削除できません。",
+          "Workspace を選ぶ Export はその環境を含め、選択を変更しません。Escape または外側のクリックでメニューが閉じます。7 個の件数オプションを含むテストガイド workspaces.md は Downloads にあります。",
+        ]),
         s(
           "構成",
           [
@@ -1827,6 +1845,12 @@ export const localizedAdditionalPages: Partial<
       "按项目整理已保存请求、文件夹、环境和 Flow。",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        s("Workspace 菜单与选择", [
+          "使用标题栏菜单创建、导入、切换、导出和删除。桌面版还支持从 Git 克隆；macOS 和 Windows 提供原生菜单。",
+          "名称必须唯一，忽略大小写和首尾空格。Git 克隆会验证父目录、符合操作系统规则的文件夹名称以及非空目标目录。",
+          "No Workspace 会保存未选择状态，此时下一项会选择第一个项目；切换不会循环。删除当前 Workspace 会进入 No Workspace，删除其他项目保持当前选择，最后一个 Workspace 不可删除。",
+          "选择项目导出时会包含该项目自己的环境，且不改变当前选择。Escape 或点击外部关闭菜单。包含七个数量选项的测试指南 workspaces.md 可在文档下载中获取。",
+        ]),
         s(
           "Workspace 结构",
           [

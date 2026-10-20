@@ -12,6 +12,7 @@ test("app state preserves collection synchronization, request reuse, workspace p
     await page.evaluate(async () => {
       const { createApp, h, nextTick } = await import("/node_modules/.vite/deps/vue.js");
       const { useAppState } = await import("/src/composables/app/useAppState.ts");
+      const { useFlowActions } = await import("/src/composables/flows/useFlowActions.ts");
       const workspace = (id, projectPath) => ({
         id, name: id, projectPath, folders: [], requests: [], environments: [], flows: [], activeEnvId: null,
       });
@@ -23,7 +24,14 @@ test("app state preserves collection synchronization, request reuse, workspace p
       const state = { nextTick };
       const host = document.createElement("div");
       document.body.append(host);
-      state.app = createApp({ setup() { state.api = useAppState(); return () => h("div"); } });
+      state.app = createApp({ setup() {
+        state.api = useAppState();
+        state.flowActions = useFlowActions({
+          workspaces: state.api.workspaces, activeWorkspaceId: state.api.activeWorkspaceId,
+          tabs: state.api.tabs, openFlow() {}, closeTab: state.api.closeTab,
+        });
+        return () => h("div");
+      } });
       state.app.mount(host);
       window.appStateTest = state;
     });
@@ -67,6 +75,25 @@ test("app state preserves collection synchronization, request reuse, workspace p
     assert.equal(await page.evaluate(() => window.appStateTest.api.tabs.value.length), 1);
     assert.equal(await page.evaluate(() => window.appStateTest.api.activeTab.value.name), "Unsaved");
     assert.equal(await page.evaluate(() => localStorage.getItem("carteiro_active_workspace_id")), "first");
+    const empty = await page.evaluate(async () => {
+      const state = window.appStateTest;
+      const api = state.api;
+      const first = api.workspaces.value.find(item => item.id === "first");
+      first.flows = [{ id: "flow-first", name: "First workspace flow", steps: [], createdAt: 1, updatedAt: 1, globalDelayMs: 0 }];
+      const before = first.requests.length;
+      api.activeWorkspaceId.value = "";
+      await state.nextTick();
+      api.handleSaveTabToCollection(api.activeTab.value.id);
+      api.handleSaveMultipleTabsToCollection();
+      state.flowActions.createFlow();
+      return {
+        canSave: api.canSaveToCollection.value, canSaveMultiple: api.canSaveMultipleToCollection.value,
+        flows: state.flowActions.flows.value.length, firstFlows: first.flows.length,
+        savedRequests: first.requests.length - before,
+        persisted: localStorage.getItem("carteiro_active_workspace_id"),
+      };
+    });
+    assert.deepEqual(empty, { canSave: false, canSaveMultiple: false, flows: 0, firstFlows: 1, savedRequests: 0, persisted: "" });
     await page.evaluate(() => window.appStateTest.app.unmount());
     assert.deepEqual(errors, []);
   } finally {

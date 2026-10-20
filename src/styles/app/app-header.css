@@ -199,6 +199,36 @@
   min-width: 250px;
 }
 
+.app-header .workspace-actions-menu .dropdown-menu,
+.app-header .workspace-selector-menu .dropdown-menu {
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+}
+
+.app-header .workspace-actions-menu .dropdown-item > span:not(.menu-icon):not(.menu-shortcut),
+.app-header .workspace-selector-menu .dropdown-item > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 520px) {
+  .app-header .workspace-actions-menu .dropdown-menu,
+  .app-header .workspace-selector-menu .dropdown-menu {
+    position: fixed;
+    top: 44px;
+    left: 8px !important;
+    right: 8px !important;
+    min-width: 0;
+  }
+
+  .app-header .workspace-actions-menu .menu-shortcut {
+    padding-left: 6px;
+  }
+}
+
 .app-header .menu-shortcut {
   margin-left: auto;
   padding-left: 20px;

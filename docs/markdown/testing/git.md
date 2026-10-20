@@ -49,3 +49,25 @@ occurs. Example:
 
 These tests prove UI-to-IPC wiring and command shape, not that a real Git host,
 credential helper, or local repository is available.
+
+## Git clone destination validation
+
+`pnpm test:private:git` also exercises the clone modal with mocked IPC. It
+checks duplicate workspace names, invalid folder names, unreachable parents,
+occupied destinations, disabled submission, and the validation/clone command
+arguments. This browser test verifies UI state and IPC wiring only; it does not
+pretend a browser mock is a native filesystem check or perform a network clone.
+
+The native command uses real filesystem operations. Run its focused tests with:
+
+```sh
+cargo test --manifest-path src-tauri/Cargo.toml git_clone_validation
+```
+
+Those Rust tests create and inspect actual local directories and files under
+the Cargo target directory, including the writable-parent probe and existing
+destination cases. They need no remote repository or network access. The IPC
+contract is `git_validate_clone_destination({ parentPath, folderName })`;
+successful validation resolves to `null`, while native validation failures use
+the stable codes `invalid_folder_name`, `parent_not_reachable`, and
+`target_exists`.

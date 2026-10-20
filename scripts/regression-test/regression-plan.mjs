@@ -47,11 +47,12 @@ export async function runRegression(
     log(`START ${name}`);
     let phase = "setup";
     try {
+      if (exercise.freshRuntime) await dispose(name);
       runtime ??= await createRuntime();
       phase = "scenario";
       const result = await exercise(runtime, log);
       if (result !== false) log(`PASS ${name}`);
-      if (freshRuntimePerScenario) await dispose(name);
+      if (freshRuntimePerScenario || exercise.freshRuntime) await dispose(name);
     } catch (error) {
       fail(name, phase, error);
       await dispose(name);

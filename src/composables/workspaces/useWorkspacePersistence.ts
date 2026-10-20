@@ -85,7 +85,7 @@ export function useWorkspacePersistence() {
       }
 
       const savedActiveWorkspaceId = localStorage.getItem(ACTIVE_WORKSPACE_KEY);
-      const initialWorkspaceId =
+      const initialWorkspaceId = savedActiveWorkspaceId === "" ? "" :
         savedActiveWorkspaceId &&
           workspaces.value.some((w) => w.id === savedActiveWorkspaceId)
           ? savedActiveWorkspaceId
@@ -103,9 +103,7 @@ export function useWorkspacePersistence() {
   });
 
   watch(activeWorkspaceId, (newId) => {
-    if (newId) {
-      localStorage.setItem(ACTIVE_WORKSPACE_KEY, newId);
-    }
+    localStorage.setItem(ACTIVE_WORKSPACE_KEY, newId);
   });
 
   watch(

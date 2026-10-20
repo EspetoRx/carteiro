@@ -1,11 +1,13 @@
 import { watch } from "vue";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useI18n } from "../../i18n";
 import { useAppState } from "./useAppState";
 import { useFlowActions } from "../flows/useFlowActions";
 import { useEnvironments } from "../environments/useEnvironments";
 
 export function useNativeMenuSync(options: {
+  workspaces: ReturnType<typeof useAppState>["workspaces"];
+  activeWorkspaceId: ReturnType<typeof useAppState>["activeWorkspaceId"];
   flows: ReturnType<typeof useFlowActions>["flows"];
   history: ReturnType<typeof useAppState>["history"];
   environments: ReturnType<typeof useEnvironments>["environments"];
@@ -13,6 +15,22 @@ export function useNativeMenuSync(options: {
   activeEnvId: ReturnType<typeof useEnvironments>["activeEnvId"];
 }) {
   const { locale, nativeMenuLabels } = useI18n();
+
+  watch(
+    () => [options.workspaces.value.map(({ id, name }) => ({ id, name })), options.activeWorkspaceId.value],
+    async () => {
+      if (!isTauri()) return;
+      try {
+        await invoke("update_workspace_menus", {
+          workspaces: options.workspaces.value.map(({ id, name }) => ({ id, name })),
+          activeId: options.activeWorkspaceId.value,
+        });
+      } catch (error) {
+        console.error("Unable to synchronize native workspace menus.", error);
+      }
+    },
+    { immediate: true, deep: true },
+  );
 
   watch(
     locale,

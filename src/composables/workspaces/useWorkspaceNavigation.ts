@@ -142,11 +142,15 @@ export function useWorkspaceNavigation(options: {
   }
 
   function changeWorkspace(step: 1 | -1) {
-    if (options.app.workspaces.value.length <= 1) return;
     const index = options.app.workspaces.value.findIndex(
       (workspace) => workspace.id === options.app.activeWorkspaceId.value,
     );
-    if (index < 0) return;
+    if (index < 0) {
+      if (step === 1 && options.app.workspaces.value[0]) {
+        options.app.activeWorkspaceId.value = options.app.workspaces.value[0].id;
+      }
+      return;
+    }
     const next = index + step;
     if (next < 0 || next >= options.app.workspaces.value.length) return;
     options.app.activeWorkspaceId.value =

@@ -118,8 +118,7 @@ const openRequestIds = computed(() => {
 const currentWorkspace = computed(() => {
   if (!props.workspaces || props.workspaces.length === 0) return null;
   return (
-    props.workspaces.find((w) => w.id === props.activeWorkspaceId) ||
-    props.workspaces[0]
+    props.workspaces.find((w) => w.id === props.activeWorkspaceId)
   );
 });
 

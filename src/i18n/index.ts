@@ -79,6 +79,8 @@ function t(key: MessageKey, params?: Record<string, string | number>): string {
 // Rótulos do menu nativo, indexados pelo id do item (chaves "native.<id>").
 function nativeMenuLabels(): Record<string, string> {
   const labels: Record<string, string> = {};
+  labels["next-workspace"] = t("ws.next");
+  labels["previous-workspace"] = t("ws.previous");
   for (const key of Object.keys(en) as MessageKey[]) {
     if (key.startsWith("native.")) labels[key.slice(7)] = t(key);
   }

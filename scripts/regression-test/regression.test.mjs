@@ -17,10 +17,18 @@ import { exerciseCollectionDragDrop } from "./collections-drag-drop.mjs";
 import { exerciseResponsiveSelectors } from "../responsive-test/selectors-visual.mjs";
 import { exerciseTabBarRegression } from "./tab-bar.mjs";
 import { exerciseRequestsMenu } from "./requests-menu.mjs";
+import { countOptions, workspaceOptions } from "../workspaces-test/options.mjs";
+import { createWorkspaceAdapter, exerciseWorkspaces } from "../workspaces-test/scenario.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const options = { target: "both", runs: 1, action: "random", scenario: null };
+const workspaceCounts = {};
 for (const arg of process.argv.slice(2)) {
+  const count = /^--([^=]+)=(\d+)$/.exec(arg);
+  if (count && Object.hasOwn(countOptions, count[1])) {
+    workspaceCounts[count[1]] = Number(count[2]);
+    continue;
+  }
   const match = /^--(target|runs|scenario|search-for-words|downloadables-action|settings-actions)=(.+)$/.exec(arg);
   if (!match) throw new Error(`Unknown option: ${arg}`);
   const [, key, value] = match;
@@ -39,9 +47,13 @@ for (const arg of process.argv.slice(2)) {
   } else if (key === "downloadables-action") options.action = downloadablesAction(value);
   else options.words = selectSearchWords(value);
 }
+const workspacePlan = workspaceOptions(workspaceCounts);
 
 // Register additional independent UI scenarios here. Execution remains sequential.
 const scenarios = {
+  workspaces: Object.assign(async (runtime, log) => {
+    await exerciseWorkspaces(createWorkspaceAdapter(runtime), workspacePlan, log);
+  }, { freshRuntime: true }),
   async collectionsDesktop(runtime, log) {
     if (runtime.page) {
       log("SKIP desktop-only collections workflow on the web target");

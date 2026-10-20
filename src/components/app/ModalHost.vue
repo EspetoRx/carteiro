@@ -131,6 +131,7 @@ const modals = computed(() => {
   if (options.isGitCloneModalOpen.value) {
     add("git-clone", GitCloneModal, {
       isOpen: true,
+      workspaces: options.workspaces.value,
       onClose: () => (options.isGitCloneModalOpen.value = false),
       onCloned: options.handleGitRepositoryCloned,
     });
@@ -207,7 +208,7 @@ const modals = computed(() => {
         confirmLabel: t("common.delete"),
         cancelLabel: t("common.cancel"),
         danger: true,
-        dialogClass: "delete-confirm-box",
+        dialogClass: "delete-confirm-box workspace-delete-dialog",
         actionsClass: "create-actions modal-actions-spaced",
       },
       onClose: options.cancelDeleteWorkspace,

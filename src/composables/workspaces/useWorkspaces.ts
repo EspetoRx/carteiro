@@ -15,10 +15,7 @@ export function useWorkspaces(
 
 
   const activeWorkspace = computed(() => {
-    return (
-      workspaces.value.find((w) => w.id === activeWorkspaceId.value) ||
-      workspaces.value[0]
-    );
+    return workspaces.value.find((w) => w.id === activeWorkspaceId.value);
   });
 
   const environments = computed(
@@ -78,7 +75,7 @@ export function useWorkspaces(
     workspaces.value = workspaces.value.filter((w) => w.id !== id);
     unregisterFileSession(`workspace:${id}`);
     if (activeWorkspaceId.value === id) {
-      activeWorkspaceId.value = workspaces.value[0].id;
+      activeWorkspaceId.value = "";
     }
   }
 

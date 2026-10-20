@@ -14,6 +14,7 @@ use tauri::{Emitter, Manager, State, Wry};
 
 mod grpc_client;
 mod http_client;
+mod git_clone_validation;
 use grpc_client::send_grpc_request;
 use http_client::{delete_proxy_secret, send_request, set_proxy_secret};
 
@@ -438,6 +439,47 @@ fn fill_env_submenu(
         submenu.append(&item)?;
     }
     submenu.set_enabled(!environments.is_empty())
+}
+
+#[tauri::command]
+fn update_workspace_menus(
+    app: tauri::AppHandle,
+    workspaces: Vec<EnvMenuEntry>,
+    active_id: String,
+) -> Result<(), String> {
+    let Some(menu) = app.menu() else { return Ok(()); };
+    let workspace_item = menu.get("menu-workspace")
+        .ok_or("Native Workspace menu is missing")?;
+    let workspace_menu = workspace_item.as_submenu()
+        .ok_or("Native Workspace menu is not a submenu")?;
+    let active = workspaces.iter().position(|workspace| workspace.id == active_id);
+    for (id, enabled) in [
+        ("next-workspace", !workspaces.is_empty() && active.map_or(true, |index| index + 1 < workspaces.len())),
+        ("previous-workspace", active.is_some_and(|index| index > 0)),
+        ("export-workspace", active.is_some()),
+        ("delete-workspace", active.is_some() && workspaces.len() > 1),
+    ] {
+        let item = workspace_menu.get(id)
+            .ok_or_else(|| format!("Native Workspace action is missing: {id}"))?;
+        let item = item.as_menuitem()
+            .ok_or_else(|| format!("Native Workspace action is not a menu item: {id}"))?;
+        item.set_enabled(enabled).map_err(|error| error.to_string())?;
+    }
+    for (id, prefix) in [
+        ("export-workspace-menu", "export-workspace"),
+        ("delete-workspace-menu", "delete-workspace"),
+    ] {
+        let item = workspace_menu.get(id)
+            .ok_or_else(|| format!("Native Workspace submenu is missing: {id}"))?;
+        let submenu = item.as_submenu()
+            .ok_or_else(|| format!("Native Workspace action is not a submenu: {id}"))?;
+        fill_env_submenu(&app, submenu, prefix, &workspaces)
+            .map_err(|error| error.to_string())?;
+        if id == "delete-workspace-menu" {
+            submenu.set_enabled(workspaces.len() > 1).map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -1991,8 +2033,10 @@ pub fn run() {
                     &previous_workspace,
                     &PredefinedMenuItem::separator(app)?,
                     &export_workspace,
+                    &SubmenuBuilder::with_id(app, "export-workspace-menu", "Export Workspace...").build()?,
                     &PredefinedMenuItem::separator(app)?,
                     &delete_workspace,
+                    &SubmenuBuilder::with_id(app, "delete-workspace-menu", "Delete Workspace...").build()?,
                 ])
                 .build()?;
 
@@ -2205,6 +2249,8 @@ pub fn run() {
             app.on_menu_event(|app, event| {
                 let id = event.id().as_ref();
                 for (prefix, action) in [
+                    ("export-workspace:", "export-workspace"),
+                    ("delete-workspace:", "delete-workspace"),
                     ("export-env:", "export-environment"),
                     ("delete-env:", "delete-environment"),
                     ("export-flow:", "export-flow"),
@@ -2287,6 +2333,7 @@ pub fn run() {
             git_workspace_file_operation,
             git_workspace_rebind_project,
             git_clone_repository,
+            git_clone_validation::git_validate_clone_destination,
             send_request,
             send_grpc_request,
             set_proxy_secret,
@@ -2304,6 +2351,7 @@ pub fn run() {
             quit_application,
             update_delete_workspace_menu,
             update_environment_menus,
+            update_workspace_menus,
             update_flow_menus,
             update_history_menu,
             set_native_menu_labels

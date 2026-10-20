@@ -18,6 +18,21 @@ const page: DocumentationPage = {
   ],
   sections: [
     {
+      title: "Menu Workspaces e seleção",
+      paragraphs: [
+        "Abra Workspaces no cabeçalho para criar, importar, navegar, exportar e excluir. No desktop, Criar Workspace a partir do Git permite escolher a URL, o diretório pai e a pasta de destino. macOS e Windows também oferecem o menu nativo.",
+        "O seletor oferece No Workspace para trabalhar sem um projeto ativo. Essa escolha é persistida; Próximo Workspace seleciona o primeiro projeto quando nenhum estiver ativo. Próximo e Anterior não dão a volta na lista.",
+      ],
+      bullets: [
+        "Criar exige um nome único, ignorando espaços nas extremidades e diferenças entre maiúsculas e minúsculas. Um erro em vermelho bloqueia a confirmação de nomes duplicados.",
+        "Clonar valida o nome do workspace, o acesso ao diretório pai e o nome da pasta conforme o sistema operacional. Um destino não vazio impede a criação.",
+        "Exportar workspace atual usa a seleção ativa; Exportar workspace... permite escolher outro projeto sem trocar de workspace, incluindo seus próprios ambientes.",
+        "Excluir pede confirmação irreversível. Excluir o workspace ativo muda para No Workspace; excluir outro preserva a seleção. A última workspace não pode ser excluída.",
+        "Escape ou um clique fora fecha o menu. Os nomes completos ficam disponíveis no seletor e os menus se adaptam a telas estreitas.",
+        "Os testes privados e regressivos de Workspaces e suas sete opções de contagem estão descritos em workspaces.md, disponível nos Downloads da documentação.",
+      ],
+    },
+    {
       title: "Estrutura",
       paragraphs: [
         "Um workspace agrupa requests salvas, pastas, ambientes associados e flows. A coleção no painel esquerdo permite criar, abrir, mover e organizar requests e pastas.",

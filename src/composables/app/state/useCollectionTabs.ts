@@ -11,6 +11,9 @@ export function useCollectionTabs(
   },
 ) {
   const { tabs, activeTabId, activeTab, workspaces, activeWorkspaceId } = context;
+  const activeWorkspace = computed(() =>
+    workspaces.value.find(workspace => workspace.id === activeWorkspaceId.value),
+  );
   function canAddTabToCollection(tab: Tab) {
     return !(
       tab.savedRequestId ||
@@ -26,20 +29,18 @@ export function useCollectionTabs(
   }
 
   const canSaveToCollection = computed(
-    () => !!activeTab.value && canAddTabToCollection(activeTab.value),
+    () => !!activeWorkspace.value && !!activeTab.value && canAddTabToCollection(activeTab.value),
   );
 
   const canSaveMultipleToCollection = computed(
-    () => tabs.value.some(canAddTabToCollection),
+    () => !!activeWorkspace.value && tabs.value.some(canAddTabToCollection),
   );
 
   function handleSaveTabToCollection(tabId: string) {
     const tab = tabs.value.find((item) => item.id === tabId);
     if (!tab || !canAddTabToCollection(tab)) return;
 
-    const workspace =
-      workspaces.value.find((ws) => ws.id === activeWorkspaceId.value) ||
-      workspaces.value[0];
+    const workspace = activeWorkspace.value;
     if (!workspace) return;
 
     const newSavedRequest: SavedRequest = {

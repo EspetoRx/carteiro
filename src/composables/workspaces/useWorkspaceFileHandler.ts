@@ -195,10 +195,8 @@ export function useWorkspaceFileHandler({
     delete exportData.projectPath;
     delete exportData.projectPathSelected;
     delete exportData.projectInitialized;
-    exportData.environments = JSON.parse(
-      JSON.stringify(environments.value || []),
-    );
-    exportData.activeEnvId = activeEnvId.value || null;
+    exportData.environments = JSON.parse(JSON.stringify(workspace.environments || []));
+    exportData.activeEnvId = workspace.activeEnvId || null;
     const fileContent = JSON.stringify(exportData, null, 2);
     const safeName = workspace.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
 
@@ -225,6 +223,7 @@ export function useWorkspaceFileHandler({
   }
 
   async function exportActiveWorkspace() {
+    if (!activeWorkspaceId.value) return;
     await exportWorkspaceById(activeWorkspaceId.value);
   }
 
@@ -277,7 +276,7 @@ export function useWorkspaceFileHandler({
       (workspace) => workspace.id !== workspaceId,
     );
     if (activeWorkspaceId.value === workspaceId) {
-      activeWorkspaceId.value = workspaces.value[0].id;
+      activeWorkspaceId.value = "";
     }
     return true;
   }

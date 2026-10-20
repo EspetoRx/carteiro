@@ -23,8 +23,7 @@ export function useFlowActions(options: {
 
   const workspace = computed(
     () =>
-      workspaces.value.find((w) => w.id === activeWorkspaceId.value) ||
-      workspaces.value[0],
+      workspaces.value.find((w) => w.id === activeWorkspaceId.value),
   );
   const flows = computed<Flow[]>(() => workspace.value?.flows || []);
 

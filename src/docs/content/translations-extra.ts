@@ -335,6 +335,13 @@ export const additionalDocumentationTranslations: Partial<
       "Organize saved requests, folders, environments, and flows by project.",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        section("Workspace menu and selection", [
+          "Use the header Workspace menu to create, import, navigate, export or delete. Desktop also supports cloning from Git; macOS and Windows provide the native menu.",
+          "Names must be unique, ignoring case and surrounding whitespace. Git clone validates the parent directory, platform-specific folder name and nonempty destinations before allowing creation.",
+          "No Workspace is a persisted empty selection. Next selects the first workspace from this state; next/previous never wrap. Deleting the active workspace selects No Workspace, while deleting another preserves selection. The last workspace cannot be deleted.",
+          "Export workspace... includes the chosen workspace's own environments without changing selection. Escape or outside click closes the menu; full names remain available at narrow widths.",
+          "The Workspaces automated testing guide (workspaces.md) is available in documentation Downloads, including private/regression commands and the seven count options.",
+        ]),
         section(
           "Workspace structure",
           [

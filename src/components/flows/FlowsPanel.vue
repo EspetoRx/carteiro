@@ -35,8 +35,7 @@ const { exportFlowJson, importFlowFile, saveResultsJson } =
 
 const workspace = computed(() => {
   return (
-    props.workspaces.find((item) => item.id === props.activeWorkspaceId) ||
-    props.workspaces[0]
+    props.workspaces.find((item) => item.id === props.activeWorkspaceId)
   );
 });
 

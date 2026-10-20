@@ -250,6 +250,8 @@ const {
 } = gitWorkspaceIntegration;
 
 useNativeMenuSync({
+  workspaces,
+  activeWorkspaceId,
   flows,
   history,
   environments: globalEnvironments,
@@ -444,6 +446,8 @@ const {
     if (action === "language") setLocale(id as Locale);
     else if (action === "export-environment") exportEnvironmentById(id);
     else if (action === "delete-environment") openDeleteById(id);
+    else if (action === "export-workspace") triggerExportWorkspaceById(id);
+    else if (action === "delete-workspace") promptDeleteWorkspaceById(id);
     else if (action === "export-flow") exportFlowById(id);
     else if (action === "delete-flow") promptDeleteFlow(id);
     else if (action === "delete-history") removeHistoryItem(id);

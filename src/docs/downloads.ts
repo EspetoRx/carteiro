@@ -9,6 +9,11 @@ export interface DocumentationDownload {
 
 export const documentationDownloads: DocumentationDownload[] = [
   {
+    title: "Workspace menus — automated testing guide",
+    href: new URL("../../docs/markdown/testing/workspaces.md", import.meta.url).href,
+    fileName: "workspaces.md",
+  },
+  {
     label: "docs.testsDownloads.httpMethods",
     href: new URL(
       "../../docs/workspaces/http-methods/http-methods-test-workspace.cwsk",

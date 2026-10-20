@@ -3,10 +3,17 @@ import { computed, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useI18n } from "../../i18n";
+import {
+  validateGitCloneDestination,
+  type GitCloneDestinationError,
+} from "../../composables/git/workspace/useGitCloneValidation";
 import { PhFolderOpen } from "@phosphor-icons/vue";
 import BaseModal from "../common/BaseModal.vue";
 
-const props = defineProps<{ isOpen: boolean }>();
+const props = defineProps<{
+  isOpen: boolean;
+  workspaces: Array<{ name: string }>;
+}>();
 const emit = defineEmits<{
   (event: "close"): void;
   (event: "cloned", payload: { path: string; name: string }): void;
@@ -17,11 +24,48 @@ const parentPath = ref("");
 const folderName = ref("");
 const loading = ref(false);
 const error = ref("");
+const destinationError = ref<GitCloneDestinationError | null>(null);
+const validationPending = ref(false);
+let validationId = 0;
 
-const destinationPath = computed(() => {
-  const separator = parentPath.value.includes("\\") ? "\\" : "/";
-  return `${parentPath.value.replace(/[\\/]+$/, "")}${separator}${folderName.value.trim()}`;
+const workspaceNameConflict = computed(() => {
+  const name = folderName.value.trim().toLowerCase();
+  return Boolean(
+    name &&
+      props.workspaces.some(
+      (workspace) => workspace.name.trim().toLowerCase() === name,
+      ),
+  );
 });
+const visibleError = computed(() => {
+  if (workspaceNameConflict.value) return t("gitClone.duplicateWorkspaceName");
+  if (destinationError.value === "invalid_folder_name")
+    return t("gitClone.invalidFolderName");
+  if (destinationError.value === "parent_not_reachable")
+    return t("gitClone.parentNotReachable");
+  if (destinationError.value === "target_exists")
+    return t("gitClone.targetExists");
+  if (destinationError.value === "validation_failed")
+    return t("gitClone.validationFailed");
+  return error.value;
+});
+const parentInvalid = computed(
+  () => destinationError.value === "parent_not_reachable",
+);
+const folderInvalid = computed(
+  () =>
+    workspaceNameConflict.value ||
+    destinationError.value === "invalid_folder_name" ||
+    destinationError.value === "target_exists",
+);
+const canClone = computed(
+  () =>
+    !loading.value &&
+    !validationPending.value &&
+    !workspaceNameConflict.value &&
+    !destinationError.value &&
+    Boolean(remoteUrl.value.trim() && parentPath.value && folderName.value.trim()),
+);
 
 watch(
   () => props.isOpen,
@@ -31,9 +75,26 @@ watch(
       parentPath.value = "";
       folderName.value = "";
       error.value = "";
+      destinationError.value = null;
     }
   },
 );
+
+watch([parentPath, folderName], async ([parent, name]) => {
+  const requestId = ++validationId;
+  destinationError.value = null;
+  error.value = "";
+  if (!parent || !name.trim() || workspaceNameConflict.value) {
+    validationPending.value = false;
+    return;
+  }
+
+  validationPending.value = true;
+  const result = await validateGitCloneDestination(parent, name.trim());
+  if (requestId !== validationId) return;
+  destinationError.value = result;
+  validationPending.value = false;
+});
 
 function suggestedFolderName(url: string) {
   const segment = url.trim().replace(/[?#].*$/, "").split(/[/:]/).pop() || "";
@@ -55,18 +116,31 @@ async function chooseParentFolder() {
 
 async function clone() {
   if (!remoteUrl.value.trim() || !parentPath.value || !folderName.value.trim()) return;
-  if (folderName.value.includes("/") || folderName.value.includes("\\")) {
-    error.value = t("gitClone.invalidFolderName");
+  if (workspaceNameConflict.value) {
+    destinationError.value = null;
     return;
   }
+  const cloneRemoteUrl = remoteUrl.value.trim();
+  const cloneParentPath = parentPath.value;
+  const cloneFolderName = folderName.value.trim();
+  const cloneDestinationPath = `${cloneParentPath.replace(/[\\/]+$/, "")}${cloneParentPath.includes("\\") ? "\\" : "/"}${cloneFolderName}`;
   loading.value = true;
   error.value = "";
   try {
+    const validationResult = await validateGitCloneDestination(
+      cloneParentPath,
+      cloneFolderName,
+    );
+    if (validationResult) {
+      destinationError.value = validationResult;
+      return;
+    }
+    destinationError.value = null;
     await invoke("git_clone_repository", {
-      remoteUrl: remoteUrl.value.trim(),
-      destinationPath: destinationPath.value,
+      remoteUrl: cloneRemoteUrl,
+      destinationPath: cloneDestinationPath,
     });
-    emit("cloned", { path: destinationPath.value, name: folderName.value.trim() });
+    emit("cloned", { path: cloneDestinationPath, name: cloneFolderName });
     emit("close");
   } catch (cause) {
     error.value = String(cause);
@@ -86,29 +160,48 @@ async function clone() {
     <form @submit.prevent="clone">
       <label>
         {{ t("gitClone.url") }}
-        <input v-model="remoteUrl" autofocus required :placeholder="t('gitClone.urlPlaceholder')" @blur="updateSuggestedName" />
+        <input id="git-clone-url" v-model="remoteUrl" autofocus required :disabled="loading" :placeholder="t('gitClone.urlPlaceholder')" @blur="updateSuggestedName" />
       </label>
       <label>
         {{ t("gitClone.destination") }}
         <span class="git-clone-folder-picker">
-          <input :value="parentPath" readonly required :placeholder="t('gitClone.chooseDestination')" />
-          <button type="button" @click="chooseParentFolder"><PhFolderOpen :size="16" /></button>
+          <input
+            id="git-clone-parent"
+            v-model="parentPath"
+            required
+            :disabled="loading"
+            :class="{ 'git-clone-invalid': parentInvalid }"
+            :aria-invalid="parentInvalid"
+            :aria-describedby="visibleError ? 'git-clone-error' : undefined"
+            :placeholder="t('gitClone.chooseDestination')"
+          />
+          <button id="git-clone-choose-parent" type="button" :disabled="loading" @click="chooseParentFolder"><PhFolderOpen :size="16" /></button>
         </span>
       </label>
       <label>
         {{ t("gitClone.folderName") }}
-        <input v-model="folderName" required :placeholder="t('gitClone.folderPlaceholder')" />
+        <input
+          id="git-clone-folder"
+          v-model="folderName"
+          required
+          :disabled="loading"
+          :placeholder="t('gitClone.folderPlaceholder')"
+          :class="{ 'git-clone-invalid': folderInvalid }"
+          :aria-invalid="folderInvalid"
+          :aria-describedby="visibleError ? 'git-clone-error' : undefined"
+        />
       </label>
-      <p v-if="error" class="git-clone-error">{{ error }}</p>
+      <p v-if="visibleError" id="git-clone-error" class="git-clone-error" role="alert">{{ visibleError }}</p>
     </form>
     <template #actions>
-      <button type="button" class="git-clone-cancel" :disabled="loading" @click="emit('close')">
+      <button id="git-clone-cancel" type="button" class="git-clone-cancel save-choice-secondary" :disabled="loading" @click="emit('close')">
         {{ t("common.cancel") }}
       </button>
       <button
+        id="git-clone-submit"
         type="button"
         class="git-clone-submit"
-        :disabled="loading || !remoteUrl.trim() || !parentPath || !folderName.trim()"
+        :disabled="!canClone"
         @click="clone"
       >
         {{ loading ? t("gitClone.cloning") : t("gitClone.clone") }}

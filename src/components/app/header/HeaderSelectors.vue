@@ -90,14 +90,11 @@ const {
         :aria-label="`${t('menu.workspaces')}: ${activeWorkspaceName}`"
         :title="t('menu.workspaces')"
         data-testid="header-workspace-selector"
+        id="workspace-selector-trigger"
         @click.stop="toggleMenu('workspace-selector')"
       >
         <span class="ws-icon"><PhDesk :size="18"></PhDesk></span>
-        <span class="ws-name">{{
-          activeWorkspaceName != "Default"
-            ? activeWorkspaceName
-            : "No Workspace"
-        }}</span>
+        <span class="ws-name">{{ activeWorkspaceName }}</span>
         <PhCaretDown class="ws-chevron" :size="14" aria-hidden="true" />
       </button>
       <div
@@ -105,9 +102,20 @@ const {
         class="dropdown-menu dropdown-menu-right"
         style="right: 0; left: auto"
       >
+        <button class="dropdown-item" type="button" data-workspace-select="" id="workspace-choice-none"
+          :aria-pressed="!activeWorkspaceId"
+          :class="{ selected: !activeWorkspaceId }"
+          @click="run(() => emit('select-workspace', ''))">
+          <span class="menu-icon"><PhDesk :size="18" /></span>
+          <span>{{ t("ws.none") }}</span>
+        </button>
         <button
           v-for="ws in workspaces"
           :key="ws.id"
+          :data-workspace-select="ws.id"
+          :id="`workspace-choice-${ws.id}`"
+          :aria-pressed="ws.id === activeWorkspaceId"
+          :title="ws.name"
           class="dropdown-item"
           type="button"
           :class="{ selected: ws.id === activeWorkspaceId }"
@@ -117,7 +125,7 @@ const {
             ><PhCheck :size="18"></PhCheck
           ></span>
           <span v-else class="menu-icon"><PhDesk :size="18"></PhDesk></span>
-          <span>{{ ws.name != "Default" ? ws.name : "No Workspace" }}</span>
+          <span>{{ ws.name }}</span>
         </button>
       </div>
     </div>

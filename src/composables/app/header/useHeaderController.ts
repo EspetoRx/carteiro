@@ -33,7 +33,7 @@ export function useHeaderController(
     const current = props.workspaces.find(
       (w) => w.id === props.activeWorkspaceId,
     );
-    return current ? current.name : t("ws.select");
+    return current ? current.name : t("ws.none");
   });
 
   const activeWorkspaceIndex = computed(() =>
@@ -43,8 +43,7 @@ export function useHeaderController(
   );
   const canGoToNextWorkspace = computed(
     () =>
-      props.workspaces.length > 1 &&
-      activeWorkspaceIndex.value >= 0 &&
+      props.workspaces.length > 0 &&
       activeWorkspaceIndex.value < props.workspaces.length - 1,
   );
   const canGoToPreviousWorkspace = computed(
@@ -126,12 +125,17 @@ export function useHeaderController(
     const target = event.target as HTMLElement;
     if (!target.closest(".app-menu")) closeMenus();
   }
+  function handleEscape(event: KeyboardEvent) {
+    if (event.key === "Escape") closeMenus();
+  }
 
   onMounted(() => {
-    document.addEventListener("click", handleDocumentClick);
+    document.addEventListener("click", handleDocumentClick, true);
+    document.addEventListener("keydown", handleEscape);
   });
   onUnmounted(() => {
-    document.removeEventListener("click", handleDocumentClick);
+    document.removeEventListener("click", handleDocumentClick, true);
+    document.removeEventListener("keydown", handleEscape);
   });
 
   return reactive({

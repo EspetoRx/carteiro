@@ -47,6 +47,12 @@ export function useAppStartup(options: {
           "save-multiple-requests",
           "save-to-collection",
           "cookie-manager",
+          "new-workspace",
+          "import-workspace",
+          "next-workspace",
+          "previous-workspace",
+          "export-workspace",
+          "delete-workspace",
         ].includes(item.id) &&
         matchesShortcut(getShortcutBinding(item.id), event),
       );
