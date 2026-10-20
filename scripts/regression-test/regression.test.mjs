@@ -58,7 +58,7 @@ const scenarios = {
   async tabBar(runtime, log) {
     if (runtime.page) {
       log("START full web TabBar regression test");
-      await run(process.execPath, ["--test", "scripts/app-test/tab-bar.test.mjs"], { cwd: root });
+      await run(process.execPath, ["--test", "scripts/app-test/platforms/web/tab-bar.test.mjs"], { cwd: root });
       log("PASS full web TabBar regression test");
       return;
     }

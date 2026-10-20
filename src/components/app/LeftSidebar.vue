@@ -284,8 +284,10 @@ onUnmounted(() => {
       <div class="icon-bar-bottom">
         <button
           class="icon-btn toggle-sidebar-btn"
+          id="sidebar-visibility-toggle"
           :title="isOpen ? 'Hide Sidebar' : 'Show Sidebar'"
           :aria-label="isOpen ? 'Hide Sidebar' : 'Show Sidebar'"
+          :aria-pressed="isOpen"
           @click="toggleSidebar"
         >
           <PhCaretLeft v-if="isOpen" :size="20" weight="bold" />

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createWeb } from "../about-test/about.test.mjs";
-import { waitFor } from "../about-test/shared.mjs";
+import { createWeb } from "../../../about-test/about.test.mjs";
+import { waitFor } from "../../../about-test/shared.mjs";
 
 test("app state preserves collection synchronization, request reuse, workspace persistence and tab filtering", async () => {
   const runtime = await createWeb();

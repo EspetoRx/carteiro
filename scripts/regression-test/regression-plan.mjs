@@ -11,14 +11,23 @@ export function shuffled(items, draw = randomInt) {
 
 const red = text => `\u001b[31m${text}\u001b[0m`;
 
-export async function runRegression(createRuntime, scenarios, log, draw = randomInt, finalScenarios = {}) {
+export async function runRegression(
+  createRuntime,
+  scenarios,
+  log,
+  draw = randomInt,
+  finalScenarios = {},
+  freshRuntimePerScenario = false,
+) {
   const failures = [];
   let runtime;
   let lastScenario;
 
   function fail(name, phase, error) {
     failures.push({ name, phase, error });
-    log(red(`NÃO PASSOU ${name} (${phase})\n${error?.stack ?? String(error)}`));
+    const details = error?.stack ?? String(error);
+    const stderr = error?.stderr?.trim();
+    log(red(`NÃO PASSOU ${name} (${phase})\n${details}${stderr ? `\n${stderr}` : ""}`));
   }
 
   async function dispose(name) {
@@ -42,6 +51,7 @@ export async function runRegression(createRuntime, scenarios, log, draw = random
       phase = "scenario";
       const result = await exercise(runtime, log);
       if (result !== false) log(`PASS ${name}`);
+      if (freshRuntimePerScenario) await dispose(name);
     } catch (error) {
       fail(name, phase, error);
       await dispose(name);
@@ -79,7 +89,14 @@ export async function runRegressionSuite({
     for (const target of shuffled(targets, draw)) {
       const targetLog = text => log(`[round ${round}/${runs}][${target}] ${text}`);
       const factory = () => createRuntime(target);
-      const results = await runRegression(factory, scenarios, targetLog, draw, finalScenarios);
+      const results = await runRegression(
+        factory,
+        scenarios,
+        targetLog,
+        draw,
+        finalScenarios,
+        target === "desktop" && platform === "darwin",
+      );
       if (target === "desktop") {
         results.push(...await runRegression(factory, desktopScenarios, targetLog, draw));
       }

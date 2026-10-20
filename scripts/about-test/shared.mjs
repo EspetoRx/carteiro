@@ -26,11 +26,19 @@ export function choosePaths(options, draw = randomInt) {
   };
 }
 
-export async function waitFor(check, description, timeout = 15_000) {
+export async function waitFor(check, description, timeout = 15_000, interval = 100) {
+  if (!Number.isFinite(interval) || interval <= 0) {
+    throw new Error("Polling interval must be a positive finite number.");
+  }
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
+    const attemptStarted = Date.now();
     if (await check()) return;
-    await delay(100);
+    const remaining = deadline - Date.now();
+    const untilNextAttempt = interval - (Date.now() - attemptStarted);
+    if (remaining > 0 && untilNextAttempt > 0) {
+      await delay(Math.min(untilNextAttempt, remaining));
+    }
   }
   throw new Error(`Timed out waiting for ${description}.`);
 }

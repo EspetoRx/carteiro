@@ -318,10 +318,21 @@ function createWebDriverControls(runtime, log) {
 }
 
 function createMacControls(runtime, log) {
-  const { appleScript, clickButton, movePointer, clickPointer, pressKey, windowRect } = runtime;
+  const {
+    appleScript,
+    clickButton,
+    clickAccessibilityElement,
+    findAccessibilityElement,
+    hasAccessibilityElement,
+    movePointer,
+    clickPointer,
+    pressKey,
+    windowRect,
+  } = runtime;
 
   async function clickAccessibleButton(candidates, description = candidates.join(" / ")) {
     return traceStep(log, `Click ${description}`, async () => {
+    if (await clickAccessibilityElement({ names: candidates, roles: ["AXButton"] })) return;
     const bounds = await appleScript(`
       set frontmost to true
       set uiElements to entire contents of front window
@@ -451,27 +462,27 @@ function createMacControls(runtime, log) {
     });
   }
 
-  async function fillAccessibleField(candidates, value) {
+  async function fillAccessibleField(candidates, value, identifier = "") {
     await traceStep(log, `Enter "${value}" in dialog`, () => waitForAccessibility(async () => {
       return (await appleScript(`
-        -- Collection dialogs are nested inside the sidebar, not direct webRoot children.
         set uiElements to entire contents of front window
         repeat with uiElement in uiElements
-          if role of uiElement is "AXGroup" and subrole of uiElement is "AXApplicationDialog" then
-            set dialogElements to entire contents of uiElement
-            repeat with dialogElement in dialogElements
-              if role of dialogElement is "AXTextField" then
-                if (name of dialogElement as text) is in {${candidates.map(quote).join(", ")}} or (description of dialogElement as text) is in {${candidates.map(quote).join(", ")}} then
-                  set frontmost to true
-                  set focused of dialogElement to true
-                  keystroke "a" using {command down}
-                  keystroke ${quote(value)}
-                  key code 48
-                  if (value of dialogElement as text) is ${quote(value)} then return "filled"
-                  error "Collection dialog field did not retain the expected text: ${value}"
-                end if
-              end if
-            end repeat
+          if role of uiElement is "AXTextField" then
+            set matchesField to false
+            if ${quote(identifier)} is not "" then
+              try
+                set matchesField to (value of attribute "AXDOMIdentifier" of uiElement is ${quote(identifier)})
+              end try
+            end if
+            if matchesField or (name of uiElement as text) is in {${candidates.map(quote).join(", ")}} or (description of uiElement as text) is in {${candidates.map(quote).join(", ")}} then
+              set frontmost to true
+              set focused of uiElement to true
+              keystroke "a" using {command down}
+              keystroke ${quote(value)}
+              key code 48
+              if (value of uiElement as text) is ${quote(value)} then return "filled"
+              error "Collection dialog field did not retain the expected text: ${value}"
+            end if
           end if
         end repeat
         return "missing"
@@ -512,7 +523,16 @@ function createMacControls(runtime, log) {
       `)) === "visible", `desktop text "${text}"`));
   }
 
-  async function matchingButtons(candidateGroups, exact = false) {
+  async function waitTextIn(candidates, description) {
+    await traceStep(log, `Wait for ${description}`, () => waitForAccessibility(async () =>
+      await hasAccessibilityElement({
+        names: candidates,
+        roles: ["AXHeading", "AXStaticText"],
+        contains: true,
+      }), `desktop ${description}`));
+  }
+
+  async function matchingButtons(candidateGroups, exact = true) {
     const output = await appleScript(`
       set candidateGroups to {${candidateGroups.map(candidates =>
         `{${candidates.map(quote).join(", ")}}`).join(", ")}}
@@ -548,23 +568,102 @@ function createMacControls(runtime, log) {
     return new Set(output.split(",").filter(Boolean).map(Number));
   }
 
-  async function waitButtons(candidateGroups, description) {
+  async function waitButtons(candidateGroups, description, timeout = 15_000) {
     await traceStep(log, `Wait for buttons ${description}`, () =>
       waitForAccessibility(async () => {
         const matches = await matchingButtons(candidateGroups);
         return matches.size === candidateGroups.length;
-      }, `desktop buttons ${description}: ${candidateGroups.map(group => group.join(" / ")).join(", ")}`),
+      }, `desktop buttons ${description}: ${candidateGroups.map(group => group.join(" / ")).join(", ")}`, timeout),
     );
   }
 
-  async function waitButton(candidates, description = candidates.join(" / ")) {
-    await waitButtons([candidates], description);
+  async function waitButton(candidates, description = candidates.join(" / "), timeout) {
+    await waitButtons([candidates], description, timeout);
+  }
+
+  async function hasRootFolderButton() {
+    return hasAccessibilityElement({
+      identifier: "create-root-folder",
+      roles: ["AXButton"],
+    });
+  }
+
+  async function waitRootFolderButton(timeout = 30_000) {
+    await traceStep(log, "Wait for New root folder", () =>
+      waitForAccessibility(
+        hasRootFolderButton,
+        "desktop New root folder button",
+        timeout,
+      ),
+    );
+  }
+
+  async function waitFolderContextAction(identifier, description, timeout = 30_000) {
+    await traceStep(log, `Wait for ${description}`, () =>
+      waitForAccessibility(
+        () => hasAccessibilityElement({
+          identifier,
+          roles: ["AXButton"],
+        }),
+        `desktop ${description}`,
+        timeout,
+      ),
+    );
+  }
+
+  async function clickFolderContextAction(identifier, description) {
+    await traceStep(log, `Click ${description}`, async () => {
+      assert.ok(
+        await clickAccessibilityElement({
+          identifier,
+          roles: ["AXButton"],
+        }),
+        `${description} could not be activated.`,
+      );
+    });
   }
 
   async function hasButton(candidates) {
     return traceStep(log, `Check for button ${candidates.join(" / ")}`, async () =>
       (await matchingButtons([candidates])).has(1),
     );
+  }
+
+  async function sidebarExpandedState() {
+    return appleScript(`
+      set uiElements to entire contents of front window
+      repeat with uiElement in uiElements
+        if role of uiElement is "AXCheckBox" then
+          try
+            if value of attribute "AXDOMIdentifier" of uiElement is "sidebar-visibility-toggle" then
+              return value of uiElement as text
+            end if
+          end try
+        end if
+      end repeat
+      return "missing"
+    `);
+  }
+
+  async function setSidebarExpanded(expanded) {
+    await traceStep(log, `Set sidebar expanded=${expanded}`, async () => {
+      const expected = expanded ? "1" : "0";
+      const current = await sidebarExpandedState();
+      if (current !== expected) {
+        assert.notEqual(current, "missing", "Sidebar visibility toggle was not accessible.");
+        assert.ok(
+          await clickAccessibilityElement({
+            identifier: "sidebar-visibility-toggle",
+            roles: ["AXCheckBox"],
+          }),
+          "Sidebar visibility toggle could not be activated.",
+        );
+      }
+      await waitForAccessibility(
+        async () => (await sidebarExpandedState()) === expected,
+        `sidebar to be ${expanded ? "expanded" : "collapsed"}`,
+      );
+    });
   }
 
   async function pressEscape() {
@@ -601,9 +700,15 @@ function createMacControls(runtime, log) {
     fill: fillAccessibleField,
     confirmDialog,
     waitText,
+    waitTextIn,
     waitButton,
+    hasRootFolderButton,
+    waitRootFolderButton,
+    waitFolderContextAction,
+    clickFolderContextAction,
     waitButtons,
     hasButton,
+    setSidebarExpanded,
     pressEscape,
     clickOutsideContextMenu,
     waitNoButton,
@@ -863,44 +968,46 @@ async function runMacScenario(runtime, log) {
   await importWorkspace(runtime, log);
   const fixtureUrl = await findDownloadFile(workspaceFile);
   const fixture = JSON.parse(await readFile(fixtureUrl, "utf8"));
-  if (!(await ui.hasButton(labels.rootFolder))) {
+  if (!(await ui.hasRootFolderButton())) {
     await traceStep(log, "Activate Collections sidebar icon", () => activateMacCollections(runtime));
   }
-  await ui.waitButton(labels.rootFolder, "New root folder");
-  await ui.click(["Hide Sidebar"], "Collapse sidebar button");
-  await ui.waitButton(["Show Sidebar"], "Show Sidebar toggle");
-  await ui.click(["Show Sidebar"], "Expand sidebar button");
-  await ui.waitButton(["Hide Sidebar"], "Hide Sidebar toggle");
-  await ui.waitButton(labels.rootFolder, "New root folder");
+  await ui.waitRootFolderButton();
+  await ui.setSidebarExpanded(false);
+  await ui.setSidebarExpanded(true);
+  await ui.waitRootFolderButton();
 
   await ui.click(labels.rootFolder, "New root folder");
-  await ui.fill(labels.folderPlaceholder, "Desktop root folder");
+  await ui.fill(labels.folderPlaceholder, "Desktop root folder", "create-folder-name");
   await ui.confirmDialog(labels.create, "Create folder");
   await ui.waitText("Desktop root folder");
 
   await ui.click(labels.rootRequest, "New root request");
-  await ui.fill(labels.requestPlaceholder, "Desktop root request");
+  await ui.fill(labels.requestPlaceholder, "Desktop root request", "create-request-name");
   await ui.confirmDialog(labels.create, "Create request");
   await ui.waitText("Desktop root request");
 
   await ui.clickText("Desktop root folder");
   await ui.rightClick("Desktop root folder");
-  await ui.waitButton(labels.createSubfolder, "create subfolder context action");
-  await ui.click(labels.createSubfolder);
-  await ui.fill(labels.folderPlaceholder, "Desktop nested folder");
+  await ui.waitFolderContextAction("create-subfolder-action", "create subfolder context action");
+  await ui.clickFolderContextAction("create-subfolder-action", "create subfolder context action");
+  await ui.fill(labels.folderPlaceholder, "Desktop nested folder", "create-folder-name");
   await ui.confirmDialog(labels.create, "Create nested folder");
   await ui.waitText("Desktop nested folder");
   await ui.clickText("Desktop nested folder");
   await ui.rightClick("Desktop nested folder");
-  await ui.waitButton(labels.createRequest, "create request context action");
-  await ui.click(labels.createRequest);
-  await ui.fill(labels.requestPlaceholder, "Desktop nested request");
+  await ui.waitFolderContextAction("create-request-context-action", "create request context action");
+  await ui.clickFolderContextAction("create-request-context-action", "create request context action");
+  await ui.waitTextIn(
+    contextualTitles("request", "Desktop nested folder"),
+    "nested request destination",
+  );
+  await ui.fill(labels.requestPlaceholder, "Desktop nested request", "create-request-name");
   await ui.confirmDialog(labels.create, "Create nested request");
   await ui.waitText("Desktop nested request");
   await ui.rightClick("Desktop root folder");
-  await ui.waitButton(labels.createRequest, "create request context action");
-  await ui.click(labels.createRequest);
-  await ui.fill(labels.requestPlaceholder, "Desktop folder request");
+  await ui.waitFolderContextAction("create-request-context-action", "create request context action");
+  await ui.clickFolderContextAction("create-request-context-action", "create request context action");
+  await ui.fill(labels.requestPlaceholder, "Desktop folder request", "create-request-name");
   await ui.confirmDialog(labels.create, "Create request in root folder");
   await ui.waitText("Desktop folder request");
 

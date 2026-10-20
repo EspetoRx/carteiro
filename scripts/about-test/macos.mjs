@@ -4,6 +4,14 @@ import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { backdropPoint, start, stop, waitFor } from "./shared.mjs";
+import {
+  accessibilityIdentifiersScript,
+  accessibilityNamesScript,
+  findAccessibilityElementScript,
+  parseAccessibilityElement,
+  parseAccessibilityIdentifiers,
+  parseAccessibilityNames,
+} from "./accessibility.mjs";
 
 const exec = promisify(execFile);
 
@@ -88,6 +96,34 @@ export async function createMacDesktop(binary) {
       }
       throw error;
     }
+  }
+
+  async function findAccessibilityElement(query) {
+    return parseAccessibilityElement(await appleScript(findAccessibilityElementScript(query)));
+  }
+
+  async function hasAccessibilityElement(query) {
+    return (await appleScript(findAccessibilityElementScript(query, "exists"))) === "true";
+  }
+
+  async function clickAccessibilityElement(query) {
+    const result = await appleScript(findAccessibilityElementScript(query, "press"));
+    if (result === "missing") return false;
+    if (result === "disabled") return false;
+    if (result !== "pressed") throw new Error(`Unexpected accessibility action result: ${result}`);
+    return true;
+  }
+
+  async function accessibilityIdentifiers(identifiers, roles = ["AXButton", "AXTextField", "AXTextArea"]) {
+    return parseAccessibilityIdentifiers(await appleScript(
+      accessibilityIdentifiersScript(identifiers, roles),
+    ));
+  }
+
+  async function accessibilityNames(names, roles, contains = false) {
+    return parseAccessibilityNames(await appleScript(
+      accessibilityNamesScript(names, roles, contains),
+    ));
   }
 
   async function jxa(source) {
@@ -369,6 +405,11 @@ export async function createMacDesktop(binary) {
 
     return {
       appleScript,
+      findAccessibilityElement,
+      hasAccessibilityElement,
+      clickAccessibilityElement,
+      accessibilityIdentifiers,
+      accessibilityNames,
       clickButton,
       movePointer,
       clickPointer,
@@ -432,13 +473,13 @@ export async function createMacDesktop(binary) {
         }
         await appleScript(`
           set frontmost to true
-          set appMenu to menu bar item 1 of menu bar 1
+          set appMenu to menu bar item 2 of menu bar 1
           click appMenu
           set menuItems to entire contents of menu 1 of appMenu
           repeat with menuItem in menuItems
             if role of menuItem is "AXMenuItem" then
               set itemName to name of menuItem as text
-              if itemName is "Quit Carteiro" or itemName is "Quitter Carteiro" or itemName is "Salir de Carteiro" or itemName is "Sair do Carteiro" or itemName is "退出 Carteiro" or itemName is "Carteiro を終了" then
+              if itemName is "Quit" or itemName starts with "Quit " or itemName starts with "Quitter " or itemName starts with "Salir de " or itemName starts with "Sair do " or itemName starts with "退出 " or itemName ends with " を終了" then
                 click menuItem
                 return "clicked " & itemName
               end if

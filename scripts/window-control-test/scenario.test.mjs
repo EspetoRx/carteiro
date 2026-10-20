@@ -82,6 +82,22 @@ test("Windows WebDriver skips native window drag checks but tests remaining cont
   assert.ok(app.events.includes("control:close"));
 });
 
+test("a dropped synthetic double-click is retried without skipping maximize/restore checks", async () => {
+  const app = adapter();
+  const doubleClick = app.doubleClickWindowArea;
+  let attempts = 0;
+  app.doubleClickWindowArea = async area => {
+    attempts++;
+    if (attempts === 1) return;
+    await doubleClick(area);
+  };
+  await exerciseWindowControls(app, "linux", () => {});
+  assert.equal(attempts, 5);
+  assert.deepEqual(app.events.filter(event => event.startsWith("double:")), [
+    "double:region", "double:region", "double:brand", "double:brand",
+  ]);
+});
+
 test("macOS maximize control enters and exits fullscreen", async () => {
   const app = adapter();
   const screen = app.screen;

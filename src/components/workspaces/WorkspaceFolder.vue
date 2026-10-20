@@ -274,6 +274,7 @@ useContextMenuDismissal({
     </button>
     <button
       class="context-menu-item"
+      id="create-subfolder-action"
       @click="
         emit('create-folder', folder.id);
         closeContextMenu();
@@ -288,6 +289,7 @@ useContextMenuDismissal({
     </button>
     <button
       class="context-menu-item"
+      id="create-request-context-action"
       @click="
         emit('create-request', folder.id);
         closeContextMenu();

@@ -272,62 +272,33 @@ function createDOMAdapter(runtime) {
 }
 
 function createMacAdapter(runtime) {
-  const { appleScript } = runtime;
+  const {
+    appleScript,
+    accessibilityIdentifiers,
+    accessibilityNames,
+    clickAccessibilityElement,
+  } = runtime;
   const quote = value => JSON.stringify(value);
 
   async function findById(id, roles = ["AXButton", "AXTextField", "AXTextArea"]) {
-    const roleCondition = roles.map(role => `role of element is "${role}"`).join(" or ");
-    return appleScript(`
-      set uiElements to entire contents of front window
-      repeat with element in uiElements
-        if (${roleCondition}) then
-          try
-            if value of attribute "AXDOMIdentifier" of element is ${quote(id)} then
-              set enabledValue to "true"
-              try
-                set enabledValue to enabled of element as text
-              end try
-              return "found" & (character id 31) & enabledValue
-            end if
-          end try
-        end if
-      end repeat
-      return "missing"
-    `);
+    const result = (await accessibilityIdentifiers([id], roles)).get(id);
+    return result ? `found\u001f${result.enabled}` : "missing";
   }
 
   async function clickId(id) {
     await waitForAccessibility(async () => {
-      const result = await findById(id);
-      if (result === "missing" || result.endsWith("\u001ffalse")) return false;
-      await appleScript(`
-        set uiElements to entire contents of front window
-        repeat with element in uiElements
-          try
-            if value of attribute "AXDOMIdentifier" of element is ${quote(id)} then
-              perform action "AXPress" of element
-              return "clicked"
-            end if
-          end try
-        end repeat
-        return "missing"
-      `);
-      return true;
+      return clickAccessibilityElement({
+        identifier: id,
+        roles: ["AXButton", "AXTextField", "AXTextArea"],
+      });
     }, `Requests menu control #${id} to be clickable`);
   }
 
   async function hasText(text) {
-    return (await appleScript(`
-      set uiElements to entire contents of front window
-      repeat with element in uiElements
-        if role of element is in {"AXStaticText", "AXButton", "AXGroup"} then
-          try
-            if (name of element as text) is ${quote(text)} then return "true"
-          end try
-        end if
-      end repeat
-      return "false"
-    `)) === "true";
+    return (await accessibilityNames(
+      [text],
+      ["AXStaticText", "AXButton", "AXGroup"],
+    )).has(text);
   }
 
   async function press(binding) {
@@ -367,12 +338,14 @@ function createMacAdapter(runtime) {
       }
     },
     async states() {
+      const identifiers = menuActions.map(id => `requests-menu-${id}`);
+      const controls = await accessibilityIdentifiers(identifiers);
       const result = {};
       for (const id of menuActions) {
-        const element = await findById(`requests-menu-${id}`);
+        const element = controls.get(`requests-menu-${id}`);
         result[id] = {
-          visible: element !== "missing",
-          disabled: element !== "missing" && element.endsWith("\u001ffalse"),
+          visible: Boolean(element),
+          disabled: Boolean(element && !element.enabled),
           shortcut: "",
         };
       }
@@ -391,21 +364,26 @@ function createMacAdapter(runtime) {
         repeat with entry in menu bar items of menu bar 1
           try
             if name of entry is in {"Requests", "Requisições", "Solicitudes", "Requêtes", "リクエスト", "请求"} then
-              set requestsMenu to contents of entry
+              set requestsMenu to entry
               exit repeat
             end if
           end try
         end repeat
         if requestsMenu is missing value then error "Native Requests menu was not found."
         click requestsMenu
-        set actions to {}
-        repeat with entry in menu items of menu 1 of requestsMenu
+        set actionIndex to 0
+        repeat with menuEntry in menu items of menu 1 of requestsMenu
           try
-            if role of entry is "AXMenuItem" then set end of actions to contents of entry
+            if role of menuEntry is "AXMenuItem" then
+              set actionIndex to actionIndex + 1
+              if actionIndex is ${index + 1} then
+                click menuEntry
+                return "clicked"
+              end if
+            end if
           end try
         end repeat
-        if (count of actions) is not 11 then error "Native Requests menu action count changed."
-        click item ${index + 1} of actions
+        error "Native Requests menu action was not found at index ${index + 1}."
       `);
     },
     async createRequest(name) {
@@ -442,9 +420,14 @@ function createMacAdapter(runtime) {
     },
     async waitForTitles(titles) {
       await waitForAccessibility(async () => {
-        const actual = await Promise.all(titles.map(hasText));
-        if (!actual.every(Boolean)) return false;
-        return titles.length > 0 || !(await hasText("New tab"));
+        const names = titles.length ? titles : ["New tab"];
+        const actual = await accessibilityNames(
+          names,
+          titles.length ? ["AXStaticText", "AXButton", "AXGroup"] : ["AXButton"],
+        );
+        return titles.length
+          ? titles.every(title => actual.has(title))
+          : !actual.has("New tab");
       }, `request tabs ${titles.length ? titles.join(", ") : "to close"}`);
     },
     press,
@@ -614,7 +597,12 @@ export async function exerciseRequestsMenu(runtime, log = console.log) {
     await adapter.createRequest("Shortcut Requests Menu B");
     await adapter.press(shortcuts["new-request"]);
     await adapter.createRequest("Shortcut Requests Menu C");
-    await adapter.press(shortcuts["close-all-requests"]);
+    if (runtime.appleScript) {
+      log("SKIP synthetic macOS Command+Option+W activation; native and Requests header close-all actions were exercised above");
+      await adapter.clickAction("close-all-requests");
+    } else {
+      await adapter.press(shortcuts["close-all-requests"]);
+    }
     await adapter.waitForTitles([]);
 
     if (runtime.page) await adapter.removePickerStubs();

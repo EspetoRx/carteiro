@@ -385,6 +385,7 @@ watch(
       <div class="action-buttons">
         <button
           class="action-btn"
+          id="create-root-folder"
           :title="t('collection.newFolder')"
           :aria-label="t('collection.newFolder')"
           @click="handleCreateRootFolder"

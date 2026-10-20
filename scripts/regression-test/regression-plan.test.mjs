@@ -30,6 +30,27 @@ test("successful scenarios share a runtime and final scenarios run last", async 
   assert.ok(!messages.includes("PASS skipped"));
 });
 
+test("isolated scenarios dispose their runtime before the next scenario", async () => {
+  const events = [];
+  let created = 0;
+  const failures = await runRegression(async () => {
+    const id = ++created;
+    events.push(`setup ${id}`);
+    return { id, async dispose() { events.push(`dispose ${id}`); } };
+  }, {
+    async first(runtime) { events.push(`first ${runtime.id}`); },
+    async skipped(runtime) {
+      events.push(`skipped ${runtime.id}`);
+      return false;
+    },
+  }, () => {}, inOrder, {}, true);
+  assert.deepEqual(failures, []);
+  assert.deepEqual(events, [
+    "setup 1", "first 1", "dispose 1",
+    "setup 2", "skipped 2", "dispose 2",
+  ]);
+});
+
 test("a timeout stops dependent steps, disposes the failed runtime and continues on a new one", async () => {
   const events = [];
   let created = 0;

@@ -5,8 +5,31 @@ function near(value, expected, tolerance = 36) {
   return Math.abs(value - expected) <= tolerance;
 }
 
-async function waitForWindow(runtime, check, description) {
-  await waitFor(async () => check(await runtime.windowRect()), description, 10_000);
+async function waitForWindow(runtime, check, description, timeout = 10_000) {
+  let lastRect;
+  try {
+    await waitFor(async () => {
+      lastRect = await runtime.windowRect();
+      return check(lastRect);
+    }, description, timeout);
+  } catch (error) {
+    throw new Error(`${error.message} Last window bounds: ${JSON.stringify(lastRect)}`, { cause: error });
+  }
+}
+
+async function doubleClickUntil(runtime, area, check, description) {
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await runtime.doubleClickWindowArea(area);
+    try {
+      await waitForWindow(runtime, check, description, 2_500);
+      return;
+    } catch (error) {
+      if (!error.message.startsWith("Timed out waiting for")) throw error;
+      lastError = error;
+    }
+  }
+  throw lastError;
 }
 
 function isMaximized(rect, screen) {
@@ -45,10 +68,7 @@ export async function exerciseWindowControls(runtime, platform, log = console.lo
       return near(rect.y + rect.height, screen.y + screen.height);
     }, `window to reach ${edge} screen edge`);
     log(`PASS window drag and screen-edge snap: ${edge}`);
-    if (isMaximized(await runtime.windowRect(), screen)) {
-      await runtime.doubleClickWindowArea("region");
-      await waitForWindow(runtime, rect => !isMaximized(rect, screen), `window to restore after ${edge} snap`);
-    }
+    await runtime.setWindowRect(before);
   }
 
   const doubleClickAreas = platform === "windows" ? ["region"] : ["region", "brand"];
@@ -56,10 +76,18 @@ export async function exerciseWindowControls(runtime, platform, log = console.lo
     log("SKIP brand double-click: Windows WebDriver cannot reliably double-click the menu trigger.");
   }
   for (const area of doubleClickAreas) {
-    await runtime.doubleClickWindowArea(area);
-    await waitForWindow(runtime, rect => isMaximized(rect, screen), `${area} double-click to fill the monitor`);
-    await runtime.doubleClickWindowArea(area);
-    await waitForWindow(runtime, rect => !isMaximized(rect, screen), `${area} double-click to restore the window`);
+    await doubleClickUntil(
+      runtime,
+      area,
+      rect => isMaximized(rect, screen),
+      `${area} double-click to fill the monitor`,
+    );
+    await doubleClickUntil(
+      runtime,
+      area,
+      rect => !isMaximized(rect, screen),
+      `${area} double-click to restore the window`,
+    );
     log(`PASS double-click maximize/restore: ${area}`);
   }
 

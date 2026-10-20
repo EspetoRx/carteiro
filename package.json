@@ -11,7 +11,7 @@
     "sync:version": "node scripts/sync-version.mjs",
     "version": "node scripts/sync-version.mjs",
     "test:desktop:about": "node scripts/about-test/about-menu.desktop.mjs",
-    "test:tab-bar": "node --test scripts/app-test/tab-bar.test.mjs",
+    "test:tab-bar": "node --test scripts/app-test/platforms/web/tab-bar.test.mjs",
     "test:desktop:tab-bar": "node scripts/regression-test/tab-bar.desktop.mjs",
     "test:regression:tab-bar": "node scripts/regression-test/regression.test.mjs --target=both --scenario=tabBar",
     "test:regression:requests-menu": "node scripts/regression-test/regression.test.mjs --target=both --scenario=requestsMenu",

@@ -188,6 +188,7 @@ const emit = defineEmits<{
         <div class="modal-form-fields folder-form-fields">
           <input
             type="text"
+            id="create-folder-name"
             :value="newFolderName"
             @input="emit('update:newFolderName', ($event.target as HTMLInputElement).value)"
             :placeholder="t('modal.folderNamePlaceholder')"

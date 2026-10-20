@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createWeb } from "../about-test/about.test.mjs";
-import { waitFor } from "../about-test/shared.mjs";
+import { createWeb } from "../../../about-test/about.test.mjs";
+import { waitFor } from "../../../about-test/shared.mjs";
 import {
   getTabBadge,
   isRenameProtected,
-} from "../../src/utils/app/tab-bar/tabPresentation.ts";
+} from "../../../../src/utils/app/tab-bar/tabPresentation.ts";
 
 test("tab badges preserve protocol labels and specialized tab precedence", () => {
   const base = { method: "POST", protocol: "http" };
@@ -46,7 +46,7 @@ test("documentation and Git views retain rename protection", () => {
 test("tab actions have configurable default keyboard shortcuts", async () => {
   globalThis.localStorage = { getItem: () => null };
   try {
-    const { shortcutDefinitions } = await import("../../src/utils/settings/shortcuts.ts");
+    const { shortcutDefinitions } = await import("../../../../src/utils/settings/shortcuts.ts");
     for (const id of ["rename-tab", "duplicate-tab", "close-request", "close-all-requests"]) {
       const shortcut = shortcutDefinitions.find(definition => definition.id === id);
       assert.ok(shortcut, `${id} should be available in keyboard shortcut settings`);
