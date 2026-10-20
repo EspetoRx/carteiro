@@ -581,6 +581,9 @@ livres podem legitimamente retornar zero resultados.
 
 ### Regressão master
 
+O inventário, a cobertura por arquivo, os comandos, os pré-requisitos e exemplos
+de saída de todos os testes estão na [documentação de testes](docs/markdown/testing/index.md).
+
 ```bash
 pnpm test:regression
 pnpm test:regression --target=web --runs=3

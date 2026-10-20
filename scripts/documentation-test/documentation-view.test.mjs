@@ -74,8 +74,8 @@ test("documentation components preserve all page sections, locales and navigatio
         assert.equal(await section.evaluate(el => getComputedStyle(el).marginTop), "30px");
       }
       if (source.id === "downloadables") {
-        assert.equal(await view.locator(".docs-download-card").count(), 50);
-        assert.equal(await view.locator(".docs-open-copy-button").count(), 46);
+        assert.equal(await view.locator(".docs-download-card").count(), 62);
+        assert.equal(await view.locator(".docs-open-copy-button").count(), 47);
       }
     }
     assert.equal(await navigation.last().isDisabled(), true);

@@ -374,6 +374,61 @@ export const documentationDownloads: DocumentationDownload[] = [
     href: new URL("../../docs/markdown/project/source-tree.md", import.meta.url).href,
     fileName: "source-tree.md",
   },
+  {
+    title: "Automated tests — index",
+    href: new URL("../../docs/markdown/testing/index.md", import.meta.url).href,
+    fileName: "index.md",
+  },
+  {
+    title: "Automated tests — About and automation",
+    href: new URL("../../docs/markdown/testing/about-and-automation.md", import.meta.url).href,
+    fileName: "about-and-automation.md",
+  },
+  {
+    title: "Automated tests — application",
+    href: new URL("../../docs/markdown/testing/application.md", import.meta.url).href,
+    fileName: "application.md",
+  },
+  {
+    title: "Automated tests — documentation",
+    href: new URL("../../docs/markdown/testing/documentation.md", import.meta.url).href,
+    fileName: "documentation.md",
+  },
+  {
+    title: "Automated tests — regression",
+    href: new URL("../../docs/markdown/testing/regression.md", import.meta.url).href,
+    fileName: "regression.md",
+  },
+  {
+    title: "Automated tests — settings",
+    href: new URL("../../docs/markdown/testing/settings.md", import.meta.url).href,
+    fileName: "settings.md",
+  },
+  {
+    title: "Automated tests — requests",
+    href: new URL("../../docs/markdown/testing/requests.md", import.meta.url).href,
+    fileName: "requests.md",
+  },
+  {
+    title: "Automated tests — project",
+    href: new URL("../../docs/markdown/testing/project.md", import.meta.url).href,
+    fileName: "project.md",
+  },
+  {
+    title: "Automated tests — flows",
+    href: new URL("../../docs/markdown/testing/flows.md", import.meta.url).href,
+    fileName: "flows.md",
+  },
+  {
+    title: "Automated tests — Git",
+    href: new URL("../../docs/markdown/testing/git.md", import.meta.url).href,
+    fileName: "git.md",
+  },
+  {
+    title: "Automated tests — visual and window",
+    href: new URL("../../docs/markdown/testing/visual-and-window.md", import.meta.url).href,
+    fileName: "visual-and-window.md",
+  },
 ];
 
 export function downloadFormat(download: DocumentationDownload) {
@@ -382,6 +437,7 @@ export function downloadFormat(download: DocumentationDownload) {
 
 function downloadTheme(download: DocumentationDownload) {
   const name = download.fileName.toLowerCase();
+  if (download.title?.startsWith("Automated tests —")) return "Automated tests";
   if (name.includes("authentication")) return "Authentication";
   if (name.includes("response-file")) return "Response files";
   if (name === "source-tree.md") return "Project structure";
