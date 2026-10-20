@@ -50,12 +50,43 @@ export function pathSegment(value) {
   return `${readable}-${digest}`;
 }
 
+export function systemIdentity({
+  platform = process.platform,
+  release = os.release(),
+  wslDistroName = process.env.WSL_DISTRO_NAME,
+  osReleaseText,
+} = {}) {
+  if (platform !== "linux") return { platform, distribution: null };
+
+  const osRelease = osReleaseText ?? readFileSync("/etc/os-release", "utf8");
+  const values = Object.fromEntries(osRelease.split(/\r?\n/u).flatMap(line => {
+    const match = /^([A-Z_]+)=(.*)$/u.exec(line);
+    if (!match) return [];
+    const value = match[2];
+    return [[match[1], /^["'].*["']$/u.test(value)
+      ? value.slice(1, -1).replace(/\\(["\\])/gu, "$1")
+      : value]];
+  }));
+  const { ID, NAME, VERSION_ID } = values;
+  if (!NAME || !VERSION_ID) {
+    throw new Error("Linux distribution NAME and VERSION_ID must be available in /etc/os-release.");
+  }
+
+  return {
+    platform: wslDistroName || /microsoft/iu.test(release) ? "linux-wsl" : "linux",
+    distribution: { id: ID ?? NAME, name: NAME, version: VERSION_ID },
+  };
+}
+
 function readableSummary(metadata, passed, failed) {
   const statuses = { running: "Em execução", passed: "APROVADO", failed: "REPROVADO", interrupted: "INTERROMPIDO" };
   return [
     `Teste: ${metadata.suite}`,
     `Versão: ${metadata.version}`,
     `Ambiente: ${metadata.platform} / ${metadata.architecture} / ${metadata.target}`,
+    ...(metadata.distribution
+      ? [`Distribuição: ${metadata.distribution.name} ${metadata.distribution.version}`]
+      : []),
     `Tags: ${metadata.tags.join(", ")}`,
     `Rodada: ${metadata.round}/${metadata.rounds}`,
     `Resultado: ${statuses[metadata.status]}`,
@@ -86,7 +117,9 @@ export async function runReportedTests(options, {
   stderr = process.stderr,
   signals = process,
 } = {}) {
-  const destination = path.join(directory, pathSegment(version), process.platform,
+  const identity = systemIdentity();
+  const destination = path.join(directory, pathSegment(version), identity.platform,
+    ...(identity.distribution ? [pathSegment(`${identity.distribution.name}-${identity.distribution.version}`)] : []),
     options.suite.replaceAll(":", "-"), pathSegment(options.target),
     pathSegment(options.scenario), pathSegment(JSON.stringify(options.tags)));
   mkdirSync(destination, { recursive: true });
@@ -111,7 +144,8 @@ export async function runReportedTests(options, {
       const metadata = {
         version, suite: options.suite, tags: options.tags, target: options.target,
         scenario: options.scenario, round, rounds: options.runs,
-        platform: process.platform, osRelease: os.release(), architecture: process.arch,
+        platform: identity.platform, distribution: identity.distribution,
+        osRelease: os.release(), architecture: process.arch,
         node: process.version, hostname: os.hostname(), ci: Boolean(process.env.CI),
         command: [process.execPath, ...options.command], startedAt: new Date().toISOString(),
         status: "running", log: path.basename(logPath), summary: path.basename(summaryPath),

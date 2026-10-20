@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { reportOptions, root, runReportedTests } from "./run.mjs";
+import { pathSegment, reportOptions, root, runReportedTests, systemIdentity } from "./run.mjs";
 
 const base = ["test:private:fixture", "--", "--eval", "console.log('step one'); console.error('step two');"];
 const silent = { write() {} };
@@ -40,6 +40,27 @@ test("report flags preserve runner options and validate tags and rounds", () => 
   assert.equal(reportOptions(["test:private:fixture", "--", "--test", "fixture"]).target, "unit");
 });
 
+test("Linux reports distinguish WSL from native and include distribution name and version", () => {
+  const osReleaseText = 'ID=ubuntu\nNAME="Ubuntu"\nVERSION_ID="24.04"\n';
+  assert.deepEqual(systemIdentity({
+    platform: "linux", release: "6.8.0-generic", osReleaseText,
+  }), {
+    platform: "linux",
+    distribution: { id: "ubuntu", name: "Ubuntu", version: "24.04" },
+  });
+  assert.deepEqual(systemIdentity({
+    platform: "linux", release: "5.15.153.1-microsoft-standard-WSL2", osReleaseText,
+  }), {
+    platform: "linux-wsl",
+    distribution: { id: "ubuntu", name: "Ubuntu", version: "24.04" },
+  });
+  assert.equal(systemIdentity({
+    platform: "linux", release: "6.8.0-generic", wslDistroName: "Ubuntu", osReleaseText,
+  }).platform, "linux-wsl");
+  assert.throws(() => systemIdentity({ platform: "linux", osReleaseText: "ID=ubuntu\n" }),
+    /NAME and VERSION_ID/);
+});
+
 test("each round persists steps, stderr, environment and result while retaining terminal output", async () => fixture(async directory => {
   const output = [];
   const results = await runReportedTests(reportOptions([...base, "--runs=2", "--tag=mac"]),
@@ -50,7 +71,14 @@ test("each round persists steps, stderr, environment and result while retaining 
   for (const file of reports.filter(file => file.endsWith(".json"))) {
     const report = JSON.parse(await readFile(file, "utf8"));
     assert.equal(report.version, "1.4.0");
-    assert.equal(report.platform, process.platform);
+    const identity = systemIdentity();
+    assert.equal(report.platform, identity.platform);
+    assert.deepEqual(report.distribution, identity.distribution);
+    const reportPath = path.relative(directory, path.dirname(file)).split(path.sep);
+    assert.ok(reportPath.includes(identity.platform));
+    if (identity.distribution) {
+      assert.ok(reportPath.includes(pathSegment(`${identity.distribution.name}-${identity.distribution.version}`)));
+    }
     assert.equal(report.node, process.version);
     assert.deepEqual(report.tags, ["mac"]);
     assert.ok(report.durationMs >= 0);
@@ -61,6 +89,9 @@ test("each round persists steps, stderr, environment and result while retaining 
     assert.match(log, /\[result\].*"status":"passed"/);
     const summary = await readFile(path.join(path.dirname(file), report.summary), "utf8");
     assert.match(summary, /Resultado: APROVADO/);
+    if (identity.distribution) {
+      assert.match(summary, new RegExp(`Distribuição: ${identity.distribution.name} ${identity.distribution.version}`));
+    }
     assert.match(summary, /Nenhuma falha\./);
   }
   assert.match(output.join(""), /step one/);
