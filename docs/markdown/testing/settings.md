@@ -8,10 +8,10 @@ certificate fixtures do not use real credentials or the machine's keyring.
 ## Commands
 
 ```sh
-node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs scripts/settings-test/dom.test.mjs
-pnpm test:settings --target=web --settings-actions=all
-pnpm test:settings --target=web --settings-actions=general-ssl,appearance-nord,language-fr
-pnpm test:regression --target=web --scenario=settings --settings-actions=6
+pnpm test:private:settings:unit
+pnpm test:private:settings --target=web --settings-actions=all
+pnpm test:private:settings --target=web --settings-actions=general-ssl,appearance-nord,language-fr
+pnpm test:regression:settings --target=web --settings-actions=6
 ```
 
 The unit command omits `settings-menu.test.mjs`, which is an interactive
@@ -97,7 +97,7 @@ deletion, checking both the native select value and persisted active ID.
 Validate on Linux/WSL with a display server:
 
 ```sh
-xvfb-run -a pnpm test:settings --target=desktop --settings-actions=all
+xvfb-run -a pnpm test:private:settings --target=desktop --settings-actions=all
 ```
 
 ## Other test files
@@ -136,5 +136,5 @@ Navigation checks General, Proxy, Certificates, Appearance, Language, and
 Shortcuts through each supported menu route before running actions.
 
 ```sh
-pnpm test:settings --target=web --settings-actions=proxy-validation
+pnpm test:private:settings --target=web --settings-actions=proxy-validation
 ```

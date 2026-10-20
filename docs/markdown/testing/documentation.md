@@ -9,18 +9,18 @@ tests.
 ## Run
 
 ```sh
-node --test scripts/documentation-test/documentation-examples.test.mjs scripts/documentation-test/documentation-view.test.mjs scripts/documentation-test/downloadables.test.mjs scripts/documentation-test/scenario.test.mjs scripts/documentation-test/search.test.mjs
-pnpm test:documentation --target=web --topics=3 --search-for-words="HTTP,JSON"
-pnpm test:downloadables --target=web --action=both
+pnpm test:private:documentation:unit
+pnpm test:private:documentation --target=web --topics=3 --search-for-words="HTTP,JSON"
+pnpm test:private:downloadables --target=web --action=both
 ```
 
 The first command intentionally lists the Node unit/UI test files and omits
 `documentation-menu.test.mjs` and `downloadables-menu.test.mjs`, which are
 interactive runners despite their `.test.mjs` names.
 
-`test:documentation` accepts `--target=both|web|desktop`, positive
+`test:private:documentation` accepts `--target=both|web|desktop`, positive
 `--topics=N`, `--search-for-words=N|term,term|JSON-array`, and
-`--downloadables-action=random|download|open|both`. `test:downloadables`
+`--downloadables-action=random|download|open|both`. `test:private:downloadables`
 accepts `--target` and `--action`. When a platform cannot show a native save
 dialog, the runner logs a `SKIP` and uses Open copy where appropriate.
 
@@ -100,9 +100,9 @@ mistaking intentional extra tabs for failures.
 ## Example commands
 
 ```sh
-pnpm test:documentation --target=web --topics=2 --search-for-words='["HTTP","日本語"]'
-pnpm test:documentation --target=desktop --downloadables-action=open
-pnpm test:downloadables --target=web --action=download
+pnpm test:private:documentation --target=web --topics=2 --search-for-words='["HTTP","日本語"]'
+pnpm test:private:documentation --target=desktop --downloadables-action=open
+pnpm test:private:downloadables --target=web --action=download
 ```
 
 For a successful catalog check, expect one test for every listed `.creq` and

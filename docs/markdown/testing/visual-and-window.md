@@ -9,8 +9,8 @@ assertions still run.
 ## Responsive selectors
 
 ```sh
-pnpm test:responsive:selectors --target=web
-pnpm test:responsive:selectors --target=desktop
+pnpm test:private:responsive --target=web
+pnpm test:private:responsive --target=desktop
 ```
 
 The test creates fixture workspace/environment names, visits minimum and
@@ -33,8 +33,8 @@ Example:
 ## Window controls
 
 ```sh
-node --test scripts/window-control-test/scenario.test.mjs
-pnpm test:regression --target=desktop
+pnpm test:private:window-controls
+pnpm test:regression:all --target=desktop
 ```
 
 The regression exercises screen-edge and titlebar drag behavior where

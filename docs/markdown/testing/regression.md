@@ -8,11 +8,11 @@ regression requires a working Tauri build and automation driver.
 ## Main regression runner
 
 ```sh
-pnpm test:regression --target=web --runs=2
-pnpm test:regression --target=web --scenario=requestsMenu
-pnpm test:regression --target=both --scenario=about,settings
-pnpm test:regression --target=web --settings-actions=general-ssl,appearance-nord
-pnpm test:regression --target=web --downloadables-action=open
+pnpm test:regression:all --target=web --runs=2
+pnpm test:regression:requests-menu --target=web
+pnpm test:regression:all --target=both --scenario=about,settings
+pnpm test:regression:settings --target=web --settings-actions=general-ssl,appearance-nord
+pnpm test:regression:documentation --target=web --downloadables-action=open
 ```
 
 Options:
@@ -61,7 +61,7 @@ lists do not create a runtime; persistent setup failures produce a complete
 summary.
 
 ```sh
-node --test scripts/regression-test/regression-plan.test.mjs
+pnpm test:private:regression-plan
 ```
 
 ### `collections-drag-drop.test.mjs`
@@ -73,8 +73,8 @@ Collections sidebar, drags the **04 - GraphQL & realtime** folder before
 tree, not just that a pointer gesture was sent.
 
 ```sh
-pnpm test:collections:drag-drop --target=web
-pnpm test:collections:drag-drop --target=both
+pnpm test:private:collections:drag-drop --target=web
+pnpm test:private:collections:drag-drop --target=both
 ```
 
 On Web, Playwright generates the drag gesture. Desktop uses WebDriver pointer
@@ -93,7 +93,7 @@ The separate `collectionsVisual` final scenario in `collections-visual.mjs`
 runs in the Web target. It covers collection creation, nesting and context
 actions, and verifies that request, folder, and tab context menus close on
 Escape and outside left/right clicks. It also collects browser page errors.
-The desktop runner is available as `pnpm test:desktop:collections`; the Web
+The desktop runner is available as `pnpm test:private:collections`; the Web
 scenario runs at the end of the full regression suite.
 
 #### macOS collection context-menu matching
@@ -116,8 +116,8 @@ not a window-wide **Close tab** label that can also belong to persistent
 tab-strip buttons.
 
 ```sh
-node --test scripts/regression-test/platforms/macos/collections.test.mjs
-pnpm test:desktop:collections
+pnpm test:private:regression-plan
+pnpm test:private:collections
 ```
 
 The focused tests execute the adapter's generated AppleScript against fixture
@@ -144,9 +144,9 @@ remain tested.
 ```sh
 pnpm test:regression:requests-menu
 pnpm test:regression:tab-bar
-pnpm test:desktop:collections
-pnpm test:desktop:collections:drag-drop
-pnpm test:responsive:selectors --target=web
+pnpm test:private:collections
+pnpm test:private:collections:drag-drop --target=desktop
+pnpm test:private:responsive --target=web
 ```
 
 The Requests menu scenario checks all visible actions and shortcut labels,

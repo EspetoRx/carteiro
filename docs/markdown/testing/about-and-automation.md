@@ -10,8 +10,8 @@ be reported as a successful test.
 **Runner:** `scripts/about-test/about.test.mjs`
 
 ```sh
-pnpm test:about --target=web --open=menu --close=close --runs=2
-pnpm test:about --target=desktop
+pnpm test:private:about --target=web --open=menu --close=close --runs=2
+pnpm test:private:about --target=desktop
 ```
 
 Options: `--target=both|web|desktop`, `--runs=N` (positive integer),
@@ -41,7 +41,7 @@ Example output (the randomized paths and durations vary):
 Run the helper unit tests without launching the end-to-end About runner:
 
 ```sh
-node --test scripts/about-test/accessibility.test.mjs scripts/about-test/macos.test.mjs scripts/about-test/paths.test.mjs scripts/about-test/platform.test.mjs scripts/about-test/shared.test.mjs scripts/about-test/webdriver-interactions.test.mjs scripts/about-test/webdriver.test.mjs scripts/about-test/windows-window.test.mjs
+pnpm test:private:about:unit
 ```
 
 | File | Cases covered |
@@ -64,7 +64,7 @@ Collection-specific adapter tests live in
 `scripts/regression-test/platforms/macos/collections.test.mjs`:
 
 ```sh
-node --test scripts/regression-test/platforms/macos/collections.test.mjs
+pnpm test:private:regression-plan
 ```
 
 On macOS these tests execute the generated AppleScript with fixture records,
@@ -128,6 +128,8 @@ general window budget and still permits one recovery attempt.
 Validate the deadlines and the actual desktop flows with:
 
 ```sh
-node --test scripts/about-test/macos.test.mjs scripts/regression-test/platforms/macos/collections.test.mjs scripts/window-control-test/scenario.test.mjs
-pnpm test:regression --target=desktop
+pnpm test:private:about:unit
+pnpm test:private:regression-plan
+pnpm test:private:window-controls
+pnpm test:regression:all --target=desktop
 ```

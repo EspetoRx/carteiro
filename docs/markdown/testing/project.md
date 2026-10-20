@@ -7,7 +7,7 @@ application display check uses a local Vite/Chromium runtime.
 ## Run
 
 ```sh
-node --test scripts/project-test
+pnpm test:private:project
 pnpm sync:version
 ```
 

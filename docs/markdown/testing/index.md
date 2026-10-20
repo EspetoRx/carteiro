@@ -1,12 +1,14 @@
 # Carteiro automated test guide
 
-This guide documents the automated tests under `scripts/`: what each test file
-checks, how to run it, what output to expect, and which parts need a browser or a
-desktop installation. The individual pages are organized by area:
+This index is the complete inventory of automated tests and their supported
+commands. Test documentation is grouped by feature:
 
-- [About, WebDriver, accessibility, and shared test helpers](./about-and-automation.md)
+- [About, WebDriver, accessibility, and shared helpers](./about-and-automation.md)
 - [Application state, tabs, and developer tools](./application.md)
 - [Documentation, search, and Downloadables](./documentation.md)
+- [Authentication testing guide](./authentication-testing.md)
+- [Cookie Manager test guide](./cookie-manager-tests.md)
+- [Response files test guide](./response-file-tests.md)
 - [Regression scenarios and collections](./regression.md)
 - [Settings and preferences](./settings.md)
 - [Requests, generated code, and pasted snippets](./requests.md)
@@ -15,105 +17,129 @@ desktop installation. The individual pages are organized by area:
 - [Git panels](./git.md)
 - [Responsive layout and window controls](./visual-and-window.md)
 
-## Test types and prerequisites
+## Setup and execution
 
-The repository has two complementary kinds of automated test:
+Install dependencies with `pnpm install`; install Playwright Chromium with
+`pnpm exec playwright install chromium` when needed. UI tests use controlled
+fixtures. Desktop workflows additionally need the Tauri/Rust toolchain, a
+graphical session, and `tauri-driver`; macOS accessibility tests need automation
+permissions. Do not run desktop GUI workflows concurrently.
 
-1. **Node.js tests** use `node:test` and report individual assertions in TAP
-   format. Many are fast and deterministic; UI tests launch Chromium with
-   Playwright and substitute network, native IPC, filesystem, or Monaco editor
-   dependencies with controlled fixtures.
-2. **Interactive test runners** launch the application to exercise a complete
-   workflow in the Web or desktop target. These runners are invoked through
-   package scripts or directly with Node. Desktop tests use the platform's
-   accessibility automation or WebDriver as documented on each page.
+Commands use two namespaces:
 
-Install the repository dependencies first (`pnpm install`). UI tests require the
-Playwright Chromium browser to be available. Desktop tests additionally require
-the Rust/Tauri build toolchain and `tauri-driver`; the macOS native-accessibility
-tests also require macOS automation permissions. Some test runners build an
-isolated desktop application automatically. Do not run desktop GUI scenarios
-concurrently against the same machine or display.
+- **Private/focused tests:** `pnpm test:private:<scope>` run one area or one
+  explicitly named unit/workflow scope.
+- **Regression tests:** `pnpm test:regression:<scope>` run a registered master
+  regression scenario. `pnpm test:regression:all` runs the full suite.
 
-## Running tests
-
-Run every `node:test` file serially:
+Arguments after a command are forwarded to its runner, for example:
 
 ```sh
-node --test --test-concurrency=1 scripts
+pnpm test:private:about --target=web --open=menu --close=close --runs=2
+pnpm test:private:settings --target=web --settings-actions=general-ssl,appearance-nord
+pnpm test:regression:requests-menu --target=web
+pnpm test:regression:all --target=both --runs=2
 ```
 
-This broad command also starts files named `*.test.mjs` that are interactive
-application runners; it can open Chromium and desktop windows, takes longer,
-and requires every platform-specific prerequisite below. For a focused run,
-prefer the explicit file commands on the area pages. Do not run multiple
-desktop GUI tests at once.
+### Private/focused commands
 
-Run a single test file, or a related group, by passing its path:
+| Command | Scope |
+| --- | --- |
+| `pnpm test:private:about` | About workflow on Web/desktop |
+| `pnpm test:private:about:unit` | About automation/helper unit tests |
+| `pnpm test:private:about:desktop-menu` | macOS native About menu; supports `--keep-open` |
+| `pnpm test:private:application` | All application component/composable tests |
+| `pnpm test:private:tab-bar` | Focused TabBar test |
+| `pnpm test:private:tab-bar:desktop` | Standalone desktop TabBar regression |
+| `pnpm test:private:documentation` | Documentation, search, and Downloadables workflow |
+| `pnpm test:private:documentation:unit` | Documentation and Downloadables unit/UI tests |
+| `pnpm test:private:downloadables` | Full Downloadables catalog workflow |
+| `pnpm test:private:settings` | Settings workflow |
+| `pnpm test:private:settings:unit` | Settings controls, effects, and scenario tests |
+| `pnpm test:private:requests` | Request parsing, code generation, and panel tests |
+| `pnpm test:private:project` | Project structure and version tests |
+| `pnpm test:private:flows` | Flow editor tests |
+| `pnpm test:private:git` | Git panel tests |
+| `pnpm test:private:regression-plan` | Master-runner planning and macOS adapter tests |
+| `pnpm test:private:collections` | Standalone desktop Collections workflow |
+| `pnpm test:private:collections:drag-drop` | Collections drag-and-drop workflow |
+| `pnpm test:private:responsive` | Responsive selectors/window visibility workflow |
+| `pnpm test:private:window-controls` | Window-control scenario tests |
 
-```sh
-node --test scripts/requests-test/pasted-requests.test.mjs
-node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs
-```
+The unit scopes run through Node's `node:test`; normal Node test-runner options
+can be passed to them. Interactive scopes launch Chromium and/or the application.
+Standalone interactive entry points that do not follow the `*.test.mjs` naming
+pattern are `scripts/about-test/about-menu.desktop.mjs` and
+`scripts/regression-test/tab-bar.desktop.mjs`.
 
-Run interactive workflows with the package scripts or the runner itself:
+### Regression commands
 
-```sh
-pnpm test:about --target=web --open=menu --close=close --runs=2
-pnpm test:documentation --target=web --topics=3 --search-for-words="HTTP,JSON"
-pnpm test:regression --target=web --scenario=requestsMenu
-```
+| Command | Registered scenario |
+| --- | --- |
+| `pnpm test:regression:all` | Full randomized suite |
+| `pnpm test:regression:about` | `about` |
+| `pnpm test:regression:documentation` | `documentation` |
+| `pnpm test:regression:settings` | `settings` |
+| `pnpm test:regression:collections:drag-drop` | `collectionsDragDrop` |
+| `pnpm test:regression:responsive` | `responsiveSelectors` |
+| `pnpm test:regression:tab-bar` | `tabBar` |
+| `pnpm test:regression:requests-menu` | `requestsMenu` |
 
-Option names and supported values are specific to each runner. Invalid values
-are expected to fail before the test application is started. For example,
-`--topics=0` is invalid; use `--topics=3`.
+The focused aliases select the scenario and default to both targets. Add
+`--target=web|desktop|both` to choose a target. They also accept the supported
+master-runner flags shown below.
 
-## Reading the results
+### Runner flags
 
-A successful Node test run ends with a summary similar to:
+These are project-specific flags; they are not all accepted by every command.
+Unknown or invalid values fail before the workflow starts.
 
-```text
-ℹ tests 2
-ℹ pass 2
-ℹ fail 0
-ℹ duration_ms 18.4
-```
-
-The exact duration and individual test names depend on the machine and Node
-version. A nonzero `fail` count produces a nonzero process exit code; use the
-first assertion failure and its stack to locate the failing case.
-
-Interactive regression scenarios print `START`, `PASS`, and sometimes `SKIP`
-messages. `SKIP` means that a platform does not expose that particular native
-interaction through the automation interface; it is not a passing assertion
-for the skipped interaction. A successful regression summary is:
-
-```text
-Resumo da regressão
-Nenhum teste falhou.
-```
-
-If any step fails, the runner reports `NÃO PASSOU`, includes the target,
-platform, scenario, phase, and error, and returns exit code 1. Some workflows
-use public network services; those dependencies and platform limitations are
-called out on their respective pages.
-
-## Test inventory
-
-| Area | Documented test files | Main coverage |
+| Flag | Accepted values | Runner scope |
 | --- | --- | --- |
-| [About and automation](./about-and-automation.md) | `about-test/*.test.mjs` and `about.test.mjs` | About modal paths, accessibility, platform adapters, retry logic, and Windows window metrics |
-| [Application](./application.md) | `app-test/platforms/web/*.test.mjs` | TabBar, core composables, file sessions, Flow execution, and terminal panel |
-| [Documentation](./documentation.md) | `documentation-test/*.test.mjs` and menu runners | Documentation pages, search, downloads, and distributed examples |
-| [Regression](./regression.md) | `regression-test/*.test.mjs` and regression runners | Scenario lifecycle, collections, menus, random regression, and drag-and-drop |
-| [Settings](./settings.md) | `settings-test/*.test.mjs` and `settings-menu.test.mjs` | Settings controls, effects, persistence, profiles, shortcuts, and desktop coverage |
-| [Requests](./requests.md) | `requests-test/*.test.mjs` | Code generation, pasted request parsing, and request/response panels |
-| [Project](./project.md) | `project-test/*.test.mjs` | Source organization and version synchronization |
-| [Flows](./flows.md) | `flows-test/*.test.mjs` | Flow editing, drag ordering, execution results, and file actions |
-| [Git](./git.md) | `git-test/*.test.mjs` | Git panel, file tree, commands, and history |
-| [Visual and window](./visual-and-window.md) | responsive and window-control tests | Responsive selectors, window buttons, dragging, and resize behavior |
+| `--target` | `web`, `desktop`, `both` | About, documentation, Downloadables, settings, Collections drag-and-drop, responsive, regression |
+| `--runs` | Positive safe integer | About; regression runner and scoped aliases |
+| `--open` | `menu`, `shortcut` | About |
+| `--close` | `x`, `close`, `backdrop` | About |
+| `--topics` | Positive safe integer | Documentation |
+| `--search-for-words` | Count, comma-separated terms, or JSON string array | Documentation and regression |
+| `--downloadables-action` | `random`, `download`, `open`, `both` | Documentation and regression |
+| `--settings-actions` | `random`, `all`, count, or comma-separated action IDs | Settings and regression |
+| `--action` | `random`, `download`, `open`, `both` | Downloadables |
+| `--scenario` | Comma-separated registered names | Full regression runner |
+| `--keep-open` | No value | macOS native About menu |
 
-To add or change a test, update the relevant source test and its corresponding
-page together. Keep examples deterministic, use synthetic credentials and
-fixtures, and preserve platform-specific `SKIP` messages where a native action
-cannot be automated.
+`--scenario` accepts `about`, `documentation`, `settings`,
+`collectionsDesktop`, `collectionsDragDrop`, `responsiveSelectors`, `tabBar`,
+and `requestsMenu`. `--search-for-words` accepts a positive count, a
+comma-separated phrase list, or a JSON array when a phrase contains commas.
+Settings action IDs are listed in [settings.md](./settings.md).
+
+## Complete test-file inventory
+
+`node:test` files are run by the private scope shown below. In addition to the
+interactive files identified in each row, `selectors-visual.test.mjs` is an
+interactive responsive runner, not an ordinary unit-test file.
+
+| Scope | Available files |
+| --- | --- |
+| About | `scripts/about-test/accessibility.test.mjs`, `macos.test.mjs`, `paths.test.mjs`, `platform.test.mjs`, `shared.test.mjs`, `webdriver-interactions.test.mjs`, `webdriver.test.mjs`, `windows-window.test.mjs`; interactive: `about.test.mjs`, `about-menu.desktop.mjs` |
+| Application | `scripts/app-test/platforms/web/core-composables.test.mjs`, `tab-bar.test.mjs`, `terminal-panel.test.mjs` |
+| Documentation | `scripts/documentation-test/documentation-examples.test.mjs`, `documentation-view.test.mjs`, `downloadables.test.mjs`, `scenario.test.mjs`, `search.test.mjs`; interactive: `documentation-menu.test.mjs`, `downloadables-menu.test.mjs` |
+| Regression | `scripts/regression-test/regression-plan.test.mjs`, `platforms/macos/collections.test.mjs`; interactive: `regression.test.mjs`, `collections-drag-drop.test.mjs`, `collections-visual.test.mjs`, `tab-bar.desktop.mjs` |
+| Settings | `scripts/settings-test/controls.test.mjs`, `dom.test.mjs`, `effects.test.mjs`, `scenario.test.mjs`; interactive: `settings-menu.test.mjs` |
+| Requests | `scripts/requests-test/code-generators.test.mjs`, `pasted-requests.test.mjs`, `request-settings-panels.test.mjs` |
+| Project | `scripts/project-test/source-structure.test.mjs`, `sync-version.test.mjs` |
+| Flows | `scripts/flows-test/flow-editor.test.mjs` |
+| Git | `scripts/git-test/git-panels.test.mjs` |
+| Responsive | `scripts/responsive-test/selectors-visual.test.mjs` (interactive runner) |
+| Window controls | `scripts/window-control-test/scenario.test.mjs` |
+
+## Results and prerequisites
+
+Node test success reports `pass` and `fail` counts in TAP output. Interactive
+scenarios report `START`, `PASS`, and sometimes `SKIP`; `SKIP` means the
+interaction is not supported by that platform adapter. Failures return exit
+code 1 and include their target, platform, scenario, phase, and error.
+
+To add or change a test, update its source test and the corresponding area page
+and inventory here. Use synthetic credentials and deterministic fixtures.

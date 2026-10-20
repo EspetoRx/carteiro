@@ -308,7 +308,14 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 ## Executar em desenvolvimento
 
-Pré-requisitos para web: Node.js e pnpm. Para desktop, instale também Rust e as dependências de sistema exigidas pelo Tauri 2 para sua plataforma. Consulte o [guia de pré-requisitos do Tauri](https://tauri.app/start/prerequisites/).
+Pré-requisitos para web: Node.js e pnpm. Para desktop, instale também Rust e as dependências de sistema exigidas pelo Tauri 2 para sua plataforma. No Ubuntu, instale as dependências nativas antes de iniciar o desktop:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev
+```
+
+Consulte o [guia de pré-requisitos do Tauri](https://tauri.app/start/prerequisites/) para outras distribuições e plataformas.
 
 ```bash
 pnpm install
@@ -381,7 +388,7 @@ No menu Carteiro → Documentação, os tópicos **Git no desktop** e **Explorad
 Para validar o catálogo de downloads, os formatos dos exemplos e as referências de requisições dos Flows:
 
 ```bash
-node --test scripts/documentation-test/documentation-examples.test.mjs
+pnpm test:private:documentation:unit
 ```
 
 **Carteiro → Documentação** abre uma aba única com prefixo **DOC**, título **Documentação** e sem renomeação. Acionar novamente seleciona a aba existente; **Notas da versão** reutiliza a mesma aba no tópico de versões. A aba pode ser fechada e não participa de exportação de requisições ou salvamento na Collection.
@@ -392,7 +399,7 @@ Com as dependências instaladas e o Chromium do Playwright disponível
 (`pnpm exec playwright install chromium`), execute:
 
 ```bash
-node --test scripts/app-test/tab-bar.test.mjs
+pnpm test:private:tab-bar
 ```
 
 Verifica badges e proteção de nomes, seleção, renomeação por Enter/Escape/blur,
@@ -406,7 +413,7 @@ e o servidor Vite ao terminar.
 Com o Chromium do Playwright instalado:
 
 ```bash
-node --test scripts/app-test/terminal-panel.test.mjs
+pnpm test:private:application
 ```
 
 Verifica Console, filtros de texto/nível Git, autoscroll, preservação de estado
@@ -430,7 +437,7 @@ No Linux/CI, caso faltem bibliotecas do Chromium, use
 Execute o mesmo cenário nas duas versões:
 
 ```bash
-pnpm test:about
+pnpm test:private:about
 ```
 
 Nas versões web, macOS e Linux, cada execução sorteia independentemente:
@@ -455,9 +462,9 @@ inclusive em caso de falha; não é necessário iniciar servidores manualmente.
 Para repetir ou reproduzir um caminho específico:
 
 ```bash
-pnpm test:about --target=web --runs=10
-pnpm test:about --target=desktop --open=menu --close=backdrop
-pnpm test:about --open=shortcut --close=x
+pnpm test:private:about --target=web --runs=10
+pnpm test:private:about --target=desktop --open=menu --close=backdrop
+pnpm test:private:about --open=shortcut --close=x
 ```
 
 `--target` aceita `both` (padrão), `web` ou `desktop`; `--close` aceita `x`, `close`
@@ -487,7 +494,7 @@ ocorram em uma amostra pequena.
 - **Linux:** instale `tauri-driver` (`cargo install tauri-driver --locked`) e o
   `WebKitWebDriver` correspondente ao WebKitGTK do Tauri (Ubuntu/Debian:
   `sudo apt install webkit2gtk-driver`). Em CI sem monitor, use
-  `xvfb-run -a pnpm test:about`. No WSL, confirme que `node` e `pnpm` são os
+  `xvfb-run -a pnpm test:private:about`. No WSL, confirme que `node` e `pnpm` são os
   executáveis Linux (`command -v node` e `command -v pnpm`): o `pnpm` do Windows
   em `/mnt/c/...` não executa corretamente nesse contexto; instale Node.js e pnpm
   dentro da distribuição Linux. Nos testes desktop isolados, o WebKitGTK usa
@@ -502,7 +509,7 @@ reais, sem invocar diretamente a função que abre o modal.
 Para validar o sorteio e a sequência de verificações sem abrir a interface:
 
 ```bash
-node --test scripts/about-test/paths.test.mjs scripts/about-test/macos.test.mjs scripts/about-test/platform.test.mjs scripts/about-test/webdriver.test.mjs
+pnpm test:private:about:unit
 ```
 
 No macOS, o teste aguarda o fim do loading antes de interagir. Referências de
@@ -516,7 +523,7 @@ Para validar todos os artigos, tipos de seção, navegação anterior/próxima,
 troca entre os seis idiomas, pesquisa pelo nome de um arquivo e layout responsivo:
 
 ```bash
-node --test scripts/documentation-test/documentation-view.test.mjs
+pnpm test:private:documentation:unit
 ```
 
 Esse teste usa componentes reais em uma instância isolada no Chromium do Playwright.
@@ -525,13 +532,13 @@ Com os mesmos pré-requisitos do teste do About (Playwright para web e
 Acessibilidade/`tauri-driver` para desktop), execute:
 
 ```bash
-pnpm test:documentation
-pnpm test:documentation --target=web --topics=8
-pnpm test:documentation --target=desktop --topics=5
-pnpm test:documentation --target=web --search-for-words=8
-pnpm test:documentation --search-for-words="HTTP,autenticação,termo inexistente"
-pnpm test:documentation --search-for-words='["release notes", "JSON", "palavra, com vírgula"]'
-pnpm test:documentation --downloadables-action=both
+pnpm test:private:documentation
+pnpm test:private:documentation --target=web --topics=8
+pnpm test:private:documentation --target=desktop --topics=5
+pnpm test:private:documentation --target=web --search-for-words=8
+pnpm test:private:documentation --search-for-words="HTTP,autenticação,termo inexistente"
+pnpm test:private:documentation --search-for-words='["release notes", "JSON", "palavra, com vírgula"]'
+pnpm test:private:documentation --downloadables-action=both
 ```
 
 O comando abre web e desktop por padrão e encerra somente as instâncias que iniciou.
@@ -585,9 +592,9 @@ O inventário, a cobertura por arquivo, os comandos, os pré-requisitos e exempl
 de saída de todos os testes estão na [documentação de testes](docs/markdown/testing/index.md).
 
 ```bash
-pnpm test:regression
-pnpm test:regression --target=web --runs=3
-pnpm test:regression --search-for-words="HTTP,JSON,termo inexistente"
+pnpm test:regression:all
+pnpm test:regression:all --target=web --runs=3
+pnpm test:regression:all --search-for-words="HTTP,JSON,termo inexistente"
 pnpm test:regression:requests-menu
 ```
 
@@ -621,7 +628,7 @@ No Desktop Windows, o cenário verifica os rótulos dos atalhos e registra `SKIP
 para acioná-los: a entrada automatizada não dispara os aceleradores nativos Tauri.
 Também aciona o menu nativo Tauri em macOS/Windows; Web e Linux registram esse
 caminho como não aplicável porque não possuem esse menu nativo.
-`pnpm test:desktop:collections` inicia uma instância desktop isolada e verifica
+`pnpm test:private:collections` inicia uma instância desktop isolada e verifica
 pela interface visual os ícones da LeftSidebar, a criação de pastas e
 requisições na raiz e em pastas aninhadas, além dos itens dos menus de contexto
 de pastas, requisições e abas. Também valida os títulos contextuais dos modais,
@@ -631,12 +638,12 @@ pelas ações de colar na pasta e na requisição, move a segunda para uma pasta
 aninhada, verifica que a pasta atual está desabilitada no menu de destinos
 e confirma o retorno da cópia à raiz. Ele roda de forma independente da
 regressão combinada e imprime cada ação executada no console.
-`pnpm test:collections:drag-drop` roda separadamente o teste visual que arrasta
+`pnpm test:private:collections:drag-drop` roda separadamente o teste visual que arrasta
 uma pasta e uma requisição para alterar suas posições na árvore de Coleção; use
 `--target=web` ou `--target=desktop` para selecionar o alvo.
-`pnpm test:desktop:collections:drag-drop` executa somente esse cenário na
+`pnpm test:private:collections:drag-drop --target=desktop` executa somente esse cenário na
 aplicação desktop.
-`pnpm test:responsive:selectors` mede visualmente os seletores de workspace e
+`pnpm test:private:responsive` mede visualmente os seletores de workspace e
 environment no header e na status bar em viewports de telefone (390×844),
 janela compacta (640×600), tablet (768×1000), limites do modo compacto
 (1180×768 e 1181×768), notebook (1366×768) e monitor grande (1600×900), tanto na
@@ -645,9 +652,9 @@ e as bordas de 760/782 px e 960/961 px para detectar regressões nos menus.
 No desktop, o tamanho é limitado à área útil
 do monitor disponível. Nomes longos verificam truncamento, limites de largura
 e ausência de overflow. Use `--target=web` ou `--target=desktop` para executar
-um único alvo; `pnpm test:desktop:responsive:selectors` executa apenas o
+um único alvo; `pnpm test:private:responsive --target=desktop` executa apenas o
 desktop. O adaptador seleciona automaticamente macOS, Windows ou Linux.
-`pnpm test:desktop:window-control-visibility` executa esse mesmo cenário visual
+`pnpm test:private:responsive --target=desktop` executa esse mesmo cenário visual
 em uma instância desktop isolada, imprimindo cada ação no console. No Windows
 e Linux, também verifica se minimizar, maximizar e fechar estão dentro do
 cabeçalho e sem elementos cobrindo seus pontos de clique, incluindo a janela
@@ -656,7 +663,8 @@ Valida todos os botões do header na mesma linha, sem sobreposição ou overflow
 e reprova aumentos de altura causados por quebra de linha. No Windows/Linux,
 os menus usam apenas ícones até 960 px; acima disso, exibem também os textos.
 Os pré-requisitos desktop são os mesmos do teste About.
-O comando legado `pnpm test:regression:collections` continua disponível como alias.
+O comando legado `pnpm test:private:collections` executa essa verificação visual de Collections
+isoladamente, fora da suíte master.
 No destino desktop, depois de todos os cenários, a regressão sorteia entre clicar
 em **Sair do Carteiro** e usar `Cmd+Q` no macOS ou `Ctrl+Q` no Windows/Linux,
 confirmando que a aplicação encerrou. No macOS, o clique usa o menu nativo; nos
@@ -683,7 +691,7 @@ sem simular cliques por JavaScript nem ignorar a cobertura de menus.
 Os helpers de prontidão e janela podem ser validados sem abrir a aplicação:
 
 ```bash
-node --test scripts/about-test/windows-window.test.mjs scripts/about-test/webdriver-interactions.test.mjs
+pnpm test:private:about:unit
 ```
 
 Todos os cenários registrados são executados em ordem aleatória, incluindo
@@ -748,9 +756,9 @@ Guias Markdown não oferecem Open copy; participam somente de Download.
 Para forçar um caminho na Documentação ou no master:
 
 ```bash
-pnpm test:documentation --target=web --downloadables-action=download
-pnpm test:documentation --target=desktop --downloadables-action=open
-pnpm test:regression --downloadables-action=both
+pnpm test:private:documentation --target=web --downloadables-action=download
+pnpm test:private:documentation --target=desktop --downloadables-action=open
+pnpm test:regression:documentation --downloadables-action=both
 ```
 
 `--downloadables-action` aceita `random` (padrão), `download`, `open` e `both`.
@@ -759,10 +767,10 @@ Com `both`, o arquivo sorteado passa pelas duas ações quando oferece Open copy
 O comando dedicado percorre **todos os arquivos disponíveis na interface**:
 
 ```bash
-pnpm test:downloadables
-pnpm test:downloadables --target=web --action=both
-pnpm test:downloadables --target=web --action=download
-pnpm test:downloadables --target=web --action=open
+pnpm test:private:downloadables
+pnpm test:private:downloadables --target=web --action=both
+pnpm test:private:downloadables --target=web --action=download
+pnpm test:private:downloadables --target=web --action=open
 ```
 
 `--target=both|web|desktop` usa `both` por padrão.
@@ -800,12 +808,12 @@ informados como somente download em `both`.
 ## Teste do menu Configurações
 
 ```bash
-pnpm test:settings --target=web
-pnpm test:settings --target=desktop
-pnpm test:settings --target=web --settings-actions=random
-pnpm test:settings --target=web --settings-actions=8
-pnpm test:settings --target=web --settings-actions=general-timeout,proxy-profile,certificates-ca
-node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs
+pnpm test:private:settings --target=web
+pnpm test:private:settings --target=desktop
+pnpm test:private:settings --target=web --settings-actions=random
+pnpm test:private:settings --target=web --settings-actions=8
+pnpm test:private:settings --target=web --settings-actions=general-timeout,proxy-profile,certificates-ca
+pnpm test:private:settings:unit
 ```
 
 O comando dedicado executa **todas as 41 ações por padrão**, em perfis isolados
@@ -859,15 +867,15 @@ usa o mesmo binário **incognito** dos testes de Downloadables; reutilização e
 
 ### Configurações na regressão
 
-`pnpm test:regression` inclui Configurações junto de Sobre e Documentação, em
+`pnpm test:regression:all` inclui Configurações junto de Sobre e Documentação, em
 ordem sorteada. A cada rodada/alvo sorteia de **1 a 41 ações distintas**, sem
 reposição; os IDs sorteados e cada START/PASS aparecem no log para reprodução.
 
 ```bash
-pnpm test:regression --target=web --settings-actions=random
-pnpm test:regression --target=web --settings-actions=6
-pnpm test:regression --target=web --settings-actions=all
-pnpm test:regression --target=web --settings-actions=general-ssl,appearance-nord,language-fr
+pnpm test:regression:settings --target=web --settings-actions=random
+pnpm test:regression:settings --target=web --settings-actions=6
+pnpm test:regression:settings --target=web --settings-actions=all
+pnpm test:regression:settings --target=web --settings-actions=general-ssl,appearance-nord,language-fr
 ```
 
 `--settings-actions` aceita `random`, `all`, quantidade entre 1 e 41 ou IDs
@@ -879,38 +887,28 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 
 | Comando | Cobertura / opções |
 | --- | --- |
-| `pnpm test:desktop:about` | Teste original macOS: menu nativo Carteiro → About |
-| `pnpm test:about` | About; `--target`, `--runs`, `--open=menu\|shortcut`, `--close=x\|close\|backdrop` |
-| `pnpm test:documentation` | Abas, tópicos, pesquisa e Downloadables; `--target`, `--topics=N`, `--search-for-words=N\|lista`, `--downloadables-action` |
-| `pnpm test:downloadables` | Catálogo completo; `--target`, `--action` |
-| `pnpm test:settings` | Configurações: seis seções e 41 ações; `--target`, `--settings-actions=all\|random\|N\|id,id` |
-| `pnpm test:regression` | About + Documentação/Downloadables + Configurações e cenários aleatórios de Collections/drag-and-drop; valida árvore e fechamento dos menus de contexto na web/desktop, Quit e controles/arraste da janela desktop; `--target`, `--runs=N`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
-| `pnpm test:regression:requests-menu` | Cenário determinístico do menu Requisições em Web/Desktop: itens, atalhos, estados por quantidade de abas e ações por header/atalho quando suportado; no Windows desktop valida rótulos e registra `SKIP` para ativação por teclado; clique no menu nativo em macOS/Windows |
-| `pnpm test:desktop:collections` | Teste visual independente na aplicação desktop: LeftSidebar, criação e menus de contexto |
-| `pnpm test:collections:drag-drop` | Teste visual independente de reordenação por arraste de pastas e requisições; `--target=web\|desktop\|both` |
-| `pnpm test:desktop:collections:drag-drop` | Teste de reordenação por arraste de pastas e requisições na aplicação desktop |
-| `pnpm test:responsive:selectors` | Layout dos seletores e botões do header, incluindo varredura de 761–781 px e limites responsivos, na web e desktop; `--target=web\|desktop\|both` |
-| `pnpm test:desktop:responsive:selectors` | Layout responsivo dos seletores somente na aplicação desktop |
-| `pnpm test:desktop:window-control-visibility` | Teste visual desktop com nomes longos e log de ações; no Windows/Linux verifica os três controles visíveis e desobstruídos, inclusive em 320×480 |
-| `pnpm test:regression:collections` | Alias legado do teste visual desktop de collections |
-| `node --test scripts/settings-test/controls.test.mjs scripts/settings-test/effects.test.mjs scripts/settings-test/scenario.test.mjs` | Testes separados por controle, efeitos no transporte, persistência, fixtures públicas e seleção aleatória/reprodução dos cenários |
-| `node --test scripts/app-test/tab-bar.test.mjs` | Apresentação e interações da barra de abas no Chromium |
-| `node --test scripts/app-test/terminal-panel.test.mjs` | Ferramentas de desenvolvimento e sessões xterm com IPC simulado |
-| `node --test scripts/documentation-test/documentation-view.test.mjs` | Todos os artigos, seções, idiomas, navegação e estilos da documentação |
-| `node --test scripts/flows-test/flow-editor.test.mjs` | Edição de passos/scripts, arraste real, controles, resultados e exportação/download no Chromium; Monaco substituído por um editor de teste |
-| `node --test scripts/git-test/git-panels.test.mjs` | Painel Git, explorador e histórico no Chromium com IPC e acesso ao projeto simulados; não executa comandos no repositório real |
-| `node --test scripts/requests-test/request-settings-panels.test.mjs` | Requisições, respostas e preferências no Chromium: modelos, headers/auth, scripts, busca/prévia, downloads, temas, idiomas, atalhos e navegação; Monaco substituído por um editor de teste |
-| `node --test scripts/project-test/source-structure.test.mjs` | Organização dos módulos por área, ausência de TypeScript avulso nos componentes e resolução de imports, estilos e componentes lazy |
-| `node --test scripts/requests-test/code-generators.test.mjs` | Comparação exata de 1.464 saídas de snippets e flows, resolução de variáveis, autenticação e headers |
-| `node --test scripts/app-test/core-composables.test.mjs` | Estado do app/workspaces, sessões e importação/exportação de arquivos, execução de flows e integração Git no Chromium, com disco, IPC e transportes simulados |
-| `node --test scripts/requests-test/pasted-requests.test.mjs` | Importação de snippets cURL, Fetch, Axios, Python, PHP e Go pelo parser de requisições |
-| `node --test scripts/project-test/sync-version.test.mjs` | Sincronização de versão, SemVer, idempotência, preservação do histórico/dependências, falhas sem escrita parcial e verificação de Sobre/User-Agent no Chromium |
-| `node --test scripts/about-test/paths.test.mjs scripts/about-test/macos.test.mjs scripts/documentation-test/scenario.test.mjs scripts/documentation-test/search.test.mjs scripts/documentation-test/downloadables.test.mjs` | Testes unitários dos cenários, sorteios, acessibilidade e executor master |
+| `pnpm test:private:about` / `pnpm test:private:about:unit` | Workflow About e helpers de automação |
+| `pnpm test:private:application` / `pnpm test:private:tab-bar` | Componentes, composables, Terminal e barra de abas |
+| `pnpm test:private:documentation` / `pnpm test:private:documentation:unit` | Artigos, pesquisa, navegação e catálogos |
+| `pnpm test:private:downloadables` | Catálogo completo de downloads |
+| `pnpm test:private:settings` / `pnpm test:private:settings:unit` | Configurações e ações por seção |
+| `pnpm test:private:requests` | Painéis, geração de código e parser de snippets |
+| `pnpm test:private:project` | Estrutura do projeto e sincronização de versão |
+| `pnpm test:private:flows` | Editor de Flows, resultados e exportação |
+| `pnpm test:private:git` | Painel Git, explorador e histórico com IPC simulado |
+| `pnpm test:private:regression-plan` | Planejamento da suíte e adaptadores macOS |
+| `pnpm test:private:collections` / `pnpm test:private:collections:drag-drop` | Collections e reordenação visual |
+| `pnpm test:private:responsive --target=web\|desktop` | Seletores responsivos e visibilidade dos controles |
+| `pnpm test:private:window-controls` | Cenários e helpers de controles de janela |
+| `pnpm test:regression:all` | Suíte master; `--target`, `--runs`, `--scenario`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `pnpm test:regression:about` / `:documentation` / `:settings` | Regressões master por área |
+| `pnpm test:private:collections` / `test:regression:collections:drag-drop` | Regressão visual de Collections e drag-and-drop |
+| `pnpm test:regression:responsive` / `:tab-bar` / `:requests-menu` | Regressões master visuais e de menus |
 
 Para validar o sorteio e as verificações de abas sem abrir a interface:
 
 ```bash
-node --test scripts/documentation-test/scenario.test.mjs scripts/documentation-test/search.test.mjs
+pnpm test:private:documentation:unit
 ```
 
 ## Organização dos componentes

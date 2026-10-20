@@ -58,7 +58,7 @@ const page: DocumentationPage = {
         "No menu de contexto de uma request, teste Delete request, Copy request e Paste request. Em Move to..., percorra Before e After e escolha diferentes requests; em Move to folder, teste Root, pastas raiz e aninhadas.",
         "No menu de contexto de uma pasta, teste Delete folder e Paste request here. Para habilitar as ações de colagem, copie primeiro uma request pelo menu de contexto.",
         "A coleção inclui HTTP GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS, formulários, testes de resposta e scripts pré/pós-request, exemplos de autenticação com valores fictícios, GraphQL, WebSocket, Socket.IO, gRPC, MQTT e SSE. As requests de protocolos públicos podem depender da disponibilidade dos serviços externos.",
-        "A regressão web executa esse fluxo como etapa final com `npm run test:regression -- --target=web`, incluindo arraste de pastas entre raiz e níveis aninhados.",
+        "A regressão web executa esse fluxo como etapa final com `pnpm test:regression:all --target=web`, incluindo arraste de pastas entre raiz e níveis aninhados.",
       ],
     },
     {

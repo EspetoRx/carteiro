@@ -7,7 +7,7 @@ transport, file-picker, and result values are deterministic fixtures.
 ## Run
 
 ```sh
-node --test scripts/flows-test/flow-editor.test.mjs
+pnpm test:private:flows
 ```
 
 ## Coverage

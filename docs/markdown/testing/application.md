@@ -8,7 +8,7 @@ send real Git commands or write into the user's project.
 ## Run
 
 ```sh
-node --test scripts/app-test
+pnpm test:private:application
 ```
 
 ### `platforms/web/tab-bar.test.mjs`

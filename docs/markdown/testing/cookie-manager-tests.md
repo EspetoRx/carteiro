@@ -1,4 +1,4 @@
-# Cookie Manager Test Workspace
+# Cookie Manager test guide
 
 Import `cookie-manager-tests.cwsk` from the Workspaces menu. The workspace contains five requests in the `Cookie capture sequence` folder. An internet connection is required; all calls use HTTPS endpoints on httpbin.org.
 

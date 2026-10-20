@@ -354,19 +354,19 @@ export const documentationDownloads: DocumentationDownload[] = [
   },
   {
     title: "Authentication testing guide",
-    href: new URL("../../docs/markdown/authentication/authentication-testing.md", import.meta.url)
+    href: new URL("../../docs/markdown/testing/authentication-testing.md", import.meta.url)
       .href,
     fileName: "authentication-testing.md",
   },
   {
     title: "Cookie Manager testing guide",
-    href: new URL("../../docs/markdown/cookies/cookie-manager-tests.md", import.meta.url)
+    href: new URL("../../docs/markdown/testing/cookie-manager-tests.md", import.meta.url)
       .href,
     fileName: "cookie-manager-tests.md",
   },
   {
     title: "Response file testing guide",
-    href: new URL("../../docs/markdown/responses/response-file-tests.md", import.meta.url).href,
+    href: new URL("../../docs/markdown/testing/response-file-tests.md", import.meta.url).href,
     fileName: "response-file-tests.md",
   },
   {

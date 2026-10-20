@@ -1,4 +1,4 @@
-# Response Files Test Workspace
+# Response files test guide
 
 Import `response-file-tests.cwsk` from the Workspaces menu. The workspace uses public HTTPS endpoints and includes individual requests plus a flow. Internet access is required.
 

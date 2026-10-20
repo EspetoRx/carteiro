@@ -8,7 +8,7 @@ contact a remote.
 ## Run
 
 ```sh
-node --test scripts/git-test/git-panels.test.mjs
+pnpm test:private:git
 ```
 
 ## Three browser scenarios

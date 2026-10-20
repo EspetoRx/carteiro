@@ -8,7 +8,7 @@ and hashes, so changing formatting is an intentional behavior change.
 ## Run
 
 ```sh
-node --test scripts/requests-test
+pnpm test:private:requests
 ```
 
 ## `pasted-requests.test.mjs`
@@ -58,7 +58,7 @@ checks header resolution, enabled-state handling, API-key authentication,
 filtering of transport-managed headers, and a fallback for an unknown target.
 
 ```sh
-node --test scripts/requests-test/code-generators.test.mjs
+pnpm test:private:requests
 ```
 
 ## `request-settings-panels.test.mjs`
@@ -85,7 +85,7 @@ state/events sent back to the parent.
 The parser's fixtures suggest the supported shapes. For example:
 
 ```sh
-node --test scripts/requests-test/pasted-requests.test.mjs
+pnpm test:private:requests
 ```
 
 After a successful parse, expect the imported request model to contain

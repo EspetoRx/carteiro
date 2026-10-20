@@ -1,4 +1,4 @@
-# Authentication testing
+# Authentication test guide
 
 The request exports in this project use the `.creq` (Carteiro Request) extension. The file content is JSON, but request opening is intentionally restricted to `.creq` files.
 
