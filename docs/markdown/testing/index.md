@@ -45,6 +45,27 @@ pnpm test:regression:all --target=both --runs=2
 
 ### Persistent reports for every test command
 
+To run **every private and regression command one at a time**, use:
+
+```sh
+pnpm test:all
+pnpm test:all --tag=complete --runs=2
+```
+
+This aliases `test:private:all`. It discovers the package's private/regression
+commands, excludes itself, awaits each command before starting the next, and
+runs `test:regression:all` last. Scoped regressions and overlapping private
+tests are intentionally included, so some coverage is repeated. The macOS-only
+About desktop-menu command is explicitly skipped on other systems.
+Failures do not stop later commands; the final summary and exit code retain
+all failures. An interruption stops the sequence. Desktop prerequisites and
+permissions are required; this command can take a long time.
+
+Every child command keeps its own reports; the complete sequence also has an
+aggregate report under `test-private-all`. `--tag` and `--runs` on this command
+apply to the aggregate sequence (children use their default report identity).
+Suite-specific flags such as `--target` are not accepted by this aggregate.
+
 All `test:private:*` and `test:regression:*` commands, including `all` and
 `all --scenario=...`, automatically create the root `tests/` directory.
 Output stays visible in the terminal and is also saved per round:
