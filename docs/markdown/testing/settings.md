@@ -51,6 +51,30 @@ Each action runs independently so an unsaved form or selected theme from one
 test cannot contaminate the next. The action runner restores temporary profiles,
 themes, languages, shortcuts, and certificate fixtures.
 
+### Linux active-profile selection
+
+The `certificates-profile` action could time out waiting for
+`settings-certificate-active.value = "Test system trust"` after the profile
+had already been saved. The active-profile selects used `:value` with
+dynamically rendered options: the browser could apply the new value before
+the matching option existed, leaving the displayed selection out of sync.
+
+Both certificate and proxy selects now use Vue's `v-model` select directive,
+which synchronizes selection after the options are patched. Writable computed
+setters retain settings validation, persistence, and visible error reporting;
+they do not mutate the settings store directly. No timeout was increased and
+the selected-label assertion remains in place.
+
+A dedicated browser regression case in `controls.test.mjs` covers option
+creation, disabling/re-enabling a profile, renaming the selected option, and
+deletion, checking both the native select value and persisted active ID.
+
+Validate on Linux/WSL with a display server:
+
+```sh
+xvfb-run -a pnpm test:settings --target=desktop --settings-actions=all
+```
+
 ## Other test files
 
 ### `effects.test.mjs`

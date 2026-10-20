@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "../../i18n";
 import { pickFilePaths } from "../../utils/files/filePicker";
 import {
@@ -16,18 +16,18 @@ const clientCertificatePath = ref("");
 const clientPrivateKeyPath = ref("");
 const errorMessage = ref("");
 
-function selectActiveCertificate(event: Event) {
-  try {
-    updateRequestSettings({
-      activeCertificateId:
-        (event.target as HTMLSelectElement).value || null,
-    });
-    errorMessage.value = "";
-  } catch (error) {
-    errorMessage.value =
-      error instanceof Error ? error.message : String(error);
-  }
-}
+const activeCertificateId = computed({
+  get: () => requestSettings.value.activeCertificateId ?? "",
+  set: (value: string) => {
+    try {
+      updateRequestSettings({ activeCertificateId: value || null });
+      errorMessage.value = "";
+    } catch (error) {
+      errorMessage.value =
+        error instanceof Error ? error.message : String(error);
+    }
+  },
+});
 
 function resetForm() {
   editingId.value = null;
@@ -149,8 +149,7 @@ function deleteProfile(profile: CertificateProfile) {
         <select
           id="settings-certificate-active"
           class="settings-control"
-          :value="requestSettings.activeCertificateId ?? ''"
-          @change="selectActiveCertificate"
+          v-model="activeCertificateId"
         >
           <option value="">{{ t("settings.certificates.disabled") }}</option>
           <option

@@ -90,6 +90,9 @@ Web; it does not need public HTTP endpoints. Close other desktop test runs
 before starting another one so that focus, keyboard input, window handles, and
 native automation permissions remain deterministic.
 
+For the Linux Settings active-certificate timeout and the shared proxy/select
+binding fix, see [Linux active-profile selection](./settings.md#linux-active-profile-selection).
+
 ### macOS wait budgets
 
 Native regression waits use `macTimeouts` in `scripts/about-test/macos.mjs`:

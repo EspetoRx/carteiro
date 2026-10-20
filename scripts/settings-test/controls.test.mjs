@@ -4,6 +4,7 @@ import { X509Certificate } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createWeb } from "../about-test/about.test.mjs";
 import { createSettingsAdapter, exerciseSettings, settingsActions } from "./scenario.mjs";
+import { expect, section } from "./shared.mjs";
 
 test("public CA fixture is the official ISRG Root X1, not a private credential", () => {
   const cert = new X509Certificate(readFileSync(new URL("./fixtures/isrgrootx1.pem", import.meta.url)));
@@ -27,6 +28,46 @@ test("language selectors share the correct country flag for each locale", async 
       "zh-CN": "flag:cn-4x3",
       ja: "flag:jp-4x3",
     });
+  } finally {
+    await runtime.dispose();
+  }
+});
+
+test("active profile selects stay synchronized when options are added, renamed and removed", async () => {
+  const runtime = await createWeb();
+  try {
+    const adapter = createSettingsAdapter(runtime);
+    await adapter.open("header");
+    for (const kind of ["proxy", "certificate"]) {
+      await section(adapter, kind === "proxy" ? "proxy" : "certificates");
+      const prefix = `settings-${kind}`;
+      const name = `Dynamic ${kind}`;
+      const disabledLabel = (await adapter.read(`${prefix}-active`)).value;
+      await adapter.fill(`${prefix}-name`, name);
+      if (kind === "proxy") await adapter.fill(`${prefix}-url`, "http://proxy.example.com:8080");
+      await adapter.click(`${prefix}-save`);
+      await expect(adapter, `${prefix}-active`, "value", name);
+      const profileId = await runtime.page.locator(`#${prefix}-active`).inputValue();
+      assert.ok(profileId, "The newly saved profile is selected, not the disabled option");
+
+      await adapter.select(`${prefix}-active`, 0);
+      await expect(adapter, `${prefix}-active`, "value", disabledLabel);
+      const activeKey = kind === "proxy" ? "activeProxyId" : "activeCertificateId";
+      assert.equal((await adapter.storage()).settings[activeKey], null);
+      await adapter.select(`${prefix}-active`, 1);
+      assert.equal((await adapter.storage()).settings[activeKey], profileId);
+
+      await adapter.click(`${prefix}-edit-0`);
+      await adapter.fill(`${prefix}-name`, `${name} renamed`);
+      await adapter.click(`${prefix}-save`);
+      await expect(adapter, `${prefix}-active`, "value", `${name} renamed`);
+      assert.equal(await runtime.page.locator(`#${prefix}-active`).inputValue(), profileId);
+
+      await adapter.click(`${prefix}-delete-0`);
+      await expect(adapter, `${prefix}-active`, "value", disabledLabel);
+      assert.equal(await runtime.page.locator(`#${prefix}-active`).inputValue(), "");
+      assert.equal((await adapter.storage()).settings[activeKey], null);
+    }
   } finally {
     await runtime.dispose();
   }

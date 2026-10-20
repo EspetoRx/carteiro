@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useI18n } from "../../i18n";
 import {
@@ -18,17 +18,18 @@ const useAuthentication = ref(false);
 const errorMessage = ref("");
 const saving = ref(false);
 
-function selectActiveProxy(event: Event) {
-  try {
-    updateRequestSettings({
-      activeProxyId: (event.target as HTMLSelectElement).value || null,
-    });
-    errorMessage.value = "";
-  } catch (error) {
-    errorMessage.value =
-      error instanceof Error ? error.message : String(error);
-  }
-}
+const activeProxyId = computed({
+  get: () => requestSettings.value.activeProxyId ?? "",
+  set: (value: string) => {
+    try {
+      updateRequestSettings({ activeProxyId: value || null });
+      errorMessage.value = "";
+    } catch (error) {
+      errorMessage.value =
+        error instanceof Error ? error.message : String(error);
+    }
+  },
+});
 
 function resetForm() {
   editingId.value = null;
@@ -167,8 +168,7 @@ async function deleteProfile(profile: ProxyProfile) {
         <select
           id="settings-proxy-active"
           class="settings-control"
-          :value="requestSettings.activeProxyId ?? ''"
-          @change="selectActiveProxy"
+          v-model="activeProxyId"
         >
           <option value="">{{ t("settings.proxy.disabled") }}</option>
           <option
