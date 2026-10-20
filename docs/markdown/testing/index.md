@@ -71,7 +71,7 @@ All `test:private:*` and `test:regression:*` commands, including `all` and
 Output stays visible in the terminal and is also saved per round:
 
 ```text
-tests/<version-id>/<OS>[/<distribution-id>]/<suite>/<target-id>/<scenario-id>/<tags-id>/
+tests/<version-id>/<OS>/<system-version-id>/<suite>/<target-id>/<scenario-id>/<tags-id>/
   rodada-001.log
   rodada-001.json
   rodada-001.txt
@@ -88,11 +88,12 @@ of the summary and full log again at the end, below any build output.
 The JSON also contains `passedSteps`, `failures` and the summary filename.
 
 The application version comes from `package.json`. OS is `darwin`, `linux`,
-`linux-wsl` or `win32`. Linux reports include a distribution segment based on
-its name and version (for example, `Ubuntu-24.04-<digest>`) so WSL and native
-Linux reports are distinct; the JSON and text summary also record the
-distribution name and version. Targets are `web`, `desktop`, `both` or `unit`
-for Node test scopes.
+`linux-wsl` or `win32`. Every report path includes a system-version segment.
+For Linux, this uses the distribution name and version (for example,
+`Ubuntu-24.04-<digest>`) so WSL and native Linux reports are distinct. For
+Windows and macOS, it uses the OS release reported by Node.js. The JSON and
+text summary record the system version and, on Linux, distribution name and
+version. Targets are `web`, `desktop`, `both` or `unit` for Node test scopes.
 Readable path segments include a stable digest to distinguish tags safely,
 including Unicode and characters that cannot be used in filenames. The full,
 original values are always in the JSON file.

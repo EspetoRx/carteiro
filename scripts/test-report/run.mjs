@@ -56,7 +56,7 @@ export function systemIdentity({
   wslDistroName = process.env.WSL_DISTRO_NAME,
   osReleaseText,
 } = {}) {
-  if (platform !== "linux") return { platform, distribution: null };
+  if (platform !== "linux") return { platform, systemVersion: release, distribution: null };
 
   const osRelease = osReleaseText ?? readFileSync("/etc/os-release", "utf8");
   const values = Object.fromEntries(osRelease.split(/\r?\n/u).flatMap(line => {
@@ -74,6 +74,7 @@ export function systemIdentity({
 
   return {
     platform: wslDistroName || /microsoft/iu.test(release) ? "linux-wsl" : "linux",
+    systemVersion: VERSION_ID,
     distribution: { id: ID ?? NAME, name: NAME, version: VERSION_ID },
   };
 }
@@ -84,6 +85,7 @@ function readableSummary(metadata, passed, failed) {
     `Teste: ${metadata.suite}`,
     `Versão: ${metadata.version}`,
     `Ambiente: ${metadata.platform} / ${metadata.architecture} / ${metadata.target}`,
+    `Versão do sistema: ${metadata.systemVersion}`,
     ...(metadata.distribution
       ? [`Distribuição: ${metadata.distribution.name} ${metadata.distribution.version}`]
       : []),
@@ -118,8 +120,11 @@ export async function runReportedTests(options, {
   signals = process,
 } = {}) {
   const identity = systemIdentity();
+  const systemVersionSegment = identity.distribution
+    ? pathSegment(`${identity.distribution.name}-${identity.systemVersion}`)
+    : pathSegment(identity.systemVersion);
   const destination = path.join(directory, pathSegment(version), identity.platform,
-    ...(identity.distribution ? [pathSegment(`${identity.distribution.name}-${identity.distribution.version}`)] : []),
+    systemVersionSegment,
     options.suite.replaceAll(":", "-"), pathSegment(options.target),
     pathSegment(options.scenario), pathSegment(JSON.stringify(options.tags)));
   mkdirSync(destination, { recursive: true });
@@ -145,6 +150,7 @@ export async function runReportedTests(options, {
         version, suite: options.suite, tags: options.tags, target: options.target,
         scenario: options.scenario, round, rounds: options.runs,
         platform: identity.platform, distribution: identity.distribution,
+        systemVersion: identity.systemVersion,
         osRelease: os.release(), architecture: process.arch,
         node: process.version, hostname: os.hostname(), ci: Boolean(process.env.CI),
         command: [process.execPath, ...options.command], startedAt: new Date().toISOString(),

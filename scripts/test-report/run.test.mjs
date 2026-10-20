@@ -46,12 +46,14 @@ test("Linux reports distinguish WSL from native and include distribution name an
     platform: "linux", release: "6.8.0-generic", osReleaseText,
   }), {
     platform: "linux",
+    systemVersion: "24.04",
     distribution: { id: "ubuntu", name: "Ubuntu", version: "24.04" },
   });
   assert.deepEqual(systemIdentity({
     platform: "linux", release: "5.15.153.1-microsoft-standard-WSL2", osReleaseText,
   }), {
     platform: "linux-wsl",
+    systemVersion: "24.04",
     distribution: { id: "ubuntu", name: "Ubuntu", version: "24.04" },
   });
   assert.equal(systemIdentity({
@@ -59,6 +61,12 @@ test("Linux reports distinguish WSL from native and include distribution name an
   }).platform, "linux-wsl");
   assert.throws(() => systemIdentity({ platform: "linux", osReleaseText: "ID=ubuntu\n" }),
     /NAME and VERSION_ID/);
+  assert.deepEqual(systemIdentity({ platform: "darwin", release: "24.5.0" }), {
+    platform: "darwin", systemVersion: "24.5.0", distribution: null,
+  });
+  assert.deepEqual(systemIdentity({ platform: "win32", release: "10.0.26100" }), {
+    platform: "win32", systemVersion: "10.0.26100", distribution: null,
+  });
 });
 
 test("each round persists steps, stderr, environment and result while retaining terminal output", async () => fixture(async directory => {
@@ -74,11 +82,11 @@ test("each round persists steps, stderr, environment and result while retaining 
     const identity = systemIdentity();
     assert.equal(report.platform, identity.platform);
     assert.deepEqual(report.distribution, identity.distribution);
+    assert.equal(report.systemVersion, identity.systemVersion);
     const reportPath = path.relative(directory, path.dirname(file)).split(path.sep);
     assert.ok(reportPath.includes(identity.platform));
-    if (identity.distribution) {
-      assert.ok(reportPath.includes(pathSegment(`${identity.distribution.name}-${identity.distribution.version}`)));
-    }
+    assert.ok(reportPath.includes(pathSegment(identity.distribution
+      ? `${identity.distribution.name}-${identity.systemVersion}` : identity.systemVersion)));
     assert.equal(report.node, process.version);
     assert.deepEqual(report.tags, ["mac"]);
     assert.ok(report.durationMs >= 0);
@@ -89,6 +97,7 @@ test("each round persists steps, stderr, environment and result while retaining 
     assert.match(log, /\[result\].*"status":"passed"/);
     const summary = await readFile(path.join(path.dirname(file), report.summary), "utf8");
     assert.match(summary, /Resultado: APROVADO/);
+    assert.match(summary, new RegExp(`Versão do sistema: ${identity.systemVersion}`));
     if (identity.distribution) {
       assert.match(summary, new RegExp(`Distribuição: ${identity.distribution.name} ${identity.distribution.version}`));
     }
