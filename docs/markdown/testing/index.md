@@ -43,6 +43,81 @@ pnpm test:regression:requests-menu --target=web
 pnpm test:regression:all --target=both --runs=2
 ```
 
+### Persistent reports for every test command
+
+All `test:private:*` and `test:regression:*` commands, including `all` and
+`all --scenario=...`, automatically create the root `tests/` directory.
+Output stays visible in the terminal and is also saved per round:
+
+```text
+tests/<version-id>/<OS>/<suite>/<target-id>/<scenario-id>/<tags-id>/
+  rodada-001.log
+  rodada-001.json
+  rodada-001.txt
+  rodada-002.log
+  rodada-002.json
+  rodada-002.txt
+```
+
+The `.txt` file is a readable summary listing explicitly reported successful
+steps, failure messages and the overall result (including "no failures" when
+the process passes). It is created before execution, updated as steps are
+printed, and finalized on completion. The terminal prints the absolute paths
+of the summary and full log again at the end, below any build output.
+The JSON also contains `passedSteps`, `failures` and the summary filename.
+
+The application version comes from `package.json`. OS is `darwin`, `linux` or
+`win32`; targets are `web`, `desktop`, `both` or `unit` for Node test scopes.
+Readable path segments include a stable digest to distinguish tags safely,
+including Unicode and characters that cannot be used in filenames. The full,
+original values are always in the JSON file.
+
+Each log records stdout/stderr lines with timestamps, existing scenario steps,
+individual Node test results, diagnostics and a final result. The JSON summary
+includes version, suite/scenario, tags, target, OS/release, architecture,
+hostname, Node version, CI flag, command/arguments, round, start/end timestamps,
+duration, status, exit code and interruption signal. It is written as `running`
+before the test starts and finalized as `passed`, `failed` or `interrupted`.
+Browser, Tauri and build output from subprocesses is captured too. These are
+execution logs, not screenshots or recordings of every GUI gesture.
+
+```sh
+pnpm test:private:environments --target=web --tag=local --runs=2
+pnpm test:private:about:unit --tag=ci
+xvfb-run -a pnpm test:regression:settings --target=desktop --tag=wsl
+pnpm test:regression:all --target=web --tag=ci --tag=smoke --runs=3
+pnpm test:regression:all --target=web --scenario=about,settings --tag=smoke
+pnpm test:private:reports
+```
+
+`--tag=VALUE` can be repeated (or written `--tag VALUE`). Tags are sorted and
+deduplicated; no tag means `default`. `--runs=N` is now supported by **every**
+package test command. Each round launches a fresh Node process and runs the
+selected workflow once, avoiding cross-round state and keeping logs separate.
+Within a round the existing workflow lifecycle, random routes, target selection
+and regression scenario isolation are unchanged. Failed rounds are recorded
+and subsequent rounds still run; the command exits nonzero if any round fails.
+SIGINT/SIGTERM is forwarded to the child, records an interruption, and stops
+future rounds.
+
+Repeating the **same version + OS + suite + target + scenario + tags**
+replaces the previous log, JSON and text summary rather than appending.
+Old round files for that combination are removed before execution, so reducing
+`--runs` does not leave stale results. Count/action arguments are recorded but
+do not change the destination: use a different tag to retain both configurations.
+Other versions, tags, targets and suites remain intact. A lock rejects concurrent
+writes to the same report set. After a forced kill or machine crash, inspect the
+recorded PID in `.running` and remove that file only after confirming no test
+is still using that report directory.
+
+Reports are ignored by Git. VS Code can hide the directory when
+`explorer.excludeGitIgnore` is enabled; use the absolute path printed at the
+end of the command to open the summary directly. Review reports before sharing:
+output and arguments
+can contain local paths or data printed by the tests. Direct `node scripts/...`
+calls bypass the package report wrapper; use the documented `pnpm` commands
+for persistent reports.
+
 ### Private/focused commands
 
 | Command | Scope |
@@ -67,6 +142,7 @@ pnpm test:regression:all --target=both --runs=2
 | `pnpm test:private:environments` | Environment menu and .cenv workflow on Web/desktop |
 | `pnpm test:private:environments:unit` | Environment options and complete browser workflow |
 | `pnpm test:private:regression-plan` | Master-runner planning and macOS adapter tests |
+| `pnpm test:private:reports` | Report persistence, rounds, replacement, interruption and command coverage |
 | `pnpm test:private:collections` | Standalone desktop Collections workflow |
 | `pnpm test:private:collections:drag-drop` | Collections drag-and-drop workflow |
 | `pnpm test:private:responsive` | Responsive selectors/window visibility workflow |
@@ -105,7 +181,8 @@ Unknown or invalid values fail before the workflow starts.
 | Flag | Accepted values | Runner scope |
 | --- | --- | --- |
 | `--target` | `web`, `desktop`, `both` | About, documentation, Downloadables, settings, Workspaces, Environments, Collections drag-and-drop, responsive, regression |
-| `--runs` | Positive safe integer | About; regression runner and scoped aliases |
+| `--runs` | Positive safe integer | All private and regression package commands |
+| `--tag` | Non-empty label; repeatable | All private and regression package commands |
 | `--open` | `menu`, `shortcut` | About |
 | `--close` | `x`, `close`, `backdrop` | About |
 | `--topics` | Positive safe integer | Documentation |
@@ -138,6 +215,7 @@ interactive responsive runner, not an ordinary unit-test file.
 | Application | `scripts/app-test/platforms/web/core-composables.test.mjs`, `tab-bar.test.mjs`, `terminal-panel.test.mjs` |
 | Documentation | `scripts/documentation-test/documentation-examples.test.mjs`, `documentation-view.test.mjs`, `downloadables.test.mjs`, `scenario.test.mjs`, `search.test.mjs`; interactive: `documentation-menu.test.mjs`, `downloadables-menu.test.mjs` |
 | Regression | `scripts/regression-test/regression-plan.test.mjs`, `platforms/macos/collections.test.mjs`; interactive: `regression.test.mjs`, `collections-drag-drop.test.mjs`, `collections-visual.test.mjs`, `tab-bar.desktop.mjs` |
+| Reports | `scripts/test-report/run.test.mjs`; shared package-command wrapper: `scripts/test-report/run.mjs` |
 | Settings | `scripts/settings-test/controls.test.mjs`, `dom.test.mjs`, `effects.test.mjs`, `scenario.test.mjs`; interactive: `settings-menu.test.mjs` |
 | Workspaces | `scripts/workspaces-test/options.test.mjs`, `platforms/web.test.mjs`; interactive: `workspaces-menu.mjs`; platform adapters: `platforms/dom.mjs`, `macos.mjs`, `native.mjs`, `windows.ps1` |
 | Environments | `scripts/environments-test/options.test.mjs`, `platforms/web.test.mjs`; interactive: `environments-menu.mjs`; adapters: `platforms/dom.mjs`, `macos.mjs`; native dialogs reuse Workspace platform helpers |

@@ -177,7 +177,7 @@ async function main() {
     try {
       for (let i = 1; i <= options.runs; i++) {
         const paths = choosePaths(windowsDesktop ? { ...options, open: "menu" } : options);
-        console.log(`[${target}] Run ${i}/${options.runs}: open=${paths.open}, close=${paths.close}`);
+        console.log(`[${target}] Run ${process.env.CARTEIRO_TEST_ROUND ?? i}/${process.env.CARTEIRO_TEST_ROUNDS ?? options.runs}: open=${paths.open}, close=${paths.close}`);
         await exerciseAbout(adapter, paths);
         console.log(`[${target}] PASS: About opened and closed (${paths.open} / ${paths.close}).`);
       }

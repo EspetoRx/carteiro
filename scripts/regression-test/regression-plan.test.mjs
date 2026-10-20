@@ -4,6 +4,19 @@ import { runRegression, runRegressionSuite } from "./regression-plan.mjs";
 
 const inOrder = limit => limit - 1;
 
+test("reporter rounds retain their external numbering in steps and failure summaries", async () => {
+  const messages = [];
+  const failures = await runRegressionSuite({
+    targets: ["web"], runs: 1, roundOffset: 1, totalRuns: 3,
+    scenarios: { async fixture() { throw new Error("Fixture failure"); } },
+    createRuntime: async () => ({ async dispose() {} }),
+    log: text => messages.push(text), draw: inOrder,
+  });
+  assert.equal(failures[0].round, 2);
+  assert.ok(messages.some(text => text.startsWith("[round 2/3][web] START fixture")));
+  assert.ok(messages.some(text => text.includes("[round 2][web]")));
+});
+
 test("successful scenarios share a runtime and final scenarios run last", async () => {
   const events = [];
   const runtime = { async dispose() { events.push("dispose"); } };

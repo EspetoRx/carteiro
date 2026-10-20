@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { reportOptions, root, runReportedTests } from "./run.mjs";
+
+const base = ["test:private:fixture", "--", "--eval", "console.log('step one'); console.error('step two');"];
+const silent = { write() {} };
+
+async function fixture(run) {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-report-test-"));
+  try {
+    await run(directory);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+async function files(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  return (await Promise.all(entries.map(entry => entry.isDirectory()
+    ? files(path.join(directory, entry.name)) : [path.join(directory, entry.name)]))).flat();
+}
+
+const settings = directory => ({ directory, version: "1.4.0", stdout: silent, stderr: silent });
+
+test("report flags preserve runner options and validate tags and rounds", () => {
+  const options = reportOptions([...base, "--runs=2", "--tag", "wsl", "--tag=ci", "--target=web"]);
+  assert.equal(options.runs, 2);
+  assert.deepEqual(options.tags, ["ci", "wsl"]);
+  assert.equal(options.target, "web");
+  assert.deepEqual(options.command, [...base.slice(2), "--target=web"]);
+  assert.deepEqual(reportOptions(base).tags, ["default"]);
+  for (const flag of ["--runs=0", "--runs=-1", "--runs=1.5", "--runs=9007199254740992", "--tag=", "--tag"]) {
+    assert.throws(() => reportOptions([...base, flag]));
+  }
+  assert.equal(reportOptions(["test:regression:all", "--", "runner", "--scenario=settings"]).scenario, "settings");
+  assert.equal(reportOptions(["test:private:fixture", "--", "--test", "fixture"]).target, "unit");
+});
+
+test("each round persists steps, stderr, environment and result while retaining terminal output", async () => fixture(async directory => {
+  const output = [];
+  const results = await runReportedTests(reportOptions([...base, "--runs=2", "--tag=mac"]),
+    { ...settings(directory), stdout: { write: text => output.push(String(text)) } });
+  assert.deepEqual(results.map(item => item.status), ["passed", "passed"]);
+  const reports = await files(directory);
+  assert.equal(reports.length, 6);
+  for (const file of reports.filter(file => file.endsWith(".json"))) {
+    const report = JSON.parse(await readFile(file, "utf8"));
+    assert.equal(report.version, "1.4.0");
+    assert.equal(report.platform, process.platform);
+    assert.equal(report.node, process.version);
+    assert.deepEqual(report.tags, ["mac"]);
+    assert.ok(report.durationMs >= 0);
+    assert.ok(report.finishedAt);
+    const log = await readFile(path.join(path.dirname(file), report.log), "utf8");
+    assert.match(log, /\[stdout\] step one/);
+    assert.match(log, /\[stderr\] step two/);
+    assert.match(log, /\[result\].*"status":"passed"/);
+    const summary = await readFile(path.join(path.dirname(file), report.summary), "utf8");
+    assert.match(summary, /Resultado: APROVADO/);
+    assert.match(summary, /Nenhuma falha\./);
+  }
+  assert.match(output.join(""), /step one/);
+}));
+
+test("logs flush UTF-8 and unterminated output lines and remove terminal control sequences", async () => fixture(async directory => {
+  const options = reportOptions(["test:private:fixture", "--", "--eval",
+    "process.stdout.write('\\u001b[31mPASS 日本語\\u001b[0m'); process.stderr.write('last diagnostic');"]);
+  await runReportedTests(options, settings(directory));
+  const log = (await files(directory)).find(file => file.endsWith(".log"));
+  const output = await readFile(log, "utf8");
+  assert.match(output, /\[stdout\] PASS 日本語/);
+  assert.match(output, /\[stderr\] last diagnostic/);
+  assert.ok(!output.includes("\u001b["));
+}));
+
+test("same identity overwrites reports and removes stale rounds, preserving other versions and tags", async () => fixture(async directory => {
+  const options = reportOptions([...base, "--runs=2"]);
+  await runReportedTests(options, settings(directory));
+  await runReportedTests(reportOptions([...base, "--tag=other"]), settings(directory));
+  await runReportedTests(reportOptions(base), { ...settings(directory), version: "1.5.0" });
+  const first = (await files(directory)).find(file => file.endsWith("rodada-001.log"));
+  await writeFile(first, "OLD MARKER");
+  await runReportedTests({ ...options, runs: 1 }, settings(directory));
+  const current = await files(directory);
+  assert.equal(current.length, 9);
+  assert.ok(!current.some(file => file.includes("rodada-002")));
+  for (const log of current.filter(file => file.endsWith(".log"))) {
+    assert.ok(!(await readFile(log, "utf8")).includes("OLD MARKER"));
+  }
+}));
+
+test("failures are reported without swallowing diagnostics or skipping subsequent rounds", async () => fixture(async directory => {
+  const options = reportOptions(["test:regression:all", "--", "--eval",
+    "console.error('FAILED action'); process.exitCode=7;", "--runs=2", "--tag=../../outside"]);
+  const results = await runReportedTests(options, settings(directory));
+  assert.deepEqual(results.map(item => [item.status, item.exitCode]), [["failed", 7], ["failed", 7]]);
+  for (const file of await files(directory)) assert.ok(file.startsWith(`${directory}${path.sep}`));
+  const log = (await files(directory)).find(file => file.endsWith(".log"));
+  assert.match(await readFile(log, "utf8"), /FAILED action/);
+  const summary = (await files(directory)).find(file => file.endsWith(".txt"));
+  assert.match(await readFile(summary, "utf8"), /Resultado: REPROVADO/);
+  assert.match(await readFile(summary, "utf8"), /FAILED action/);
+}));
+
+test("readable summaries list real successful steps and failures, and print their absolute paths", async () => fixture(async directory => {
+  const output = [];
+  const options = reportOptions(["test:private:about", "--", "--eval",
+    "console.log('[web] PASS: modal opened'); console.error('Error: close timed out'); process.exitCode=1;"]);
+  const [result] = await runReportedTests(options, {
+    ...settings(directory), stdout: { write: text => output.push(String(text)) },
+  });
+  const summaryPath = (await files(directory)).find(file => file.endsWith(".txt"));
+  const summary = await readFile(summaryPath, "utf8");
+  assert.match(summary, /PASSOS APROVADOS \(1\)\n\[web\] PASS: modal opened/);
+  assert.match(summary, /FALHAS INFORMADAS \(1\)\nError: close timed out/);
+  assert.deepEqual(result.passedSteps, ["[web] PASS: modal opened"]);
+  assert.deepEqual(result.failures, ["Error: close timed out"]);
+  assert.ok(output.join("").includes(`Resumo: ${summaryPath}`));
+}));
+
+test("interrupts persist a result, stop future rounds and release the report lock", async () => fixture(async directory => {
+  const signals = new EventEmitter();
+  let sent = false;
+  const options = reportOptions(["test:private:fixture", "--", "--eval",
+    "console.log('ready'); setInterval(() => {}, 1000);", "--runs=2"]);
+  const results = await runReportedTests(options, {
+    ...settings(directory), signals,
+    stdout: { write(text) {
+      if (!sent && String(text).includes("ready\n")) { sent = true; signals.emit("SIGTERM"); }
+    } },
+  });
+  assert.equal(results.length, 1);
+  assert.equal(results[0].status, "interrupted");
+  assert.equal(results[0].signal, "SIGTERM");
+  assert.equal(signals.listenerCount("SIGTERM"), 0);
+  assert.ok(!(await files(directory)).some(file => file.endsWith(".running")));
+}));
+
+test("concurrent writes to the same report identity fail explicitly without corrupting the active report", async () => fixture(async directory => {
+  const signals = new EventEmitter();
+  let ready;
+  const started = new Promise(resolve => { ready = resolve; });
+  const options = reportOptions(["test:private:fixture", "--", "--eval",
+    "console.log('ready'); setInterval(() => {}, 1000);"]);
+  const active = runReportedTests(options, {
+    ...settings(directory), signals,
+    stdout: { write(text) { if (String(text).includes("ready\n")) ready(); } },
+  });
+  try {
+    await started;
+    await assert.rejects(runReportedTests(options, settings(directory)), /Another run may be active/);
+  } finally {
+    signals.emit("SIGTERM");
+    await active;
+  }
+  assert.ok(!(await files(directory)).some(file => file.endsWith(".running")));
+}));
+
+test("every public private/regression command goes through the report runner", async () => {
+  const { scripts } = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+  const commands = Object.entries(scripts).filter(([name]) => /^test:(private|regression):/.test(name));
+  assert.ok(commands.length > 30);
+  for (const [name, command] of commands) {
+    assert.ok(command.startsWith(`node scripts/test-report/run.mjs ${name} -- `), name);
+  }
+});

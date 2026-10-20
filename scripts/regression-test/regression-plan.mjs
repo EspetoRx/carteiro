@@ -84,11 +84,14 @@ export async function runRegressionSuite({
   platform = process.platform,
   log = console.log,
   draw = randomInt,
+  roundOffset = 0,
+  totalRuns = runs,
 }) {
   const failures = [];
-  for (let round = 1; round <= runs; round++) {
+  for (let localRound = 1; localRound <= runs; localRound++) {
+    const round = localRound + roundOffset;
     for (const target of shuffled(targets, draw)) {
-      const targetLog = text => log(`[round ${round}/${runs}][${target}] ${text}`);
+      const targetLog = text => log(`[round ${round}/${totalRuns}][${target}] ${text}`);
       const factory = () => createRuntime(target);
       const results = await runRegression(
         factory,

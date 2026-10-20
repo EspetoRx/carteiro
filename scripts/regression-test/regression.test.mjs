@@ -127,6 +127,8 @@ for (const name of options.scenarioNames ?? []) {
 }
 
 const failures = await runRegressionSuite({
+  roundOffset: Number(process.env.CARTEIRO_TEST_ROUND ?? 1) - 1,
+  totalRuns: Number(process.env.CARTEIRO_TEST_ROUNDS ?? options.runs),
   targets: options.target === "both" ? ["web", "desktop"] : [options.target],
   runs: options.runs,
   scenarios: options.scenario

@@ -22,6 +22,7 @@ Options:
 - `--target=web|desktop|both`; `both` exercises each target in randomized
   order.
 - `--runs=N` repeats the suite for a positive safe integer.
+- `--tag=VALUE` labels reports; repeat the flag to attach multiple tags.
 - `--scenario=name[,name...]` selects registered scenarios: `about`,
   `documentation`, `settings`, `collectionsDesktop`, `collectionsDragDrop`,
   `responsiveSelectors`, `tabBar`, `requestsMenu`, `workspaces`, and `environments`.
@@ -40,6 +41,13 @@ workspace state for later scenarios.
 The `environments` scenario has the same mandatory fresh-runtime boundary,
 asserts an initial single environment and leaves no imported/deleted state for
 later scenarios.
+
+Package commands persist logs and environment/result metadata under `tests/`,
+with a log, JSON metadata and readable `.txt` summary per round and application version. This applies to
+focused aliases, `all`, and `all --scenario=...`. Repeating the same report
+identity replaces the previous files. Each reported round starts a fresh Node
+process; random ordering and runtime sharing/isolation inside the round remain
+unchanged. See [persistent report options and overwrite rules](./index.md#persistent-reports-for-every-test-command).
 
 Without `--scenario`, the runner also performs final collection checks and Quit
 on desktop; desktop window controls run afterward. A selected scenario omits
