@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -45,13 +45,14 @@ test("interruption stops remaining commands and launch errors are not hidden", a
 test("CLI invokes every eligible pnpm command in manifest order and reports nonzero child results", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-sequential-test-"));
   try {
-    const pnpm = path.join(directory, "pnpm.cjs");
-    await writeFile(pnpm, `
+    const pnpm = path.join(directory, "pnpm");
+    await writeFile(pnpm, `#!/usr/bin/env node
       const name = process.argv[3];
       if (process.argv[2] !== "run") throw new Error("Expected pnpm run");
       console.log("CHILD " + name);
       process.exitCode = name === "test:private:about" ? 1 : 0;
     `);
+    await chmod(pnpm, 0o755);
     const command = fileURLToPath(new URL("./sequential.mjs", import.meta.url));
     let failure;
     try {

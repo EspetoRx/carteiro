@@ -41,7 +41,12 @@ async function main() {
   if (!pnpm) throw new Error("Run this script through pnpm test:all.");
   const { scripts } = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   const results = await runSequential(sequentialPlan(scripts), name => new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [pnpm, "run", name], { cwd: root, stdio: "inherit" });
+    const runNativePnpm = process.platform !== "win32" && path.extname(pnpm) === "";
+    const child = spawn(
+      runNativePnpm ? pnpm : process.execPath,
+      runNativePnpm ? ["run", name] : [pnpm, "run", name],
+      { cwd: root, stdio: "inherit" },
+    );
     let interrupted;
     const listeners = new Map(["SIGINT", "SIGTERM"].map(signal => {
       const listener = () => { interrupted = signal; child.kill(signal); };
