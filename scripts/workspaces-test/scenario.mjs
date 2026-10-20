@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomInt, randomUUID } from "node:crypto";
-import { access, readFile, readdir, realpath } from "node:fs/promises";
+import { access, mkdir, readFile, readdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import { waitFor } from "../about-test/shared.mjs";
 import { workspaceOptions, chooseWorkspaceRoute, bindings } from "./options.mjs";
@@ -31,9 +31,12 @@ export async function exerciseWorkspaces(adapter, values = {}, log = console.log
     return observed;
   }
   async function action(id, workspace) {
-    const route = bindings[id] ? chooseWorkspaceRoute(adapter.hasNativeMenu, draw)
+    const supportsShortcut = !(adapter.desktop && process.platform === "linux" &&
+      ["next-workspace", "previous-workspace"].includes(id));
+    const route = bindings[id] ? chooseWorkspaceRoute(adapter.hasNativeMenu, draw, supportsShortcut)
       : adapter.hasNativeMenu ? ["header", "native"][draw(2)] : "header";
-    log(`Workspace action ${id}: route=${route}${workspace ? `, name=${workspace.name}` : ""}`);
+    const routeNote = !supportsShortcut ? " (GTK WebDriver cannot synthesize bracket shortcuts)" : "";
+    log(`Workspace action ${id}: route=${route}${routeNote}${workspace ? `, name=${workspace.name}` : ""}`);
     await adapter.act(id, route, route === "native" ? workspace?.name : workspace?.id);
   }
   async function newModal() {
@@ -242,6 +245,7 @@ async function exerciseGitClone(adapter, fixtures, action, settled, suffix, log)
   await adapter.native.fileDialog(() => adapter.click("git-clone-choose-parent"), "directory", null);
   assert.equal((await adapter.read("git-clone-parent")).value, path.join(fixtures.directory, "missing-parent"),
     "Cancelling the parent picker preserves the entered path");
+  await mkdir(fixtures.directory, { recursive: true });
   await adapter.native.fileDialog(() => adapter.click("git-clone-choose-parent"), "directory", fixtures.directory);
   assert.equal(await realpath((await adapter.read("git-clone-parent")).value), await realpath(fixtures.directory),
     "The directory picker sets the selected parent");

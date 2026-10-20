@@ -95,7 +95,7 @@ export async function createWeb() {
   }
 }
 
-export async function createDesktop({ isolated = false } = {}) {
+export async function createDesktop({ isolated = false, env = process.env } = {}) {
   const adapterKind = desktopAdapterKind(process.platform);
   let linuxProfileDirectory;
   const linuxTestDataDirectory = isolated && process.platform === "linux"
@@ -147,7 +147,7 @@ export async function createDesktop({ isolated = false } = {}) {
     let nativePort = await freePort();
     while (nativePort === driverPort) nativePort = await freePort();
     const adapter = await createDesktopDriver(binary, driverPort, nativePort, {
-      env: linuxProfileDirectory ? linuxDesktopTestEnvironment(linuxProfileDirectory) : process.env,
+      env: linuxProfileDirectory ? linuxDesktopTestEnvironment(linuxProfileDirectory, env) : env,
     });
     if (!linuxProfileDirectory) return adapter;
     return {

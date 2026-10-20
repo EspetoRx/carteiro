@@ -2,11 +2,31 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { waitFor } from "../../about-test/shared.mjs";
 
 const exec = promisify(execFile);
 const quote = JSON.stringify;
+const linuxDialogTools = ["xdotool", "xprop"];
+
+export async function assertLinuxDialogTools() {
+  if (process.platform !== "linux") return;
+  for (const tool of linuxDialogTools) {
+    try {
+      await exec(tool, [tool === "xdotool" ? "--version" : "-version"], { timeout: 5_000 });
+    } catch (cause) {
+      if (cause.code === "ENOENT") {
+        throw new Error(
+          `Workspace native dialogs require ${tool}. On Ubuntu, install both with: sudo apt install xdotool x11-utils.`,
+          { cause },
+        );
+      }
+      throw cause;
+    }
+  }
+}
+
 function macFindMenu(variable, collection, names) {
   return `
     set ${variable} to missing value
@@ -129,37 +149,77 @@ export function createNativeWorkspaceIO(runtime) {
       } else {
         // GTK dialogs are outside WebDriver; X11 input is scoped to the active
         // test process's dialog, not to a window chosen by title.
+        await assertLinuxDialogTools();
         const applicationPid = await pid();
-        for (const tool of ["xdotool", "xprop"]) {
-          try { await exec(tool, [tool === "xdotool" ? "--version" : "-version"], { timeout: 5_000 }); }
-          catch (cause) {
-            if (cause.code === "ENOENT") throw new Error(`Workspace native dialogs require ${tool} in the X11 session.`, { cause });
+        async function visibleWindows() {
+          try {
+            const { stdout } = await exec("xdotool", [
+              "search", "--onlyvisible", "--pid", String(applicationPid),
+            ], { timeout: 5_000 });
+            return stdout.trim().split(/\s+/).filter(Boolean);
+          } catch (cause) {
+            if (cause.code === 1) return [];
             throw cause;
           }
         }
         await trigger();
         let dialog;
         await waitFor(async () => {
-          const { stdout } = await exec("xdotool", ["getwindowfocus"], { timeout: 5_000 });
-          const candidate = stdout.trim();
-          const result = await exec("xdotool", ["getwindowpid", candidate], { timeout: 5_000 });
-          if (Number(result.stdout.trim()) !== applicationPid) return false;
-          const role = await exec("xprop", ["-id", candidate, "_NET_WM_WINDOW_TYPE"], { timeout: 5_000 });
-          if (!role.stdout.includes("_NET_WM_WINDOW_TYPE_DIALOG")) return false;
-          dialog = candidate;
-          return true;
+          for (const candidate of await visibleWindows()) {
+            const role = await exec("xprop", ["-id", candidate, "_NET_WM_WINDOW_TYPE"], { timeout: 5_000 });
+            if (role.stdout.includes("_NET_WM_WINDOW_TYPE_DIALOG")) {
+              dialog = candidate;
+              return true;
+            }
+          }
+          return false;
         }, `GTK ${kind} dialog owned by test PID ${applicationPid}`);
-        if (!file) await exec("xdotool", ["key", "--window", dialog, "Escape"]);
-        else {
-          await exec("xdotool", ["key", "--window", dialog, "ctrl+l"]);
-          await exec("xdotool", ["type", "--window", dialog, "--clearmodifiers", "--", file]);
-          await exec("xdotool", ["key", "--window", dialog, "Return"]);
-          if (kind === "directory") await exec("xdotool", ["key", "--window", dialog, "alt+o"]);
+        try {
+          await exec("xdotool", ["windowactivate", "--sync", dialog]);
+          if (!file) await exec("xdotool", ["key", "Escape"]);
+          else {
+            await exec("xdotool", ["key", "ctrl+l"]);
+            await exec("xdotool", ["key", "ctrl+a"]);
+            await exec("xdotool", ["type", "--clearmodifiers", "--", file]);
+            await exec("xdotool", ["key", "Return"]);
+            if (kind === "directory") {
+              await delay(250);
+              if ((await visibleWindows()).includes(dialog)) {
+                await exec("xdotool", ["key", "Return"]);
+                await delay(250);
+              }
+              if ((await visibleWindows()).includes(dialog)) {
+                await exec("xdotool", ["key", "alt+s"]);
+                await delay(250);
+              }
+              if ((await visibleWindows()).includes(dialog)) {
+                const { stdout } = await exec("xdotool", ["getwindowgeometry", "--shell", dialog]);
+                const width = Number(/^WIDTH=(\d+)$/m.exec(stdout)?.[1]);
+                const height = Number(/^HEIGHT=(\d+)$/m.exec(stdout)?.[1]);
+                assert.ok(width > 100 && height > 100, `Invalid GTK dialog geometry: ${stdout}`);
+                await exec("xdotool", [
+                  "mousemove", "--sync", "--window", dialog, String(width - 45), String(height - 24),
+                ]);
+                await exec("xdotool", ["click", "1"]);
+              }
+            }
+          }
+          await waitFor(async () => !(await visibleWindows()).includes(dialog), `GTK ${kind} dialog closed`);
+        } catch (cause) {
+          try {
+            if ((await visibleWindows()).includes(dialog)) {
+              await exec("xdotool", ["windowactivate", "--sync", dialog]);
+              await exec("xdotool", ["key", "Escape", "Escape"]);
+              await waitFor(async () => !(await visibleWindows()).includes(dialog), `GTK ${kind} dialog dismissed after failure`);
+            }
+          } catch (cleanupError) {
+            throw new AggregateError(
+              [cause, cleanupError],
+              `GTK ${kind} dialog operation failed and the dialog could not be dismissed.`,
+            );
+          }
+          throw cause;
         }
-        await waitFor(async () => {
-          const { stdout } = await exec("xdotool", ["getwindowfocus"], { timeout: 5_000 });
-          return stdout.trim() !== dialog;
-        }, `GTK ${kind} dialog closed`);
       }
       return true;
     },

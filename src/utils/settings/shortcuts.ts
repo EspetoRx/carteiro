@@ -40,7 +40,7 @@ export const shortcutDefinitions: readonly ShortcutDefinition[] = [
   { id: "add-variable", action: "native-menu:add-variable", labelKey: "env.addVariable", defaultBinding: "mod+alt+v" },
   { id: "next-environment", action: "native-menu:next-environment", labelKey: "env.next", defaultBinding: "mod+alt+]" },
   { id: "previous-environment", action: "native-menu:previous-environment", labelKey: "env.previous", defaultBinding: "mod+alt+[" },
-  { id: "import-environment", action: "native-menu:import-environment", labelKey: "env.import", defaultBinding: "mod+alt+i" },
+  { id: "import-environment", action: "native-menu:import-environment", labelKey: "env.import", defaultBinding: "mod+alt+shift+m" },
   { id: "export-active-environment", action: "native-menu:export-active-environment", labelKey: "env.exportActive", defaultBinding: "mod+alt+e" },
   { id: "delete-active-environment", action: "native-menu:delete-active-environment", labelKey: "env.deleteActive", defaultBinding: "mod+alt+backspace" },
   { id: "new-flow", action: "native-menu:new-flow", labelKey: "flow.new", defaultBinding: "mod+alt+f" },

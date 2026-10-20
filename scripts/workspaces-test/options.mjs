@@ -24,8 +24,10 @@ export function workspaceOptions(values = {}) {
   return result;
 }
 
-export function chooseWorkspaceRoute(hasNativeMenu, draw = randomInt) {
-  const routes = hasNativeMenu ? ["header", "native", "shortcut"] : ["header", "shortcut"];
+export function chooseWorkspaceRoute(hasNativeMenu, draw = randomInt, supportsShortcut = true) {
+  const routes = hasNativeMenu
+    ? ["header", "native", ...(supportsShortcut ? ["shortcut"] : [])]
+    : ["header", ...(supportsShortcut ? ["shortcut"] : [])];
   return routes[draw(routes.length)];
 }
 

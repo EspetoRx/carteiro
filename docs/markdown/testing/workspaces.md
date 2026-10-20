@@ -23,8 +23,10 @@ xvfb-run -a pnpm test:private:workspaces --target=desktop
 Desktop requires the Tauri toolchain, Git and a working automation driver.
 macOS uses System Events accessibility/automation permissions. Windows uses
 WebDriver and PowerShell UI Automation. Linux uses WebDriver, `xdotool` and
-`xprop` for GTK file dialogs. Install these distribution packages before running
-under WSL/Xvfb. Do not run desktop GUI tests concurrently.
+`xprop` for GTK file dialogs. On Ubuntu, install the dialog automation tools
+with `sudo apt install xdotool x11-utils` before running under WSL/Xvfb. The
+runner checks for them before building or launching the desktop app. Do not run
+desktop GUI tests concurrently.
 
 ## Counts
 
@@ -67,9 +69,12 @@ pnpm test:private:workspaces --target=web \
 For actions with a shortcut, each invocation draws an independent uniform
 route: AppHeader/native menu/shortcut each have probability **1/3** on macOS
 and Windows; AppHeader/shortcut each have probability **1/2** on Web and Linux.
-The application does not install a native Workspace menu on Linux. A random
-run is not guaranteed to draw every route; the unit test verifies the exact
-selection slots and the Web workflow alternates routes deterministically.
+The application does not install a native Workspace menu on Linux. In the
+Linux desktop WebDriver run, next/previous Workspace use AppHeader because the
+GTK driver maps the bracket shortcut to a different physical key on some
+keyboard layouts. Other supported shortcuts still use the randomized route.
+A random run is not guaranteed to draw every route; the unit test verifies the
+exact selection slots and the Web workflow alternates routes deterministically.
 
 The “Export workspace...” and “Delete workspace...” submenus have no keyboard
 binding. They use AppHeader/native menu with probability 1/2 each when a native

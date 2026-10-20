@@ -2074,7 +2074,7 @@ pub fn run() {
                             .build(app)?,
                         &PredefinedMenuItem::separator(app)?,
                         &MenuItemBuilder::with_id("import-environment", "Import Environment...")
-                            .accelerator("CmdOrCtrl+Alt+I")
+                            .accelerator("CmdOrCtrl+Alt+Shift+M")
                             .build(app)?,
                         &env_export_active,
                         &env_export_menu,

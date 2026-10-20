@@ -52,6 +52,11 @@ test("tab actions have configurable default keyboard shortcuts", async () => {
       assert.ok(shortcut, `${id} should be available in keyboard shortcut settings`);
       assert.ok(shortcut.defaultBinding, `${id} should have a default keyboard shortcut`);
     }
+    assert.equal(
+      shortcutDefinitions.find(definition => definition.id === "import-environment")?.defaultBinding,
+      "mod+alt+shift+m",
+      "Import Environment must not use the browser inspector shortcut",
+    );
   } finally {
     delete globalThis.localStorage;
   }
