@@ -14,6 +14,14 @@ export function sequentialPlan(scripts, platform = process.platform) {
     .sort((a, b) => Number(a.name === "test:regression:all") - Number(b.name === "test:regression:all"));
 }
 
+export function pnpmInvocation(pnpm, platform = process.platform) {
+  const extension = path.extname(pnpm).toLowerCase();
+  const executable = platform === "win32" ? extension === ".exe" : extension === "";
+  return executable
+    ? { command: pnpm, args: ["run"] }
+    : { command: process.execPath, args: [pnpm, "run"] };
+}
+
 export async function runSequential(plan, execute, log = console.log) {
   const results = [];
   for (const item of plan) {
@@ -41,12 +49,8 @@ async function main() {
   if (!pnpm) throw new Error("Run this script through pnpm test:all.");
   const { scripts } = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   const results = await runSequential(sequentialPlan(scripts), name => new Promise((resolve, reject) => {
-    const runNativePnpm = process.platform !== "win32" && path.extname(pnpm) === "";
-    const child = spawn(
-      runNativePnpm ? pnpm : process.execPath,
-      runNativePnpm ? ["run", name] : [pnpm, "run", name],
-      { cwd: root, stdio: "inherit" },
-    );
+    const invocation = pnpmInvocation(pnpm);
+    const child = spawn(invocation.command, [...invocation.args, name], { cwd: root, stdio: "inherit" });
     let interrupted;
     const listeners = new Map(["SIGINT", "SIGTERM"].map(signal => {
       const listener = () => { interrupted = signal; child.kill(signal); };

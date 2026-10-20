@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
-import { sequentialPlan, runSequential } from "./sequential.mjs";
+import { pnpmInvocation, sequentialPlan, runSequential } from "./sequential.mjs";
 
 test("all private and regression commands are selected without recursive aliases, with full regression last", async () => {
   const { scripts } = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
@@ -32,6 +32,21 @@ test("commands run one at a time and failures do not prevent later commands", as
   }, () => {});
   assert.deepEqual(calls, ["first", "second", "last"]);
   assert.deepEqual(result.map(item => item.status), ["passed", "skipped", "failed", "passed"]);
+});
+
+test("pnpm launchers use the native executable or Node according to platform", () => {
+  assert.deepEqual(pnpmInvocation("C:\\tools\\pnpm.exe", "win32"), {
+    command: "C:\\tools\\pnpm.exe", args: ["run"],
+  });
+  assert.deepEqual(pnpmInvocation("C:\\tools\\pnpm.cjs", "win32"), {
+    command: process.execPath, args: ["C:\\tools\\pnpm.cjs", "run"],
+  });
+  assert.deepEqual(pnpmInvocation("/usr/local/bin/pnpm", "linux"), {
+    command: "/usr/local/bin/pnpm", args: ["run"],
+  });
+  assert.deepEqual(pnpmInvocation("/usr/local/lib/pnpm.cjs", "linux"), {
+    command: process.execPath, args: ["/usr/local/lib/pnpm.cjs", "run"],
+  });
 });
 
 test("interruption stops remaining commands and launch errors are not hidden", async () => {
