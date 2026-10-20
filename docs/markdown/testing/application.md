@@ -68,6 +68,27 @@ channels, switching, native IPC arguments, injected start/close failures,
 themes, and session cleanup. The desktop boundary is mocked with Tauri's
 `mockIPC`; the test does not create an operating-system shell.
 
+### `platforms/web/modals.test.mjs`
+
+Run the focused modal and workspace checks with:
+
+```sh
+node --test scripts/app-test/platforms/web/modals.test.mjs
+```
+
+The checks mount production components and verify:
+
+- Creating a workspace closes its creation modal without automatically opening
+  Create Request; duplicate names keep the workspace modal open.
+- Shared modal action buttons stay side by side when their labels fit, and wrap
+  only when space runs out, including a 320px viewport. Independent Git, Flow,
+  cookie editor, and recovery action rows also allow wrapping.
+- Create Workspace from Git uses the shared heading and close button, without
+  a header/body divider; closing the modal still works.
+- Cookie Jar keeps its large 1080 by 720px desktop size and fits a narrow
+  viewport. Its size rules target the inner BaseModal dialog explicitly so
+  scoped styles survive the shared wrapper.
+
 ## Failure interpretation
 
 A Playwright page error, stale state after a user action, or mismatch between a

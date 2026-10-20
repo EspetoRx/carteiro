@@ -387,6 +387,7 @@
   overflow-wrap: anywhere;
 }
 .git-action-dialog-backdrop .git-action-dialog-footer {
+  flex-wrap: wrap;
   justify-content: flex-end;
 }
 .git-panel .git-files,

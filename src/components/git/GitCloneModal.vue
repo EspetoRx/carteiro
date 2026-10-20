@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useI18n } from "../../i18n";
-import { PhFolderOpen, PhGitBranch, PhX } from "@phosphor-icons/vue";
+import { PhFolderOpen } from "@phosphor-icons/vue";
 import BaseModal from "../common/BaseModal.vue";
 
 const props = defineProps<{ isOpen: boolean }>();
@@ -81,23 +81,8 @@ async function clone() {
     :open="isOpen"
     :title="t('gitClone.title')"
     dialog-class="git-clone-modal"
-    :show-close-button="false"
     @close="emit('close')"
   >
-    <template #header="{ titleId }">
-      <header class="git-clone-header">
-        <h2 :id="titleId">
-          <PhGitBranch :size="19" /> {{ t("gitClone.title") }}
-        </h2>
-        <button
-          type="button"
-          :aria-label="t('common.close')"
-          @click="emit('close')"
-        >
-          <PhX :size="18" />
-        </button>
-      </header>
-    </template>
     <form @submit.prevent="clone">
       <label>
         {{ t("gitClone.url") }}

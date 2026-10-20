@@ -952,9 +952,16 @@ html[data-theme="light"] .about-dialog .about-action:hover {
 
 .save-choice-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 10px;
   margin-top: 18px;
+}
+
+.save-choice-actions > button {
+  flex: 1 1 max-content;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .save-choice-primary,

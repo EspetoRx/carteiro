@@ -36,7 +36,6 @@ export function useWorkspaceNavigation(options: {
     | "promptDeleteWorkspace"
     | "cancelDeleteWorkspace"
   >;
-  openCreateRequestModal: () => void;
 }) {
   const { t } = useI18n();
 
@@ -52,7 +51,6 @@ export function useWorkspaceNavigation(options: {
   function executeCreateWorkspace(name: string) {
     if (!options.app.handleCreateWorkspace(name)) return;
     options.workspaceActions.isCreateWorkspaceModalOpen.value = false;
-    options.openCreateRequestModal();
   }
 
   function openSettingsTab() {

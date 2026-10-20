@@ -307,7 +307,6 @@ const workspaceNavigation = useWorkspaceNavigation({
     promptDeleteWorkspace,
     cancelDeleteWorkspace,
   },
-  openCreateRequestModal,
 });
 const {
   executeDeleteWorkspace,

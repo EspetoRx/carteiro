@@ -8,11 +8,13 @@
   background: rgba(0, 0, 0, 0.68);
 }
 
-.cookie-manager {
+:deep(.save-choice-modal.cookie-manager) {
   display: flex;
   flex-direction: column;
   width: min(1080px, calc(100vw - 40px));
   height: min(720px, calc(100vh - 48px));
+  box-sizing: border-box;
+  padding: 0;
   overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: 8px;
@@ -324,6 +326,7 @@
 .cookie-manager__editor-actions {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 6px;
@@ -359,7 +362,7 @@
   .cookie-manager-overlay {
     padding: 10px;
   }
-  .cookie-manager {
+  :deep(.save-choice-modal.cookie-manager) {
     width: calc(100vw - 20px);
     height: calc(100vh - 20px);
   }
