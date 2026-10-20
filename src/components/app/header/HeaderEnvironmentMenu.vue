@@ -22,6 +22,8 @@ const {
   openEnvSubmenu,
   toggleEnvSubmenu,
   hasActiveEnv,
+  canGoToNextEnvironment,
+  canGoToPreviousEnvironment,
   toggleMenu,
   activateMenuOnHover,
   run,
@@ -33,7 +35,7 @@ const {
 
 <template>
   <div
-    class="app-menu"
+    class="app-menu environment-actions-menu"
     @mouseenter="activateMenuOnHover('environments')"
   >
     <button
@@ -41,6 +43,9 @@ const {
       :class="{ active: openMenu === 'environments' }"
       type="button"
       data-testid="header-environments-menu"
+      id="environment-menu-trigger"
+      :aria-label="t('menu.environments')"
+      :aria-expanded="openMenu === 'environments'"
       @click.stop="toggleMenu('environments')"
     >
       <PhPassword :size="20"></PhPassword>
@@ -51,6 +56,7 @@ const {
         class="dropdown-item"
         type="button"
         @click="run(() => emit('create-env'))"
+        id="environment-action-new-environment"
       >
         <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
         <span>{{ t("env.new") }}</span>
@@ -61,6 +67,7 @@ const {
         type="button"
         :disabled="environments.length === 0"
         @click="run(() => emit('add-variable'))"
+        id="environment-action-add-variable"
       >
         <span class="menu-icon"
           ><PhBracketsCurly :size="18"></PhBracketsCurly
@@ -72,7 +79,8 @@ const {
       <button
         class="dropdown-item"
         type="button"
-        :disabled="environments.length === 0 || environments.length == 1"
+        :disabled="!canGoToNextEnvironment"
+        id="environment-action-next-environment"
         @click="run(() => emit('next-env'))"
       >
         <span class="menu-icon"
@@ -84,7 +92,8 @@ const {
       <button
         class="dropdown-item"
         type="button"
-        :disabled="environments.length === 0 || environments.length == 1"
+        :disabled="!canGoToPreviousEnvironment"
+        id="environment-action-previous-environment"
         @click="run(() => emit('previous-env'))"
       >
         <span class="menu-icon"><PhArrowUp :size="18"></PhArrowUp></span>
@@ -96,6 +105,7 @@ const {
         class="dropdown-item"
         type="button"
         @click="run(() => emit('import-env'))"
+        id="environment-action-import-environment"
       >
         <span class="menu-icon"
           ><PhDownloadSimple :size="18"></PhDownloadSimple
@@ -108,6 +118,7 @@ const {
         type="button"
         :disabled="!hasActiveEnv"
         @click="run(() => emit('export-active-env'))"
+        id="environment-action-export-active-environment"
       >
         <span class="menu-icon"><PhExport :size="18"></PhExport></span>
         <span>{{ t("env.exportActive") }}</span>
@@ -120,6 +131,7 @@ const {
           :disabled="environments.length === 0"
           :aria-expanded="openEnvSubmenu === 'export'"
           @click.stop="toggleEnvSubmenu('export')"
+          id="environment-action-export-environment-any"
         >
           <span class="menu-icon"><PhExport :size="18"></PhExport></span>
           <span>{{ t("env.export") }}</span>
@@ -135,6 +147,8 @@ const {
           <button
             v-for="env in environments"
             :key="env.id"
+            :id="`environment-export-${env.id}`"
+            :title="env.name"
             class="dropdown-item"
             type="button"
             @click="run(() => emit('export-env', env.id))"
@@ -151,6 +165,7 @@ const {
         type="button"
         :disabled="!environments.some((env) => env.id === activeEnvId)"
         @click="run(() => emit('delete-active-env'))"
+        id="environment-action-delete-active-environment"
       >
         <span class="menu-icon"
           ><PhTrashSimple :size="18"></PhTrashSimple
@@ -165,6 +180,7 @@ const {
           :disabled="environments.length === 0"
           :aria-expanded="openEnvSubmenu === 'delete'"
           @click.stop="toggleEnvSubmenu('delete')"
+          id="environment-action-delete-environment-any"
         >
           <span class="menu-icon"
             ><PhTrashSimple :size="18"></PhTrashSimple
@@ -182,6 +198,8 @@ const {
           <button
             v-for="env in environments"
             :key="env.id"
+            :id="`environment-delete-${env.id}`"
+            :title="env.name"
             class="dropdown-item delete-workspace-item"
             type="button"
             @click="run(() => emit('delete-env', env.id))"

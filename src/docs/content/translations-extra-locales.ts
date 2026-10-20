@@ -159,6 +159,12 @@ export const localizedAdditionalPages: Partial<
       "Mantén URLs base y valores por entorno sin duplicar solicitudes.",
       ["environment", "variables", "baseUrl", "placeholder"],
       [
+        s("Menú y selección de entorno", [
+          "Usa el menú del encabezado o los atajos para crear, añadir variables, navegar, importar, exportar y eliminar. macOS y Windows también ofrecen menús nativos. Escape o un clic fuera cierra el menú.",
+          "Sin entorno conserva una selección vacía; Siguiente selecciona el primero y Anterior no hace nada. La navegación no es circular. Los nombres son únicos ignorando mayúsculas y espacios exteriores.",
+          "Añadir variable preselecciona el entorno activo y bloquea las claves duplicadas en el destino con error rojo, sin sobrescribir valores. Las claves distinguen mayúsculas. Importar un nombre existente pide otro; cancelar no importa nada.",
+          "Exportar otro entorno conserva la selección. Eliminar el activo selecciona Sin entorno; eliminar otro conserva el activo, tras confirmar que es irreversible. La guía environments.md y sus siete opciones de cantidad están en Descargas.",
+        ]),
         s(
           "Crear un entorno",
           [],
@@ -715,6 +721,12 @@ export const localizedAdditionalPages: Partial<
       "Gardez URLs de base et valeurs par environnement sans dupliquer les requêtes.",
       ["environment", "variables", "baseUrl", "placeholder"],
       [
+        s("Menu et sélection de l’environnement", [
+          "Le menu de l’en-tête et les raccourcis permettent de créer, ajouter des variables, parcourir, importer, exporter et supprimer. macOS et Windows proposent aussi des menus natifs. Échap ou un clic extérieur ferme le menu.",
+          "Sans environnement mémorise une sélection vide ; Suivant choisit le premier et Précédent ne fait rien. La navigation ne boucle pas. Les noms sont uniques sans distinction de casse ni d’espaces extérieurs.",
+          "Ajouter une variable présélectionne l’environnement actif et bloque une clé existante dans la cible avec une erreur rouge, sans écraser sa valeur. Les clés sont sensibles à la casse. Un import en conflit demande un autre nom ; annuler n’importe rien.",
+          "Exporter un autre environnement conserve la sélection. Supprimer l’actif sélectionne Sans environnement ; supprimer un autre conserve l’actif, après confirmation irréversible. Le guide environments.md et ses sept options sont disponibles dans Téléchargements.",
+        ]),
         s(
           "Créer un environnement",
           [],
@@ -1263,6 +1275,12 @@ export const localizedAdditionalPages: Partial<
       "リクエストを複製せず、環境ごとに base URL と値を切り替えます。",
       ["environment", "variables", "baseUrl", "placeholder"],
       [
+        s("環境メニューと選択", [
+          "ヘッダーのメニューまたはショートカットで作成、変数追加、移動、Import、Export、削除を行います。macOS と Windows にはネイティブメニューもあります。Escape または外側のクリックで閉じます。",
+          "環境なしは未選択状態を保存します。この状態で次へ進むと最初の環境を選び、前へは何もしません。移動は末尾から先頭に戻りません。環境名は前後の空白と大文字小文字を無視して一意です。",
+          "変数追加では現在の環境が選択されます。同じ環境の既存キーは赤いエラーで拒否し、値を上書きしません。キーは大文字小文字を区別します。名前が重複する Import は新しい名前を求め、キャンセルでは追加しません。",
+          "別の環境の Export は選択を維持します。アクティブな環境の削除は環境なしに移り、他の削除では選択を維持します。削除は元に戻せないことを確認します。7 個の件数オプションを含む environments.md は Downloads にあります。",
+        ]),
         s(
           "環境を作成",
           [],
@@ -1810,6 +1828,12 @@ export const localizedAdditionalPages: Partial<
       "按环境管理 base URL 和变量，无需复制请求。",
       ["environment", "variables", "baseUrl", "placeholder"],
       [
+        s("环境菜单与选择", [
+          "使用标题栏菜单或快捷键创建、添加变量、切换、导入、导出和删除。macOS 和 Windows 还提供原生菜单。Escape 或点击外部关闭菜单。",
+          "无环境会保存未选择状态，此时下一项选择第一个环境，上一项不执行操作，切换不会循环。环境名称忽略大小写和首尾空格后必须唯一。",
+          "添加变量默认选中当前环境；目标环境中重复的键会显示红色错误并禁止确认，不会覆盖原值。键区分大小写。导入名称冲突时要求新名称，取消不导入。",
+          "导出其他环境不会改变选择。删除当前环境进入无环境，删除其他环境保持当前选择，且必须确认操作无法撤销。包含七个数量选项的 environments.md 可在文档下载中获取。",
+        ]),
         s(
           "创建环境",
           [],

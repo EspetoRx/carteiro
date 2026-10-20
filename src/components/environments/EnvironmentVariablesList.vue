@@ -49,6 +49,8 @@ watch(
           type="text"
           :placeholder="t('envPanel.keyPlaceholder')"
           v-model="v.key"
+          :id="`environment-key-${v.id}`"
+          :aria-label="t('envPanel.keyPlaceholder')"
           class="var-input"
         />
         <div class="var-value-cell">
@@ -56,6 +58,8 @@ watch(
             :type="v.show !== false ? 'text' : 'password'"
             :placeholder="t('envPanel.valuePlaceholder')"
             v-model="v.value"
+            :id="`environment-value-${v.id}`"
+            :aria-label="t('envPanel.valuePlaceholder')"
             class="var-input"
           />
           <button

@@ -108,7 +108,7 @@ export function useWorkspaceNavigation(options: {
         (environment) => environment.id !== environmentId,
       );
       if (workspace.activeEnvId === environmentId) {
-        workspace.activeEnvId = workspace.environments[0]?.id ?? null;
+        workspace.activeEnvId = null;
       }
     }
 

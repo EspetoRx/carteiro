@@ -28,6 +28,7 @@ export function desktopTestIncognito(platform) {
 export function isolatedDesktopWindowConfig(window, platform, dataDirectory) {
   return {
     ...window,
+    devtools: false,
     incognito: desktopTestIncognito(platform),
     ...(platform === "linux" ? {
       width: Math.min(window.width ?? 1200, 1200),

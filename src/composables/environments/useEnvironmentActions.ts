@@ -21,7 +21,7 @@ const modalKind = ref<EnvironmentModalKind | null>(null);
 // Quando definido, o modal opera nesse environment sem permitir escolher outro.
 const lockedEnvId = ref<string | null>(null);
 // Environment lido do arquivo que aguarda um nome único.
-const pendingImport = ref<any>(null);
+const pendingImport = ref<Environment | null>(null);
 const pendingImportFile = ref<{ path: string; autoSave: boolean } | null>(null);
 
 export function registerEnvironmentFileSession(
@@ -72,6 +72,8 @@ export function useEnvironmentActions() {
 
   function closeModal() {
     modalKind.value = null;
+    pendingImport.value = null;
+    pendingImportFile.value = null;
   }
 
   function openDeleteActive() {
@@ -98,12 +100,8 @@ export function useEnvironmentActions() {
     const list = environments.value;
     if (list.length === 0) return;
     const index = list.findIndex((e) => e.id === activeEnvId.value);
-    const next =
-      index < 0
-        ? step === 1
-          ? 0
-          : list.length - 1
-        : (index + step + list.length) % list.length;
+    const next = index + step;
+    if (next < 0 || next >= list.length) return;
     activeEnvId.value = list[next].id;
   }
 
@@ -114,9 +112,9 @@ export function useEnvironmentActions() {
       if (rejectIfFileAlreadyOpen(picked.path)) return;
 
       const data = JSON.parse(picked.text);
-      if (!data || typeof data !== "object") {
-        alert("Arquivo de environment inválido.");
-        return;
+      if (!data || typeof data !== "object" || typeof data.name !== "string" ||
+          !data.name.trim() || !Array.isArray(data.variables)) {
+        throw new Error("Arquivo de environment inválido.");
       }
       const autoSave = await askFileAutoSave(picked.path);
 
@@ -136,6 +134,8 @@ export function useEnvironmentActions() {
       }
       registerEnvironmentFileSession(environment, picked.path, autoSave);
     } catch (err: any) {
+      if (err?.name === "AbortError") return;
+      console.error("Unable to import environment.", err);
       alert(`Falha ao importar environment: ${err?.message || String(err)}`);
     }
   }

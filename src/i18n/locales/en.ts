@@ -733,6 +733,7 @@ const en = {
   "modal.deleteEnvironment": "Delete Environment",
   "modal.envNamePlaceholder": "Environment name...",
   "modal.envDuplicate": "An environment with this name already exists.",
+  "modal.variableDuplicate": "This environment already has a variable with this name.",
   "modal.keyPlaceholder": "Key",
   "modal.valuePlaceholder": "Value",
   "modal.environment": "Environment",

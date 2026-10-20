@@ -31,18 +31,23 @@ export function createMacWorkspaceAdapter(runtime) {
       if (/^[\x00-\x7f]*$/.test(value)) return controls.fill(id, value);
       await controls.click(id);
       await runtime.appleScript(`
-        set savedClipboard to the clipboard as record
-        try
-          set the clipboard to ${quote(value)}
-          keystroke "a" using {command down}
-          keystroke "v" using {command down}
-          key code 48
-          delay 0.1
-          set the clipboard to savedClipboard
-        on error errorText number errorNumber
-          set the clipboard to savedClipboard
-          error errorText number errorNumber
-        end try
+        set targetField to missing value
+        set candidates to entire contents of front window
+        repeat with candidate in candidates
+          if exists attribute "AXDOMIdentifier" of candidate then
+            if value of attribute "AXDOMIdentifier" of candidate is ${quote(id)} then
+              set targetField to contents of candidate
+              exit repeat
+            end if
+          end if
+        end repeat
+        if targetField is missing value then error ${quote(`Text field not found: ${id}`)}
+        set focused of targetField to true
+        set value of targetField to ${quote(value)}
+        key code 124 using {command down}
+        keystroke " "
+        key code 51
+        key code 48
       `);
     },
     async header() {

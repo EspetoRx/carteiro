@@ -590,6 +590,7 @@ const es: Record<MessageKey, string> = {
   "modal.deleteEnvironment": "Eliminar entorno",
   "modal.envNamePlaceholder": "Nombre del entorno...",
   "modal.envDuplicate": "Ya existe un entorno con este nombre.",
+  "modal.variableDuplicate": "Este entorno ya tiene una variable con este nombre.",
   "modal.keyPlaceholder": "Clave",
   "modal.valuePlaceholder": "Valor",
   "modal.environment": "Entorno",

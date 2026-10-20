@@ -66,11 +66,7 @@ const activeWorkspaceName = computed(
         :size="14"
         aria-hidden="true"
       />
-      <span class="footer-selector-value">{{
-        activeEnvironmentName == "Default"
-          ? "No Environment"
-          : activeEnvironmentName
-      }}</span>
+      <span class="footer-selector-value">{{ activeEnvironmentName }}</span>
       <PhCaretDown class="footer-selector-chevron" :size="12" aria-hidden="true" />
     </button>
 
@@ -93,9 +89,7 @@ const activeWorkspaceName = computed(
         <span v-else>
           <PhCheck :size="18" weight="regular"></PhCheck>
         </span>
-        <span>{{
-          t("env.none") != "Default" ? t("env.none") : "No Environment"
-        }}</span>
+        <span>{{ t("env.none") }}</span>
       </button>
       <button
         v-for="env in environments"
@@ -114,8 +108,7 @@ const activeWorkspaceName = computed(
         <span v-else
           ><PhPassword :size="18" weight="regular"></PhPassword
         ></span>
-        <span v-if="env.name != 'Default'">{{ env.name }}</span>
-        <span v-else>No environment</span>
+        <span>{{ env.name }}</span>
       </button>
     </div>
   </span>

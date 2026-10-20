@@ -53,6 +53,13 @@ export function useAppStartup(options: {
           "previous-workspace",
           "export-workspace",
           "delete-workspace",
+          "new-environment",
+          "add-variable",
+          "next-environment",
+          "previous-environment",
+          "import-environment",
+          "export-active-environment",
+          "delete-active-environment",
         ].includes(item.id) &&
         matchesShortcut(getShortcutBinding(item.id), event),
       );

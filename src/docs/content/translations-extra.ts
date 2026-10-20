@@ -299,6 +299,13 @@ export const additionalDocumentationTranslations: Partial<
       "Keep base URLs and values per environment without duplicating requests.",
       ["environment", "variables", "baseUrl", "placeholder", "pre-request"],
       [
+        section("Environment menu and selection", [
+          "Use the header menu or shortcuts to create, add variables, navigate, import, export and delete. macOS and Windows also provide native menus. Escape or an outside click closes the menu.",
+          "No Environment is a persisted empty selection. Next selects the first environment from this state; Previous does nothing. Navigation stops at list boundaries without wrapping.",
+          "Environment names are unique ignoring case and surrounding whitespace. Add Variable preselects the active target and rejects an existing trimmed, case-sensitive key in that environment with a red error and disabled confirmation; it never silently overwrites the value.",
+          "Import asks for a unique new name on conflict. Cancelling or closing imports nothing. Exporting a chosen environment preserves selection. Deleting the active one selects No Environment; deleting another preserves selection, after an irreversible-action confirmation.",
+          "The private/regression Environment guide, environments.md, is available in documentation Downloads, including the seven count options.",
+        ]),
         section(
           "Create an environment",
           [],

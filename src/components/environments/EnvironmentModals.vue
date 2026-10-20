@@ -41,6 +41,10 @@ const isDuplicateName = computed(() =>
 const targetEnv = computed(() =>
   environments.value.find((e) => e.id === targetEnvId.value),
 );
+const isDuplicateVariable = computed(() =>
+  Boolean(varKey.value.trim()) &&
+  Boolean(targetEnv.value?.variables.some(variable => variable.key.trim() === varKey.value.trim())),
+);
 
 const canConfirm = computed(() => {
   switch (modalKind.value) {
@@ -48,7 +52,7 @@ const canConfirm = computed(() => {
     case "import-rename":
       return Boolean(trimmedName.value) && !isDuplicateName.value;
     case "add-variable":
-      return Boolean(varKey.value.trim()) && Boolean(targetEnv.value);
+      return Boolean(varKey.value.trim()) && Boolean(targetEnv.value) && !isDuplicateVariable.value;
     case "export":
     case "delete":
       return Boolean(targetEnv.value);
@@ -133,7 +137,7 @@ async function confirm() {
       pendingImportFile.value = null;
       break;
     case "add-variable":
-      addVariableToEnvironment(targetEnvId.value, varKey.value, varValue.value);
+      if (!addVariableToEnvironment(targetEnvId.value, varKey.value, varValue.value)) return;
       break;
     case "export":
       if (targetEnv.value) await exportEnvironmentToFile(targetEnv.value);
@@ -151,19 +155,22 @@ async function confirm() {
     :open="Boolean(modalKind)"
     :title="title"
     :description="description"
+    :dialog-class="`environment-dialog environment-${modalKind}-dialog`"
     @close="closeModal"
   >
     <div class="env-modal-body">
       <template v-if="modalKind === 'create' || modalKind === 'import-rename'">
         <input
           v-model="envName"
+          id="environment-name"
+          :aria-label="t('modal.envNamePlaceholder')"
           class="env-modal-input"
           type="text"
           :placeholder="t('modal.envNamePlaceholder')"
           autofocus
           @keyup.enter="confirm"
         />
-        <span v-if="isDuplicateName" class="env-modal-error">
+        <span v-if="isDuplicateName" class="env-modal-error" id="environment-name-error" role="alert">
           {{ t("modal.envDuplicate") }}
         </span>
       </template>
@@ -172,6 +179,8 @@ async function confirm() {
         <template v-if="modalKind === 'add-variable'">
           <input
             v-model="varKey"
+            id="environment-variable-key"
+            :aria-label="t('modal.keyPlaceholder')"
             class="env-modal-input"
             type="text"
             :placeholder="t('modal.keyPlaceholder')"
@@ -180,17 +189,24 @@ async function confirm() {
           />
           <input
             v-model="varValue"
+            id="environment-variable-value"
+            :aria-label="t('modal.valuePlaceholder')"
             class="env-modal-input"
             type="text"
             :placeholder="t('modal.valuePlaceholder')"
             @keyup.enter="confirm"
           />
+          <span v-if="isDuplicateVariable" class="env-modal-error" id="environment-variable-error" role="alert">
+            {{ t("modal.variableDuplicate") }}
+          </span>
         </template>
 
         <label v-if="!lockedEnvId" class="env-modal-label">
           {{ t("modal.environment") }}
           <select
             v-model="targetEnvId"
+            id="environment-target"
+            :aria-label="t('modal.environment')"
             class="env-modal-input env-modal-input-select"
           >
             <option v-for="env in environments" :key="env.id" :value="env.id">
@@ -202,11 +218,12 @@ async function confirm() {
     </div>
 
     <template #actions>
-      <button class="save-choice-secondary" @click="closeModal">
+      <button id="environment-cancel" class="save-choice-secondary" @click="closeModal">
         {{ t("common.cancel") }}
       </button>
       <button
         class="save-choice-primary"
+        id="environment-confirm"
         :class="{ 'env-modal-danger': modalKind === 'delete' }"
         :disabled="!canConfirm"
         @click="confirm"

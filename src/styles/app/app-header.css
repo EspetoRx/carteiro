@@ -199,6 +199,7 @@
   min-width: 250px;
 }
 
+.app-header .environment-actions-menu .dropdown-menu,
 .app-header .workspace-actions-menu .dropdown-menu,
 .app-header .workspace-selector-menu .dropdown-menu {
   box-sizing: border-box;
@@ -207,6 +208,7 @@
   overflow-y: auto;
 }
 
+.app-header .environment-actions-menu .dropdown-item > span:not(.menu-icon):not(.menu-shortcut),
 .app-header .workspace-actions-menu .dropdown-item > span:not(.menu-icon):not(.menu-shortcut),
 .app-header .workspace-selector-menu .dropdown-item > span:last-child {
   min-width: 0;
@@ -215,6 +217,7 @@
 }
 
 @media (max-width: 520px) {
+  .app-header .environment-actions-menu .dropdown-menu,
   .app-header .workspace-actions-menu .dropdown-menu,
   .app-header .workspace-selector-menu .dropdown-menu {
     position: fixed;
@@ -224,6 +227,7 @@
     min-width: 0;
   }
 
+  .app-header .environment-actions-menu .menu-shortcut,
   .app-header .workspace-actions-menu .menu-shortcut {
     padding-left: 6px;
   }

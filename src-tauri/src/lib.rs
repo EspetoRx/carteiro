@@ -488,6 +488,7 @@ fn update_environment_menus(
     state: tauri::State<EnvMenuState>,
     environments: Vec<EnvMenuEntry>,
     has_active: bool,
+    active_id: String,
 ) -> Result<(), String> {
     let map = |e: tauri::Error| e.to_string();
     fill_env_submenu(&app, &state.export_menu, "export-env", &environments).map_err(map)?;
@@ -498,6 +499,19 @@ fn update_environment_menus(
         .add_variable
         .set_enabled(!environments.is_empty())
         .map_err(map)?;
+    if let Some(menu) = app.menu() {
+        let item = menu.get("menu-environments").ok_or("Native Environments menu is missing")?;
+        let submenu = item.as_submenu().ok_or("Native Environments menu is not a submenu")?;
+        let index = environments.iter().position(|environment| environment.id == active_id);
+        for (id, enabled) in [
+            ("next-environment", !environments.is_empty() && index.map_or(true, |index| index + 1 < environments.len())),
+            ("previous-environment", index.is_some_and(|index| index > 0)),
+        ] {
+            let item = submenu.get(id).ok_or_else(|| format!("Native environment action is missing: {id}"))?;
+            item.as_menuitem().ok_or_else(|| format!("Native environment action is not a menu item: {id}"))?
+                .set_enabled(enabled).map_err(map)?;
+        }
+    }
     Ok(())
 }
 

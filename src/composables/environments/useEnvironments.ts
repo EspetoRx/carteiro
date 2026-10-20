@@ -32,7 +32,7 @@ function loadEnvsFromStorage(): Environment[] {
 }
 
 function loadActiveEnvIdFromStorage(): string {
-  return localStorage.getItem(ACTIVE_ENV_STORAGE_KEY) || defaultEnvs[0].id;
+  return localStorage.getItem(ACTIVE_ENV_STORAGE_KEY) ?? defaultEnvs[0].id;
 }
 
 const environments = ref<Environment[]>([]);
@@ -45,7 +45,9 @@ function hydratePersistedEnvironmentState() {
 
     environments.value = storedEnvs;
 
-    if (
+    if (storedActiveEnvId === "") {
+      activeEnvId.value = "";
+    } else if (
       storedActiveEnvId &&
       environments.value.some((env) => env.id === storedActiveEnvId)
     ) {
@@ -108,7 +110,7 @@ export function useEnvironments() {
     environments.value = environments.value.filter((e) => e.id !== id);
     unregisterFileSession(`environment:${id}`);
     if (activeEnvId.value === id) {
-      activeEnvId.value = environments.value[0]?.id || "";
+      activeEnvId.value = "";
     }
   }
 
@@ -126,13 +128,11 @@ export function useEnvironments() {
   function addVariableToEnvironment(envId: string, key: string, value: string) {
     const env = environments.value.find((e) => e.id === envId);
     const normalizedKey = key.trim();
-    if (!env || !normalizedKey) return;
+    if (!env || !normalizedKey) return false;
 
     const existing = env.variables.find((v) => v.key.trim() === normalizedKey);
     if (existing) {
-      existing.value = value;
-      existing.enabled = true;
-      return;
+      return false;
     }
     env.variables.push({
       id: `var-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -140,6 +140,7 @@ export function useEnvironments() {
       value,
       enabled: true,
     });
+    return true;
   }
 
   function updateVariable(

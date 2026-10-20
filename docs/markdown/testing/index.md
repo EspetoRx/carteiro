@@ -12,6 +12,7 @@ commands. Test documentation is grouped by feature:
 - [Regression scenarios and collections](./regression.md)
 - [Settings and preferences](./settings.md)
 - [Workspace menus, files and lifecycle](./workspaces.md)
+- [Environment menus, variables and .cenv lifecycle](./environments.md)
 - [Requests, generated code, and pasted snippets](./requests.md)
 - [Project structure and version synchronization](./project.md)
 - [Flow editor](./flows.md)
@@ -63,6 +64,8 @@ pnpm test:regression:all --target=both --runs=2
 | `pnpm test:private:git` | Git panel tests |
 | `pnpm test:private:workspaces` | Workspace menu workflow on Web/desktop |
 | `pnpm test:private:workspaces:unit` | Workspace options and complete browser workflow |
+| `pnpm test:private:environments` | Environment menu and .cenv workflow on Web/desktop |
+| `pnpm test:private:environments:unit` | Environment options and complete browser workflow |
 | `pnpm test:private:regression-plan` | Master-runner planning and macOS adapter tests |
 | `pnpm test:private:collections` | Standalone desktop Collections workflow |
 | `pnpm test:private:collections:drag-drop` | Collections drag-and-drop workflow |
@@ -88,6 +91,7 @@ pattern are `scripts/about-test/about-menu.desktop.mjs` and
 | `pnpm test:regression:tab-bar` | `tabBar` |
 | `pnpm test:regression:requests-menu` | `requestsMenu` |
 | `pnpm test:regression:workspaces` | `workspaces` (fresh runtime) |
+| `pnpm test:regression:environments` | `environments` (fresh runtime) |
 
 The focused aliases select the scenario and default to both targets. Add
 `--target=web|desktop|both` to choose a target. They also accept the supported
@@ -100,7 +104,7 @@ Unknown or invalid values fail before the workflow starts.
 
 | Flag | Accepted values | Runner scope |
 | --- | --- | --- |
-| `--target` | `web`, `desktop`, `both` | About, documentation, Downloadables, settings, Collections drag-and-drop, responsive, regression |
+| `--target` | `web`, `desktop`, `both` | About, documentation, Downloadables, settings, Workspaces, Environments, Collections drag-and-drop, responsive, regression |
 | `--runs` | Positive safe integer | About; regression runner and scoped aliases |
 | `--open` | `menu`, `shortcut` | About |
 | `--close` | `x`, `close`, `backdrop` | About |
@@ -114,11 +118,13 @@ Unknown or invalid values fail before the workflow starts.
 
 `--scenario` accepts `about`, `documentation`, `settings`,
 `collectionsDesktop`, `collectionsDragDrop`, `responsiveSelectors`, `tabBar`,
-`requestsMenu`, and `workspaces`. The seven Workspace count flags, their defaults
+`requestsMenu`, `workspaces`, and `environments`. The seven Workspace count flags, their defaults
 and the required creation/deletion inequality are documented in
 [workspaces.md](./workspaces.md). `--search-for-words` accepts a positive count, a
 comma-separated phrase list, or a JSON array when a phrase contains commas.
 Settings action IDs are listed in [settings.md](./settings.md).
+The seven Environment count flags, defaults and the creation/deletion invariant
+are listed in [environments.md](./environments.md).
 
 ## Complete test-file inventory
 
@@ -134,6 +140,7 @@ interactive responsive runner, not an ordinary unit-test file.
 | Regression | `scripts/regression-test/regression-plan.test.mjs`, `platforms/macos/collections.test.mjs`; interactive: `regression.test.mjs`, `collections-drag-drop.test.mjs`, `collections-visual.test.mjs`, `tab-bar.desktop.mjs` |
 | Settings | `scripts/settings-test/controls.test.mjs`, `dom.test.mjs`, `effects.test.mjs`, `scenario.test.mjs`; interactive: `settings-menu.test.mjs` |
 | Workspaces | `scripts/workspaces-test/options.test.mjs`, `platforms/web.test.mjs`; interactive: `workspaces-menu.mjs`; platform adapters: `platforms/dom.mjs`, `macos.mjs`, `native.mjs`, `windows.ps1` |
+| Environments | `scripts/environments-test/options.test.mjs`, `platforms/web.test.mjs`; interactive: `environments-menu.mjs`; adapters: `platforms/dom.mjs`, `macos.mjs`; native dialogs reuse Workspace platform helpers |
 | Requests | `scripts/requests-test/code-generators.test.mjs`, `pasted-requests.test.mjs`, `request-settings-panels.test.mjs` |
 | Project | `scripts/project-test/source-structure.test.mjs`, `sync-version.test.mjs` |
 | Flows | `scripts/flows-test/flow-editor.test.mjs` |

@@ -87,9 +87,10 @@ export function useNativeMenuSync(options: {
             name: environment.name,
           })),
           hasActive: Boolean(options.activeEnvironment.value),
+          activeId: options.activeEnvId.value,
         });
-      } catch {
-        // Web preview fallback
+      } catch (error) {
+        if (isTauri()) console.error("Unable to synchronize native environment menus.", error);
       }
     },
     { immediate: true, deep: true },

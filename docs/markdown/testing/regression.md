@@ -14,6 +14,7 @@ pnpm test:regression:all --target=both --scenario=about,settings
 pnpm test:regression:settings --target=web --settings-actions=general-ssl,appearance-nord
 pnpm test:regression:documentation --target=web --downloadables-action=open
 pnpm test:regression:workspaces --target=web
+pnpm test:regression:environments --target=web
 ```
 
 Options:
@@ -23,17 +24,22 @@ Options:
 - `--runs=N` repeats the suite for a positive safe integer.
 - `--scenario=name[,name...]` selects registered scenarios: `about`,
   `documentation`, `settings`, `collectionsDesktop`, `collectionsDragDrop`,
-  `responsiveSelectors`, `tabBar`, `requestsMenu`, and `workspaces`.
+  `responsiveSelectors`, `tabBar`, `requestsMenu`, `workspaces`, and `environments`.
 - `--search-for-words=N|term,term|JSON-array`,
   `--downloadables-action=random|download|open|both`, and
   `--settings-actions=random|all|N|id,id` control scenario data.
 - Workspace scenarios accept the seven count flags described in
   [workspaces.md](./workspaces.md), including the creation/deletion invariant.
+- Environment scenarios accept their seven independent count flags described in
+  [environments.md](./environments.md), including the creation/deletion invariant.
 
 The `workspaces` scenario always receives its own fresh runtime before and
 after execution, including on platforms where other scenarios share a runtime.
 It asserts the initial one-workspace condition and leaves no imported/deleted
 workspace state for later scenarios.
+The `environments` scenario has the same mandatory fresh-runtime boundary,
+asserts an initial single environment and leaves no imported/deleted state for
+later scenarios.
 
 Without `--scenario`, the runner also performs final collection checks and Quit
 on desktop; desktop window controls run afterward. A selected scenario omits

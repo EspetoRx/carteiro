@@ -58,6 +58,13 @@ export function useHeaderController(
   const hasActiveEnv = computed(() =>
     props.environments.some((e) => e.id === props.activeEnvId),
   );
+  const activeEnvironmentIndex = computed(() =>
+    props.environments.findIndex(environment => environment.id === props.activeEnvId),
+  );
+  const canGoToNextEnvironment = computed(() =>
+    props.environments.length > 0 && activeEnvironmentIndex.value < props.environments.length - 1,
+  );
+  const canGoToPreviousEnvironment = computed(() => activeEnvironmentIndex.value > 0);
 
   function toggleMenu(menu: string) {
     const nextMenu = openMenu.value === menu ? null : menu;
@@ -158,6 +165,8 @@ export function useHeaderController(
     canGoToPreviousWorkspace,
     activeEnvName,
     hasActiveEnv,
+    canGoToNextEnvironment,
+    canGoToPreviousEnvironment,
     toggleMenu,
     activateMenuOnHover,
     closeMenus,

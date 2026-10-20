@@ -233,6 +233,7 @@ onUnmounted(() => {
           :class="{ active: isOpen && activeTab === 'environments' }"
           :aria-pressed="isOpen && activeTab === 'environments'"
           :title="t('sidebar.environments')"
+          id="environment-sidebar-trigger"
           @click="handleIconClick('environments')"
         >
           <PhPassword :size="22" weight="bold" />

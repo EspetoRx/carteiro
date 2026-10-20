@@ -580,6 +580,7 @@ const ja: Record<MessageKey, string> = {
   "modal.deleteEnvironment": "環境を削除",
   "modal.envNamePlaceholder": "環境名...",
   "modal.envDuplicate": "同じ名前の環境がすでに存在します。",
+  "modal.variableDuplicate": "この環境には同じ名前の変数がすでに存在します。",
   "modal.keyPlaceholder": "キー",
   "modal.valuePlaceholder": "値",
   "modal.environment": "環境",

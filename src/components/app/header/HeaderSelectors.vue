@@ -38,6 +38,7 @@ const {
         :aria-label="`${t('menu.environments')}: ${activeEnvName}`"
         :title="t('menu.environments')"
         data-testid="header-environment-selector"
+        id="environment-selector-trigger"
         @click.stop="toggleMenu('env-selector')"
       >
         <span class="linha-alinhada-2">
@@ -56,6 +57,9 @@ const {
           type="button"
           :class="{ selected: !hasActiveEnv }"
           @click="run(() => emit('select-env', ''))"
+          id="environment-choice-none"
+          data-environment-select=""
+          :aria-pressed="!hasActiveEnv"
         >
           <span class="menu-icon" v-if="hasActiveEnv"
             ><PhPassword :size="18"></PhPassword
@@ -66,6 +70,10 @@ const {
         <button
           v-for="env in environments"
           :key="env.id"
+          :id="`environment-choice-${env.id}`"
+          :data-environment-select="env.id"
+          :aria-pressed="env.id === activeEnvId"
+          :title="env.name"
           class="dropdown-item"
           type="button"
           :class="{ selected: env.id === activeEnvId }"

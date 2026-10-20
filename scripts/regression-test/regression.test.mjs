@@ -19,12 +19,19 @@ import { exerciseTabBarRegression } from "./tab-bar.mjs";
 import { exerciseRequestsMenu } from "./requests-menu.mjs";
 import { countOptions, workspaceOptions } from "../workspaces-test/options.mjs";
 import { createWorkspaceAdapter, exerciseWorkspaces } from "../workspaces-test/scenario.mjs";
+import { countOptions as environmentCountOptions, environmentOptions } from "../environments-test/options.mjs";
+import { createEnvironmentAdapter, exerciseEnvironments } from "../environments-test/scenario.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const options = { target: "both", runs: 1, action: "random", scenario: null };
 const workspaceCounts = {};
+const environmentCounts = {};
 for (const arg of process.argv.slice(2)) {
   const count = /^--([^=]+)=(\d+)$/.exec(arg);
+  if (count && Object.hasOwn(environmentCountOptions, count[1])) {
+    environmentCounts[count[1]] = Number(count[2]);
+    continue;
+  }
   if (count && Object.hasOwn(countOptions, count[1])) {
     workspaceCounts[count[1]] = Number(count[2]);
     continue;
@@ -48,9 +55,13 @@ for (const arg of process.argv.slice(2)) {
   else options.words = selectSearchWords(value);
 }
 const workspacePlan = workspaceOptions(workspaceCounts);
+const environmentPlan = environmentOptions(environmentCounts);
 
 // Register additional independent UI scenarios here. Execution remains sequential.
 const scenarios = {
+  environments: Object.assign(async (runtime, log) => {
+    await exerciseEnvironments(createEnvironmentAdapter(runtime), environmentPlan, log);
+  }, { freshRuntime: true }),
   workspaces: Object.assign(async (runtime, log) => {
     await exerciseWorkspaces(createWorkspaceAdapter(runtime), workspacePlan, log);
   }, { freshRuntime: true }),

@@ -18,6 +18,20 @@ const page: DocumentationPage = {
   ],
   sections: [
     {
+      title: "Menu Ambientes e seleção",
+      paragraphs: [
+        "Use o menu Ambientes no cabeçalho ou os atalhos para criar, adicionar variável, navegar, importar, exportar e excluir. macOS e Windows também oferecem o menu nativo. Escape ou um clique fora fecha o menu.",
+        "Sem Ambiente é uma seleção vazia persistida. Próximo seleciona o primeiro ambiente a partir desse estado; Anterior não faz nada. A navegação para nos limites da lista, sem voltar ao início.",
+      ],
+      bullets: [
+        "Criar exige um nome único, ignorando maiúsculas/minúsculas e espaços nas extremidades. Um erro vermelho bloqueia a criação duplicada.",
+        "Adicionar Variável pré-seleciona o ambiente ativo e permite escolher outro. Chaves são sensíveis a maiúsculas/minúsculas; uma chave já existente no ambiente escolhido exibe erro vermelho e bloqueia a confirmação, sem sobrescrever seu valor.",
+        "Importar um .cenv com nome existente pede um novo nome antes de adicioná-lo e ativá-lo. Cancelar ou fechar esse modal não importa o ambiente.",
+        "Exportar Ambiente... salva o ambiente escolhido com suas variáveis sem mudar a seleção. Excluir pede confirmação irreversível; excluir o ativo seleciona Sem Ambiente e excluir outro preserva o ativo.",
+        "A suíte privada/regressiva de Ambientes e suas sete opções de contagem estão documentadas em environments.md, disponível nos Downloads da documentação.",
+      ],
+    },
+    {
       title: "Criar um ambiente",
       steps: [
         "Abra Ambientes no header ou na barra lateral.",

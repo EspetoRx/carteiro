@@ -737,6 +737,7 @@ const ptBR: Record<MessageKey, string> = {
   "modal.deleteEnvironment": "Excluir Ambiente",
   "modal.envNamePlaceholder": "Nome do ambiente...",
   "modal.envDuplicate": "Já existe um ambiente com este nome.",
+  "modal.variableDuplicate": "Este ambiente já tem uma variável com este nome.",
   "modal.keyPlaceholder": "Chave",
   "modal.valuePlaceholder": "Valor",
   "modal.environment": "Ambiente",

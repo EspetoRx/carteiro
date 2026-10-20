@@ -546,6 +546,7 @@ const zhCN: Record<MessageKey, string> = {
   "modal.deleteEnvironment": "删除环境",
   "modal.envNamePlaceholder": "环境名称...",
   "modal.envDuplicate": "已存在同名环境。",
+  "modal.variableDuplicate": "此环境中已存在同名变量。",
   "modal.keyPlaceholder": "键",
   "modal.valuePlaceholder": "值",
   "modal.environment": "环境",

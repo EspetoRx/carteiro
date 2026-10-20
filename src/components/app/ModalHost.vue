@@ -168,6 +168,7 @@ const modals = computed(() => {
         kind: "confirmation",
         open: true,
         title: t("file.autoSave"),
+        dialogClass: "file-autosave-dialog",
         description: t("file.autoSavePrompt", {
           name: autoSavePrompt.value.name,
         }),

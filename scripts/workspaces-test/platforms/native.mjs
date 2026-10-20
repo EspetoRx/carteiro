@@ -45,13 +45,15 @@ export async function workspaceLabels(key) {
   if (key === "native.previous-workspace") key = "ws.previous";
   return Promise.all(["en", "pt-BR", "es", "fr", "ja", "zh-CN"].map(async locale => {
     const source = await readFile(new URL(`../../../src/i18n/locales/${locale}.ts`, import.meta.url), "utf8");
-    const match = new RegExp(`"${key}"\\s*:\\s*("(?:[^"\\\\]|\\\\.)*")`).exec(source);
+    const match = new RegExp(`"${key}"\\s*:\\s*("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')`).exec(source);
     assert.ok(match, `Missing localization ${locale}:${key}`);
-    return JSON.parse(match[1]);
+    const literal = match[1];
+    return literal.startsWith('"') ? JSON.parse(literal)
+      : JSON.parse(`"${literal.slice(1, -1).replaceAll("\\'", "'").replace(/(?<!\\)"/g, '\\"')}"`);
   }));
 }
 
-export function createNativeWorkspaceIO(runtime) {
+export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
   const mac = !!runtime.appleScript;
   async function pid() {
     const result = await runtime.command("POST", "/execute/async", {
@@ -71,7 +73,7 @@ export function createNativeWorkspaceIO(runtime) {
   }
   return {
     async dismissMenu(method, clickOutside) {
-      const menus = await workspaceLabels("native.menu-workspace");
+      const menus = await workspaceLabels(menuKey);
       const visible = async () => {
         if (!mac) return (await windows("menu-visible", ["-MenusJson", JSON.stringify(menus)])).stdout.trim() === "true";
         return (await runtime.appleScript(`
@@ -93,7 +95,7 @@ export function createNativeWorkspaceIO(runtime) {
     async menuAction(action, workspaceName) {
       const key = action.endsWith("-any") ? action.replace("-any", "-menu") : action;
       const names = await workspaceLabels(`native.${key}`);
-      const menus = await workspaceLabels("native.menu-workspace");
+      const menus = await workspaceLabels(menuKey);
       if (mac) {
         await runtime.appleScript(`
           set frontmost to true
@@ -110,7 +112,7 @@ export function createNativeWorkspaceIO(runtime) {
       }
     },
     async checkMenu(expected) {
-      const menus = await workspaceLabels("native.menu-workspace");
+      const menus = await workspaceLabels(menuKey);
       const entries = await Promise.all(Object.entries(expected).map(async ([action, enabled]) => ({
         names: await workspaceLabels(`native.${action.endsWith("-any") ? action.replace("-any", "-menu") : action}`), enabled,
       })));
@@ -225,3 +227,5 @@ export function createNativeWorkspaceIO(runtime) {
     },
   };
 }
+
+export const createNativeWorkspaceIO = createNativeMenuIO;
