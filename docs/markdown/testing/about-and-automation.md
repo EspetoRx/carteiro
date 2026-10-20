@@ -81,7 +81,12 @@ for the original timeout, accessible-label changes, and end-to-end command.
 The runner builds a debug Tauri binary when `CARTEIRO_DESKTOP_BINARY` is not
 provided. Set that variable only to a binary prepared for the test; isolated
 scenarios require `CARTEIRO_DESKTOP_ISOLATED=1` when an external binary is
-provided. On Linux, tests allocate a temporary data directory; on Windows and
+provided. On Linux, each isolated runtime allocates a fresh temporary root and
+passes private `XDG_DATA_HOME`, `XDG_CACHE_HOME`, and `XDG_CONFIG_HOME` directories
+to the driver and its application process. This also isolates prepared test
+binaries without relying solely on compiled window configuration. The temporary
+root is removed on disposal or startup failure; the user's profile is not
+cleared. On Windows and
 macOS, isolated windows use an incognito test profile. Desktop setup failures
 are reported rather than silently switching to a different target.
 
@@ -90,8 +95,9 @@ Web; it does not need public HTTP endpoints. Close other desktop test runs
 before starting another one so that focus, keyboard input, window handles, and
 native automation permissions remain deterministic.
 
-For the Linux Settings active-certificate timeout and the shared proxy/select
-binding fix, see [Linux active-profile selection](./settings.md#linux-active-profile-selection).
+For the Linux Settings active-certificate timeout, persisted-profile
+contamination, and select diagnostics, see
+[Linux active-profile selection](./settings.md#linux-active-profile-selection).
 
 ### macOS wait budgets
 

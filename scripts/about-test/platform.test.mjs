@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import path from "node:path";
 import {
   aboutShortcutForPlatform,
   desktopAdapterKind,
   desktopTestIncognito,
   isolatedDesktopWindowConfig,
+  linuxDesktopTestEnvironment,
 } from "./platform.mjs";
 
 test("desktop About uses native accessibility on macOS and WebDriver on Windows and Linux", () => {
@@ -12,6 +14,30 @@ test("desktop About uses native accessibility on macOS and WebDriver on Windows 
   assert.equal(desktopAdapterKind("win32"), "webdriver");
   assert.equal(desktopAdapterKind("linux"), "webdriver");
   assert.throws(() => desktopAdapterKind("freebsd"), /Unsupported desktop platform/);
+});
+
+test("Linux test profiles isolate all XDG storage without mutating the parent environment", () => {
+  const parent = {
+    DISPLAY: ":99", PATH: "/usr/bin", TAURI_WEBVIEW_AUTOMATION: "true",
+    XDG_DATA_HOME: "/existing/data", XDG_CACHE_HOME: "/existing/cache", XDG_CONFIG_HOME: "/existing/config",
+  };
+  const original = { ...parent };
+  const firstRoot = path.resolve("first-test-profile");
+  const secondRoot = path.resolve("second-test-profile");
+  const first = linuxDesktopTestEnvironment(firstRoot, parent);
+  const second = linuxDesktopTestEnvironment(secondRoot, parent);
+  assert.equal(first.DISPLAY, parent.DISPLAY);
+  assert.equal(first.PATH, parent.PATH);
+  assert.equal(first.TAURI_WEBVIEW_AUTOMATION, "true");
+  for (const [key, directory] of [
+    ["XDG_DATA_HOME", "data"], ["XDG_CACHE_HOME", "cache"], ["XDG_CONFIG_HOME", "config"],
+  ]) {
+    assert.equal(first[key], path.join(firstRoot, directory));
+    assert.equal(second[key], path.join(secondRoot, directory));
+    assert.notEqual(first[key], second[key]);
+  }
+  assert.deepEqual(parent, original);
+  assert.throws(() => linuxDesktopTestEnvironment("relative-profile", parent), /must be absolute/);
 });
 
 test("About shortcut uses the platform modifier on macOS, Windows and Linux", () => {

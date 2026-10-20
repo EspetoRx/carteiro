@@ -9,12 +9,12 @@ export function isTransientDriverStartupError(error) {
     error.cause?.code === "UND_ERR_SOCKET";
 }
 
-export async function createDesktopDriver(binary, port, nativePort) {
+export async function createDesktopDriver(binary, port, nativePort, { env = process.env } = {}) {
   const base = `http://127.0.0.1:${port}`;
   const nativeBase = `http://127.0.0.1:${nativePort}`;
   const args = ["--port", String(port), "--native-port", String(nativePort)];
   if (process.env.TAURI_NATIVE_DRIVER) args.push("--native-driver", process.env.TAURI_NATIVE_DRIVER);
-  const driver = start(process.env.TAURI_DRIVER ?? "tauri-driver", args);
+  const driver = start(process.env.TAURI_DRIVER ?? "tauri-driver", args, { env });
   let sessionId;
   let quitConfirmed = false;
   const windowsWindow = process.platform === "win32" ? createWindowsWindowAdapter(command) : undefined;
