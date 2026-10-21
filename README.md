@@ -18,7 +18,7 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T07:43:17.505Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**152 relatórios**).
+Atualizado em 2026-10-21T07:46:12.457Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**152 relatórios**).
 
 **Etapas aprovadas: 96.8%** (6205/6412) · **Execuções aprovadas: 81.3%** (122/150) · 28 execuções com falha · 0 interrompidas · 2 em andamento.
 
