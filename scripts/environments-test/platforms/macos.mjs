@@ -6,24 +6,32 @@ import { waitFor } from "../../about-test/shared.mjs";
 import { waitForAccessibility } from "../../about-test/macos.mjs";
 import { createMacWorkspaceAdapter } from "../../workspaces-test/platforms/macos.mjs";
 import { createNativeMenuIO } from "../../workspaces-test/platforms/native.mjs";
+import { createMacSettingsAdapter } from "../../settings-test/macos.mjs";
 import { bindings, environmentActions } from "../options.mjs";
+
+const headerRoot = '(first group of (UI element 1 of scroll area 1 of group 1 of group 1 of front window) whose subrole is "AXLandmarkBanner")';
 
 export function createMacEnvironmentAdapter(runtime) {
   const common = createMacWorkspaceAdapter(runtime);
+  // Keep header lookups independent of the number of open tabs and variable rows.
+  const headerControls = createMacSettingsAdapter(runtime, headerRoot);
+  const controlsFor = id => /^environment-(?:action-|choice-|menu-trigger$|selector-trigger$)/.test(id)
+    ? headerControls : common;
   const native = createNativeMenuIO(runtime, "native.menu-environments");
   const adapter = {
     ...common, native,
+    click: id => controlsFor(id).click(id),
     async read(id) {
       let result;
       await waitForAccessibility(async () => {
-        result = await common.read(id);
+        result = await controlsFor(id).read(id);
         return true;
       }, `Environment control #${id} accessibility snapshot`);
       return result;
     },
     async header() {
-      if (!(await adapter.read("environment-action-new-environment")).exists) await common.click("environment-menu-trigger");
-      await waitForAccessibility(async () => (await common.read("environment-action-new-environment")).exists, "Environment AppHeader menu");
+      if (!(await adapter.read("environment-action-new-environment")).exists) await headerControls.click("environment-menu-trigger");
+      await waitForAccessibility(async () => (await headerControls.read("environment-action-new-environment")).exists, "Environment AppHeader menu");
     },
     async dismiss(method) {
       if (method === "escape") await common.key("Escape");
@@ -40,30 +48,37 @@ export function createMacEnvironmentAdapter(runtime) {
         const rect = await runtime.windowRect();
         await runtime.clickPointer(rect.x + rect.width - 30, rect.y + 100);
       }
-      await waitForAccessibility(async () => !(await common.read("environment-action-new-environment")).exists, "Environment menu dismissed");
+      await waitForAccessibility(async () => !(await headerControls.read("environment-action-new-environment")).exists, "Environment menu dismissed");
     },
     async menuStates() {
       await adapter.header();
       const result = {};
-      for (const action of environmentActions) result[action] = await common.read(`environment-action-${action}`);
+      for (const action of environmentActions) result[action] = await adapter.read(`environment-action-${action}`);
       return result;
     },
     async snapshot() {
-      await common.click("environment-selector-trigger");
-      const text = await runtime.appleScript(`
-        set resultText to ""
-        set candidates to entire contents of front window
-        repeat with candidate in candidates
-          if exists attribute "AXDOMIdentifier" of candidate then
-            set identifier to value of attribute "AXDOMIdentifier" of candidate
-            if class of identifier is text and identifier starts with "environment-choice-" then
-              set resultText to resultText & identifier & (character id 31) & (name of candidate as text) & (character id 31) & (value of candidate as text) & (character id 30)
-            end if
-          end if
-        end repeat
-        return resultText
-      `);
-      await common.key("Escape");
+      await headerControls.click("environment-selector-trigger");
+      let text;
+      try {
+        await waitForAccessibility(async () => {
+          text = await runtime.appleScript(`
+            set resultText to ""
+            set candidates to entire contents of ${headerRoot}
+            repeat with candidate in candidates
+              if exists attribute "AXDOMIdentifier" of candidate then
+                set identifier to value of attribute "AXDOMIdentifier" of candidate
+                if class of identifier is text and identifier starts with "environment-choice-" then
+                  set resultText to resultText & identifier & (character id 31) & (name of candidate as text) & (character id 31) & (value of candidate as text) & (character id 30)
+                end if
+              end if
+            end repeat
+            return resultText
+          `);
+          return text.length > 0;
+        }, "Environment selector choices in AppHeader");
+      } finally {
+        await common.key("Escape");
+      }
       const entries = text.split("\u001e").filter(Boolean).map(row => {
         const [identifier, name, selected] = row.split("\u001f");
         return { id: identifier.slice("environment-choice-".length), name, selected: ["1", "true"].includes(selected) };
@@ -82,13 +97,13 @@ export function createMacEnvironmentAdapter(runtime) {
       } else if (route === "native") await native.menuAction(action, environment?.name);
       else {
         await adapter.header();
-        await common.click(`environment-action-${action}`);
-        if (environment) await common.click(`environment-${action.startsWith("export") ? "export" : "delete"}-${environment.id}`);
+        await headerControls.click(`environment-action-${action}`);
+        if (environment) await headerControls.click(`environment-${action.startsWith("export") ? "export" : "delete"}-${environment.id}`);
       }
     },
     async select(id) {
-      await common.click("environment-selector-trigger");
-      await common.click(id ? `environment-choice-${id}` : "environment-choice-none");
+      await headerControls.click("environment-selector-trigger");
+      await headerControls.click(id ? `environment-choice-${id}` : "environment-choice-none");
     },
     async chooseTarget(index) {
       await common.click("environment-target");

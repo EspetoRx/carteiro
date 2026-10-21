@@ -97,6 +97,39 @@ mistaking intentional extra tabs for failures.
   selected action. It uses `--action=download|open|both|random`; the default is
   `both`.
 
+### macOS Downloadables specialization
+
+`downloadables-macos.mjs` keeps native System Events/AX automation separate
+from the browser and Windows/Linux adapters. Import polling uses the existing
+5-second macOS UI deadline instead of the generic 30-second deadline.
+
+WebKit can expose repeated first-row values for environment variable inputs.
+Consequently, `.cenv` Open copy verification must not assume every key appears
+in the AX snapshot: this caused `Imported variable missing: postId` even after
+the environment tab opened. The adapter still checks the new tab and copied
+environment name, then selects that copy and reuses the Environment suite's
+real `.cenv` export to compare every key, value and enabled flag. The previous
+active environment is restored afterward, and temporary export files are
+removed by the shared adapter.
+
+After many Open copy operations, scanning `entire contents of front window`
+for environment choices could exceed the 8-second AppleScript deadline and
+terminate `osascript` with SIGTERM. The shared macOS Environment adapter now
+scopes selector snapshots, selection and menu lookups to `AXLandmarkBanner`,
+excluding request tabs and variable editors. Snapshot reads retry known stale
+AX references and close the selector with Escape even if a read fails.
+The script deadline is unchanged; native errors are not treated as a pass.
+
+The catalog is revisited only after Open copy changes the active view, not
+after downloads that leave it unchanged. On macOS, returning uses the
+documentation shortcut and preserves the existing Downloadables topic rather
+than reopening the application menu, clearing search and selecting the topic
+for each file. Native save automation combines filename/readiness checks and
+destination entry/confirmation into fewer AppleScript calls, and confirms
+Save with Return rather than scanning all panel buttons. Cancellation,
+verified temporary destinations, exact saved contents and all-file coverage
+remain in place; no GUI checks are replaced with fixed sleeps.
+
 ## Example commands
 
 ```sh

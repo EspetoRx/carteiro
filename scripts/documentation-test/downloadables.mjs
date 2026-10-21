@@ -40,8 +40,10 @@ export async function exerciseDownloadables(adapter, {
   assert.ok(eligible.length, `No files support ${selectedAction}.`);
   const selected = all ? eligible : [eligible[draw(eligible.length)]];
   log(`Downloadables: action=${selectedAction}, files=${selected.map(file => file.name).join(", ")}`);
+  let returnToCatalog = false;
   for (const file of selected) {
-    await adapter.visit();
+    if (returnToCatalog) await adapter.visit();
+    returnToCatalog = false;
     const sourceUrl = await findDownloadFile(file.name);
     assert.ok(sourceUrl, `Downloadable file not found: ${file.name}`);
     const source = await readFile(sourceUrl, "utf8");
@@ -63,8 +65,9 @@ export async function exerciseDownloadables(adapter, {
         await adapter.resolveImportConflict();
         after = await adapter.state();
         return adapter.imported(file.name, parsed, before, after);
-      }, `imported copy of ${file.name}`, 30_000);
+      }, `imported copy of ${file.name}`, adapter.importTimeout ?? 30_000);
       await adapter.assertImported(file.name, parsed, before, after);
+      returnToCatalog = true;
       log(`PASS open copy ${file.name}: imported into application memory and visible in UI`);
     } else if (selectedAction === "both" && !file.open) {
       log(`INFO ${file.name}: download-only; Open copy is not offered.`);

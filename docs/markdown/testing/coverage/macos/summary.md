@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T03:48:36.987Z. Foram considerados **39 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T04:01:08.648Z. Foram considerados **39 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 97.2%** (1870/1923) · **Execuções aprovadas: 84.6%** (33/39) · 6 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 97.3%** (1888/1940) · **Execuções aprovadas: 87.2%** (34/39) · 5 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -25,14 +25,14 @@ Atualizado em 2026-10-21T03:48:36.987Z. Foram considerados **39 relatórios** de
 | 2026-10-20 23:14:08Z | 25.6.0 | `test:private:collections:drag-drop` | both | all | passed | 6 | 0 | `rodada-001.json` |
 | 2026-10-20 22:31:23Z | 25.6.0 | `test:private:documentation` | both | all | passed | 37 | 0 | `rodada-001.json` |
 | 2026-10-20 22:32:58Z | 25.6.0 | `test:private:documentation:unit` | unit | all | passed | 66 | 0 | `rodada-001.json` |
-| 2026-10-20 22:33:02Z | 25.6.0 | `test:private:downloadables` | both | all | failed | 204 | 1 | `rodada-001.json` |
+| 2026-10-21 03:42:12Z | 25.6.0 | `test:private:downloadables` | both | all | passed | 222 | 0 | `rodada-001.json` |
 | 2026-10-21 02:21:22Z | 25.6.0 | `test:private:environments` | both | all | passed | 16 | 0 | `rodada-001.json` |
 | 2026-10-21 02:58:32Z | 25.6.0 | `test:private:environments:unit` | unit | all | passed | 28 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:23Z | 25.6.0 | `test:private:flows` | unit | all | passed | 1 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:25Z | 25.6.0 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:21Z | 25.6.0 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:30Z | 25.6.0 | `test:private:regression-plan` | unit | all | passed | 18 | 0 | `rodada-001.json` |
-| 2026-10-21 03:03:20Z | 25.6.0 | `test:private:reports` | unit | all | passed | 27 | 0 | `rodada-001.json` |
+| 2026-10-21 04:01:07Z | 25.6.0 | `test:private:reports` | unit | all | passed | 27 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:15Z | 25.6.0 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-20 23:14:38Z | 25.6.0 | `test:private:responsive` | both | all | failed | 0 | 0 | `rodada-001.json` |
 | 2026-10-20 22:48:08Z | 25.6.0 | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |

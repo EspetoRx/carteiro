@@ -4,6 +4,46 @@ import { chooseEnvironmentRoute, environmentOptions, countOptions, bindings } fr
 import { createDOMEnvironmentAdapter } from "./platforms/dom.mjs";
 import { createMacEnvironmentAdapter } from "./platforms/macos.mjs";
 
+test("macOS environment snapshots and selection scan only the header and close the selector", async () => {
+  const scripts = [];
+  const adapter = createMacEnvironmentAdapter({
+    async appleScript(script) {
+      scripts.push(script);
+      if (script.includes('set resultText to ""')) {
+        return "environment-choice-none\u001fNo Environment\u001f0\u001e"
+          + "environment-choice-copy\u001fPublic API Samples Copy\u001f1\u001e";
+      }
+      return script.includes('perform action "AXPress"') ? "clicked" : "";
+    },
+  });
+  assert.deepEqual(await adapter.snapshot(), {
+    environments: [{ id: "copy", name: "Public API Samples Copy" }],
+    activeId: "copy", label: "Public API Samples Copy",
+  });
+  await adapter.select("copy");
+  const lookups = scripts.filter(script => script.includes("set candidates"));
+  assert.equal(lookups.length, 4);
+  for (const script of lookups) {
+    assert.match(script, /set candidates to entire contents of .*AXLandmarkBanner/);
+    assert.doesNotMatch(script, /set candidates to entire contents of front window/);
+  }
+  assert.ok(scripts.some(script => script.includes("key code 53")));
+});
+
+test("macOS environment snapshots close the selector and preserve unexpected native errors", async () => {
+  const failure = new Error("Native snapshot failed");
+  let closed = false;
+  const adapter = createMacEnvironmentAdapter({
+    async appleScript(script) {
+      if (script.includes('set resultText to ""')) throw failure;
+      if (script.includes("key code 53")) closed = true;
+      return "clicked";
+    },
+  });
+  await assert.rejects(adapter.snapshot(), error => error === failure);
+  assert.equal(closed, true);
+});
+
 test("macOS header opening retries stale accessibility references after imports", async () => {
   let reads = 0;
   const adapter = createMacEnvironmentAdapter({

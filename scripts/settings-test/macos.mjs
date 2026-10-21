@@ -3,12 +3,12 @@ import { waitForAccessibility } from "../about-test/macos.mjs";
 
 const quote = JSON.stringify;
 
-export function createMacSettingsAdapter(runtime) {
+export function createMacSettingsAdapter(runtime, searchRoot = "front window") {
   const { appleScript } = runtime;
   function find(id) {
     return `
       set targetElement to missing value
-      set candidates to entire contents of front window
+      set candidates to entire contents of ${searchRoot}
       repeat with candidate in candidates
         try
           if value of attribute "AXDOMIdentifier" of candidate is ${quote(id)} then

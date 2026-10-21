@@ -4,8 +4,9 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createMacDocumentationAdapter } from "./macos.mjs";
-import { waitForAccessibility } from "../about-test/macos.mjs";
+import { macTimeouts, waitForAccessibility } from "../about-test/macos.mjs";
 import { waitFor } from "../about-test/shared.mjs";
+import { createMacEnvironmentAdapter } from "../environments-test/platforms/macos.mjs";
 
 const quote = JSON.stringify;
 const region = `
@@ -31,6 +32,7 @@ const renameDialog = `
 
 export function createMacDownloadablesAdapter(runtime) {
   const docs = createMacDocumentationAdapter(runtime);
+  const environments = createMacEnvironmentAdapter(runtime);
   const { appleScript } = runtime;
   async function read(body, description) {
     let result;
@@ -56,17 +58,16 @@ export function createMacDownloadablesAdapter(runtime) {
     const directory = await mkdtemp(path.join(tmpdir(), "carteiro-download-test-"));
     try {
       await press(name, "Download");
-      await waitForAccessibility(dialogVisible, "native Save dialog");
-      const dialogName = await appleScript(`
+      await waitForAccessibility(async () => (await appleScript(`
+        if not (exists sheet 1 of front window) then return "waiting"
         set panelElements to entire contents of sheet 1 of front window
         repeat with panelElement in panelElements
           if role of panelElement is "AXTextField" then
             if (value of panelElement as text) is ${quote(name)} then return "matched"
           end if
         end repeat
-        error "Native Save dialog did not suggest the downloadable filename."
-      `);
-      assert.equal(dialogName, "matched");
+        return "waiting"
+      `)) === "matched", `native Save dialog suggesting ${name}`);
       await appleScript(`
         set frontmost to true
         keystroke "g" using {command down, shift down}
@@ -78,11 +79,9 @@ export function createMacDownloadablesAdapter(runtime) {
       await appleScript(`
         set focused of first text field of sheet 1 of sheet 1 of front window to true
         set value of first text field of sheet 1 of sheet 1 of front window to ${quote(directory)}
+        if (value of first text field of sheet 1 of sheet 1 of front window as text) is not ${quote(directory)} then error "Save destination path entry differs."
+        key code 36
       `);
-      await waitForAccessibility(async () => (await appleScript(`
-        return value of first text field of sheet 1 of sheet 1 of front window as text
-      `)).replace(/\/+$/, "") === directory, "Save destination path entry");
-      await appleScript("key code 36");
       await waitForAccessibility(async () => (await appleScript(`
         if exists sheet 1 of sheet 1 of front window then return "waiting"
         set panelElements to entire contents of sheet 1 of front window
@@ -99,27 +98,17 @@ export function createMacDownloadablesAdapter(runtime) {
         assert.deepEqual(await readdir(directory), [], "Cancel must not write a file in the selected destination.");
         return;
       }
-      await appleScript(`
-        set savePanel to sheet 1 of front window
-        set panelElements to entire contents of savePanel
-        set buttonNames to ""
-        repeat with saveButton in panelElements
-          if role of saveButton is "AXButton" then
-            set buttonNames to buttonNames & (name of saveButton as text) & ", "
-            if name of saveButton is in {"Save", "Salvar", "Enregistrer", "Guardar", "保存"} then
-              click saveButton
-              return "saved"
-            end if
-          end if
-        end repeat
-        error "Native Save button not found: " & buttonNames
-      `);
+      await appleScript("key code 36");
       await waitForAccessibility(async () => !await dialogVisible(), "Save dialog confirmation");
       let contents;
       await waitFor(async () => {
-        if (!(await readdir(directory)).includes(name)) return false;
-        contents = await readFile(path.join(directory, name), "utf8");
-        return contents.length > 0;
+        try {
+          contents = await readFile(path.join(directory, name), "utf8");
+          return contents.length > 0;
+        } catch (error) {
+          if (error.code === "ENOENT") return false;
+          throw error;
+        }
       }, `saved file ${name}`);
       return contents;
     } finally {
@@ -168,8 +157,14 @@ export function createMacDownloadablesAdapter(runtime) {
     return after.fields.includes(`${parsed.name} (Example)`) || after.fields.includes(parsed.name);
   }
   return {
+    importTimeout: macTimeouts.ui,
     async visit() {
-      await docs.open("header");
+      await docs.open("shortcut");
+      const active = await read(`
+        ${region}
+        return name of articleElement as text
+      `, "existing Downloadables tab");
+      if (active === "Downloadables") return;
       await docs.search("");
       await docs.clickTopic("Downloadables");
     },
@@ -242,7 +237,19 @@ export function createMacDownloadablesAdapter(runtime) {
         for (const request of requests) assert.ok(after.tabs.includes(request.name || parsed.name || "Example Request"));
         assert.ok(after.fields.includes(requests.at(-1).url), "The imported request URL must be visible.");
       } else if (name.endsWith(".cenv")) {
-        for (const variable of parsed.variables) assert.ok(after.fields.includes(variable.key), `Imported variable missing: ${variable.key}`);
+        const beforeSelection = await environments.snapshot();
+        const importedEnvironment = beforeSelection.environments.find(environment =>
+          environment.name.startsWith(`${parsed.name} Copy`) && after.fields.includes(environment.name));
+        assert.ok(importedEnvironment, `Imported environment missing: ${parsed.name}`);
+        try {
+          await environments.select(importedEnvironment.id);
+          const actual = await environments.variables();
+          assert.deepEqual(actual.map(({ key, value, enabled }) => ({ key, value, enabled })),
+            parsed.variables.map(({ key, value, enabled }) => ({ key, value, enabled: enabled !== false })),
+            `Imported environment variables differ: ${name}`);
+        } finally {
+          await environments.select(beforeSelection.activeId);
+        }
       }
     },
   };
