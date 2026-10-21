@@ -120,6 +120,47 @@ function Invoke-MenuItem([IntPtr]$window, [IntPtr]$menu, [int]$position) {
   }
 }
 
+function Set-NativeFileDialogPath([IntPtr]$handle, [string]$value) {
+  [System.Windows.Forms.SendKeys]::SendWait("%n")
+  [System.Windows.Forms.SendKeys]::SendWait("^a")
+  $escapedPath = $value.Replace("{", "{{}").Replace("}", "{}}")
+  foreach ($character in @("+", "^", "%", "~", "(", ")", "[", "]")) {
+    $escapedPath = $escapedPath.Replace($character, "{$character}")
+  }
+  [System.Windows.Forms.SendKeys]::SendWait($escapedPath)
+}
+
+function Invoke-NativeFileDialogAccept([IntPtr]$handle, [string]$kind) {
+  $dialog = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
+  $buttons = $dialog.FindAll($scope,
+    [System.Windows.Automation.PropertyCondition]::new(
+      [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+      [System.Windows.Automation.ControlType]::Button))
+  $acceptName = if ($kind -eq "save") {
+    "^(save|guardar|salvar|enregistrer|speichern)$"
+  } else {
+    "^(open|abrir|ouvrir|offnen)$"
+  }
+  $button = $null
+  foreach ($candidate in $buttons) {
+    if ($candidate.Current.AutomationId -eq "1" -or $candidate.Current.Name -match $acceptName) {
+      $button = $candidate
+      break
+    }
+  }
+  if ($button) {
+    $pattern = $null
+    if ($button.TryGetCurrentPattern(
+        [System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
+      $pattern.Invoke()
+      return
+    }
+  }
+  if (-not [WorkspaceNativeMenu]::PostMessage($handle, 0x0111, [UIntPtr]::new([uint32]1), [IntPtr]::Zero)) {
+    throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
+  }
+}
+
 $pidCondition = [System.Windows.Automation.PropertyCondition]::new(
   [System.Windows.Automation.AutomationElement]::ProcessIdProperty, $ApplicationPid)
 $menuCondition = [System.Windows.Automation.AndCondition]::new($pidCondition,
@@ -175,8 +216,29 @@ if ($Operation -eq "dismiss-menu") {
     throw "Could not activate the native $Kind dialog."
   }
   Start-Sleep -Milliseconds 150
-  if (-not $Path) {
+  if ($Path -and $Kind -ne "directory") {
+    Set-NativeFileDialogPath $handle $Path
+    Invoke-NativeFileDialogAccept $handle $Kind
+  } elseif (-not $Path) {
     [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+    $deadline = [DateTime]::UtcNow.AddSeconds(2)
+    while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
+      Start-Sleep -Milliseconds 100
+    }
+    if ([WorkspaceNativeMenu]::IsWindow($handle)) {
+      if (-not [WorkspaceNativeMenu]::PostMessage($handle, 0x0111, [UIntPtr]::new([uint32]2), [IntPtr]::Zero)) {
+        throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
+      }
+      $deadline = [DateTime]::UtcNow.AddSeconds(2)
+      while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 100
+      }
+    }
+    if ([WorkspaceNativeMenu]::IsWindow($handle)) {
+      if (-not [WorkspaceNativeMenu]::PostMessage($handle, 0x0010, [UIntPtr]::Zero, [IntPtr]::Zero)) {
+        throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
+      }
+    }
   } else {
     [System.Windows.Forms.SendKeys]::SendWait("%n")
     [System.Windows.Forms.SendKeys]::SendWait("^a")
@@ -187,12 +249,14 @@ if ($Operation -eq "dismiss-menu") {
     [System.Windows.Forms.SendKeys]::SendWait($escapedPath)
     [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
   }
-  $pathResolutionWait = if ($Kind -eq "directory") { 500 } else { 4000 }
-  $deadline = [DateTime]::UtcNow.AddMilliseconds($pathResolutionWait)
-  while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
-    Start-Sleep -Milliseconds 100
+  if ($Path) {
+    $pathResolutionWait = if ($Kind -eq "directory") { 500 } else { 4000 }
+    $deadline = [DateTime]::UtcNow.AddMilliseconds($pathResolutionWait)
+    while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
+      Start-Sleep -Milliseconds 100
+    }
   }
-  if ([WorkspaceNativeMenu]::IsWindow($handle) -and $Path) {
+  if ([WorkspaceNativeMenu]::IsWindow($handle) -and $Path -and $Kind -eq "directory") {
     if ($Kind -eq "directory") {
       [System.Windows.Forms.SendKeys]::SendWait("%n")
       [System.Windows.Forms.SendKeys]::SendWait("^a")

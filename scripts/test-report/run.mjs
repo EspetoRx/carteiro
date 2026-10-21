@@ -80,6 +80,32 @@ export function systemIdentity({
   };
 }
 
+function removeStaleWindowsLock(lockPath) {
+  let owner;
+  try {
+    owner = readFileSync(lockPath, "utf8").trim();
+  } catch (error) {
+    if (error.code === "ENOENT") return true;
+    throw error;
+  }
+  if (!/^[1-9]\d*$/u.test(owner)) return false;
+
+  try {
+    process.kill(Number(owner), 0);
+    return false;
+  } catch (error) {
+    if (error.code !== "ESRCH") return false;
+  }
+
+  try {
+    unlinkSync(lockPath);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return true;
+    throw error;
+  }
+}
+
 function readableSummary(metadata, passed, failed) {
   const statuses = { running: "Em execução", passed: "APROVADO", failed: "REPROVADO", interrupted: "INTERROMPIDO" };
   return [
@@ -119,8 +145,9 @@ export async function runReportedTests(options, {
   stdout = process.stdout,
   stderr = process.stderr,
   signals = process,
+  platform = process.platform,
 } = {}) {
-  const identity = systemIdentity();
+  const identity = systemIdentity({ platform });
   const systemVersionSegment = identity.distribution
     ? pathSegment(`${identity.distribution.name}-${identity.systemVersion}`)
     : pathSegment(identity.systemVersion);
@@ -134,7 +161,15 @@ export async function runReportedTests(options, {
   try {
     lock = openSync(lockPath, "wx");
   } catch (cause) {
-    throw new Error(`Cannot start test report at ${destination}. Another run may be active; check .running before retrying.`, { cause });
+    if (platform === "win32" && cause.code === "EEXIST" && removeStaleWindowsLock(lockPath)) {
+      try {
+        lock = openSync(lockPath, "wx");
+      } catch (retryCause) {
+        throw new Error(`Cannot start test report at ${destination}. Another run may be active; check .running before retrying.`, { cause: retryCause });
+      }
+    } else {
+      throw new Error(`Cannot start test report at ${destination}. Another run may be active; check .running before retrying.`, { cause });
+    }
   }
   const results = [];
   try {

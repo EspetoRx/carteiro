@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -208,6 +209,37 @@ test("concurrent writes to the same report identity fail explicitly without corr
     await active;
   }
   assert.ok(!(await files(directory)).some(file => file.endsWith(".running")));
+}));
+
+test("Windows report runner removes locks from exited processes and preserves active locks", async () => fixture(async directory => {
+  const options = reportOptions(base);
+  const identity = systemIdentity({ platform: "win32" });
+  const destination = path.join(directory, pathSegment("1.4.0"), identity.platform,
+    pathSegment(identity.systemVersion), options.suite.replaceAll(":", "-"),
+    pathSegment(options.target), pathSegment(options.scenario),
+    pathSegment(JSON.stringify(options.tags)));
+  await mkdir(destination, { recursive: true });
+
+  const exitedProcess = spawn(process.execPath, ["-e", ""]);
+  const exitedPid = exitedProcess.pid;
+  assert.ok(exitedPid);
+  await new Promise((resolve, reject) => {
+    exitedProcess.once("error", reject);
+    exitedProcess.once("close", resolve);
+  });
+  const lockPath = path.join(destination, ".running");
+  await writeFile(lockPath, `${exitedPid}\n`);
+
+  const [result] = await runReportedTests(options, { ...settings(directory), platform: "win32" });
+  assert.equal(result.status, "passed");
+  assert.ok(!(await files(directory)).some(file => file.endsWith(".running")));
+
+  await writeFile(lockPath, `${process.pid}\n`);
+  await assert.rejects(
+    runReportedTests(options, { ...settings(directory), platform: "win32" }),
+    /Another run may be active/,
+  );
+  assert.equal(await readFile(lockPath, "utf8"), `${process.pid}\n`);
 }));
 
 test("reports suite creates and refreshes the dashboard after every round's final result, even on failure", async () => fixture(async workspace => {
