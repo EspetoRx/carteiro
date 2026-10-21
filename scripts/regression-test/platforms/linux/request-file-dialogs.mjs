@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createLinuxFileDialogIO } from "../../../about-test/linux-file-dialogs.mjs";
+import { createLinuxDesktopFileDialogIO } from "../../../about-test/wsl-file-dialogs.mjs";
 import { clickWebDriverSelector } from "../../../about-test/webdriver-interactions.mjs";
 import { waitFor } from "../../../about-test/shared.mjs";
 
@@ -13,7 +13,7 @@ export async function exerciseLinuxRequestFileDialogs(runtime, log = console.log
   const input = path.join(directory, "requests com espaços 日本語.creq");
   const output = path.join(directory, "export com espaços 日本語.creq");
   const batch = path.join(directory, "batch com espaços 日本語");
-  const native = createLinuxFileDialogIO(runtime);
+  const native = createLinuxDesktopFileDialogIO(runtime);
   const fixtures = ["GET", "POST"].map(method => ({
     name: `Linux dialog ${method}`, method, protocol: "http",
     url: "https://example.invalid/linux-dialog", body: method === "POST" ? '{"fixture":true}' : "",

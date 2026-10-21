@@ -8,7 +8,7 @@ import {
   clickWebDriverSelector,
   waitForWebDriverAppReady,
 } from "../about-test/webdriver-interactions.mjs";
-import { createLinuxFileDialogIO } from "../about-test/linux-file-dialogs.mjs";
+import { createLinuxDesktopFileDialogIO } from "../about-test/wsl-file-dialogs.mjs";
 
 const exec = promisify(execFile);
 const elementKey = "element-6066-11e4-a52e-4f735466cecf";
@@ -578,7 +578,7 @@ export async function exerciseRequestsMenu(runtime, log = console.log) {
       await waitFor(async () => (await adapter.pickerCalls()).includes("save-multiple"),
         "Save Multiple Requests shortcut to request a folder");
     } else if (!runtime.appleScript && process.platform === "linux") {
-      const native = createLinuxFileDialogIO(runtime);
+      const native = createLinuxDesktopFileDialogIO(runtime);
       for (const action of ["open-request", "save-request", "save-multiple-requests"]) {
         await native.fileDialog(() => adapter.press(shortcuts[action]),
           action === "open-request" ? "open" : action === "save-request" ? "save" : "directory", null);

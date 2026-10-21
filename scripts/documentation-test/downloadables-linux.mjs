@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createLinuxFileDialogIO } from "../about-test/linux-file-dialogs.mjs";
+import { createLinuxDesktopFileDialogIO } from "../about-test/wsl-file-dialogs.mjs";
 import { clickWebDriverSelector } from "../about-test/webdriver-interactions.mjs";
 import { createWindowsDownloadablesAdapter } from "./downloadables-windows.mjs";
 
 export function createLinuxDownloadablesAdapter(runtime) {
   // DOM inspection and Open copy are shared; only the native picker differs.
   const common = createWindowsDownloadablesAdapter(runtime);
-  const native = createLinuxFileDialogIO(runtime);
+  const native = createLinuxDesktopFileDialogIO(runtime);
   async function download(name, cancel) {
     const directory = await mkdtemp(path.join(tmpdir(), "carteiro-linux-download-"));
     try {

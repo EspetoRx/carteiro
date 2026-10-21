@@ -1,4 +1,9 @@
 import path from "node:path";
+import os from "node:os";
+
+export function isWsl({ platform = process.platform, release = os.release(), distroName = process.env.WSL_DISTRO_NAME } = {}) {
+  return platform === "linux" && (Boolean(distroName) || /microsoft/iu.test(release));
+}
 
 export function linuxDesktopDialogEnvironment(environment = process.env) {
   return { ...environment, GDK_BACKEND: "x11", GTK_USE_PORTAL: "0" };

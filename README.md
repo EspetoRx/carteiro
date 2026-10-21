@@ -18,9 +18,9 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T18:43:12.563Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**157 relatórios**).
+Atualizado em 2026-10-21T20:57:49.721Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**158 relatórios**).
 
-**Etapas aprovadas: 97.6%** (5707/5847) · **Execuções aprovadas: 86.6%** (136/157) · 21 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 98.9%** (4906/4962) · **Execuções aprovadas: 93.0%** (147/158) · 11 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
@@ -29,7 +29,7 @@ Atualizado em 2026-10-21T18:43:12.563Z. Gerado a partir dos relatórios JSON em 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | macOS | 40 | 29 | 11 | 0 | 0 | 1349 | 56 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux | 38 | 38 | 0 | 0 | 0 | 1045 | 0 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
-| Linux (WSL) | 35 | 25 | 10 | 0 | 0 | 1635 | 84 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
+| Linux (WSL) | 36 | 36 | 0 | 0 | 0 | 834 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
 | Windows | 44 | 44 | 0 | 0 | 0 | 1678 | 0 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->
 

@@ -22,7 +22,7 @@
     "test:private:workspaces:windows-dialogs": "node scripts/test-report/run.mjs test:private:workspaces:windows-dialogs -- scripts/workspaces-test/windows-file-dialogs.mjs",
     "test:regression:workspaces": "node scripts/test-report/run.mjs test:regression:workspaces -- scripts/regression-test/regression.test.mjs --scenario=workspaces",
     "test:private:environments": "node scripts/test-report/run.mjs test:private:environments -- scripts/environments-test/environments-menu.mjs",
-    "test:private:environments:unit": "node scripts/test-report/run.mjs test:private:environments:unit -- --test scripts/environments-test/options.test.mjs scripts/environments-test/platforms/web.test.mjs",
+    "test:private:environments:unit": "node scripts/test-report/run.mjs test:private:environments:unit -- --test scripts/about-test/wsl-file-dialogs.test.mjs scripts/environments-test/options.test.mjs scripts/environments-test/platforms/web.test.mjs",
     "test:regression:environments": "node scripts/test-report/run.mjs test:regression:environments -- scripts/regression-test/regression.test.mjs --scenario=environments",
     "test:private:tab-bar": "node scripts/test-report/run.mjs test:private:tab-bar -- --test scripts/app-test/platforms/web/tab-bar.test.mjs",
     "test:private:tab-bar:desktop": "node scripts/test-report/run.mjs test:private:tab-bar:desktop -- scripts/regression-test/tab-bar.desktop.mjs",

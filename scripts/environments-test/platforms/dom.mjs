@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { waitFor } from "../../about-test/shared.mjs";
+import { isWsl } from "../../about-test/platform.mjs";
 import { createDOMWorkspaceAdapter } from "../../workspaces-test/platforms/dom.mjs";
 import { createNativeMenuIO } from "../../workspaces-test/platforms/native.mjs";
 import { bindings, environmentActions } from "../options.mjs";
@@ -29,8 +30,28 @@ export function createDOMEnvironmentAdapter(runtime) {
       return result;
     },
     async header() {
-      if (!(await common.read("environment-action-new-environment")).exists) await common.click("environment-menu-trigger");
-      await waitFor(async () => (await common.read("environment-action-new-environment")).exists, "Environment AppHeader menu");
+      if (!isWsl()) {
+        if (!(await common.read("environment-action-new-environment")).exists) await common.click("environment-menu-trigger");
+        await waitFor(async () => (await common.read("environment-action-new-environment")).exists, "Environment AppHeader menu");
+        return;
+      }
+      let clicks = 0;
+      try {
+        await waitFor(async () => {
+          if ((await common.read("environment-action-new-environment")).exists) return true;
+          const expanded = await execute(() =>
+            document.getElementById("environment-menu-trigger")?.getAttribute("aria-expanded") === "true");
+          if (!expanded) {
+            await common.click("environment-menu-trigger");
+            clicks++;
+          }
+          return (await common.read("environment-action-new-environment")).exists;
+        }, "Environment AppHeader menu", 15_000, 500);
+      } catch (cause) {
+        const expanded = await execute(() =>
+          document.getElementById("environment-menu-trigger")?.getAttribute("aria-expanded") ?? "missing");
+        throw new Error(`Environment AppHeader menu did not open after ${clicks} trigger clicks (aria-expanded=${expanded}).`, { cause });
+      }
     },
     async dismiss(method) {
       await common.dismiss(method);

@@ -23,7 +23,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("operation", choices=["check", "location", "path", "accept", "cancel"])
     parser.add_argument("pid", type=int, nargs="?")
-    parser.add_argument("path", nargs="?")
+    parser.add_argument("value", nargs="?")
     args = parser.parse_args()
     if args.operation == "check":
         return
@@ -61,8 +61,10 @@ def main():
             if states.contains(Atspi.StateType.SHOWING) and states.contains(Atspi.StateType.EDITABLE):
                 candidates.append(node)
         elif (node.get_role() == Atspi.Role.PUSH_BUTTON
-              and (states.contains(Atspi.StateType.IS_DEFAULT) if args.operation == "accept"
-                   else node.get_name() in cancel_names)
+              and (
+                  (args.operation == "accept" and states.contains(Atspi.StateType.IS_DEFAULT))
+                  or (args.operation == "cancel" and node.get_name() in cancel_names)
+              )
               and states.contains(Atspi.StateType.SHOWING)
               and states.contains(Atspi.StateType.ENABLED)):
             candidates.append(node)
@@ -72,17 +74,16 @@ def main():
         raise RuntimeError(f"Expected one {args.operation} target in test PID {args.pid}, found {len(candidates)}")
     target = candidates[0]
     if args.operation == "path":
-        if not target.get_editable_text_iface().set_text_contents(args.path):
+        if not target.get_editable_text_iface().set_text_contents(args.value):
             raise RuntimeError("GTK rejected the requested file path")
         actual = Atspi.Text.get_text(target, 0, -1)
-        if actual != args.path:
-            raise RuntimeError(f"GTK path differs: expected {args.path!r}, got {actual!r}")
+        if actual != args.value:
+            raise RuntimeError(f"GTK path differs: expected {args.value!r}, got {actual!r}")
     else:
         action = target.get_action_iface()
         if action.get_n_actions() != 1 or not action.do_action(0):
             raise RuntimeError("GTK default confirmation action failed")
     print("ok")
-
 
 if __name__ == "__main__":
     try:

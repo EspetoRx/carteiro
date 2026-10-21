@@ -37,6 +37,14 @@ tools disabled; otherwise omit the override to rebuild the isolated test binary.
 Linux uses the [shared GTK/AT-SPI file-dialog adapter](./about-and-automation.md#shared-linux-native-file-dialogs)
 for imports, exports and cancellation in both private and regression commands.
 Install `xdotool`, `x11-utils`, `python3-gi` and `gir1.2-atspi-2.0` on Ubuntu.
+WSL uses the same PID-scoped GTK automation, but confirms the picker with
+Return after activating and verifying focus on the application-owned dialog.
+This avoids relying on AT-SPI button roles or labels, which WSL does not
+consistently expose. If the first Return only commits the location field, the
+adapter confirms once more only while that same dialog remains visible. After
+closing it, the adapter returns control to the WebDriver scenario.
+`pnpm test:private:environments` exercises this path along with import, export
+and cancellation.
 Do not run desktop GUI workflows concurrently.
 
 macOS outside-click checks use the sidebar's accessibility bounds for the

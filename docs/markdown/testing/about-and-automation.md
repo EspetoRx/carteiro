@@ -79,9 +79,16 @@ its Python companion uses GTK AT-SPI accessibility. The adapter gets the
 application PID through Tauri, identifies its native picker, and uses the
 picker's `show_location`, editable-text and default-button actions. It reads
 back the complete path before confirmation, including spaces and Unicode.
-Cancellation presses the native Cancel action, not a translated mnemonic or
-a guessed coordinate. No global keyboard typing, clipboard replacement,
-title-only window matching, portal mocks or simulated successful saves are used.
+WSL routes through `scripts/about-test/wsl-file-dialogs.mjs`, which activates
+the PID-owned picker, verifies it has keyboard focus, and sends Return because
+WSL's GTK accessibility tree does not consistently expose the confirmation
+button role, default state, or label. It sends one additional Return only if
+the same dialog remains visible after the location field is committed. After
+the dialog closes, control returns to the WebDriver scenario. Cancellation
+presses the native Cancel action, not a translated mnemonic or a guessed
+coordinate. Paths are set through AT-SPI, not global typing or clipboard
+replacement; dialogs are never matched by title alone, and no portal mocks or
+simulated successful saves are used.
 
 Save operations wait for the exact chosen file to exist. Feature scenarios
 also validate file contents, imported UI/state and the selected directory.

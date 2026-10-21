@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { waitFor } from "../../about-test/shared.mjs";
 import { createMacFileDialogs } from "../../about-test/macos-file-dialogs.mjs";
-import { createLinuxFileDialogIO } from "../../about-test/linux-file-dialogs.mjs";
+import { createLinuxDesktopFileDialogIO } from "../../about-test/wsl-file-dialogs.mjs";
 export { assertLinuxDialogTools } from "../../about-test/linux-file-dialogs.mjs";
 
 const exec = promisify(execFile);
@@ -123,7 +123,7 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
       } else if (process.platform === "win32") {
         await trigger();
         await windows("dialog", ["-Kind", kind, ...(file ? ["-Path", file] : [])]);
-      } else return createLinuxFileDialogIO(runtime).fileDialog(trigger, kind, file);
+      } else return createLinuxDesktopFileDialogIO(runtime).fileDialog(trigger, kind, file);
       return true;
     },
   };

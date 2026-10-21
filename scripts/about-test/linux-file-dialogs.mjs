@@ -29,7 +29,7 @@ export async function assertLinuxDialogTools(run = exec) {
   }
 }
 
-export function createLinuxFileDialogIO(runtime, run = exec) {
+export function createLinuxFileDialogIO(runtime, run = exec, { acceptViaFocusedWindow = false } = {}) {
   async function command(tool, args) {
     return run(tool, args, { timeout: 5_000 });
   }
@@ -78,6 +78,13 @@ export function createLinuxFileDialogIO(runtime, run = exec) {
       async function interact(operation, ...args) {
         // Reassert ownership before every native action, never match a global window title.
         assert.ok((await dialogs()).includes(dialog), `Linux dialog ${dialog} is no longer owned by PID ${applicationPid}.`);
+        if (operation === "accept-focused-window") {
+          await command("xdotool", ["windowactivate", "--sync", dialog]);
+          const { stdout } = await command("xdotool", ["getwindowfocus"]);
+          assert.equal(stdout.trim(), dialog, `Linux dialog ${dialog} did not receive keyboard focus.`);
+          await command("xdotool", ["key", "--clearmodifiers", "Return"]);
+          return;
+        }
         await command("/usr/bin/python3", [accessibilityHelper, operation, String(applicationPid), ...args]);
       }
       try {
@@ -85,11 +92,11 @@ export function createLinuxFileDialogIO(runtime, run = exec) {
         else {
           await interact("location");
           await interact("path", file);
-          await interact("accept");
-          if (kind === "directory") {
+          await interact(acceptViaFocusedWindow ? "accept-focused-window" : "accept", kind);
+          if (acceptViaFocusedWindow || kind === "directory") {
             await delay(250);
             if ((await visibleWindows()).includes(dialog)) {
-              await interact("accept");
+              await interact(acceptViaFocusedWindow ? "accept-focused-window" : "accept", kind);
             }
           }
         }
