@@ -132,7 +132,7 @@ Validate the deadlines and the actual desktop flows with:
 pnpm test:private:about:unit
 pnpm test:private:regression-plan
 pnpm test:private:window-controls
-pnpm test:regression:all --target=desktop
+pnpm test:regression:master --target=desktop
 ```
 
 ### Shared macOS native file dialogs

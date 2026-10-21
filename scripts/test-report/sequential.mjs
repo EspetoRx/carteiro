@@ -3,6 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pathSegment, reportOptions, root, systemIdentity } from "./run.mjs";
+import { buildDesktopBinary } from "../about-test/desktop-build.mjs";
 
 function optionsForCommand(name, commandLine) {
   const match = /^node scripts\/test-report\/run\.mjs ([^\s]+) -- (.+)$/u.exec(commandLine);
@@ -11,6 +12,11 @@ function optionsForCommand(name, commandLine) {
   const argumentsText = runner.match(/"[^"]*"|'[^']*'|[^\s]+/gu) ?? [];
   const argumentsList = argumentsText.map(argument => argument.trim().replace(/^["']|["']$/gu, ""));
   return reportOptions([suite, "--", ...argumentsList]);
+}
+
+export function commandRequiresDesktopRuntime(name, commandLine) {
+  const target = optionsForCommand(name, commandLine).target;
+  return target === "both" || target === "desktop";
 }
 
 export async function findPassedReport(name, commandLine, {
@@ -86,9 +92,9 @@ export function sequentialPlan(scripts, platform = process.platform, scope = "al
   }
   const prefix = `test:${scope}:`;
   const aggregate = `${prefix}all`;
-  const masterRegression = "test:regression:master";
   return Object.keys(scripts)
     .filter(name => name.startsWith(prefix) && name !== aggregate &&
+      !(scope === "regression" && name === "test:regression:master") &&
       !(scope === "private" && name === "test:private:reports"))
     .map(name => {
       const skipReason = name === "test:private:about:desktop-menu" && platform !== "darwin"
@@ -98,8 +104,7 @@ export function sequentialPlan(scripts, platform = process.platform, scope = "al
           : undefined;
       return { name, skip: Boolean(skipReason), skipReason };
     })
-    .sort((a, b) => Number(a.name === (scope === "regression" ? masterRegression : aggregate)) -
-      Number(b.name === (scope === "regression" ? masterRegression : aggregate)));
+    .sort((a, b) => Number(a.name === aggregate) - Number(b.name === aggregate));
 }
 
 export function pnpmInvocation(pnpm, platform = process.platform) {
@@ -111,14 +116,13 @@ export function pnpmInvocation(pnpm, platform = process.platform) {
 }
 
 export const isAggregateCommand = name => name === "test:all" || name.endsWith(":all");
-export const alwaysCachePassedForScope = scope => scope === "private" || scope === "regression";
 
 export async function runSequential(
   plan,
   execute,
   log = console.log,
   wasPreviouslyPassed = async () => false,
-  { force = false, alwaysCachePassed = false } = {},
+  { force = false } = {},
 ) {
   const results = [];
   for (const item of plan) {
@@ -128,7 +132,7 @@ export async function runSequential(
       continue;
     }
     try {
-      if ((!force || alwaysCachePassed) && await wasPreviouslyPassed(item.name)) {
+      if (!force && await wasPreviouslyPassed(item.name)) {
         log(`CACHED ${item.name}: matching report passed for this version and platform`);
         results.push({ name: item.name, status: "cached" });
         continue;
@@ -168,7 +172,6 @@ export async function runReportedPlan(plan, {
   identity = systemIdentity(),
   architecture = process.arch,
   force = false,
-  alwaysCachePassed = false,
 }) {
   return runSequential(plan, execute, log, async name => {
     if (isAggregateCommand(name)) return false;
@@ -177,7 +180,7 @@ export async function runReportedPlan(plan, {
     });
     if (previous) log(`FOUND PASS ${name}: ${previous.rounds} round(s) at ${previous.directory}`);
     return Boolean(previous);
-  }, { force, alwaysCachePassed });
+  }, { force });
 }
 
 async function main() {
@@ -198,29 +201,50 @@ async function main() {
   const manifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   const { scripts, version } = manifest;
   const plan = sequentialPlan(scripts, process.platform, scope);
+  let desktopBinaryPromise;
   const results = await runReportedPlan(plan, {
     scripts,
     version,
     log: console.log,
     force,
-    alwaysCachePassed: alwaysCachePassedForScope(scope),
-    execute: name => new Promise((resolve, reject) => {
-      const invocation = pnpmInvocation(pnpm);
-      const childArgs = [...invocation.args, name];
-      if (force && isAggregateCommand(name)) childArgs.push("--force");
-      const child = spawn(invocation.command, childArgs, { cwd: root, stdio: "inherit" });
-      let interrupted;
-      const listeners = new Map(["SIGINT", "SIGTERM"].map(signal => {
-        const listener = () => { interrupted = signal; child.kill(signal); };
-        process.on(signal, listener);
-        return [signal, listener];
-      }));
-      const cleanup = () => {
-        for (const [signal, listener] of listeners) process.off(signal, listener);
-      };
-      child.once("error", error => { cleanup(); reject(error); });
-      child.once("close", (code, signal) => { cleanup(); resolve({ code, signal: interrupted ?? signal }); });
-    }),
+    execute: async name => {
+      let desktopEnvironment;
+      if (!isAggregateCommand(name) && !process.env.CARTEIRO_DESKTOP_BINARY &&
+        commandRequiresDesktopRuntime(name, scripts[name])) {
+        desktopBinaryPromise ??= buildDesktopBinary({
+          isolated: true,
+          linuxTestDataDirectory: process.platform === "linux" ? "webview" : undefined,
+        });
+        const binary = await desktopBinaryPromise;
+        desktopEnvironment = {
+          ...process.env,
+          CARTEIRO_DESKTOP_BINARY: binary,
+          CARTEIRO_DESKTOP_ISOLATED: "1",
+        };
+      }
+      return new Promise((resolve, reject) => {
+        const invocation = pnpmInvocation(pnpm);
+        const childArgs = [...invocation.args, name];
+        if (force && isAggregateCommand(name)) childArgs.push("--force");
+        const child = spawn(invocation.command, childArgs, {
+          cwd: root, stdio: "inherit", ...(desktopEnvironment ? { env: desktopEnvironment } : {}),
+        });
+        let interrupted;
+        const listeners = new Map(["SIGINT", "SIGTERM"].map(signal => {
+          const listener = () => { interrupted = signal; child.kill(signal); };
+          process.on(signal, listener);
+          return [signal, listener];
+        }));
+        const cleanup = () => {
+          for (const [signal, listener] of listeners) process.off(signal, listener);
+        };
+        child.once("error", error => { cleanup(); reject(error); });
+        child.once("close", (code, signal) => {
+          cleanup();
+          resolve({ code, signal: interrupted ?? signal });
+        });
+      });
+    },
   });
   const interrupted = results.find(item => item.status === "interrupted");
   process.exitCode = interrupted ? (interrupted.signal === "SIGINT" ? 130 : 143)

@@ -1,22 +1,22 @@
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import { createServer as createViteServer } from "vite";
-import { backdropPoint, choosePaths, exerciseAbout, run, selectors } from "./shared.mjs";
+import { backdropPoint, choosePaths, exerciseAbout, selectors } from "./shared.mjs";
 import {
   aboutShortcutForPlatform,
   desktopAdapterKind,
-  isolatedDesktopWindowConfig,
   linuxDesktopTestEnvironment,
 } from "./platform.mjs";
 import { createMacDesktop } from "./macos.mjs";
 import { createDesktopDriver } from "./webdriver.mjs";
+import { buildDesktopBinary } from "./desktop-build.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-let isolatedMacDesktopBinary;
+let isolatedDesktopBinaryPromise;
 const options = { target: "both", runs: 1 };
 const allowed = {
   target: ["both", "web", "desktop"],
@@ -111,33 +111,25 @@ export async function createDesktop({ isolated = false, env = process.env } = {}
       linuxProfileDirectory = await mkdtemp(path.join(tmpdir(), "carteiro-desktop-test-"));
     }
     if (!binary) {
-      if (process.platform === "darwin" && isolated && isolatedMacDesktopBinary) {
+      if (isolated && isolatedDesktopBinaryPromise) {
         try {
-          await access(isolatedMacDesktopBinary);
-          binary = isolatedMacDesktopBinary;
+          binary = await isolatedDesktopBinaryPromise;
+          await access(binary);
         } catch (error) {
           if (error.code !== "ENOENT") throw error;
-          isolatedMacDesktopBinary = undefined;
+          binary = undefined;
+          isolatedDesktopBinaryPromise = undefined;
         }
       }
       if (!binary) {
-        const config = JSON.parse(await readFile(path.join(root, "src-tauri/tauri.conf.json"), "utf8"));
-        await run(process.execPath, [
-          path.join(root, "node_modules/@tauri-apps/cli/tauri.js"),
-          "build", "--debug", "--no-bundle",
-          ...(isolated ? ["--config", JSON.stringify({
-            app: {
-              windows: config.app.windows.map(window => isolatedDesktopWindowConfig(
-                window, process.platform, linuxTestDataDirectory,
-              )),
-            },
-          })] : []),
-        ], { cwd: root });
-        binary = path.join(
-          root, "src-tauri", "target", "debug",
-          process.platform === "win32" ? "carteiro.exe" : "carteiro",
-        );
-        if (process.platform === "darwin" && isolated) isolatedMacDesktopBinary = binary;
+        const build = buildDesktopBinary({ isolated, linuxTestDataDirectory });
+        if (isolated) isolatedDesktopBinaryPromise = build;
+        try {
+          binary = await build;
+        } catch (error) {
+          if (isolated) isolatedDesktopBinaryPromise = undefined;
+          throw error;
+        }
       }
     }
     binary = path.resolve(binary);

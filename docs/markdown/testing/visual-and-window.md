@@ -41,7 +41,7 @@ Example:
 
 ```sh
 pnpm test:private:window-controls
-pnpm test:regression:all --target=desktop
+pnpm test:regression:master --target=desktop
 ```
 
 The regression exercises screen-edge and titlebar drag behavior where

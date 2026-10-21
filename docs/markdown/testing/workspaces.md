@@ -12,7 +12,7 @@ pnpm test:private:workspaces --target=desktop
 pnpm test:private:workspaces:unit
 pnpm test:private:workspaces:windows-dialogs
 pnpm test:regression:workspaces --target=both
-pnpm test:regression:all --target=web --scenario=workspaces --runs=2
+pnpm test:regression:master --target=web --scenario=workspaces --runs=2
 ```
 
 On Linux/WSL, use a graphical X11 session or Xvfb:

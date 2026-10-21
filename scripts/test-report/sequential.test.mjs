@@ -7,9 +7,9 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
+  commandRequiresDesktopRuntime,
   findPassedReport,
   isAggregateCommand,
-  alwaysCachePassedForScope,
   pnpmInvocation,
   runReportedPlan,
   sequentialPlan,
@@ -25,7 +25,11 @@ test("private, regression and combined aggregates select disjoint command groups
   assert.ok(privatePlan.length > 20);
   assert.ok(privatePlan.every(item => item.name.startsWith("test:private:")));
   assert.ok(regressionPlan.every(item => item.name.startsWith("test:regression:")));
-  assert.equal(regressionPlan.at(-1).name, "test:regression:master");
+  assert.ok(!regressionPlan.some(item => item.name === "test:regression:master"),
+    "The full master suite must not duplicate the focused regression scenarios");
+  assert.ok(Object.hasOwn(scripts, "test:regression:master"),
+    "The master regression remains available as a direct command");
+  assert.ok(regressionPlan.every(item => item.name !== "test:regression:all"));
   assert.deepEqual(combinedPlan.map(item => item.name), ["test:private:all", "test:regression:all"]);
   assert.deepEqual(sequentialPlan({
     "test:private:all": "private aggregate",
@@ -34,6 +38,8 @@ test("private, regression and combined aggregates select disjoint command groups
   }, "linux", "all").map(item => item.name), ["test:regression:all"]);
   assert.ok(!privatePlan.some(item => item.name === "test:private:all"));
   assert.ok(!regressionPlan.some(item => item.name === "test:regression:all"));
+  assert.equal(commandRequiresDesktopRuntime("test:private:about", scripts["test:private:about"]), true);
+  assert.equal(commandRequiresDesktopRuntime("test:private:about:unit", scripts["test:private:about:unit"]), false);
   assert.ok(!privatePlan.some(item => item.name === "test:reports:readme"));
   assert.ok(!privatePlan.some(item => item.name === "test:private:reports"),
     "Private aggregate must not run the reporting test suite");
@@ -185,7 +191,7 @@ test("aggregate reruns only missing, failed, and running tests", async () => {
   assert.ok(results.every(result => result.status !== "failed"));
 });
 
-test("private and regression aggregates never rerun passed suites, even with force enabled", async () => {
+test("private and regression aggregates cache passed suites normally and rerun them with force", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-aggregate-cache-"));
   const version = "9.8.7-test";
   const identity = { platform: "win32", systemVersion: "10.0.19045", distribution: null };
@@ -213,37 +219,32 @@ test("private and regression aggregates never rerun passed suites, even with for
         `node scripts/test-report/run.mjs test:${scope}:${name} -- --test ${name}.test.mjs`,
       ]));
       const plan = names.map(name => ({ name: `test:${scope}:${name}` }));
-      const executed = [];
       await writeReport(scope, "passed", "passed");
       await writeReport(scope, "failed", "failed");
       await writeReport(scope, "running", "running");
 
-      const results = await runReportedPlan(plan, {
-        scripts, version, directory, identity, force: true,
-        alwaysCachePassed: alwaysCachePassedForScope(scope),
-        log() {},
-        async execute(name) {
-          executed.push(name);
-          return { code: 0, signal: null };
-        },
-      });
+      for (const force of [false, true]) {
+        const executed = [];
+        const results = await runReportedPlan(plan, {
+          scripts, version, directory, identity, force,
+          log() {},
+          async execute(name) {
+            executed.push(name);
+            return { code: 0, signal: null };
+          },
+        });
 
-      assert.deepEqual(executed, [
-        `test:${scope}:failed`, `test:${scope}:running`, `test:${scope}:missing`,
-      ]);
-      assert.deepEqual(results.map(result => result.status), [
-        "cached", "passed", "passed", "passed",
-      ]);
+        assert.deepEqual(executed, force
+          ? names.map(name => `test:${scope}:${name}`)
+          : [`test:${scope}:failed`, `test:${scope}:running`, `test:${scope}:missing`]);
+        assert.deepEqual(results.map(result => result.status), force
+          ? names.map(() => "passed")
+          : ["cached", "passed", "passed", "passed"]);
+      }
     }
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
-});
-
-test("aggregate cache policy protects private and regression suites but not combined orchestration", () => {
-  assert.equal(alwaysCachePassedForScope("private"), true);
-  assert.equal(alwaysCachePassedForScope("regression"), true);
-  assert.equal(alwaysCachePassedForScope("all"), false);
 });
 
 test("--force executes commands with passing reports instead of using the cache", async () => {
@@ -279,7 +280,13 @@ test("CLI runs only private commands in manifest order and keeps going after fai
     let output;
     try {
       const result = await promisify(execFile)(process.execPath, [command, "--scope=private"], {
-        env: { ...process.env, npm_execpath: pnpm, FAIL_TEST_NAME: failingName },
+        env: {
+          ...process.env,
+          npm_execpath: pnpm,
+          CARTEIRO_DESKTOP_BINARY: path.join(directory, "test-binary"),
+          CARTEIRO_DESKTOP_ISOLATED: "1",
+          FAIL_TEST_NAME: failingName,
+        },
       });
       output = result.stdout;
     } catch (error) {
@@ -313,7 +320,12 @@ test("private aggregate CLI starts only suites without a passing report", async 
     }
     const command = fileURLToPath(new URL("./sequential.mjs", import.meta.url));
     const { stdout } = await promisify(execFile)(process.execPath, [command, "--scope=private"], {
-      env: { ...process.env, npm_execpath: pnpm },
+      env: {
+        ...process.env,
+        npm_execpath: pnpm,
+        CARTEIRO_DESKTOP_BINARY: path.join(directory, "test-binary"),
+        CARTEIRO_DESKTOP_ISOLATED: "1",
+      },
     });
 
     assert.deepEqual([...stdout.matchAll(/^CHILD (.+)$/gm)].map(match => match[1]), expected);

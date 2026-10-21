@@ -14,9 +14,10 @@ Permission errors still fail immediately; other platforms use their existing ada
 ## Main regression runner
 
 ```sh
-pnpm test:regression:all --target=web --runs=2
+pnpm test:regression:all
+pnpm test:regression:master --target=web --runs=2
 pnpm test:regression:requests-menu --target=web
-pnpm test:regression:all --target=both --scenario=about,settings
+pnpm test:regression:master --target=both --scenario=about,settings
 pnpm test:regression:settings --target=web --settings-actions=general-ssl,appearance-nord
 pnpm test:regression:documentation --target=web --downloadables-action=open
 pnpm test:regression:workspaces --target=web
@@ -42,6 +43,12 @@ Options:
   [workspaces.md](./workspaces.md), including the creation/deletion invariant.
 - Environment scenarios accept their seven independent count flags described in
   [environments.md](./environments.md), including the creation/deletion invariant.
+
+`test:regression:all` is the sequential aggregate of focused commands, with a
+separate report and cache entry for each command. `test:regression:master` is
+the direct full randomized suite with one report; it is not run by the
+aggregate. Use `--force` with `test:regression:all` to bypass cached passing
+reports and execute every applicable focused command again.
 
 The `workspaces` scenario always receives its own fresh runtime before and
 after execution, including on platforms where other scenarios share a runtime.

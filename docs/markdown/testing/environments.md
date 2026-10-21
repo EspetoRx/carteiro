@@ -12,7 +12,7 @@ pnpm test:private:environments --target=desktop
 pnpm test:private:environments:unit
 node scripts/environments-test/windows-file-dialogs.mjs
 pnpm test:regression:environments --target=both
-pnpm test:regression:all --target=web --scenario=environments,workspaces --runs=2
+pnpm test:regression:master --target=web --scenario=environments,workspaces --runs=2
 ```
 
 Linux/WSL needs an X11 graphical session or Xvfb:

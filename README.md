@@ -18,9 +18,9 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T11:30:52.599Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**155 relatórios**).
+Atualizado em 2026-10-21T12:32:49.435Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**154 relatórios**).
 
-**Etapas aprovadas: 96.4%** (5755/5969) · **Execuções aprovadas: 81.9%** (127/155) · 28 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 96.8%** (6386/6599) · **Execuções aprovadas: 82.5%** (127/154) · 27 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
@@ -30,7 +30,7 @@ Atualizado em 2026-10-21T11:30:52.599Z. Gerado a partir dos relatórios JSON em 
 | macOS | 40 | 29 | 11 | 0 | 0 | 1349 | 56 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux | 35 | 29 | 6 | 0 | 0 | 1724 | 73 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux (WSL) | 35 | 25 | 10 | 0 | 0 | 1635 | 84 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
-| Windows | 45 | 44 | 1 | 0 | 0 | 1047 | 1 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
+| Windows | 44 | 44 | 0 | 0 | 0 | 1678 | 0 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->
 
 ## Novidades da versão 1.4.0
@@ -609,17 +609,25 @@ funciona não passa apenas porque foram sorteadas palavras sem resultados.
 As buscas incluem o conteúdo e as palavras-chave, não apenas os títulos; termos
 livres podem legitimamente retornar zero resultados.
 
-### Regressão master
+### Testes de regressão
 
 O inventário, a cobertura por arquivo, os comandos, os pré-requisitos e exemplos
 de saída de todos os testes estão na [documentação de testes](docs/markdown/testing/index.md).
 
 ```bash
 pnpm test:regression:all
-pnpm test:regression:all --target=web --runs=3
-pnpm test:regression:all --search-for-words="HTTP,JSON,termo inexistente"
+pnpm test:regression:master
+pnpm test:regression:master --target=web --runs=3
+pnpm test:regression:master --search-for-words="HTTP,JSON,termo inexistente"
 pnpm test:regression:requests-menu
 ```
+
+`test:regression:all` executa uma vez cada suíte focada, com relatório e cache
+independentes, sem acrescentar o master. `test:regression:master` executa o plano
+completo em ordem aleatória como uma única suíte. `--target`, `--runs` e as
+opções de cenário aplicam-se ao master e às suítes focadas individuais. Use
+`--force` em `test:regression:all` para executar novamente todas as suítes,
+mesmo que já tenham relatório aprovado.
 
 Os testes web fixam o locale do Chromium em `en-US` para manter estáveis os
 seletores de interface em sistemas Windows/Linux configurados em outros idiomas.
@@ -923,7 +931,8 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 | `pnpm test:private:collections` / `pnpm test:private:collections:drag-drop` | Collections e reordenação visual                                                                                       |
 | `pnpm test:private:responsive --target=web\|desktop`                        | Seletores responsivos e visibilidade dos controles                                                                     |
 | `pnpm test:private:window-controls`                                         | Cenários e helpers de controles de janela                                                                              |
-| `pnpm test:regression:all`                                                  | Suíte master; `--target`, `--runs`, `--scenario`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `pnpm test:regression:all`                                                  | Agregado de suítes focadas; `--force` ignora o cache                                                                         |
+| `pnpm test:regression:master`                                               | Plano completo aleatório; `--target`, `--runs`, `--scenario`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
 | `pnpm test:regression:about` / `:documentation` / `:settings`               | Regressões master por área                                                                                             |
 | `pnpm test:private:collections` / `test:regression:collections:drag-drop`   | Regressão visual de Collections e drag-and-drop                                                                        |
 | `pnpm test:regression:responsive` / `:tab-bar` / `:requests-menu`           | Regressões master visuais e de menus                                                                                   |
