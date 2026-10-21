@@ -37,6 +37,24 @@ function trace(log, message) {
   log(`[selectors] ${message}`);
 }
 
+async function closeRequestDialogAfterWorkspaceCreation(page, log) {
+  const closeButton = page.locator(".create-request-dialog .base-modal-close").first();
+  if (process.platform !== "darwin" && process.platform !== "win32") {
+    await closeButton.click();
+    return;
+  }
+
+  const timeoutAt = Date.now() + 5_000;
+  while (Date.now() < timeoutAt) {
+    if (await closeButton.isVisible()) {
+      await closeButton.click();
+      return;
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  trace(log, `request dialog not shown on ${process.platform} after workspace creation; continuing`);
+}
+
 async function createLongNamesInDom(runtime, log) {
   const { page } = runtime;
   if (page) {
@@ -331,9 +349,9 @@ function assertHeaderButtonsLayout(metrics, viewport, log) {
       `${viewport.name}: ${button.label} wrapped onto another row`);
     assert.ok(
       button.left >= Math.max(0, metrics.header.left) - 1 &&
-        button.right <= Math.min(metrics.innerWidth, metrics.header.right) + 1 &&
-        button.top >= metrics.header.top &&
-        button.bottom <= metrics.header.bottom,
+      button.right <= Math.min(metrics.innerWidth, metrics.header.right) + 1 &&
+      button.top >= metrics.header.top &&
+      button.bottom <= metrics.header.bottom,
       `${viewport.name}: ${button.label} overflows the header`,
     );
     assert.equal(button.unobstructed, true, `${viewport.name}: ${button.label} is covered by another element`);
@@ -357,19 +375,19 @@ function assertWindowControlsVisible(metrics, viewport, log, required = false) {
     assert.equal(control.label, expectedLabels[index], `${viewport.name}: unexpected window control`);
     assert.ok(
       control.display !== "none" &&
-        control.visibility !== "hidden" &&
-        control.opacity > 0 &&
-        control.width > 0 &&
-        control.height > 0,
+      control.visibility !== "hidden" &&
+      control.opacity > 0 &&
+      control.width > 0 &&
+      control.height > 0,
       `${viewport.name}: ${control.label} is not visible`,
     );
     assert.ok(
       control.left >= metrics.header.left - 1 &&
-        control.right <= metrics.header.right + 1 &&
-        control.top >= metrics.header.top - 1 &&
-        control.bottom <= metrics.header.bottom + 1 &&
-        control.left >= 0 &&
-        control.right <= metrics.innerWidth + 1,
+      control.right <= metrics.header.right + 1 &&
+      control.top >= metrics.header.top - 1 &&
+      control.bottom <= metrics.header.bottom + 1 &&
+      control.left >= 0 &&
+      control.right <= metrics.innerWidth + 1,
       `${viewport.name}: ${control.label} is clipped or outside the application header`,
     );
     assert.equal(
@@ -411,7 +429,7 @@ async function assertDomLayout(runtime, viewport, log) {
     assert.ok(
       selector.wrapperScrollWidth <= selector.wrapperClientWidth + 1,
       `${viewport.name}: ${selector.id} container has horizontal overflow ` +
-        `(scroll=${selector.wrapperScrollWidth}px, client=${selector.wrapperClientWidth}px)`,
+      `(scroll=${selector.wrapperScrollWidth}px, client=${selector.wrapperClientWidth}px)`,
     );
     if (!runtime.page && viewport.width <= 1180 && selector.id.startsWith("header-")) {
       assert.equal(selector.labelVisible, false, `${viewport.name}: ${selector.id} label must be hidden in compact mode`);

@@ -18,9 +18,9 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T08:16:53.623Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**152 relatórios**).
+Atualizado em 2026-10-21T08:19:07.889Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**153 relatórios**).
 
-**Etapas aprovadas: 96.9%** (6257/6456) · **Execuções aprovadas: 83.3%** (125/150) · 25 execuções com falha · 0 interrompidas · 2 em andamento.
+**Etapas aprovadas: 96.9%** (6267/6466) · **Execuções aprovadas: 84.1%** (127/151) · 24 execuções com falha · 0 interrompidas · 2 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
@@ -30,7 +30,7 @@ Atualizado em 2026-10-21T08:16:53.623Z. Gerado a partir dos relatórios JSON em 
 | macOS | 39 | 36 | 3 | 0 | 0 | 2019 | 21 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux | 35 | 29 | 6 | 0 | 0 | 1724 | 73 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux (WSL) | 35 | 25 | 10 | 0 | 0 | 1635 | 84 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
-| Windows | 43 | 35 | 6 | 0 | 2 | 879 | 21 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
+| Windows | 44 | 37 | 5 | 0 | 2 | 889 | 21 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->
 
 ## Novidades da versão 1.4.0
