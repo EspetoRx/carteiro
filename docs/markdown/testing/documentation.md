@@ -49,7 +49,12 @@ IDs, valid folder/Flow/environment references, valid protocol configuration,
 and no undefined variables. Standalone `.cflow` definitions must match their
 counterparts in the Flow Runner workspace; the public `.cenv` contains unique,
 enabled, nonempty values. Adding a Markdown article under `docs/markdown/`
-therefore also requires a download-catalog entry.
+therefore also requires a download-catalog entry, except for generated
+execution reports under `docs/markdown/testing/coverage/`. Those reports use
+repeated `summary.md` and `steps.md` names per platform and are not distributed
+downloads. Discovery excludes only that generated directory on every OS;
+a temporary-tree regression verifies that other guides, examples, and
+duplicate distributed filenames remain subject to the catalog checks.
 
 ### `documentation-view.test.mjs`
 

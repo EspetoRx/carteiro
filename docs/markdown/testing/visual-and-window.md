@@ -22,6 +22,13 @@ Windows/Linux also check three visible, unobstructed window-control buttons,
 including at the minimum 320x480 size. Selector widths are checked in both the
 header and status bar.
 
+Fixture setup waits for workspace creation to close its own dialog and select
+the new workspace; it asserts that no Create Request dialog is opened. It also
+waits for environment creation and selection before measuring layout. Web and
+Windows/Linux WebDriver share this lifecycle, while macOS waits for its native
+accessibility dialog to close without attempting to dismiss a request prompt.
+The same setup is used by the focused command and the regression scenario.
+
 Example:
 
 ```text

@@ -28,7 +28,6 @@ const labels = {
   newWorkspace: ["New Workspace...", "Novo Workspace...", "Nouveau workspace...", "Nuevo workspace...", "新規ワークスペース...", "新建工作区..."],
   newEnvironment: ["New Environment...", "Novo Ambiente...", "Nouvel environnement...", "Nuevo entorno...", "新規環境...", "新建环境..."],
   create: ["Create", "Criar", "Créer", "Crear", "作成", "创建"],
-  close: ["Close", "Fechar", "Fermer", "Cerrar", "閉じる", "关闭"],
 };
 
 const workspaceName = `Layout Workspace ${randomUUID().slice(0, 8)} ${"Workspace".repeat(8)}`;
@@ -36,24 +35,6 @@ const environmentName = `Layout Environment ${randomUUID().slice(0, 8)} ${"Envir
 
 function trace(log, message) {
   log(`[selectors] ${message}`);
-}
-
-async function closeRequestDialogAfterWorkspaceCreation(page, log) {
-  const closeButton = page.locator(".create-request-dialog .base-modal-close").first();
-  if (process.platform !== "darwin") {
-    await closeButton.click();
-    return;
-  }
-
-  const timeoutAt = Date.now() + 5_000;
-  while (Date.now() < timeoutAt) {
-    if (await closeButton.isVisible()) {
-      await closeButton.click();
-      return;
-    }
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-  trace(log, "request dialog not shown on darwin after workspace creation; continuing");
 }
 
 async function createLongNamesInDom(runtime, log) {
@@ -65,8 +46,11 @@ async function createLongNamesInDom(runtime, log) {
     trace(log, "enter and save the long workspace name");
     await page.locator(".workspace-create-input").fill(workspaceName);
     await page.locator(".workspace-create-body").locator("xpath=..").locator(".save-choice-primary").click();
-    trace(log, "close the request dialog opened after workspace creation");
-    await closeRequestDialogAfterWorkspaceCreation(page, log);
+    await page.locator(".workspace-create-input").waitFor({ state: "detached" });
+    await waitFor(() => page.getByTestId("header-workspace-selector").textContent()
+      .then(text => text.includes(workspaceName)), "created workspace to be selected");
+    assert.equal(await page.locator(".create-request-dialog").count(), 0,
+      "Creating a workspace must not prompt for a request.");
 
     trace(log, "open environment menu and choose environment creation");
     await page.getByTestId("header-environments-menu").click();
@@ -74,6 +58,9 @@ async function createLongNamesInDom(runtime, log) {
     trace(log, "enter and save the long environment name");
     await page.locator(".env-modal-input").fill(environmentName);
     await page.locator(".save-choice-modal:has(.env-modal-input) .save-choice-primary").click();
+    await page.locator(".env-modal-input").waitFor({ state: "detached" });
+    await waitFor(() => page.getByTestId("header-environment-selector").textContent()
+      .then(text => text.includes(environmentName)), "created environment to be selected");
     return;
   }
 
@@ -95,9 +82,13 @@ async function createLongNamesInDom(runtime, log) {
   trace(log, "enter and save the long workspace name");
   await setInput(".workspace-create-input", workspaceName);
   await click(".workspace-create-body ~ .save-choice-actions .save-choice-primary");
-  await waitFor(() => execute("return !!document.querySelector('.create-request-dialog')"), "new request modal");
-  trace(log, "close the request dialog opened after workspace creation");
-  await click(".create-request-dialog .base-modal-close");
+  await waitFor(() => execute("return !document.querySelector('.workspace-create-input')"), "workspace creation modal to close");
+  await waitFor(() => execute(
+    "return document.querySelector('[data-testid=\"header-workspace-selector\"]')?.textContent.includes(arguments[0])",
+    [workspaceName],
+  ), "created workspace to be selected");
+  assert.equal(await execute("return !!document.querySelector('.create-request-dialog')"), false,
+    "Creating a workspace must not prompt for a request.");
 
   trace(log, "open environment menu and choose environment creation");
   await click('[data-testid="header-environments-menu"]');
@@ -107,6 +98,10 @@ async function createLongNamesInDom(runtime, log) {
   await setInput(".env-modal-input", environmentName);
   await click(".save-choice-modal:has(.env-modal-input) .save-choice-primary");
   await waitFor(() => execute("return !document.querySelector('.env-modal-input')"), "environment creation modal to close");
+  await waitFor(() => execute(
+    "return document.querySelector('[data-testid=\"header-environment-selector\"]')?.textContent.includes(arguments[0])",
+    [environmentName],
+  ), "created environment to be selected");
 }
 
 function appleString(value) {
@@ -157,7 +152,7 @@ async function fillMacDialog(runtime, value) {
   }, `dialog field to accept ${value}`);
 }
 
-async function clickMacDialogButton(runtime, candidates, { required = true } = {}) {
+async function clickMacDialogButton(runtime, candidates) {
   const condition = candidates.map(name => `name of dialogElement contains ${appleString(name)}`).join(" or ");
   const hasButton = async () => {
     const result = await runtime.appleScript(`
@@ -178,17 +173,7 @@ async function clickMacDialogButton(runtime, candidates, { required = true } = {
     `);
     return result === "available";
   };
-  if (required) {
-    await waitForAccessibility(hasButton, `dialog button ${candidates.join(" / ")} to be available`);
-  } else {
-    const timeoutAt = Date.now() + 5_000;
-    let available = await hasButton();
-    while (!available && Date.now() < timeoutAt) {
-      await new Promise(resolve => setTimeout(resolve, 100));
-      available = await hasButton();
-    }
-    if (!available) return false;
-  }
+  await waitForAccessibility(hasButton, `dialog button ${candidates.join(" / ")} to be available`);
   await runtime.appleScript(`
     set uiElements to entire contents of front window
     repeat with uiElement in uiElements
@@ -211,6 +196,18 @@ async function clickMacDialogButton(runtime, candidates, { required = true } = {
   return true;
 }
 
+async function waitForMacDialogClosed(runtime) {
+  await waitForAccessibility(async () => await runtime.appleScript(`
+    set uiElements to entire contents of front window
+    repeat with uiElement in uiElements
+      if role of uiElement is "AXGroup" and subrole of uiElement is "AXApplicationDialog" then
+        return "open"
+      end if
+    end repeat
+    return "closed"
+  `) === "closed", "creation dialog to close without prompting for a request");
+}
+
 async function createLongNamesOnMac(runtime, log) {
   trace(log, "open workspace menu and choose workspace creation");
   await clickMacButton(runtime, labels.workspaces);
@@ -218,8 +215,7 @@ async function createLongNamesOnMac(runtime, log) {
   trace(log, "enter and save the long workspace name");
   await fillMacDialog(runtime, workspaceName);
   await clickMacDialogButton(runtime, labels.create);
-  const closed = await clickMacDialogButton(runtime, labels.close, { required: false });
-  if (!closed) trace(log, "request dialog not shown on darwin after workspace creation; continuing");
+  await waitForMacDialogClosed(runtime);
 
   trace(log, "open environment menu and choose environment creation");
   await clickMacButton(runtime, labels.environments);
@@ -227,6 +223,7 @@ async function createLongNamesOnMac(runtime, log) {
   trace(log, "enter and save the long environment name");
   await fillMacDialog(runtime, environmentName);
   await clickMacDialogButton(runtime, labels.create);
+  await waitForMacDialogClosed(runtime);
 }
 
 async function domMetrics(runtime) {

@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 const docs = new URL("../../docs/", import.meta.url);
 const docsPath = fileURLToPath(docs);
+const generatedCoveragePath = path.join("markdown", "testing", "coverage");
 function listFiles(directory, parent = "") {
   return fs.readdirSync(path.join(directory, parent), { withFileTypes: true }).flatMap(entry => {
     const relativePath = path.join(parent, entry.name);
+    if (entry.isDirectory() && relativePath === generatedCoveragePath) return [];
     return entry.isDirectory() ? listFiles(directory, relativePath) : [relativePath];
   });
 }
@@ -74,6 +77,30 @@ function checkFlow(flow, requestIds) {
     assert.ok(requestIds.has(step.requestId), `Unresolved Flow request: ${step.requestId}`);
   }
 }
+
+test("Example discovery excludes generated coverage reports but retains distributed guides and examples", () => {
+  const directory = fs.mkdtempSync(path.join(tmpdir(), "carteiro-documentation-examples-"));
+  try {
+    const distributed = [
+      path.join("markdown", "testing", "guide.md"),
+      path.join("workspaces", "example.cwsk"),
+      path.join("markdown", "other", "coverage", "guide.md"),
+    ];
+    const generated = ["linux", "linux-wsl", "macos", "windows"].flatMap(platform =>
+      ["summary.md", "steps.md"].map(name => path.join(generatedCoveragePath, platform, name)),
+    );
+    for (const file of [...distributed, ...generated]) {
+      fs.mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
+      fs.writeFileSync(path.join(directory, file), "");
+    }
+    const found = listFiles(directory);
+    assert.deepEqual(found.sort(), distributed.sort());
+    assert.equal(found.filter(file => path.basename(file) === "guide.md").length, 2,
+      "Discovery must preserve duplicate distributed filenames for the uniqueness check.");
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test("Downloadables lists every distributed example exactly once", () => {
   const source = fs.readFileSync(new URL("../../src/docs/downloads.ts", import.meta.url), "utf8");
