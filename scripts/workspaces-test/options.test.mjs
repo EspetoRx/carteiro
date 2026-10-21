@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chooseWorkspaceRoute, workspaceOptions, countOptions } from "./options.mjs";
+import { jsonArgument } from "./platforms/native.mjs";
+
+test("native Windows JSON arguments preserve localized text and spaces", () => {
+  const payload = ["Workspace", "ワークスペース", "工作区", "Área de trabalho"];
+  assert.equal(Buffer.from(jsonArgument(payload), "base64").toString("utf8"), JSON.stringify(payload));
+  const workspaceName = "Área de trabalho 日本語";
+  assert.equal(Buffer.from(jsonArgument(workspaceName), "base64").toString("utf8"), JSON.stringify(workspaceName));
+});
 
 test("each eligible Workspace route has exactly one equally likely draw slot", () => {
   assert.deepEqual([0, 1, 2].map(index => chooseWorkspaceRoute(true, size => {

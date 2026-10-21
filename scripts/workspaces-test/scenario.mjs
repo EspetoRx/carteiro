@@ -31,11 +31,17 @@ export async function exerciseWorkspaces(adapter, values = {}, log = console.log
     return observed;
   }
   async function action(id, workspace) {
-    const supportsShortcut = !(adapter.desktop && process.platform === "linux" &&
-      ["next-workspace", "previous-workspace"].includes(id));
+    const supportsShortcut = !(adapter.desktop && (
+      process.platform === "win32" ||
+      (process.platform === "linux" && ["next-workspace", "previous-workspace"].includes(id))
+    ));
     const route = bindings[id] ? chooseWorkspaceRoute(adapter.hasNativeMenu, draw, supportsShortcut)
       : adapter.hasNativeMenu ? ["header", "native"][draw(2)] : "header";
-    const routeNote = !supportsShortcut ? " (GTK WebDriver cannot synthesize bracket shortcuts)" : "";
+    const routeNote = !supportsShortcut
+      ? process.platform === "win32"
+        ? " (Windows WebDriver cannot reliably invoke native menu accelerators)"
+        : " (GTK WebDriver cannot synthesize bracket shortcuts)"
+      : "";
     log(`Workspace action ${id}: route=${route}${routeNote}${workspace ? `, name=${workspace.name}` : ""}`);
     await adapter.act(id, route, route === "native" ? workspace?.name : workspace?.id);
   }

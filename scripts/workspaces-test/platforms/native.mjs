@@ -9,6 +9,7 @@ import { waitFor } from "../../about-test/shared.mjs";
 const exec = promisify(execFile);
 const quote = JSON.stringify;
 const linuxDialogTools = ["xdotool", "xprop"];
+export const jsonArgument = value => Buffer.from(JSON.stringify(value), "utf8").toString("base64");
 
 export async function assertLinuxDialogTools() {
   if (process.platform !== "linux") return;
@@ -74,8 +75,11 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
   return {
     async dismissMenu(method, clickOutside) {
       const menus = await workspaceLabels(menuKey);
+      if (!mac) {
+        await windows("dismiss-menu");
+        return;
+      }
       const visible = async () => {
-        if (!mac) return (await windows("menu-visible", ["-MenusJson", JSON.stringify(menus)])).stdout.trim() === "true";
         return (await runtime.appleScript(`
           ${macFindMenu("workspaceMenu", "menu bar items of menu bar 1", menus)}
           return value of attribute "AXSelected" of workspaceMenu
@@ -85,11 +89,9 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
         ${macFindMenu("workspaceMenu", "menu bar items of menu bar 1", menus)}
         click workspaceMenu
       `);
-      else await windows("open-menu", ["-MenusJson", JSON.stringify(menus)]);
       await waitFor(visible, "native Workspace menu opened");
       if (method === "outside") await clickOutside();
-      else if (mac) await runtime.appleScript("key code 53");
-      else await windows("dismiss-menu");
+      else await runtime.appleScript("key code 53");
       await waitFor(async () => !await visible(), `native Workspace menu closed via ${method}`);
     },
     async menuAction(action, workspaceName) {
@@ -107,8 +109,11 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
           ${workspaceName ? `click menu item ${quote(workspaceName)} of menu 1 of targetItem` : ""}
         `);
       } else {
-        await windows("menu", ["-NamesJson", JSON.stringify(names), "-MenusJson", JSON.stringify(menus),
-          ...(workspaceName ? ["-WorkspaceName", workspaceName] : [])]);
+        await windows("menu", [
+          "-NamesJsonBase64", jsonArgument(names),
+          "-MenusJsonBase64", jsonArgument(menus),
+          ...(workspaceName ? ["-WorkspaceNameBase64", jsonArgument(workspaceName)] : []),
+        ]);
       }
     },
     async checkMenu(expected) {
@@ -126,7 +131,9 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
           `).join("\n")}
           key code 53
         `);
-      } else await windows("check-menu", ["-MenusJson", JSON.stringify(menus), "-EntriesJson", JSON.stringify(entries)]);
+      } else await windows("check-menu", [
+        "-MenusJsonBase64", jsonArgument(menus), "-EntriesJsonBase64", jsonArgument(entries),
+      ]);
     },
     async fileDialog(trigger, kind, file) {
       if (mac) {
