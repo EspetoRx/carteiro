@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T04:32:57.998Z. Foram considerados **39 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T04:45:25.925Z. Foram considerados **39 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 97.3%** (1890/1942) · **Execuções aprovadas: 89.7%** (35/39) · 4 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 97.5%** (1898/1946) · **Execuções aprovadas: 92.3%** (36/39) · 3 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -32,7 +32,7 @@ Atualizado em 2026-10-21T04:32:57.998Z. Foram considerados **39 relatórios** de
 | 2026-10-20 23:11:25Z | 25.6.0 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:21Z | 25.6.0 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:30Z | 25.6.0 | `test:private:regression-plan` | unit | all | passed | 18 | 0 | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | 25.6.0 | `test:private:reports` | unit | all | passed | 27 | 0 | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | 25.6.0 | `test:private:reports` | unit | all | passed | 27 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:15Z | 25.6.0 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-21 04:22:22Z | 25.6.0 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-20 22:48:08Z | 25.6.0 | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |
@@ -47,7 +47,7 @@ Atualizado em 2026-10-21T04:32:57.998Z. Foram considerados **39 relatórios** de
 | 2026-10-20 23:36:33Z | 25.6.0 | `test:regression:all` | both | all | failed | 149 | 9 | `rodada-001.json` |
 | 2026-10-20 23:29:59Z | 25.6.0 | `test:regression:collections:drag-drop` | both | collectionsDragDrop | passed | 8 | 0 | `rodada-001.json` |
 | 2026-10-20 23:15:43Z | 25.6.0 | `test:regression:documentation` | both | documentation | passed | 31 | 0 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | 25.6.0 | `test:regression:environments` | both | environments | failed | 10 | 4 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | 25.6.0 | `test:regression:environments` | both | environments | passed | 18 | 0 | `rodada-001.json` |
 | 2026-10-20 23:32:39Z | 25.6.0 | `test:regression:requests-menu` | both | requestsMenu | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-20 23:30:29Z | 25.6.0 | `test:regression:responsive` | both | responsiveSelectors | failed | 0 | 4 | `rodada-001.json` |
 | 2026-10-20 23:17:25Z | 25.6.0 | `test:regression:settings` | both | settings | passed | 29 | 0 | `rodada-001.json` |

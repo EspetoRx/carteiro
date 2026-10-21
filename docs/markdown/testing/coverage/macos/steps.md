@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T04:32:57.998Z. Foram considerados **39 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T04:45:25.925Z. Foram considerados **39 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 97.3%** (1890/1942) · **Execuções aprovadas: 89.7%** (35/39) · 4 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 97.5%** (1898/1946) · **Execuções aprovadas: 92.3%** (36/39) · 3 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -1445,33 +1445,33 @@ Atualizado em 2026-10-21T04:32:57.998Z. Foram considerados **39 relatórios** de
 | 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ win32: failures in final scenarios do not stop window controls, other targets or rounds (1.451458ms) | `rodada-001.json` |
 | 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ suite reports success without creating runtimes for empty scenario lists (0.296ms) | `rodada-001.json` |
 | 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ persistent setup failures still produce a complete final summary (0.643333ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ dashboard contains overall percentages and links only to per-OS reports (6.430209ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ dashboard updates available systems while preserving previous rows for other systems (0.2035ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ per-OS files separate summary and step tables (0.327416ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ per-OS report handles an OS without recorded runs (0.097917ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ latest test state replaces its row, steps and counts across rounds, tags and versions (0.456709ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ summary keeps different systems, targets and scenarios distinct and resolves timestamp ties (0.1555ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ collectReports reads nested JSON reports and rejects malformed report metadata (4.0265ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ collectReports treats a missing reports directory as an empty collection (0.55625ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ replaceDashboard replaces only one well-formed README marker pair (0.280166ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ dashboard creates missing files, replaces local data and preserves published foreign data (6.433167ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ report flags preserve runner options and validate tags and rounds (1.200916ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ Linux reports distinguish WSL from native and include distribution name and version (0.344834ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ each round persists steps, stderr, environment and result while retaining terminal output (52.863833ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ logs flush UTF-8 and unterminated output lines and remove terminal control sequences (24.02025ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ same identity overwrites reports and removes stale rounds, preserving other versions and tags (111.145291ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ failures are reported without swallowing diagnostics or skipping subsequent rounds (44.830291ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ readable summaries list real successful steps and failures, and print their absolute paths (22.203834ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ interrupts persist a result, stop future rounds and release the report lock (25.206583ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ concurrent writes to the same report identity fail explicitly without corrupting the active report (24.852083ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ reports suite creates and refreshes the dashboard after every round's final result, even on failure (76.470458ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ dashboard generation errors fail explicitly after the reports suite result is persisted (25.589458ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ every public private/regression command goes through the report runner (0.786083ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ all private and regression commands are selected without recursive aliases, with full regression last (1.635875ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ commands run one at a time and failures do not prevent later commands (16.939292ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ pnpm launchers use the native executable or Node according to platform (0.182583ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ interruption stops remaining commands and launch errors are not hidden (0.246292ms) | `rodada-001.json` |
-| 2026-10-21 04:25:27Z | `test:private:reports #1` | Aprovado | ✔ CLI invokes every eligible pnpm command in manifest order and reports nonzero child results (1065.596542ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ dashboard contains overall percentages and links only to per-OS reports (6.61925ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ dashboard updates available systems while preserving previous rows for other systems (0.207542ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ per-OS files separate summary and step tables (0.333459ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ per-OS report handles an OS without recorded runs (0.066667ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ latest test state replaces its row, steps and counts across rounds, tags and versions (0.425875ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ summary keeps different systems, targets and scenarios distinct and resolves timestamp ties (0.134167ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ collectReports reads nested JSON reports and rejects malformed report metadata (4.135958ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ collectReports treats a missing reports directory as an empty collection (0.569334ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ replaceDashboard replaces only one well-formed README marker pair (0.266875ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ dashboard creates missing files, replaces local data and preserves published foreign data (7.425042ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ report flags preserve runner options and validate tags and rounds (0.956709ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ Linux reports distinguish WSL from native and include distribution name and version (0.362917ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ each round persists steps, stderr, environment and result while retaining terminal output (54.096875ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ logs flush UTF-8 and unterminated output lines and remove terminal control sequences (25.284459ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ same identity overwrites reports and removes stale rounds, preserving other versions and tags (115.300834ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ failures are reported without swallowing diagnostics or skipping subsequent rounds (46.558542ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ readable summaries list real successful steps and failures, and print their absolute paths (25.80475ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ interrupts persist a result, stop future rounds and release the report lock (25.619583ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ concurrent writes to the same report identity fail explicitly without corrupting the active report (27.386334ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ reports suite creates and refreshes the dashboard after every round's final result, even on failure (78.353041ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ dashboard generation errors fail explicitly after the reports suite result is persisted (25.203709ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ every public private/regression command goes through the report runner (0.487417ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ all private and regression commands are selected without recursive aliases, with full regression last (1.68125ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ commands run one at a time and failures do not prevent later commands (17.929833ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ pnpm launchers use the native executable or Node according to platform (0.1925ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ interruption stops remaining commands and launch errors are not hidden (0.254167ms) | `rodada-001.json` |
+| 2026-10-21 04:45:24Z | `test:private:reports #1` | Aprovado | ✔ CLI invokes every eligible pnpm command in manifest order and reports nonzero child results (1060.537792ms) | `rodada-001.json` |
 | 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ all code-generation targets and flow variants retain their exact output (18.157834ms) | `rodada-001.json` |
 | 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ code-generation headers preserve resolution, authentication and generated-header filtering (0.508542ms) | `rodada-001.json` |
 | 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 1: curl GET with Accept header (2.952959ms) | `rodada-001.json` |
@@ -1884,20 +1884,24 @@ Atualizado em 2026-10-21T04:32:57.998Z. Foram considerados **39 relatórios** de
 | 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "zzzxxyy-documentation-absent": 0/22 topics | `rodada-001.json` |
 | 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS open copy samples-github-repository.creq: imported into application memory and visible in UI | `rodada-001.json` |
 | 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS documentation | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Default | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Environment with a long readable name 3c4c83a6-1 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Ambiente 日本語 3c4c83a6-2 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Default | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Environment with a long readable name 3f7e2fb9-1 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Ambiente 日本語 3f7e2fb9-2 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | [round 1/1][desktop] NÃO PASSOU environments (scenario) | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | Error: Timed out waiting for native open panel. | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | [round 1/1][web] NÃO PASSOU environments (scenario) | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | NÃO PASSOU: 2 falha(s). | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Default | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Environment with a long readable name 91a9eddc-1 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Ambiente 日本語 91a9eddc-2 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS regular environment import Imported-91a9eddc-0 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS conflicting environment import Renamed-91a9eddc-1 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS environments | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Default | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Environment with a long readable name 65334602-1 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Ambiente 日本語 65334602-2 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS regular environment import Imported-65334602-0 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS conflicting environment import Renamed-65334602-1 | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
+| 2026-10-21 04:28:33Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS environments | `rodada-001.json` |
 | 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][desktop] PASS Requests menu: native/header actions, shortcut labels and supported activations, and all tab states | `rodada-001.json` |
 | 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][desktop] PASS requestsMenu | `rodada-001.json` |
 | 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][web] PASS Requests menu: native/header actions, shortcut labels and supported activations, and all tab states | `rodada-001.json` |
