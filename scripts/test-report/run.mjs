@@ -80,7 +80,7 @@ export function systemIdentity({
   };
 }
 
-function removeStaleWindowsLock(lockPath) {
+function removeStaleLock(lockPath) {
   let owner;
   try {
     owner = readFileSync(lockPath, "utf8").trim();
@@ -161,7 +161,7 @@ export async function runReportedTests(options, {
   try {
     lock = openSync(lockPath, "wx");
   } catch (cause) {
-    if (platform === "win32" && cause.code === "EEXIST" && removeStaleWindowsLock(lockPath)) {
+    if (["win32", "linux"].includes(platform) && cause.code === "EEXIST" && removeStaleLock(lockPath)) {
       try {
         lock = openSync(lockPath, "wx");
       } catch (retryCause) {

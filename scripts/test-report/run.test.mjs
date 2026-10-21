@@ -252,6 +252,37 @@ test("Windows report runner removes locks from exited processes and preserves ac
   assert.equal(await readFile(lockPath, "utf8"), `${process.pid}\n`);
 }));
 
+test("Linux report runner removes locks from exited processes and preserves active locks", async () => fixture(async directory => {
+  const options = reportOptions(base);
+  const identity = systemIdentity({ platform: "linux" });
+  const destination = path.join(directory, pathSegment("1.4.0"), identity.platform,
+    pathSegment(`${identity.distribution.name}-${identity.systemVersion}`),
+    options.suite.replaceAll(":", "-"), pathSegment(options.target),
+    pathSegment(options.scenario), pathSegment(JSON.stringify(options.tags)));
+  await mkdir(destination, { recursive: true });
+
+  const exitedProcess = spawn(process.execPath, ["-e", ""]);
+  const exitedPid = exitedProcess.pid;
+  assert.ok(exitedPid);
+  await new Promise((resolve, reject) => {
+    exitedProcess.once("error", reject);
+    exitedProcess.once("close", resolve);
+  });
+  const lockPath = path.join(destination, ".running");
+  await writeFile(lockPath, `${exitedPid}\n`);
+
+  const [result] = await runReportedTests(options, { ...settings(directory), platform: "linux" });
+  assert.equal(result.status, "passed");
+  assert.ok(!(await files(directory)).some(file => file.endsWith(".running")));
+
+  await writeFile(lockPath, `${process.pid}\n`);
+  await assert.rejects(
+    runReportedTests(options, { ...settings(directory), platform: "linux" }),
+    /Another run may be active/,
+  );
+  assert.equal(await readFile(lockPath, "utf8"), `${process.pid}\n`);
+}));
+
 test("reports suite creates and refreshes the dashboard after every round's final result, even on failure", async () => fixture(async workspace => {
   const directory = path.join(workspace, "tests");
   const platform = systemIdentity().platform;

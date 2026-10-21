@@ -20,9 +20,11 @@ than the smaller helper tests.
 
 The action selector accepts `all`, `random`, a number from 1 to 41, or unique
 comma-separated action IDs. The standalone settings runner defaults to all 41
-actions; the regression runner defaults to a random subset. Windows/Linux
+actions; the regression runner defaults to a random subset. Windows
 desktop excludes three actions that require native certificate-file pickers
-and logs them as skipped; run them on Web or macOS.
+and logs them as skipped; run them on Web, Linux or macOS. Linux uses the
+[shared GTK/AT-SPI adapter](./about-and-automation.md#shared-linux-native-file-dialogs)
+for CA, client certificate and private-key selection and cancellation.
 
 Example:
 
@@ -122,7 +124,7 @@ Six tests verify actual settings behavior rather than just field values:
 
 Validates locale persistence even when a locale is already selected; random
 selection is bounded, unique, reproducible, and does not mutate the catalogue;
-Windows/Linux desktop filter only native certificate picker actions; macOS
+Windows desktop filters only native certificate picker actions, Linux retains them; macOS
 detects selected accessibility controls; Settings opens through supported
 routes and visits all six sections; actions execute once and dispose fixtures
 on failure; broken tabs cannot falsely pass; and the master regression includes

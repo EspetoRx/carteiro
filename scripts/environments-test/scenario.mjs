@@ -3,7 +3,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { waitFor } from "../about-test/shared.mjs";
 import { workspaceLabels as localizedLabels } from "../workspaces-test/platforms/native.mjs";
-import { environmentOptions, bindings, chooseEnvironmentRoute } from "./options.mjs";
+import { environmentOptions, bindings, chooseEnvironmentRoute, supportsEnvironmentShortcut } from "./options.mjs";
 import { createEnvironmentFixtures, fixtureVariables } from "./fixtures.mjs";
 import { createDOMEnvironmentAdapter } from "./platforms/dom.mjs";
 import { createMacEnvironmentAdapter } from "./platforms/macos.mjs";
@@ -31,10 +31,16 @@ export async function exerciseEnvironments(adapter, values = {}, log = console.l
     return observed;
   }
   async function action(id, environment) {
-    const supportsShortcut = !(adapter.desktop && process.platform === "win32");
-    const route = bindings[id] ? chooseEnvironmentRoute(adapter.hasNativeMenu, draw, supportsShortcut)
+    const canUseShortcut = supportsEnvironmentShortcut(id, {
+      desktop: adapter.desktop, platform: process.platform,
+    });
+    const route = bindings[id] ? chooseEnvironmentRoute(adapter.hasNativeMenu, draw, canUseShortcut)
       : adapter.hasNativeMenu ? ["header", "native"][draw(2)] : "header";
-    const routeNote = !supportsShortcut ? " (Windows WebDriver cannot reliably invoke native menu accelerators)" : "";
+    const routeNote = !canUseShortcut
+      ? process.platform === "linux" && id.endsWith("-environment")
+        ? " (Linux WebDriver cannot reliably synthesize bracket-key navigation shortcuts)"
+        : " (Windows WebDriver cannot reliably invoke native menu accelerators)"
+      : "";
     log(`Environment action ${id}: route=${route}${routeNote}${environment ? `, name=${environment.name}` : ""}`);
     await adapter.act(id, route, environment);
   }
@@ -198,8 +204,9 @@ export async function exerciseEnvironments(adapter, values = {}, log = console.l
       await adapter.refresh();
       assert.equal((await state()).activeId, "", "No Environment survives reload");
     }
-    const supportsShortcut = !(adapter.desktop && process.platform === "win32");
-    if (supportsShortcut) {
+    if (supportsEnvironmentShortcut("previous-environment", {
+      desktop: adapter.desktop, platform: process.platform,
+    })) {
       await adapter.act("previous-environment", "shortcut");
       assert.equal((await state()).activeId, "", "Previous from No Environment does not wrap");
     }
@@ -278,13 +285,17 @@ export async function exerciseEnvironments(adapter, values = {}, log = console.l
       await settled(next => next.activeId === all[index].id, "Previous selects the preceding environment");
     }
     await adapter.select(all[0].id);
-    if (supportsShortcut) {
+    if (supportsEnvironmentShortcut("previous-environment", {
+      desktop: adapter.desktop, platform: process.platform,
+    })) {
       await adapter.act("previous-environment", "shortcut");
       assert.equal((await state()).activeId, all[0].id, "Previous does not wrap at the beginning");
     }
     await adapter.select(all.at(-1).id);
     await availability();
-    if (supportsShortcut) {
+    if (supportsEnvironmentShortcut("next-environment", {
+      desktop: adapter.desktop, platform: process.platform,
+    })) {
       await adapter.act("next-environment", "shortcut");
       assert.equal((await state()).activeId, all.at(-1).id, "Next does not wrap at the end");
     }

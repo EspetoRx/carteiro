@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chooseEnvironmentRoute, environmentOptions, countOptions, bindings } from "./options.mjs";
+import {
+  chooseEnvironmentRoute, environmentOptions, countOptions, bindings, supportsEnvironmentShortcut,
+} from "./options.mjs";
 import { createDOMEnvironmentAdapter } from "./platforms/dom.mjs";
 import { createMacEnvironmentAdapter } from "./platforms/macos.mjs";
 
@@ -168,6 +170,16 @@ test("Environment routes have exactly one equally likely slot per eligible route
     assert.equal(size, 1);
     return 0;
   }, false), "header");
+});
+
+test("bracket navigation shortcuts are excluded only from native Linux desktop automation", () => {
+  for (const action of ["next-environment", "previous-environment"]) {
+    assert.equal(supportsEnvironmentShortcut(action, { desktop: true, platform: "linux" }), false);
+    assert.equal(supportsEnvironmentShortcut(action, { desktop: true, platform: "win32" }), false);
+    assert.equal(supportsEnvironmentShortcut(action, { desktop: true, platform: "darwin" }), true);
+    assert.equal(supportsEnvironmentShortcut(action, { desktop: false, platform: "linux" }), true);
+  }
+  assert.equal(supportsEnvironmentShortcut("new-environment", { desktop: true, platform: "linux" }), true);
 });
 
 test("Environment counts validate every flag, exact sums and surviving plans", () => {

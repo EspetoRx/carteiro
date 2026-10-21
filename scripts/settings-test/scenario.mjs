@@ -31,7 +31,7 @@ export function selectSettingsActions(value = "random", draw = randomInt, catalo
 }
 
 export function settingsActionsForTarget(target, platform = process.platform, catalogue = settingsActions) {
-  if (target !== "desktop" || !["win32", "linux"].includes(platform)) return [...catalogue];
+  if (target !== "desktop" || platform !== "win32") return [...catalogue];
   const nativePickerActions = new Set(["certificates-ca", "certificates-client-pair", "certificates-cancel-picker"]);
   return catalogue.filter(action => !nativePickerActions.has(action.id));
 }

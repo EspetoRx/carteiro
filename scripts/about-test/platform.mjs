@@ -1,9 +1,13 @@
 import path from "node:path";
 
+export function linuxDesktopDialogEnvironment(environment = process.env) {
+  return { ...environment, GDK_BACKEND: "x11", GTK_USE_PORTAL: "0" };
+}
+
 export function linuxDesktopTestEnvironment(directory, environment = process.env) {
   if (!path.isAbsolute(directory)) throw new Error("The Linux test profile directory must be absolute.");
   return {
-    ...environment,
+    ...linuxDesktopDialogEnvironment(environment),
     XDG_DATA_HOME: path.join(directory, "data"),
     XDG_CACHE_HOME: path.join(directory, "cache"),
     XDG_CONFIG_HOME: path.join(directory, "config"),

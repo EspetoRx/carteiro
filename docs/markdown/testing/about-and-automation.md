@@ -48,6 +48,7 @@ pnpm test:private:about:unit
 | --- | --- |
 | `paths.test.mjs` | All six combinations of menu/shortcut opening and X/footer/backdrop closing; the random selector's two opening and three closing choices; explicit reproducible paths; an opening failure must not attempt a close or claim success. |
 | `platform.test.mjs` | macOS chooses native accessibility while Windows/Linux choose WebDriver; F2 uses Meta on macOS and Control elsewhere; isolated Linux tests use a temporary profile rather than WebKitGTK incognito mode. |
+| `linux-file-dialogs.test.mjs` | PID-scoped Linux picker actions, Unicode paths, cancellation, exact save destinations, invalid inputs, cleanup and error propagation without global keyboard/coordinate input. |
 | `accessibility.test.mjs` | Accessibility scripts combine labels and roles in one traversal, press and presence queries avoid unnecessary work, identifiers/names are batched, and result parsing rejects malformed geometry/state. |
 | `macos.test.mjs` | Collection activation handles native button/checkbox roles and active state; stale accessibility references are retried; persistent stale references time out with their cause; permission, syntax, process, and unrelated type errors are not swallowed. |
 | `macos-file-dialogs.test.mjs` | Shared Open/Save/folder lifecycle, cancellation, exact filenames, safely quoted paths, bounded panel traversal, focus restoration, explicit timeouts, error cleanup, and native/certificate adapter delegation. |
@@ -58,6 +59,46 @@ pnpm test:private:about:unit
 
 These are adapter/helper tests, not a substitute for opening the actual About
 dialog. The integration runner above is the end-to-end check.
+
+## Shared Linux native file dialogs
+
+All Linux desktop test runtimes created by `createDesktop` set
+`GDK_BACKEND=x11` and `GTK_USE_PORTAL=0` in the child process only. This applies
+to private commands and regression scenarios alike, including when the host
+desktop uses Wayland. A working X11/XWayland display or Xvfb is required.
+The application and the parent shell's environment are not changed.
+
+On Ubuntu, install the automation prerequisites:
+
+```sh
+sudo apt install xdotool x11-utils python3-gi gir1.2-atspi-2.0
+```
+
+`scripts/about-test/linux-file-dialogs.mjs` is the shared Linux adapter;
+its Python companion uses GTK AT-SPI accessibility. The adapter gets the
+application PID through Tauri, identifies its native picker, and uses the
+picker's `show_location`, editable-text and default-button actions. It reads
+back the complete path before confirmation, including spaces and Unicode.
+Cancellation presses the native Cancel action, not a translated mnemonic or
+a guessed coordinate. No global keyboard typing, clipboard replacement,
+title-only window matching, portal mocks or simulated successful saves are used.
+
+Save operations wait for the exact chosen file to exist. Feature scenarios
+also validate file contents, imported UI/state and the selected directory.
+Failures propagate; if cleanup also fails, both errors are retained.
+Temporary fixtures and test profiles are removed after execution.
+The test report runner also removes a stale `.running` lock when its recorded
+Linux process no longer exists; a lock owned by an active run remains protected
+so concurrent runs cannot overwrite each other's reports.
+
+Workspaces and environments use this adapter for import/export and Git parent
+selection. Linux Downloadables now supports `download`, `open`, `both` and
+`random`, including cancellation and byte-for-byte verification for every
+catalog entry. Settings retains all certificate picker actions on Linux.
+The Requests regression exercises native open/save/batch-directory dialogs,
+cancelled keyboard shortcuts, request fields and filenames containing spaces
+and Japanese characters. Windows UI Automation and macOS AppleScript paths
+retain their existing behavior and limitations.
 
 ### macOS collection matching regression
 

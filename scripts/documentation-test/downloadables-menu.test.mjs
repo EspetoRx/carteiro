@@ -16,7 +16,7 @@ for (const target of options.target === "both" ? ["web", "desktop"] : [options.t
   const runtime = await (target === "web" ? createWeb() : createDesktop({ isolated: true }));
   try {
     const action = downloadablesActionForTarget(options.action, target);
-    if (action !== options.action) console.log("[desktop] Windows/Linux desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on macOS and the web.");
+    if (action !== options.action) console.log("[desktop] Windows desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on Linux, macOS and the web.");
     await exerciseDownloadables(createDownloadablesAdapter(runtime), {
       action, all: true, log: text => console.log(`[${target}] ${text}`),
     });

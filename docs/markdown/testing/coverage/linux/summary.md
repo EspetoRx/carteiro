@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T12:32:49.435Z. Foram considerados **35 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T18:43:12.563Z. Foram considerados **38 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 95.9%** (1724/1797) · **Execuções aprovadas: 82.9%** (29/35) · 6 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (1045/1045) · **Execuções aprovadas: 100.0%** (38/38) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -14,38 +14,41 @@ Atualizado em 2026-10-21T12:32:49.435Z. Foram considerados **35 relatórios** de
 
 | Data (UTC) | Versão do SO | Suíte | Alvo | Cenário | Resultado | Etapas + | Etapas − | Relatório |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | --- |
-| 2026-10-21 01:04:06Z | Ubuntu 26.04 | `test:private:about` | both | all | passed | 4 | 0 | `rodada-001.json` |
-| 2026-10-21 01:05:58Z | Ubuntu 26.04 | `test:private:about:unit` | unit | all | passed | 41 | 0 | `rodada-001.json` |
-| 2026-10-21 01:04:06Z | Ubuntu 26.04 | `test:private:all` | both | all | failed | 840 | 50 | `rodada-001.json` |
-| 2026-10-21 07:44:41Z | Ubuntu 26.04 | `test:private:application` | unit | all | passed | 13 | 0 | `rodada-001.json` |
-| 2026-10-21 04:31:09Z | Ubuntu 26.04 | `test:private:collections` | desktop | all | passed | 2 | 0 | `rodada-001.json` |
-| 2026-10-21 01:24:21Z | Ubuntu 26.04 | `test:private:collections:drag-drop` | both | all | passed | 6 | 0 | `rodada-001.json` |
-| 2026-10-21 01:14:52Z | Ubuntu 26.04 | `test:private:documentation` | both | all | passed | 37 | 0 | `rodada-001.json` |
-| 2026-10-21 07:54:31Z | Ubuntu 26.04 | `test:private:documentation:unit` | unit | all | passed | 67 | 0 | `rodada-001.json` |
-| 2026-10-21 01:16:16Z | Ubuntu 26.04 | `test:private:downloadables` | both | all | passed | 158 | 0 | `rodada-001.json` |
-| 2026-10-21 01:10:21Z | Ubuntu 26.04 | `test:private:environments` | both | all | failed | 5 | 0 | `rodada-001.json` |
-| 2026-10-21 01:10:58Z | Ubuntu 26.04 | `test:private:environments:unit` | unit | all | failed | 8 | 3 | `rodada-001.json` |
-| 2026-10-21 01:23:04Z | Ubuntu 26.04 | `test:private:flows` | unit | all | passed | 1 | 0 | `rodada-001.json` |
-| 2026-10-21 01:23:08Z | Ubuntu 26.04 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
-| 2026-10-21 01:23:00Z | Ubuntu 26.04 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
-| 2026-10-21 04:23:12Z | Ubuntu 26.04 | `test:private:regression-plan` | unit | all | passed | 17 | 0 | `rodada-001.json` |
-| 2026-10-21 08:16:51Z | Ubuntu 26.04 | `test:private:reports` | unit | all | passed | 34 | 0 | `rodada-001.json` |
-| 2026-10-21 01:22:45Z | Ubuntu 26.04 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
-| 2026-10-21 08:03:53Z | Ubuntu 26.04 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
-| 2026-10-21 01:19:05Z | Ubuntu 26.04 | `test:private:settings` | both | all | passed | 82 | 0 | `rodada-001.json` |
-| 2026-10-21 01:20:50Z | Ubuntu 26.04 | `test:private:settings:unit` | unit | all | passed | 64 | 0 | `rodada-001.json` |
-| 2026-10-21 01:13:33Z | Ubuntu 26.04 | `test:private:tab-bar` | unit | all | passed | 4 | 0 | `rodada-001.json` |
-| 2026-10-21 01:13:47Z | Ubuntu 26.04 | `test:private:tab-bar:desktop` | desktop | all | passed | 2 | 0 | `rodada-001.json` |
-| 2026-10-21 01:25:58Z | Ubuntu 26.04 | `test:private:window-controls` | unit | all | passed | 5 | 0 | `rodada-001.json` |
-| 2026-10-21 01:06:34Z | Ubuntu 26.04 | `test:private:workspaces` | both | all | passed | 11 | 0 | `rodada-001.json` |
-| 2026-10-21 01:08:33Z | Ubuntu 26.04 | `test:private:workspaces:unit` | unit | all | passed | 10 | 0 | `rodada-001.json` |
+| 2026-10-21 12:51:59Z | Ubuntu 26.04 | `test:private:about` | both | all | passed | 4 | 0 | `rodada-001.json` |
+| 2026-10-21 12:52:07Z | Ubuntu 26.04 | `test:private:about:unit` | unit | all | passed | 60 | 0 | `rodada-001.json` |
+| 2026-10-21 18:36:31Z | Ubuntu 26.04 | `test:private:all` | both | all | passed | 23 | 0 | `rodada-001.json` |
+| 2026-10-21 12:52:09Z | Ubuntu 26.04 | `test:private:application` | unit | all | passed | 13 | 0 | `rodada-001.json` |
+| 2026-10-21 12:59:48Z | Ubuntu 26.04 | `test:private:collections` | desktop | all | passed | 2 | 0 | `rodada-001.json` |
+| 2026-10-21 13:00:01Z | Ubuntu 26.04 | `test:private:collections:drag-drop` | both | all | passed | 6 | 0 | `rodada-001.json` |
+| 2026-10-21 12:54:51Z | Ubuntu 26.04 | `test:private:documentation` | both | all | passed | 34 | 0 | `rodada-001.json` |
+| 2026-10-21 12:55:07Z | Ubuntu 26.04 | `test:private:documentation:unit` | unit | all | passed | 70 | 0 | `rodada-001.json` |
+| 2026-10-21 13:02:53Z | Ubuntu 26.04 | `test:private:downloadables` | both | all | passed | 222 | 0 | `rodada-001.json` |
+| 2026-10-21 17:31:25Z | Ubuntu 26.04 | `test:private:downloadables` | desktop | all | passed | 111 | 0 | `rodada-001.json` |
+| 2026-10-21 18:06:34Z | Ubuntu 26.04 | `test:private:environments` | both | all | passed | 16 | 0 | `rodada-001.json` |
+| 2026-10-21 17:54:51Z | Ubuntu 26.04 | `test:private:environments` | desktop | all | passed | 8 | 0 | `rodada-001.json` |
+| 2026-10-21 12:54:11Z | Ubuntu 26.04 | `test:private:environments:unit` | unit | all | passed | 30 | 0 | `rodada-001.json` |
+| 2026-10-21 12:59:26Z | Ubuntu 26.04 | `test:private:flows` | unit | all | passed | 1 | 0 | `rodada-001.json` |
+| 2026-10-21 12:59:31Z | Ubuntu 26.04 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
+| 2026-10-21 12:59:22Z | Ubuntu 26.04 | `test:private:project` | unit | all | passed | 12 | 0 | `rodada-001.json` |
+| 2026-10-21 12:59:44Z | Ubuntu 26.04 | `test:private:regression-plan` | unit | all | passed | 19 | 0 | `rodada-001.json` |
+| 2026-10-21 18:43:11Z | Ubuntu 26.04 | `test:private:reports` | unit | all | passed | 40 | 0 | `rodada-001.json` |
+| 2026-10-21 12:59:09Z | Ubuntu 26.04 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
+| 2026-10-21 13:00:13Z | Ubuntu 26.04 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
+| 2026-10-21 12:56:12Z | Ubuntu 26.04 | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |
+| 2026-10-21 12:57:12Z | Ubuntu 26.04 | `test:private:settings:unit` | unit | all | passed | 64 | 0 | `rodada-001.json` |
+| 2026-10-21 12:54:33Z | Ubuntu 26.04 | `test:private:tab-bar` | unit | all | passed | 4 | 0 | `rodada-001.json` |
+| 2026-10-21 12:54:42Z | Ubuntu 26.04 | `test:private:tab-bar:desktop` | desktop | all | passed | 2 | 0 | `rodada-001.json` |
+| 2026-10-21 13:00:44Z | Ubuntu 26.04 | `test:private:window-controls` | unit | all | passed | 5 | 0 | `rodada-001.json` |
+| 2026-10-21 12:52:37Z | Ubuntu 26.04 | `test:private:workspaces` | both | all | passed | 11 | 0 | `rodada-001.json` |
+| 2026-10-21 12:53:13Z | Ubuntu 26.04 | `test:private:workspaces:unit` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-21 01:26:01Z | Ubuntu 26.04 | `test:regression:about` | both | about | passed | 2 | 0 | `rodada-001.json` |
-| 2026-10-21 01:35:20Z | Ubuntu 26.04 | `test:regression:all` | both | all | failed | 143 | 13 | `rodada-001.json` |
+| 2026-10-21 18:43:07Z | Ubuntu 26.04 | `test:regression:all` | both | all | passed | 9 | 0 | `rodada-001.json` |
 | 2026-10-21 01:29:43Z | Ubuntu 26.04 | `test:regression:collections:drag-drop` | both | collectionsDragDrop | passed | 8 | 0 | `rodada-001.json` |
 | 2026-10-21 01:26:59Z | Ubuntu 26.04 | `test:regression:documentation` | both | documentation | passed | 45 | 0 | `rodada-001.json` |
-| 2026-10-21 01:11:36Z | Ubuntu 26.04 | `test:regression:environments` | both | environments | failed | 5 | 4 | `rodada-001.json` |
+| 2026-10-21 18:37:25Z | Ubuntu 26.04 | `test:regression:environments` | both | environments | passed | 18 | 0 | `rodada-001.json` |
 | 2026-10-21 01:34:14Z | Ubuntu 26.04 | `test:regression:requests-menu` | both | requestsMenu | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 08:12:46Z | Ubuntu 26.04 | `test:regression:responsive` | both | responsiveSelectors | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 01:28:15Z | Ubuntu 26.04 | `test:regression:settings` | both | settings | passed | 45 | 0 | `rodada-001.json` |
 | 2026-10-21 01:32:49Z | Ubuntu 26.04 | `test:regression:tab-bar` | both | tabBar | passed | 8 | 0 | `rodada-001.json` |
-| 2026-10-21 08:14:43Z | Ubuntu 26.04 | `test:regression:workspaces` | both | workspaces | failed | 9 | 3 | `rodada-001.json` |
+| 2026-10-21 18:39:39Z | Ubuntu 26.04 | `test:regression:workspaces` | both | workspaces | passed | 13 | 0 | `rodada-001.json` |
+| 2026-10-21 08:50:18Z | Ubuntu 26.04 | `test:regression:workspaces` | desktop | workspaces | passed | 7 | 0 | `rodada-001.json` |

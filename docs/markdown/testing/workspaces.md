@@ -23,9 +23,10 @@ xvfb-run -a pnpm test:private:workspaces --target=desktop
 
 Desktop requires the Tauri toolchain, Git and a working automation driver.
 macOS uses System Events accessibility/automation permissions. Windows uses
-WebDriver and PowerShell UI Automation. Linux uses WebDriver, `xdotool` and
-`xprop` for GTK file dialogs. On Ubuntu, install the dialog automation tools
-with `sudo apt install xdotool x11-utils` before running under WSL/Xvfb. The
+WebDriver and PowerShell UI Automation. Linux uses WebDriver and the
+[shared GTK/AT-SPI file-dialog adapter](./about-and-automation.md#shared-linux-native-file-dialogs).
+On Ubuntu, install the dialog automation tools with
+`sudo apt install xdotool x11-utils python3-gi gir1.2-atspi-2.0` before running under X11/XWayland or WSL/Xvfb. The
 runner checks for them before building or launching the desktop app. Do not run
 desktop GUI tests concurrently.
 

@@ -19,7 +19,7 @@ for (const target of options.target === "both" ? ["web", "desktop"] : [options.t
     const available = settingsActionsForTarget(target);
     const actions = options.actions.filter(action => available.includes(action));
     const skipped = options.actions.filter(action => !available.includes(action));
-    if (skipped.length) log(`SKIP native Windows/Linux file-picker actions: ${skipped.map(action => action.id).join(",")}; run them with --target=web.`);
+    if (skipped.length) log(`SKIP native Windows file-picker actions: ${skipped.map(action => action.id).join(",")}; run them with --target=web.`);
     if (actions.length) {
       log(`Settings actions (${actions.length}): ${actions.map(action => action.id).join(",")}`);
       await exerciseSettings(createSettingsAdapter(runtime), actions, log);

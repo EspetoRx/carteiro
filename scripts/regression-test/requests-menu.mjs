@@ -8,6 +8,7 @@ import {
   clickWebDriverSelector,
   waitForWebDriverAppReady,
 } from "../about-test/webdriver-interactions.mjs";
+import { createLinuxFileDialogIO } from "../about-test/linux-file-dialogs.mjs";
 
 const exec = promisify(execFile);
 const elementKey = "element-6066-11e4-a52e-4f735466cecf";
@@ -576,6 +577,12 @@ export async function exerciseRequestsMenu(runtime, log = console.log) {
       await adapter.press(shortcuts["save-multiple-requests"]);
       await waitFor(async () => (await adapter.pickerCalls()).includes("save-multiple"),
         "Save Multiple Requests shortcut to request a folder");
+    } else if (!runtime.appleScript && process.platform === "linux") {
+      const native = createLinuxFileDialogIO(runtime);
+      for (const action of ["open-request", "save-request", "save-multiple-requests"]) {
+        await native.fileDialog(() => adapter.press(shortcuts[action]),
+          action === "open-request" ? "open" : action === "save-request" ? "save" : "directory", null);
+      }
     } else {
       log("SKIP native file-picker shortcut activation on desktop; entry states and shortcut labels are asserted");
     }

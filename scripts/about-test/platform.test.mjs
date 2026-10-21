@@ -7,6 +7,7 @@ import {
   desktopTestIncognito,
   isolatedDesktopWindowConfig,
   linuxDesktopTestEnvironment,
+  linuxDesktopDialogEnvironment,
 } from "./platform.mjs";
 
 test("desktop About uses native accessibility on macOS and WebDriver on Windows and Linux", () => {
@@ -29,6 +30,8 @@ test("Linux test profiles isolate all XDG storage without mutating the parent en
   assert.equal(first.DISPLAY, parent.DISPLAY);
   assert.equal(first.PATH, parent.PATH);
   assert.equal(first.TAURI_WEBVIEW_AUTOMATION, "true");
+  assert.equal(first.GDK_BACKEND, "x11");
+  assert.equal(first.GTK_USE_PORTAL, "0");
   for (const [key, directory] of [
     ["XDG_DATA_HOME", "data"], ["XDG_CACHE_HOME", "cache"], ["XDG_CONFIG_HOME", "config"],
   ]) {
@@ -40,6 +43,14 @@ test("Linux test profiles isolate all XDG storage without mutating the parent en
   assert.throws(() => linuxDesktopTestEnvironment("relative-profile", parent), /must be absolute/);
 });
 
+test("Linux desktop dialogs consistently use process-owned GTK/X11 instead of Wayland portals", () => {
+  const parent = { DISPLAY: ":0", WAYLAND_DISPLAY: "wayland-0", GDK_BACKEND: "wayland", GTK_USE_PORTAL: "1" };
+  assert.deepEqual(linuxDesktopDialogEnvironment(parent), {
+    ...parent, GDK_BACKEND: "x11", GTK_USE_PORTAL: "0",
+  });
+  assert.equal(parent.GDK_BACKEND, "wayland");
+  assert.equal(parent.GTK_USE_PORTAL, "1");
+});
 test("About shortcut uses the platform modifier on macOS, Windows and Linux", () => {
   assert.equal(aboutShortcutForPlatform("darwin"), "Meta+Shift+F2");
   assert.equal(aboutShortcutForPlatform("win32"), "Control+Shift+F2");

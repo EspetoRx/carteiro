@@ -74,6 +74,7 @@ test("commands run one at a time and failures do not prevent later commands", as
 test("only complete passing reports for the exact version and platform are cached", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-sequential-cache-test-"));
   const version = "9.8.7-test";
+  const otherArchitecture = process.arch === "arm64" ? "x64" : "arm64";
   const identity = { platform: "win32", systemVersion: "10.0.19045", distribution: null };
   const name = "test:private:workspaces:windows-dialogs";
   const script = "node scripts/test-report/run.mjs test:private:workspaces:windows-dialogs -- scripts/workspaces-test/windows-file-dialogs.mjs";
@@ -118,7 +119,7 @@ test("only complete passing reports for the exact version and platform are cache
     await writeReport(2, "passed", { platform: "linux" });
     assert.equal(await findPassedReport(name, script, { directory, version, identity }), undefined,
       "Reports from another platform must not be reused");
-    await writeReport(2, "passed", { architecture: "arm64" });
+    await writeReport(2, "passed", { architecture: otherArchitecture });
     assert.equal(await findPassedReport(name, script, { directory, version, identity }), undefined,
       "Reports from another architecture must not be reused");
   } finally {

@@ -220,3 +220,8 @@ eligibility, header actions, and native menu items on macOS/Windows. Windows
 desktop validates shortcut labels but records `SKIP` for synthetic keyboard
 activation because automation cannot trigger Tauri accelerators reliably.
 Web/Linux have no native Tauri menu and record a corresponding `SKIP`.
+Linux still exercises native file dialogs: open/save/batch-folder cancellation
+and successful request imports/exports, including spaces and Unicode paths,
+use the [shared GTK/AT-SPI helper](./about-and-automation.md#shared-linux-native-file-dialogs).
+The tests verify exported request fields and files in the exact selected
+directory; they do not replace dialogs with IPC mocks.

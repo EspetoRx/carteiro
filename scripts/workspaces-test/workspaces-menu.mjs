@@ -18,10 +18,7 @@ for (const argument of process.argv.slice(2)) {
 const options = workspaceOptions(values);
 if (process.platform === "linux" && target !== "web") await assertLinuxDialogTools();
 for (const current of target === "both" ? ["web", "desktop"] : [target]) {
-  const desktopEnvironment = process.platform === "linux"
-    ? { ...process.env, GDK_BACKEND: "x11", GTK_USE_PORTAL: "0" }
-    : process.env;
-  const runtime = await (current === "web" ? createWeb() : createDesktop({ isolated: true, env: desktopEnvironment }));
+  const runtime = await (current === "web" ? createWeb() : createDesktop({ isolated: true }));
   try {
     await exerciseWorkspaces(createWorkspaceAdapter(runtime), options, text => console.log(`[${current}][workspaces] ${text}`));
   } finally {

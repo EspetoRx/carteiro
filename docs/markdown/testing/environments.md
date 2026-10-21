@@ -34,7 +34,9 @@ including regular imports and import-name conflicts, rather than relying on
 random route selection to cover this path.
 If reusing a binary with `CARTEIRO_DESKTOP_BINARY`, it must also have developer
 tools disabled; otherwise omit the override to rebuild the isolated test binary.
-Linux native file dialogs require `xdotool` and `xprop` in the same X11 session.
+Linux uses the [shared GTK/AT-SPI file-dialog adapter](./about-and-automation.md#shared-linux-native-file-dialogs)
+for imports, exports and cancellation in both private and regression commands.
+Install `xdotool`, `x11-utils`, `python3-gi` and `gir1.2-atspi-2.0` on Ubuntu.
 Do not run desktop GUI workflows concurrently.
 
 macOS outside-click checks use the sidebar's accessibility bounds for the
@@ -96,17 +98,22 @@ AppHeader/native menu/shortcut with probability **1/3** each on macOS. Windows
 desktop uses AppHeader actions because WebDriver cannot reliably invoke or
 inspect the native menu; Web still exercises the keyboard shortcuts. On
 Web/Linux it chooses AppHeader/shortcut with probability **1/2** each. Linux
-does not install a native application menu. Random draws need not cover every
-route in one run; the option test verifies exact route slots and the browser
-test alternates eligible routes deterministically.
+does not install a native application menu. In native Linux desktop runs,
+Next/Previous use the AppHeader route: `tauri-driver` does not reliably
+synthesize the `Ctrl+Alt+]` / `Ctrl+Alt+[` bracket-key accelerators. Other
+eligible Linux desktop shortcuts remain exercised. Random draws need not cover
+every route in one run; the option test verifies exact route slots and the
+browser test alternates eligible routes deterministically.
 
 “Export environment...” and “Delete environment...” have no keyboard binding:
 they choose AppHeader/native menu equally when available, otherwise AppHeader.
 Boundary checks deliberately send the disabled navigation shortcut and verify
 that it does not wrap where shortcut synthesis is supported. Windows desktop
-relies on the disabled AppHeader item state instead; native menu interactions
-are not attempted because the Windows automation driver can hang on them. No
-disabled native item is activated.
+and native Linux skip bracket-key boundary shortcuts; the disabled AppHeader
+item state and the corresponding Web/macOS shortcut checks cover those
+boundaries instead. Native menu interactions are not attempted on Windows
+because the automation driver can hang on them. No disabled native item is
+activated.
 
 Desktop import/export uses actual system dialogs on every platform. The
 Windows native file-dialog automation is isolated in

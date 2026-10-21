@@ -77,13 +77,14 @@ test("settings random selection is bounded, without duplicates, replayable and d
   }
 });
 
-test("Windows and Linux desktop filter only native certificate picker actions", () => {
-  for (const platform of ["win32", "linux"]) {
+test("only Windows desktop filters native certificate picker actions; Linux retains them", () => {
+  for (const platform of ["win32"]) {
     const actions = settingsActionsForTarget("desktop", platform);
     assert.ok(!actions.some(action => ["certificates-ca", "certificates-client-pair", "certificates-cancel-picker"].includes(action.id)));
     assert.equal(settingsActionsForTarget("web", platform).length, settingsActions.length);
   }
   assert.equal(settingsActionsForTarget("desktop", "darwin").length, settingsActions.length);
+  assert.equal(settingsActionsForTarget("desktop", "linux").length, settingsActions.length);
 });
 
 test("macOS settings detects selected controls from their accessibility class", async () => {

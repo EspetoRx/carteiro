@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { waitFor } from "../about-test/shared.mjs";
 import { clickWebDriverSelector } from "../about-test/webdriver-interactions.mjs";
+import { createLinuxFileDialogIO } from "../about-test/linux-file-dialogs.mjs";
 
 export function createDOMSettingsAdapter(runtime) {
   const { page, command } = runtime;
@@ -92,7 +93,10 @@ export function createDOMSettingsAdapter(runtime) {
         .filter(el => el.textContent.trim() === "SET").length), 1, "Settings tab is reused, not duplicated");
     },
     async chooseFile(id, file) {
-      if (!page) throw new Error("Settings certificate OS pickers require native file-dialog automation, which is currently supported on macOS only.");
+      if (!page && process.platform === "linux") {
+        return createLinuxFileDialogIO(runtime).fileDialog(() => adapter.click(id), "open", file);
+      }
+      if (!page) throw new Error("Settings certificate OS pickers require native file-dialog automation, which is currently supported on Linux and macOS only.");
       // Exercise the conventional browser file input without mocking application IO.
       const original = await page.evaluate(() => {
         const supported = !!window.showOpenFilePicker;

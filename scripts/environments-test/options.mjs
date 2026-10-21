@@ -25,6 +25,12 @@ export function environmentOptions(values = {}) {
 }
 
 export const chooseEnvironmentRoute = chooseWorkspaceRoute;
+export function supportsEnvironmentShortcut(action, { desktop = false, platform = process.platform } = {}) {
+  if (!desktop) return true;
+  if (platform === "win32") return false;
+  return !(platform === "linux" && ["next-environment", "previous-environment"].includes(action));
+}
+
 export const bindings = {
   "new-environment": "mod+alt+n",
   "add-variable": "mod+alt+v",

@@ -10,6 +10,7 @@ import {
   aboutShortcutForPlatform,
   desktopAdapterKind,
   linuxDesktopTestEnvironment,
+  linuxDesktopDialogEnvironment,
 } from "./platform.mjs";
 import { createMacDesktop } from "./macos.mjs";
 import { createDesktopDriver } from "./webdriver.mjs";
@@ -139,7 +140,8 @@ export async function createDesktop({ isolated = false, env = process.env } = {}
     let nativePort = await freePort();
     while (nativePort === driverPort) nativePort = await freePort();
     const adapter = await createDesktopDriver(binary, driverPort, nativePort, {
-      env: linuxProfileDirectory ? linuxDesktopTestEnvironment(linuxProfileDirectory, env) : env,
+      env: linuxProfileDirectory ? linuxDesktopTestEnvironment(linuxProfileDirectory, env)
+        : process.platform === "linux" ? linuxDesktopDialogEnvironment(env) : env,
     });
     if (!linuxProfileDirectory) return adapter;
     return {

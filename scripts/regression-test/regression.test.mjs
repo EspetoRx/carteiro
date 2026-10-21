@@ -18,6 +18,7 @@ import { exerciseResponsiveSelectors } from "../responsive-test/selectors-visual
 import { exerciseTabBarRegression } from "./tab-bar.mjs";
 import { exerciseRequestsMenu } from "./requests-menu.mjs";
 import { exerciseWindowsRequestFileDialogs } from "./platforms/windows/request-file-dialogs.mjs";
+import { exerciseLinuxRequestFileDialogs } from "./platforms/linux/request-file-dialogs.mjs";
 import { countOptions, workspaceOptions } from "../workspaces-test/options.mjs";
 import { createWorkspaceAdapter, exerciseWorkspaces } from "../workspaces-test/scenario.mjs";
 import { countOptions as environmentCountOptions, environmentOptions } from "../environments-test/options.mjs";
@@ -99,6 +100,9 @@ const scenarios = {
     if (!runtime.page && !runtime.appleScript && process.platform === "win32") {
       await exerciseWindowsRequestFileDialogs(runtime, log);
     }
+    if (!runtime.page && !runtime.appleScript && process.platform === "linux") {
+      await exerciseLinuxRequestFileDialogs(runtime, log);
+    }
   },
   async settings(runtime, log) {
     const available = settingsActionsForTarget(runtime.page ? "web" : "desktop");
@@ -124,7 +128,7 @@ const scenarios = {
     log(`Documentation: topics=${topics}, words=${JSON.stringify(words)}`);
     const downloads = createDownloadablesAdapter(runtime);
     const downloadAction = downloadablesActionForTarget(options.action, runtime.page ? "web" : "desktop");
-    if (downloadAction !== options.action) log("Windows/Linux desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on macOS and the web.");
+    if (downloadAction !== options.action) log("Windows desktop skips native save dialogs and uses Open copy; save-dialog coverage is available on Linux, macOS and the web.");
     const checkDownloads = () => exerciseDownloadables(downloads, { action: downloadAction, log });
     await exerciseDocumentation(adapter, topics, log, checkDownloads);
     await exerciseSearch(adapter, words, log, checkDownloads);

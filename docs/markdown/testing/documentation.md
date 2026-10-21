@@ -22,7 +22,11 @@ interactive runners despite their `.test.mjs` names.
 `--topics=N`, `--search-for-words=N|term,term|JSON-array`, and
 `--downloadables-action=random|download|open|both`. `test:private:downloadables`
 accepts `--target` and `--action`. When a platform cannot show a native save
-dialog, the runner logs a `SKIP` and uses Open copy where appropriate.
+dialog, the runner logs a `SKIP` and uses Open copy where appropriate. Linux
+uses the [shared GTK/AT-SPI adapter](./about-and-automation.md#shared-linux-native-file-dialogs):
+`--action=both` cancels and saves every catalog file, compares exact saved
+contents, then verifies Open copy for importable formats. Only Windows
+continues mapping `both`/`random` to Open copy on desktop.
 
 Example:
 
