@@ -7,6 +7,7 @@ import { createMacDocumentationAdapter } from "./macos.mjs";
 import { macTimeouts, waitForAccessibility } from "../about-test/macos.mjs";
 import { waitFor } from "../about-test/shared.mjs";
 import { createMacEnvironmentAdapter } from "../environments-test/platforms/macos.mjs";
+import { createMacFileDialogs } from "../about-test/macos-file-dialogs.mjs";
 
 const quote = JSON.stringify;
 const region = `
@@ -34,6 +35,7 @@ export function createMacDownloadablesAdapter(runtime) {
   const docs = createMacDocumentationAdapter(runtime);
   const environments = createMacEnvironmentAdapter(runtime);
   const { appleScript } = runtime;
+  const dialogs = createMacFileDialogs(runtime);
   async function read(body, description) {
     let result;
     await waitForAccessibility(async () => {
@@ -48,58 +50,15 @@ export function createMacDownloadablesAdapter(runtime) {
       perform action "AXPress" of (first button of cardElement whose name is ${quote(action)})
     `);
   }
-  async function dialogVisible() {
-    return (await appleScript(`
-      if exists sheet 1 of front window then return "visible"
-      return "hidden"
-    `)) === "visible";
-  }
   async function download(name, cancel) {
     const directory = await mkdtemp(path.join(tmpdir(), "carteiro-download-test-"));
     try {
-      await press(name, "Download");
-      await waitForAccessibility(async () => (await appleScript(`
-        if not (exists sheet 1 of front window) then return "waiting"
-        set panelElements to entire contents of sheet 1 of front window
-        repeat with panelElement in panelElements
-          if role of panelElement is "AXTextField" then
-            if (value of panelElement as text) is ${quote(name)} then return "matched"
-          end if
-        end repeat
-        return "waiting"
-      `)) === "matched", `native Save dialog suggesting ${name}`);
-      await appleScript(`
-        set frontmost to true
-        keystroke "g" using {command down, shift down}
-      `);
-      await waitForAccessibility(async () => (await appleScript(`
-        if exists sheet 1 of sheet 1 of front window then return "ready"
-        return "waiting"
-      `)) === "ready", "Go to Folder dialog");
-      await appleScript(`
-        set focused of first text field of sheet 1 of sheet 1 of front window to true
-        set value of first text field of sheet 1 of sheet 1 of front window to ${quote(directory)}
-        if (value of first text field of sheet 1 of sheet 1 of front window as text) is not ${quote(directory)} then error "Save destination path entry differs."
-        key code 36
-      `);
-      await waitForAccessibility(async () => (await appleScript(`
-        if exists sheet 1 of sheet 1 of front window then return "waiting"
-        set panelElements to entire contents of sheet 1 of front window
-        repeat with panelElement in panelElements
-          if role of panelElement is "AXPopUpButton" then
-            if (value of panelElement as text) is ${quote(path.basename(directory))} then return "ready"
-          end if
-        end repeat
-        return "waiting"
-      `)) === "ready", "verified temporary Save destination");
+      await dialogs.fileDialog(() => press(name, "Download"), "save", path.join(directory, name),
+        { suggestedName: name, cancel });
       if (cancel) {
-        await appleScript("key code 53");
-        await waitForAccessibility(async () => !await dialogVisible(), "Save dialog cancellation");
         assert.deepEqual(await readdir(directory), [], "Cancel must not write a file in the selected destination.");
         return;
       }
-      await appleScript("key code 36");
-      await waitForAccessibility(async () => !await dialogVisible(), "Save dialog confirmation");
       let contents;
       await waitFor(async () => {
         try {
@@ -112,12 +71,7 @@ export function createMacDownloadablesAdapter(runtime) {
       }, `saved file ${name}`);
       return contents;
     } finally {
-      // Dismiss only this test process's panel before removing its temporary directory.
-      try {
-        if (await dialogVisible()) await appleScript("key code 53");
-      } finally {
-        await rm(directory, { recursive: true, force: true });
-      }
+      await rm(directory, { recursive: true, force: true });
     }
   }
   async function state() {

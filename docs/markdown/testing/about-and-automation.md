@@ -50,6 +50,7 @@ pnpm test:private:about:unit
 | `platform.test.mjs` | macOS chooses native accessibility while Windows/Linux choose WebDriver; F2 uses Meta on macOS and Control elsewhere; isolated Linux tests use a temporary profile rather than WebKitGTK incognito mode. |
 | `accessibility.test.mjs` | Accessibility scripts combine labels and roles in one traversal, press and presence queries avoid unnecessary work, identifiers/names are batched, and result parsing rejects malformed geometry/state. |
 | `macos.test.mjs` | Collection activation handles native button/checkbox roles and active state; stale accessibility references are retried; persistent stale references time out with their cause; permission, syntax, process, and unrelated type errors are not swallowed. |
+| `macos-file-dialogs.test.mjs` | Shared Open/Save/folder lifecycle, cancellation, exact filenames, safely quoted paths, bounded panel traversal, focus restoration, explicit timeouts, error cleanup, and native/certificate adapter delegation. |
 | `shared.test.mjs` | `waitFor` does not add a polling interval after a slow check, and invalid polling intervals are rejected. |
 | `webdriver.test.mjs` | Driver startup retries only timeouts, connection refusals, and the transient proxy socket close; unrelated network errors are not retried. |
 | `webdriver-interactions.test.mjs` | App readiness requires both a visible header and a dismissed loading overlay; clicks use supported pointer input, scroll and reacquire fresh elements, and reject ambiguous selectors. |
@@ -133,3 +134,30 @@ pnpm test:private:regression-plan
 pnpm test:private:window-controls
 pnpm test:regression:all --target=desktop
 ```
+
+### Shared macOS native file dialogs
+
+`scripts/about-test/macos-file-dialogs.mjs` provides the common native panel
+lifecycle for workspace/environment imports and exports, certificate/key
+selection, Downloadables saves, and the Git clone parent-folder picker.
+Only macOS adapters use it; Web, Windows and Linux keep their existing drivers.
+
+- `fileDialog(trigger, "open" | "save" | "directory", absolutePath)` opens the
+  real panel, navigates through Command-Shift-G and waits for confirmation.
+- Pass `null` to cancel without changing the selected file or folder.
+- Save panels navigate to the parent directory, verify its displayed name, set
+  and verify the exact filename, and commit the field before confirming.
+- Downloadables additionally checks the suggested filename and can cancel
+  after navigating to its temporary destination; existing no-write and exact
+  saved-content assertions remain in the feature adapter.
+- Panel queries target the test process's standard application window, not
+  whichever autocomplete window happens to be frontmost. Control traversal
+  handles compact/expanded panels without descending into file-browser rows.
+- Every completion restores application focus. Failures dismiss nested
+  navigation and the file panel; cleanup failures preserve both diagnostics
+  in an `AggregateError`. Unexpected automation/permission errors are not hidden.
+
+`macos-file-dialogs.test.mjs`, included in `pnpm test:private:about:unit`,
+covers all three panel modes, cancellation, stale references, path validation,
+quoted/Unicode paths, error cleanup, and shared adapter delegation. Feature
+scenarios still verify the imported data, saved contents and selected folder.

@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { waitFor } from "../../about-test/shared.mjs";
+import { createMacFileDialogs } from "../../about-test/macos-file-dialogs.mjs";
 
 const exec = promisify(execFile);
 const quote = JSON.stringify;
@@ -56,6 +57,7 @@ export async function workspaceLabels(key) {
 
 export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
   const mac = !!runtime.appleScript;
+  const macDialogs = mac ? createMacFileDialogs(runtime) : undefined;
   async function pid() {
     const result = await runtime.command("POST", "/execute/async", {
       script: `const done = arguments[arguments.length - 1];
@@ -68,9 +70,6 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
     return exec("powershell.exe", ["-NoProfile", "-NonInteractive", "-File",
       fileURLToPath(new URL("./windows.ps1", import.meta.url)),
       "-ApplicationPid", String(await pid()), "-Operation", operation, ...args], { timeout: 20_000 });
-  }
-  async function macPanel() {
-    return (await runtime.appleScript('return exists sheet 1 of front window')) === "true";
   }
   return {
     async dismissMenu(method, clickOutside) {
@@ -137,21 +136,7 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
     },
     async fileDialog(trigger, kind, file) {
       if (mac) {
-        await trigger();
-        await waitFor(macPanel, `native ${kind} panel`);
-        if (!file) {
-          await runtime.appleScript("key code 53");
-        } else {
-          await runtime.appleScript('keystroke "g" using {command down, shift down}');
-          await waitFor(async () => (await runtime.appleScript("return exists sheet 1 of sheet 1 of front window")) === "true", "native Go to Folder");
-          await runtime.appleScript(`
-            set value of first text field of sheet 1 of sheet 1 of front window to ${quote(file)}
-            key code 36
-          `);
-          await waitFor(async () => (await runtime.appleScript("return exists sheet 1 of sheet 1 of front window")) === "false", "native path accepted");
-          await runtime.appleScript("key code 36");
-        }
-        await waitFor(async () => !await macPanel(), `native ${kind} panel closed`);
+        return macDialogs.fileDialog(trigger, kind, file);
       } else if (process.platform === "win32") {
         await trigger();
         await windows("dialog", ["-Kind", kind, ...(file ? ["-Path", file] : [])]);

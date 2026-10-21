@@ -1,6 +1,68 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exerciseDocumentation, randomTopics } from "./scenario.mjs";
+import { createMacDocumentationAdapter } from "./macos.mjs";
+
+test("macOS search dismisses the native WebKit popup after updating the field", async () => {
+  const scripts = [];
+  let popupVisible = false;
+  const app = createMacDocumentationAdapter({
+    async appleScript(script) {
+      scripts.push(script);
+      assert.doesNotMatch(script, /key code 53/, "Escape would clear a nonempty search query.");
+      if (script === "key code 48") {
+        popupVisible = false;
+        return "";
+      }
+      if (script.includes('subrole of front window is "AXStandardWindow"')) {
+        return String(!popupVisible);
+      }
+      popupVisible = true;
+    },
+  });
+  for (const value of ["", "HTTP"]) {
+    const start = scripts.length;
+    await app.search(value);
+    const script = scripts[start];
+    assert.ok(script.includes(`set value of searchField to ${JSON.stringify(value)}`));
+    assert.match(script, /key code 124 using \{command down\}\s+keystroke " "\s+key code 51\s*$/);
+    assert.equal(scripts.length - start, 3, "Search must verify the main window is frontmost after dismissing the popup.");
+    assert.equal(popupVisible, false);
+  }
+});
+
+test("macOS topic selection retries a stale accessibility tree before pressing the topic", async () => {
+  let attempts = 0;
+  let presses = 0;
+  const app = createMacDocumentationAdapter({
+    async appleScript(script) {
+      attempts++;
+      assert.match(script, /AXLandmarkNavigation/);
+      assert.match(script, /perform action "AXPress".*name is "Downloadables"/);
+      if (attempts === 1) {
+        const error = new Error("Stale accessibility tree");
+        error.stderr = "System Events: Invalid index. (-1719)";
+        throw error;
+      }
+      presses++;
+      return "";
+    },
+  });
+  await app.clickTopic("Downloadables");
+  assert.equal(attempts, 2);
+  assert.equal(presses, 1);
+});
+
+test("macOS topic selection propagates automation errors without retrying", async () => {
+  let attempts = 0;
+  const error = new Error("Automation permission denied");
+  error.stderr = "Not authorized to send Apple events. (-1743)";
+  const app = createMacDocumentationAdapter({
+    async appleScript() { attempts++; throw error; },
+  });
+  await assert.rejects(app.clickTopic("Downloadables"), actual => actual === error);
+  assert.equal(attempts, 1);
+});
 
 test("random topics are unique, exclude the active topic, and reject impossible counts", () => {
   const limits = [];

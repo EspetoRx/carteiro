@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { waitForAccessibility } from "../about-test/macos.mjs";
+import { createMacFileDialogs } from "../about-test/macos-file-dialogs.mjs";
 
 const quote = JSON.stringify;
 
-export function createMacSettingsAdapter(runtime, searchRoot = "front window") {
+export function createMacSettingsAdapter(runtime, searchRoot = '(first window whose subrole is "AXStandardWindow")') {
   const { appleScript } = runtime;
+  const dialogs = createMacFileDialogs(runtime);
   function find(id) {
     return `
       set targetElement to missing value
@@ -113,23 +115,7 @@ export function createMacSettingsAdapter(runtime, searchRoot = "front window") {
       await waitForAccessibility(async () => (await adapter.read("settings-tab-general")).exists, `Settings via ${method}`);
     },
     async chooseFile(id, file) {
-      await adapter.click(id);
-      await waitForAccessibility(async () => (await appleScript('return exists sheet 1 of front window')) === "true", "certificate Open dialog");
-      if (!file) {
-        await adapter.key("Escape");
-        await waitForAccessibility(async () => (await appleScript('return exists sheet 1 of front window')) === "false", "certificate dialog cancelled");
-        return;
-      }
-      await appleScript('keystroke "g" using {command down, shift down}');
-      await waitForAccessibility(async () => (await appleScript('return exists sheet 1 of sheet 1 of front window')) === "true", "certificate Go to Folder");
-      await appleScript(`
-        set focused of first text field of sheet 1 of sheet 1 of front window to true
-        set value of first text field of sheet 1 of sheet 1 of front window to ${quote(file)}
-        key code 36
-      `);
-      await waitForAccessibility(async () => (await appleScript('return exists sheet 1 of sheet 1 of front window')) === "false", "certificate path selected");
-      await adapter.key("Enter");
-      await waitForAccessibility(async () => (await appleScript('return exists sheet 1 of front window')) === "false", "certificate dialog closed");
+      await dialogs.fileDialog(() => adapter.click(id), "open", file);
     },
   };
   return adapter;

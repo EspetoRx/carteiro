@@ -14,7 +14,7 @@
     "test:private:all": "node scripts/test-report/run.mjs test:private:all -- scripts/test-report/sequential.mjs --scope=private",
     "test:regression:all": "node scripts/test-report/run.mjs test:regression:all -- scripts/test-report/sequential.mjs --scope=regression",
     "test:private:about": "node scripts/test-report/run.mjs test:private:about -- scripts/about-test/about.test.mjs",
-    "test:private:about:unit": "node scripts/test-report/run.mjs test:private:about:unit -- --test scripts/about-test/accessibility.test.mjs scripts/about-test/macos.test.mjs scripts/about-test/paths.test.mjs scripts/about-test/platform.test.mjs scripts/about-test/shared.test.mjs scripts/about-test/webdriver-interactions.test.mjs scripts/about-test/webdriver.test.mjs scripts/about-test/windows-window.test.mjs",
+    "test:private:about:unit": "node scripts/test-report/run.mjs test:private:about:unit -- --test scripts/about-test/accessibility.test.mjs scripts/about-test/macos.test.mjs scripts/about-test/macos-file-dialogs.test.mjs scripts/about-test/paths.test.mjs scripts/about-test/platform.test.mjs scripts/about-test/shared.test.mjs scripts/about-test/webdriver-interactions.test.mjs scripts/about-test/webdriver.test.mjs scripts/about-test/windows-window.test.mjs",
     "test:private:about:desktop-menu": "node scripts/test-report/run.mjs test:private:about:desktop-menu -- scripts/about-test/about-menu.desktop.mjs",
     "test:private:application": "node scripts/test-report/run.mjs test:private:application -- --test \"scripts/app-test/**/*.test.mjs\"",
     "test:private:workspaces": "node scripts/test-report/run.mjs test:private:workspaces -- scripts/workspaces-test/workspaces-menu.mjs",

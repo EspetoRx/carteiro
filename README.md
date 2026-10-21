@@ -18,16 +18,16 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T08:19:07.889Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**153 relatórios**).
+Atualizado em 2026-10-21T09:25:31.035Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**154 relatórios**).
 
-**Etapas aprovadas: 96.9%** (6267/6466) · **Execuções aprovadas: 84.1%** (127/151) · 24 execuções com falha · 0 interrompidas · 2 em andamento.
+**Etapas aprovadas: 96.0%** (5597/5831) · **Execuções aprovadas: 78.9%** (120/152) · 32 execuções com falha · 0 interrompidas · 2 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
 
 | Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| macOS | 39 | 36 | 3 | 0 | 0 | 2019 | 21 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
+| macOS | 40 | 29 | 11 | 0 | 0 | 1349 | 56 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux | 35 | 29 | 6 | 0 | 0 | 1724 | 73 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux (WSL) | 35 | 25 | 10 | 0 | 0 | 1635 | 84 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
 | Windows | 44 | 37 | 5 | 0 | 2 | 889 | 21 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
@@ -88,19 +88,19 @@ Apanhado das alterações após o commit `3272edf`, incluindo as mudanças desta
 
 O serviço de hospedagem serve somente arquivos estáticos. Requisições e credenciais não passam por um proxy ou backend do Carteiro; vão do navegador ao destino indicado. Os dados do app continuam no perfil local do navegador.
 
-| Recurso | Desktop | Web 1.4.0 |
-| --- | --- | --- |
-| HTTP e HTTP/GraphQL em Flows | Transporte Rust | Fetch direto, sujeito a CORS |
-| Cookies | Cookie jar editável | Gerenciados pelo navegador, com `credentials: include` |
-| Timeout, limite de resposta e binários | Disponíveis | Disponíveis no adaptador HTTP |
-| Proxy, CA/mTLS, desligar SSL, Digest e forçar HTTP/1.1 | Disponíveis | Opções rejeitadas pelo adaptador; use desktop |
-| Terminal e controles de janela | Disponíveis | Ocultos; Console de logs no lugar do shell |
-| Performance | RAM, CPU, PID e métricas locais | Armazenamento/cache estimado e tempo da página |
-| Collection em lote, documentação, temas e idiomas | Disponíveis | Compartilhados |
-| Arquivos Carteiro e resultados | Seletores nativos e autosave | Seletores web, autosave autorizado ou download |
-| Importação de pasta com manifesto Workspace | Disponível | Seleção da pasta e importação de cópia |
-| Git e Explorer de repositório | Disponíveis | Ainda exclusivos do desktop |
-| gRPC | Cliente Rust | Não suportado; Flows informam a limitação |
+| Recurso                                                | Desktop                         | Web 1.4.0                                              |
+| ------------------------------------------------------ | ------------------------------- | ------------------------------------------------------ |
+| HTTP e HTTP/GraphQL em Flows                           | Transporte Rust                 | Fetch direto, sujeito a CORS                           |
+| Cookies                                                | Cookie jar editável             | Gerenciados pelo navegador, com `credentials: include` |
+| Timeout, limite de resposta e binários                 | Disponíveis                     | Disponíveis no adaptador HTTP                          |
+| Proxy, CA/mTLS, desligar SSL, Digest e forçar HTTP/1.1 | Disponíveis                     | Opções rejeitadas pelo adaptador; use desktop          |
+| Terminal e controles de janela                         | Disponíveis                     | Ocultos; Console de logs no lugar do shell             |
+| Performance                                            | RAM, CPU, PID e métricas locais | Armazenamento/cache estimado e tempo da página         |
+| Collection em lote, documentação, temas e idiomas      | Disponíveis                     | Compartilhados                                         |
+| Arquivos Carteiro e resultados                         | Seletores nativos e autosave    | Seletores web, autosave autorizado ou download         |
+| Importação de pasta com manifesto Workspace            | Disponível                      | Seleção da pasta e importação de cópia                 |
+| Git e Explorer de repositório                          | Disponíveis                     | Ainda exclusivos do desktop                            |
+| gRPC                                                   | Cliente Rust                    | Não suportado; Flows informam a limitação              |
 
 O destino deve permitir a origem da aplicação em CORS, inclusive credenciais quando usadas. Cookies continuam sujeitos a SameSite e bloqueios de cookies de terceiros. O navegador controla a versão HTTP, TLS e headers como Host e User-Agent; headers automáticos gerenciados pelo navegador não são enviados manualmente. Respostas só expõem os headers autorizados por CORS; `Set-Cookie` não pode ser lido pelo app.
 
@@ -176,7 +176,7 @@ O painel Git oferece descarte de alterações por arquivo ou em lote, sempre com
   - Destaque temático reforçado para abas ativas na TabBar em temas claros e escuros usando a cor de destaque (`--accent-color`).
   - Indicador lateral de arquivo aberto/ativo nos Flows da barra lateral adaptado às cores do tema selecionado.
   - Menus dropdown do App Header e menus dropup do App Status Bar (Workspace, Environment, Temas, Idioma e Sessões de Arquivos) totalmente integrados às variáveis de tema.
-- **Ajuste de tela cheia e maximização no macOS**: inversão dos comportamentos no macOS para que o botão verde nativo ative o modo tela cheia (*Full Screen*) e o menu Visualizar maximize a janela na área útil disponível da tela sem ocultar a barra de menus do sistema.
+- **Ajuste de tela cheia e maximização no macOS**: inversão dos comportamentos no macOS para que o botão verde nativo ative o modo tela cheia (_Full Screen_) e o menu Visualizar maximize a janela na área útil disponível da tela sem ocultar a barra de menus do sistema.
 - **Exemplos e documentação completa de scripts**: novos arquivos de exemplo `.creq` na pasta `docs/` e tópicos detalhados sobre scripts de pré-requisição, scripts pós-resposta e asserções de testes na documentação integrada.
 - Versão do aplicativo atualizada para 1.0.8 nos metadados, na interface e no User-Agent.
 
@@ -573,9 +573,9 @@ atalhos da documentação são explicitamente ignorados nessa plataforma.
 
 Os atalhos padrão, exibidos no App Header e no menu nativo quando disponível, são:
 
-| Ação | macOS | Windows/Linux |
-| --- | --- | --- |
-| Documentação | `Cmd+Shift+F1` | `Ctrl+Shift+F1` |
+| Ação            | macOS          | Windows/Linux   |
+| --------------- | -------------- | --------------- |
+| Documentação    | `Cmd+Shift+F1` | `Ctrl+Shift+F1` |
 | Notas da versão | `Cmd+Shift+F4` | `Ctrl+Shift+F4` |
 
 Notas da versão reutiliza a aba DOC, selecionando o tópico de versões; o teste
@@ -844,14 +844,14 @@ seleção/visibilidade de cada painel.
 
 O [catálogo de ações](scripts/settings-test/scenario.mjs) mantém casos separados:
 
-| Seção | Alterações verificadas |
-| --- | --- |
-| General | HTTP/1.1 e HTTP/2; timeout e limite em MB, inclusive zero e rejeição de números inválidos; alternância de verificação SSL |
-| Proxy | Criar, editar, cancelar edição, selecionar, desativar e excluir perfil; HTTP/HTTPS/SOCKS5/SOCKS5h; validação de campos, protocolo, credenciais embutidas e autenticação |
-| Certificates | Criar/editar/cancelar/selecionar/desativar/excluir perfil; selecionar/remover CA; par certificado/chave cliente obrigatório; limpar par e cancelar cada seletor |
-| Appearance | Cada uma das 13 paletas e Automático; seleção, persistência e aplicação no documento |
-| Language | Cada um dos seis idiomas; seleção, tradução da navegação, persistência assíncrona e atributo de idioma do documento, inclusive ao selecionar o idioma já detectado pelo navegador |
-| Keyboard Shortcuts | Gravação e restauração em macOS/Windows/Linux; botões editar/cancelar, Escape, troca de plataforma durante gravação, conflitos e reset global |
+| Seção              | Alterações verificadas                                                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| General            | HTTP/1.1 e HTTP/2; timeout e limite em MB, inclusive zero e rejeição de números inválidos; alternância de verificação SSL                                                         |
+| Proxy              | Criar, editar, cancelar edição, selecionar, desativar e excluir perfil; HTTP/HTTPS/SOCKS5/SOCKS5h; validação de campos, protocolo, credenciais embutidas e autenticação           |
+| Certificates       | Criar/editar/cancelar/selecionar/desativar/excluir perfil; selecionar/remover CA; par certificado/chave cliente obrigatório; limpar par e cancelar cada seletor                   |
+| Appearance         | Cada uma das 13 paletas e Automático; seleção, persistência e aplicação no documento                                                                                              |
+| Language           | Cada um dos seis idiomas; seleção, tradução da navegação, persistência assíncrona e atributo de idioma do documento, inclusive ao selecionar o idioma já detectado pelo navegador |
+| Keyboard Shortcuts | Gravação e restauração em macOS/Windows/Linux; botões editar/cancelar, Escape, troca de plataforma durante gravação, conflitos e reset global                                     |
 
 Os testes separados em [settings-test](scripts/settings-test) também verificam
 persistência após reload, mudança claro/escuro do sistema no modo Automático,
@@ -903,25 +903,25 @@ Sem a opção, a regressão usa `random`; o comando dedicado usa `all`.
 
 ### Referência dos comandos de teste
 
-| Comando | Cobertura / opções |
-| --- | --- |
-| `pnpm test:private:about` / `pnpm test:private:about:unit` | Workflow About e helpers de automação |
-| `pnpm test:private:application` / `pnpm test:private:tab-bar` | Componentes, composables, Terminal e barra de abas |
-| `pnpm test:private:documentation` / `pnpm test:private:documentation:unit` | Artigos, pesquisa, navegação e catálogos |
-| `pnpm test:private:downloadables` | Catálogo completo de downloads |
-| `pnpm test:private:settings` / `pnpm test:private:settings:unit` | Configurações e ações por seção |
-| `pnpm test:private:requests` | Painéis, geração de código e parser de snippets |
-| `pnpm test:private:project` | Estrutura do projeto e sincronização de versão |
-| `pnpm test:private:flows` | Editor de Flows, resultados e exportação |
-| `pnpm test:private:git` | Painel Git, explorador e histórico com IPC simulado |
-| `pnpm test:private:regression-plan` | Planejamento da suíte e adaptadores macOS |
-| `pnpm test:private:collections` / `pnpm test:private:collections:drag-drop` | Collections e reordenação visual |
-| `pnpm test:private:responsive --target=web\|desktop` | Seletores responsivos e visibilidade dos controles |
-| `pnpm test:private:window-controls` | Cenários e helpers de controles de janela |
-| `pnpm test:regression:all` | Suíte master; `--target`, `--runs`, `--scenario`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
-| `pnpm test:regression:about` / `:documentation` / `:settings` | Regressões master por área |
-| `pnpm test:private:collections` / `test:regression:collections:drag-drop` | Regressão visual de Collections e drag-and-drop |
-| `pnpm test:regression:responsive` / `:tab-bar` / `:requests-menu` | Regressões master visuais e de menus |
+| Comando                                                                     | Cobertura / opções                                                                                                     |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm test:private:about` / `pnpm test:private:about:unit`                  | Workflow About e helpers de automação                                                                                  |
+| `pnpm test:private:application` / `pnpm test:private:tab-bar`               | Componentes, composables, Terminal e barra de abas                                                                     |
+| `pnpm test:private:documentation` / `pnpm test:private:documentation:unit`  | Artigos, pesquisa, navegação e catálogos                                                                               |
+| `pnpm test:private:downloadables`                                           | Catálogo completo de downloads                                                                                         |
+| `pnpm test:private:settings` / `pnpm test:private:settings:unit`            | Configurações e ações por seção                                                                                        |
+| `pnpm test:private:requests`                                                | Painéis, geração de código e parser de snippets                                                                        |
+| `pnpm test:private:project`                                                 | Estrutura do projeto e sincronização de versão                                                                         |
+| `pnpm test:private:flows`                                                   | Editor de Flows, resultados e exportação                                                                               |
+| `pnpm test:private:git`                                                     | Painel Git, explorador e histórico com IPC simulado                                                                    |
+| `pnpm test:private:regression-plan`                                         | Planejamento da suíte e adaptadores macOS                                                                              |
+| `pnpm test:private:collections` / `pnpm test:private:collections:drag-drop` | Collections e reordenação visual                                                                                       |
+| `pnpm test:private:responsive --target=web\|desktop`                        | Seletores responsivos e visibilidade dos controles                                                                     |
+| `pnpm test:private:window-controls`                                         | Cenários e helpers de controles de janela                                                                              |
+| `pnpm test:regression:all`                                                  | Suíte master; `--target`, `--runs`, `--scenario`, `--search-for-words`, `--downloadables-action`, `--settings-actions` |
+| `pnpm test:regression:about` / `:documentation` / `:settings`               | Regressões master por área                                                                                             |
+| `pnpm test:private:collections` / `test:regression:collections:drag-drop`   | Regressão visual de Collections e drag-and-drop                                                                        |
+| `pnpm test:regression:responsive` / `:tab-bar` / `:requests-menu`           | Regressões master visuais e de menus                                                                                   |
 
 Para validar o sorteio e as verificações de abas sem abrir a interface:
 
@@ -933,20 +933,20 @@ pnpm test:private:documentation:unit
 
 Os componentes em [src/components](src/components) são agrupados por área funcional:
 
-| Pasta | Responsabilidade |
-| --- | --- |
-| `app/` | Estrutura da aplicação, cabeçalho, navegação, abas, status, loading, About e coordenação dos modais |
-| `common/` | Componentes compartilhados entre áreas, incluindo a base de modal |
-| `requests/` | Edição de requisições/respostas, autenticação, parâmetros e cookies; `request/` e `response/` separam os componentes dos painéis; `protocols/` reúne os painéis de protocolos |
-| `workspaces/` | Coleções, pastas, itens e modais de criação/importação de workspaces |
-| `environments/` | Ambientes, variáveis e seus modais |
-| `flows/` | Listagem e edição de Flows |
-| `git/` | Repositórios, clone, arquivos, histórico e diffs |
-| `files/` | Exportação, Markdown, autosave e recuperação de sessões de arquivos |
-| `history/` | Histórico de requisições |
-| `documentation/` | Visualização da documentação e Downloadables |
-| `settings/` | Seções de configurações gerais, proxy, certificados, aparência, idioma e atalhos |
-| `developer-tools/` | Terminal e ferramentas de desenvolvimento |
+| Pasta              | Responsabilidade                                                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`             | Estrutura da aplicação, cabeçalho, navegação, abas, status, loading, About e coordenação dos modais                                                                           |
+| `common/`          | Componentes compartilhados entre áreas, incluindo a base de modal                                                                                                             |
+| `requests/`        | Edição de requisições/respostas, autenticação, parâmetros e cookies; `request/` e `response/` separam os componentes dos painéis; `protocols/` reúne os painéis de protocolos |
+| `workspaces/`      | Coleções, pastas, itens e modais de criação/importação de workspaces                                                                                                          |
+| `environments/`    | Ambientes, variáveis e seus modais                                                                                                                                            |
+| `flows/`           | Listagem e edição de Flows                                                                                                                                                    |
+| `git/`             | Repositórios, clone, arquivos, histórico e diffs                                                                                                                              |
+| `files/`           | Exportação, Markdown, autosave e recuperação de sessões de arquivos                                                                                                           |
+| `history/`         | Histórico de requisições                                                                                                                                                      |
+| `documentation/`   | Visualização da documentação e Downloadables                                                                                                                                  |
+| `settings/`        | Seções de configurações gerais, proxy, certificados, aparência, idioma e atalhos                                                                                              |
+| `developer-tools/` | Terminal e ferramentas de desenvolvimento                                                                                                                                     |
 
 Componentes de uma funcionalidade ficam juntos, mesmo quando aparecem em regiões
 distintas da interface (painel lateral, aba ou modal). O carregamento sob demanda
@@ -992,11 +992,11 @@ ao seletor `.documentation-view`.
 [src/components](src/components) contém os componentes Vue; arquivos TypeScript
 avulsos ficam separados conforme a responsabilidade:
 
-| Diretório | Responsabilidade |
-| --- | --- |
-| [src/composables](src/composables) | Estado reativo, watchers, eventos e ciclo de vida (`use...`) |
-| [src/utils](src/utils) | Funções auxiliares, integrações, catálogos, predefinições e carregamento lazy |
-| [src/types](src/types) | Modelos de domínio e contratos de props/eventos |
+| Diretório                          | Responsabilidade                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| [src/composables](src/composables) | Estado reativo, watchers, eventos e ciclo de vida (`use...`)                  |
+| [src/utils](src/utils)             | Funções auxiliares, integrações, catálogos, predefinições e carregamento lazy |
+| [src/types](src/types)             | Modelos de domínio e contratos de props/eventos                               |
 
 Os três diretórios usam as mesmas áreas funcionais dos componentes e estilos,
 criando apenas as áreas necessárias. Subáreas como `app/header`, `app/status-bar`,
@@ -1016,15 +1016,15 @@ Os tipos de histórico, ambientes e workspaces pertencem às respectivas áreas 
 Os módulos maiores mantêm suas entradas públicas e delegam responsabilidades
 específicas aos seguintes arquivos e subdiretórios:
 
-| Área | Divisão de responsabilidades |
-| --- | --- |
-| Geração de código | [code-generators](src/utils/requests/code-generators) separa catálogo, preparação da requisição, helpers, flows e templates por família de linguagem |
-| Importação de snippets | [code-parser](src/utils/requests/code-parser) separa expressões, metadados, headers e corpo; [requestCodeParser.ts](src/utils/requests/requestCodeParser.ts) coordena a interpretação |
-| Execução de flows | [runner](src/composables/flows/runner) executa passos/scripts e despacha requisições; [protocols](src/utils/flows/protocols) implementa os transportes; [useFlowRunner.ts](src/composables/flows/useFlowRunner.ts) mantém agendamento e estado compartilhado |
-| Arquivos | [sessions](src/composables/files/sessions) separa registro reativo, persistência/recuperação, autorização e autosave; [requests](src/composables/files/requests) separa importação e exportação |
-| Estado da aplicação | [state](src/composables/app/state) separa sincronização das coleções e navegação/reutilização das abas; [useAppState.ts](src/composables/app/useAppState.ts) compõe a API |
-| Workspaces | [useWorkspacePersistence.ts](src/composables/workspaces/useWorkspacePersistence.ts) concentra hidratação, normalização e persistência; [useWorkspaces.ts](src/composables/workspaces/useWorkspaces.ts) mantém as operações de domínio |
-| Git | [workspace](src/composables/git/workspace) separa abas, clone e status; [panel](src/composables/git/panel) separa estado, comandos e atualização do repositório; [files](src/composables/git/files) separa árvore/listeners e ações de arquivos |
+| Área                   | Divisão de responsabilidades                                                                                                                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Geração de código      | [code-generators](src/utils/requests/code-generators) separa catálogo, preparação da requisição, helpers, flows e templates por família de linguagem                                                                                                         |
+| Importação de snippets | [code-parser](src/utils/requests/code-parser) separa expressões, metadados, headers e corpo; [requestCodeParser.ts](src/utils/requests/requestCodeParser.ts) coordena a interpretação                                                                        |
+| Execução de flows      | [runner](src/composables/flows/runner) executa passos/scripts e despacha requisições; [protocols](src/utils/flows/protocols) implementa os transportes; [useFlowRunner.ts](src/composables/flows/useFlowRunner.ts) mantém agendamento e estado compartilhado |
+| Arquivos               | [sessions](src/composables/files/sessions) separa registro reativo, persistência/recuperação, autorização e autosave; [requests](src/composables/files/requests) separa importação e exportação                                                              |
+| Estado da aplicação    | [state](src/composables/app/state) separa sincronização das coleções e navegação/reutilização das abas; [useAppState.ts](src/composables/app/useAppState.ts) compõe a API                                                                                    |
+| Workspaces             | [useWorkspacePersistence.ts](src/composables/workspaces/useWorkspacePersistence.ts) concentra hidratação, normalização e persistência; [useWorkspaces.ts](src/composables/workspaces/useWorkspaces.ts) mantém as operações de domínio                        |
+| Git                    | [workspace](src/composables/git/workspace) separa abas, clone e status; [panel](src/composables/git/panel) separa estado, comandos e atualização do repositório; [files](src/composables/git/files) separa árvore/listeners e ações de arquivos              |
 
 Os contratos compartilhados permanecem nas áreas correspondentes de
 [src/types](src/types). Estado singleton, watchers e APIs públicas continuam

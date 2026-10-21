@@ -99,6 +99,11 @@ export function createMacDocumentationAdapter(runtime) {
         keystroke " "
         key code 51
       `);
+      // Blur in a separate event turn; Escape would clear the search query.
+      await appleScript("key code 48");
+      await waitForAccessibility(async () => (await appleScript(`
+        return subrole of front window is "AXStandardWindow"
+      `)) === "true", "documentation search popup dismissal");
     },
     async searchSnapshot() {
       const output = await read(`${searchRegion}
@@ -174,13 +179,13 @@ export function createMacDocumentationAdapter(runtime) {
       return output.split("\u001f").filter(Boolean);
     },
     async clickTopic(title) {
-      await appleScript(`
+      await read(`
         set webRoot to UI element 1 of scroll area 1 of group 1 of group 1 of front window
         set mainArea to first group of webRoot whose subrole is "AXLandmarkMain"
         set docsRegion to first group of mainArea whose subrole is "AXLandmarkRegion"
         set topicsNav to first group of docsRegion whose subrole is "AXLandmarkNavigation"
         perform action "AXPress" of (first button of topicsNav whose name is ${quote(title)})
-      `);
+      `, `documentation topic ${title}`);
     },
   };
 }

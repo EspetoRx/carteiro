@@ -90,3 +90,36 @@ test("collection tab menu dismissal checks the context action, not permanent Clo
     roles: ["AXButton"],
   })));
 });
+
+test("macOS folder actions use exact identifiers for lookup and activation", async () => {
+  const queries = [];
+  const ui = createMacControls({
+    async hasAccessibilityElement(query) { queries.push(["exists", query]); return true; },
+    async clickAccessibilityElement(query) { queries.push(["press", query]); return true; },
+  }, () => {});
+  await ui.waitFolderContextAction("create-request-context-action", "request action");
+  await ui.clickFolderContextAction("create-request-context-action", "request action");
+  assert.deepEqual(queries, ["exists", "press"].map(action => [action, {
+    identifier: "create-request-context-action", roles: ["AXButton"],
+  }]));
+});
+
+test("macOS folder activation retries stale references and propagates permission errors", async () => {
+  let attempts = 0;
+  const stale = new Error("Stale menu entry");
+  stale.stderr = "System Events: Invalid index. (-1719)";
+  const ui = createMacControls({
+    async clickAccessibilityElement() {
+      if (++attempts === 1) throw stale;
+      return true;
+    },
+  }, () => {});
+  await ui.clickFolderContextAction("create-subfolder-action", "subfolder action");
+  assert.equal(attempts, 2);
+
+  const denied = new Error("Automation denied");
+  denied.stderr = "Not authorized. (-1743)";
+  const blocked = createMacControls({ async clickAccessibilityElement() { throw denied; } }, () => {});
+  await assert.rejects(blocked.clickFolderContextAction("create-subfolder-action", "subfolder action"),
+    error => error === denied);
+});

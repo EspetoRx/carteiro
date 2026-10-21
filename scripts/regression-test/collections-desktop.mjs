@@ -343,7 +343,12 @@ export function createMacControls(runtime, log) {
 
   async function clickAccessibleButton(candidates, description = candidates.join(" / ")) {
     return traceStep(log, `Click ${description}`, async () => {
-    if (await clickAccessibilityElement({ names: candidates, roles: ["AXButton"] })) return;
+    let activated;
+    await waitForAccessibility(async () => {
+      activated = await clickAccessibilityElement({ names: candidates, roles: ["AXButton"] });
+      return true;
+    }, `activate desktop button ${description}`);
+    if (activated) return;
     const bounds = await appleScript(`
       set frontmost to true
       set uiElements to entire contents of front window
@@ -615,10 +620,7 @@ export function createMacControls(runtime, log) {
   async function waitFolderContextAction(identifier, description, timeout = macTimeouts.ui) {
     await traceStep(log, `Wait for ${description}`, () =>
       waitForAccessibility(
-        () => hasAccessibilityElement({
-          identifier,
-          roles: ["AXButton"],
-        }),
+        () => hasAccessibilityElement({ identifier, roles: ["AXButton"] }),
         `desktop ${description}`,
         timeout,
       ),
@@ -626,15 +628,11 @@ export function createMacControls(runtime, log) {
   }
 
   async function clickFolderContextAction(identifier, description) {
-    await traceStep(log, `Click ${description}`, async () => {
-      assert.ok(
-        await clickAccessibilityElement({
-          identifier,
-          roles: ["AXButton"],
-        }),
-        `${description} could not be activated.`,
-      );
-    });
+    await traceStep(log, `Click ${description}`, () =>
+      waitForAccessibility(
+        () => clickAccessibilityElement({ identifier, roles: ["AXButton"] }),
+        `activate desktop ${description}`,
+      ));
   }
 
   async function hasButton(candidates) {

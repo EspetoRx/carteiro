@@ -4,6 +4,12 @@ The regression suite runs independent workflows in a randomized order while
 keeping a clear failure summary. Collection tests use a bundled workspace
 fixture; they never alter a user's existing workspace or invoke Git. Desktop
 regression requires a working Tauri build and automation driver.
+On macOS, the documentation search dismisses WebKit's native search popup with
+Tab after updating the field, preserving the query so opening the collection
+fixture through Downloadables continues to query the main application window.
+Topic selection also retries stale accessibility references. Folder context
+actions skip stale entries during lookup and retry activation if the tree changes.
+Permission errors still fail immediately; other platforms use their existing adapters.
 
 ## Main regression runner
 

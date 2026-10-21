@@ -40,6 +40,18 @@ test("accessibility presence checks avoid requesting element geometry", () => {
   assert.doesNotMatch(script, /position of uiElement|size of uiElement/);
 });
 
+test("macOS accessibility lookups skip stale roles but do not swallow press errors", () => {
+  const query = { names: ["Move to..."], roles: ["AXButton"] };
+  for (const action of ["exists", "press"]) {
+    const script = findAccessibilityElementScript(query, action);
+    assert.match(script, /try\s+if \(role of uiElement/);
+    assert.match(script, /errorNumber is not -1719 and errorNumber is not -1728 and errorNumber is not -25205/);
+    if (action === "press") {
+      assert.match(script, /end try\s+if matchesElement then\s+if enabled of uiElement is false then return "disabled"\s+perform action "AXPress"/);
+    }
+  }
+});
+
 test("accessibility element results validate and parse role, state and bounds", () => {
   assert.deepEqual(
     parseAccessibilityElement("AXButton\u001fNew tab\u001ftrue\u001f10,20,30,40"),

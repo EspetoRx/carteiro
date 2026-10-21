@@ -32,11 +32,13 @@ export function findAccessibilityElementScript(query, action = "find") {
     return `
       set uiElements to entire contents of front window
       repeat with uiElement in uiElements
-        if (${role}) then
-          try
+        try
+          if (${role}) then
             if ${match} then return "true"
-          end try
-        end if
+          end if
+        on error errorText number errorNumber
+          if errorNumber is not -1719 and errorNumber is not -1728 and errorNumber is not -25205 then error errorText number errorNumber
+        end try
       end repeat
       return "false"
     `;
@@ -46,14 +48,18 @@ export function findAccessibilityElementScript(query, action = "find") {
       set frontmost to true
       set uiElements to entire contents of front window
       repeat with uiElement in uiElements
-        if (${role}) then
-          try
-            if ${match} then
-              if enabled of uiElement is false then return "disabled"
-              perform action "AXPress" of uiElement
-              return "pressed"
-            end if
-          end try
+        set matchesElement to false
+        try
+          if (${role}) then
+            if ${match} then set matchesElement to true
+          end if
+        on error errorText number errorNumber
+          if errorNumber is not -1719 and errorNumber is not -1728 and errorNumber is not -25205 then error errorText number errorNumber
+        end try
+        if matchesElement then
+          if enabled of uiElement is false then return "disabled"
+          perform action "AXPress" of uiElement
+          return "pressed"
         end if
       end repeat
       return "missing"
