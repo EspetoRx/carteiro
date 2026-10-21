@@ -36,6 +36,8 @@ export function useGitStashTagActions(repository: GitRepository, dialog: GitDial
         if (action === "drop" && !window.confirm(t("git.menu.dropStashConfirm", { name: stash }))) return false;
         return await runGit(["stash", action, stash]);
       },
+      undefined,
+      action === "drop",
     );
   }
 
@@ -87,7 +89,7 @@ export function useGitStashTagActions(repository: GitRepository, dialog: GitDial
         if (!window.confirm(t("git.menu.deleteTagConfirm", { name: tag }))) return false;
         return await runGit(["tag", "-d", tag]);
       }
-    });
+    }, undefined, true);
   }
 
   async function openTagCreationDialog() {

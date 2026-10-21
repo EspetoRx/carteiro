@@ -4,6 +4,7 @@ import { ref, computed } from "vue";
 import type { Workspace } from "../../types/workspaces/workspace";
 import { useI18n } from "../../i18n";
 import BaseModal from "../common/BaseModal.vue";
+import { PhPlus, PhX } from "@phosphor-icons/vue";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -50,6 +51,9 @@ function handleClose() {
     @close="handleClose"
   >
     <div class="modal-body workspace-create-body">
+      <label class="workspace-create-label" for="workspace-create-name">
+        {{ t("modal.workspaceNameLabel") }}
+      </label>
       <input
         v-model="workspaceName"
         id="workspace-create-name"
@@ -68,6 +72,7 @@ function handleClose() {
 
     <template #actions>
       <button id="workspace-create-cancel" class="save-choice-secondary" @click="handleClose">
+        <PhX :size="16" aria-hidden="true" />
         {{ t("common.cancel") }}
       </button>
       <button
@@ -76,6 +81,7 @@ function handleClose() {
         @click="handleConfirm"
         :disabled="isInvalid"
       >
+        <PhPlus :size="16" aria-hidden="true" />
         {{ t("common.create") }}
       </button>
     </template>

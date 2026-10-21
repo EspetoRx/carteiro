@@ -3,6 +3,7 @@
 import { useI18n } from "../../i18n";
 import { fileAlreadyOpenNotice } from "../../composables/files/useFileSessions";
 import BaseModal from "../common/BaseModal.vue";
+import { PhX } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -23,6 +24,7 @@ function close() {
   >
     <template #actions>
       <button class="save-choice-primary" @click="close">
+        <PhX :size="16" aria-hidden="true" />
         {{ t("common.close") }}
       </button>
     </template>

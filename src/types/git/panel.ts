@@ -47,6 +47,7 @@ export interface GitActionDialog {
   title: string;
   submitLabel: string;
   description?: string;
+  danger?: boolean;
   fields: GitActionField[];
   onSubmit: (values: Record<string, string>) => Promise<boolean | void>;
 }

@@ -3,6 +3,7 @@
 import type { HttpMethod } from "../../types/requests/http";
 import type { ProtocolType } from "../../types/requests/protocol";
 import { useI18n } from "../../i18n";
+import { PhFolderPlus, PhPlus, PhTrash, PhX } from "@phosphor-icons/vue";
 import HttpMethodSelect from "../requests/HttpMethodSelect.vue";
 import BaseModal from "../common/BaseModal.vue";
 
@@ -61,12 +62,14 @@ const emit = defineEmits<{
           class="save-choice-secondary"
           @click="emit('cancel-delete-folder')"
         >
+          <PhX :size="16" aria-hidden="true" />
           {{ t("common.cancel") }}
         </button>
         <button
           class="save-choice-primary base-modal-confirm-danger"
           @click="emit('confirm-delete-folder')"
         >
+          <PhTrash :size="16" aria-hidden="true" />
           {{ t("common.delete") }}
         </button>
       </template>
@@ -89,12 +92,14 @@ const emit = defineEmits<{
           class="save-choice-secondary"
           @click="emit('cancel-delete-request')"
         >
+          <PhX :size="16" aria-hidden="true" />
           {{ t("common.cancel") }}
         </button>
         <button
           class="save-choice-primary base-modal-confirm-danger"
           @click="emit('confirm-delete-request')"
         >
+          <PhTrash :size="16" aria-hidden="true" />
           {{ t("common.delete") }}
         </button>
       </template>
@@ -115,8 +120,9 @@ const emit = defineEmits<{
         <div class="modal-form-fields request-form-fields">
           <div class="field-row request-field-row">
             <div class="request-protocol-field">
-              <label class="request-field-label">Protocol</label>
+              <label class="request-field-label" for="collection-request-protocol">Protocol</label>
               <select
+                id="collection-request-protocol"
                 :value="newRequestProtocol"
                 class="protocol-select modal-select large-select"
                 :class="newRequestProtocol"
@@ -133,9 +139,10 @@ const emit = defineEmits<{
             </div>
 
             <div class="request-method-field" v-if="newRequestProtocol === 'http'">
-              <label class="request-field-label">{{ t("request.method.select") }}</label>
+              <label class="request-field-label" for="collection-request-method">{{ t("request.method.select") }}</label>
               <div class="method-select-container">
                 <HttpMethodSelect
+                  id="collection-request-method"
                   :model-value="newRequestMethod"
                   @update:model-value="emit('update:newRequestMethod', $event)"
                 />
@@ -144,8 +151,9 @@ const emit = defineEmits<{
           </div>
 
           <div class="field-group request-name-field">
-            <label class="request-field-label">{{ t("modal.requestNamePlaceholder") }}</label>
+            <label class="request-field-label" for="collection-request-name">{{ t("modal.requestNamePlaceholder") }}</label>
             <input
+              id="collection-request-name"
               type="text"
               :value="newRequestName"
               @input="emit('update:newRequestName', ($event.target as HTMLInputElement).value)"
@@ -161,6 +169,7 @@ const emit = defineEmits<{
 
     <template #actions>
           <button class="save-choice-secondary" @click="emit('cancel-create-request')">
+            <PhX :size="16" aria-hidden="true" />
             {{ t("common.cancel") }}
           </button>
           <button
@@ -168,6 +177,7 @@ const emit = defineEmits<{
             :disabled="!newRequestName.trim()"
             @click="emit('confirm-create-request')"
           >
+            <PhPlus :size="16" aria-hidden="true" />
             {{ t("common.create") }}
           </button>
     </template>
@@ -186,6 +196,7 @@ const emit = defineEmits<{
       @close="emit('cancel-create-folder')"
     >
         <div class="modal-form-fields folder-form-fields">
+          <label class="request-field-label" for="create-folder-name">{{ t("modal.folderNamePlaceholder") }}</label>
           <input
             type="text"
             id="create-folder-name"
@@ -202,6 +213,7 @@ const emit = defineEmits<{
 
     <template #actions>
           <button class="save-choice-secondary" @click="emit('cancel-create-folder')">
+            <PhX :size="16" aria-hidden="true" />
             {{ t("common.cancel") }}
           </button>
           <button
@@ -209,6 +221,7 @@ const emit = defineEmits<{
             :disabled="!newFolderName.trim()"
             @click="emit('confirm-create-folder')"
           >
+            <PhFolderPlus :size="16" aria-hidden="true" />
             {{ t("common.create") }}
           </button>
     </template>

@@ -6,6 +6,7 @@ import type { ProtocolType } from "../../types/requests/protocol";
 import { useI18n } from "../../i18n";
 import HttpMethodSelect from "./HttpMethodSelect.vue";
 import BaseModal from "../common/BaseModal.vue";
+import { PhPlus, PhX } from "@phosphor-icons/vue";
 
 const props = withDefaults(
   defineProps<{
@@ -92,8 +93,9 @@ function handleClose() {
     <div class="modal-form-fields request-form-fields">
       <div class="field-row request-field-row">
         <div class="request-protocol-field">
-          <label class="request-field-label">Protocol</label>
+          <label class="request-field-label" for="create-request-protocol">Protocol</label>
           <select
+            id="create-request-protocol"
             :value="protocol"
             class="protocol-select modal-select large-select"
             :class="protocol"
@@ -110,15 +112,15 @@ function handleClose() {
         </div>
 
         <div class="request-method-field" v-if="protocol === 'http'">
-          <label class="request-field-label">{{ t("request.method.select") }}</label>
+          <label class="request-field-label" for="create-request-method">{{ t("request.method.select") }}</label>
           <div class="method-select-container">
-            <HttpMethodSelect v-model="method" />
+            <HttpMethodSelect id="create-request-method" v-model="method" />
           </div>
         </div>
       </div>
 
       <div class="field-group request-name-field">
-        <label class="request-field-label">{{ t("modal.requestNamePlaceholder") }}</label>
+        <label class="request-field-label" for="create-request-name">{{ t("modal.requestNamePlaceholder") }}</label>
         <input
           id="create-request-name"
           ref="nameInput"
@@ -134,6 +136,7 @@ function handleClose() {
 
     <template #actions>
       <button class="save-choice-secondary" @click="handleClose">
+        <PhX :size="16" aria-hidden="true" />
         {{ t("common.cancel") }}
       </button>
       <button
@@ -141,6 +144,7 @@ function handleClose() {
         :disabled="!name.trim()"
         @click="handleConfirm"
       >
+        <PhPlus :size="16" aria-hidden="true" />
         {{ t("common.create") }}
       </button>
     </template>

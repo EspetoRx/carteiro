@@ -7,7 +7,7 @@ import {
   validateGitCloneDestination,
   type GitCloneDestinationError,
 } from "../../composables/git/workspace/useGitCloneValidation";
-import { PhFolderOpen } from "@phosphor-icons/vue";
+import { PhFolderOpen, PhGitBranch, PhX } from "@phosphor-icons/vue";
 import BaseModal from "../common/BaseModal.vue";
 
 const props = defineProps<{
@@ -195,6 +195,7 @@ async function clone() {
     </form>
     <template #actions>
       <button id="git-clone-cancel" type="button" class="git-clone-cancel save-choice-secondary" :disabled="loading" @click="emit('close')">
+        <PhX :size="16" aria-hidden="true" />
         {{ t("common.cancel") }}
       </button>
       <button
@@ -204,6 +205,7 @@ async function clone() {
         :disabled="!canClone"
         @click="clone"
       >
+        <PhGitBranch :size="16" aria-hidden="true" />
         {{ loading ? t("gitClone.cloning") : t("gitClone.clone") }}
       </button>
     </template>

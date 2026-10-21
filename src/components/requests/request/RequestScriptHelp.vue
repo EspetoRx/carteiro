@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "../../../i18n";
 import type { RequestPanelState } from "../../../composables/requests/request/useRequestPanel";
+import { PhX } from "@phosphor-icons/vue";
 const { t } = useI18n();
 
 defineProps<{ panel: RequestPanelState }>();
@@ -21,7 +22,7 @@ defineProps<{ panel: RequestPanelState }>();
           aria-label="Close test script reference"
           @click="panel.isTestHelpOpen = false"
         >
-          x
+          <PhX :size="16" aria-hidden="true" />
         </button>
       </div>
       <div class="test-help-content">
@@ -90,7 +91,7 @@ test("Returns the created user", () =&gt; {
           aria-label="Close pre-request script reference"
           @click="panel.isPreScriptHelpOpen = false"
         >
-          x
+          <PhX :size="16" aria-hidden="true" />
         </button>
       </div>
       <div class="test-help-content">
@@ -117,7 +118,7 @@ ct.env.set("accessToken", response.json().token)</pre
           :aria-label="t('common.close')"
           @click="panel.isPostScriptHelpOpen = false"
         >
-          x
+          <PhX :size="16" aria-hidden="true" />
         </button>
       </div>
       <div class="test-help-content">

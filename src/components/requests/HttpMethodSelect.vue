@@ -4,6 +4,7 @@ import { useI18n } from "../../i18n";
 import { STANDARD_HTTP_METHODS, type HttpMethod } from "../../types/requests/http";
 
 const method = defineModel<HttpMethod>({ required: true });
+defineProps<{ id?: string }>();
 const { t } = useI18n();
 const customOptionValue = "";
 
@@ -36,6 +37,7 @@ function updateCustomMethod(event: Event) {
 
 <template>
   <select
+    :id="id"
     v-model="selectedMethod"
     class="method-select"
     :class="method.toLowerCase()"

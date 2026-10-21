@@ -134,6 +134,8 @@ export function useGitBranchActions(repository: GitRepository, dialog: GitDialog
         if (!window.confirm(t("git.menu.deleteBranchConfirm", { name: branch }))) return false;
         return await runGit(["branch", "-d", branch]);
       },
+      undefined,
+      true,
     );
   }
 

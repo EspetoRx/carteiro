@@ -11,7 +11,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: min(42vh, 360px);
-  margin-top: 16px;
+  margin-top: 0;
   padding: 12px;
   resize: vertical;
   border: 1px solid var(--border-color);
@@ -19,7 +19,14 @@
   outline: none;
   background: var(--bg-input, #1e1e1e);
   color: var(--text-main);
-  font: 12px/1.5 "Fira Code", Monaco, Consolas, "Courier New", monospace;
+  font: 14px/1.5 "Fira Code", Monaco, Consolas, "Courier New", monospace;
+}
+
+.paste-request-label {
+  display: block;
+  margin: 16px 0 6px;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 html[data-theme="light"] .paste-request-input {

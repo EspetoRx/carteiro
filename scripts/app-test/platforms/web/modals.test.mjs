@@ -15,6 +15,7 @@ test("modal actions wrap only when needed, Git uses the shared header, and Cooki
       const { default: CookieManagerModal } = await import("/src/components/requests/CookieManagerModal.vue");
       const mode = ref("confirmation");
       const open = ref(true);
+      const danger = ref(false);
       const host = document.createElement("div");
       document.body.append(host);
       const app = createApp({
@@ -26,13 +27,14 @@ test("modal actions wrap only when needed, Git uses the shared header, and Cooki
             spec: {
               kind: "confirmation", open: open.value, title: "Responsive actions",
               cancelLabel: "Keep working without saving", confirmLabel: "Save all workspace changes",
+              danger: danger.value,
             },
             onClose,
           });
         },
       });
       app.mount(host);
-      window.modalTest = { app, mode, open };
+      window.modalTest = { app, mode, open, danger };
     });
     await page.setViewportSize({ width: 1280, height: 900 });
     const buttons = page.locator(".save-choice-actions > button");
@@ -43,6 +45,17 @@ test("modal actions wrap only when needed, Git uses the shared header, and Cooki
     assert.equal(wide.length, 2);
     assert.equal(wide[0].y, wide[1].y, "Actions share a row when their labels fit");
     assert.ok(wide[0].right <= wide[1].x);
+    assert.ok(await buttons.evaluateAll(items => items.every(item => item.querySelector("svg"))));
+    assert.ok(await buttons.evaluateAll(items => items.every(item => {
+      const icon = item.querySelector("svg").getBoundingClientRect();
+      const button = item.getBoundingClientRect();
+      return Math.abs((icon.top + icon.height / 2) - (button.top + button.height / 2)) <= 1;
+    })), "Action icons align vertically with their buttons");
+    await page.evaluate(() => { window.modalTest.danger.value = true; });
+    assert.ok(await page.locator(".save-choice-actions > button:last-child").evaluate(
+      button => button.classList.contains("base-modal-confirm-danger") && Boolean(button.querySelector("svg")),
+    ), "Destructive confirmation actions have an icon and danger styling");
+    await page.evaluate(() => { window.modalTest.danger.value = false; });
 
     await page.setViewportSize({ width: 320, height: 700 });
     const narrow = await buttons.evaluateAll(items => items.map(item => {
@@ -55,6 +68,19 @@ test("modal actions wrap only when needed, Git uses the shared header, and Cooki
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.evaluate(() => { window.modalTest.mode.value = "git"; });
     await page.locator(".git-clone-modal .save-choice-header h3").waitFor();
+    const gitControls = page.locator(".git-clone-modal input");
+    const gitControlData = await gitControls.evaluateAll(fields => fields.map(field => {
+      const label = [...field.labels].find(item => item.getBoundingClientRect().height > 0);
+      const wrapped = label?.contains(field);
+      return {
+        height: getComputedStyle(field).height,
+        labelAbove: Boolean(label && (wrapped
+          ? getComputedStyle(label).flexDirection === "column"
+          : label.getBoundingClientRect().bottom <= field.getBoundingClientRect().top)),
+      };
+    }));
+    assert.equal(gitControlData.length, 3);
+    assert.ok(gitControlData.every(item => item.height === "40px" && item.labelAbove), JSON.stringify(gitControlData));
     assert.equal(await page.locator(".git-clone-modal .base-modal-close").count(), 1);
     assert.equal(await page.locator(".git-clone-header").count(), 0);
     assert.equal(await page.locator(".git-clone-modal .save-choice-header").evaluate(
@@ -81,6 +107,66 @@ test("modal actions wrap only when needed, Git uses the shared header, and Cooki
     await cookieJar.waitFor({ state: "detached" });
     await page.evaluate(() => window.modalTest.app.unmount());
     assert.deepEqual(errors, []);
+  } finally {
+    await runtime.dispose();
+  }
+});
+
+test("modal form controls have consistent dimensions and visible associated labels", async () => {
+  const runtime = await createWeb();
+  const { page } = runtime;
+  try {
+    await page.evaluate(async () => {
+      const { createApp, h, ref } = await import("/node_modules/.vite/deps/vue.js");
+      const { default: CreateRequestModal } = await import("/src/components/requests/CreateRequestModal.vue");
+      const { default: WorkspaceCreateModal } = await import("/src/components/workspaces/WorkspaceCreateModal.vue");
+      const { default: PasteRequestModal } = await import("/src/components/requests/PasteRequestModal.vue");
+      const mode = ref("request");
+      const host = document.createElement("div");
+      document.body.append(host);
+      const app = createApp({
+        setup: () => () => {
+          if (mode.value === "workspace") {
+            return h(WorkspaceCreateModal, { isOpen: true, workspaces: [] });
+          }
+          if (mode.value === "paste") return h(PasteRequestModal, { isOpen: true });
+          return h(CreateRequestModal, { isOpen: true });
+        },
+      });
+      app.mount(host);
+      window.modalControlsTest = { app, mode };
+    });
+
+    const requestDialog = page.locator(".create-request-dialog");
+    await requestDialog.waitFor();
+    const requestFields = requestDialog.locator("input:not([type=checkbox]), select");
+    assert.equal(await requestFields.count(), 3);
+    const requestControlData = await requestFields.evaluateAll(fields => fields.map(field => {
+      const label = [...field.labels ?? []].find(item => item.getBoundingClientRect().height > 0);
+      return {
+        height: getComputedStyle(field).height,
+        fontSize: getComputedStyle(field).fontSize,
+        labelAbove: Boolean(label && label.getBoundingClientRect().bottom <= field.getBoundingClientRect().top),
+      };
+    }));
+    assert.ok(requestControlData.every(item => item.height === "40px" && item.fontSize === "14px"));
+    assert.ok(requestControlData.every(item => item.labelAbove), "Each request control has a visible label above it");
+
+    await page.evaluate(() => { window.modalControlsTest.mode.value = "workspace"; });
+    const workspaceDialog = page.locator(".workspace-create-dialog");
+    await workspaceDialog.waitFor();
+    const workspaceInput = workspaceDialog.locator("#workspace-create-name");
+    assert.equal(await workspaceInput.evaluate(input => input.labels.length), 1);
+    assert.equal(await workspaceInput.evaluate(input => getComputedStyle(input).height), "40px");
+    assert.ok(await workspaceDialog.locator(".workspace-create-label").isVisible());
+
+    await page.evaluate(() => { window.modalControlsTest.mode.value = "paste"; });
+    const pasteDialog = page.locator(".paste-request-modal");
+    await pasteDialog.waitFor();
+    const pasteInput = pasteDialog.locator("#paste-request-input");
+    assert.equal(await pasteInput.evaluate(input => input.labels.length), 1);
+    assert.ok(await pasteDialog.locator(".paste-request-label").isVisible());
+    await page.evaluate(() => window.modalControlsTest.app.unmount());
   } finally {
     await runtime.dispose();
   }

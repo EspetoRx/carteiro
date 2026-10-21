@@ -4,6 +4,7 @@ import type { ParsedRequestCode } from "../../utils/requests/requestCodeParser";
 import { parseRequestCode } from "../../utils/requests/requestCodeParser";
 import { useI18n } from "../../i18n";
 import BaseModal from "../common/BaseModal.vue";
+import { PhArrowSquareIn, PhX } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
 
@@ -67,6 +68,9 @@ function handleKeydown(event: KeyboardEvent) {
     @keydown="handleKeydown"
     @close="emit('close')"
   >
+    <label class="paste-request-label" for="paste-request-input">
+      {{ t("request.pasteCode.title") }}
+    </label>
     <textarea
       id="paste-request-input"
       v-model="code"
@@ -74,7 +78,6 @@ function handleKeydown(event: KeyboardEvent) {
       autofocus
       spellcheck="false"
       :placeholder="t('request.pasteCode.placeholder')"
-      :aria-label="t('request.pasteCode.title')"
     ></textarea>
 
     <div class="paste-request-status" aria-live="polite">
@@ -90,6 +93,7 @@ function handleKeydown(event: KeyboardEvent) {
         class="save-choice-secondary btn-cancel"
         @click="emit('close')"
       >
+        <PhX :size="16" aria-hidden="true" />
         {{ t("request.pasteCode.cancel") }}
       </button>
       <button
@@ -97,6 +101,7 @@ function handleKeydown(event: KeyboardEvent) {
         :disabled="!code.trim()"
         @click="importRequest"
       >
+        <PhArrowSquareIn :size="16" aria-hidden="true" />
         {{ t("request.pasteCode.create") }}
       </button>
     </template>

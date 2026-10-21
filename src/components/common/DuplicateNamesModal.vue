@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
 import type { DuplicateNameEntry } from "../../types/common/duplicateName";
 import BaseModal from "./BaseModal.vue";
+import { PhFloppyDisk } from "@phosphor-icons/vue";
 
 const props = defineProps<{
   duplicates: DuplicateNameEntry[];
@@ -110,6 +111,7 @@ function confirm() {
         :disabled="!canConfirm"
         @click="confirm"
       >
+        <PhFloppyDisk :size="16" aria-hidden="true" />
         {{ t("common.save") }}
       </button>
     </template>

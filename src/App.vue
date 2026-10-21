@@ -661,4 +661,5 @@ const modalOptions = {
 
 <style>
 @import "./styles/app/app-shell.css";
+@import "./styles/common/modal-controls.css";
 </style>

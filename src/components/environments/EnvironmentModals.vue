@@ -8,6 +8,7 @@ import {
 } from "../../composables/environments/useEnvironmentActions";
 import { useFileOperations } from "../../composables/files/useFileOperations";
 import { useI18n } from "../../i18n";
+import { PhCheck, PhTrash, PhX } from "@phosphor-icons/vue";
 import BaseModal from "../common/BaseModal.vue";
 
 const { t } = useI18n();
@@ -160,10 +161,12 @@ async function confirm() {
   >
     <div class="env-modal-body">
       <template v-if="modalKind === 'create' || modalKind === 'import-rename'">
+        <label class="env-modal-label" for="environment-name">
+          {{ t("modal.envNamePlaceholder") }}
+        </label>
         <input
           v-model="envName"
           id="environment-name"
-          :aria-label="t('modal.envNamePlaceholder')"
           class="env-modal-input"
           type="text"
           :placeholder="t('modal.envNamePlaceholder')"
@@ -177,20 +180,24 @@ async function confirm() {
 
       <template v-else>
         <template v-if="modalKind === 'add-variable'">
+          <label class="env-modal-label" for="environment-variable-key">
+            {{ t("modal.keyPlaceholder") }}
+          </label>
           <input
             v-model="varKey"
             id="environment-variable-key"
-            :aria-label="t('modal.keyPlaceholder')"
             class="env-modal-input"
             type="text"
             :placeholder="t('modal.keyPlaceholder')"
             autofocus
             @keyup.enter="confirm"
           />
+          <label class="env-modal-label" for="environment-variable-value">
+            {{ t("modal.valuePlaceholder") }}
+          </label>
           <input
             v-model="varValue"
             id="environment-variable-value"
-            :aria-label="t('modal.valuePlaceholder')"
             class="env-modal-input"
             type="text"
             :placeholder="t('modal.valuePlaceholder')"
@@ -219,6 +226,7 @@ async function confirm() {
 
     <template #actions>
       <button id="environment-cancel" class="save-choice-secondary" @click="closeModal">
+        <PhX :size="16" aria-hidden="true" />
         {{ t("common.cancel") }}
       </button>
       <button
@@ -228,6 +236,8 @@ async function confirm() {
         :disabled="!canConfirm"
         @click="confirm"
       >
+        <PhTrash v-if="modalKind === 'delete'" :size="16" aria-hidden="true" />
+        <PhCheck v-else :size="16" aria-hidden="true" />
         {{ confirmLabel }}
       </button>
     </template>

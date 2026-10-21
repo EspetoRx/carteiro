@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../i18n";
 import BaseModal from "../common/BaseModal.vue";
+import { PhArrowSquareIn, PhX } from "@phosphor-icons/vue";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -141,6 +142,7 @@ function confirm() {
 
     <template #actions>
       <button class="save-choice-secondary" @click="emit('close')">
+        <PhX :size="16" aria-hidden="true" />
         {{ t("common.cancel") }}
       </button>
       <button
@@ -148,6 +150,7 @@ function confirm() {
         :disabled="!canConfirm"
         @click="confirm"
       >
+        <PhArrowSquareIn :size="16" aria-hidden="true" />
         {{ t("common.import") }}
       </button>
     </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PhX } from "@phosphor-icons/vue";
+import { PhCheck, PhTrash, PhX } from "@phosphor-icons/vue";
 import { useId } from "vue";
 import { useI18n } from "../../i18n";
 
@@ -105,6 +105,7 @@ function closeFromOverlay() {
             type="button"
             @click="emit('close')"
           >
+            <PhX :size="16" aria-hidden="true" />
             {{ spec.cancelLabel }}
           </button>
           <button
@@ -113,6 +114,8 @@ function closeFromOverlay() {
             type="button"
             @click="emit('confirm')"
           >
+            <PhTrash v-if="spec.danger" :size="16" aria-hidden="true" />
+            <PhCheck v-else :size="16" aria-hidden="true" />
             {{ spec.confirmLabel }}
           </button>
         </footer>

@@ -3,6 +3,7 @@ import type { PersistedFileSession } from "../../composables/files/useFileSessio
 import { useI18n } from "../../i18n";
 import BaseModal from "../common/BaseModal.vue";
 import { isDesktopRuntime } from "../../utils/requests/httpTransport";
+import { PhHardDrive, PhTrash } from "@phosphor-icons/vue";
 
 defineProps<{ sessions: PersistedFileSession[] }>();
 
@@ -40,12 +41,14 @@ function kindLabel(kind: PersistedFileSession["kind"]) {
             class="save-choice-secondary"
             @click="emit('keep', session.id)"
           >
+            <PhHardDrive :size="16" aria-hidden="true" />
             {{ t("fileRecovery.keep") }}
           </button>
           <button
             class="save-choice-primary recovery-discard"
             @click="emit('discard', session.id)"
           >
+            <PhTrash :size="16" aria-hidden="true" />
             {{ t("fileRecovery.discard") }}
           </button>
         </div>

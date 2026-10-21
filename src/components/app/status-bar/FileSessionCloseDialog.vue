@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "../../../i18n";
 import type { FileClosePrompt } from "../../../composables/app/status-bar/useFileSessionClose";
+import { PhFloppyDisk, PhHardDrive, PhTrash, PhX } from "@phosphor-icons/vue";
 
 const emit = defineEmits<{
   (event: "save"): void;
@@ -52,13 +53,15 @@ const { t } = useI18n();
             class="save-choice-secondary"
             @click="fileClosePrompt = null"
           >
+            <PhX :size="16" aria-hidden="true" />
             {{ t("common.cancel") }}
           </button>
           <button
             type="button"
-            class="save-choice-secondary"
+            class="save-choice-secondary file-close-dialog__remove"
             @click="fileClosePrompt.step = 'memory'"
           >
+            <PhTrash :size="16" aria-hidden="true" />
             {{ t("file.closeWithoutSaving") }}
           </button>
           <button
@@ -67,6 +70,7 @@ const { t } = useI18n();
             :disabled="fileClosePrompt.session.operation === 'writing'"
             @click="emit('save')"
           >
+            <PhFloppyDisk :size="16" aria-hidden="true" />
             {{ t("file.closeSaveChanges") }}
           </button>
         </template>
@@ -76,6 +80,7 @@ const { t } = useI18n();
             class="save-choice-secondary"
             @click="fileClosePrompt = null"
           >
+            <PhX :size="16" aria-hidden="true" />
             {{ t("common.cancel") }}
           </button>
           <button
@@ -83,6 +88,7 @@ const { t } = useI18n();
             class="save-choice-secondary file-close-dialog__remove"
             @click="emit('close', true)"
           >
+            <PhTrash :size="16" aria-hidden="true" />
             {{ t("file.removeFromMemory") }}
           </button>
           <button
@@ -90,6 +96,7 @@ const { t } = useI18n();
             class="save-choice-primary"
             @click="emit('close', false)"
           >
+            <PhHardDrive :size="16" aria-hidden="true" />
             {{ t("file.keepInMemory") }}
           </button>
         </template>

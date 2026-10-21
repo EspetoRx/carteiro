@@ -7,9 +7,12 @@ import {
 } from "../../composables/requests/useCookieJar";
 import {
   PhCookie,
+  PhGlobe,
   PhMagnifyingGlass,
   PhPencilSimple,
   PhPlus,
+  PhFloppyDisk,
+  PhTrash,
   PhX,
 } from "@phosphor-icons/vue";
 import { isDesktopRuntime } from "../../utils/requests/httpTransport";
@@ -176,12 +179,15 @@ function handleKeydown(event: KeyboardEvent) {
 
       <div v-if="desktopRuntime" class="cookie-manager__toolbar">
         <label class="cookie-manager__search">
-          <PhMagnifyingGlass :size="16" aria-hidden="true" />
-          <input
-            v-model="search"
-            type="search"
-            :placeholder="t('cookies.search')"
-          />
+          <span>{{ t("cookies.search") }}</span>
+          <span class="cookie-manager__search-control">
+            <PhMagnifyingGlass :size="16" aria-hidden="true" />
+            <input
+              v-model="search"
+              type="search"
+              :placeholder="t('cookies.search')"
+            />
+          </span>
         </label>
         <button class="cookie-manager__primary" type="button" @click="beginAdd">
           <PhPlus :size="16" aria-hidden="true" /> {{ t("cookies.add") }}
@@ -195,6 +201,7 @@ function handleKeydown(event: KeyboardEvent) {
             :class="{ selected: selectedDomain === '*' }"
             @click="selectedDomain = '*'"
           >
+            <PhGlobe :size="16" aria-hidden="true" />
             {{ t("cookies.allDomains") }}
             <span>{{ cookies.length }}</span>
           </button>
@@ -205,6 +212,7 @@ function handleKeydown(event: KeyboardEvent) {
             :class="{ selected: selectedDomain === domain }"
             @click="selectedDomain = domain"
           >
+            <PhGlobe :size="16" aria-hidden="true" />
             <span class="cookie-manager__domain-name">{{ domain }}</span>
             <span>{{
               cookies.filter((cookie) => cookie.domain === domain).length
@@ -276,9 +284,11 @@ function handleKeydown(event: KeyboardEvent) {
                   type="button"
                   @click="draft = null"
                 >
+                  <PhX :size="16" aria-hidden="true" />
                   {{ t("common.cancel") }}
                 </button>
                 <button class="cookie-manager__primary" type="submit">
+                  <PhFloppyDisk :size="16" aria-hidden="true" />
                   {{ t("common.save") }}
                 </button>
               </div>
@@ -291,10 +301,11 @@ function handleKeydown(event: KeyboardEvent) {
             }}</span>
             <button
               v-if="selectedDomain !== '*'"
-              class="cookie-manager__text-button"
+              class="cookie-manager__text-button danger"
               type="button"
               @click="deleteSelectedDomain"
             >
+              <PhTrash :size="16" aria-hidden="true" />
               {{ t("cookies.clearDomain") }}
             </button>
           </div>
@@ -360,9 +371,10 @@ function handleKeydown(event: KeyboardEvent) {
                     <button
                       type="button"
                       :title="t('cookies.delete')"
+                      class="danger"
                       @click="removeCookie(cookie.id)"
                     >
-                      <PhX :size="14" weight="bold" aria-hidden="true" />
+                      <PhTrash :size="16" aria-hidden="true" />
                     </button>
                   </td>
                 </tr>

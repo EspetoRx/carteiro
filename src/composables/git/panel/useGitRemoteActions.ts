@@ -79,7 +79,7 @@ export function useGitRemoteActions(repository: GitRepository, dialog: GitDialog
       } else {
         return await runGit([operation, remote, branch]);
       }
-    });
+    }, undefined, operation === "remove" || operation === "delete-branch");
   }
 
   return { openRemoteDialog };

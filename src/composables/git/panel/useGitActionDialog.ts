@@ -16,12 +16,13 @@ export function useGitActionDialog(repository: GitRepository, isActionsMenuOpen:
     fields: GitActionField[],
     onSubmit: (values: Record<string, string>) => Promise<boolean | void>,
     description?: string,
+    danger = false,
   ) {
     if (!fields.length) return;
     gitActionDialogError.value = "";
     isActionsMenuOpen.value = false;
     void nextTick(() => {
-      gitActionDialog.value = { title, submitLabel, description, fields, onSubmit };
+      gitActionDialog.value = { title, submitLabel, description, danger, fields, onSubmit };
       void nextTick(() =>
         document
           .querySelector<HTMLInputElement | HTMLSelectElement>(

@@ -98,5 +98,8 @@
 }
 
 .folder-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 16px 0;
 }

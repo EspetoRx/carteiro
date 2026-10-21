@@ -70,13 +70,27 @@
 
 .cookie-manager__search {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: min(320px, 48%);
+  padding: 0;
+  border: 0;
+  color: var(--text-muted);
+}
+
+.cookie-manager__search > span:first-child {
+  font-size: 13px;
+}
+
+.cookie-manager__search-control {
+  display: flex;
   align-items: center;
   gap: 8px;
-  width: min(320px, 48%);
+  min-width: 0;
   padding: 7px 10px;
   border: 1px solid var(--border-color);
   border-radius: 4px;
-  color: var(--text-muted);
 }
 
 .cookie-manager__search input,

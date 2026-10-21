@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "../../../i18n";
 import type { GitDialog } from "../../../composables/git/panel/useGitActionDialog";
+import { PhCheck, PhTrash, PhX } from "@phosphor-icons/vue";
 defineProps<{ dialog: GitDialog }>();
 const { t } = useI18n();
 </script>
@@ -27,7 +28,7 @@ const { t } = useI18n();
             :aria-label="t('git.menu.cancel')"
             :disabled="dialog.gitActionDialogSubmitting"
             @click="dialog.closeGitActionDialog"
-          >×</button>
+          ><PhX :size="16" aria-hidden="true" /></button>
         </header>
         <p v-if="dialog.gitActionDialog.description" class="git-action-dialog-description">
           {{ dialog.gitActionDialog.description }}
@@ -65,12 +66,13 @@ const { t } = useI18n();
             type="button"
             :disabled="dialog.gitActionDialogSubmitting"
             @click="dialog.closeGitActionDialog"
-          >{{ t("git.menu.cancel") }}</button>
+          ><PhX :size="16" aria-hidden="true" />{{ t("git.menu.cancel") }}</button>
           <button
             class="git-primary-button"
+            :class="{ 'git-danger-button': dialog.gitActionDialog.danger }"
             type="submit"
             :disabled="dialog.gitActionDialogSubmitting"
-          >{{ dialog.gitActionDialogSubmitting ? t("git.running") : dialog.gitActionDialog.submitLabel }}</button>
+          ><PhTrash v-if="dialog.gitActionDialog.danger" :size="16" aria-hidden="true" /><PhCheck v-else :size="16" aria-hidden="true" />{{ dialog.gitActionDialogSubmitting ? t("git.running") : dialog.gitActionDialog.submitLabel }}</button>
         </footer>
       </form>
     </div>
