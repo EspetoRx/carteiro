@@ -144,6 +144,22 @@ can contain local paths or data printed by the tests. Direct `node scripts/...`
 calls bypass the package report wrapper; use the documented `pnpm` commands
 for persistent reports.
 
+To regenerate the test panel in the root `README.md` from every JSON report
+under `tests/`, run:
+
+```sh
+pnpm run test:reports:readme
+```
+
+The panel summarizes runs and explicitly reported steps for macOS, Linux, WSL
+and Windows. The README contains only the overall panel; each operating
+system has a folder under `docs/markdown/testing/coverage/` with separate
+`summary.md` and `steps.md` files. Its percentages describe reported execution
+outcomes, not source-code coverage. This reporting command is independent of
+`pnpm test:all` and is not included in `test:private:all`.
+The source reports remain Git-ignored, so the generated tables show their
+filenames but do not link to local-only files.
+
 ### Private/focused commands
 
 | Command | Scope |

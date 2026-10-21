@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import {
+  collectReports, renderDashboard, renderPlatformSteps, renderPlatformSummary, replaceDashboard,
+} from "./readme.mjs";
+
+test("dashboard contains overall percentages and links only to per-OS reports", () => {
+  const reports = [
+    {
+      platform: "win32", suite: "test:private:about", status: "passed",
+      target: "web", scenario: "all", round: 1, startedAt: "2026-10-20T12:00:00.000Z",
+      systemVersion: "10.0", passedSteps: ["[web] PASS: opened | closed"], failures: [],
+      reportFile: "tests/windows/rodada-001.json", summaryFile: "tests/windows/rodada-001.txt",
+      logFile: "tests/windows/rodada-001.log",
+    },
+    {
+      platform: "darwin", suite: "test:regression:all", status: "failed",
+      target: "both", scenario: "settings", round: 2, startedAt: "2026-10-19T12:00:00.000Z",
+      systemVersion: "25.6", passedSteps: [], failures: ["Error: expected <x>"],
+      reportFile: "tests/macos/rodada-002.json", summaryFile: null, logFile: null,
+    },
+  ];
+  const output = renderDashboard(reports, "2026-10-20");
+  assert.match(output, /Etapas aprovadas: 50\.0%\*\* \(1\/2\)/);
+  assert.match(output, /Execuções aprovadas: 50\.0%\*\* \(1\/2\)/);
+  assert.match(output, /\[resumos\]\(docs\/markdown\/testing\/coverage\/windows\/summary\.md\)/);
+  assert.match(output, /\[passos\]\(docs\/markdown\/testing\/coverage\/windows\/steps\.md\)/);
+  assert.match(output, /\[resumos\]\(docs\/markdown\/testing\/coverage\/linux-wsl\/summary\.md\)/);
+  assert.doesNotMatch(output, /opened|expected|rodada-001\.json|Execução de passos/u);
+  assert.equal((output.match(/^\| /gmu) ?? []).length, 6);
+});
+
+test("per-OS files separate summary and step tables", () => {
+  const platform = {
+    id: "win32",
+    label: "Windows",
+    reports: [{
+      platform: "win32", suite: "test:private:about", status: "passed",
+      target: "web", scenario: "all", round: 1, startedAt: "2026-10-20T12:00:00.000Z",
+      systemVersion: "10.0", passedSteps: ["[web] PASS: opened | closed"], failures: [],
+      reportFile: "tests/windows/rodada-001.json",
+    }],
+  };
+  const summary = renderPlatformSummary(platform, "2026-10-20");
+  const steps = renderPlatformSteps(platform, "2026-10-20");
+  assert.match(summary, /## Resumos das execuções/);
+  assert.doesNotMatch(summary, /Execução dos passos|opened/);
+  assert.match(steps, /## Execução dos passos/);
+  assert.match(steps, /opened \\| closed/);
+  assert.match(steps, /\[Voltar ao painel geral\]\(\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/README\.md#painel-de-testes-automatizados\)/);
+});
+
+test("per-OS report handles an OS without recorded runs", () => {
+  const platform = { id: "darwin", label: "macOS", reports: [] };
+  assert.match(renderPlatformSummary(platform, "2026-10-20"), /Nenhum relatório encontrado/);
+  assert.match(renderPlatformSteps(platform, "2026-10-20"), /Nenhuma etapa registrada/);
+});
+
+test("collectReports reads nested JSON reports and rejects malformed report metadata", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-readme-test-"));
+  try {
+    const nested = path.join(directory, "win32", "suite");
+    await mkdir(nested, { recursive: true });
+    await writeFile(path.join(directory, "other.json"), '{"not":"a test report"}');
+    await writeFile(path.join(nested, "rodada-001.json"), JSON.stringify({
+      suite: "test:private:sample", platform: "win32", status: "passed",
+      passedSteps: ["PASS"], failures: [], summary: "rodada-001.txt", log: "rodada-001.log",
+    }));
+    const reports = await collectReports(directory);
+    assert.equal(reports.length, 1);
+    assert.equal(reports[0].platform, "win32");
+    assert.match(reports[0].reportFile, /rodada-001\.json/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("collectReports treats a missing reports directory as an empty collection", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-missing-reports-"));
+  try {
+    assert.deepEqual(await collectReports(path.join(directory, "reports")), []);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("replaceDashboard replaces only one well-formed README marker pair", () => {
+  const readme = `Before\n<!-- test-dashboard:start -->\nold\n<!-- test-dashboard:end -->\nAfter`;
+  assert.equal(replaceDashboard(readme, "new"),
+    "Before\n<!-- test-dashboard:start -->\nnew\n<!-- test-dashboard:end -->\nAfter");
+  assert.throws(() => replaceDashboard("no markers", "panel"), /exatamente um par/);
+  assert.throws(() => replaceDashboard(
+    "<!-- test-dashboard:start --><!-- test-dashboard:end --><!-- test-dashboard:start -->",
+    "panel",
+  ), /exatamente um par/);
+});

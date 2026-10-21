@@ -14,6 +14,7 @@ test("all private and regression commands are selected without recursive aliases
   assert.ok(plan.length > 30);
   assert.equal(plan.at(-1).name, "test:regression:all");
   assert.ok(!plan.some(item => ["test:all", "test:private:all"].includes(item.name)));
+  assert.ok(!plan.some(item => item.name === "test:reports:readme"));
   assert.equal(plan.find(item => item.name === "test:private:about:desktop-menu").skip, true);
   assert.equal(sequentialPlan(scripts, "darwin").find(item => item.name === "test:private:about:desktop-menu").skip, false);
 });

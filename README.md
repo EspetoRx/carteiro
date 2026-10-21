@@ -15,6 +15,23 @@
 
 O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e Linux e uma versão web inicial. A interface Vue 3 é compartilhada: no desktop, Tauri 2 e Rust fornecem transporte HTTP e integrações nativas; na web, as chamadas partem diretamente do navegador do usuário. O suporte completo a HTTP, WebSocket, Socket.IO, GraphQL, gRPC, MQTT e EventStream (SSE) continua na versão desktop, sujeito aos requisitos de cada protocolo.
 
+<!-- test-dashboard:start -->
+## Painel de testes automatizados
+
+Atualizado em 2026-10-21T00:51:46.264Z. Gerado a partir de **todos os 117 relatórios JSON** encontrados em `tests/`.
+
+**Etapas aprovadas: 96.2%** (5384/5595) · **Execuções aprovadas: 75.7%** (87/115) · 28 execuções com falha · 2 interrompidas · 0 em andamento.
+
+> A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
+
+| Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| macOS | 40 | 32 | 8 | 0 | 0 | 1827 | 56 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
+| Linux | 35 | 25 | 10 | 0 | 0 | 1743 | 82 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
+| Linux (WSL) | 7 | 4 | 1 | 2 | 0 | 170 | 9 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
+| Windows | 35 | 26 | 9 | 0 | 0 | 1644 | 64 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
+<!-- test-dashboard:end -->
+
 ## Novidades da versão 1.4.0
 
 Consolidação das alterações após o commit `59926ef`, até a preparação desta versão em 17 de outubro de 2026:

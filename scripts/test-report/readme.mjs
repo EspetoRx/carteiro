@@ -1,0 +1,243 @@
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const readmePath = path.join(root, "README.md");
+const reportsPath = path.join(root, "tests");
+const coveragePath = path.join(root, "docs", "markdown", "testing", "coverage");
+const startMarker = "<!-- test-dashboard:start -->";
+const endMarker = "<!-- test-dashboard:end -->";
+const platforms = [
+  ["darwin", "macOS", "macos"],
+  ["linux", "Linux", "linux"],
+  ["linux-wsl", "Linux (WSL)", "linux-wsl"],
+  ["win32", "Windows", "windows"],
+];
+
+const escapeCell = value => String(value ?? "—").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;").replaceAll("|", "\\|").replace(/\r?\n/gu, "<br>");
+const percentage = (value, total) => total ? `${(value / total * 100).toFixed(1)}%` : "—";
+
+export async function collectReports(directory = reportsPath) {
+  const reports = [];
+  async function visit(current) {
+    let entries;
+    try {
+      entries = await readdir(current, { withFileTypes: true });
+    } catch (cause) {
+      if (current === directory && cause.code === "ENOENT") return;
+      throw cause;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const file = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        await visit(file);
+      } else if (entry.isFile() && entry.name.endsWith(".json")) {
+        let report;
+        try {
+          report = JSON.parse(await readFile(file, "utf8"));
+        } catch (cause) {
+          throw new Error(`Não foi possível ler o relatório JSON ${file}.`, { cause });
+        }
+        if (!report || typeof report !== "object" || !("suite" in report || "platform" in report)) continue;
+        if (typeof report.suite !== "string" || typeof report.platform !== "string"
+          || !/^[A-Za-z0-9_-]+$/u.test(report.platform)
+          || !["passed", "failed", "interrupted", "running"].includes(report.status)
+          || !Array.isArray(report.passedSteps) || !Array.isArray(report.failures)) {
+          throw new Error(`Relatório de teste inválido: ${file}`);
+        }
+        if (![...report.passedSteps, ...report.failures].every(step => typeof step === "string")) {
+          throw new Error(`Etapa inválida no relatório de teste: ${file}`);
+        }
+        reports.push({
+          ...report,
+          reportFile: path.relative(root, file),
+        });
+      }
+    }
+  }
+  await visit(directory);
+  return reports.sort((a, b) => {
+    const byDate = String(a.startedAt ?? "").localeCompare(String(b.startedAt ?? ""));
+    return byDate || a.reportFile.localeCompare(b.reportFile);
+  });
+}
+
+function aggregate(reports) {
+  const total = {
+    reports: reports.length,
+    passed: 0,
+    failed: 0,
+    interrupted: 0,
+    running: 0,
+    passedSteps: 0,
+    failedSteps: 0,
+  };
+  const byPlatform = new Map(platforms.map(([id, label, directory]) => [id, { id, label, directory, reports: [] }]));
+  for (const report of reports) {
+    let platform = byPlatform.get(report.platform);
+    if (!platform) {
+      platform = {
+        id: report.platform,
+        label: report.platform,
+        directory: report.platform.replace(/[^A-Za-z0-9_-]/gu, "-"),
+        reports: [],
+      };
+      byPlatform.set(report.platform, platform);
+    }
+    platform.reports.push(report);
+    total[report.status]++;
+    total.passedSteps += report.passedSteps.length;
+    total.failedSteps += report.failures.length;
+  }
+  return { total, platforms: [...byPlatform.values()] };
+}
+
+export function renderDashboard(reports, generatedAt = new Date().toISOString()) {
+  const { total, platforms: grouped } = aggregate(reports);
+  const countedRuns = total.passed + total.failed;
+  const countedSteps = total.passedSteps + total.failedSteps;
+  const lines = [
+    "## Painel de testes automatizados",
+    "",
+    `Atualizado em ${generatedAt}. Gerado a partir de **todos os ${total.reports} relatórios JSON** encontrados em \`tests/\`.`,
+    "",
+    `**Etapas aprovadas: ${percentage(total.passedSteps, countedSteps)}** (${total.passedSteps}/${countedSteps}) · **Execuções aprovadas: ${percentage(total.passed, countedRuns)}** (${total.passed}/${countedRuns}) · ${total.failed} execuções com falha · ${total.interrupted} interrompidas · ${total.running} em andamento.`,
+    "",
+    "> A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).",
+    "",
+    "| Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+  ];
+  for (const platform of grouped) {
+    const counts = platform.reports.reduce((result, report) => {
+      result[report.status]++;
+      result.passedSteps += report.passedSteps.length;
+      result.failedSteps += report.failures.length;
+      return result;
+    }, { passed: 0, failed: 0, interrupted: 0, running: 0, passedSteps: 0, failedSteps: 0 });
+    const directory = `docs/markdown/testing/coverage/${platform.directory}`;
+    lines.push(`| ${escapeCell(platform.label)} | ${platform.reports.length} | ${counts.passed} | ${counts.failed} | ${counts.interrupted} | ${counts.running} | ${counts.passedSteps} | ${counts.failedSteps} | [resumos](${directory}/summary.md) · [passos](${directory}/steps.md) |`);
+  }
+  return lines.join("\n");
+}
+
+function platformCounts(reports) {
+  const counts = reports.reduce((result, report) => {
+    result[report.status]++;
+    result.passedSteps += report.passedSteps.length;
+    result.failedSteps += report.failures.length;
+    return result;
+  }, { passed: 0, failed: 0, interrupted: 0, running: 0, passedSteps: 0, failedSteps: 0 });
+  return {
+    ...counts,
+    countedRuns: counts.passed + counts.failed,
+    countedSteps: counts.passedSteps + counts.failedSteps,
+  };
+}
+
+function platformHeader(platform, generatedAt) {
+  const { label, reports } = platform;
+  const counts = platformCounts(reports);
+  return [
+    `# Testes automatizados — ${escapeCell(label)}`,
+    "",
+    `[Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)`,
+    "",
+    `Atualizado em ${generatedAt}. Foram considerados **${reports.length} relatórios** deste sistema operacional.`,
+    "",
+    `**Etapas aprovadas: ${percentage(counts.passedSteps, counts.countedSteps)}** (${counts.passedSteps}/${counts.countedSteps}) · **Execuções aprovadas: ${percentage(counts.passed, counts.countedRuns)}** (${counts.passed}/${counts.countedRuns}) · ${counts.failed} execuções com falha · ${counts.interrupted} interrompidas · ${counts.running} em andamento.`,
+    "",
+    "> A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.",
+  ];
+}
+
+export function renderPlatformSummary(platform, generatedAt = new Date().toISOString()) {
+  const { reports } = platform;
+  const lines = [
+    ...platformHeader(platform, generatedAt),
+    "",
+    "## Resumos das execuções",
+    "",
+    "| Data (UTC) | Versão do SO | Suíte | Alvo | Cenário | Resultado | Etapas + | Etapas − | Relatório |",
+    "| --- | --- | --- | --- | --- | --- | ---: | ---: | --- |",
+  ];
+  if (!reports.length) {
+    lines.push("| — | — | — | — | — | — | 0 | 0 | Nenhum relatório encontrado |");
+  }
+  for (const report of reports) {
+    const date = report.startedAt ? report.startedAt.replace("T", " ").replace(/\.\d+Z$/u, "Z") : "—";
+    const systemVersion = report.distribution
+      ? `${report.distribution.name} ${report.distribution.version}`
+      : report.systemVersion ?? report.osRelease ?? "—";
+    lines.push(`| ${escapeCell(date)} | ${escapeCell(systemVersion)} | \`${escapeCell(report.suite).replaceAll("`", "\\`")}\` | ${escapeCell(report.target)} | ${escapeCell(report.scenario)} | ${escapeCell(report.status)} | ${report.passedSteps.length} | ${report.failures.length} | \`${escapeCell(path.basename(report.reportFile))}\` |`);
+  }
+  return lines.join("\n");
+}
+
+export function renderPlatformSteps(platform, generatedAt = new Date().toISOString()) {
+  const { reports } = platform;
+  const lines = [
+    ...platformHeader(platform, generatedAt),
+    "",
+    "## Execução dos passos",
+    "",
+    "| Data (UTC) | Suíte / rodada | Resultado | Passo executado ou falha | Relatório |",
+    "| --- | --- | --- | --- | --- |",
+  ];
+  for (const report of reports) {
+    const date = report.startedAt ? report.startedAt.replace("T", " ").replace(/\.\d+Z$/u, "Z") : "—";
+    const execution = `\`${escapeCell(report.suite).replaceAll("`", "\\`")} #${report.round ?? 1}\``;
+    const reportName = `\`${escapeCell(path.basename(report.reportFile))}\``;
+    const steps = [
+      ...report.passedSteps.map(step => ["Aprovado", step]),
+      ...report.failures.map(step => ["Falha", step]),
+    ];
+    if (!steps.length) steps.push([report.status, "Nenhuma etapa foi registrada nesta execução."]);
+    for (const [status, step] of steps) {
+      lines.push(`| ${escapeCell(date)} | ${execution} | ${escapeCell(status)} | ${escapeCell(step)} | ${reportName} |`);
+    }
+  }
+  if (!reports.length) lines.push("| — | — | — | Nenhuma etapa registrada. | — |");
+  return lines.join("\n");
+}
+
+export function replaceDashboard(readme, dashboard) {
+  const starts = readme.split(startMarker).length - 1;
+  const ends = readme.split(endMarker).length - 1;
+  if (starts !== 1 || ends !== 1 || readme.indexOf(startMarker) > readme.indexOf(endMarker)) {
+    throw new Error("README.md deve conter exatamente um par de marcadores test-dashboard.");
+  }
+  return readme.replace(
+    new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`, "u"),
+    `${startMarker}\n${dashboard}\n${endMarker}`,
+  );
+}
+
+async function main() {
+  const reports = await collectReports();
+  const readme = await readFile(readmePath, "utf8");
+  const generatedAt = new Date().toISOString();
+  const { platforms: grouped } = aggregate(reports);
+  await mkdir(coveragePath, { recursive: true });
+  for (const platform of grouped) {
+    const directory = path.join(coveragePath, platform.directory);
+    await mkdir(directory, { recursive: true });
+    await Promise.all([
+      writeFile(path.join(directory, "summary.md"), `${renderPlatformSummary(platform, generatedAt)}\n`),
+      writeFile(path.join(directory, "steps.md"), `${renderPlatformSteps(platform, generatedAt)}\n`),
+    ]);
+  }
+  const updated = replaceDashboard(readme, renderDashboard(reports, generatedAt));
+  await writeFile(readmePath, updated);
+  console.log(`Painel do README e ${grouped.length} conjuntos de resumos/passos atualizados com ${reports.length} execuções.`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
