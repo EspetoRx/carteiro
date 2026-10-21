@@ -18,9 +18,9 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T07:40:25.358Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**152 relatórios**).
+Atualizado em 2026-10-21T07:43:17.505Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**152 relatórios**).
 
-**Etapas aprovadas: 96.7%** (6197/6407) · **Execuções aprovadas: 80.7%** (121/150) · 29 execuções com falha · 0 interrompidas · 2 em andamento.
+**Etapas aprovadas: 96.8%** (6205/6412) · **Execuções aprovadas: 81.3%** (122/150) · 28 execuções com falha · 0 interrompidas · 2 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
@@ -28,7 +28,7 @@ Atualizado em 2026-10-21T07:40:25.358Z. Gerado a partir dos relatórios JSON em 
 | Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | macOS | 39 | 36 | 3 | 0 | 0 | 2019 | 21 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
-| Linux | 35 | 25 | 10 | 0 | 0 | 1664 | 84 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
+| Linux | 35 | 26 | 9 | 0 | 0 | 1672 | 81 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux (WSL) | 35 | 25 | 10 | 0 | 0 | 1635 | 84 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
 | Windows | 43 | 35 | 6 | 0 | 2 | 879 | 21 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->

@@ -6,6 +6,7 @@ export function useTabScrolling(props: TabBarProps) {
   const canScrollLeft = ref(false);
   const canScrollRight = ref(false);
   const scrollStep = 220;
+  let followActiveTab = true;
 
   function updateScrollButtons() {
     const container = scrollContainer.value;
@@ -28,6 +29,7 @@ export function useTabScrolling(props: TabBarProps) {
     const container = scrollContainer.value;
     if (!container) return;
 
+    followActiveTab = false;
     const delta = direction === "left" ? -scrollStep : scrollStep;
     container.scrollBy({ left: delta, behavior: "smooth" });
     requestAnimationFrame(updateScrollButtons);
@@ -35,6 +37,7 @@ export function useTabScrolling(props: TabBarProps) {
 
   function handleWheel(e: WheelEvent) {
     if (scrollContainer.value) {
+      followActiveTab = false;
       scrollContainer.value.scrollLeft += e.deltaY;
       updateScrollButtons();
     }
@@ -86,8 +89,18 @@ export function useTabScrolling(props: TabBarProps) {
   );
 
   watch(
-    [() => props.activeTabId, canScrollLeft, canScrollRight],
-    () => nextTick(scrollActiveTabIntoView),
+    () => props.activeTabId,
+    () => {
+      followActiveTab = true;
+      nextTick(scrollActiveTabIntoView);
+    },
+  );
+  watch(
+    [canScrollLeft, canScrollRight],
+    () => {
+      // Scroll controls change the available width, but must not undo manual scrolling.
+      if (followActiveTab) nextTick(scrollActiveTabIntoView);
+    },
   );
   return {
     scrollContainer,

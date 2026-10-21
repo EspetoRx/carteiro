@@ -28,6 +28,16 @@ Four tests cover:
    duplicates and renames with keyboard shortcuts, closes all tabs, and keeps
    many tabs scrollable. Browser page errors are treated as failures.
 
+Manual scrolling must not be undone when the left/right scroll buttons appear
+or disappear. The scrolling composable brings the active tab into view when
+the selection changes and recalculates for scroll-button layout changes only
+while following that selection, never after manual wheel/button scrolling. The test
+uses real mouse-wheel input in both directions, reaches the far end of the
+100-tab strip while the first tab remains active and offscreen, and then
+checks that selecting the last tab brings it fully into view. These assertions
+are shared across platforms, including native Linux; no wheel checks are
+skipped or replaced by synthetic scroll events.
+
 Example:
 
 ```text

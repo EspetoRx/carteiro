@@ -540,6 +540,14 @@ test("tab bar preserves editing, menus, events, scrolling, dragging and progress
     await page.mouse.wheel(0, 50_000);
     await waitFor(() => area.evaluate(el => el.scrollLeft > 10_000), "mouse wheel reaches tabs beyond the viewport");
     await waitFor(() => bar.getByRole("button", { name: "Scroll tabs left" }).isVisible(), "left scroll control after moving right");
+    await waitFor(() => bar.getByRole("button", { name: "Scroll tabs right" }).count().then(count => count === 0),
+      "right scroll control to hide at the right edge");
+    assert.equal(await tab("scroll-0").evaluate(el => el.classList.contains("active")), true,
+      "manual scrolling must not change the active tab");
+    assert.equal(await tab("scroll-0").evaluate(el => {
+      const area = el.closest(".tabs-scroll-area");
+      return el.getBoundingClientRect().right <= area.getBoundingClientRect().left;
+    }), true, "changing scroll controls must not bring the active tab back into view");
     await tab("scroll-99").click();
     assert.deepEqual(await lastEvent(), ["select", "scroll-99"]);
     assert.equal(await tab("scroll-99").evaluate(el => el.classList.contains("active")), true);
