@@ -16,7 +16,7 @@ export function createMacSettingsAdapter(runtime) {
             exit repeat
           end if
         on error errorText number errorNumber
-          if errorNumber is not -25205 and errorNumber is not -1728 then error errorText number errorNumber
+          if errorNumber is not -25205 and errorNumber is not -1728 and errorNumber is not -1719 then error errorText number errorNumber
         end try
       end repeat
     `;

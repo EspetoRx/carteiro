@@ -21,6 +21,25 @@ export const macTimeouts = Object.freeze({
   startup: 15_000,
 });
 
+export function pointerClickScript(x, y, button = "left") {
+  const [down, up, buttonIndex] = button === "right" ? [3, 4, 1] : [1, 2, 0];
+  return `
+    ObjC.import("CoreGraphics");
+    ObjC.import("Foundation");
+    const point = {x: ${x}, y: ${y}};
+    $.CGEventPost(0, $.CGEventCreateMouseEvent(null, 5, point, 0));
+    $.NSThread.sleepForTimeInterval(0.1);
+    const mouseDown = $.CGEventCreateMouseEvent(null, ${down}, point, ${buttonIndex});
+    const mouseUp = $.CGEventCreateMouseEvent(null, ${up}, point, ${buttonIndex});
+    $.CGEventSetIntegerValueField(mouseDown, $.kCGMouseEventClickState, 1);
+    $.CGEventSetIntegerValueField(mouseUp, $.kCGMouseEventClickState, 1);
+    $.CGEventPost(0, mouseDown);
+    $.NSThread.sleepForTimeInterval(0.05);
+    $.CGEventPost(0, mouseUp);
+    "clicked";
+  `;
+}
+
 export async function activateMacCollections(runtime) {
   await waitForAccessibility(async () => (await runtime.appleScript(`
     set uiElements to entire contents of front window
@@ -148,17 +167,7 @@ export async function createMacDesktop(binary) {
   }
 
   async function clickPointer(x, y, button = "left") {
-    const [down, up, buttonIndex] = button === "right" ? [3, 4, 1] : [1, 2, 0];
-    await jxa(`
-      ObjC.import("CoreGraphics");
-      ObjC.import("Foundation");
-      const point = {x: ${x}, y: ${y}};
-      $.CGEventPost(0, $.CGEventCreateMouseEvent(null, 5, point, 0));
-      $.NSThread.sleepForTimeInterval(0.1);
-      $.CGEventPost(0, $.CGEventCreateMouseEvent(null, ${down}, point, ${buttonIndex}));
-      $.CGEventPost(0, $.CGEventCreateMouseEvent(null, ${up}, point, ${buttonIndex}));
-      "clicked";
-    `);
+    await jxa(pointerClickScript(x, y, button));
   }
 
   async function pressKey(keyCode) {

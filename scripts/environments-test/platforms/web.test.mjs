@@ -14,6 +14,15 @@ test("Environment AppHeader and shortcuts exercise variables, CRUD, conflicts, e
   }
 });
 
+test("Environment imports and name conflicts succeed when every eligible action uses its keyboard shortcut", async () => {
+  const runtime = await createWeb();
+  try {
+    await exerciseEnvironments(createEnvironmentAdapter(runtime), {}, console.log, size => size - 1);
+  } finally {
+    await runtime.dispose();
+  }
+});
+
 test("Environment state protects duplicate variables, preserves script updates and persists deleting the last environment", async () => {
   const runtime = await createWeb();
   try {

@@ -1,6 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activateMacCollections, macTimeouts, waitForAccessibility } from "./macos.mjs";
+import { activateMacCollections, macTimeouts, pointerClickScript, waitForAccessibility } from "./macos.mjs";
+import { runInNewContext } from "node:vm";
+
+test("native pointer clicks carry a single-click count on both events and a nonzero press duration", () => {
+  for (const [button, types, index] of [["left", [5, 1, 2], 0], ["right", [5, 3, 4], 1]]) {
+    const events = [];
+    const pauses = [];
+    let clock = 0;
+    runInNewContext(pointerClickScript(120, 230, button), {
+      ObjC: { import() {} },
+      $: {
+        kCGMouseEventClickState: 1,
+        CGEventCreateMouseEvent: (_source, type, point, button) => ({ type, x: point.x, y: point.y, button }),
+        CGEventSetIntegerValueField: (event, field, value) => { assert.equal(field, 1); event.count = value; },
+        CGEventPost: (_tap, event) => events.push({ ...event, time: clock }),
+        NSThread: { sleepForTimeInterval(seconds) { pauses.push(seconds); clock += seconds; } },
+      },
+    });
+    assert.deepEqual(events.map(event => event.type), types);
+    assert.ok(events.every(event => event.x === 120 && event.y === 230));
+    assert.ok(events.slice(1).every(event => event.button === index && event.count === 1));
+    assert.ok(events[2].time > events[1].time);
+    assert.deepEqual(pauses, [0.1, 0.05]);
+  }
+});
 
 test("macOS accessibility waits use the short UI deadline and preserve explicit overrides", async t => {
   t.mock.timers.enable({ apis: ["Date"] });

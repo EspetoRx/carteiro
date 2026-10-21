@@ -42,7 +42,8 @@ export function createDOMEnvironmentAdapter(runtime) {
     },
     async act(action, route, environment) {
       if (route === "shortcut") {
-        await common.key(bindings[action].replace("mod", process.platform === "darwin" ? "Meta" : "Control").replace("alt", "Alt"));
+        await common.key(bindings[action].replace("mod", process.platform === "darwin" ? "Meta" : "Control")
+          .replace("alt", "Alt").replace("shift", "Shift"));
       } else if (route === "native") await native.menuAction(action, environment?.name);
       else {
         await adapter.header();

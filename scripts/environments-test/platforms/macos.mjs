@@ -22,14 +22,23 @@ export function createMacEnvironmentAdapter(runtime) {
       return result;
     },
     async header() {
-      if (!(await common.read("environment-action-new-environment")).exists) await common.click("environment-menu-trigger");
+      if (!(await adapter.read("environment-action-new-environment")).exists) await common.click("environment-menu-trigger");
       await waitForAccessibility(async () => (await common.read("environment-action-new-environment")).exists, "Environment AppHeader menu");
     },
     async dismiss(method) {
       if (method === "escape") await common.key("Escape");
-      else {
+      else if ((await adapter.read("environment-action-new-environment")).exists) {
+        let target;
+        await waitForAccessibility(async () => {
+          target = await runtime.findAccessibilityElement({
+            roles: ["AXButton", "AXCheckBox"], identifier: "environment-sidebar-trigger",
+          });
+          return target?.enabled && target.width > 0 && target.height > 0;
+        }, "Environment sidebar outside-click target");
+        await runtime.clickPointer(target.x + target.width / 2, target.y + target.height / 2);
+      } else {
         const rect = await runtime.windowRect();
-        await runtime.clickPointer(rect.x + rect.width - 30, rect.y + rect.height - 80);
+        await runtime.clickPointer(rect.x + rect.width - 30, rect.y + 100);
       }
       await waitForAccessibility(async () => !(await common.read("environment-action-new-environment")).exists, "Environment menu dismissed");
     },
@@ -66,7 +75,7 @@ export function createMacEnvironmentAdapter(runtime) {
     },
     async act(action, route, environment) {
       if (route === "shortcut") {
-        const binding = bindings[action].replace("mod", "Meta").replace("alt", "Alt");
+        const binding = bindings[action].replace("mod", "Meta").replace("alt", "Alt").replace("shift", "Shift");
         if (binding.endsWith("Backspace")) {
           await runtime.appleScript("key code 51 using {command down, option down}");
         } else await common.key(binding);
@@ -86,6 +95,8 @@ export function createMacEnvironmentAdapter(runtime) {
       await common.key("Home");
       for (let i = 0; i < index; i++) await common.key("ArrowDown");
       await common.key("Enter");
+      await waitForAccessibility(async () => (await adapter.read("environment-target")).exists,
+        "Environment variable target after selection");
     },
     async variables() {
       if (!(await adapter.snapshot()).activeId) return [];

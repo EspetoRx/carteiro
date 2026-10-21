@@ -30,7 +30,7 @@ export const bindings = {
   "add-variable": "mod+alt+v",
   "next-environment": "mod+alt+]",
   "previous-environment": "mod+alt+[",
-  "import-environment": "mod+alt+i",
+  "import-environment": "mod+alt+shift+m",
   "export-active-environment": "mod+alt+e",
   "delete-active-environment": "mod+alt+Backspace",
 };

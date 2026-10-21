@@ -23,12 +23,33 @@ xvfb-run -a pnpm test:private:environments --target=desktop
 Desktop requires the Tauri/Rust toolchain. Windows/Linux use `tauri-driver`;
 Windows also uses PowerShell UI Automation, scoped to the test process.
 macOS uses System Events with Accessibility and Automation permissions.
-Isolated test builds disable developer tools, matching release behavior and
-preventing Web Inspector from consuming macOS `Cmd+Option+I` (Import Environment).
+Isolated test builds disable developer tools, matching release behavior.
+Import Environment uses `Cmd+Option+Shift+M` on macOS (`Ctrl+Alt+Shift+M`
+on Windows/Linux), not the Web Inspector shortcut `Cmd+Option+I`.
+Both DOM and native adapters translate all modifiers, including Shift.
+The option tests compare every Environment automation binding against the
+application defaults, and a complete browser scenario forces shortcut actions,
+including regular imports and import-name conflicts, rather than relying on
+random route selection to cover this path.
 If reusing a binary with `CARTEIRO_DESKTOP_BINARY`, it must also have developer
 tools disabled; otherwise omit the override to rebuild the isolated test binary.
 Linux native file dialogs require `xdotool` and `xprop` in the same X11 session.
 Do not run desktop GUI workflows concurrently.
+
+macOS outside-click checks use the sidebar's accessibility bounds for the
+AppHeader, not a guessed bottom-of-window point that can be off-screen.
+Native menu dismissal uses a separate point near the right/top of the window
+to avoid clicking inside the native dropdown. The native pointer helper marks
+both mouse-down and mouse-up as a single click and holds the button for 50 ms;
+zero-duration events without a click count could intermittently leave the
+AppHeader open. Closure is still asserted after the real pointer action;
+there is no Escape fallback and no increased wait timeout.
+The initial AppHeader visibility read also retries known stale AX references,
+including invalid indexes while WebKit rebuilds the variable rows after import.
+Control lookup skips invalid-index descendants just as it already skips removed
+descendants, so an unrelated stale variable row cannot block a later menu button.
+After changing the variable's target environment, the adapter waits for the
+target control to reappear before checking its selected value.
 
 ## Private and regression count options
 
