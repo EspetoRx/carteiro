@@ -146,8 +146,9 @@ export async function runReportedTests(options, {
   stderr = process.stderr,
   signals = process,
   platform = process.platform,
+  osReleaseText,
 } = {}) {
-  const identity = systemIdentity({ platform });
+  const identity = systemIdentity({ platform, osReleaseText });
   const systemVersionSegment = identity.distribution
     ? pathSegment(`${identity.distribution.name}-${identity.systemVersion}`)
     : pathSegment(identity.systemVersion);

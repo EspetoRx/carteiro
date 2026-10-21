@@ -18,16 +18,16 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T20:57:49.721Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**158 relatórios**).
+Atualizado em 2026-10-21T22:26:37.519Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**158 relatórios**).
 
-**Etapas aprovadas: 98.9%** (4906/4962) · **Execuções aprovadas: 93.0%** (147/158) · 11 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (4658/4658) · **Execuções aprovadas: 100.0%** (158/158) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
 
 | Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| macOS | 40 | 29 | 11 | 0 | 0 | 1349 | 56 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
+| macOS | 40 | 40 | 0 | 0 | 0 | 1101 | 0 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux | 38 | 38 | 0 | 0 | 0 | 1045 | 0 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux (WSL) | 36 | 36 | 0 | 0 | 0 | 834 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
 | Windows | 44 | 44 | 0 | 0 | 0 | 1678 | 0 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |

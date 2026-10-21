@@ -5,9 +5,6 @@ const labels = {
   fileMenu: ["Requests", "Requisições", "Solicitudes", "Requêtes", "リクエスト", "请求"],
   newRequest: ["New Request", "Nova Requisição", "Nueva solicitud", "Nouvelle requête", "新規リクエスト", "新建请求"],
   requestDialog: ["New request", "Nova requisição", "Nueva solicitud", "Nouvelle requête", "新規リクエスト", "新建请求"],
-  renameTab: ["Rename tab", "Renomear aba", "Renombrar pestaña", "Renommer l’onglet", "タブの名前を変更", "重命名标签页"],
-  duplicateTab: ["Duplicate tab", "Duplicar aba", "Duplicar pestaña", "Dupliquer l’onglet", "タブを複製", "复制标签页"],
-  closeAllTabs: ["Close all tabs", "Fechar todas as abas", "Cerrar todas las pestañas", "Fermer tous les onglets", "すべてのタブを閉じる", "关闭所有标签页"],
 };
 
 export async function exerciseMacDesktopTabBar(runtime, log) {
@@ -84,6 +81,19 @@ export async function exerciseMacDesktopTabBar(runtime, log) {
       : "";
   }
 
+  async function waitForStableBounds(name, roles, description) {
+    let previous = "";
+    let stableSamples = 0;
+    let bounds = "";
+    await waitForAccessibility(async () => {
+      bounds = await findNamedElement(name, roles);
+      stableSamples = bounds && bounds === previous ? stableSamples + 1 : 0;
+      previous = bounds;
+      return stableSamples >= 2;
+    }, description);
+    return bounds;
+  }
+
   async function clickNamedElement(name, roles) {
     assert.ok(
       await clickAccessibilityElement({ names: [name], roles }),
@@ -96,6 +106,15 @@ export async function exerciseMacDesktopTabBar(runtime, log) {
       await clickAccessibilityElement({ names, roles, contains }),
       `Desktop control not found or disabled: ${names.join(" / ")}`,
     );
+  }
+
+  async function clickContextAction(identifier, description) {
+    const query = { identifier, roles: ["AXButton"] };
+    await waitForAccessibility(
+      () => hasAccessibilityElement(query),
+      `${description} context menu action`,
+    );
+    assert.ok(await clickAccessibilityElement(query), `Desktop action not found or disabled: ${description}`);
   }
 
   async function hasNamedElement(name, roles = ["AXButton", "AXStaticText", "AXHeading"]) {
@@ -212,16 +231,18 @@ export async function exerciseMacDesktopTabBar(runtime, log) {
   assert.equal(await hasNamedElement("New tab", ["AXButton"]), true);
   assert.equal(await hasNamedElement("Export Code / cURL", ["AXButton"]), true);
 
+  await runtime.setWindowRect(rect);
   log("STEP Open the tab context menu and start a rename");
-  const tabBounds = await findNamedElement("Desktop tab request 2", ["AXStaticText", "AXGroup"]);
+  const tabBounds = await waitForStableBounds(
+    "Desktop tab request 2",
+    ["AXStaticText", "AXGroup"],
+    "desktop tab position to settle after resizing",
+  );
   assert.ok(tabBounds, "Request tab title should be accessible");
   const [tabX, tabY, tabWidth, tabHeight] = tabBounds.split(",").map(Number);
+  await appleScript("set frontmost to true");
   await clickPointer(tabX + tabWidth / 2, tabY + tabHeight / 2, "right");
-  await waitForAccessibility(
-    () => hasNamedElementIn(labels.renameTab, ["AXButton", "AXMenuItem"], true),
-    "Rename tab context menu item",
-  );
-  await clickNamedElementIn(labels.renameTab, ["AXButton", "AXMenuItem"], true);
+  await clickContextAction("tab-context-rename", "Rename tab");
   await waitForAccessibility(
     () => hasNamedElement("Desktop tab request 2", ["AXTextField"]),
     "tab rename field",
@@ -238,21 +259,23 @@ export async function exerciseMacDesktopTabBar(runtime, log) {
   const renamedBounds = await findNamedElement("Desktop tab renamed", ["AXStaticText", "AXGroup"]);
   assert.ok(renamedBounds, "Renamed tab should be available for context-menu testing");
   const [renamedX, renamedY, renamedWidth, renamedHeight] = renamedBounds.split(",").map(Number);
+  await appleScript("set frontmost to true");
   await clickPointer(renamedX + renamedWidth / 2, renamedY + renamedHeight / 2, "right");
   await waitForAccessibility(
-    () => hasNamedElementIn(labels.closeAllTabs, ["AXButton", "AXMenuItem"], true),
+    () => hasAccessibilityElement({ identifier: "tab-context-close", roles: ["AXButton"] }),
     "tab context menu",
   );
   await pressEscape();
   await waitForAccessibility(
-    async () => !(await hasNamedElementIn(labels.closeAllTabs, ["AXButton", "AXMenuItem"], true)),
+    async () => !(await hasAccessibilityElement({ identifier: "tab-context-close", roles: ["AXButton"] })),
     "context menu to close",
   );
 
   const finalTabBounds = await findNamedElement("Desktop tab renamed", ["AXStaticText", "AXGroup"]);
   const [finalX, finalY, finalWidth, finalHeight] = finalTabBounds.split(",").map(Number);
+  await appleScript("set frontmost to true");
   await clickPointer(finalX + finalWidth / 2, finalY + finalHeight / 2, "right");
-  await clickNamedElementIn(labels.closeAllTabs, ["AXButton", "AXMenuItem"], true);
+  await clickContextAction("tab-context-close-all", "Close all tabs");
   await waitForAccessibility(
     async () => !(await hasNamedElement("New tab", ["AXButton"])),
     "all desktop tabs to close",

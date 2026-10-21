@@ -69,6 +69,7 @@ const {
     @contextmenu.prevent="closeContextMenu"
   >
     <button
+      id="tab-context-rename"
       v-if="
         currentContextTab &&
         !currentContextTab.isSettings &&
@@ -251,6 +252,7 @@ const {
 
     <button
       v-if="tabCount"
+      id="tab-context-close-all"
       class="context-menu-item"
       @click="handleCloseAllTabs"
     >
