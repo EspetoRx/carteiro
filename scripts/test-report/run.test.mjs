@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { pathSegment, reportOptions, root, runReportedTests, systemIdentity } from "./run.mjs";
+import { collectReports } from "./readme.mjs";
 
 const base = ["test:private:fixture", "--", "--eval", "console.log('step one'); console.error('step two');"];
 const silent = { write() {} };
@@ -194,6 +195,13 @@ test("concurrent writes to the same report identity fail explicitly without corr
   });
   try {
     await started;
+    const [report] = await collectReports(directory);
+    assert.equal(report.status, "running");
+    assert.deepEqual(report.passedSteps, []);
+    assert.deepEqual(report.failures, []);
+    const persisted = JSON.parse(await readFile((await files(directory)).find(file => file.endsWith(".json")), "utf8"));
+    assert.deepEqual(persisted.passedSteps, []);
+    assert.deepEqual(persisted.failures, []);
     await assert.rejects(runReportedTests(options, settings(directory)), /Another run may be active/);
   } finally {
     signals.emit("SIGTERM");

@@ -144,7 +144,7 @@ test("summary keeps different systems, targets and scenarios distinct and resolv
   assert.match(rows[2], /\| web \| settings \| failed \|/);
 });
 
-test("collectReports reads nested JSON reports and rejects malformed report metadata", async () => {
+test("collectReports reads nested JSON reports", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-readme-test-"));
   try {
     const nested = path.join(directory, "win32", "suite");
@@ -158,6 +158,73 @@ test("collectReports reads nested JSON reports and rejects malformed report meta
     assert.equal(reports.length, 1);
     assert.equal(reports[0].platform, "win32");
     assert.match(reports[0].reportFile, /rodada-001\.json/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("dashboard accepts legacy running reports without step arrays on every OS", async () => {
+  const workspace = await mkdtemp(path.join(os.tmpdir(), "carteiro-running-reports-"));
+  try {
+    const directory = path.join(workspace, "tests");
+    await mkdir(directory);
+    for (const platform of ["darwin", "linux", "linux-wsl", "win32"]) {
+      await writeFile(path.join(directory, `${platform}.json`), JSON.stringify({
+        suite: "test:private:all", platform, status: "running",
+      }));
+    }
+    await writeFile(path.join(directory, "partial.json"), JSON.stringify({
+      suite: "test:private:sample", platform: "win32", status: "running",
+      passedSteps: ["PASS recorded"],
+    }));
+    const reports = await collectReports(directory);
+    assert.equal(reports.length, 5);
+    for (const report of reports) {
+      assert.deepEqual(report.passedSteps, report.suite === "test:private:sample" ? ["PASS recorded"] : []);
+      assert.deepEqual(report.failures, []);
+    }
+    await updateTestDashboard({ workspace, generatedAt: "now" });
+    const dashboard = await readFile(path.join(workspace, "README.md"), "utf8");
+    assert.match(dashboard, /5 relatórios/);
+    assert.match(dashboard, /5 em andamento/);
+    assert.match(dashboard, /\| Windows \| 2 \| 0 \| 0 \| 0 \| 2 \| 1 \| 0 \|/);
+    assert.match(await readFile(path.join(workspace, "docs/markdown/testing/coverage/windows/summary.md"), "utf8"),
+      /running/);
+    const original = JSON.parse(await readFile(path.join(directory, "win32.json"), "utf8"));
+    assert.equal(Object.hasOwn(original, "passedSteps"), false);
+    assert.equal(Object.hasOwn(original, "failures"), false);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test("collectReports still rejects missing completed steps and malformed metadata or steps", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-invalid-reports-"));
+  try {
+    const valid = { suite: "test:private:sample", platform: "win32", status: "passed", passedSteps: [], failures: [] };
+    const file = path.join(directory, "rodada-001.json");
+    for (const status of ["passed", "failed", "interrupted"]) {
+      for (const field of ["passedSteps", "failures"]) {
+        const report = { ...valid, status };
+        delete report[field];
+        await writeFile(file, JSON.stringify(report));
+        await assert.rejects(collectReports(directory), /Relatório de teste inválido/);
+      }
+    }
+    for (const status of ["running", "passed"]) {
+      for (const field of ["passedSteps", "failures"]) {
+        for (const value of [null, "invalid", {}]) {
+          await writeFile(file, JSON.stringify({ ...valid, status, [field]: value }));
+          await assert.rejects(collectReports(directory), /Relatório de teste inválido/);
+        }
+        await writeFile(file, JSON.stringify({ ...valid, status, [field]: [42] }));
+        await assert.rejects(collectReports(directory), /Etapa inválida/);
+      }
+    }
+    for (const invalid of [{ suite: 42 }, { platform: "../win32" }, { status: "unknown" }]) {
+      await writeFile(file, JSON.stringify({ ...valid, ...invalid }));
+      await assert.rejects(collectReports(directory), /Relatório de teste inválido/);
+    }
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

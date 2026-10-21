@@ -56,6 +56,10 @@ export async function collectReports(directory = reportsPath) {
           throw new Error(`Não foi possível ler o relatório JSON ${file}.`, { cause });
         }
         if (!report || typeof report !== "object" || !("suite" in report || "platform" in report)) continue;
+        if (report.status === "running") {
+          if (!Object.hasOwn(report, "passedSteps")) report.passedSteps = [];
+          if (!Object.hasOwn(report, "failures")) report.failures = [];
+        }
         if (typeof report.suite !== "string" || typeof report.platform !== "string"
           || !/^[A-Za-z0-9_-]+$/u.test(report.platform)
           || !["passed", "failed", "interrupted", "running"].includes(report.status)

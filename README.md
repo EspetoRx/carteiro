@@ -18,19 +18,19 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T04:45:25.925Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**144 relatórios**).
+Atualizado em 2026-10-21T07:40:25.358Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**152 relatórios**).
 
-**Etapas aprovadas: 96.1%** (6847/7125) · **Execuções aprovadas: 77.8%** (112/144) · 32 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 96.7%** (6197/6407) · **Execuções aprovadas: 80.7%** (121/150) · 29 execuções com falha · 0 interrompidas · 2 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
 
 | Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| macOS | 39 | 36 | 3 | 0 | 0 | 1898 | 48 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
-| Linux | 35 | 25 | 10 | 0 | 0 | 1661 | 82 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
+| macOS | 39 | 36 | 3 | 0 | 0 | 2019 | 21 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
+| Linux | 35 | 25 | 10 | 0 | 0 | 1664 | 84 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux (WSL) | 35 | 25 | 10 | 0 | 0 | 1635 | 84 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
-| Windows | 35 | 26 | 9 | 0 | 0 | 1653 | 64 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
+| Windows | 43 | 35 | 6 | 0 | 2 | 879 | 21 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->
 
 ## Novidades da versão 1.4.0

@@ -155,7 +155,8 @@ export async function runReportedTests(options, {
         osRelease: os.release(), architecture: process.arch,
         node: process.version, hostname: os.hostname(), ci: Boolean(process.env.CI),
         command: [process.execPath, ...options.command], startedAt: new Date().toISOString(),
-        status: "running", log: path.basename(logPath), summary: path.basename(summaryPath),
+        status: "running", passedSteps: [], failures: [],
+        log: path.basename(logPath), summary: path.basename(summaryPath),
       };
       const file = openSync(logPath, "w");
       let child;

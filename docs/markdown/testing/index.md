@@ -130,6 +130,11 @@ includes version, suite/scenario, tags, target, OS/release, architecture,
 hostname, Node version, CI flag, command/arguments, round, start/end timestamps,
 duration, status, exit code and interruption signal. It is written as `running`
 before the test starts and finalized as `passed`, `failed` or `interrupted`.
+New running reports include empty `passedSteps` and `failures` arrays from the
+start; the final report fills them with the recorded results. The dashboard
+also accepts older `running` reports without those fields, treating missing
+arrays as empty without changing the stored report or marking it as passed.
+Completed reports still require both arrays, and malformed fields remain errors.
 Browser, Tauri and build output from subprocesses is captured too. These are
 execution logs, not screenshots or recordings of every GUI gesture.
 
