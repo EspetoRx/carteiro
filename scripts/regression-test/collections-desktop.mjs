@@ -56,7 +56,7 @@ async function traceStep(log, description, action) {
   return result;
 }
 
-function createWebDriverControls(runtime, log) {
+export function createWebDriverControls(runtime, log) {
   const { command } = runtime;
 
   async function execute(fn, args = []) {
@@ -90,11 +90,22 @@ function createWebDriverControls(runtime, log) {
     await traceStep(log, `Click "${text}"`, async () => {
       const found = await execute((query, exactText) => {
         const nodes = [...document.querySelectorAll(query)];
-        return nodes.findIndex(node => node.textContent.trim() === exactText
+        return nodes.find(node => node.textContent.trim() === exactText
           || [...node.querySelectorAll("span")].some(span => span.textContent.trim() === exactText));
       }, [selector, text]);
-      assert.ok(found >= 0, `Desktop text not found: ${text}`);
-      await clickElement((await elements(selector))[found]);
+      assert.ok(found, `Desktop text not found: ${text}`);
+      await waitFor(() => execute(node => {
+        if (!node.getClientRects().length || node.disabled) return false;
+        // WebKitGTK's implicit scroll can leave nested targets behind the status bar.
+        node.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+        const rect = node.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        return x >= 0 && y >= 0 && x < innerWidth && y < innerHeight &&
+          (hit === node || node.contains(hit));
+      }, [found]), `desktop text "${text}" to be interactable`);
+      await clickElement(found);
     });
   }
 

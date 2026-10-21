@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T04:25:28.217Z. Foram considerados **35 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T04:32:57.998Z. Foram considerados **35 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 95.3%** (1661/1743) · **Execuções aprovadas: 71.4%** (25/35) · 10 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 95.2%** (1664/1748) · **Execuções aprovadas: 71.4%** (25/35) · 10 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -17,8 +17,8 @@ Atualizado em 2026-10-21T04:25:28.217Z. Foram considerados **35 relatórios** de
 | 2026-10-21 01:04:06Z | Ubuntu 26.04 | `test:private:about` | both | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 01:05:58Z | Ubuntu 26.04 | `test:private:about:unit` | unit | all | passed | 41 | 0 | `rodada-001.json` |
 | 2026-10-21 01:04:06Z | Ubuntu 26.04 | `test:private:all` | both | all | failed | 840 | 50 | `rodada-001.json` |
-| 2026-10-21 03:47:11Z | Ubuntu 26.04 | `test:private:application` | unit | all | passed | 13 | 0 | `rodada-001.json` |
-| 2026-10-21 01:23:20Z | Ubuntu 26.04 | `test:private:collections` | desktop | all | failed | 1 | 1 | `rodada-001.json` |
+| 2026-10-21 03:59:36Z | Ubuntu 26.04 | `test:private:application` | unit | all | failed | 12 | 3 | `rodada-001.json` |
+| 2026-10-21 04:31:09Z | Ubuntu 26.04 | `test:private:collections` | desktop | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 01:24:21Z | Ubuntu 26.04 | `test:private:collections:drag-drop` | both | all | passed | 6 | 0 | `rodada-001.json` |
 | 2026-10-21 01:14:52Z | Ubuntu 26.04 | `test:private:documentation` | both | all | passed | 37 | 0 | `rodada-001.json` |
 | 2026-10-21 01:16:08Z | Ubuntu 26.04 | `test:private:documentation:unit` | unit | all | failed | 19 | 4 | `rodada-001.json` |
@@ -28,8 +28,8 @@ Atualizado em 2026-10-21T04:25:28.217Z. Foram considerados **35 relatórios** de
 | 2026-10-21 01:23:04Z | Ubuntu 26.04 | `test:private:flows` | unit | all | passed | 1 | 0 | `rodada-001.json` |
 | 2026-10-21 01:23:08Z | Ubuntu 26.04 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 01:23:00Z | Ubuntu 26.04 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
-| 2026-10-21 01:23:19Z | Ubuntu 26.04 | `test:private:regression-plan` | unit | all | passed | 14 | 0 | `rodada-001.json` |
-| 2026-10-21 03:48:34Z | Ubuntu 26.04 | `test:private:reports` | unit | all | passed | 27 | 0 | `rodada-001.json` |
+| 2026-10-21 04:23:12Z | Ubuntu 26.04 | `test:private:regression-plan` | unit | all | passed | 17 | 0 | `rodada-001.json` |
+| 2026-10-21 04:32:55Z | Ubuntu 26.04 | `test:private:reports` | unit | all | passed | 27 | 0 | `rodada-001.json` |
 | 2026-10-21 01:22:45Z | Ubuntu 26.04 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-21 01:25:24Z | Ubuntu 26.04 | `test:private:responsive` | both | all | failed | 0 | 0 | `rodada-001.json` |
 | 2026-10-21 01:19:05Z | Ubuntu 26.04 | `test:private:settings` | both | all | passed | 82 | 0 | `rodada-001.json` |

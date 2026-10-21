@@ -180,179 +180,181 @@ useContextMenuDismissal({
     </button>
   </div>
 
-  <div
-    v-if="contextMenu"
-    class="collection-context-menu"
-    :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
-    @click.stop
-    @contextmenu.prevent="closeContextMenu"
-  >
-    <button class="context-menu-item danger" @click="handleDelete">
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true"
-          ><PhTrash :size="14"></PhTrash
-        ></span>
-        <span>Delete request</span>
-      </span>
-    </button>
-
-    <button
-      class="context-menu-item"
-      @click="
-        emit('copy-request', request);
-        closeContextMenu();
-      "
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true"
-          ><PhCopy :size="14"></PhCopy
-        ></span>
-        <span>Copy request</span>
-      </span>
-    </button>
-
-    <button
-      v-if="canPasteRequest"
-      class="context-menu-item"
-      @click="
-        emit('paste-request', parentId ?? null);
-        closeContextMenu();
-      "
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true"
-          ><PhClipboard :size="14"></PhClipboard
-        ></span>
-        <span>Paste request</span>
-      </span>
-    </button>
-
-    <div v-if="siblingRequests.length > 0" class="context-menu-subsection">
-      <button
-        class="context-menu-item"
-        @click="showMoveToMenu = !showMoveToMenu"
-      >
-        <span class="context-menu-label">
-          <span class="context-menu-icon" aria-hidden="true"
-            ><PhCaretUpDown :size="14"></PhCaretUpDown
-          ></span>
-          <span>Move to...</span>
-        </span>
-      </button>
-
-      <div v-if="showMoveToMenu" class="context-menu-submenu">
-        <button
-          class="context-menu-item"
-          @click="showBeforeMenu = !showBeforeMenu"
-        >
-          <span class="context-menu-label">
-            <span class="context-menu-icon" aria-hidden="true"
-              ><PhArrowElbowRightUp></PhArrowElbowRightUp
-            ></span>
-            <span>Before</span>
-          </span>
-        </button>
-        <div v-if="showBeforeMenu" class="context-menu-submenu">
-          <button
-            v-for="sibling in siblingRequests"
-            :key="sibling.id"
-            class="context-menu-item submenu-item"
-            :aria-label="sibling.name"
-            @click="handleReorder(sibling.id, 'before')"
-          >
-            <span class="context-menu-label">
-              <span
-                class="method-badge small"
-                :class="sibling.method.toLowerCase()"
-                >{{ sibling.method }}</span
-              >
-              <span>{{ sibling.name }}</span>
-            </span>
-          </button>
-        </div>
-
-        <button
-          class="context-menu-item"
-          @click="showAfterMenu = !showAfterMenu"
-        >
-          <span class="context-menu-label">
-            <span class="context-menu-icon" aria-hidden="true"
-              ><PhArrowElbowRightDown></PhArrowElbowRightDown
-            ></span>
-            <span>After</span>
-          </span>
-        </button>
-        <div v-if="showAfterMenu" class="context-menu-submenu">
-          <button
-            v-for="sibling in siblingRequests"
-            :key="sibling.id"
-            class="context-menu-item submenu-item"
-            :aria-label="sibling.name"
-            @click="handleReorder(sibling.id, 'after')"
-          >
-            <span class="context-menu-label">
-              <span
-                class="method-badge small"
-                :class="sibling.method.toLowerCase()"
-                >{{ sibling.method }}</span
-              >
-              <span>{{ sibling.name }}</span>
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
-
+  <Teleport to="body">
     <div
-      v-if="
-        workspace &&
-        (hasFolderTargets || request.folderId !== null)
-      "
-      class="context-menu-subsection"
+      v-if="contextMenu"
+      class="collection-context-menu"
+      :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
+      @click.stop
+      @contextmenu.prevent="closeContextMenu"
     >
-      <button
-        class="context-menu-item"
-        @click="showMoveToFolderMenu = !showMoveToFolderMenu"
-      >
+      <button class="context-menu-item danger" @click="handleDelete">
         <span class="context-menu-label">
           <span class="context-menu-icon" aria-hidden="true"
-            ><PhFolder :size="14"></PhFolder
+            ><PhTrash :size="14"></PhTrash
           ></span>
-          <span>Move to folder</span>
+          <span>Delete request</span>
         </span>
       </button>
 
-      <div v-if="showMoveToFolderMenu" class="context-menu-submenu">
+      <button
+        class="context-menu-item"
+        @click="
+          emit('copy-request', request);
+          closeContextMenu();
+        "
+      >
+        <span class="context-menu-label">
+          <span class="context-menu-icon" aria-hidden="true"
+            ><PhCopy :size="14"></PhCopy
+          ></span>
+          <span>Copy request</span>
+        </span>
+      </button>
+
+      <button
+        v-if="canPasteRequest"
+        class="context-menu-item"
+        @click="
+          emit('paste-request', parentId ?? null);
+          closeContextMenu();
+        "
+      >
+        <span class="context-menu-label">
+          <span class="context-menu-icon" aria-hidden="true"
+            ><PhClipboard :size="14"></PhClipboard
+          ></span>
+          <span>Paste request</span>
+        </span>
+      </button>
+
+      <div v-if="siblingRequests.length > 0" class="context-menu-subsection">
         <button
-          v-if="request.folderId !== null"
-          class="context-menu-item submenu-item"
-          @click="handleMoveToFolder(null)"
+          class="context-menu-item"
+          @click="showMoveToMenu = !showMoveToMenu"
         >
           <span class="context-menu-label">
-            <PhArrowBendUpLeft
-              class="context-menu-icon"
-              :size="14"
-              aria-hidden="true"
-            />
-            <span>Root</span>
+            <span class="context-menu-icon" aria-hidden="true"
+              ><PhCaretUpDown :size="14"></PhCaretUpDown
+            ></span>
+            <span>Move to...</span>
           </span>
         </button>
-        <div
-          v-if="workspace"
-          class="folder-target-tree"
-          role="tree"
-          :aria-label="t('collection.folders')"
+
+        <div v-if="showMoveToMenu" class="context-menu-submenu">
+          <button
+            class="context-menu-item"
+            @click="showBeforeMenu = !showBeforeMenu"
+          >
+            <span class="context-menu-label">
+              <span class="context-menu-icon" aria-hidden="true"
+                ><PhArrowElbowRightUp></PhArrowElbowRightUp
+              ></span>
+              <span>Before</span>
+            </span>
+          </button>
+          <div v-if="showBeforeMenu" class="context-menu-submenu">
+            <button
+              v-for="sibling in siblingRequests"
+              :key="sibling.id"
+              class="context-menu-item submenu-item"
+              :aria-label="sibling.name"
+              @click="handleReorder(sibling.id, 'before')"
+            >
+              <span class="context-menu-label">
+                <span
+                  class="method-badge small"
+                  :class="sibling.method.toLowerCase()"
+                  >{{ sibling.method }}</span
+                >
+                <span>{{ sibling.name }}</span>
+              </span>
+            </button>
+          </div>
+
+          <button
+            class="context-menu-item"
+            @click="showAfterMenu = !showAfterMenu"
+          >
+            <span class="context-menu-label">
+              <span class="context-menu-icon" aria-hidden="true"
+                ><PhArrowElbowRightDown></PhArrowElbowRightDown
+              ></span>
+              <span>After</span>
+            </span>
+          </button>
+          <div v-if="showAfterMenu" class="context-menu-submenu">
+            <button
+              v-for="sibling in siblingRequests"
+              :key="sibling.id"
+              class="context-menu-item submenu-item"
+              :aria-label="sibling.name"
+              @click="handleReorder(sibling.id, 'after')"
+            >
+              <span class="context-menu-label">
+                <span
+                  class="method-badge small"
+                  :class="sibling.method.toLowerCase()"
+                  >{{ sibling.method }}</span
+                >
+                <span>{{ sibling.name }}</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-if="
+          workspace &&
+          (hasFolderTargets || request.folderId !== null)
+        "
+        class="context-menu-subsection"
+      >
+        <button
+          class="context-menu-item"
+          @click="showMoveToFolderMenu = !showMoveToFolderMenu"
         >
-          <WorkspaceFolderTarget
-            :folders="workspace.folders"
-            :parent-id="null"
-            :current-folder-id="request.folderId"
-            @select="handleMoveToFolder"
-          />
+          <span class="context-menu-label">
+            <span class="context-menu-icon" aria-hidden="true"
+              ><PhFolder :size="14"></PhFolder
+            ></span>
+            <span>Move to folder</span>
+          </span>
+        </button>
+
+        <div v-if="showMoveToFolderMenu" class="context-menu-submenu">
+          <button
+            v-if="request.folderId !== null"
+            class="context-menu-item submenu-item"
+            @click="handleMoveToFolder(null)"
+          >
+            <span class="context-menu-label">
+              <PhArrowBendUpLeft
+                class="context-menu-icon"
+                :size="14"
+                aria-hidden="true"
+              />
+              <span>Root</span>
+            </span>
+          </button>
+          <div
+            v-if="workspace"
+            class="folder-target-tree"
+            role="tree"
+            :aria-label="t('collection.folders')"
+          >
+            <WorkspaceFolderTarget
+              :folders="workspace.folders"
+              :parent-id="null"
+              :current-folder-id="request.folderId"
+              @select="handleMoveToFolder"
+            />
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </Teleport>
 </template>
 
 <style scoped src="../../styles/workspaces/workspaces-items.css"></style>

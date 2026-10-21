@@ -33,7 +33,7 @@
     "test:private:project": "node scripts/test-report/run.mjs test:private:project -- --test \"scripts/project-test/**/*.test.mjs\"",
     "test:private:flows": "node scripts/test-report/run.mjs test:private:flows -- --test \"scripts/flows-test/**/*.test.mjs\"",
     "test:private:git": "node scripts/test-report/run.mjs test:private:git -- --test scripts/git-test/*.test.mjs",
-    "test:private:regression-plan": "node scripts/test-report/run.mjs test:private:regression-plan -- --test scripts/regression-test/regression-plan.test.mjs scripts/regression-test/platforms/macos/collections.test.mjs",
+    "test:private:regression-plan": "node scripts/test-report/run.mjs test:private:regression-plan -- --test scripts/regression-test/regression-plan.test.mjs scripts/regression-test/collections-desktop.test.mjs scripts/regression-test/platforms/macos/collections.test.mjs",
     "test:private:reports": "node scripts/test-report/run.mjs test:private:reports -- --test scripts/test-report/run.test.mjs scripts/test-report/sequential.test.mjs scripts/test-report/readme.test.mjs",
     "test:reports:readme": "node scripts/test-report/readme.mjs",
     "test:private:collections": "node scripts/test-report/run.mjs test:private:collections -- scripts/regression-test/collections-visual.test.mjs",

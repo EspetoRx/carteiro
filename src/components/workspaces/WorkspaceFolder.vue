@@ -251,73 +251,75 @@ useContextMenuDismissal({
     </div>
   </div>
 
-  <div
-    v-if="contextMenu"
-    class="collection-context-menu"
-    :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
-    @click.stop
-    @contextmenu.prevent="closeContextMenu"
-  >
-    <button
-      class="context-menu-item danger"
-      @click="
-        emit('delete-folder', { folderId: folder.id, name: folder.name });
-        closeContextMenu();
-      "
+  <Teleport to="body">
+    <div
+      v-if="contextMenu"
+      class="collection-context-menu"
+      :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
+      @click.stop
+      @contextmenu.prevent="closeContextMenu"
     >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true"
-          ><PhTrash :size="14"></PhTrash
-        ></span>
-        <span>Delete folder</span>
-      </span>
-    </button>
-    <button
-      class="context-menu-item"
-      id="create-subfolder-action"
-      @click="
-        emit('create-folder', folder.id);
-        closeContextMenu();
-      "
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true"
-          ><PhFolder :size="14"></PhFolder
-        ></span>
-        <span>{{ t("collection.createSubfolder") }}</span>
-      </span>
-    </button>
-    <button
-      class="context-menu-item"
-      id="create-request-context-action"
-      @click="
-        emit('create-request', folder.id);
-        closeContextMenu();
-      "
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true"
-          ><PhLightning :size="14"></PhLightning
-        ></span>
-        <span>{{ t("collection.createRequest") }}</span>
-      </span>
-    </button>
-    <button
-      v-if="canPasteRequest"
-      class="context-menu-item"
-      @click="
-        emit('paste-request', folder.id);
-        closeContextMenu();
-      "
-    >
-      <span class="context-menu-label">
-        <span class="context-menu-icon" aria-hidden="true"
-          ><PhClipboard :size="18"></PhClipboard
-        ></span>
-        <span>Paste request here</span>
-      </span>
-    </button>
-  </div>
+      <button
+        class="context-menu-item danger"
+        @click="
+          emit('delete-folder', { folderId: folder.id, name: folder.name });
+          closeContextMenu();
+        "
+      >
+        <span class="context-menu-label">
+          <span class="context-menu-icon" aria-hidden="true"
+            ><PhTrash :size="14"></PhTrash
+          ></span>
+          <span>Delete folder</span>
+        </span>
+      </button>
+      <button
+        class="context-menu-item"
+        id="create-subfolder-action"
+        @click="
+          emit('create-folder', folder.id);
+          closeContextMenu();
+        "
+      >
+        <span class="context-menu-label">
+          <span class="context-menu-icon" aria-hidden="true"
+            ><PhFolder :size="14"></PhFolder
+          ></span>
+          <span>{{ t("collection.createSubfolder") }}</span>
+        </span>
+      </button>
+      <button
+        class="context-menu-item"
+        id="create-request-context-action"
+        @click="
+          emit('create-request', folder.id);
+          closeContextMenu();
+        "
+      >
+        <span class="context-menu-label">
+          <span class="context-menu-icon" aria-hidden="true"
+            ><PhLightning :size="14"></PhLightning
+          ></span>
+          <span>{{ t("collection.createRequest") }}</span>
+        </span>
+      </button>
+      <button
+        v-if="canPasteRequest"
+        class="context-menu-item"
+        @click="
+          emit('paste-request', folder.id);
+          closeContextMenu();
+        "
+      >
+        <span class="context-menu-label">
+          <span class="context-menu-icon" aria-hidden="true"
+            ><PhClipboard :size="18"></PhClipboard
+          ></span>
+          <span>Paste request here</span>
+        </span>
+      </button>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped src="../../styles/workspaces/workspaces-folder.css"></style>

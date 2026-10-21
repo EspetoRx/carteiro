@@ -118,6 +118,24 @@ Escape and outside left/right clicks. It also collects browser page errors.
 The desktop runner is available as `pnpm test:private:collections`; the Web
 scenario runs at the end of the full regression suite.
 
+#### Collection menus and the status bar (Linux/WebDriver)
+
+Request and folder context menus are teleported to `document.body` so they
+are not trapped in the sidebar's stacking context below the status bar.
+On native Ubuntu/WebKitGTK, the implicit WebDriver scroll could place the
+last nested folder destination behind the status bar, causing
+`element click intercepted`. Collection text clicks now explicitly scroll
+the exact target into view and wait until its center is unobstructed before
+sending a native WebDriver click; they do not bypass hit testing with a
+JavaScript click or skip folder movement.
+
+`collections-desktop.test.mjs`, included in `pnpm test:private:regression-plan`,
+checks exact text selection, scrolling and waiting before native input, and
+missing-target errors. A browser regression places both request and folder
+menu actions directly over the real status bar, verifies hit testing, and
+checks the emitted move/paste payloads. The stacking fix is shared across
+platforms; the separate macOS accessibility adapter remains unchanged.
+
 #### macOS collection context-menu matching
 
 The macOS adapter compares button names/descriptions exactly. In AppleScript,
