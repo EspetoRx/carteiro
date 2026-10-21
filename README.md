@@ -18,9 +18,9 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T01:57:18.111Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**145 relatórios**).
+Atualizado em 2026-10-21T02:03:38.485Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**145 relatórios**).
 
-**Etapas aprovadas: 96.0%** (6849/7135) · **Execuções aprovadas: 74.5%** (108/145) · 37 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 96.0%** (6850/7136) · **Execuções aprovadas: 74.5%** (108/145) · 37 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 
@@ -29,7 +29,7 @@ Atualizado em 2026-10-21T01:57:18.111Z. Gerado a partir dos relatórios JSON em 
 | macOS | 40 | 32 | 8 | 0 | 0 | 1827 | 56 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux | 35 | 25 | 10 | 0 | 0 | 1743 | 82 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux (WSL) | 35 | 25 | 10 | 0 | 0 | 1635 | 84 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
-| Windows | 35 | 26 | 9 | 0 | 0 | 1644 | 64 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
+| Windows | 35 | 26 | 9 | 0 | 0 | 1645 | 64 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->
 
 ## Novidades da versão 1.4.0

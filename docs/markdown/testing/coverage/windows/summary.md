@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T00:51:46.264Z. Foram considerados **35 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T02:03:38.485Z. Foram considerados **35 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 96.3%** (1644/1708) · **Execuções aprovadas: 74.3%** (26/35) · 9 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 96.3%** (1645/1709) · **Execuções aprovadas: 74.3%** (26/35) · 9 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -46,4 +46,4 @@ Atualizado em 2026-10-21T00:51:46.264Z. Foram considerados **35 relatórios** de
 | 2026-10-20 23:55:55Z | 10.0.19045 | `test:regression:requests-menu` | both | requestsMenu | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-20 23:57:03Z | 10.0.19045 | `test:regression:all` | both | all | failed | 114 | 9 | `rodada-001.json` |
 | 2026-10-21 00:31:43Z | 10.0.19045 | `test:private:about` | both | all | passed | 4 | 0 | `rodada-001.json` |
-| 2026-10-21 00:51:36Z | 10.0.19045 | `test:private:reports` | unit | all | passed | 21 | 0 | `rodada-001.json` |
+| 2026-10-21 02:03:34Z | 10.0.19045 | `test:private:reports` | unit | all | passed | 22 | 0 | `rodada-001.json` |
