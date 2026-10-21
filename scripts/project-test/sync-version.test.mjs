@@ -60,6 +60,25 @@ test("changing only package.json synchronizes current versions, preserving histo
   assert.deepEqual(files.map(file => readFileSync(path.join(root, file), "utf8")), before);
 });
 
+test("version synchronization preserves the aligned README support table", (t) => {
+  const root = fixture(t, "2.4.6");
+  const readmePath = path.join(root, "README.md");
+  const alignedTable = [
+    "| Recurso                                                | Desktop                         | Web 1.3.0                                              |",
+    "| ------------------------------------------------------ | ------------------------------- | ------------------------------------------------------ |",
+  ].join("\n");
+  writeFileSync(readmePath, readFileSync(readmePath, "utf8").replace(
+    "| Recurso | Desktop | Web 1.3.0 |",
+    alignedTable,
+  ));
+
+  syncVersion(root);
+
+  const readme = readFileSync(readmePath, "utf8");
+  assert.match(readme, /\| Recurso\s+\| Desktop\s+\| Web 2\.4\.6\s+\|/);
+  assert.match(readme, /^\| ------------------------------------------------------ \| ------------------------------- \| ------------------------------------------------------ \|$/m);
+});
+
 test("prerelease and build versions are preserved and badge hyphens are escaped", (t) => {
   const root = fixture(t, "2.0.0-beta.1+build.42");
   assert.equal(syncVersion(root), "2.0.0-beta.1+build.42");

@@ -50,13 +50,13 @@ export function syncVersion(root = projectRoot) {
   }
   update("README.md", readme => {
     const badge = /Version-[^"]+-blue\?logo=semver&logoColor=white" alt="Versão [^"]+"/;
-    const table = /\| Recurso \| Desktop \| Web [^|]+\|/;
+    const table = /(\| Recurso\s+\| Desktop\s+\| Web )([^|\r\n]+?)(\s*\|)/;
     if (!badge.test(readme) || !table.test(readme)) {
       throw new Error("Cannot find the current version badge or support table in README.md.");
     }
     return readme
       .replace(badge, `Version-${version.replaceAll("-", "--")}-blue?logo=semver&logoColor=white" alt="Versão ${version}"`)
-      .replace(table, `| Recurso | Desktop | Web ${version} |`);
+      .replace(table, (_, prefix, _currentVersion, suffix) => `${prefix}${version}${suffix}`);
   });
   update("RELEASE_NOTES.md", notes => {
     const title = /^# Carteiro [^\r\n]+(?=\r?$)/m;
