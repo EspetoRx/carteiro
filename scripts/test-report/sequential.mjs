@@ -17,6 +17,7 @@ export async function findPassedReport(name, commandLine, {
   directory = path.join(root, "tests"),
   version,
   identity = systemIdentity(),
+  architecture = process.arch,
 } = {}) {
   const options = optionsForCommand(name, commandLine);
   const systemVersionSegment = identity.distribution
@@ -32,6 +33,14 @@ export async function findPassedReport(name, commandLine, {
     if (error.code === "ENOENT") return undefined;
     throw error;
   }
+  if (files.length) {
+    try {
+      await readFile(path.join(reportDirectory, ".running"));
+      return undefined;
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
   if (!files.length) return undefined;
 
   const reports = [];
@@ -46,7 +55,8 @@ export async function findPassedReport(name, commandLine, {
   const rounds = reports[0]?.rounds;
   const identityMatches = reports.every(report =>
     report && report.version === version && report.platform === identity.platform &&
-    report.systemVersion === identity.systemVersion && report.suite === options.suite &&
+    report.systemVersion === identity.systemVersion && report.architecture === architecture &&
+    report.suite === options.suite &&
     report.target === options.target && report.scenario === options.scenario &&
     JSON.stringify(report.tags) === JSON.stringify(options.tags) &&
     report.status === "passed" && report.exitCode === 0 && !report.signal &&
@@ -78,7 +88,8 @@ export function sequentialPlan(scripts, platform = process.platform, scope = "al
   const aggregate = `${prefix}all`;
   const masterRegression = "test:regression:master";
   return Object.keys(scripts)
-    .filter(name => name.startsWith(prefix) && name !== aggregate)
+    .filter(name => name.startsWith(prefix) && name !== aggregate &&
+      !(scope === "private" && name === "test:private:reports"))
     .map(name => {
       const skipReason = name === "test:private:about:desktop-menu" && platform !== "darwin"
         ? "requires macOS"
@@ -100,13 +111,14 @@ export function pnpmInvocation(pnpm, platform = process.platform) {
 }
 
 export const isAggregateCommand = name => name === "test:all" || name.endsWith(":all");
+export const alwaysCachePassedForScope = scope => scope === "private" || scope === "regression";
 
 export async function runSequential(
   plan,
   execute,
   log = console.log,
   wasPreviouslyPassed = async () => false,
-  { force = false } = {},
+  { force = false, alwaysCachePassed = false } = {},
 ) {
   const results = [];
   for (const item of plan) {
@@ -116,7 +128,7 @@ export async function runSequential(
       continue;
     }
     try {
-      if (!force && await wasPreviouslyPassed(item.name)) {
+      if ((!force || alwaysCachePassed) && await wasPreviouslyPassed(item.name)) {
         log(`CACHED ${item.name}: matching report passed for this version and platform`);
         results.push({ name: item.name, status: "cached" });
         continue;
@@ -147,6 +159,27 @@ export async function runSequential(
   return results;
 }
 
+export async function runReportedPlan(plan, {
+  scripts,
+  version,
+  execute,
+  log = console.log,
+  directory = path.join(root, "tests"),
+  identity = systemIdentity(),
+  architecture = process.arch,
+  force = false,
+  alwaysCachePassed = false,
+}) {
+  return runSequential(plan, execute, log, async name => {
+    if (isAggregateCommand(name)) return false;
+    const previous = await findPassedReport(name, scripts[name], {
+      directory, version, identity, architecture,
+    });
+    if (previous) log(`FOUND PASS ${name}: ${previous.rounds} round(s) at ${previous.directory}`);
+    return Boolean(previous);
+  }, { force, alwaysCachePassed });
+}
+
 async function main() {
   let scope = "all";
   let force = false;
@@ -165,28 +198,30 @@ async function main() {
   const manifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   const { scripts, version } = manifest;
   const plan = sequentialPlan(scripts, process.platform, scope);
-  const results = await runSequential(plan, name => new Promise((resolve, reject) => {
-    const invocation = pnpmInvocation(pnpm);
-    const childArgs = [...invocation.args, name];
-    if (force && isAggregateCommand(name)) childArgs.push("--force");
-    const child = spawn(invocation.command, childArgs, { cwd: root, stdio: "inherit" });
-    let interrupted;
-    const listeners = new Map(["SIGINT", "SIGTERM"].map(signal => {
-      const listener = () => { interrupted = signal; child.kill(signal); };
-      process.on(signal, listener);
-      return [signal, listener];
-    }), console.log, async name => {
-      if (isAggregateCommand(name)) return false;
-      const previous = await findPassedReport(name, scripts[name], { version });
-      if (previous) console.log(`FOUND PASS ${name}: ${previous.rounds} round(s) at ${previous.directory}`);
-      return Boolean(previous);
-      }, { force });
-    const cleanup = () => {
-      for (const [signal, listener] of listeners) process.off(signal, listener);
-    };
-    child.once("error", error => { cleanup(); reject(error); });
-    child.once("close", (code, signal) => { cleanup(); resolve({ code, signal: interrupted ?? signal }); });
-  }));
+  const results = await runReportedPlan(plan, {
+    scripts,
+    version,
+    log: console.log,
+    force,
+    alwaysCachePassed: alwaysCachePassedForScope(scope),
+    execute: name => new Promise((resolve, reject) => {
+      const invocation = pnpmInvocation(pnpm);
+      const childArgs = [...invocation.args, name];
+      if (force && isAggregateCommand(name)) childArgs.push("--force");
+      const child = spawn(invocation.command, childArgs, { cwd: root, stdio: "inherit" });
+      let interrupted;
+      const listeners = new Map(["SIGINT", "SIGTERM"].map(signal => {
+        const listener = () => { interrupted = signal; child.kill(signal); };
+        process.on(signal, listener);
+        return [signal, listener];
+      }));
+      const cleanup = () => {
+        for (const [signal, listener] of listeners) process.off(signal, listener);
+      };
+      child.once("error", error => { cleanup(); reject(error); });
+      child.once("close", (code, signal) => { cleanup(); resolve({ code, signal: interrupted ?? signal }); });
+    }),
+  });
   const interrupted = results.find(item => item.status === "interrupted");
   process.exitCode = interrupted ? (interrupted.signal === "SIGINT" ? 130 : 143)
     : results.some(item => item.status === "failed") ? 1 : 0;

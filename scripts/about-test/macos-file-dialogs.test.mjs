@@ -10,7 +10,10 @@ import { createMacSettingsAdapter } from "../settings-test/macos.mjs";
 async function fixture(run) {
   const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-mac-dialogs-"));
   try {
-    const folder = path.join(directory, 'Folder with spaces 日本語 "quoted"');
+    const folderName = process.platform === "win32"
+      ? "Folder with spaces 日本語 quoted"
+      : 'Folder with spaces 日本語 "quoted"';
+    const folder = path.join(directory, folderName);
     await mkdir(folder);
     const file = path.join(folder, "example.cwsk");
     await writeFile(file, "{}");

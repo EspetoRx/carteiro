@@ -18,9 +18,9 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T09:37:23.046Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**154 relatórios**).
+Atualizado em 2026-10-21T11:30:52.599Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**155 relatórios**).
 
-**Etapas aprovadas: 96.0%** (5616/5850) · **Execuções aprovadas: 79.1%** (121/153) · 32 execuções com falha · 0 interrompidas · 1 em andamento.
+**Etapas aprovadas: 96.4%** (5755/5969) · **Execuções aprovadas: 81.9%** (127/155) · 28 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
@@ -30,7 +30,7 @@ Atualizado em 2026-10-21T09:37:23.046Z. Gerado a partir dos relatórios JSON em 
 | macOS | 40 | 29 | 11 | 0 | 0 | 1349 | 56 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux | 35 | 29 | 6 | 0 | 0 | 1724 | 73 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux (WSL) | 35 | 25 | 10 | 0 | 0 | 1635 | 84 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
-| Windows | 44 | 38 | 5 | 0 | 1 | 908 | 21 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
+| Windows | 45 | 44 | 1 | 0 | 0 | 1047 | 1 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->
 
 ## Novidades da versão 1.4.0
@@ -529,6 +529,11 @@ Para validar o sorteio e a sequência de verificações sem abrir a interface:
 ```bash
 pnpm test:private:about:unit
 ```
+
+Os testes simulados dos painéis nativos do macOS também fazem parte dessa suíte.
+No Windows, a pasta temporária usa um nome equivalente sem aspas, pois esse
+caractere não é permitido em nomes de diretório nesse sistema; no macOS e Linux,
+a fixture original com aspas é mantida.
 
 No macOS, o teste aguarda o fim do loading antes de interagir. Referências de
 acessibilidade removidas durante uma leitura (`-1728`) geram aviso e nova tentativa

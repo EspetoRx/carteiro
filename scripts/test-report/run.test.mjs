@@ -110,6 +110,16 @@ test("each round persists steps, stderr, environment and result while retaining 
   assert.match(output.join(""), /step one/);
 }));
 
+test("a successful private aggregate is persisted with passed status", async () => fixture(async directory => {
+  const options = reportOptions(["test:private:all", "--", "--eval", "console.log('PASS all private tests');"]);
+  const [result] = await runReportedTests(options, settings(directory));
+  assert.equal(result.status, "passed");
+  const report = JSON.parse((await readFile((await files(directory)).find(file => file.endsWith(".json")), "utf8")));
+  assert.equal(report.suite, "test:private:all");
+  assert.equal(report.status, "passed");
+  assert.equal(report.exitCode, 0);
+}));
+
 test("logs flush UTF-8 and unterminated output lines and remove terminal control sequences", async () => fixture(async directory => {
   const options = reportOptions(["test:private:fixture", "--", "--eval",
     "process.stdout.write('\\u001b[31mPASS 日本語\\u001b[0m'); process.stderr.write('last diagnostic');"]);

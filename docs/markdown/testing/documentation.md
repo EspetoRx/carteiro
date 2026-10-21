@@ -52,9 +52,11 @@ enabled, nonempty values. Adding a Markdown article under `docs/markdown/`
 therefore also requires a download-catalog entry, except for generated
 execution reports under `docs/markdown/testing/coverage/`. Those reports use
 repeated `summary.md` and `steps.md` names per platform and are not distributed
-downloads. Discovery excludes only that generated directory on every OS;
-a temporary-tree regression verifies that other guides, examples, and
-duplicate distributed filenames remain subject to the catalog checks.
+downloads. Discovery excludes that generated directory and the root-level
+`docs/development.cenv` internal fixture, which is not a public download. A
+temporary-tree regression verifies that other guides, examples, and duplicate
+distributed filenames remain subject to the catalog checks, including the
+public environment example.
 
 ### `documentation-view.test.mjs`
 

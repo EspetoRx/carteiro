@@ -11,7 +11,8 @@ const generatedCoveragePath = path.join("markdown", "testing", "coverage");
 function listFiles(directory, parent = "") {
   return fs.readdirSync(path.join(directory, parent), { withFileTypes: true }).flatMap(entry => {
     const relativePath = path.join(parent, entry.name);
-    if (entry.isDirectory() && relativePath === generatedCoveragePath) return [];
+    if (relativePath === "development.cenv"
+      || (entry.isDirectory() && relativePath === generatedCoveragePath)) return [];
     return entry.isDirectory() ? listFiles(directory, relativePath) : [relativePath];
   });
 }
@@ -86,10 +87,11 @@ test("Example discovery excludes generated coverage reports but retains distribu
       path.join("workspaces", "example.cwsk"),
       path.join("markdown", "other", "coverage", "guide.md"),
     ];
-    const generated = ["linux", "linux-wsl", "macos", "windows"].flatMap(platform =>
+    const excluded = ["linux", "linux-wsl", "macos", "windows"].flatMap(platform =>
       ["summary.md", "steps.md"].map(name => path.join(generatedCoveragePath, platform, name)),
     );
-    for (const file of [...distributed, ...generated]) {
+    excluded.push("development.cenv");
+    for (const file of [...distributed, ...excluded]) {
       fs.mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
       fs.writeFileSync(path.join(directory, file), "");
     }
