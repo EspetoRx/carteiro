@@ -43,14 +43,14 @@ test("report flags preserve runner options and validate tags and rounds", () => 
 test("Linux reports distinguish WSL from native and include distribution name and version", () => {
   const osReleaseText = 'ID=ubuntu\nNAME="Ubuntu"\nVERSION_ID="24.04"\n';
   assert.deepEqual(systemIdentity({
-    platform: "linux", release: "6.8.0-generic", osReleaseText,
+    platform: "linux", release: "6.8.0-generic", wslDistroName: "", osReleaseText,
   }), {
     platform: "linux",
     systemVersion: "24.04",
     distribution: { id: "ubuntu", name: "Ubuntu", version: "24.04" },
   });
   assert.deepEqual(systemIdentity({
-    platform: "linux", release: "5.15.153.1-microsoft-standard-WSL2", osReleaseText,
+    platform: "linux", release: "5.15.153.1-microsoft-standard-WSL2", wslDistroName: "", osReleaseText,
   }), {
     platform: "linux-wsl",
     systemVersion: "24.04",

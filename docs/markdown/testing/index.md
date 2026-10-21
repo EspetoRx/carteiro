@@ -144,8 +144,11 @@ can contain local paths or data printed by the tests. Direct `node scripts/...`
 calls bypass the package report wrapper; use the documented `pnpm` commands
 for persistent reports.
 
-To regenerate the test panel in the root `README.md` from every JSON report
-under `tests/`, run:
+Every `pnpm test:private:*` and `pnpm test:regression:*` command refreshes the
+test panel in the root `README.md` after its report is finalized. Reports
+available locally replace that system's published data; systems without local
+reports retain their previously published totals and coverage files. To
+regenerate the panel manually, run:
 
 ```sh
 pnpm run test:reports:readme

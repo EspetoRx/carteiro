@@ -33,6 +33,26 @@ test("dashboard contains overall percentages and links only to per-OS reports", 
   assert.equal((output.match(/^\| /gmu) ?? []).length, 6);
 });
 
+test("dashboard updates available systems while preserving previous rows for other systems", () => {
+  const previous = renderDashboard([
+    {
+      platform: "win32", suite: "test:private:about", status: "passed",
+      target: "web", scenario: "all", round: 1, startedAt: "2026-10-20T12:00:00.000Z",
+      passedSteps: ["PASS"], failures: [],
+    },
+  ], "previous");
+  const updated = renderDashboard([
+    {
+      platform: "linux-wsl", suite: "test:private:about", status: "failed",
+      target: "web", scenario: "all", round: 1, startedAt: "2026-10-21T12:00:00.000Z",
+      passedSteps: [], failures: ["FAIL"],
+    },
+  ], "current", previous);
+  assert.match(updated, /\| Linux \(WSL\) \| 1 \| 0 \| 1 \| 0 \| 0 \| 0 \| 1 \|/);
+  assert.match(updated, /\| Windows \| 1 \| 1 \| 0 \| 0 \| 0 \| 1 \| 0 \|/);
+  assert.match(updated, /2 relatórios/);
+});
+
 test("per-OS files separate summary and step tables", () => {
   const platform = {
     id: "win32",

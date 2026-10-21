@@ -65,16 +65,21 @@ export async function collectReports(directory = reportsPath) {
   });
 }
 
-function aggregate(reports) {
-  const total = {
-    reports: reports.length,
-    passed: 0,
-    failed: 0,
-    interrupted: 0,
-    running: 0,
-    passedSteps: 0,
-    failedSteps: 0,
-  };
+function dashboardPlatformCounts(readme) {
+  const counts = new Map();
+  for (const line of readme.split(/\r?\n/u)) {
+    const directory = /\[resumos\]\(docs\/markdown\/testing\/coverage\/([^/]+)\/summary\.md\)/u.exec(line)?.[1];
+    if (!directory) continue;
+    const cells = line.split("|").map(cell => cell.trim());
+    const values = cells.slice(2, 9).map(Number);
+    if (values.length !== 7 || values.some(value => !Number.isSafeInteger(value))) continue;
+    const [reports, passed, failed, interrupted, running, passedSteps, failedSteps] = values;
+    counts.set(directory, { reports, passed, failed, interrupted, running, passedSteps, failedSteps });
+  }
+  return counts;
+}
+
+function aggregate(reports, previousCounts = new Map()) {
   const byPlatform = new Map(platforms.map(([id, label, directory]) => [id, { id, label, directory, reports: [] }]));
   for (const report of reports) {
     let platform = byPlatform.get(report.platform);
@@ -88,21 +93,34 @@ function aggregate(reports) {
       byPlatform.set(report.platform, platform);
     }
     platform.reports.push(report);
-    total[report.status]++;
-    total.passedSteps += report.passedSteps.length;
-    total.failedSteps += report.failures.length;
   }
-  return { total, platforms: [...byPlatform.values()] };
+  const grouped = [...byPlatform.values()];
+  const total = { reports: 0, passed: 0, failed: 0, interrupted: 0, running: 0, passedSteps: 0, failedSteps: 0 };
+  for (const platform of grouped) {
+    platform.counts = platform.reports.length
+      ? platform.reports.reduce((counts, report) => {
+        counts.reports++;
+        counts[report.status]++;
+        counts.passedSteps += report.passedSteps.length;
+        counts.failedSteps += report.failures.length;
+        return counts;
+      }, { reports: 0, passed: 0, failed: 0, interrupted: 0, running: 0, passedSteps: 0, failedSteps: 0 })
+      : previousCounts.get(platform.directory)
+        ?? { reports: 0, passed: 0, failed: 0, interrupted: 0, running: 0, passedSteps: 0, failedSteps: 0 };
+    for (const key of Object.keys(total)) total[key] += platform.counts[key];
+  }
+  return { total, platforms: grouped };
 }
 
-export function renderDashboard(reports, generatedAt = new Date().toISOString()) {
-  const { total, platforms: grouped } = aggregate(reports);
+export function renderDashboard(reports, generatedAt = new Date().toISOString(), previousDashboard = "") {
+  const previousCounts = dashboardPlatformCounts(previousDashboard);
+  const { total, platforms: grouped } = aggregate(reports, previousCounts);
   const countedRuns = total.passed + total.failed;
   const countedSteps = total.passedSteps + total.failedSteps;
   const lines = [
     "## Painel de testes automatizados",
     "",
-    `Atualizado em ${generatedAt}. Gerado a partir de **todos os ${total.reports} relatórios JSON** encontrados em \`tests/\`.`,
+    `Atualizado em ${generatedAt}. Gerado a partir dos relatórios JSON em \`tests/\` e dos dados publicados para sistemas sem relatórios locais (**${total.reports} relatórios**).`,
     "",
     `**Etapas aprovadas: ${percentage(total.passedSteps, countedSteps)}** (${total.passedSteps}/${countedSteps}) · **Execuções aprovadas: ${percentage(total.passed, countedRuns)}** (${total.passed}/${countedRuns}) · ${total.failed} execuções com falha · ${total.interrupted} interrompidas · ${total.running} em andamento.`,
     "",
@@ -112,14 +130,9 @@ export function renderDashboard(reports, generatedAt = new Date().toISOString())
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
   ];
   for (const platform of grouped) {
-    const counts = platform.reports.reduce((result, report) => {
-      result[report.status]++;
-      result.passedSteps += report.passedSteps.length;
-      result.failedSteps += report.failures.length;
-      return result;
-    }, { passed: 0, failed: 0, interrupted: 0, running: 0, passedSteps: 0, failedSteps: 0 });
+    const counts = platform.counts;
     const directory = `docs/markdown/testing/coverage/${platform.directory}`;
-    lines.push(`| ${escapeCell(platform.label)} | ${platform.reports.length} | ${counts.passed} | ${counts.failed} | ${counts.interrupted} | ${counts.running} | ${counts.passedSteps} | ${counts.failedSteps} | [resumos](${directory}/summary.md) · [passos](${directory}/steps.md) |`);
+    lines.push(`| ${escapeCell(platform.label)} | ${counts.reports} | ${counts.passed} | ${counts.failed} | ${counts.interrupted} | ${counts.running} | ${counts.passedSteps} | ${counts.failedSteps} | [resumos](${directory}/summary.md) · [passos](${directory}/steps.md) |`);
   }
   return lines.join("\n");
 }
@@ -222,7 +235,8 @@ async function main() {
   const generatedAt = new Date().toISOString();
   const { platforms: grouped } = aggregate(reports);
   await mkdir(coveragePath, { recursive: true });
-  for (const platform of grouped) {
+  const updatedPlatforms = grouped.filter(platform => platform.reports.length);
+  for (const platform of updatedPlatforms) {
     const directory = path.join(coveragePath, platform.directory);
     await mkdir(directory, { recursive: true });
     await Promise.all([
@@ -230,9 +244,9 @@ async function main() {
       writeFile(path.join(directory, "steps.md"), `${renderPlatformSteps(platform, generatedAt)}\n`),
     ]);
   }
-  const updated = replaceDashboard(readme, renderDashboard(reports, generatedAt));
+  const updated = replaceDashboard(readme, renderDashboard(reports, generatedAt, readme));
   await writeFile(readmePath, updated);
-  console.log(`Painel do README e ${grouped.length} conjuntos de resumos/passos atualizados com ${reports.length} execuções.`);
+  console.log(`Painel do README e ${updatedPlatforms.length} conjuntos de resumos/passos atualizados com ${reports.length} execuções.`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

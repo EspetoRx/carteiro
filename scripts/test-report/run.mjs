@@ -236,12 +236,24 @@ export async function runReportedTests(options, {
   return results;
 }
 
+async function updateReadmeDashboard() {
+  const script = path.join(root, "scripts", "test-report", "readme.mjs");
+  const child = spawn(process.execPath, [script], { cwd: root, stdio: "inherit" });
+  return new Promise((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", (code, signal) => resolve({ code, signal }));
+  });
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const results = await runReportedTests(reportOptions(process.argv.slice(2)));
+    const options = reportOptions(process.argv.slice(2));
+    const results = await runReportedTests(options);
+    const dashboard = await updateReadmeDashboard();
     const interrupted = results.find(result => result.signal);
     process.exitCode = interrupted ? (interrupted.signal === "SIGINT" ? 130 : 143)
-      : results.find(result => result.status !== "passed")?.exitCode ?? 0;
+      : results.find(result => result.status !== "passed")?.exitCode
+        ?? (dashboard.signal || dashboard.code !== 0 ? 1 : 0);
   } catch (error) {
     console.error(error);
     process.exitCode = 1;

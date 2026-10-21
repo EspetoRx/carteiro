@@ -2,7 +2,7 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T00:51:46.264Z. Foram considerados **40 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T01:57:18.111Z. Foram considerados **40 relatórios** deste sistema operacional.
 
 **Etapas aprovadas: 97.0%** (1827/1883) · **Execuções aprovadas: 80.0%** (32/40) · 8 execuções com falha · 0 interrompidas · 0 em andamento.
 
