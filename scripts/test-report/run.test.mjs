@@ -209,8 +209,8 @@ test("reports suite creates and refreshes the dashboard after every round's fina
   const options = reportOptions(["test:private:reports", "--", "--eval", "console.log('PASS first');", "--runs=2"]);
   await runReportedTests(options, configuration);
   const firstReadme = await readFile(path.join(workspace, "README.md"), "utf8");
-  assert.match(firstReadme, /2 relatórios/);
-  assert.match(firstReadme, /Execuções aprovadas: 100\.0%\*\* \(2\/2\)/);
+  assert.match(firstReadme, /1 relatórios/);
+  assert.match(firstReadme, /Execuções aprovadas: 100\.0%\*\* \(1\/1\)/);
   assert.match(await readFile(path.join(coverage, "steps.md"), "utf8"), /PASS first/);
   assert.doesNotMatch(await readFile(path.join(coverage, "summary.md"), "utf8"), /running/);
 

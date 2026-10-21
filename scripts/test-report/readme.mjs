@@ -17,6 +17,22 @@ const escapeCell = value => String(value ?? "—").replaceAll("&", "&amp;").repl
   .replaceAll(">", "&gt;").replaceAll("|", "\\|").replace(/\r?\n/gu, "<br>");
 const percentage = (value, total) => total ? `${(value / total * 100).toFixed(1)}%` : "—";
 
+function latestReports(reports) {
+  const latest = new Map();
+  const ordered = [...reports].sort((a, b) =>
+    String(a.startedAt ?? "").localeCompare(String(b.startedAt ?? ""))
+    || (a.round ?? 1) - (b.round ?? 1)
+    || String(a.reportFile ?? "").localeCompare(String(b.reportFile ?? "")));
+  for (const report of ordered) {
+    const key = JSON.stringify([report.platform, report.suite, report.target ?? "both", report.scenario ?? "all"]);
+    latest.set(key, report);
+  }
+  return [...latest.values()].sort((a, b) =>
+    a.suite.localeCompare(b.suite)
+    || String(a.target ?? "both").localeCompare(String(b.target ?? "both"))
+    || String(a.scenario ?? "all").localeCompare(String(b.scenario ?? "all")));
+}
+
 export async function collectReports(directory = reportsPath) {
   const reports = [];
   async function visit(current) {
@@ -79,7 +95,7 @@ function dashboardPlatformCounts(readme) {
 
 function aggregate(reports, previousCounts = new Map()) {
   const byPlatform = new Map(platforms.map(([id, label, directory]) => [id, { id, label, directory, reports: [] }]));
-  for (const report of reports) {
+  for (const report of latestReports(reports)) {
     let platform = byPlatform.get(report.platform);
     if (!platform) {
       platform = {
@@ -123,6 +139,7 @@ export function renderDashboard(reports, generatedAt = new Date().toISOString(),
     `**Etapas aprovadas: ${percentage(total.passedSteps, countedSteps)}** (${total.passedSteps}/${countedSteps}) · **Execuções aprovadas: ${percentage(total.passed, countedRuns)}** (${total.passed}/${countedRuns}) · ${total.failed} execuções com falha · ${total.interrupted} interrompidas · ${total.running} em andamento.`,
     "",
     "> A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).",
+    "> Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.",
     "",
     "| Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
@@ -166,9 +183,11 @@ function platformHeader(platform, generatedAt) {
 }
 
 export function renderPlatformSummary(platform, generatedAt = new Date().toISOString()) {
-  const { reports } = platform;
+  const reports = latestReports(platform.reports);
   const lines = [
-    ...platformHeader(platform, generatedAt),
+    ...platformHeader({ ...platform, reports }, generatedAt),
+    "",
+    "> Uma linha por suíte/alvo/cenário, com o resultado mais recente. Novas rodadas, tags ou versões substituem o resultado anterior.",
     "",
     "## Resumos das execuções",
     "",
@@ -189,9 +208,11 @@ export function renderPlatformSummary(platform, generatedAt = new Date().toISOSt
 }
 
 export function renderPlatformSteps(platform, generatedAt = new Date().toISOString()) {
-  const { reports } = platform;
+  const reports = latestReports(platform.reports);
   const lines = [
-    ...platformHeader(platform, generatedAt),
+    ...platformHeader({ ...platform, reports }, generatedAt),
+    "",
+    "> Passos do resultado mais recente de cada suíte/alvo/cenário. O histórico original permanece nos arquivos em `tests/`.",
     "",
     "## Execução dos passos",
     "",

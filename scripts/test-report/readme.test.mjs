@@ -79,6 +79,71 @@ test("per-OS report handles an OS without recorded runs", () => {
   assert.match(renderPlatformSteps(platform, "2026-10-20"), /Nenhuma etapa registrada/);
 });
 
+test("latest test state replaces its row, steps and counts across rounds, tags and versions", () => {
+  const original = {
+    platform: "darwin", suite: "test:private:about", target: "web", scenario: "all",
+    version: "1.3.0", systemVersion: "24.0", tags: ["old"], round: 1,
+    startedAt: "2026-10-20T12:00:00.000Z", status: "failed",
+    passedSteps: [], failures: ["Error: obsolete"], reportFile: "tests/old/rodada-001.json",
+  };
+  const another = {
+    ...original, suite: "test:private:workspaces", status: "passed",
+    passedSteps: ["PASS workspaces"], failures: [],
+  };
+  for (const status of ["passed", "failed", "interrupted", "running"]) {
+    const latest = {
+      ...original, version: "1.4.0", systemVersion: "25.6", tags: ["new"], round: 2,
+      startedAt: "2026-10-21T12:00:00.000Z", status,
+      passedSteps: ["PASS current"], failures: [], reportFile: "tests/new/rodada-002.json",
+    };
+    const reports = [latest, another, original];
+    const platform = { label: "macOS", reports };
+    const summary = renderPlatformSummary(platform, "now");
+    const rows = summary.split("\n").filter(line => line.startsWith("| 2026"));
+    assert.equal(rows.length, 2);
+    assert.match(rows[0], new RegExp(`25\\.6.*test:private:about.*\\| ${status} \\|`));
+    assert.match(rows[0], /rodada-002\.json/);
+    assert.match(rows[1], /test:private:workspaces/);
+    assert.match(summary, /2 relatórios/);
+    const steps = renderPlatformSteps(platform, "now");
+    assert.match(steps, /PASS current/);
+    assert.doesNotMatch(steps, /obsolete/);
+    const dashboard = renderDashboard(reports, "now");
+    const counts = { passed: "2 \\| 0 \\| 0 \\| 0", failed: "1 \\| 1 \\| 0 \\| 0",
+      interrupted: "1 \\| 0 \\| 1 \\| 0", running: "1 \\| 0 \\| 0 \\| 1" };
+    assert.match(dashboard, new RegExp(`\\| macOS \\| 2 \\| ${counts[status]} \\| 2 \\| 0 \\|`));
+    assert.equal(renderPlatformSummary({ ...platform, reports: [...reports].reverse() }, "now"), summary);
+  }
+});
+
+test("summary keeps different systems, targets and scenarios distinct and resolves timestamp ties", () => {
+  const base = {
+    platform: "darwin", suite: "test:private:about", target: "web", scenario: "all",
+    round: 1, startedAt: "2026-10-20T12:00:00.000Z", status: "failed",
+    passedSteps: [], failures: ["Error: old"], reportFile: "tests/rodada-001.json",
+  };
+  const winning = { ...base, status: "passed", failures: [], round: 2, reportFile: "tests/z/rodada-002.json" };
+  const reports = [
+    winning,
+    { ...winning, status: "failed", reportFile: "tests/a/rodada-002.json" },
+    base,
+    { ...base, target: "desktop" },
+    { ...base, scenario: "settings" },
+    { ...base, platform: "linux" },
+  ];
+  const dashboard = renderDashboard(reports, "now");
+  assert.match(dashboard, /\| macOS \| 3 \| 1 \| 2 \|/);
+  assert.match(dashboard, /\| Linux \| 1 \| 0 \| 1 \|/);
+  const summary = renderPlatformSummary({
+    label: "macOS", reports: reports.filter(report => report.platform === "darwin"),
+  }, "now");
+  const rows = summary.split("\n").filter(line => line.startsWith("| 2026"));
+  assert.equal(rows.length, 3);
+  assert.match(rows[0], /\| desktop \| all \| failed \|/);
+  assert.match(rows[1], /\| web \| all \| passed \|/);
+  assert.match(rows[2], /\| web \| settings \| failed \|/);
+});
+
 test("collectReports reads nested JSON reports and rejects malformed report metadata", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "carteiro-readme-test-"));
   try {
@@ -136,6 +201,7 @@ test("dashboard creates missing files, replaces local data and preserves publish
     await mkdir(reports);
     const report = {
       platform: "darwin", suite: "test:private:environments", status: "failed",
+      startedAt: "2026-10-20T12:00:00.000Z",
       passedSteps: ["PASS old"], failures: ["Error: old"],
     };
     const reportPath = path.join(reports, "rodada-001.json");
@@ -143,14 +209,16 @@ test("dashboard creates missing files, replaces local data and preserves publish
     await updateTestDashboard({ workspace, generatedAt: "previous" });
     await writeFile(path.join(coverage, "windows", "summary.md"), "Published Windows summary\n");
     await writeFile(path.join(coverage, "windows", "steps.md"), "Published Windows steps\n");
-    await writeFile(reportPath, JSON.stringify({
-      ...report, status: "passed", passedSteps: ["PASS latest"], failures: [],
+    await writeFile(path.join(reports, "rodada-002.json"), JSON.stringify({
+      ...report, startedAt: "2026-10-21T12:00:00.000Z",
+      status: "passed", passedSteps: ["PASS latest"], failures: [],
     }));
     await rm(path.join(coverage, "macos", "steps.md"));
     await updateTestDashboard({ workspace, generatedAt: "current" });
     const readme = await readFile(path.join(workspace, "README.md"), "utf8");
     assert.match(readme, /Atualizado em current/);
     assert.match(readme, /\| macOS \| 1 \| 1 \| 0 \|/);
+    assert.equal(JSON.parse(await readFile(reportPath, "utf8")).status, "failed");
     const summary = await readFile(path.join(coverage, "macos", "summary.md"), "utf8");
     assert.match(summary, /Atualizado em current/);
     assert.match(summary, /passed/);

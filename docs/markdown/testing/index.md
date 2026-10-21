@@ -149,6 +149,13 @@ test panel in the root `README.md` after all its rounds have been finalized,
 including the results of that command itself. It regenerates the available
 systems' `summary.md` and `steps.md` files, creates missing files and directories,
 and replaces existing local results rather than appending stale information.
+Each OS summary has one row per suite/target/scenario. The newest `startedAt`
+wins, with the highest round breaking timestamp ties and the report path as a
+deterministic final tie-breaker. A new status, tag, application version or OS
+version updates that row instead of adding another execution. Rows are sorted
+by suite/target/scenario so status changes do not move a test to the end.
+The README totals and step tables use those same latest results; raw JSON,
+text and log files retain their existing persistence and overwrite rules.
 This refresh also runs when the reporting tests fail, without hiding their failure.
 If the README or its dashboard section does not exist, it is created; malformed
 dashboard markers or other generation errors make the command fail explicitly.

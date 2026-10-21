@@ -2,27 +2,69 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T02:50:32.717Z. Foram considerados **40 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T03:03:22.369Z. Foram considerados **39 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 97.2%** (1870/1923) · **Execuções aprovadas: 85.0%** (34/40) · 6 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 97.2%** (1870/1923) · **Execuções aprovadas: 84.6%** (33/39) · 6 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
+
+> Passos do resultado mais recente de cada suíte/alvo/cenário. O histórico original permanece nos arquivos em `tests/`.
 
 ## Execução dos passos
 
 | Data (UTC) | Suíte / rodada | Resultado | Passo executado ou falha | Relatório |
 | --- | --- | --- | --- | --- |
-| 2026-10-20 21:43:42Z | `test:private:about #1` | Aprovado | [web] PASS: About opened and closed (menu / x). | `rodada-001.json` |
-| 2026-10-20 21:43:42Z | `test:private:about #1` | Aprovado | [web] PASS: About closed using the footer Close button. | `rodada-001.json` |
-| 2026-10-20 21:43:44Z | `test:private:about #2` | Aprovado | [web] PASS: About opened and closed (menu / close). | `rodada-002.json` |
-| 2026-10-20 21:43:44Z | `test:private:about #2` | Aprovado | [web] PASS: About closed using the footer Close button. | `rodada-002.json` |
+| 2026-10-20 22:06:28Z | `test:private:about #1` | Aprovado | [web] PASS: About opened and closed (menu / backdrop). | `rodada-001.json` |
+| 2026-10-20 22:06:28Z | `test:private:about #1` | Aprovado | [web] PASS: About closed using the footer Close button. | `rodada-001.json` |
+| 2026-10-20 22:06:28Z | `test:private:about #1` | Aprovado | [desktop] PASS: About opened and closed (menu / x). | `rodada-001.json` |
+| 2026-10-20 22:06:28Z | `test:private:about #1` | Aprovado | [desktop] PASS: About closed using the footer Close button. | `rodada-001.json` |
 | 2026-10-20 21:43:56Z | `test:private:about #1` | Aprovado | [desktop] PASS: About opened and closed (shortcut / x). | `rodada-001.json` |
 | 2026-10-20 21:43:56Z | `test:private:about #1` | Aprovado | [desktop] PASS: About closed using the footer Close button. | `rodada-001.json` |
-| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ desktop window regression exercises supported dragging, double-click, controls and close (0.813833ms) | `rodada-001.json` |
-| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ Windows WebDriver skips native window drag checks but tests remaining controls (0.128042ms) | `rodada-001.json` |
-| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ a dropped synthetic double-click is retried without skipping maximize/restore checks (2502.289125ms) | `rodada-001.json` |
-| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ macOS maximize control enters and exits fullscreen (1.161625ms) | `rodada-001.json` |
-| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ both titlebar drag areas expose move cursor and double-click maximize handlers (3.435416ms) | `rodada-001.json` |
+| 2026-10-20 21:43:44Z | `test:private:about #2` | Aprovado | [web] PASS: About opened and closed (menu / close). | `rodada-002.json` |
+| 2026-10-20 21:43:44Z | `test:private:about #2` | Aprovado | [web] PASS: About closed using the footer Close button. | `rodada-002.json` |
+| 2026-10-20 22:06:58Z | `test:private:about:desktop-menu #1` | Aprovado | PASS: opened Carteiro &gt; About Carteiro and confirmed the dialog is visible. | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ accessibility lookups combine candidate labels and roles into one tree traversal (1.0075ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ accessibility actions locate and activate a control within one traversal (0.16425ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ accessibility presence checks avoid requesting element geometry (0.175209ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ accessibility element results validate and parse role, state and bounds (2.271667ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ DOM identifier lookups batch controls into one accessibility traversal (0.196916ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ name lookups return all matching labels from one accessibility traversal (0.446792ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ native pointer clicks carry a single-click count on both events and a nonzero press duration (6.001041ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ macOS accessibility waits use the short UI deadline and preserve explicit overrides (1.306209ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Collections activation supports native pressed-button roles and guards against closing an active panel (0.266125ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Collections activation retries an unavailable control instead of treating it as success (101.975417ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Collections activation preserves unexpected automation errors (0.211ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ a stale loading element is retried, not interpreted as a closed modal (203.147667ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ persistent stale references time out and preserve the original error (2.128667ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ permission, syntax and process errors are not retried (0.595458ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ a removed accessibility index is retried without being mistaken for a permission failure (100.20725ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ unresolved AX properties during navigation are retried, but other coercion errors fail (102.990042ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ random draws use two equally likely openings and three equally likely closings (1.233291ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ explicit paths are reproducible and do not invoke the random generator (0.077ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ menu/x verifies absence, opening, then disappearance (0.094416ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ menu/close verifies absence, opening, then disappearance (0.047625ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ menu/backdrop verifies absence, opening, then disappearance (0.053208ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ shortcut/x verifies absence, opening, then disappearance (0.603459ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ shortcut/close verifies absence, opening, then disappearance (0.051834ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ shortcut/backdrop verifies absence, opening, then disappearance (0.039875ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ an opening failure never attempts a close or reports a false pass (0.219667ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ desktop About uses native accessibility on macOS and WebDriver on Windows and Linux (1.146958ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Linux test profiles isolate all XDG storage without mutating the parent environment (0.557875ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ About shortcut uses the platform modifier on macOS, Windows and Linux (0.062708ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ isolated desktop tests disable developer tools and Linux uses a temporary non-incognito profile (0.395083ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ waitFor does not add an extra polling interval after a slow check (604.679459ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ waitFor rejects invalid polling intervals (0.503583ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ desktop readiness waits for both the header and the loading overlay without stale element references (203.889292ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver element click uses platform-supported native pointer input (0.636209ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver selector click scrolls first, then reacquires the element (0.235167ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver selector click rejects ambiguous selectors (0.384041ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver startup retries connection timeouts and refused connections (0.348666ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver startup retries a proxy socket closing before the native driver is ready (0.064416ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver startup does not retry unrelated errors (0.055834ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Windows window bounds use native metrics converted to logical pixels (0.694125ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Windows resizing targets only the application PID and waits for the WebView at each DPI scale (406.142458ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ partial Windows bounds preserve the native position and remaining dimensions (102.316916ms) | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ native window read and resize failures propagate instead of falling back to WebView resizing (1.653584ms) | `rodada-001.json` |
 | 2026-10-20 22:06:28Z | `test:private:all #1` | Aprovado | [web] PASS: About opened and closed (menu / backdrop). | `rodada-001.json` |
 | 2026-10-20 22:06:28Z | `test:private:all #1` | Aprovado | [web] PASS: About closed using the footer Close button. | `rodada-001.json` |
 | 2026-10-20 22:06:28Z | `test:private:all #1` | Aprovado | [desktop] PASS: About opened and closed (menu / x). | `rodada-001.json` |
@@ -980,11 +1022,6 @@ Atualizado em 2026-10-21T02:50:32.717Z. Foram considerados **40 relatórios** de
 | 2026-10-20 22:06:28Z | `test:private:all #1` | Falha | FAILED test:private:responsive | `rodada-001.json` |
 | 2026-10-20 22:06:28Z | `test:private:all #1` | Falha | FAILED test:regression:responsive | `rodada-001.json` |
 | 2026-10-20 22:06:28Z | `test:private:all #1` | Falha | FAILED test:regression:all | `rodada-001.json` |
-| 2026-10-20 22:06:28Z | `test:private:about #1` | Aprovado | [web] PASS: About opened and closed (menu / backdrop). | `rodada-001.json` |
-| 2026-10-20 22:06:28Z | `test:private:about #1` | Aprovado | [web] PASS: About closed using the footer Close button. | `rodada-001.json` |
-| 2026-10-20 22:06:28Z | `test:private:about #1` | Aprovado | [desktop] PASS: About opened and closed (menu / x). | `rodada-001.json` |
-| 2026-10-20 22:06:28Z | `test:private:about #1` | Aprovado | [desktop] PASS: About closed using the footer Close button. | `rodada-001.json` |
-| 2026-10-20 22:06:58Z | `test:private:about:desktop-menu #1` | Aprovado | PASS: opened Carteiro &gt; About Carteiro and confirmed the dialog is visible. | `rodada-001.json` |
 | 2026-10-20 22:07:24Z | `test:private:application #1` | Aprovado | ✔ app state preserves collection synchronization, request reuse, workspace persistence and tab filtering (2249.155125ms) | `rodada-001.json` |
 | 2026-10-20 22:07:24Z | `test:private:application #1` | Aprovado | ✔ file sessions preserve singleton state, autosave concurrency, errors, persistence and cleanup (1339.920167ms) | `rodada-001.json` |
 | 2026-10-20 22:07:24Z | `test:private:application #1` | Aprovado | ✔ flow execution preserves protocol dispatch, inherited scripts, history, repetitions, pause and stop (797.940541ms) | `rodada-001.json` |
@@ -998,60 +1035,13 @@ Atualizado em 2026-10-21T02:50:32.717Z. Foram considerados **40 relatórios** de
 | 2026-10-20 22:07:24Z | `test:private:application #1` | Aprovado | ✔ tab bar preserves editing, menus, events, scrolling, dragging and progress (9625.233125ms) | `rodada-001.json` |
 | 2026-10-20 22:07:24Z | `test:private:application #1` | Aprovado | ✔ developer tools preserve filters, view state, performance and persisted resize (3035.198042ms) | `rodada-001.json` |
 | 2026-10-20 22:07:24Z | `test:private:application #1` | Aprovado | ✔ terminal sessions retain xterm, IPC, switching, errors, themes and cleanup (1582.826958ms) | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS create workspace Default | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS create workspace Workspace with a long readable name f66da8e7-1 | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS create workspace Área de trabalho 日本語 f66da8e7-2 | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS import workspace Imported-f66da8e7-0 | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS create workspace Default | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS create workspace Workspace with a long readable name cdc64927-1 | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS create workspace Área de trabalho 日本語 cdc64927-2 | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS Git clone: cancellation, validation, local repository cloned and workspace activated | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS import workspace Imported-cdc64927-0 | `rodada-001.json` |
-| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ each eligible Workspace route has exactly one equally likely draw slot (0.565666ms) | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ the route selector can exclude keyboard shortcuts unsupported by a platform driver (0.065708ms) | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ workspace counts reject unsafe, fractional, negative, unknown or non-surviving plans (0.307208ms) | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS create workspace Default | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS create workspace Workspace with a long readable name c4578839-1 | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS create workspace Área de trabalho 日本語 c4578839-2 | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS import workspace Imported-c4578839-0 | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ Workspace AppHeader, shortcuts, CRUD, No Workspace and responsive labels (6679.759792ms) | `rodada-001.json` |
-| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ No Workspace hides the first workspace's collection and flows (551.803917ms) | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS create workspace Default | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS create workspace Workspace with a long readable name f28fe51f-1 | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS create workspace Área de trabalho 日本語 f28fe51f-2 | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS Git clone: cancellation, validation, local repository cloned and workspace activated | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS import workspace Imported-f28fe51f-0 | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS workspaces | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS create workspace Default | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS create workspace Workspace with a long readable name 8a72a42b-1 | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS create workspace Área de trabalho 日本語 8a72a42b-2 | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS import workspace Imported-8a72a42b-0 | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
-| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS workspaces | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Default | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Environment with a long readable name 3c4c83a6-1 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Ambiente 日本語 3c4c83a6-2 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Default | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Environment with a long readable name 3f7e2fb9-1 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Ambiente 日本語 3f7e2fb9-2 | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | [round 1/1][desktop] NÃO PASSOU environments (scenario) | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | Error: Timed out waiting for native open panel. | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | [round 1/1][web] NÃO PASSOU environments (scenario) | `rodada-001.json` |
-| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | NÃO PASSOU: 2 falha(s). | `rodada-001.json` |
-| 2026-10-20 22:30:07Z | `test:private:tab-bar #1` | Aprovado | ✔ tab badges preserve protocol labels and specialized tab precedence (0.637875ms) | `rodada-001.json` |
-| 2026-10-20 22:30:07Z | `test:private:tab-bar #1` | Aprovado | ✔ documentation and Git views retain rename protection (0.077459ms) | `rodada-001.json` |
-| 2026-10-20 22:30:07Z | `test:private:tab-bar #1` | Aprovado | ✔ tab actions have configurable default keyboard shortcuts (38.560042ms) | `rodada-001.json` |
-| 2026-10-20 22:30:07Z | `test:private:tab-bar #1` | Aprovado | ✔ tab bar preserves editing, menus, events, scrolling, dragging and progress (8119.4735ms) | `rodada-001.json` |
-| 2026-10-20 22:30:16Z | `test:private:tab-bar:desktop #1` | Aprovado | [desktop] PASS Native desktop TabBar plus creation, Code visibility, rename, Escape dismissal, and close-all | `rodada-001.json` |
-| 2026-10-20 22:30:16Z | `test:private:tab-bar:desktop #1` | Aprovado | [desktop] PASS TabBar regression completed in the native application | `rodada-001.json` |
+| 2026-10-20 23:11:32Z | `test:private:collections #1` | Aprovado | [desktop] PASS desktop creation buttons and request/folder context menu actions | `rodada-001.json` |
+| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [web] [collections-drag-drop] PASS Folder moved before "03 - Authentication &amp; scripts" | `rodada-001.json` |
+| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [web] [collections-drag-drop] PASS Request moved before "Root - GET echo with query params" | `rodada-001.json` |
+| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [web] [collections-drag-drop] PASS folder and request drag-and-drop ordering | `rodada-001.json` |
+| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [desktop] [collections-drag-drop] PASS Folder moved before "03 - Authentication &amp; scripts" | `rodada-001.json` |
+| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [desktop] [collections-drag-drop] PASS Request moved before "Root - GET echo with query params" | `rodada-001.json` |
+| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [desktop] [collections-drag-drop] PASS folder and request drag-and-drop ordering | `rodada-001.json` |
 | 2026-10-20 22:31:23Z | `test:private:documentation #1` | Aprovado | [web] PASS topic: Carteiro end to end -&gt; Git no desktop (article content changed) | `rodada-001.json` |
 | 2026-10-20 22:31:23Z | `test:private:documentation #1` | Aprovado | [web] PASS topic: Git no desktop -&gt; Pre-request scripts (article content changed) | `rodada-001.json` |
 | 2026-10-20 22:31:23Z | `test:private:documentation #1` | Aprovado | [web] PASS topic: Pre-request scripts -&gt; Request scripts (article content changed) | `rodada-001.json` |
@@ -1360,6 +1350,137 @@ Atualizado em 2026-10-21T02:50:32.717Z. Foram considerados **40 relatórios** de
 | 2026-10-20 22:33:02Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy swapi_graphql__star_wars_.creq: imported into application memory and visible in UI | `rodada-001.json` |
 | 2026-10-20 22:33:02Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-public-apis.cenv: cancel + save + exact file contents | `rodada-001.json` |
 | 2026-10-20 22:33:02Z | `test:private:downloadables #1` | Falha | AssertionError [ERR_ASSERTION]: Imported variable missing: postId | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS create environment Default | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS create environment Environment with a long readable name e7f90dc8-1 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS create environment Ambiente 日本語 e7f90dc8-2 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS regular environment import Imported-e7f90dc8-0 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS conflicting environment import Renamed-e7f90dc8-1 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS create environment Default | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS create environment Environment with a long readable name 3b2a77c1-1 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS create environment Ambiente 日本語 3b2a77c1-2 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS regular environment import Imported-3b2a77c1-0 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS conflicting environment import Renamed-3b2a77c1-1 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS header opening retries stale accessibility references after imports (100.959625ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS target selection waits for the rebuilt variable target control (100.819417ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS dismisses AppHeader with a real click at the sidebar accessibility center (0.781167ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS native outside clicks avoid the dropdown, while Escape remains a keyboard action (0.17875ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS outside-click target errors are reported without an Escape fallback (0.241125ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment import shortcut includes Shift in browser and native macOS keyboard input (0.2685ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment automation bindings match the application's default shortcuts (63.019083ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment routes have exactly one equally likely slot per eligible route (0.099875ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment counts validate every flag, exact sums and surviving plans (0.362875ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Default | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Environment with a long readable name 8bb66789-1 | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Ambiente 日本語 8bb66789-2 | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS regular environment import Imported-8bb66789-0 | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS conflicting environment import Renamed-8bb66789-1 | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment AppHeader and shortcuts exercise variables, CRUD, conflicts, empty selection and layout (9032.514917ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Default | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Environment with a long readable name d2170698-1 | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Ambiente 日本語 d2170698-2 | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS regular environment import Imported-d2170698-0 | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS conflicting environment import Renamed-d2170698-1 | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment imports and name conflicts succeed when every eligible action uses its keyboard shortcut (6592.308833ms) | `rodada-001.json` |
+| 2026-10-21 02:58:32Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment state protects duplicate variables, preserves script updates and persists deleting the last environment (800.930375ms) | `rodada-001.json` |
+| 2026-10-20 23:11:23Z | `test:private:flows #1` | Aprovado | ✔ flow editor preserves steps, scripts, drag ordering, controls, results and file actions (2170.229375ms) | `rodada-001.json` |
+| 2026-10-20 23:11:25Z | `test:private:git #1` | Aprovado | ✔ Git clone validates workspace names and the local destination before cloning (1165.413375ms) | `rodada-001.json` |
+| 2026-10-20 23:11:25Z | `test:private:git #1` | Aprovado | ✔ Git panel preserves staging, commits, menus, dialogs, commands and notifications (2277.828417ms) | `rodada-001.json` |
+| 2026-10-20 23:11:25Z | `test:private:git #1` | Aprovado | ✔ Git files preserve tree state, create/rename focus, clipboard, file events and errors (1433.596875ms) | `rodada-001.json` |
+| 2026-10-20 23:11:25Z | `test:private:git #1` | Aprovado | ✔ Git history preserves filters, grouped statistics, diffs, file history and rename/add/delete handling (945.509792ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ components contain no standalone TypeScript modules (1.252208ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ composables, utilities and types are grouped by application area (1.802667ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ local imports, exports, styles and lazy component paths resolve after relocation (218.532ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ changing only package.json synchronizes current versions, preserving history and dependencies (2.918ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ prerelease and build versions are preserved and badge hyphens are escaped (1.1475ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ invalid versions fail without modifying derived files (5.997625ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ missing synchronization targets fail explicitly before writing files (1.098959ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ missing optional Cargo.lock is not created (1.054208ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ Windows line endings and unrelated lockfile packages are preserved (1.104541ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ invalid release, Tauri and lockfile targets fail before any file is changed (4.937083ms) | `rodada-001.json` |
+| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ About and generated User-Agent display the package version through Vite (997.006958ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ macOS collection button matching dereferences exact names and localized descriptions (113.013875ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ macOS collection menu waits match every action in one accessibility query (44.647042ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ macOS collection presence checks do not accept partial labels or other roles (120.790916ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ macOS collection pointer fallback ranks exact names and descriptions above partial matches (80.366667ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ collection tab menu dismissal checks the context action, not permanent Close tab buttons (0.2865ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ reporter rounds retain their external numbering in steps and failure summaries (0.692625ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ successful scenarios share a runtime and final scenarios run last (0.355958ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ isolated scenarios dispose their runtime before the next scenario (0.1075ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ a fresh-runtime workflow is isolated before and after otherwise shared scenarios (0.122125ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ a timeout stops dependent steps, disposes the failed runtime and continues on a new one (0.158ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ setup failures are reported and retried for the next independent scenario (0.152166ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ cleanup failures do not hide the scenario error or prevent independent tests (0.168583ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ final cleanup errors are retained even after the last scenario succeeds (0.086792ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ linux: failures in final scenarios do not stop window controls, other targets or rounds (1.3135ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ darwin: failures in final scenarios do not stop window controls, other targets or rounds (0.731667ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ win32: failures in final scenarios do not stop window controls, other targets or rounds (1.451458ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ suite reports success without creating runtimes for empty scenario lists (0.296ms) | `rodada-001.json` |
+| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ persistent setup failures still produce a complete final summary (0.643333ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ dashboard contains overall percentages and links only to per-OS reports (6.580958ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ dashboard updates available systems while preserving previous rows for other systems (0.216583ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ per-OS files separate summary and step tables (0.5115ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ per-OS report handles an OS without recorded runs (0.075208ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ latest test state replaces its row, steps and counts across rounds, tags and versions (0.612875ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ summary keeps different systems, targets and scenarios distinct and resolves timestamp ties (0.175125ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ collectReports reads nested JSON reports and rejects malformed report metadata (6.353459ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ collectReports treats a missing reports directory as an empty collection (1.0285ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ replaceDashboard replaces only one well-formed README marker pair (0.316125ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ dashboard creates missing files, replaces local data and preserves published foreign data (13.81925ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ report flags preserve runner options and validate tags and rounds (1.091875ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ Linux reports distinguish WSL from native and include distribution name and version (0.361834ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ each round persists steps, stderr, environment and result while retaining terminal output (60.580291ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ logs flush UTF-8 and unterminated output lines and remove terminal control sequences (29.980667ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ same identity overwrites reports and removes stale rounds, preserving other versions and tags (117.855917ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ failures are reported without swallowing diagnostics or skipping subsequent rounds (49.199917ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ readable summaries list real successful steps and failures, and print their absolute paths (25.68475ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ interrupts persist a result, stop future rounds and release the report lock (27.08375ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ concurrent writes to the same report identity fail explicitly without corrupting the active report (24.293083ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ reports suite creates and refreshes the dashboard after every round's final result, even on failure (81.457042ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ dashboard generation errors fail explicitly after the reports suite result is persisted (26.766958ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ every public private/regression command goes through the report runner (0.480791ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ all private and regression commands are selected without recursive aliases, with full regression last (2.038ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ commands run one at a time and failures do not prevent later commands (17.386791ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ pnpm launchers use the native executable or Node according to platform (0.204042ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ interruption stops remaining commands and launch errors are not hidden (0.266375ms) | `rodada-001.json` |
+| 2026-10-21 03:03:20Z | `test:private:reports #1` | Aprovado | ✔ CLI invokes every eligible pnpm command in manifest order and reports nonzero child results (1607.38625ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ all code-generation targets and flow variants retain their exact output (18.157834ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ code-generation headers preserve resolution, authentication and generated-header filtering (0.508542ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 1: curl GET with Accept header (2.952959ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 2: fetch GET with query and custom header (2.732833ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 3: Python requests GET with url variable (0.378292ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 4: Axios POST with JSON payload object and header (0.24325ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 5: PHP cURL POST with http_build_query (0.162459ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 6: Python requests POST with json=payload (0.110042ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 7: curl PUT with -d JSON (0.400375ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 8: fetch PUT with JSON.stringify body (0.708833ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 9: Python requests PATCH with json=payload (0.444ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 10: curl PATCH with Authorization Bearer and -d (0.390292ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 11: fetch DELETE (0.295ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 12: Python requests DELETE (0.284292ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 13: curl HEAD (-I) (0.0685ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 14: Go net/http Head (0.123125ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 15: curl OPTIONS (-X OPTIONS) (0.055542ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 16: fetch OPTIONS (0.070083ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 17: Python requests GET 404 (0.053792ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 18: fetch GET 500 (0.621625ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 19: curl GET delay (0.115709ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 20: Python requests GET gzip (0.056375ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ request panel preserves models, generated headers, auth, editor state, overflow and script help (1901.001292ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ response panel preserves search, previews, headers, assertions, logs and downloads (1097.928042ms) | `rodada-001.json` |
+| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ settings preserve all sections, themes, languages, shortcut recording and navigation resizing (2753.911416ms) | `rodada-001.json` |
+| 2026-10-20 23:14:38Z | `test:private:responsive #1` | failed | Nenhuma etapa foi registrada nesta execução. | `rodada-001.json` |
 | 2026-10-20 22:48:08Z | `test:private:settings #1` | Aprovado | [web] PASS settings: header opening and all six sections | `rodada-001.json` |
 | 2026-10-20 22:48:08Z | `test:private:settings #1` | Aprovado | [web] PASS settings action: general-http-version | `rodada-001.json` |
 | 2026-10-20 22:48:08Z | `test:private:settings #1` | Aprovado | [web] PASS settings action: general-timeout | `rodada-001.json` |
@@ -1509,164 +1630,45 @@ Atualizado em 2026-10-21T02:50:32.717Z. Foram considerados **40 relatórios** de
 | 2026-10-20 23:10:24Z | `test:private:settings:unit #1` | Aprovado | ✔ settings actions run once with their own section and clean certificate fixtures even on failure (0.358542ms) | `rodada-001.json` |
 | 2026-10-20 23:10:24Z | `test:private:settings:unit #1` | Aprovado | ✔ a broken settings tab cannot be reported as passing navigation (0.401875ms) | `rodada-001.json` |
 | 2026-10-20 23:10:24Z | `test:private:settings:unit #1` | Aprovado | ✔ regression includes settings once in randomized order alongside the other menus (0.166084ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ all code-generation targets and flow variants retain their exact output (18.157834ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ code-generation headers preserve resolution, authentication and generated-header filtering (0.508542ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 1: curl GET with Accept header (2.952959ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 2: fetch GET with query and custom header (2.732833ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 3: Python requests GET with url variable (0.378292ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 4: Axios POST with JSON payload object and header (0.24325ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 5: PHP cURL POST with http_build_query (0.162459ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 6: Python requests POST with json=payload (0.110042ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 7: curl PUT with -d JSON (0.400375ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 8: fetch PUT with JSON.stringify body (0.708833ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 9: Python requests PATCH with json=payload (0.444ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 10: curl PATCH with Authorization Bearer and -d (0.390292ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 11: fetch DELETE (0.295ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 12: Python requests DELETE (0.284292ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 13: curl HEAD (-I) (0.0685ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 14: Go net/http Head (0.123125ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 15: curl OPTIONS (-X OPTIONS) (0.055542ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 16: fetch OPTIONS (0.070083ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 17: Python requests GET 404 (0.053792ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 18: fetch GET 500 (0.621625ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 19: curl GET delay (0.115709ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ Snippet 20: Python requests GET gzip (0.056375ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ request panel preserves models, generated headers, auth, editor state, overflow and script help (1901.001292ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ response panel preserves search, previews, headers, assertions, logs and downloads (1097.928042ms) | `rodada-001.json` |
-| 2026-10-20 23:11:15Z | `test:private:requests #1` | Aprovado | ✔ settings preserve all sections, themes, languages, shortcut recording and navigation resizing (2753.911416ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ components contain no standalone TypeScript modules (1.252208ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ composables, utilities and types are grouped by application area (1.802667ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ local imports, exports, styles and lazy component paths resolve after relocation (218.532ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ changing only package.json synchronizes current versions, preserving history and dependencies (2.918ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ prerelease and build versions are preserved and badge hyphens are escaped (1.1475ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ invalid versions fail without modifying derived files (5.997625ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ missing synchronization targets fail explicitly before writing files (1.098959ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ missing optional Cargo.lock is not created (1.054208ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ Windows line endings and unrelated lockfile packages are preserved (1.104541ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ invalid release, Tauri and lockfile targets fail before any file is changed (4.937083ms) | `rodada-001.json` |
-| 2026-10-20 23:11:21Z | `test:private:project #1` | Aprovado | ✔ About and generated User-Agent display the package version through Vite (997.006958ms) | `rodada-001.json` |
-| 2026-10-20 23:11:23Z | `test:private:flows #1` | Aprovado | ✔ flow editor preserves steps, scripts, drag ordering, controls, results and file actions (2170.229375ms) | `rodada-001.json` |
-| 2026-10-20 23:11:25Z | `test:private:git #1` | Aprovado | ✔ Git clone validates workspace names and the local destination before cloning (1165.413375ms) | `rodada-001.json` |
-| 2026-10-20 23:11:25Z | `test:private:git #1` | Aprovado | ✔ Git panel preserves staging, commits, menus, dialogs, commands and notifications (2277.828417ms) | `rodada-001.json` |
-| 2026-10-20 23:11:25Z | `test:private:git #1` | Aprovado | ✔ Git files preserve tree state, create/rename focus, clipboard, file events and errors (1433.596875ms) | `rodada-001.json` |
-| 2026-10-20 23:11:25Z | `test:private:git #1` | Aprovado | ✔ Git history preserves filters, grouped statistics, diffs, file history and rename/add/delete handling (945.509792ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ macOS collection button matching dereferences exact names and localized descriptions (113.013875ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ macOS collection menu waits match every action in one accessibility query (44.647042ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ macOS collection presence checks do not accept partial labels or other roles (120.790916ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ macOS collection pointer fallback ranks exact names and descriptions above partial matches (80.366667ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ collection tab menu dismissal checks the context action, not permanent Close tab buttons (0.2865ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ reporter rounds retain their external numbering in steps and failure summaries (0.692625ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ successful scenarios share a runtime and final scenarios run last (0.355958ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ isolated scenarios dispose their runtime before the next scenario (0.1075ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ a fresh-runtime workflow is isolated before and after otherwise shared scenarios (0.122125ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ a timeout stops dependent steps, disposes the failed runtime and continues on a new one (0.158ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ setup failures are reported and retried for the next independent scenario (0.152166ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ cleanup failures do not hide the scenario error or prevent independent tests (0.168583ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ final cleanup errors are retained even after the last scenario succeeds (0.086792ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ linux: failures in final scenarios do not stop window controls, other targets or rounds (1.3135ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ darwin: failures in final scenarios do not stop window controls, other targets or rounds (0.731667ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ win32: failures in final scenarios do not stop window controls, other targets or rounds (1.451458ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ suite reports success without creating runtimes for empty scenario lists (0.296ms) | `rodada-001.json` |
-| 2026-10-20 23:11:30Z | `test:private:regression-plan #1` | Aprovado | ✔ persistent setup failures still produce a complete final summary (0.643333ms) | `rodada-001.json` |
-| 2026-10-20 23:11:32Z | `test:private:collections #1` | Aprovado | [desktop] PASS desktop creation buttons and request/folder context menu actions | `rodada-001.json` |
-| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [web] [collections-drag-drop] PASS Folder moved before "03 - Authentication &amp; scripts" | `rodada-001.json` |
-| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [web] [collections-drag-drop] PASS Request moved before "Root - GET echo with query params" | `rodada-001.json` |
-| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [web] [collections-drag-drop] PASS folder and request drag-and-drop ordering | `rodada-001.json` |
-| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [desktop] [collections-drag-drop] PASS Folder moved before "03 - Authentication &amp; scripts" | `rodada-001.json` |
-| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [desktop] [collections-drag-drop] PASS Request moved before "Root - GET echo with query params" | `rodada-001.json` |
-| 2026-10-20 23:14:08Z | `test:private:collections:drag-drop #1` | Aprovado | [desktop] [collections-drag-drop] PASS folder and request drag-and-drop ordering | `rodada-001.json` |
-| 2026-10-20 23:14:38Z | `test:private:responsive #1` | failed | Nenhuma etapa foi registrada nesta execução. | `rodada-001.json` |
+| 2026-10-20 22:30:07Z | `test:private:tab-bar #1` | Aprovado | ✔ tab badges preserve protocol labels and specialized tab precedence (0.637875ms) | `rodada-001.json` |
+| 2026-10-20 22:30:07Z | `test:private:tab-bar #1` | Aprovado | ✔ documentation and Git views retain rename protection (0.077459ms) | `rodada-001.json` |
+| 2026-10-20 22:30:07Z | `test:private:tab-bar #1` | Aprovado | ✔ tab actions have configurable default keyboard shortcuts (38.560042ms) | `rodada-001.json` |
+| 2026-10-20 22:30:07Z | `test:private:tab-bar #1` | Aprovado | ✔ tab bar preserves editing, menus, events, scrolling, dragging and progress (8119.4735ms) | `rodada-001.json` |
+| 2026-10-20 22:30:16Z | `test:private:tab-bar:desktop #1` | Aprovado | [desktop] PASS Native desktop TabBar plus creation, Code visibility, rename, Escape dismissal, and close-all | `rodada-001.json` |
+| 2026-10-20 22:30:16Z | `test:private:tab-bar:desktop #1` | Aprovado | [desktop] PASS TabBar regression completed in the native application | `rodada-001.json` |
+| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ desktop window regression exercises supported dragging, double-click, controls and close (0.813833ms) | `rodada-001.json` |
+| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ Windows WebDriver skips native window drag checks but tests remaining controls (0.128042ms) | `rodada-001.json` |
+| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ a dropped synthetic double-click is retried without skipping maximize/restore checks (2502.289125ms) | `rodada-001.json` |
+| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ macOS maximize control enters and exits fullscreen (1.161625ms) | `rodada-001.json` |
+| 2026-10-20 21:48:11Z | `test:private:window-controls #1` | Aprovado | ✔ both titlebar drag areas expose move cursor and double-click maximize handlers (3.435416ms) | `rodada-001.json` |
 | 2026-10-20 23:15:10Z | `test:private:window-controls #1` | Aprovado | ✔ desktop window regression exercises supported dragging, double-click, controls and close (0.830541ms) | `rodada-001.json` |
 | 2026-10-20 23:15:10Z | `test:private:window-controls #1` | Aprovado | ✔ Windows WebDriver skips native window drag checks but tests remaining controls (0.139958ms) | `rodada-001.json` |
 | 2026-10-20 23:15:10Z | `test:private:window-controls #1` | Aprovado | ✔ a dropped synthetic double-click is retried without skipping maximize/restore checks (2502.578375ms) | `rodada-001.json` |
 | 2026-10-20 23:15:10Z | `test:private:window-controls #1` | Aprovado | ✔ macOS maximize control enters and exits fullscreen (1.863708ms) | `rodada-001.json` |
 | 2026-10-20 23:15:10Z | `test:private:window-controls #1` | Aprovado | ✔ both titlebar drag areas expose move cursor and double-click maximize handlers (3.80125ms) | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS create workspace Default | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS create workspace Workspace with a long readable name f66da8e7-1 | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS create workspace Área de trabalho 日本語 f66da8e7-2 | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS import workspace Imported-f66da8e7-0 | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [web][workspaces] PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS create workspace Default | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS create workspace Workspace with a long readable name cdc64927-1 | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS create workspace Área de trabalho 日本語 cdc64927-2 | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS Git clone: cancellation, validation, local repository cloned and workspace activated | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS import workspace Imported-cdc64927-0 | `rodada-001.json` |
+| 2026-10-20 22:07:34Z | `test:private:workspaces #1` | Aprovado | [desktop][workspaces] PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ each eligible Workspace route has exactly one equally likely draw slot (0.565666ms) | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ the route selector can exclude keyboard shortcuts unsupported by a platform driver (0.065708ms) | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ workspace counts reject unsafe, fractional, negative, unknown or non-surviving plans (0.307208ms) | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS create workspace Default | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS create workspace Workspace with a long readable name c4578839-1 | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS create workspace Área de trabalho 日本語 c4578839-2 | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS import workspace Imported-c4578839-0 | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ Workspace AppHeader, shortcuts, CRUD, No Workspace and responsive labels (6679.759792ms) | `rodada-001.json` |
+| 2026-10-20 22:15:31Z | `test:private:workspaces:unit #1` | Aprovado | ✔ No Workspace hides the first workspace's collection and flows (551.803917ms) | `rodada-001.json` |
 | 2026-10-20 23:15:12Z | `test:regression:about #1` | Aprovado | [round 1/1][desktop] PASS about | `rodada-001.json` |
 | 2026-10-20 23:15:12Z | `test:regression:about #1` | Aprovado | [round 1/1][web] PASS about | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS topic: Carteiro end to end -&gt; Pre-request scripts (article content changed) | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS topic: Pre-request scripts -&gt; Privacy and security (article content changed) | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS topic: Privacy and security -&gt; Git no desktop (article content changed) | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS Documentation: header, new DOC tab created and then reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS Documentation: shortcut, new DOC tab created and then reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS Release Notes: header, DOC tab reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS Release Notes: shortcut, DOC tab reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS search "Carteiro end to end": 1/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS search "carteiro-no-such-topic-9f27": 0/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS search "header": 14/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS search "zzzxxyy-documentation-absent": 0/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS download environments.md: cancel + save + exact file contents | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS documentation | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS topic: Carteiro de ponta a ponta -&gt; Notas de versão (article content changed) | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS topic: Notas de versão -&gt; Scripts de pré-requisição (article content changed) | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Documentation: header, new DOC tab created and then reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Documentation: native, new DOC tab created and then reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Documentation: shortcut, new DOC tab created and then reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Release Notes: header, DOC tab reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Release Notes: native, DOC tab reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Release Notes: shortcut, DOC tab reused. | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "Carteiro de ponta a ponta": 1/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "carteiro-no-such-topic-9f27": 0/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "Carteiro": 15/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "script": 12/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "JSON": 8/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "workspace": 12/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "GraphQL": 3/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "zzzxxyy-documentation-absent": 0/22 topics | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS open copy samples-github-repository.creq: imported into application memory and visible in UI | `rodada-001.json` |
-| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS documentation | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings: header opening and all six sections | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings: native opening and all six sections | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: shortcuts-cancel | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-catppuccin-frappe | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-dark-default | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-validation | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-dark-monochrome | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: language-en | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-authentication | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-http | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: certificates-validation | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: certificates-ca | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-nord | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-vs-code-dark | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: general-timeout | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: certificates-client-pair | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-light-monochrome | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-socks5 | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: language-pt-BR | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-light-pastel | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-light-default | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-https | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-dark-pastel | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: shortcuts-conflict-reset | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: language-es | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][web] PASS settings: header opening and all six sections | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][web] PASS settings action: shortcuts-cancel | `rodada-001.json` |
-| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][web] PASS settings | `rodada-001.json` |
-| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][desktop] [collections-drag-drop] PASS Folder moved before "03 - Authentication &amp; scripts" | `rodada-001.json` |
-| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][desktop] [collections-drag-drop] PASS Request moved before "Root - GET echo with query params" | `rodada-001.json` |
-| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][desktop] [collections-drag-drop] PASS folder and request drag-and-drop ordering | `rodada-001.json` |
-| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][desktop] PASS collectionsDragDrop | `rodada-001.json` |
-| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][web] [collections-drag-drop] PASS Folder moved before "03 - Authentication &amp; scripts" | `rodada-001.json` |
-| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][web] [collections-drag-drop] PASS Request moved before "Root - GET echo with query params" | `rodada-001.json` |
-| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][web] [collections-drag-drop] PASS folder and request drag-and-drop ordering | `rodada-001.json` |
-| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][web] PASS collectionsDragDrop | `rodada-001.json` |
-| 2026-10-20 23:30:29Z | `test:regression:responsive #1` | Falha | [round 1/1][web] NÃO PASSOU responsiveSelectors (scenario) | `rodada-001.json` |
-| 2026-10-20 23:30:29Z | `test:regression:responsive #1` | Falha | [round 1/1][desktop] NÃO PASSOU responsiveSelectors (scenario) | `rodada-001.json` |
-| 2026-10-20 23:30:29Z | `test:regression:responsive #1` | Falha | Error: Timed out waiting for dialog button Close / Fechar / Fermer / Cerrar / 閉じる / 关闭 to be available. | `rodada-001.json` |
-| 2026-10-20 23:30:29Z | `test:regression:responsive #1` | Falha | NÃO PASSOU: 2 falha(s). | `rodada-001.json` |
-| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | [round 1/1][desktop] PASS Native desktop TabBar plus creation, Code visibility, rename, Escape dismissal, and close-all | `rodada-001.json` |
-| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | [round 1/1][desktop] PASS tabBar | `rodada-001.json` |
-| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | ✔ tab badges preserve protocol labels and specialized tab precedence (0.725667ms) | `rodada-001.json` |
-| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | ✔ documentation and Git views retain rename protection (0.077834ms) | `rodada-001.json` |
-| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | ✔ tab actions have configurable default keyboard shortcuts (27.776042ms) | `rodada-001.json` |
-| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | ✔ tab bar preserves editing, menus, events, scrolling, dragging and progress (8050.748792ms) | `rodada-001.json` |
-| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | [round 1/1][web] PASS full web TabBar regression test | `rodada-001.json` |
-| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | [round 1/1][web] PASS tabBar | `rodada-001.json` |
-| 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][desktop] PASS Requests menu: native/header actions, shortcut labels and supported activations, and all tab states | `rodada-001.json` |
-| 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][desktop] PASS requestsMenu | `rodada-001.json` |
-| 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][web] PASS Requests menu: native/header actions, shortcut labels and supported activations, and all tab states | `rodada-001.json` |
-| 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][web] PASS requestsMenu | `rodada-001.json` |
 | 2026-10-20 23:36:33Z | `test:regression:all #1` | Aprovado | [round 1/1][web] PASS settings: header opening and all six sections | `rodada-001.json` |
 | 2026-10-20 23:36:33Z | `test:regression:all #1` | Aprovado | [round 1/1][web] PASS settings action: appearance-light-pastel | `rodada-001.json` |
 | 2026-10-20 23:36:33Z | `test:regression:all #1` | Aprovado | [round 1/1][web] PASS settings action: general-ssl | `rodada-001.json` |
@@ -1825,114 +1827,114 @@ Atualizado em 2026-10-21T02:50:32.717Z. Foram considerados **40 relatórios** de
 | 2026-10-20 23:36:33Z | `test:regression:all #1` | Falha | [round 1/1][desktop] NÃO PASSOU environments (scenario) | `rodada-001.json` |
 | 2026-10-20 23:36:33Z | `test:regression:all #1` | Falha | Error: Timed out waiting for native open panel. | `rodada-001.json` |
 | 2026-10-20 23:36:33Z | `test:regression:all #1` | Falha | NÃO PASSOU: 5 falha(s). | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ accessibility lookups combine candidate labels and roles into one tree traversal (1.0075ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ accessibility actions locate and activate a control within one traversal (0.16425ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ accessibility presence checks avoid requesting element geometry (0.175209ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ accessibility element results validate and parse role, state and bounds (2.271667ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ DOM identifier lookups batch controls into one accessibility traversal (0.196916ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ name lookups return all matching labels from one accessibility traversal (0.446792ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ native pointer clicks carry a single-click count on both events and a nonzero press duration (6.001041ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ macOS accessibility waits use the short UI deadline and preserve explicit overrides (1.306209ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Collections activation supports native pressed-button roles and guards against closing an active panel (0.266125ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Collections activation retries an unavailable control instead of treating it as success (101.975417ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Collections activation preserves unexpected automation errors (0.211ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ a stale loading element is retried, not interpreted as a closed modal (203.147667ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ persistent stale references time out and preserve the original error (2.128667ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ permission, syntax and process errors are not retried (0.595458ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ a removed accessibility index is retried without being mistaken for a permission failure (100.20725ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ unresolved AX properties during navigation are retried, but other coercion errors fail (102.990042ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ random draws use two equally likely openings and three equally likely closings (1.233291ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ explicit paths are reproducible and do not invoke the random generator (0.077ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ menu/x verifies absence, opening, then disappearance (0.094416ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ menu/close verifies absence, opening, then disappearance (0.047625ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ menu/backdrop verifies absence, opening, then disappearance (0.053208ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ shortcut/x verifies absence, opening, then disappearance (0.603459ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ shortcut/close verifies absence, opening, then disappearance (0.051834ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ shortcut/backdrop verifies absence, opening, then disappearance (0.039875ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ an opening failure never attempts a close or reports a false pass (0.219667ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ desktop About uses native accessibility on macOS and WebDriver on Windows and Linux (1.146958ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Linux test profiles isolate all XDG storage without mutating the parent environment (0.557875ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ About shortcut uses the platform modifier on macOS, Windows and Linux (0.062708ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ isolated desktop tests disable developer tools and Linux uses a temporary non-incognito profile (0.395083ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ waitFor does not add an extra polling interval after a slow check (604.679459ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ waitFor rejects invalid polling intervals (0.503583ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ desktop readiness waits for both the header and the loading overlay without stale element references (203.889292ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver element click uses platform-supported native pointer input (0.636209ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver selector click scrolls first, then reacquires the element (0.235167ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver selector click rejects ambiguous selectors (0.384041ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver startup retries connection timeouts and refused connections (0.348666ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver startup retries a proxy socket closing before the native driver is ready (0.064416ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ WebDriver startup does not retry unrelated errors (0.055834ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Windows window bounds use native metrics converted to logical pixels (0.694125ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ Windows resizing targets only the application PID and waits for the WebView at each DPI scale (406.142458ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ partial Windows bounds preserve the native position and remaining dimensions (102.316916ms) | `rodada-001.json` |
-| 2026-10-21 01:23:24Z | `test:private:about:unit #1` | Aprovado | ✔ native window read and resize failures propagate instead of falling back to WebView resizing (1.653584ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS header opening retries stale accessibility references after imports (101.359417ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS target selection waits for the rebuilt variable target control (101.019125ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS dismisses AppHeader with a real click at the sidebar accessibility center (0.883291ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS native outside clicks avoid the dropdown, while Escape remains a keyboard action (0.177875ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ macOS outside-click target errors are reported without an Escape fallback (0.974875ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment import shortcut includes Shift in browser and native macOS keyboard input (0.768834ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment automation bindings match the application's default shortcuts (68.043459ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment routes have exactly one equally likely slot per eligible route (0.099708ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment counts validate every flag, exact sums and surviving plans (0.383375ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Default | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Environment with a long readable name ca047b6f-1 | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Ambiente 日本語 ca047b6f-2 | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS regular environment import Imported-ca047b6f-0 | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS conflicting environment import Renamed-ca047b6f-1 | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment AppHeader and shortcuts exercise variables, CRUD, conflicts, empty selection and layout (9019.005417ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Default | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Environment with a long readable name aa46dded-1 | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS create environment Ambiente 日本語 aa46dded-2 | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS regular environment import Imported-aa46dded-0 | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS conflicting environment import Renamed-aa46dded-1 | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment imports and name conflicts succeed when every eligible action uses its keyboard shortcut (6679.573625ms) | `rodada-001.json` |
-| 2026-10-21 01:52:51Z | `test:private:environments:unit #1` | Aprovado | ✔ Environment state protects duplicate variables, preserves script updates and persists deleting the last environment (790.17125ms) | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS create environment Default | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS create environment Environment with a long readable name e7f90dc8-1 | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS create environment Ambiente 日本語 e7f90dc8-2 | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS regular environment import Imported-e7f90dc8-0 | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS conflicting environment import Renamed-e7f90dc8-1 | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [web][environments] PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS create environment Default | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS create environment Environment with a long readable name 3b2a77c1-1 | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS create environment Ambiente 日本語 3b2a77c1-2 | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS regular environment import Imported-3b2a77c1-0 | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS conflicting environment import Renamed-3b2a77c1-1 | `rodada-001.json` |
-| 2026-10-21 02:21:22Z | `test:private:environments #1` | Aprovado | [desktop][environments] PASS Environment menu: routes, variables, CRUD, conflict import, No Environment, boundaries and responsive widths | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ dashboard contains overall percentages and links only to per-OS reports (1.087375ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ dashboard updates available systems while preserving previous rows for other systems (0.195875ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ per-OS files separate summary and step tables (0.263ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ per-OS report handles an OS without recorded runs (0.056ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ collectReports reads nested JSON reports and rejects malformed report metadata (14.33125ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ collectReports treats a missing reports directory as an empty collection (0.889041ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ replaceDashboard replaces only one well-formed README marker pair (0.26625ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ dashboard creates missing files, replaces local data and preserves published foreign data (9.576583ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ report flags preserve runner options and validate tags and rounds (1.218ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ Linux reports distinguish WSL from native and include distribution name and version (0.566958ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ each round persists steps, stderr, environment and result while retaining terminal output (60.687875ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ logs flush UTF-8 and unterminated output lines and remove terminal control sequences (27.920167ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ same identity overwrites reports and removes stale rounds, preserving other versions and tags (123.326583ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ failures are reported without swallowing diagnostics or skipping subsequent rounds (48.971042ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ readable summaries list real successful steps and failures, and print their absolute paths (26.540375ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ interrupts persist a result, stop future rounds and release the report lock (24.014083ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ concurrent writes to the same report identity fail explicitly without corrupting the active report (25.953708ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ reports suite creates and refreshes the dashboard after every round's final result, even on failure (82.413042ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ dashboard generation errors fail explicitly after the reports suite result is persisted (25.318625ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ every public private/regression command goes through the report runner (0.442834ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ all private and regression commands are selected without recursive aliases, with full regression last (3.302583ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ commands run one at a time and failures do not prevent later commands (17.523875ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ pnpm launchers use the native executable or Node according to platform (0.306708ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ interruption stops remaining commands and launch errors are not hidden (0.283291ms) | `rodada-001.json` |
-| 2026-10-21 02:50:31Z | `test:private:reports #1` | Aprovado | ✔ CLI invokes every eligible pnpm command in manifest order and reports nonzero child results (1589.783417ms) | `rodada-001.json` |
+| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][desktop] [collections-drag-drop] PASS Folder moved before "03 - Authentication &amp; scripts" | `rodada-001.json` |
+| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][desktop] [collections-drag-drop] PASS Request moved before "Root - GET echo with query params" | `rodada-001.json` |
+| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][desktop] [collections-drag-drop] PASS folder and request drag-and-drop ordering | `rodada-001.json` |
+| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][desktop] PASS collectionsDragDrop | `rodada-001.json` |
+| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][web] [collections-drag-drop] PASS Folder moved before "03 - Authentication &amp; scripts" | `rodada-001.json` |
+| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][web] [collections-drag-drop] PASS Request moved before "Root - GET echo with query params" | `rodada-001.json` |
+| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][web] [collections-drag-drop] PASS folder and request drag-and-drop ordering | `rodada-001.json` |
+| 2026-10-20 23:29:59Z | `test:regression:collections:drag-drop #1` | Aprovado | [round 1/1][web] PASS collectionsDragDrop | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS topic: Carteiro end to end -&gt; Pre-request scripts (article content changed) | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS topic: Pre-request scripts -&gt; Privacy and security (article content changed) | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS topic: Privacy and security -&gt; Git no desktop (article content changed) | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS Documentation: header, new DOC tab created and then reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS Documentation: shortcut, new DOC tab created and then reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS Release Notes: header, DOC tab reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS Release Notes: shortcut, DOC tab reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS search "Carteiro end to end": 1/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS search "carteiro-no-such-topic-9f27": 0/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS search "header": 14/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS search "zzzxxyy-documentation-absent": 0/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS download environments.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][web] PASS documentation | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS topic: Carteiro de ponta a ponta -&gt; Notas de versão (article content changed) | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS topic: Notas de versão -&gt; Scripts de pré-requisição (article content changed) | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Documentation: header, new DOC tab created and then reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Documentation: native, new DOC tab created and then reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Documentation: shortcut, new DOC tab created and then reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Release Notes: header, DOC tab reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Release Notes: native, DOC tab reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS Release Notes: shortcut, DOC tab reused. | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "Carteiro de ponta a ponta": 1/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "carteiro-no-such-topic-9f27": 0/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "Carteiro": 15/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "script": 12/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "JSON": 8/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "workspace": 12/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "GraphQL": 3/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS search "zzzxxyy-documentation-absent": 0/22 topics | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS open copy samples-github-repository.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-20 23:15:43Z | `test:regression:documentation #1` | Aprovado | [round 1/1][desktop] PASS documentation | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Default | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Environment with a long readable name 3c4c83a6-1 | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][desktop] PASS create environment Ambiente 日本語 3c4c83a6-2 | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Default | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Environment with a long readable name 3f7e2fb9-1 | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Aprovado | [round 1/1][web] PASS create environment Ambiente 日本語 3f7e2fb9-2 | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | [round 1/1][desktop] NÃO PASSOU environments (scenario) | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | Error: Timed out waiting for native open panel. | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | [round 1/1][web] NÃO PASSOU environments (scenario) | `rodada-001.json` |
+| 2026-10-20 22:24:45Z | `test:regression:environments #1` | Falha | NÃO PASSOU: 2 falha(s). | `rodada-001.json` |
+| 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][desktop] PASS Requests menu: native/header actions, shortcut labels and supported activations, and all tab states | `rodada-001.json` |
+| 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][desktop] PASS requestsMenu | `rodada-001.json` |
+| 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][web] PASS Requests menu: native/header actions, shortcut labels and supported activations, and all tab states | `rodada-001.json` |
+| 2026-10-20 23:32:39Z | `test:regression:requests-menu #1` | Aprovado | [round 1/1][web] PASS requestsMenu | `rodada-001.json` |
+| 2026-10-20 23:30:29Z | `test:regression:responsive #1` | Falha | [round 1/1][web] NÃO PASSOU responsiveSelectors (scenario) | `rodada-001.json` |
+| 2026-10-20 23:30:29Z | `test:regression:responsive #1` | Falha | [round 1/1][desktop] NÃO PASSOU responsiveSelectors (scenario) | `rodada-001.json` |
+| 2026-10-20 23:30:29Z | `test:regression:responsive #1` | Falha | Error: Timed out waiting for dialog button Close / Fechar / Fermer / Cerrar / 閉じる / 关闭 to be available. | `rodada-001.json` |
+| 2026-10-20 23:30:29Z | `test:regression:responsive #1` | Falha | NÃO PASSOU: 2 falha(s). | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings: header opening and all six sections | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings: native opening and all six sections | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: shortcuts-cancel | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-catppuccin-frappe | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-dark-default | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-validation | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-dark-monochrome | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: language-en | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-authentication | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-http | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: certificates-validation | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: certificates-ca | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-nord | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-vs-code-dark | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: general-timeout | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: certificates-client-pair | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-light-monochrome | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-socks5 | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: language-pt-BR | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-light-pastel | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-light-default | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: proxy-https | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: appearance-dark-pastel | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: shortcuts-conflict-reset | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings action: language-es | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][desktop] PASS settings | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][web] PASS settings: header opening and all six sections | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][web] PASS settings action: shortcuts-cancel | `rodada-001.json` |
+| 2026-10-20 23:17:25Z | `test:regression:settings #1` | Aprovado | [round 1/1][web] PASS settings | `rodada-001.json` |
+| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | [round 1/1][desktop] PASS Native desktop TabBar plus creation, Code visibility, rename, Escape dismissal, and close-all | `rodada-001.json` |
+| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | [round 1/1][desktop] PASS tabBar | `rodada-001.json` |
+| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | ✔ tab badges preserve protocol labels and specialized tab precedence (0.725667ms) | `rodada-001.json` |
+| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | ✔ documentation and Git views retain rename protection (0.077834ms) | `rodada-001.json` |
+| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | ✔ tab actions have configurable default keyboard shortcuts (27.776042ms) | `rodada-001.json` |
+| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | ✔ tab bar preserves editing, menus, events, scrolling, dragging and progress (8050.748792ms) | `rodada-001.json` |
+| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | [round 1/1][web] PASS full web TabBar regression test | `rodada-001.json` |
+| 2026-10-20 23:31:23Z | `test:regression:tab-bar #1` | Aprovado | [round 1/1][web] PASS tabBar | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS create workspace Default | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS create workspace Workspace with a long readable name f28fe51f-1 | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS create workspace Área de trabalho 日本語 f28fe51f-2 | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS Git clone: cancellation, validation, local repository cloned and workspace activated | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS import workspace Imported-f28fe51f-0 | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][desktop] PASS workspaces | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS create workspace Default | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS create workspace Workspace with a long readable name 8a72a42b-1 | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS create workspace Área de trabalho 日本語 8a72a42b-2 | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS import workspace Imported-8a72a42b-0 | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS Workspace menu: availability, dismissal, CRUD, navigation, No Workspace and responsive widths | `rodada-001.json` |
+| 2026-10-20 22:15:39Z | `test:regression:workspaces #1` | Aprovado | [round 1/1][web] PASS workspaces | `rodada-001.json` |
