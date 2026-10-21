@@ -144,9 +144,15 @@ can contain local paths or data printed by the tests. Direct `node scripts/...`
 calls bypass the package report wrapper; use the documented `pnpm` commands
 for persistent reports.
 
-Every `pnpm test:private:*` and `pnpm test:regression:*` command refreshes the
-test panel in the root `README.md` after its report is finalized. Reports
-available locally replace that system's published data; systems without local
+`pnpm test:private:reports` validates the reporting scripts and refreshes the
+test panel in the root `README.md` after all its rounds have been finalized,
+including the results of that command itself. It regenerates the available
+systems' `summary.md` and `steps.md` files, creates missing files and directories,
+and replaces existing local results rather than appending stale information.
+This refresh also runs when the reporting tests fail, without hiding their failure.
+If the README or its dashboard section does not exist, it is created; malformed
+dashboard markers or other generation errors make the command fail explicitly.
+Reports available locally replace that system's published data; systems without local
 reports retain their previously published totals and coverage files. To
 regenerate the panel manually, run:
 
@@ -158,8 +164,11 @@ The panel summarizes runs and explicitly reported steps for macOS, Linux, WSL
 and Windows. The README contains only the overall panel; each operating
 system has a folder under `docs/markdown/testing/coverage/` with separate
 `summary.md` and `steps.md` files. Its percentages describe reported execution
-outcomes, not source-code coverage. This reporting command is independent of
-`pnpm test:all` and is not included in `test:private:all`.
+outcomes, not source-code coverage. The manual `test:reports:readme` command
+does not run tests. The sequential `pnpm test:all` includes
+`test:private:reports`, which refreshes the dashboard when that suite finishes.
+To include tests completed later in the sequence, run either reporting command
+again after the sequence ends.
 The source reports remain Git-ignored, so the generated tables show their
 filenames but do not link to local-only files.
 
@@ -187,7 +196,7 @@ filenames but do not link to local-only files.
 | `pnpm test:private:environments` | Environment menu and .cenv workflow on Web/desktop |
 | `pnpm test:private:environments:unit` | Environment options and complete browser workflow |
 | `pnpm test:private:regression-plan` | Master-runner planning and macOS adapter tests |
-| `pnpm test:private:reports` | Report persistence, rounds, replacement, interruption and command coverage |
+| `pnpm test:private:reports` | Report persistence, rounds, replacement, interruption, command coverage and dashboard regeneration |
 | `pnpm test:private:collections` | Standalone desktop Collections workflow |
 | `pnpm test:private:collections:drag-drop` | Collections drag-and-drop workflow |
 | `pnpm test:private:responsive` | Responsive selectors/window visibility workflow |

@@ -6,6 +6,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
+import { updateTestDashboard } from "./readme.mjs";
 
 export const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -232,6 +233,10 @@ export async function runReportedTests(options, {
   } finally {
     closeSync(lock);
     unlinkSync(lockPath);
+  }
+  if (options.suite === "test:private:reports") {
+    const message = await updateTestDashboard({ workspace: cwd, reportsDirectory: directory });
+    stdout.write(`[report] ${message}\n`);
   }
   return results;
 }

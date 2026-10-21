@@ -3,9 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const readmePath = path.join(root, "README.md");
 const reportsPath = path.join(root, "tests");
-const coveragePath = path.join(root, "docs", "markdown", "testing", "coverage");
 const startMarker = "<!-- test-dashboard:start -->";
 const endMarker = "<!-- test-dashboard:end -->";
 const platforms = [
@@ -220,6 +218,9 @@ export function renderPlatformSteps(platform, generatedAt = new Date().toISOStri
 export function replaceDashboard(readme, dashboard) {
   const starts = readme.split(startMarker).length - 1;
   const ends = readme.split(endMarker).length - 1;
+  if (starts === 0 && ends === 0) {
+    return `${readme.trimEnd()}${readme.trim() ? "\n\n" : ""}${startMarker}\n${dashboard}\n${endMarker}\n`;
+  }
   if (starts !== 1 || ends !== 1 || readme.indexOf(startMarker) > readme.indexOf(endMarker)) {
     throw new Error("README.md deve conter exatamente um par de marcadores test-dashboard.");
   }
@@ -229,28 +230,45 @@ export function replaceDashboard(readme, dashboard) {
   );
 }
 
-async function main() {
-  const reports = await collectReports();
-  const readme = await readFile(readmePath, "utf8");
-  const generatedAt = new Date().toISOString();
+export async function updateTestDashboard({
+  workspace = root,
+  reportsDirectory = path.join(workspace, "tests"),
+  generatedAt = new Date().toISOString(),
+} = {}) {
+  const readmePath = path.join(workspace, "README.md");
+  const coveragePath = path.join(workspace, "docs", "markdown", "testing", "coverage");
+  const reports = await collectReports(reportsDirectory);
+  let readme;
+  try {
+    readme = await readFile(readmePath, "utf8");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    readme = "";
+  }
+  const updated = replaceDashboard(readme, renderDashboard(reports, generatedAt, readme));
   const { platforms: grouped } = aggregate(reports);
   await mkdir(coveragePath, { recursive: true });
-  const updatedPlatforms = grouped.filter(platform => platform.reports.length);
-  for (const platform of updatedPlatforms) {
+  for (const platform of grouped) {
     const directory = path.join(coveragePath, platform.directory);
     await mkdir(directory, { recursive: true });
     await Promise.all([
-      writeFile(path.join(directory, "summary.md"), `${renderPlatformSummary(platform, generatedAt)}\n`),
-      writeFile(path.join(directory, "steps.md"), `${renderPlatformSteps(platform, generatedAt)}\n`),
-    ]);
+      ["summary.md", renderPlatformSummary],
+      ["steps.md", renderPlatformSteps],
+    ].map(async ([filename, render]) => {
+      try {
+        await writeFile(path.join(directory, filename), `${render(platform, generatedAt)}\n`,
+          { flag: platform.reports.length ? "w" : "wx" });
+      } catch (error) {
+        if (platform.reports.length || error.code !== "EEXIST") throw error;
+      }
+    }));
   }
-  const updated = replaceDashboard(readme, renderDashboard(reports, generatedAt, readme));
   await writeFile(readmePath, updated);
-  console.log(`Painel do README e ${updatedPlatforms.length} conjuntos de resumos/passos atualizados com ${reports.length} execuções.`);
+  return `Painel do README e resumos/passos atualizados com ${reports.length} execuções; arquivos ausentes criados e dados de outros sistemas preservados.`;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch(error => {
+  updateTestDashboard().then(message => console.log(message)).catch(error => {
     console.error(error);
     process.exitCode = 1;
   });

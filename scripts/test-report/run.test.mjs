@@ -200,6 +200,46 @@ test("concurrent writes to the same report identity fail explicitly without corr
   assert.ok(!(await files(directory)).some(file => file.endsWith(".running")));
 }));
 
+test("reports suite creates and refreshes the dashboard after every round's final result, even on failure", async () => fixture(async workspace => {
+  const directory = path.join(workspace, "tests");
+  const platform = systemIdentity().platform;
+  const platformDirectory = { darwin: "macos", win32: "windows" }[platform] ?? platform;
+  const coverage = path.join(workspace, "docs/markdown/testing/coverage", platformDirectory);
+  const configuration = { ...settings(directory), cwd: workspace };
+  const options = reportOptions(["test:private:reports", "--", "--eval", "console.log('PASS first');", "--runs=2"]);
+  await runReportedTests(options, configuration);
+  const firstReadme = await readFile(path.join(workspace, "README.md"), "utf8");
+  assert.match(firstReadme, /2 relatórios/);
+  assert.match(firstReadme, /Execuções aprovadas: 100\.0%\*\* \(2\/2\)/);
+  assert.match(await readFile(path.join(coverage, "steps.md"), "utf8"), /PASS first/);
+  assert.doesNotMatch(await readFile(path.join(coverage, "summary.md"), "utf8"), /running/);
+
+  await runReportedTests({
+    ...options, runs: 1, command: ["--eval", "console.error('Error: latest'); process.exitCode=7;"],
+  }, configuration);
+  const readme = await readFile(path.join(workspace, "README.md"), "utf8");
+  assert.match(readme, /1 relatórios/);
+  assert.match(readme, /Execuções aprovadas: 0\.0%\*\* \(0\/1\)/);
+  const summary = await readFile(path.join(coverage, "summary.md"), "utf8");
+  assert.match(summary, /failed/);
+  assert.doesNotMatch(summary, /passed|running/);
+  const steps = await readFile(path.join(coverage, "steps.md"), "utf8");
+  assert.match(steps, /Error: latest/);
+  assert.doesNotMatch(steps, /PASS first/);
+}));
+
+test("dashboard generation errors fail explicitly after the reports suite result is persisted", async () => fixture(async workspace => {
+  const directory = path.join(workspace, "tests");
+  await writeFile(path.join(workspace, "README.md"), "<!-- test-dashboard:start -->");
+  await assert.rejects(runReportedTests(
+    reportOptions(["test:private:reports", "--", "--eval", "console.log('PASS step');"]),
+    { ...settings(directory), cwd: workspace },
+  ), /exatamente um par/);
+  const report = (await files(directory)).find(file => file.endsWith(".json"));
+  assert.equal(JSON.parse(await readFile(report, "utf8")).status, "passed");
+  assert.ok(!(await files(directory)).some(file => file.endsWith(".running")));
+}));
+
 test("every public private/regression command goes through the report runner", async () => {
   const { scripts } = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   const commands = Object.entries(scripts).filter(([name]) => /^test:(private|regression):/.test(name));

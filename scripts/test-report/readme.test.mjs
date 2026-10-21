@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
-  collectReports, renderDashboard, renderPlatformSteps, renderPlatformSummary, replaceDashboard,
+  collectReports, renderDashboard, renderPlatformSteps, renderPlatformSummary, replaceDashboard, updateTestDashboard,
 } from "./readme.mjs";
 
 test("dashboard contains overall percentages and links only to per-OS reports", () => {
@@ -111,9 +111,56 @@ test("replaceDashboard replaces only one well-formed README marker pair", () => 
   const readme = `Before\n<!-- test-dashboard:start -->\nold\n<!-- test-dashboard:end -->\nAfter`;
   assert.equal(replaceDashboard(readme, "new"),
     "Before\n<!-- test-dashboard:start -->\nnew\n<!-- test-dashboard:end -->\nAfter");
-  assert.throws(() => replaceDashboard("no markers", "panel"), /exatamente um par/);
+  assert.equal(replaceDashboard("Before\n", "panel"),
+    "Before\n\n<!-- test-dashboard:start -->\npanel\n<!-- test-dashboard:end -->\n");
+  assert.equal(replaceDashboard("", "panel"),
+    "<!-- test-dashboard:start -->\npanel\n<!-- test-dashboard:end -->\n");
+  assert.throws(() => replaceDashboard("<!-- test-dashboard:start -->", "panel"), /exatamente um par/);
   assert.throws(() => replaceDashboard(
     "<!-- test-dashboard:start --><!-- test-dashboard:end --><!-- test-dashboard:start -->",
     "panel",
   ), /exatamente um par/);
+});
+
+test("dashboard creates missing files, replaces local data and preserves published foreign data", async () => {
+  const workspace = await mkdtemp(path.join(os.tmpdir(), "carteiro-dashboard-test-"));
+  const coverage = path.join(workspace, "docs/markdown/testing/coverage");
+  try {
+    await updateTestDashboard({ workspace, generatedAt: "initial" });
+    assert.match(await readFile(path.join(workspace, "README.md"), "utf8"), /Atualizado em initial/);
+    for (const system of ["macos", "linux", "linux-wsl", "windows"]) {
+      assert.match(await readFile(path.join(coverage, system, "summary.md"), "utf8"), /Nenhum relatório encontrado/);
+      assert.match(await readFile(path.join(coverage, system, "steps.md"), "utf8"), /Nenhuma etapa registrada/);
+    }
+    const reports = path.join(workspace, "tests");
+    await mkdir(reports);
+    const report = {
+      platform: "darwin", suite: "test:private:environments", status: "failed",
+      passedSteps: ["PASS old"], failures: ["Error: old"],
+    };
+    const reportPath = path.join(reports, "rodada-001.json");
+    await writeFile(reportPath, JSON.stringify(report));
+    await updateTestDashboard({ workspace, generatedAt: "previous" });
+    await writeFile(path.join(coverage, "windows", "summary.md"), "Published Windows summary\n");
+    await writeFile(path.join(coverage, "windows", "steps.md"), "Published Windows steps\n");
+    await writeFile(reportPath, JSON.stringify({
+      ...report, status: "passed", passedSteps: ["PASS latest"], failures: [],
+    }));
+    await rm(path.join(coverage, "macos", "steps.md"));
+    await updateTestDashboard({ workspace, generatedAt: "current" });
+    const readme = await readFile(path.join(workspace, "README.md"), "utf8");
+    assert.match(readme, /Atualizado em current/);
+    assert.match(readme, /\| macOS \| 1 \| 1 \| 0 \|/);
+    const summary = await readFile(path.join(coverage, "macos", "summary.md"), "utf8");
+    assert.match(summary, /Atualizado em current/);
+    assert.match(summary, /passed/);
+    assert.doesNotMatch(summary, /failed|previous/);
+    const steps = await readFile(path.join(coverage, "macos", "steps.md"), "utf8");
+    assert.match(steps, /PASS latest/);
+    assert.doesNotMatch(steps, /PASS old|Error: old/);
+    assert.equal(await readFile(path.join(coverage, "windows", "summary.md"), "utf8"), "Published Windows summary\n");
+    assert.equal(await readFile(path.join(coverage, "windows", "steps.md"), "utf8"), "Published Windows steps\n");
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
 });

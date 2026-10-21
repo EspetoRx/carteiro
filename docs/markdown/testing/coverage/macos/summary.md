@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T02:03:38.485Z. Foram considerados **40 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T02:50:32.717Z. Foram considerados **40 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 97.0%** (1827/1883) · **Execuções aprovadas: 80.0%** (32/40) · 8 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 97.2%** (1870/1923) · **Execuções aprovadas: 85.0%** (34/40) · 6 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -18,14 +18,11 @@ Atualizado em 2026-10-21T02:03:38.485Z. Foram considerados **40 relatórios** de
 | 2026-10-20 21:48:11Z | 25.6.0 | `test:private:window-controls` | desktop | all | passed | 5 | 0 | `rodada-001.json` |
 | 2026-10-20 22:06:28Z | 25.6.0 | `test:private:all` | both | all | failed | 922 | 35 | `rodada-001.json` |
 | 2026-10-20 22:06:28Z | 25.6.0 | `test:private:about` | both | all | passed | 4 | 0 | `rodada-001.json` |
-| 2026-10-20 22:06:57Z | 25.6.0 | `test:private:about:unit` | unit | all | passed | 41 | 0 | `rodada-001.json` |
 | 2026-10-20 22:06:58Z | 25.6.0 | `test:private:about:desktop-menu` | desktop | all | passed | 1 | 0 | `rodada-001.json` |
 | 2026-10-20 22:07:24Z | 25.6.0 | `test:private:application` | unit | all | passed | 13 | 0 | `rodada-001.json` |
 | 2026-10-20 22:07:34Z | 25.6.0 | `test:private:workspaces` | both | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-20 22:15:31Z | 25.6.0 | `test:private:workspaces:unit` | unit | all | passed | 10 | 0 | `rodada-001.json` |
 | 2026-10-20 22:15:39Z | 25.6.0 | `test:regression:workspaces` | both | workspaces | passed | 13 | 0 | `rodada-001.json` |
-| 2026-10-20 22:23:36Z | 25.6.0 | `test:private:environments` | both | all | failed | 6 | 0 | `rodada-001.json` |
-| 2026-10-20 22:24:11Z | 25.6.0 | `test:private:environments:unit` | unit | all | failed | 8 | 3 | `rodada-001.json` |
 | 2026-10-20 22:24:45Z | 25.6.0 | `test:regression:environments` | both | environments | failed | 10 | 4 | `rodada-001.json` |
 | 2026-10-20 22:30:07Z | 25.6.0 | `test:private:tab-bar` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-20 22:30:16Z | 25.6.0 | `test:private:tab-bar:desktop` | desktop | all | passed | 2 | 0 | `rodada-001.json` |
@@ -39,7 +36,6 @@ Atualizado em 2026-10-21T02:03:38.485Z. Foram considerados **40 relatórios** de
 | 2026-10-20 23:11:23Z | 25.6.0 | `test:private:flows` | unit | all | passed | 1 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:25Z | 25.6.0 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:30Z | 25.6.0 | `test:private:regression-plan` | unit | all | passed | 18 | 0 | `rodada-001.json` |
-| 2026-10-20 23:11:31Z | 25.6.0 | `test:private:reports` | unit | all | passed | 13 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:32Z | 25.6.0 | `test:private:collections` | desktop | all | passed | 1 | 0 | `rodada-001.json` |
 | 2026-10-20 23:14:08Z | 25.6.0 | `test:private:collections:drag-drop` | both | all | passed | 6 | 0 | `rodada-001.json` |
 | 2026-10-20 23:14:38Z | 25.6.0 | `test:private:responsive` | both | all | failed | 0 | 0 | `rodada-001.json` |
@@ -52,3 +48,7 @@ Atualizado em 2026-10-21T02:03:38.485Z. Foram considerados **40 relatórios** de
 | 2026-10-20 23:31:23Z | 25.6.0 | `test:regression:tab-bar` | both | tabBar | passed | 8 | 0 | `rodada-001.json` |
 | 2026-10-20 23:32:39Z | 25.6.0 | `test:regression:requests-menu` | both | requestsMenu | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-20 23:36:33Z | 25.6.0 | `test:regression:all` | both | all | failed | 149 | 9 | `rodada-001.json` |
+| 2026-10-21 01:23:24Z | 25.6.0 | `test:private:about:unit` | unit | all | passed | 42 | 0 | `rodada-001.json` |
+| 2026-10-21 01:52:51Z | 25.6.0 | `test:private:environments:unit` | unit | all | passed | 28 | 0 | `rodada-001.json` |
+| 2026-10-21 02:21:22Z | 25.6.0 | `test:private:environments` | both | all | passed | 16 | 0 | `rodada-001.json` |
+| 2026-10-21 02:50:31Z | 25.6.0 | `test:private:reports` | unit | all | passed | 25 | 0 | `rodada-001.json` |
