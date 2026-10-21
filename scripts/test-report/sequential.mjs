@@ -1,17 +1,94 @@
 import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { root } from "./run.mjs";
+import { pathSegment, reportOptions, root, systemIdentity } from "./run.mjs";
 
-export function sequentialPlan(scripts, platform = process.platform) {
+function optionsForCommand(name, commandLine) {
+  const match = /^node scripts\/test-report\/run\.mjs ([^\s]+) -- (.+)$/u.exec(commandLine);
+  if (!match) throw new Error(`Cannot determine test report identity for ${name}: ${commandLine}`);
+  const [, suite, runner] = match;
+  const argumentsText = runner.match(/"[^"]*"|'[^']*'|[^\s]+/gu) ?? [];
+  const argumentsList = argumentsText.map(argument => argument.trim().replace(/^["']|["']$/gu, ""));
+  return reportOptions([suite, "--", ...argumentsList]);
+}
+
+export async function findPassedReport(name, commandLine, {
+  directory = path.join(root, "tests"),
+  version,
+  identity = systemIdentity(),
+} = {}) {
+  const options = optionsForCommand(name, commandLine);
+  const systemVersionSegment = identity.distribution
+    ? pathSegment(`${identity.distribution.name}-${identity.systemVersion}`)
+    : pathSegment(identity.systemVersion);
+  const reportDirectory = path.join(directory, pathSegment(version), identity.platform,
+    systemVersionSegment, options.suite.replaceAll(":", "-"), pathSegment(options.target),
+    pathSegment(options.scenario), pathSegment(JSON.stringify(options.tags)));
+  let files;
+  try {
+    files = (await readdir(reportDirectory)).filter(file => /^rodada-\d+\.json$/u.test(file)).sort();
+  } catch (error) {
+    if (error.code === "ENOENT") return undefined;
+    throw error;
+  }
+  if (!files.length) return undefined;
+
+  const reports = [];
+  for (const file of files) {
+    try {
+      reports.push(JSON.parse(await readFile(path.join(reportDirectory, file), "utf8")));
+    } catch (error) {
+      if (error instanceof SyntaxError) return undefined;
+      throw error;
+    }
+  }
+  const rounds = reports[0]?.rounds;
+  const identityMatches = reports.every(report =>
+    report && report.version === version && report.platform === identity.platform &&
+    report.systemVersion === identity.systemVersion && report.suite === options.suite &&
+    report.target === options.target && report.scenario === options.scenario &&
+    JSON.stringify(report.tags) === JSON.stringify(options.tags) &&
+    report.status === "passed" && report.exitCode === 0 && !report.signal &&
+    Number.isSafeInteger(report.round) && report.rounds === rounds,
+  );
+  if (!identityMatches || !Number.isSafeInteger(rounds) || rounds < 1 ||
+    reports.length !== rounds || new Set(reports.map(report => report.round)).size !== rounds) {
+    return undefined;
+  }
+  return { directory: reportDirectory, rounds };
+}
+
+export function sequentialPlan(scripts, platform = process.platform, scope = "all") {
+  if (!["all", "private", "regression"].includes(scope)) {
+    throw new Error(`Unknown sequential test scope: ${scope}`);
+  }
+  if (scope === "all") {
+    const regressionIncludesPrivate = Object.entries(scripts).some(([name, command]) =>
+      name.startsWith("test:regression:") && /\btest:private:[\w:-]+/u.test(command),
+    );
+    const aggregates = regressionIncludesPrivate
+      ? ["test:regression:all"]
+      : ["test:private:all", "test:regression:all"];
+    return aggregates
+      .filter(name => Object.hasOwn(scripts, name))
+      .map(name => ({ name }));
+  }
+  const prefix = `test:${scope}:`;
+  const aggregate = `${prefix}all`;
+  const masterRegression = "test:regression:master";
   return Object.keys(scripts)
-    .filter(name => /^test:(private|regression):/.test(name) && name !== "test:private:all")
-    .map(name => ({
-      name,
-      skip: name === "test:private:about:desktop-menu" && platform !== "darwin",
-    }))
-    .sort((a, b) => Number(a.name === "test:regression:all") - Number(b.name === "test:regression:all"));
+    .filter(name => name.startsWith(prefix) && name !== aggregate)
+    .map(name => {
+      const skipReason = name === "test:private:about:desktop-menu" && platform !== "darwin"
+        ? "requires macOS"
+        : name.endsWith(":windows-dialogs") && platform !== "win32"
+          ? "requires Windows"
+          : undefined;
+      return { name, skip: Boolean(skipReason), skipReason };
+    })
+    .sort((a, b) => Number(a.name === (scope === "regression" ? masterRegression : aggregate)) -
+      Number(b.name === (scope === "regression" ? masterRegression : aggregate)));
 }
 
 export function pnpmInvocation(pnpm, platform = process.platform) {
@@ -22,16 +99,43 @@ export function pnpmInvocation(pnpm, platform = process.platform) {
     : { command: process.execPath, args: [pnpm, "run"] };
 }
 
-export async function runSequential(plan, execute, log = console.log) {
+export const isAggregateCommand = name => name === "test:all" || name.endsWith(":all");
+
+export async function runSequential(
+  plan,
+  execute,
+  log = console.log,
+  wasPreviouslyPassed = async () => false,
+  { force = false } = {},
+) {
   const results = [];
   for (const item of plan) {
     if (item.skip) {
-      log(`SKIP ${item.name}: requires macOS`);
+      log(`SKIP ${item.name}: ${item.skipReason ?? "unsupported on this platform"}`);
       results.push({ name: item.name, status: "skipped" });
       continue;
     }
+    try {
+      if (!force && await wasPreviouslyPassed(item.name)) {
+        log(`CACHED ${item.name}: matching report passed for this version and platform`);
+        results.push({ name: item.name, status: "cached" });
+        continue;
+      }
+    } catch (error) {
+      log(`CACHE CHECK ERROR ${item.name}: ${error?.stack ?? String(error)}`);
+    }
+    log(force
+      ? `RUN ${item.name}: forced execution (--force)`
+      : `RUN ${item.name}: no complete passing report for this version and platform`);
     log(`START ${item.name}`);
-    const { code, signal } = await execute(item.name);
+    let outcome;
+    try {
+      outcome = await execute(item.name);
+    } catch (error) {
+      log(`ERROR ${item.name}: ${error?.stack ?? String(error)}`);
+      outcome = { code: 1, signal: null };
+    }
+    const { code, signal } = outcome;
     const status = signal ? "interrupted" : code === 0 ? "passed" : "failed";
     results.push({ name: item.name, status, code, signal });
     log(`${status === "passed" ? "PASS" : "FAILED"} ${item.name} (exit=${code}, signal=${signal ?? "-"})`);
@@ -39,24 +143,44 @@ export async function runSequential(plan, execute, log = console.log) {
   }
   log("\nResumo de todos os testes:");
   for (const item of results) log(`${item.status.toUpperCase()} ${item.name}`);
-  log(`Total: ${results.length}; aprovados: ${results.filter(item => item.status === "passed").length}; falhas: ${results.filter(item => item.status === "failed").length}; ignorados: ${results.filter(item => item.status === "skipped").length}; interrompidos: ${results.filter(item => item.status === "interrupted").length}`);
+  log(`Total: ${results.length}; aprovados: ${results.filter(item => item.status === "passed").length}; já aprovados: ${results.filter(item => item.status === "cached").length}; falhas: ${results.filter(item => item.status === "failed").length}; ignorados: ${results.filter(item => item.status === "skipped").length}; interrompidos: ${results.filter(item => item.status === "interrupted").length}`);
   return results;
 }
 
 async function main() {
-  if (process.argv.length > 2) throw new Error("Use only --runs and --tag through pnpm test:all; suite-specific options are not supported.");
+  let scope = "all";
+  let force = false;
+  for (const argument of process.argv.slice(2)) {
+    const match = /^--scope=(all|private|regression)$/.exec(argument);
+    if (match) {
+      scope = match[1];
+    } else if (argument === "--force") {
+      force = true;
+    } else {
+      throw new Error("Use --scope=all|private|regression and optionally --force; suite-specific options are not supported.");
+    }
+  }
   const pnpm = process.env.npm_execpath;
-  if (!pnpm) throw new Error("Run this script through pnpm test:all.");
-  const { scripts } = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
-  const results = await runSequential(sequentialPlan(scripts), name => new Promise((resolve, reject) => {
+  if (!pnpm) throw new Error("Run this script through the pnpm test:all, test:private:all, or test:regression:all command.");
+  const manifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+  const { scripts, version } = manifest;
+  const plan = sequentialPlan(scripts, process.platform, scope);
+  const results = await runSequential(plan, name => new Promise((resolve, reject) => {
     const invocation = pnpmInvocation(pnpm);
-    const child = spawn(invocation.command, [...invocation.args, name], { cwd: root, stdio: "inherit" });
+    const childArgs = [...invocation.args, name];
+    if (force && isAggregateCommand(name)) childArgs.push("--force");
+    const child = spawn(invocation.command, childArgs, { cwd: root, stdio: "inherit" });
     let interrupted;
     const listeners = new Map(["SIGINT", "SIGTERM"].map(signal => {
       const listener = () => { interrupted = signal; child.kill(signal); };
       process.on(signal, listener);
       return [signal, listener];
-    }));
+    }), console.log, async name => {
+      if (isAggregateCommand(name)) return false;
+      const previous = await findPassedReport(name, scripts[name], { version });
+      if (previous) console.log(`FOUND PASS ${name}: ${previous.rounds} round(s) at ${previous.directory}`);
+      return Boolean(previous);
+      }, { force });
     const cleanup = () => {
       for (const [signal, listener] of listeners) process.off(signal, listener);
     };

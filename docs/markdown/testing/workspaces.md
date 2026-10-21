@@ -10,6 +10,7 @@ data; it never imports a user's workspaces or clones a remote repository.
 pnpm test:private:workspaces --target=web
 pnpm test:private:workspaces --target=desktop
 pnpm test:private:workspaces:unit
+pnpm test:private:workspaces:windows-dialogs
 pnpm test:regression:workspaces --target=both
 pnpm test:regression:all --target=web --scenario=workspaces --runs=2
 ```
@@ -27,6 +28,13 @@ WebDriver and PowerShell UI Automation. Linux uses WebDriver, `xdotool` and
 with `sudo apt install xdotool x11-utils` before running under WSL/Xvfb. The
 runner checks for them before building or launching the desktop app. Do not run
 desktop GUI tests concurrently.
+
+On Windows, `pnpm test:private:workspaces:windows-dialogs` runs only the native
+workspace file-dialog checks. It opens and cancels the system import/export
+dialogs, imports a temporary `.cwsk` fixture, exports it through the native
+save dialog, verifies the exported workspace data and removes the temporary
+files. The full desktop workspace suite also exercises import/export through
+these Windows dialogs; this focused command is intended for faster diagnosis.
 
 ## Counts
 
@@ -81,7 +89,9 @@ binding. They use AppHeader/native menu with probability 1/2 each when a native
 menu exists, otherwise AppHeader. Inventing a shortcut for these actions would
 not test the application's actual behavior.
 
-Desktop import/export uses real system file dialogs. Browser import exercises
+Desktop import/export uses real system file dialogs. On Windows the focused
+`test:private:workspaces:windows-dialogs` command independently covers those
+native open/save interactions. Browser import exercises
 the real file input fallback. Browser export supplies a controlled save picker
 backed by real origin-private filesystem handles, verifies cancellation and
 the completed JSON write, and copies the result to the test fixture directory.

@@ -17,6 +17,7 @@ import { exerciseCollectionDragDrop } from "./collections-drag-drop.mjs";
 import { exerciseResponsiveSelectors } from "../responsive-test/selectors-visual.mjs";
 import { exerciseTabBarRegression } from "./tab-bar.mjs";
 import { exerciseRequestsMenu } from "./requests-menu.mjs";
+import { exerciseWindowsRequestFileDialogs } from "./platforms/windows/request-file-dialogs.mjs";
 import { countOptions, workspaceOptions } from "../workspaces-test/options.mjs";
 import { createWorkspaceAdapter, exerciseWorkspaces } from "../workspaces-test/scenario.mjs";
 import { countOptions as environmentCountOptions, environmentOptions } from "../environments-test/options.mjs";
@@ -60,9 +61,15 @@ const environmentPlan = environmentOptions(environmentCounts);
 // Register additional independent UI scenarios here. Execution remains sequential.
 const scenarios = {
   environments: Object.assign(async (runtime, log) => {
+    if (!runtime.page && !runtime.appleScript && process.platform === "win32") {
+      log("Windows regression: environment import/export is exercised with native system file dialogs.");
+    }
     await exerciseEnvironments(createEnvironmentAdapter(runtime), environmentPlan, log);
   }, { freshRuntime: true }),
   workspaces: Object.assign(async (runtime, log) => {
+    if (!runtime.page && !runtime.appleScript && process.platform === "win32") {
+      log("Windows regression: workspace import/export is exercised with native system file dialogs.");
+    }
     await exerciseWorkspaces(createWorkspaceAdapter(runtime), workspacePlan, log);
   }, { freshRuntime: true }),
   async collectionsDesktop(runtime, log) {
@@ -89,6 +96,9 @@ const scenarios = {
   },
   async requestsMenu(runtime, log) {
     await exerciseRequestsMenu(runtime, log);
+    if (!runtime.page && !runtime.appleScript && process.platform === "win32") {
+      await exerciseWindowsRequestFileDialogs(runtime, log);
+    }
   },
   async settings(runtime, log) {
     const available = settingsActionsForTarget(runtime.page ? "web" : "desktop");

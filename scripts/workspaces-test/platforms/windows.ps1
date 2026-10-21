@@ -18,6 +18,16 @@ using System.Text;
 using System.Runtime.InteropServices;
 
 public static class WorkspaceNativeMenu {
+  public delegate bool EnumWindowsCallback(IntPtr window, IntPtr parameter);
+  [DllImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  public static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr parameter);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+  public static extern int GetClassName(IntPtr window, StringBuilder className, int capacity);
+  [DllImport("user32.dll")]
+  public static extern IntPtr GetWindow(IntPtr window, uint command);
+  [DllImport("user32.dll")]
+  public static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
   [DllImport("user32.dll")]
   public static extern IntPtr GetMenu(IntPtr window);
   [DllImport("user32.dll")]
@@ -39,12 +49,28 @@ public static class WorkspaceNativeMenu {
   [return: MarshalAs(UnmanagedType.Bool)]
   public static extern bool IsWindow(IntPtr window);
   [DllImport("user32.dll")]
-  public static extern IntPtr SetFocus(IntPtr window);
-  [DllImport("user32.dll")]
-  public static extern IntPtr GetFocus();
+  [return: MarshalAs(UnmanagedType.Bool)]
+  public static extern bool SetForegroundWindow(IntPtr window);
+  public static IntPtr FindFileDialog(IntPtr owner, uint processId) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindowsCallback callback = (window, parameter) => {
+      StringBuilder className = new StringBuilder(256);
+      GetClassName(window, className, className.Capacity);
+      if (className.ToString() != "#32770") return true;
+      uint candidateProcessId;
+      GetWindowThreadProcessId(window, out candidateProcessId);
+      if (candidateProcessId == processId || GetWindow(window, 4) == owner) {
+        found = window;
+        return false;
+      }
+      return true;
+    };
+    EnumWindows(callback, IntPtr.Zero);
+    GC.KeepAlive(callback);
+    return found;
+  }
 }
 '@
-$root = [System.Windows.Automation.AutomationElement]::RootElement
 $scope = [System.Windows.Automation.TreeScope]::Descendants
 $utf8 = [System.Text.Encoding]::UTF8
 
@@ -134,65 +160,25 @@ if ($Operation -eq "dismiss-menu") {
     }
   }
 } elseif ($Operation -eq "dialog") {
+  Write-Output "dialog: locating owner window"
+  $process = Get-Process -Id $ApplicationPid -ErrorAction Stop
+  $owner = $process.MainWindowHandle
+  if ($owner -eq [IntPtr]::Zero) { throw "No native application window for PID $ApplicationPid." }
   $deadline = [DateTime]::UtcNow.AddSeconds(10)
-  $dialog = $null
-  while (-not $dialog -and [DateTime]::UtcNow -lt $deadline) {
-    foreach ($item in $root.FindAll($scope, $pidCondition)) {
-      if ($item.Current.ClassName -eq "#32770") { $dialog = $item; break }
-    }
-    if (-not $dialog) { Start-Sleep -Milliseconds 100 }
+  $handle = [IntPtr]::Zero
+  while ($handle -eq [IntPtr]::Zero -and [DateTime]::UtcNow -lt $deadline) {
+    $handle = [WorkspaceNativeMenu]::FindFileDialog($owner, [uint32]$ApplicationPid)
+    if ($handle -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 100 }
   }
-  if (-not $dialog) { throw "Native file dialog not found for PID $ApplicationPid" }
-  function Find-Id($id) {
-    return $dialog.FindFirst($scope, [System.Windows.Automation.PropertyCondition]::new(
-      [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
+  if ($handle -eq [IntPtr]::Zero) { throw "Native file dialog not found for PID $ApplicationPid" }
+  if (-not [WorkspaceNativeMenu]::SetForegroundWindow($handle)) {
+    throw "Could not activate the native $Kind dialog."
   }
-  $handle = [IntPtr]$dialog.Current.NativeWindowHandle
-  if ($handle -eq [IntPtr]::Zero) { throw "Native $Kind dialog has no window handle" }
-  function Activate($element) {
-    if (-not $element) { throw "Native dialog action button not found" }
-    $pattern = $element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
-    $pattern.Invoke()
-  }
+  Start-Sleep -Milliseconds 150
   if (-not $Path) {
-    if (-not [WorkspaceNativeMenu]::PostMessage($handle, 0x0010, [UIntPtr]::Zero, [IntPtr]::Zero)) {
-      throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
-    }
+    [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
   } else {
-    $field = Find-Id "1001"
-    $namedField = $field
-    if (-not $field -and $Kind -eq "directory") { $namedField = Find-Id "1152" }
-    if (-not $namedField) { throw "Native file-name input not found" }
-    $editCondition = [System.Windows.Automation.PropertyCondition]::new(
-      [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-      [System.Windows.Automation.ControlType]::Edit)
-    $candidates = @()
-    if ($namedField) { $candidates += $namedField }
-    $candidates += @($namedField.FindAll($scope, $editCondition))
-    $candidates += @($dialog.FindAll($scope, $editCondition))
-    $focused = $false
-    foreach ($candidate in $candidates) {
-      $candidateHandle = [IntPtr]$candidate.Current.NativeWindowHandle
-      if ($candidateHandle -ne [IntPtr]::Zero) {
-        [void][WorkspaceNativeMenu]::SetFocus($candidateHandle)
-        $focused = [WorkspaceNativeMenu]::GetFocus() -eq $candidateHandle
-      }
-      if (-not $focused -and $candidate.Current.IsKeyboardFocusable) {
-        try {
-          $candidate.SetFocus()
-          $focused = $true
-        } catch {
-          $focused = $false
-        }
-      }
-      if ($focused) { break }
-    }
-    if (-not $focused) {
-      $controls = @($candidates | ForEach-Object {
-        "id='$($_.Current.AutomationId)' name='$($_.Current.Name)' class='$($_.Current.ClassName)' hwnd=$($_.Current.NativeWindowHandle)"
-      })
-      throw "Could not focus native folder path input. Candidates: $($controls -join ' | ')"
-    }
+    [System.Windows.Forms.SendKeys]::SendWait("%n")
     [System.Windows.Forms.SendKeys]::SendWait("^a")
     $escapedPath = $Path.Replace("{", "{{}").Replace("}", "{}}")
     foreach ($character in @("+", "^", "%", "~", "(", ")", "[", "]")) {
@@ -200,15 +186,48 @@ if ($Operation -eq "dismiss-menu") {
     }
     [System.Windows.Forms.SendKeys]::SendWait($escapedPath)
     [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
-    Start-Sleep -Milliseconds 250
-    if (-not [WorkspaceNativeMenu]::PostMessage($handle, 0x0111, [UIntPtr]::new([uint32]1), [IntPtr]::Zero)) {
-      throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
+  }
+  $pathResolutionWait = if ($Kind -eq "directory") { 500 } else { 4000 }
+  $deadline = [DateTime]::UtcNow.AddMilliseconds($pathResolutionWait)
+  while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
+    Start-Sleep -Milliseconds 100
+  }
+  if ([WorkspaceNativeMenu]::IsWindow($handle) -and $Path) {
+    if ($Kind -eq "directory") {
+      [System.Windows.Forms.SendKeys]::SendWait("%n")
+      [System.Windows.Forms.SendKeys]::SendWait("^a")
+      [System.Windows.Forms.SendKeys]::SendWait("{BACKSPACE}")
+      [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+      $deadline = [DateTime]::UtcNow.AddSeconds(5)
+      while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 100
+      }
+    } else {
+      $confirmationKeys = if ($Kind -eq "save") { @("%s", "%o") }
+      else { @("%o", "%s") }
+      foreach ($confirmationKey in $confirmationKeys) {
+        if (-not [WorkspaceNativeMenu]::IsWindow($handle)) { break }
+        [System.Windows.Forms.SendKeys]::SendWait($confirmationKey)
+        $deadline = [DateTime]::UtcNow.AddSeconds(2)
+        while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
+          Start-Sleep -Milliseconds 100
+        }
+      }
+    }
+    if ($Kind -eq "directory" -and [WorkspaceNativeMenu]::IsWindow($handle)) {
+      if (-not [WorkspaceNativeMenu]::PostMessage($handle, 0x0111, [UIntPtr]::new([uint32]1), [IntPtr]::Zero)) {
+        throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
+      }
+      $deadline = [DateTime]::UtcNow.AddSeconds(3)
+      while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 100
+      }
     }
   }
-  $deadline = [DateTime]::UtcNow.AddSeconds(10)
+  $deadline = [DateTime]::UtcNow.AddSeconds(1)
   while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
     Start-Sleep -Milliseconds 100
   }
   $open = [WorkspaceNativeMenu]::IsWindow($handle)
-  if ($open) { throw "Native $Kind dialog did not close after confirmation/cancellation" }
+  if ($open) { throw "Native $Kind dialog did not close after its keyboard action." }
 } else { throw "Unknown native workspace test operation: $Operation" }

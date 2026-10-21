@@ -156,10 +156,18 @@ test("Environment routes have exactly one equally likely slot per eligible route
     assert.equal(size, 3);
     return index;
   })), ["header", "native", "shortcut"]);
+  assert.deepEqual([0, 1].map(index => chooseEnvironmentRoute(true, size => {
+    assert.equal(size, 2);
+    return index;
+  }, false)), ["header", "native"]);
   assert.deepEqual([0, 1].map(index => chooseEnvironmentRoute(false, size => {
     assert.equal(size, 2);
     return index;
   })), ["header", "shortcut"]);
+  assert.equal(chooseEnvironmentRoute(false, size => {
+    assert.equal(size, 1);
+    return 0;
+  }, false), "header");
 });
 
 test("Environment counts validate every flag, exact sums and surviving plans", () => {

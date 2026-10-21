@@ -33,10 +33,12 @@ test("report flags preserve runner options and validate tags and rounds", () => 
   assert.equal(options.target, "web");
   assert.deepEqual(options.command, [...base.slice(2), "--target=web"]);
   assert.deepEqual(reportOptions(base).tags, ["default"]);
+  assert.deepEqual(reportOptions([...base, "--force"]).command, [...base.slice(2), "--force"]);
   for (const flag of ["--runs=0", "--runs=-1", "--runs=1.5", "--runs=9007199254740992", "--tag=", "--tag"]) {
     assert.throws(() => reportOptions([...base, flag]));
   }
   assert.equal(reportOptions(["test:regression:all", "--", "runner", "--scenario=settings"]).scenario, "settings");
+  assert.equal(reportOptions(["test:all", "--", "runner", "--scope=all"]).suite, "test:all");
   assert.equal(reportOptions(["test:private:fixture", "--", "--test", "fixture"]).target, "unit");
 });
 

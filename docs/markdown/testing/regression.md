@@ -15,6 +15,9 @@ pnpm test:regression:settings --target=web --settings-actions=general-ssl,appear
 pnpm test:regression:documentation --target=web --downloadables-action=open
 pnpm test:regression:workspaces --target=web
 pnpm test:regression:environments --target=web
+pnpm test:regression:requests-menu --target=desktop
+pnpm test:regression:workspaces --target=desktop
+pnpm test:regression:environments --target=desktop
 ```
 
 Options:
@@ -41,6 +44,15 @@ workspace state for later scenarios.
 The `environments` scenario has the same mandatory fresh-runtime boundary,
 asserts an initial single environment and leaves no imported/deleted state for
 later scenarios.
+
+On Windows, the desktop `requestsMenu` regression additionally imports and
+exports synthetic request files using the native Open, Save, and folder dialogs.
+The `workspaces` and `environments` regression scenarios already exercise their
+native file-dialog imports and exports through their shared platform adapters;
+each scenario uses a fresh runtime and removes its temporary fixtures. The
+Windows-specific request flow runs only on Windows desktop and closes imported
+tabs after checking the saved `.creq` files. Other operating systems continue
+to use their existing regression dialog paths.
 
 Package commands persist logs and environment/result metadata under `tests/`,
 with a log, JSON metadata and readable `.txt` summary per round and application version. This applies to

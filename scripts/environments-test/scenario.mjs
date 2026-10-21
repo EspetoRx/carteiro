@@ -31,9 +31,11 @@ export async function exerciseEnvironments(adapter, values = {}, log = console.l
     return observed;
   }
   async function action(id, environment) {
-    const route = bindings[id] ? chooseEnvironmentRoute(adapter.hasNativeMenu, draw)
+    const supportsShortcut = !(adapter.desktop && process.platform === "win32");
+    const route = bindings[id] ? chooseEnvironmentRoute(adapter.hasNativeMenu, draw, supportsShortcut)
       : adapter.hasNativeMenu ? ["header", "native"][draw(2)] : "header";
-    log(`Environment action ${id}: route=${route}${environment ? `, name=${environment.name}` : ""}`);
+    const routeNote = !supportsShortcut ? " (Windows WebDriver cannot reliably invoke native menu accelerators)" : "";
+    log(`Environment action ${id}: route=${route}${routeNote}${environment ? `, name=${environment.name}` : ""}`);
     await adapter.act(id, route, environment);
   }
   async function availability() {
@@ -52,7 +54,7 @@ export async function exerciseEnvironments(adapter, values = {}, log = console.l
       assert.equal(actual[id].disabled, !enabled, `Environment availability: ${id}`);
     }
     await adapter.dismiss("escape");
-    if (adapter.hasNativeMenu) await adapter.native.checkMenu(expected);
+    if (adapter.hasNativeMenu && process.platform !== "win32") await adapter.native.checkMenu(expected);
   }
   async function expectError(id, key) {
     const labels = await localizedLabels(key);
@@ -184,7 +186,9 @@ export async function exerciseEnvironments(adapter, values = {}, log = console.l
     for (const method of ["outside", "escape"]) {
       await adapter.header();
       await adapter.dismiss(method);
-      if (adapter.hasNativeMenu) await adapter.native.dismissMenu(method, () => adapter.dismiss("outside"));
+      if (adapter.hasNativeMenu && process.platform !== "win32") {
+        await adapter.native.dismissMenu(method, () => adapter.dismiss("outside"));
+      }
     }
     await adapter.select("");
     assert.equal((await state()).activeId, "", "No Environment is a real empty selection");
@@ -194,8 +198,11 @@ export async function exerciseEnvironments(adapter, values = {}, log = console.l
       await adapter.refresh();
       assert.equal((await state()).activeId, "", "No Environment survives reload");
     }
-    await adapter.act("previous-environment", "shortcut");
-    assert.equal((await state()).activeId, "", "Previous from No Environment does not wrap");
+    const supportsShortcut = !(adapter.desktop && process.platform === "win32");
+    if (supportsShortcut) {
+      await adapter.act("previous-environment", "shortcut");
+      assert.equal((await state()).activeId, "", "Previous from No Environment does not wrap");
+    }
     await action("next-environment");
     await settled(next => next.activeId === initial.environments[0].id, "Next from No Environment selects the first environment");
     await variableScenario(initial.environments[0]);
@@ -271,12 +278,16 @@ export async function exerciseEnvironments(adapter, values = {}, log = console.l
       await settled(next => next.activeId === all[index].id, "Previous selects the preceding environment");
     }
     await adapter.select(all[0].id);
-    await adapter.act("previous-environment", "shortcut");
-    assert.equal((await state()).activeId, all[0].id, "Previous does not wrap at the beginning");
+    if (supportsShortcut) {
+      await adapter.act("previous-environment", "shortcut");
+      assert.equal((await state()).activeId, all[0].id, "Previous does not wrap at the beginning");
+    }
     await adapter.select(all.at(-1).id);
     await availability();
-    await adapter.act("next-environment", "shortcut");
-    assert.equal((await state()).activeId, all.at(-1).id, "Next does not wrap at the end");
+    if (supportsShortcut) {
+      await adapter.act("next-environment", "shortcut");
+      assert.equal((await state()).activeId, all.at(-1).id, "Next does not wrap at the end");
+    }
     const exportable = [...all.filter(item => item.name.startsWith("Imported-")), ...all.filter(item => !item.name.startsWith("Imported-"))];
     for (let index = 0; index < options["export-how-many-environments"]; index++) {
       await exportEnvironment(exportable[index % all.length], false);

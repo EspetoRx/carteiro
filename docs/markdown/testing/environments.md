@@ -10,6 +10,7 @@ synthetic `.cenv` fixtures and no network requests or credentials.
 pnpm test:private:environments --target=web
 pnpm test:private:environments --target=desktop
 pnpm test:private:environments:unit
+node scripts/environments-test/windows-file-dialogs.mjs
 pnpm test:regression:environments --target=both
 pnpm test:regression:all --target=web --scenario=environments,workspaces --runs=2
 ```
@@ -91,19 +92,27 @@ pnpm test:private:environments --target=web \
 ## Routes and file dialogs
 
 For every enabled action with a shortcut, each invocation independently chooses
-AppHeader/native menu/shortcut with probability **1/3** each on macOS/Windows.
-On Web/Linux it chooses AppHeader/shortcut with probability **1/2** each.
-Linux does not install a native application menu. Random draws need not cover
-every route in one run; the option test verifies exact route slots and the
-browser test alternates eligible routes deterministically.
+AppHeader/native menu/shortcut with probability **1/3** each on macOS. Windows
+desktop uses AppHeader actions because WebDriver cannot reliably invoke or
+inspect the native menu; Web still exercises the keyboard shortcuts. On
+Web/Linux it chooses AppHeader/shortcut with probability **1/2** each. Linux
+does not install a native application menu. Random draws need not cover every
+route in one run; the option test verifies exact route slots and the browser
+test alternates eligible routes deterministically.
 
 “Export environment...” and “Delete environment...” have no keyboard binding:
 they choose AppHeader/native menu equally when available, otherwise AppHeader.
 Boundary checks deliberately send the disabled navigation shortcut and verify
-that it does not wrap; they do not try to activate a disabled native item.
+that it does not wrap where shortcut synthesis is supported. Windows desktop
+relies on the disabled AppHeader item state instead; native menu interactions
+are not attempted because the Windows automation driver can hang on them. No
+disabled native item is activated.
 
-Desktop import/export uses actual system dialogs. Browser import uses the real
-file input fallback. This fallback does not grant write access, so no autosave
+Desktop import/export uses actual system dialogs on every platform. The
+Windows native file-dialog automation is isolated in
+`scripts/environments-test/windows-file-dialogs.mjs` so it can be exercised
+without rerunning unrelated CRUD scenarios. Browser import uses the real file
+input fallback. This fallback does not grant write access, so no autosave
 prompt is expected there. Desktop imports explicitly choose memory-only
 autosave before handling an optional name-conflict modal.
 Browser export uses a controlled picker with actual origin-private filesystem

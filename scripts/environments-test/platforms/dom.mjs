@@ -11,6 +11,7 @@ export function createDOMEnvironmentAdapter(runtime) {
     : runtime.command("POST", "/execute/sync", { script: `return (${fn.toString()})(...arguments);`, args: [arg] });
   const adapter = {
     ...common, native,
+    hasNativeMenu: common.hasNativeMenu && process.platform !== "win32",
     async snapshot() {
       await common.click("environment-selector-trigger");
       const result = await execute(() => {

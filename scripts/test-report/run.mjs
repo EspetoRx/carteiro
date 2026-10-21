@@ -12,7 +12,7 @@ export const root = fileURLToPath(new URL("../../", import.meta.url));
 
 export function reportOptions(args) {
   const [suite, ...input] = args;
-  if (!/^test:(private|regression):[\w:-]+$/.test(suite ?? "") || input.shift() !== "--") {
+  if (!(/^(?:test:all|test:(?:private|regression):[\w:-]+)$/u.test(suite ?? "")) || input.shift() !== "--") {
     throw new Error("Expected a test suite name followed by -- and Node runner arguments.");
   }
   let runs = 1;

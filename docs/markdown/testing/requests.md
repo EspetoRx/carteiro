@@ -11,6 +11,21 @@ and hashes, so changing formatting is an intentional behavior change.
 pnpm test:private:requests
 ```
 
+On Windows, run the isolated desktop file-dialog checks with:
+
+```sh
+pnpm test:private:requests:windows-dialogs
+```
+
+This Windows-only test imports two synthetic requests through the native Open
+dialog, checks cancellation, exports the active request through the native Save
+dialog, and exports both requests through the native folder picker. It validates
+the resulting `.creq` data and removes its temporary files. Web request-file
+operations continue to use the browser picker/file-system tests; the macOS and
+Linux desktop dialog implementations remain in the shared native dialog helper.
+The `requestsMenu` desktop regression also runs this Windows-specific file
+workflow, while macOS and Linux keep their current regression coverage.
+
 ## `pasted-requests.test.mjs`
 
 The parser is tested against 20 snippets. Each generated test verifies the
