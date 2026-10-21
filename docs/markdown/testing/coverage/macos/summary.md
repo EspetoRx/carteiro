@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T04:16:11.226Z. Foram considerados **39 relatórios** deste sistema operacional.
+Atualizado em 2026-10-21T04:25:28.217Z. Foram considerados **39 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 97.3%** (1888/1940) · **Execuções aprovadas: 87.2%** (34/39) · 5 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 97.3%** (1890/1942) · **Execuções aprovadas: 89.7%** (35/39) · 4 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -32,9 +32,9 @@ Atualizado em 2026-10-21T04:16:11.226Z. Foram considerados **39 relatórios** de
 | 2026-10-20 23:11:25Z | 25.6.0 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:21Z | 25.6.0 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:30Z | 25.6.0 | `test:private:regression-plan` | unit | all | passed | 18 | 0 | `rodada-001.json` |
-| 2026-10-21 04:01:07Z | 25.6.0 | `test:private:reports` | unit | all | passed | 27 | 0 | `rodada-001.json` |
+| 2026-10-21 04:25:27Z | 25.6.0 | `test:private:reports` | unit | all | passed | 27 | 0 | `rodada-001.json` |
 | 2026-10-20 23:11:15Z | 25.6.0 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
-| 2026-10-20 23:14:38Z | 25.6.0 | `test:private:responsive` | both | all | failed | 0 | 0 | `rodada-001.json` |
+| 2026-10-21 04:22:22Z | 25.6.0 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-20 22:48:08Z | 25.6.0 | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |
 | 2026-10-20 23:10:24Z | 25.6.0 | `test:private:settings:unit` | unit | all | passed | 64 | 0 | `rodada-001.json` |
 | 2026-10-20 22:30:07Z | 25.6.0 | `test:private:tab-bar` | unit | all | passed | 4 | 0 | `rodada-001.json` |

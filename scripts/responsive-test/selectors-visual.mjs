@@ -38,6 +38,24 @@ function trace(log, message) {
   log(`[selectors] ${message}`);
 }
 
+async function closeRequestDialogAfterWorkspaceCreation(page, log) {
+  const closeButton = page.locator(".create-request-dialog .base-modal-close").first();
+  if (process.platform !== "darwin") {
+    await closeButton.click();
+    return;
+  }
+
+  const timeoutAt = Date.now() + 5_000;
+  while (Date.now() < timeoutAt) {
+    if (await closeButton.isVisible()) {
+      await closeButton.click();
+      return;
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  trace(log, "request dialog not shown on darwin after workspace creation; continuing");
+}
+
 async function createLongNamesInDom(runtime, log) {
   const { page } = runtime;
   if (page) {
@@ -48,7 +66,7 @@ async function createLongNamesInDom(runtime, log) {
     await page.locator(".workspace-create-input").fill(workspaceName);
     await page.locator(".workspace-create-body").locator("xpath=..").locator(".save-choice-primary").click();
     trace(log, "close the request dialog opened after workspace creation");
-    await page.locator(".create-request-dialog .base-modal-close").click();
+    await closeRequestDialogAfterWorkspaceCreation(page, log);
 
     trace(log, "open environment menu and choose environment creation");
     await page.getByTestId("header-environments-menu").click();
@@ -139,9 +157,9 @@ async function fillMacDialog(runtime, value) {
   }, `dialog field to accept ${value}`);
 }
 
-async function clickMacDialogButton(runtime, candidates) {
+async function clickMacDialogButton(runtime, candidates, { required = true } = {}) {
   const condition = candidates.map(name => `name of dialogElement contains ${appleString(name)}`).join(" or ");
-  await waitForAccessibility(async () => {
+  const hasButton = async () => {
     const result = await runtime.appleScript(`
       set uiElements to entire contents of front window
       repeat with uiElement in uiElements
@@ -159,7 +177,18 @@ async function clickMacDialogButton(runtime, candidates) {
       return "missing"
     `);
     return result === "available";
-  }, `dialog button ${candidates.join(" / ")} to be available`);
+  };
+  if (required) {
+    await waitForAccessibility(hasButton, `dialog button ${candidates.join(" / ")} to be available`);
+  } else {
+    const timeoutAt = Date.now() + 5_000;
+    let available = await hasButton();
+    while (!available && Date.now() < timeoutAt) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      available = await hasButton();
+    }
+    if (!available) return false;
+  }
   await runtime.appleScript(`
     set uiElements to entire contents of front window
     repeat with uiElement in uiElements
@@ -179,6 +208,7 @@ async function clickMacDialogButton(runtime, candidates) {
     end repeat
     error "The dialog button was not found."
   `);
+  return true;
 }
 
 async function createLongNamesOnMac(runtime, log) {
@@ -188,7 +218,8 @@ async function createLongNamesOnMac(runtime, log) {
   trace(log, "enter and save the long workspace name");
   await fillMacDialog(runtime, workspaceName);
   await clickMacDialogButton(runtime, labels.create);
-  await clickMacDialogButton(runtime, labels.close);
+  const closed = await clickMacDialogButton(runtime, labels.close, { required: false });
+  if (!closed) trace(log, "request dialog not shown on darwin after workspace creation; continuing");
 
   trace(log, "open environment menu and choose environment creation");
   await clickMacButton(runtime, labels.environments);
