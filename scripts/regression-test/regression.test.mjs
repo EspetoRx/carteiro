@@ -23,15 +23,27 @@ import { countOptions, workspaceOptions } from "../workspaces-test/options.mjs";
 import { createWorkspaceAdapter, exerciseWorkspaces } from "../workspaces-test/scenario.mjs";
 import { countOptions as environmentCountOptions, environmentOptions } from "../environments-test/options.mjs";
 import { createEnvironmentAdapter, exerciseEnvironments } from "../environments-test/scenario.mjs";
+import { countOptions as flowCountOptions, flowOptions } from "../flows-test/options.mjs";
+import { exerciseFlows } from "../flows-test/scenario.mjs";
+import { assertLinuxDialogTools } from "../workspaces-test/platforms/native.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const options = { target: "both", runs: 1, action: "random", scenario: null };
 const workspaceCounts = {};
 const environmentCounts = {};
+const flowCounts = {};
+const requestedScenario = process.argv.slice(2)
+  .find(arg => arg.startsWith("--scenario="))?.slice("--scenario=".length)
+  .split(",").map(name => name.trim()) ?? [];
 for (const arg of process.argv.slice(2)) {
   const count = /^--([^=]+)=(\d+)$/.exec(arg);
   if (count && Object.hasOwn(environmentCountOptions, count[1])) {
     environmentCounts[count[1]] = Number(count[2]);
+    continue;
+  }
+  if (count && Object.hasOwn(flowCountOptions, count[1]) &&
+      (count[1] !== "delete-how-many-flows" || requestedScenario.includes("flows"))) {
+    flowCounts[count[1]] = Number(count[2]);
     continue;
   }
   if (count && Object.hasOwn(countOptions, count[1])) {
@@ -58,6 +70,10 @@ for (const arg of process.argv.slice(2)) {
 }
 const workspacePlan = workspaceOptions(workspaceCounts);
 const environmentPlan = environmentOptions(environmentCounts);
+const flowPlan = flowOptions(flowCounts);
+if (Object.keys(flowCounts).length && !requestedScenario.includes("flows")) {
+  throw new Error("Flow count options require --scenario=flows.");
+}
 
 // Register additional independent UI scenarios here. Execution remains sequential.
 const scenarios = {
@@ -104,6 +120,12 @@ const scenarios = {
       await exerciseLinuxRequestFileDialogs(runtime, log);
     }
   },
+  flows: Object.assign(async (runtime, log) => {
+    if (!runtime.page && process.platform === "linux") {
+      await assertLinuxDialogTools();
+    }
+    await exerciseFlows(runtime, flowPlan, log);
+  }, { freshRuntime: true }),
   async settings(runtime, log) {
     const available = settingsActionsForTarget(runtime.page ? "web" : "desktop");
     const actions = selectSettingsActions(options.settingsActions, randomInt, available);

@@ -60,6 +60,8 @@ export function useAppStartup(options: {
           "import-environment",
           "export-active-environment",
           "delete-active-environment",
+          "new-flow",
+          "import-flow",
         ].includes(item.id) &&
         matchesShortcut(getShortcutBinding(item.id), event),
       );

@@ -115,6 +115,7 @@ const modals = computed(() => {
         confirmLabel: t("common.delete"),
         cancelLabel: t("common.cancel"),
         danger: true,
+        dialogClass: "flow-delete-dialog",
       },
       onClose: options.cancelDeleteFlow,
       onConfirm: options.confirmDeleteFlow,

@@ -243,6 +243,8 @@ onUnmounted(() => {
           class="icon-btn"
           :class="{ active: isOpen && activeTab === 'flows' }"
           :aria-pressed="isOpen && activeTab === 'flows'"
+          id="sidebar-flows-toggle"
+          data-testid="sidebar-flows-toggle"
           :title="t('sidebar.flows')"
           @click="handleIconClick('flows')"
         >

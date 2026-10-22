@@ -201,6 +201,7 @@
 
 .app-header .environment-actions-menu .dropdown-menu,
 .app-header .workspace-actions-menu .dropdown-menu,
+.app-header .flow-actions-menu .dropdown-menu,
 .app-header .workspace-selector-menu .dropdown-menu {
   box-sizing: border-box;
   max-width: calc(100vw - 16px);
@@ -210,6 +211,7 @@
 
 .app-header .environment-actions-menu .dropdown-item > span:not(.menu-icon):not(.menu-shortcut),
 .app-header .workspace-actions-menu .dropdown-item > span:not(.menu-icon):not(.menu-shortcut),
+.app-header .flow-actions-menu .dropdown-item > span:not(.menu-icon):not(.menu-shortcut),
 .app-header .workspace-selector-menu .dropdown-item > span:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -219,6 +221,7 @@
 @media (max-width: 520px) {
   .app-header .environment-actions-menu .dropdown-menu,
   .app-header .workspace-actions-menu .dropdown-menu,
+  .app-header .flow-actions-menu .dropdown-menu,
   .app-header .workspace-selector-menu .dropdown-menu {
     position: fixed;
     top: 44px;
@@ -228,7 +231,8 @@
   }
 
   .app-header .environment-actions-menu .menu-shortcut,
-  .app-header .workspace-actions-menu .menu-shortcut {
+  .app-header .workspace-actions-menu .menu-shortcut,
+  .app-header .flow-actions-menu .menu-shortcut {
     padding-left: 6px;
   }
 }

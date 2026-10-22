@@ -73,7 +73,7 @@ function closeDeleteModal() {
 </script>
 
 <template>
-  <div class="flows-list-container">
+  <div id="flows-left-panel" class="flows-list-container">
     <div class="flows-list-header">
       <span class="panel-title">
         <span class="linha-alinhada text-title"
@@ -104,7 +104,11 @@ function closeDeleteModal() {
       <div
         v-for="flow in flows"
         :key="flow.id"
+        :id="`flow-list-item-${flow.id}`"
+        :data-flow-id="flow.id"
         class="flow-list-item"
+        role="group"
+        :aria-label="flow.name"
         :class="{ active: flow.id === selectedFlowId }"
         @click="$emit('select', flow.id)"
       >

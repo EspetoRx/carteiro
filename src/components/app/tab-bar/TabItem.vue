@@ -29,6 +29,8 @@ function handleTabClick(event: MouseEvent) {
 <template>
   <div
     :data-tab-id="tab.id"
+    :data-flow-id="tab.flowId || undefined"
+    :id="tab.flowId ? `flow-tab-${tab.flowId}` : undefined"
     class="tab-item"
     role="group"
     :aria-label="tab.documentation ? `DOC ${getTabLabel(tab)}` : getTabLabel(tab)"
@@ -76,6 +78,7 @@ function handleTabClick(event: MouseEvent) {
 
     <button
       class="tab-close-btn"
+      :id="tab.flowId ? `flow-tab-close-${tab.flowId}` : undefined"
       draggable="false"
       @click.stop="emit('close', tab.id, $event)"
       title="Close tab"

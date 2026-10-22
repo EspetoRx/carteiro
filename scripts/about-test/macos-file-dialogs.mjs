@@ -50,10 +50,24 @@ export function createMacFileDialogs(runtime) {
     `)) === "ready", "application window focus after file panel");
   }
 
-  async function dismiss() {
+  async function dismiss(method = "escape") {
     await wait(async () => {
       if (!await visible()) return true;
-      await appleScript("set frontmost to true\nkey code 53");
+      if (method === "cancel") {
+        await appleScript(`
+          set frontmost to true
+          ${panelControls}
+          repeat with panelElement in panelElements
+            if role of panelElement is "AXButton" and name of panelElement is in {"Cancel", "Cancelar", "Annuler", "Abbrechen", "キャンセル", "取消"} then
+              perform action "AXPress" of panelElement
+              return "cancelled"
+            end if
+          end repeat
+          error "Native file panel Cancel button not found."
+        `);
+      } else {
+        await appleScript("set frontmost to true\nkey code 53");
+      }
       return false;
     }, "file panel dismissal");
     await restoreWindow();
@@ -76,7 +90,11 @@ export function createMacFileDialogs(runtime) {
     )) === "false", "Go to Folder confirmation");
   }
 
-  async function fileDialog(trigger, kind, file, { suggestedName, cancel = false } = {}) {
+  async function fileDialog(trigger, kind, file, {
+    suggestedName,
+    cancel = false,
+    dismissMethod = "escape",
+  } = {}) {
     assert.ok(["open", "save", "directory"].includes(kind), `Unsupported macOS file dialog: ${kind}`);
     assert.ok(file == null || (typeof file === "string" && path.isAbsolute(file)), "Native dialog paths must be absolute.");
     assert.ok(suggestedName === undefined || (kind === "save" && typeof suggestedName === "string"),
@@ -96,7 +114,7 @@ export function createMacFileDialogs(runtime) {
         `)) === "true", `Save panel suggesting ${suggestedName}`);
       }
       if (file == null) {
-        await dismiss();
+        await dismiss(dismissMethod);
         return true;
       }
 
@@ -123,7 +141,7 @@ export function createMacFileDialogs(runtime) {
         await appleScript("key code 48");
       }
       if (cancel) {
-        await dismiss();
+        await dismiss(dismissMethod);
       } else {
         await appleScript('set frontmost to true\nperform action "AXRaise" of dialogWindow\nkey code 36');
         await wait(async () => !await visible(), `${kind} panel confirmation`);
@@ -132,7 +150,7 @@ export function createMacFileDialogs(runtime) {
       return true;
     } catch (cause) {
       try {
-        await dismiss();
+        await dismiss(dismissMethod);
       } catch (cleanupError) {
         throw new AggregateError([cause, cleanupError],
           `Native macOS ${kind} dialog failed and could not be dismissed.`);

@@ -300,8 +300,8 @@ const ptBR: Record<MessageKey, string> = {
 
   "flow.new": "Novo Flow",
   "flow.import": "Importar Flow...",
-  "flow.export": "Exportar Flow",
-  "flow.delete": "Excluir Flow",
+  "flow.export": "Exportar Flow...",
+  "flow.delete": "Excluir Flow...",
 
   "history.clear": "Limpar Histórico",
   "history.empty": "Nenhum histórico recente.",
@@ -794,8 +794,8 @@ const ptBR: Record<MessageKey, string> = {
   "native.delete-environment-menu": "Excluir Ambiente",
   "native.new-flow": "Novo Flow",
   "native.import-flow": "Importar Flow...",
-  "native.export-flow-menu": "Exportar Flow",
-  "native.delete-flow-menu": "Excluir Flow",
+  "native.export-flow-menu": "Exportar Flow...",
+  "native.delete-flow-menu": "Excluir Flow...",
   "native.clear-history": "Limpar Histórico",
   "native.delete-history-menu": "Excluir Entrada",
   "native.theme-dark": "Modo Escuro padrão",

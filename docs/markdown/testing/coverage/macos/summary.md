@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-22T02:39:04.222Z. Foram considerados **40 relatórios** deste sistema/plataforma.
+Atualizado em 2026-10-22T12:57:56.197Z. Foram considerados **45 relatórios** deste sistema/plataforma.
 
-**Etapas aprovadas: 100.0%** (1101/1101) · **Execuções aprovadas: 100.0%** (40/40) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (1115/1115) · **Execuções aprovadas: 100.0%** (45/45) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -28,11 +28,14 @@ Atualizado em 2026-10-22T02:39:04.222Z. Foram considerados **40 relatórios** de
 | 2026-10-21 21:05:25Z | 25.6.0 | `test:private:downloadables` | both | all | passed | 222 | 0 | `rodada-001.json` |
 | 2026-10-21 21:55:29Z | 25.6.0 | `test:private:environments` | both | all | passed | 16 | 0 | `rodada-001.json` |
 | 2026-10-21 08:02:34Z | 25.6.0 | `test:private:environments:unit` | unit | all | passed | 30 | 0 | `rodada-001.json` |
-| 2026-10-21 08:06:37Z | 25.6.0 | `test:private:flows` | unit | all | passed | 1 | 0 | `rodada-001.json` |
+| 2026-10-22 11:11:15Z | 25.6.0 | `test:private:flows` | unit | all | passed | 3 | 0 | `rodada-001.json` |
+| 2026-10-22 12:32:56Z | 25.6.0 | `test:private:flows:menu` | both | all | passed | 2 | 0 | `rodada-001.json` |
+| 2026-10-22 11:47:44Z | 25.6.0 | `test:private:flows:menu` | desktop | all | passed | 1 | 0 | `rodada-001.json` |
+| 2026-10-22 11:59:37Z | 25.6.0 | `test:private:flows:menu` | web | all | passed | 1 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:40Z | 25.6.0 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:36Z | 25.6.0 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:45Z | 25.6.0 | `test:private:regression-plan` | unit | all | passed | 21 | 0 | `rodada-001.json` |
-| 2026-10-21 22:26:36Z | 25.6.0 | `test:private:reports` | unit | all | passed | 40 | 0 | `rodada-001.json` |
+| 2026-10-22 12:57:55Z | 25.6.0 | `test:private:reports` | unit | all | passed | 42 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:30Z | 25.6.0 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-21 21:48:39Z | 25.6.0 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 21:26:02Z | 25.6.0 | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |
@@ -49,6 +52,8 @@ Atualizado em 2026-10-22T02:39:04.222Z. Foram considerados **40 relatórios** de
 | 2026-10-21 06:31:00Z | 25.6.0 | `test:regression:collections:drag-drop` | both | collectionsDragDrop | passed | 8 | 0 | `rodada-001.json` |
 | 2026-10-21 06:18:23Z | 25.6.0 | `test:regression:documentation` | both | documentation | passed | 32 | 0 | `rodada-001.json` |
 | 2026-10-21 05:20:13Z | 25.6.0 | `test:regression:environments` | both | environments | passed | 18 | 0 | `rodada-001.json` |
+| 2026-10-22 12:43:04Z | 25.6.0 | `test:regression:flows` | both | flows | passed | 4 | 0 | `rodada-001.json` |
+| 2026-10-22 11:11:15Z | 25.6.0 | `test:regression:flows` | web | flows | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 22:22:22Z | 25.6.0 | `test:regression:requests-menu` | both | requestsMenu | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 06:31:27Z | 25.6.0 | `test:regression:responsive` | both | responsiveSelectors | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 06:19:58Z | 25.6.0 | `test:regression:settings` | both | settings | passed | 53 | 0 | `rodada-001.json` |

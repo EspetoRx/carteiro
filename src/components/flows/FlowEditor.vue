@@ -32,7 +32,13 @@ watch(() => props.flow, flow => setRun(flow.lastRun || null), { immediate: true,
 </script>
 
 <template>
-  <section class="flow-editor" :class="{ 'flows-shell--dragging': isDragging }">
+  <section
+    :id="`flow-editor-${flow.id}`"
+    role="region"
+    :aria-label="flow.name"
+    class="flow-editor"
+    :class="{ 'flows-shell--dragging': isDragging }"
+  >
     <FlowToolbar
       :flow="flow"
       :is-running="isRunning"

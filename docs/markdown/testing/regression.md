@@ -25,6 +25,7 @@ pnpm test:regression:environments --target=web
 pnpm test:regression:requests-menu --target=desktop
 pnpm test:regression:workspaces --target=desktop
 pnpm test:regression:environments --target=desktop
+pnpm test:regression:flows --target=both
 ```
 
 Options:
@@ -35,7 +36,11 @@ Options:
 - `--tag=VALUE` labels reports; repeat the flag to attach multiple tags.
 - `--scenario=name[,name...]` selects registered scenarios: `about`,
   `documentation`, `settings`, `collectionsDesktop`, `collectionsDragDrop`,
-  `responsiveSelectors`, `tabBar`, `requestsMenu`, `workspaces`, and `environments`.
+  `responsiveSelectors`, `tabBar`, `requestsMenu`, `workspaces`,
+  `environments`, and `flows`.
+- `flows` exercises the Flow menu, editor tabs, imports, exports, deletion and
+  responsive AppHeader. It accepts the Flow count flags documented in
+  [flows.md](./flows.md), including `--delete-how-many-flows=N`.
 - `--search-for-words=N|term,term|JSON-array`,
   `--downloadables-action=random|download|open|both`, and
   `--settings-actions=random|all|N|id,id` control scenario data.
@@ -57,6 +62,8 @@ workspace state for later scenarios.
 The `environments` scenario has the same mandatory fresh-runtime boundary,
 asserts an initial single environment and leaves no imported/deleted state for
 later scenarios.
+The `flows` scenario also receives a fresh runtime, so its generated
+workspaces, Flows and tabs cannot affect other regression scenarios.
 
 On Windows, the desktop `requestsMenu` regression additionally imports and
 exports synthetic request files using the native Open, Save, and folder dialogs.

@@ -38,7 +38,11 @@ export async function workspaceLabels(key) {
   }));
 }
 
-export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
+export function createNativeMenuIO(
+  runtime,
+  menuKey = "native.menu-workspace",
+  actionLabelKeys = {},
+) {
   const mac = !!runtime.appleScript;
   const macDialogs = mac ? createMacFileDialogs(runtime) : undefined;
   async function pid() {
@@ -77,7 +81,8 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
       await waitFor(async () => !await visible(), `native Workspace menu closed via ${method}`);
     },
     async menuAction(action, workspaceName) {
-      const key = action.endsWith("-any") ? action.replace("-any", "-menu") : action;
+      const key = actionLabelKeys[action] ??
+        (action.endsWith("-any") ? action.replace("-any", "-menu") : action);
       const names = await workspaceLabels(`native.${key}`);
       const menus = await workspaceLabels(menuKey);
       if (mac) {
@@ -101,7 +106,8 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
     async checkMenu(expected) {
       const menus = await workspaceLabels(menuKey);
       const entries = await Promise.all(Object.entries(expected).map(async ([action, enabled]) => ({
-        names: await workspaceLabels(`native.${action.endsWith("-any") ? action.replace("-any", "-menu") : action}`), enabled,
+        names: await workspaceLabels(`native.${actionLabelKeys[action] ??
+          (action.endsWith("-any") ? action.replace("-any", "-menu") : action)}`), enabled,
       })));
       if (mac) {
         await runtime.appleScript(`
@@ -117,13 +123,17 @@ export function createNativeMenuIO(runtime, menuKey = "native.menu-workspace") {
         "-MenusJsonBase64", jsonArgument(menus), "-EntriesJsonBase64", jsonArgument(entries),
       ]);
     },
-    async fileDialog(trigger, kind, file) {
+    async fileDialog(trigger, kind, file, options = {}) {
       if (mac) {
-        return macDialogs.fileDialog(trigger, kind, file);
+        return macDialogs.fileDialog(trigger, kind, file, options);
       } else if (process.platform === "win32") {
         await trigger();
-        await windows("dialog", ["-Kind", kind, ...(file ? ["-Path", file] : [])]);
-      } else return createLinuxDesktopFileDialogIO(runtime).fileDialog(trigger, kind, file);
+        await windows("dialog", [
+          "-Kind", kind,
+          ...(file ? ["-Path", file] : []),
+          ...(options.dismissMethod ? ["-DismissMethod", options.dismissMethod] : []),
+        ]);
+      } else return createLinuxDesktopFileDialogIO(runtime).fileDialog(trigger, kind, file, options);
       return true;
     },
   };

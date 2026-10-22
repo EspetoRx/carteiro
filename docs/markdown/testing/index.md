@@ -41,7 +41,9 @@ Arguments after a command are forwarded to its runner, for example:
 ```sh
 pnpm test:private:about --target=web --open=menu --close=close --runs=2
 pnpm test:private:settings --target=web --settings-actions=general-ssl,appearance-nord
+pnpm test:private:flows:menu --target=web --create-how-many-flows=3 --import-how-many-flows=1
 pnpm test:regression:requests-menu --target=web
+pnpm test:regression:flows --target=web
 pnpm test:regression:master --target=both --runs=2
 ```
 

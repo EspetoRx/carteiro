@@ -292,8 +292,8 @@ const ja: Record<MessageKey, string> = {
 
   "flow.new": "新規フロー",
   "flow.import": "フローをインポート...",
-  "flow.export": "フローをエクスポート",
-  "flow.delete": "フローを削除",
+  "flow.export": "フローをエクスポート...",
+  "flow.delete": "フローを削除...",
 
   "history.clear": "履歴を消去",
   "history.empty": "最近の履歴はありません。",
@@ -637,8 +637,8 @@ const ja: Record<MessageKey, string> = {
   "native.delete-environment-menu": "環境を削除",
   "native.new-flow": "新規フロー",
   "native.import-flow": "フローをインポート...",
-  "native.export-flow-menu": "フローをエクスポート",
-  "native.delete-flow-menu": "フローを削除",
+  "native.export-flow-menu": "フローをエクスポート...",
+  "native.delete-flow-menu": "フローを削除...",
   "native.clear-history": "履歴を消去",
   "native.delete-history-menu": "項目を削除",
   "native.theme-dark": "ダークモード（既定）",

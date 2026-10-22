@@ -35,6 +35,7 @@
     "test:private:requests:windows-dialogs": "node scripts/test-report/run.mjs test:private:requests:windows-dialogs -- scripts/requests-test/windows-file-dialogs.mjs",
     "test:private:project": "node scripts/test-report/run.mjs test:private:project -- --test \"scripts/project-test/**/*.test.mjs\"",
     "test:private:flows": "node scripts/test-report/run.mjs test:private:flows -- --test \"scripts/flows-test/**/*.test.mjs\"",
+    "test:private:flows:menu": "node scripts/test-report/run.mjs test:private:flows:menu -- scripts/flows-test/flows-menu.mjs",
     "test:private:git": "node scripts/test-report/run.mjs test:private:git -- --test scripts/git-test/*.test.mjs",
     "test:private:regression-plan": "node scripts/test-report/run.mjs test:private:regression-plan -- --test scripts/regression-test/regression-plan.test.mjs scripts/regression-test/collections-desktop.test.mjs scripts/regression-test/platforms/macos/collections.test.mjs",
     "test:private:reports": "node scripts/test-report/run.mjs test:private:reports -- --test scripts/test-report/run.test.mjs scripts/test-report/sequential.test.mjs scripts/test-report/readme.test.mjs",
@@ -50,6 +51,7 @@
     "test:regression:responsive": "node scripts/test-report/run.mjs test:regression:responsive -- scripts/regression-test/regression.test.mjs --target=both --scenario=responsiveSelectors",
     "test:regression:tab-bar": "node scripts/test-report/run.mjs test:regression:tab-bar -- scripts/regression-test/regression.test.mjs --target=both --scenario=tabBar",
     "test:regression:requests-menu": "node scripts/test-report/run.mjs test:regression:requests-menu -- scripts/regression-test/regression.test.mjs --target=both --scenario=requestsMenu",
+    "test:regression:flows": "node scripts/test-report/run.mjs test:regression:flows -- scripts/regression-test/regression.test.mjs --target=both --scenario=flows",
     "test:regression:master": "node scripts/test-report/run.mjs test:regression:master -- scripts/regression-test/regression.test.mjs"
   },
   "dependencies": {

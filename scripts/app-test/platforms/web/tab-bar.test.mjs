@@ -47,7 +47,10 @@ test("tab actions have configurable default keyboard shortcuts", async () => {
   globalThis.localStorage = { getItem: () => null };
   try {
     const { shortcutDefinitions } = await import("../../../../src/utils/settings/shortcuts.ts");
-    for (const id of ["rename-tab", "duplicate-tab", "close-request", "close-all-requests"]) {
+    for (const id of [
+      "rename-tab", "duplicate-tab", "close-request", "close-all-requests",
+      "new-flow", "import-flow",
+    ]) {
       const shortcut = shortcutDefinitions.find(definition => definition.id === id);
       assert.ok(shortcut, `${id} should be available in keyboard shortcut settings`);
       assert.ok(shortcut.defaultBinding, `${id} should have a default keyboard shortcut`);

@@ -72,11 +72,18 @@ function closeFromOverlay() {
       role="dialog"
       aria-modal="true"
       :aria-labelledby="titleId"
+      :aria-describedby="spec?.dialogClass === 'flow-delete-dialog' ? 'flow-delete-message' : undefined"
     >
       <slot name="header" :title-id="titleId">
         <header class="save-choice-header">
           <h3 :id="titleId">{{ title() }}</h3>
-          <p v-if="description()" :class="descriptionClass">
+          <p
+            v-if="description()"
+            :id="spec?.dialogClass === 'flow-delete-dialog' ? 'flow-delete-message' : undefined"
+            :role="spec?.dialogClass === 'flow-delete-dialog' ? 'note' : undefined"
+            :aria-label="spec?.dialogClass === 'flow-delete-dialog' ? description() : undefined"
+            :class="descriptionClass"
+          >
             {{ description() }}
           </p>
         </header>
@@ -84,6 +91,7 @@ function closeFromOverlay() {
       <button
         v-if="showCloseButton"
         class="base-modal-close"
+        :id="spec?.dialogClass === 'flow-delete-dialog' ? 'flow-delete-modal-close' : undefined"
         type="button"
         :aria-label="t('common.close')"
         :title="t('common.close')"
@@ -102,6 +110,7 @@ function closeFromOverlay() {
           <button
             v-if="spec.cancelLabel"
             class="save-choice-secondary"
+            :id="spec.dialogClass === 'flow-delete-dialog' ? 'flow-delete-modal-cancel' : spec.dialogClass === 'file-autosave-dialog' ? 'file-autosave-cancel' : undefined"
             type="button"
             @click="emit('close')"
           >
@@ -110,6 +119,7 @@ function closeFromOverlay() {
           </button>
           <button
             class="save-choice-primary"
+            :id="spec.dialogClass === 'flow-delete-dialog' ? 'flow-delete-modal-confirm' : spec.dialogClass === 'file-autosave-dialog' ? 'file-autosave-confirm' : undefined"
             :class="{ 'base-modal-confirm-danger': spec.danger }"
             type="button"
             @click="emit('confirm')"

@@ -6,7 +6,8 @@ param(
   [string]$EntriesJsonBase64,
   [string]$WorkspaceNameBase64,
   [string]$Kind,
-  [string]$Path
+  [string]$Path,
+  [string]$DismissMethod = "escape"
 )
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName UIAutomationClient
@@ -220,7 +221,34 @@ if ($Operation -eq "dismiss-menu") {
     Set-NativeFileDialogPath $handle $Path
     Invoke-NativeFileDialogAccept $handle $Kind
   } elseif (-not $Path) {
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+    if ($DismissMethod -eq "close") {
+      if (-not [WorkspaceNativeMenu]::PostMessage($handle, 0x0010, [UIntPtr]::Zero, [IntPtr]::Zero)) {
+        throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
+      }
+    } elseif ($DismissMethod -eq "cancel") {
+      $dialog = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
+      $buttons = $dialog.FindAll($scope,
+        [System.Windows.Automation.PropertyCondition]::new(
+          [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+          [System.Windows.Automation.ControlType]::Button))
+      $cancelButton = $null
+      foreach ($candidate in $buttons) {
+        if ($candidate.Current.AutomationId -eq "2" -or
+            $candidate.Current.Name -match "^(cancel|annuler|abbrechen|cancelar)$") {
+          $cancelButton = $candidate
+          break
+        }
+      }
+      if (-not $cancelButton) { throw "Native file dialog Cancel button was not found." }
+      $pattern = $null
+      if (-not $cancelButton.TryGetCurrentPattern(
+          [System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
+        throw "Native file dialog Cancel button cannot be invoked."
+      }
+      $pattern.Invoke()
+    } else {
+      [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+    }
     $deadline = [DateTime]::UtcNow.AddSeconds(2)
     while ([WorkspaceNativeMenu]::IsWindow($handle) -and [DateTime]::UtcNow -lt $deadline) {
       Start-Sleep -Milliseconds 100

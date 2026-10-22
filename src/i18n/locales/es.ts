@@ -301,8 +301,8 @@ const es: Record<MessageKey, string> = {
 
   "flow.new": "Nuevo flujo",
   "flow.import": "Importar flujo...",
-  "flow.export": "Exportar flujo",
-  "flow.delete": "Eliminar flujo",
+  "flow.export": "Exportar flujo...",
+  "flow.delete": "Eliminar flujo...",
 
   "history.clear": "Borrar historial",
   "history.empty": "Sin historial reciente.",
@@ -648,8 +648,8 @@ const es: Record<MessageKey, string> = {
   "native.delete-environment-menu": "Eliminar entorno",
   "native.new-flow": "Nuevo flujo",
   "native.import-flow": "Importar flujo...",
-  "native.export-flow-menu": "Exportar flujo",
-  "native.delete-flow-menu": "Eliminar flujo",
+  "native.export-flow-menu": "Exportar flujo...",
+  "native.delete-flow-menu": "Eliminar flujo...",
   "native.clear-history": "Borrar historial",
   "native.delete-history-menu": "Eliminar entrada",
   "native.theme-dark": "Modo oscuro predeterminado",

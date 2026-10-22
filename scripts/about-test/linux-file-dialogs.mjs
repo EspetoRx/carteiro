@@ -34,7 +34,7 @@ export function createLinuxFileDialogIO(runtime, run = exec, { acceptViaFocusedW
     return run(tool, args, { timeout: 5_000 });
   }
   return {
-    async fileDialog(trigger, kind, file) {
+    async fileDialog(trigger, kind, file, { dismissMethod = "cancel" } = {}) {
       assert.ok(["open", "save", "directory"].includes(kind), `Unsupported Linux dialog kind: ${kind}`);
       if (file != null) {
         assert.ok(path.isAbsolute(file), `Linux dialog requires an absolute path: ${file}`);
@@ -111,7 +111,9 @@ export function createLinuxFileDialogIO(runtime, run = exec, { acceptViaFocusedW
         return true;
       }
       try {
-        if (file == null) await interact("cancel");
+        if (file == null && dismissMethod === "close") {
+          await command("xdotool", ["windowclose", dialog]);
+        } else if (file == null) await interact("cancel");
         else {
           await interact("location");
           await interact("path", [file]);

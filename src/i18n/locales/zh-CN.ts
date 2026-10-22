@@ -269,8 +269,8 @@ const zhCN: Record<MessageKey, string> = {
 
   "flow.new": "新建流程",
   "flow.import": "导入流程...",
-  "flow.export": "导出流程",
-  "flow.delete": "删除流程",
+  "flow.export": "导出流程...",
+  "flow.delete": "删除流程...",
 
   "history.clear": "清除历史记录",
   "history.empty": "暂无最近历史记录。",
@@ -601,8 +601,8 @@ const zhCN: Record<MessageKey, string> = {
   "native.delete-environment-menu": "删除环境",
   "native.new-flow": "新建流程",
   "native.import-flow": "导入流程...",
-  "native.export-flow-menu": "导出流程",
-  "native.delete-flow-menu": "删除流程",
+  "native.export-flow-menu": "导出流程...",
+  "native.delete-flow-menu": "删除流程...",
   "native.clear-history": "清除历史记录",
   "native.delete-history-menu": "删除条目",
   "native.theme-dark": "深色模式（默认）",

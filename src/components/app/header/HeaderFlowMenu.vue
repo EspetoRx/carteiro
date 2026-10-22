@@ -27,11 +27,15 @@ const {
 </script>
 
 <template>
-  <div class="app-menu" @mouseenter="activateMenuOnHover('flows')">
+  <div class="app-menu flow-actions-menu" @mouseenter="activateMenuOnHover('flows')">
     <button
       class="icon-menu-btn"
       :class="{ active: openMenu === 'flows' }"
       type="button"
+      id="flows-menu-trigger"
+      data-testid="header-flows-menu"
+      :aria-label="t('menu.flows')"
+      :aria-expanded="openMenu === 'flows'"
       @click.stop="toggleMenu('flows')"
     >
       <PhPlay :size="18"></PhPlay>
@@ -41,6 +45,8 @@ const {
       <button
         class="dropdown-item"
         type="button"
+        data-flow-action="new-flow"
+        id="flow-action-new-flow"
         @click="run(() => emit('create-flow'))"
       >
         <span class="menu-icon"><PhPlus :size="18"></PhPlus></span>
@@ -50,6 +56,8 @@ const {
       <button
         class="dropdown-item"
         type="button"
+        data-flow-action="import-flow"
+        id="flow-action-import-flow"
         @click="run(() => emit('import-flow'))"
       >
         <span class="menu-icon"
@@ -63,6 +71,8 @@ const {
         <button
           class="dropdown-submenu-toggle"
           type="button"
+          data-flow-action="export-flow"
+          id="flow-action-export-flow"
           :disabled="flows.length === 0"
           :aria-expanded="openEnvSubmenu === 'flow-export'"
           @click.stop="toggleEnvSubmenu('flow-export')"
@@ -83,6 +93,8 @@ const {
             :key="flow.id"
             class="dropdown-item"
             type="button"
+            :data-flow-export="flow.id"
+            :id="`flow-export-${flow.id}`"
             @click="run(() => emit('export-flow', flow.id))"
           >
             <span class="linha-alinhada"
@@ -95,6 +107,8 @@ const {
         <button
           class="dropdown-submenu-toggle delete-workspace-item"
           type="button"
+          data-flow-action="delete-flow"
+          id="flow-action-delete-flow"
           :disabled="flows.length === 0"
           :aria-expanded="openEnvSubmenu === 'flow-delete'"
           @click.stop="toggleEnvSubmenu('flow-delete')"
@@ -117,6 +131,8 @@ const {
             :key="flow.id"
             class="dropdown-item delete-workspace-item"
             type="button"
+            :data-flow-delete="flow.id"
+            :id="`flow-delete-${flow.id}`"
             @click="run(() => emit('delete-flow', flow.id))"
           >
             <span class="linha-alinhada"

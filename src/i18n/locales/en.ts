@@ -291,8 +291,8 @@ const en = {
 
   "flow.new": "New Flow",
   "flow.import": "Import Flow...",
-  "flow.export": "Export Flow",
-  "flow.delete": "Delete Flow",
+  "flow.export": "Export Flow...",
+  "flow.delete": "Delete Flow...",
 
   "history.clear": "Clear History",
   "history.empty": "No recent history.",
@@ -789,8 +789,8 @@ const en = {
   "native.delete-environment-menu": "Delete Environment",
   "native.new-flow": "New Flow",
   "native.import-flow": "Import Flow...",
-  "native.export-flow-menu": "Export Flow",
-  "native.delete-flow-menu": "Delete Flow",
+  "native.export-flow-menu": "Export Flow...",
+  "native.delete-flow-menu": "Delete Flow...",
   "native.clear-history": "Clear History",
   "native.delete-history-menu": "Delete Entry",
   "native.theme-dark": "Dark Mode default",
