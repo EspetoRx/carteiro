@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-22T02:21:01.176Z. Foram considerados **36 relatórios** deste sistema/plataforma.
+Atualizado em 2026-10-22T02:39:04.222Z. Foram considerados **37 relatórios** deste sistema/plataforma.
 
-**Etapas aprovadas: 100.0%** (834/834) · **Execuções aprovadas: 100.0%** (36/36) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (947/947) · **Execuções aprovadas: 100.0%** (37/37) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -368,6 +368,117 @@ Atualizado em 2026-10-22T02:21:01.176Z. Foram considerados **36 relatórios** de
 | 2026-10-21 01:09:44Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy Alternativa 1- API de Livros - Biblioteca (Space-Books).creq: imported into application memory and visible in UI | `rodada-001.json` |
 | 2026-10-21 01:09:44Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy swapi_graphql__star_wars_.creq: imported into application memory and visible in UI | `rodada-001.json` |
 | 2026-10-21 01:09:44Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-public-apis.cenv: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download http-methods-test-workspace.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy http-methods-test-workspace.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download http-additional-methods-test-workspace.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy http-additional-methods-test-workspace.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download http-methods-environment-tests.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy http-methods-environment-tests.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download cookie-manager-tests.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy cookie-manager-tests.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download response-file-tests.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy response-file-tests.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download socketio-public-connections.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy socketio-public-connections.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download realtime-protocols-test-workspace.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy realtime-protocols-test-workspace.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download pasted-requests-test-workspace.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy pasted-requests-test-workspace.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download left-sidebar-collections-requests-visual-tests.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy left-sidebar-collections-requests-visual-tests.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download flow-runner-protocol-tests.cwsk: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy flow-runner-protocol-tests.cwsk: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download flow-http-custom-methods.cflow: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy flow-http-custom-methods.cflow: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download flow-realtime-rpc.cflow: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy flow-realtime-rpc.cflow: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-jsonplaceholder-post.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-jsonplaceholder-post.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-postman-echo-post.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-postman-echo-post.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-dummyjson-product.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-dummyjson-product.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-github-repository.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-github-repository.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-open-meteo-current.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-open-meteo-current.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-dog-ceo-random-image.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-dog-ceo-random-image.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-agify-name-age.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-agify-name-age.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-pokeapi-pokemon.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-pokeapi-pokemon.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-catfact-random.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-catfact-random.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download poke_api_grapql__pokemon_.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy poke_api_grapql__pokemon_.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-httpbin-get.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-httpbin-get.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-script-pre-request.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-script-pre-request.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-script-post-response.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-script-post-response.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-script-all-phases.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-script-all-phases.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-websocket-echo.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-websocket-echo.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-graphql-countries.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-graphql-countries.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-grpc-health-check.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-grpc-health-check.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-mqtt-emqx.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-mqtt-emqx.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-eventstream-sse.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-eventstream-sse.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download Web Socket Echo Postman.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy Web Socket Echo Postman.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download counties_graphql_api__geografia_global_.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy counties_graphql_api__geografia_global_.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download new_request_rick_and_moty_api__desenhos_animados__.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy new_request_rick_and_moty_api__desenhos_animados__.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download postman_echo__wss_.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy postman_echo__wss_.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download space_x_land__dados_especiais_.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy space_x_land__dados_especiais_.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download test_mosquito_org.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy test_mosquito_org.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download serverside_events_tester.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy serverside_events_tester.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-socketio-chat.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-socketio-chat.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-socketio-now-chat.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-socketio-now-chat.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-socketio-glitch-chat.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-socketio-glitch-chat.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-socketio-heroku-chat.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-socketio-heroku-chat.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-socketio-render-chat.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-socketio-render-chat.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-socketio-basic-chat.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-socketio-basic-chat.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download Alternativa 1- API de Livros - Biblioteca (Space-Books).creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy Alternativa 1- API de Livros - Biblioteca (Space-Books).creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download swapi_graphql__star_wars_.creq: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy swapi_graphql__star_wars_.creq: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download samples-public-apis.cenv: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS open copy samples-public-apis.cenv: imported into application memory and visible in UI | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download environments.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download workspaces.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download authentication-testing.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download cookie-manager-tests.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download response-file-tests.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download source-tree.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download index.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download about-and-automation.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download application.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download documentation.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download regression.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download settings.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download requests.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download project.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download flows.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download git.md: cancel + save + exact file contents | `rodada-001.json` |
+| 2026-10-22 02:32:40Z | `test:private:downloadables #1` | Aprovado | [desktop] PASS download visual-and-window.md: cancel + save + exact file contents | `rodada-001.json` |
 | 2026-10-21 20:27:37Z | `test:private:environments #1` | Aprovado | [web][environments] PASS variable creation, value, duplicate protection and cancellation: Development | `rodada-001.json` |
 | 2026-10-21 20:27:37Z | `test:private:environments #1` | Aprovado | [web][environments] PASS variable creation, value, duplicate protection and cancellation: Default | `rodada-001.json` |
 | 2026-10-21 20:27:37Z | `test:private:environments #1` | Aprovado | [web][environments] PASS create environment Default | `rodada-001.json` |
@@ -455,46 +566,48 @@ Atualizado em 2026-10-22T02:21:01.176Z. Foram considerados **36 relatórios** de
 | 2026-10-21 01:18:43Z | `test:private:regression-plan #1` | Aprovado | ✔ win32: failures in final scenarios do not stop window controls, other targets or rounds (1.13983ms) | `rodada-001.json` |
 | 2026-10-21 01:18:43Z | `test:private:regression-plan #1` | Aprovado | ✔ suite reports success without creating runtimes for empty scenario lists (0.326084ms) | `rodada-001.json` |
 | 2026-10-21 01:18:43Z | `test:private:regression-plan #1` | Aprovado | ✔ persistent setup failures still produce a complete final summary (1.582553ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ dashboard contains overall percentages and links only to per-OS reports (16.102936ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ dashboard updates available systems while preserving previous rows for other systems (0.890201ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ per-OS files separate summary and step tables (1.025536ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ per-OS report handles an OS without recorded runs (0.538391ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ latest test state replaces its row, steps and counts across rounds, tags and versions (2.108014ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ summary keeps different systems, targets and scenarios distinct and resolves timestamp ties (0.597366ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ collectReports reads nested JSON reports (26.622057ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ dashboard accepts legacy running reports without step arrays on every OS (34.134421ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ collectReports still rejects missing completed steps and malformed metadata or steps (38.629558ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ collectReports treats a missing reports directory as an empty collection (3.302948ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ replaceDashboard replaces only one well-formed README marker pair (0.899657ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ dashboard creates missing files, replaces local data and preserves published foreign data (36.908942ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ report flags preserve runner options and validate tags and rounds (3.907023ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ Linux reports distinguish WSL from native and include distribution name and version (1.276989ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ each round persists steps, stderr, environment and result while retaining terminal output (166.783286ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ a successful private aggregate is persisted with passed status (58.692594ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ logs flush UTF-8 and unterminated output lines and remove terminal control sequences (58.389285ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ same identity overwrites reports and removes stale rounds, preserving other versions and tags (297.657442ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ failures are reported without swallowing diagnostics or skipping subsequent rounds (106.17292ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ readable summaries list real successful steps and failures, and print their absolute paths (50.751244ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ interrupts persist a result, stop future rounds and release the report lock (51.761835ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ concurrent writes to the same report identity fail explicitly without corrupting the active report (76.066825ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ Windows report runner removes locks from exited processes and preserves active locks (90.954695ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ Linux report runner removes locks from exited processes and preserves active locks (87.198055ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ reports suite creates and refreshes the dashboard after every round's final result, even on failure (158.735682ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ dashboard generation errors fail explicitly after the reports suite result is persisted (61.097816ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ every public private/regression command goes through the report runner (1.820159ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ private, regression and combined aggregates select disjoint command groups (13.631216ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ commands run one at a time and failures do not prevent later commands (17.119728ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ only complete passing reports for the exact version and platform are cached (44.868696ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ pnpm launchers use the native executable or Node according to platform (0.921213ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ interruption stops remaining commands and launch errors are reported without stopping later commands (1.033875ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ previously passing tests are skipped and unresolved tests still execute (0.933618ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ aggregate reruns only missing, failed, and running tests (0.800825ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ private and regression aggregates cache passed suites normally and rerun them with force (40.806307ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ --force executes commands with passing reports instead of using the cache (0.9507ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ CLI runs only private commands in manifest order and keeps going after failures (147.274097ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ private aggregate CLI starts only suites without a passing report (168.404663ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ test:all invokes the private and regression aggregates once and continues after private failure (187.227315ms) | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | `test:private:reports #1` | Aprovado | ✔ aggregate commands are never treated as cached test results (0.348556ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ dashboard labels system and platform and links to per-platform reports (22.859631ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ dashboard separates Ubuntu and Arch WSL rows and preserves other system rows (1.360508ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ dashboard retains an old combined WSL row only while distro-specific reports are unavailable (1.027206ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ dashboard keeps Ubuntu and Arch WSL reports in separate platform groups (0.409503ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ per-OS files separate summary and step tables (1.084506ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ per-OS report handles an OS without recorded runs (0.288301ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ latest test state replaces its row, steps and counts across rounds, tags and versions (4.583527ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ summary keeps different systems, targets and scenarios distinct and resolves timestamp ties (0.852505ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ collectReports reads nested JSON reports (26.489158ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ dashboard accepts legacy running reports without step arrays on every OS (39.566137ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ collectReports still rejects missing completed steps and malformed metadata or steps (52.588415ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ collectReports treats a missing reports directory as an empty collection (2.125413ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ replaceDashboard replaces only one well-formed README marker pair (0.754804ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ dashboard creates missing files, replaces local data and preserves published foreign data (45.523372ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ report flags preserve runner options and validate tags and rounds (4.291726ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ Linux reports distinguish WSL from native and include distribution name and version (1.280008ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ each round persists steps, stderr, environment and result while retaining terminal output (186.230115ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ a successful private aggregate is persisted with passed status (123.731402ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ logs flush UTF-8 and unterminated output lines and remove terminal control sequences (93.02603ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ same identity overwrites reports and removes stale rounds, preserving other versions and tags (264.009187ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ failures are reported without swallowing diagnostics or skipping subsequent rounds (106.455421ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ readable summaries list real successful steps and failures, and print their absolute paths (63.59233ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ interrupts persist a result, stop future rounds and release the report lock (56.635883ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ concurrent writes to the same report identity fail explicitly without corrupting the active report (75.749413ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ Windows report runner removes locks from exited processes and preserves active locks (104.558008ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ Linux report runner removes locks from exited processes and preserves active locks (94.867242ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ reports suite creates and refreshes the dashboard after every round's final result, even on failure (180.926516ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ dashboard generation errors fail explicitly after the reports suite result is persisted (66.804903ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ every public private/regression command goes through the report runner (2.189217ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ private, regression and combined aggregates select disjoint command groups (19.750718ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ commands run one at a time and failures do not prevent later commands (17.917607ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ only complete passing reports for the exact version and platform are cached (48.756592ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ pnpm launchers use the native executable or Node according to platform (1.221607ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ interruption stops remaining commands and launch errors are reported without stopping later commands (1.494509ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ previously passing tests are skipped and unresolved tests still execute (0.871805ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ aggregate reruns only missing, failed, and running tests (0.966006ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ private and regression aggregates cache passed suites normally and rerun them with force (45.00647ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ --force executes commands with passing reports instead of using the cache (1.048407ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ CLI runs only private commands in manifest order and keeps going after failures (244.416681ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ private aggregate CLI starts only suites without a passing report (166.188024ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ test:all invokes the private and regression aggregates once and continues after private failure (178.476908ms) | `rodada-001.json` |
+| 2026-10-22 02:39:02Z | `test:private:reports #1` | Aprovado | ✔ aggregate commands are never treated as cached test results (0.441703ms) | `rodada-001.json` |
 | 2026-10-21 01:17:56Z | `test:private:requests #1` | Aprovado | ✔ all code-generation targets and flow variants retain their exact output (96.539484ms) | `rodada-001.json` |
 | 2026-10-21 01:17:56Z | `test:private:requests #1` | Aprovado | ✔ code-generation headers preserve resolution, authentication and generated-header filtering (2.487391ms) | `rodada-001.json` |
 | 2026-10-21 01:17:56Z | `test:private:requests #1` | Aprovado | ✔ Snippet 1: curl GET with Accept header (12.912173ms) | `rodada-001.json` |
