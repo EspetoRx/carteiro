@@ -2,7 +2,7 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-22T18:00:59.553Z. Foram considerados **45 relatórios** deste sistema/plataforma.
+Atualizado em 2026-10-22T18:38:31.015Z. Foram considerados **45 relatórios** deste sistema/plataforma.
 
 **Etapas aprovadas: 100.0%** (1115/1115) · **Execuções aprovadas: 100.0%** (45/45) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
@@ -35,7 +35,7 @@ Atualizado em 2026-10-22T18:00:59.553Z. Foram considerados **45 relatórios** de
 | 2026-10-21 08:06:40Z | 25.6.0 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:36Z | 25.6.0 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:45Z | 25.6.0 | `test:private:regression-plan` | unit | all | passed | 21 | 0 | `rodada-001.json` |
-| 2026-10-22 18:00:58Z | 25.6.0 | `test:private:reports` | unit | all | passed | 42 | 0 | `rodada-001.json` |
+| 2026-10-22 12:57:55Z | 25.6.0 | `test:private:reports` | unit | all | passed | 42 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:30Z | 25.6.0 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-21 21:48:39Z | 25.6.0 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 21:26:02Z | 25.6.0 | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |
