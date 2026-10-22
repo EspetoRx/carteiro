@@ -441,6 +441,71 @@ As sessões usam xterm real com IPC Tauri simulado para verificar criação,
 entrada/saída, seleção, redimensionamento, falhas, troca de tema e encerramento.
 Esse teste não inicia shells nem substitui a validação de PTY no desktop.
 
+## Preparação de testes no Arch Linux (WSL)
+
+Esta seção reúne os pré-requisitos para executar testes web e desktop neste
+projeto dentro do Arch Linux no WSL. Execute os comandos no terminal da
+distribuição Linux, não no PowerShell nem usando Node/pnpm instalados no Windows.
+O desktop exige uma sessão gráfica X11/XWayland funcional (por exemplo, WSLg).
+
+Instale as ferramentas de build, Rust, Node/pnpm e dependências gráficas e de
+acessibilidade:
+
+```bash
+sudo pacman -S --needed alsa-lib at-spi2-core atk base-devel cairo cups \
+  dbus file fontconfig freetype2 gcc-libs glib2 gtk3 libappindicator \
+  libdrm librsvg libx11 libxcb libxcomposite libxdamage libxext \
+  libxfixes libxkbcommon libxrandr libxshmfence libxss libxtst mesa nodejs nss \
+  nspr openssl pango pkgconf pnpm python-gobject rustup wayland webkitgtk-6.0 \
+  wget xdotool xorg-xprop
+rustup default stable
+```
+
+O pacote `webkitgtk-6.0` fornece o executável `/usr/bin/WebKitWebDriver`
+necessário ao `tauri-driver`. O teste também usa `xdotool` e `xorg-xprop` para
+encontrar e ativar diálogos GTK, e `python-gobject` com `at-spi2-core` para
+controlá-los pela acessibilidade. Esses nomes são os pacotes do Arch; não use
+os nomes Debian/Ubuntu `webkit2gtk-driver`, `python3-gi`, `gir1.2-atspi-2.0`
+ou `x11-utils`.
+
+Instale as dependências JavaScript e o driver Tauri:
+
+```bash
+pnpm install
+cargo install tauri-driver --locked
+```
+
+Garanta que `node`, `pnpm`, `cargo` e os binários instalados por Cargo estejam
+no `PATH`. Em especial, se `tauri-driver` não for encontrado, inclua
+`$HOME/.cargo/bin` no `PATH`. Confirme as ferramentas e o driver nativo:
+
+```bash
+command -v node pnpm cargo tauri-driver WebKitWebDriver
+tauri-driver --help
+```
+
+Para os testes web, instale o Chromium do Playwright:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+As bibliotecas do Chromium necessárias já estão incluídas no comando
+`pacman` acima. Não use `pnpm exec playwright install --with-deps` no Arch:
+essa opção usa `apt-get` e é destinada a Debian/Ubuntu.
+
+No WSL, confirme que a sessão gráfica está disponível antes dos testes desktop
+(por exemplo, `printf '%s\n' "$DISPLAY"` deve mostrar um valor). O runner
+configura `GDK_BACKEND=x11` e `GTK_USE_PORTAL=0` no processo do aplicativo; não
+é necessário exportar essas variáveis globalmente.
+
+Exemplos de validação:
+
+```bash
+pnpm test:private:about --target=desktop
+pnpm test:private:downloadables --target=desktop --action=download
+```
+
 ## Teste do modal About (web e desktop)
 
 Instale as dependências e o navegador de teste:
@@ -451,19 +516,8 @@ pnpm exec playwright install chromium
 ```
 
 No Linux/CI, caso faltem bibliotecas do Chromium, use
-`pnpm exec playwright install --with-deps chromium`.
-
-`--with-deps` usa `apt-get` e deve ser usado somente em Debian/Ubuntu. No Arch
-Linux/WSL, instale as bibliotecas do Chromium com `pacman` e baixe o navegador
-separadamente:
-
-```bash
-sudo pacman -S --needed alsa-lib at-spi2-core atk cairo cups dbus fontconfig \
-  freetype2 gcc-libs glib2 gtk3 libdrm libx11 libxcb libxcomposite libxdamage \
-  libxext libxfixes libxkbcommon libxrandr libxshmfence mesa nspr nss pango \
-  wayland
-pnpm exec playwright install chromium
-```
+`pnpm exec playwright install --with-deps chromium` somente em Debian/Ubuntu.
+No Arch Linux, siga a seção [Preparação de testes no Arch Linux (WSL)](#preparação-de-testes-no-arch-linux-wsl).
 
 Execute o mesmo cenário nas duas versões:
 
