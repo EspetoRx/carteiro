@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { assertLinuxDialogTools, createLinuxFileDialogIO } from "./linux-file-dialogs.mjs";
 
-function fixture({ kind = "open", rejectPath = false } = {}) {
+function fixture({ kind = "open", rejectPath = false, ignoreEscape = false } = {}) {
   let visible = false;
   let selectedPath;
   const calls = [];
@@ -30,6 +30,8 @@ function fixture({ kind = "open", rejectPath = false } = {}) {
       assert.deepEqual(args, ["search", "--onlyvisible", "--pid", "1234"]);
       return { stdout: visible ? "100\n200\n" : "100\n" };
     }
+    if (args[0] === "getwindowfocus") return { stdout: "200\n" };
+    if (args[0] === "key" && args.includes("Escape") && !ignoreEscape) visible = false;
     return { stdout: "" };
   };
   return {
@@ -71,6 +73,32 @@ test("Linux dialog cancellation does not enter a path or confirm a selection", a
     assert.ok(!f.calls.some(([tool, args]) => tool.endsWith("python3") && args[1] === "accept"));
     assert.equal(f.calls.filter(([tool, args]) => tool.endsWith("python3") && args[1] === "cancel").length, 1);
   }
+});
+
+test("Linux dialog close uses a focused Escape key instead of destroying the X11 window", async () => {
+  const f = fixture();
+  await f.io.fileDialog(f.trigger, "open", null, { dismissMethod: "close" });
+
+  const activation = f.calls.find(([tool, args]) => tool === "xdotool" &&
+    args[0] === "windowactivate");
+  const focus = f.calls.find(([tool, args]) => tool === "xdotool" &&
+    args[0] === "getwindowfocus");
+  const escape = f.calls.find(([tool, args]) => tool === "xdotool" &&
+    args[0] === "key" && args.includes("Escape"));
+  assert.ok(activation);
+  assert.ok(focus);
+  assert.ok(escape);
+  assert.ok(!f.calls.some(([tool, args]) => tool === "xdotool" &&
+    args[0] === "windowclose"));
+  assert.equal(f.visible(), false);
+});
+
+test("Linux dialog close falls back to its accessible cancel action when Escape is ignored", async () => {
+  const f = fixture({ ignoreEscape: true });
+  await f.io.fileDialog(f.trigger, "open", null, { dismissMethod: "close" });
+
+  assert.ok(f.calls.some(([tool, args]) => tool.endsWith("python3") && args[1] === "cancel"));
+  assert.equal(f.visible(), false);
 });
 
 test("Linux dialog invalid paths and unsupported operations fail before triggering a picker", async () => {

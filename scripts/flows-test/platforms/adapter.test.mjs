@@ -30,3 +30,41 @@ test("macOS Flow list propagates non-stale accessibility errors", async () => {
 
   await assert.rejects(adapter.state(), actual => actual === error);
 });
+
+test("Linux Flow header retries a pointer click that did not expand the menu", {
+  skip: process.platform !== "linux",
+}, async () => {
+  let expanded = false;
+  let triggerClicks = 0;
+  const adapter = createFlowAdapter({
+    async command(method, endpoint, body) {
+      if (endpoint === "/execute/sync") {
+        if (body.script.includes("scrollIntoView")) return undefined;
+        if (body.args[0] === "flow-action-new-flow") {
+          return expanded ? { exists: true } : { exists: false };
+        }
+        if (body.script.includes('getElementById("flows-menu-trigger")')) {
+          return expanded;
+        }
+        return { width: 800, height: 600 };
+      }
+      if (endpoint === "/elements") {
+        return [{ "element-6066-11e4-a52e-4f735466cecf": "flows-trigger" }];
+      }
+      if (endpoint === "/element/flows-trigger/rect") {
+        return { x: 50, y: 20, width: 50, height: 20 };
+      }
+      if (endpoint === "/actions" && method === "POST") {
+        triggerClicks++;
+        if (triggerClicks === 2) expanded = true;
+        return {};
+      }
+      if (endpoint === "/actions" && method === "DELETE") return {};
+      throw new Error(`Unexpected WebDriver command: ${method} ${endpoint}`);
+    },
+  });
+
+  await adapter.openHeader();
+
+  assert.equal(triggerClicks, 2);
+});

@@ -107,12 +107,23 @@ export function createLinuxFileDialogIO(runtime, run = exec, { acceptViaFocusedW
           await command("xdotool", ["key", "--clearmodifiers", "Return"]);
           return;
         }
+        if (operation === "close") {
+          await command("xdotool", ["windowactivate", "--sync", dialog]);
+          const { stdout } = await command("xdotool", ["getwindowfocus"]);
+          if (stdout.trim() !== dialog) {
+            throw new Error(`Linux dialog ${dialog} did not receive keyboard focus for close.`);
+          }
+          await command("xdotool", ["key", "--clearmodifiers", "Escape"]);
+          return;
+        }
         await command("/usr/bin/python3", [accessibilityHelper, operation, String(applicationPid), ...args]);
         return true;
       }
       try {
         if (file == null && dismissMethod === "close") {
-          await command("xdotool", ["windowclose", dialog]);
+          await interact("close");
+          await delay(500);
+          if ((await dialogs()).includes(dialog)) await interact("cancel");
         } else if (file == null) await interact("cancel");
         else {
           await interact("location");

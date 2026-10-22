@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-22T14:10:23.804Z. Foram considerados **38 relatórios** deste sistema/plataforma.
+Atualizado em 2026-10-22T15:39:34.555Z. Foram considerados **41 relatórios** deste sistema/plataforma.
 
-**Etapas aprovadas: 100.0%** (1045/1045) · **Execuções aprovadas: 100.0%** (38/38) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 99.9%** (1058/1059) · **Execuções aprovadas: 97.6%** (40/41) · 1 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -27,11 +27,13 @@ Atualizado em 2026-10-22T14:10:23.804Z. Foram considerados **38 relatórios** de
 | 2026-10-21 18:06:34Z | Ubuntu 26.04 | `test:private:environments` | both | all | passed | 16 | 0 | `rodada-001.json` |
 | 2026-10-21 17:54:51Z | Ubuntu 26.04 | `test:private:environments` | desktop | all | passed | 8 | 0 | `rodada-001.json` |
 | 2026-10-21 12:54:11Z | Ubuntu 26.04 | `test:private:environments:unit` | unit | all | passed | 30 | 0 | `rodada-001.json` |
-| 2026-10-21 12:59:26Z | Ubuntu 26.04 | `test:private:flows` | unit | all | passed | 1 | 0 | `rodada-001.json` |
+| 2026-10-22 15:37:28Z | Ubuntu 26.04 | `test:private:flows` | unit | all | passed | 6 | 0 | `rodada-001.json` |
+| 2026-10-22 15:36:14Z | Ubuntu 26.04 | `test:private:flows:menu` | both | all | passed | 2 | 0 | `rodada-001.json` |
+| 2026-10-22 14:41:27Z | Ubuntu 26.04 | `test:private:flows:menu` | desktop | all | failed | 0 | 1 | `rodada-001.json` |
 | 2026-10-21 12:59:31Z | Ubuntu 26.04 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 12:59:22Z | Ubuntu 26.04 | `test:private:project` | unit | all | passed | 12 | 0 | `rodada-001.json` |
 | 2026-10-21 12:59:44Z | Ubuntu 26.04 | `test:private:regression-plan` | unit | all | passed | 19 | 0 | `rodada-001.json` |
-| 2026-10-21 18:43:11Z | Ubuntu 26.04 | `test:private:reports` | unit | all | passed | 40 | 0 | `rodada-001.json` |
+| 2026-10-22 15:39:33Z | Ubuntu 26.04 | `test:private:reports` | unit | all | passed | 42 | 0 | `rodada-001.json` |
 | 2026-10-21 12:59:09Z | Ubuntu 26.04 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-21 13:00:13Z | Ubuntu 26.04 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 12:56:12Z | Ubuntu 26.04 | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |
@@ -46,6 +48,7 @@ Atualizado em 2026-10-22T14:10:23.804Z. Foram considerados **38 relatórios** de
 | 2026-10-21 01:29:43Z | Ubuntu 26.04 | `test:regression:collections:drag-drop` | both | collectionsDragDrop | passed | 8 | 0 | `rodada-001.json` |
 | 2026-10-21 01:26:59Z | Ubuntu 26.04 | `test:regression:documentation` | both | documentation | passed | 45 | 0 | `rodada-001.json` |
 | 2026-10-21 18:37:25Z | Ubuntu 26.04 | `test:regression:environments` | both | environments | passed | 18 | 0 | `rodada-001.json` |
+| 2026-10-22 15:38:03Z | Ubuntu 26.04 | `test:regression:flows` | both | flows | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 01:34:14Z | Ubuntu 26.04 | `test:regression:requests-menu` | both | requestsMenu | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 08:12:46Z | Ubuntu 26.04 | `test:regression:responsive` | both | responsiveSelectors | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 01:28:15Z | Ubuntu 26.04 | `test:regression:settings` | both | settings | passed | 45 | 0 | `rodada-001.json` |

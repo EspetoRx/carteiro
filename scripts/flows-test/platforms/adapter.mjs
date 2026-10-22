@@ -56,10 +56,35 @@ export function createFlowAdapter(runtime) {
   }
 
   async function openHeader() {
-    if ((await controls.read("flow-action-new-flow")).exists) return;
-    await click("#flows-menu-trigger");
-    await waitFor(async () => (await controls.read("flow-action-new-flow")).exists,
-    "AppHeader Flows menu to open");
+    const actionId = "flow-action-new-flow";
+    if ((await controls.read(actionId)).exists) return;
+    if (!desktop || process.platform !== "linux") {
+      await click("#flows-menu-trigger");
+      await waitFor(async () => (await controls.read(actionId)).exists,
+        "AppHeader Flows menu to open");
+      return;
+    }
+
+    let clicks = 0;
+    try {
+      await waitFor(async () => {
+        if ((await controls.read(actionId)).exists) return true;
+        const expanded = await execute(() =>
+          document.getElementById("flows-menu-trigger")?.getAttribute("aria-expanded") === "true");
+        if (!expanded) {
+          await click("#flows-menu-trigger");
+          clicks++;
+        }
+        return (await controls.read(actionId)).exists;
+      }, "AppHeader Flows menu to open", 15_000, 500);
+    } catch (cause) {
+      const expanded = await execute(() =>
+        document.getElementById("flows-menu-trigger")?.getAttribute("aria-expanded") ?? "missing");
+      throw new Error(
+        `AppHeader Flows menu did not open after ${clicks} trigger clicks (aria-expanded=${expanded}).`,
+        { cause },
+      );
+    }
   }
 
   async function clickOutsideHeader() {
