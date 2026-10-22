@@ -39,3 +39,5 @@ src-tauri/Cargo.lock
 .vscode/*
 !.vscode/tasks.json
 !.vscode/launch.json
+*.diff
+*.patch
