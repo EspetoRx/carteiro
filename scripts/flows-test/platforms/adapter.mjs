@@ -269,7 +269,9 @@ export function createFlowAdapter(runtime) {
     },
     async selectRoute(action) {
       if (action === "new-flow" || action === "import-flow") {
-        return chooseFlowRoute(hasNativeMenu);
+        // WebDriver keyboard actions cannot reliably invoke Windows' native Tauri accelerators.
+        const includeShortcut = !(desktop && process.platform === "win32");
+        return chooseFlowRoute(hasNativeMenu, undefined, includeShortcut);
       }
       return hasNativeMenu && Math.random() < 0.5 ? "native" : "header";
     },

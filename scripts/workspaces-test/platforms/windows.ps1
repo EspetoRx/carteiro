@@ -226,26 +226,7 @@ if ($Operation -eq "dismiss-menu") {
         throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
       }
     } elseif ($DismissMethod -eq "cancel") {
-      $dialog = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
-      $buttons = $dialog.FindAll($scope,
-        [System.Windows.Automation.PropertyCondition]::new(
-          [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-          [System.Windows.Automation.ControlType]::Button))
-      $cancelButton = $null
-      foreach ($candidate in $buttons) {
-        if ($candidate.Current.AutomationId -eq "2" -or
-            $candidate.Current.Name -match "^(cancel|annuler|abbrechen|cancelar)$") {
-          $cancelButton = $candidate
-          break
-        }
-      }
-      if (-not $cancelButton) { throw "Native file dialog Cancel button was not found." }
-      $pattern = $null
-      if (-not $cancelButton.TryGetCurrentPattern(
-          [System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
-        throw "Native file dialog Cancel button cannot be invoked."
-      }
-      $pattern.Invoke()
+      [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
     } else {
       [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
     }

@@ -7,7 +7,7 @@ test("each supported Flow entry route has equally likely draw slots", () => {
     [0, 1, 2].map(index => chooseFlowRoute(true, size => {
       assert.equal(size, 3);
       return index;
-    })),
+    }, true)),
     ["header", "native", "shortcut"],
   );
   assert.deepEqual(
@@ -16,6 +16,13 @@ test("each supported Flow entry route has equally likely draw slots", () => {
       return index;
     })),
     ["header", "shortcut"],
+  );
+  assert.deepEqual(
+    [0, 1].map(index => chooseFlowRoute(true, size => {
+      assert.equal(size, 2);
+      return index;
+    }, false)),
+    ["header", "native"],
   );
 });
 

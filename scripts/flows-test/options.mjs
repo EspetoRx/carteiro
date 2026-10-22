@@ -28,9 +28,8 @@ export function flowOptions(values = {}) {
   return result;
 }
 
-export function chooseFlowRoute(hasNativeMenu, draw = randomInt) {
-  const routes = hasNativeMenu
-    ? ["header", "native", "shortcut"]
-    : ["header", "shortcut"];
+export function chooseFlowRoute(hasNativeMenu, draw = randomInt, includeShortcut = true) {
+  const routes = hasNativeMenu ? ["header", "native"] : ["header"];
+  if (includeShortcut) routes.push("shortcut");
   return routes[draw(routes.length)];
 }
