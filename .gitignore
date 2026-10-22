@@ -1,5 +1,6 @@
 # Logs
 /tests/
+/tests-carteiro/
 logs
 *.log
 npm-debug.log*
