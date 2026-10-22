@@ -2,3 +2,7 @@
 	path = scripts-testes-carteiro
 	url = https://github.com/EspetoRx/scripts-testes-carteiro.git
 	branch = main
+[submodule "tests-carteiro"]
+	path = tests-carteiro
+	url = https://github.com/EspetoRx/tests-carteiro.git
+	branch = main
