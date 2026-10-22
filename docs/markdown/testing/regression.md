@@ -74,7 +74,7 @@ Windows-specific request flow runs only on Windows desktop and closes imported
 tabs after checking the saved `.creq` files. Other operating systems continue
 to use their existing regression dialog paths.
 
-Package commands persist logs and environment/result metadata under `tests/`,
+Package commands persist logs and environment/result metadata under `tests-carteiro/`,
 with a log, JSON metadata and readable `.txt` summary per round and application version. This applies to
 focused aliases, `all`, and `all --scenario=...`. Repeating the same report
 identity replaces the previous files. Each reported round starts a fresh Node

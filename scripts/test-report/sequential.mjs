@@ -20,7 +20,7 @@ export function commandRequiresDesktopRuntime(name, commandLine) {
 }
 
 export async function findPassedReport(name, commandLine, {
-  directory = path.join(root, "tests"),
+  directory = path.join(root, "tests-carteiro"),
   version,
   identity = systemIdentity(),
   architecture = process.arch,
@@ -168,7 +168,7 @@ export async function runReportedPlan(plan, {
   version,
   execute,
   log = console.log,
-  directory = path.join(root, "tests"),
+  directory = path.join(root, "tests-carteiro"),
   identity = systemIdentity(),
   architecture = process.arch,
   force = false,

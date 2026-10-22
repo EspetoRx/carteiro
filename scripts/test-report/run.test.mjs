@@ -286,7 +286,7 @@ test("Linux report runner removes locks from exited processes and preserves acti
 }));
 
 test("reports suite creates and refreshes the dashboard after every round's final result, even on failure", async () => fixture(async workspace => {
-  const directory = path.join(workspace, "tests");
+  const directory = path.join(workspace, "tests-carteiro");
   const identity = systemIdentity();
   const wslDirectories = { ubuntu: "linux-wsl-ubuntu", arch: "linux-wsl-arch" };
   const platformDirectory = identity.platform === "linux-wsl"
@@ -317,7 +317,7 @@ test("reports suite creates and refreshes the dashboard after every round's fina
 }));
 
 test("dashboard generation errors fail explicitly after the reports suite result is persisted", async () => fixture(async workspace => {
-  const directory = path.join(workspace, "tests");
+  const directory = path.join(workspace, "tests-carteiro");
   await writeFile(path.join(workspace, "README.md"), "<!-- test-dashboard:start -->");
   await assert.rejects(runReportedTests(
     reportOptions(["test:private:reports", "--", "--eval", "console.log('PASS step');"]),

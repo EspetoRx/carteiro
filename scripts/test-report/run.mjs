@@ -139,7 +139,7 @@ function readableSummary(metadata, passed, failed) {
 }
 
 export async function runReportedTests(options, {
-  directory = path.join(root, "tests"),
+  directory = path.join(root, "tests-carteiro"),
   cwd = root,
   version = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).version,
   stdout = process.stdout,

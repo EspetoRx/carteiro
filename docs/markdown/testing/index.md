@@ -106,12 +106,12 @@ sequence; children use their default report identity. Suite-specific flags
 such as `--target` are not accepted by aggregate commands.
 
 All `test:private:*`, `test:regression:*`, and `test:all` commands,
-including `all --scenario=...`, automatically create the root `tests/`
+including `all --scenario=...`, automatically create the root `tests-carteiro/`
 directory.
 Output stays visible in the terminal and is also saved per round:
 
 ```text
-tests/<version-id>/<OS>/<system-version-id>/<suite>/<target-id>/<scenario-id>/<tags-id>/
+tests-carteiro/<version-id>/<OS>/<system-version-id>/<suite>/<target-id>/<scenario-id>/<tags-id>/
   rodada-001.log
   rodada-001.json
   rodada-001.txt

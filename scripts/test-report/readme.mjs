@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const reportsPath = path.join(root, "tests");
+const reportsPath = path.join(root, "tests-carteiro");
 const startMarker = "<!-- test-dashboard:start -->";
 const endMarker = "<!-- test-dashboard:end -->";
 const platforms = [
@@ -154,7 +154,7 @@ export function renderDashboard(reports, generatedAt = new Date().toISOString(),
   const lines = [
     "## Painel de testes automatizados",
     "",
-    `Atualizado em ${generatedAt}. Gerado a partir dos relatórios JSON em \`tests/\` e dos dados publicados para sistemas/plataformas sem relatórios locais (**${total.reports} relatórios**).`,
+    `Atualizado em ${generatedAt}. Gerado a partir dos relatórios JSON em \`tests-carteiro/\` e dos dados publicados para sistemas/plataformas sem relatórios locais (**${total.reports} relatórios**).`,
     "",
     `**Etapas aprovadas: ${percentage(total.passedSteps, countedSteps)}** (${total.passedSteps}/${countedSteps}) · **Execuções aprovadas: ${percentage(total.passed, countedRuns)}** (${total.passed}/${countedRuns}) · ${total.failed} execuções com falha · ${total.interrupted} interrompidas · ${total.running} em andamento.`,
     "",
@@ -229,10 +229,11 @@ export function renderPlatformSummary(platform, generatedAt = new Date().toISOSt
 
 export function renderPlatformSteps(platform, generatedAt = new Date().toISOString()) {
   const reports = latestReports(platform.reports);
+  const displayStep = step => step.replaceAll("/carteiro/tests/", "/carteiro/tests-carteiro/");
   const lines = [
     ...platformHeader({ ...platform, reports }, generatedAt),
     "",
-    "> Passos do resultado mais recente de cada suíte/alvo/cenário. O histórico original permanece nos arquivos em `tests/`.",
+    "> Passos do resultado mais recente de cada suíte/alvo/cenário. O histórico original permanece nos arquivos em `tests-carteiro/`.",
     "",
     "## Execução dos passos",
     "",
@@ -244,8 +245,8 @@ export function renderPlatformSteps(platform, generatedAt = new Date().toISOStri
     const execution = `\`${escapeCell(report.suite).replaceAll("`", "\\`")} #${report.round ?? 1}\``;
     const reportName = `\`${escapeCell(path.basename(report.reportFile))}\``;
     const steps = [
-      ...report.passedSteps.map(step => ["Aprovado", step]),
-      ...report.failures.map(step => ["Falha", step]),
+      ...report.passedSteps.map(step => ["Aprovado", displayStep(step)]),
+      ...report.failures.map(step => ["Falha", displayStep(step)]),
     ];
     if (!steps.length) steps.push([report.status, "Nenhuma etapa foi registrada nesta execução."]);
     for (const [status, step] of steps) {
@@ -273,7 +274,7 @@ export function replaceDashboard(readme, dashboard) {
 
 export async function updateTestDashboard({
   workspace = root,
-  reportsDirectory = path.join(workspace, "tests"),
+  reportsDirectory = path.join(workspace, "tests-carteiro"),
   generatedAt = new Date().toISOString(),
 } = {}) {
   const readmePath = path.join(workspace, "README.md");

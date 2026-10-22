@@ -13,14 +13,14 @@ test("dashboard labels system and platform and links to per-platform reports", (
       platform: "win32", suite: "test:private:about", status: "passed",
       target: "web", scenario: "all", round: 1, startedAt: "2026-10-20T12:00:00.000Z",
       systemVersion: "10.0", passedSteps: ["[web] PASS: opened | closed"], failures: [],
-      reportFile: "tests/windows/rodada-001.json", summaryFile: "tests/windows/rodada-001.txt",
-      logFile: "tests/windows/rodada-001.log",
+      reportFile: "tests-carteiro/windows/rodada-001.json", summaryFile: "tests-carteiro/windows/rodada-001.txt",
+      logFile: "tests-carteiro/windows/rodada-001.log",
     },
     {
       platform: "darwin", suite: "test:regression:all", status: "failed",
       target: "both", scenario: "settings", round: 2, startedAt: "2026-10-19T12:00:00.000Z",
       systemVersion: "25.6", passedSteps: [], failures: ["Error: expected <x>"],
-      reportFile: "tests/macos/rodada-002.json", summaryFile: null, logFile: null,
+      reportFile: "tests-carteiro/macos/rodada-002.json", summaryFile: null, logFile: null,
     },
   ];
   const output = renderDashboard(reports, "2026-10-20");
@@ -103,8 +103,10 @@ test("per-OS files separate summary and step tables", () => {
     reports: [{
       platform: "win32", suite: "test:private:about", status: "passed",
       target: "web", scenario: "all", round: 1, startedAt: "2026-10-20T12:00:00.000Z",
-      systemVersion: "10.0", passedSteps: ["[web] PASS: opened | closed"], failures: [],
-      reportFile: "tests/windows/rodada-001.json",
+      systemVersion: "10.0",
+      passedSteps: ["[web] PASS: opened | closed", "Reports saved under /root/Documents/carteiro/tests/windows"],
+      failures: [],
+      reportFile: "tests-carteiro/windows/rodada-001.json",
     }],
   };
   const summary = renderPlatformSummary(platform, "2026-10-20");
@@ -113,6 +115,8 @@ test("per-OS files separate summary and step tables", () => {
   assert.doesNotMatch(summary, /Execução dos passos|opened/);
   assert.match(steps, /## Execução dos passos/);
   assert.match(steps, /opened \\| closed/);
+  assert.match(steps, /\/root\/Documents\/carteiro\/tests-carteiro\/windows/);
+  assert.doesNotMatch(steps, /\/carteiro\/tests\//);
   assert.match(steps, /\[Voltar ao painel geral\]\(\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/README\.md#painel-de-testes-automatizados\)/);
 });
 
@@ -127,7 +131,7 @@ test("latest test state replaces its row, steps and counts across rounds, tags a
     platform: "darwin", suite: "test:private:about", target: "web", scenario: "all",
     version: "1.3.0", systemVersion: "24.0", tags: ["old"], round: 1,
     startedAt: "2026-10-20T12:00:00.000Z", status: "failed",
-    passedSteps: [], failures: ["Error: obsolete"], reportFile: "tests/old/rodada-001.json",
+    passedSteps: [], failures: ["Error: obsolete"], reportFile: "tests-carteiro/old/rodada-001.json",
   };
   const another = {
     ...original, suite: "test:private:workspaces", status: "passed",
@@ -137,7 +141,7 @@ test("latest test state replaces its row, steps and counts across rounds, tags a
     const latest = {
       ...original, version: "1.4.0", systemVersion: "25.6", tags: ["new"], round: 2,
       startedAt: "2026-10-21T12:00:00.000Z", status,
-      passedSteps: ["PASS current"], failures: [], reportFile: "tests/new/rodada-002.json",
+      passedSteps: ["PASS current"], failures: [], reportFile: "tests-carteiro/new/rodada-002.json",
     };
     const reports = [latest, another, original];
     const platform = { label: "macOS", reports };
@@ -163,12 +167,12 @@ test("summary keeps different systems, targets and scenarios distinct and resolv
   const base = {
     platform: "darwin", suite: "test:private:about", target: "web", scenario: "all",
     round: 1, startedAt: "2026-10-20T12:00:00.000Z", status: "failed",
-    passedSteps: [], failures: ["Error: old"], reportFile: "tests/rodada-001.json",
+    passedSteps: [], failures: ["Error: old"], reportFile: "tests-carteiro/rodada-001.json",
   };
-  const winning = { ...base, status: "passed", failures: [], round: 2, reportFile: "tests/z/rodada-002.json" };
+  const winning = { ...base, status: "passed", failures: [], round: 2, reportFile: "tests-carteiro/z/rodada-002.json" };
   const reports = [
     winning,
-    { ...winning, status: "failed", reportFile: "tests/a/rodada-002.json" },
+    { ...winning, status: "failed", reportFile: "tests-carteiro/a/rodada-002.json" },
     base,
     { ...base, target: "desktop" },
     { ...base, scenario: "settings" },
@@ -209,7 +213,7 @@ test("collectReports reads nested JSON reports", async () => {
 test("dashboard accepts legacy running reports without step arrays on every OS", async () => {
   const workspace = await mkdtemp(path.join(os.tmpdir(), "carteiro-running-reports-"));
   try {
-    const directory = path.join(workspace, "tests");
+    const directory = path.join(workspace, "tests-carteiro");
     await mkdir(directory);
     for (const platform of ["darwin", "linux", "linux-wsl", "win32"]) {
       await writeFile(path.join(directory, `${platform}.json`), JSON.stringify({
@@ -307,7 +311,7 @@ test("dashboard creates missing files, replaces local data and preserves publish
       assert.match(await readFile(path.join(coverage, system, "summary.md"), "utf8"), /Nenhum relatório encontrado/);
       assert.match(await readFile(path.join(coverage, system, "steps.md"), "utf8"), /Nenhuma etapa registrada/);
     }
-    const reports = path.join(workspace, "tests");
+    const reports = path.join(workspace, "tests-carteiro");
     await mkdir(reports);
     const report = {
       platform: "darwin", suite: "test:private:environments", status: "failed",
