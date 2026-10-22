@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-22T17:21:17.292Z. Foram considerados **27 relatórios** deste sistema/plataforma.
+Atualizado em 2026-10-22T17:41:22.268Z. Foram considerados **29 relatórios** deste sistema/plataforma.
 
-**Etapas aprovadas: 100.0%** (932/932) · **Execuções aprovadas: 100.0%** (27/27) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (938/938) · **Execuções aprovadas: 100.0%** (29/29) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -28,10 +28,11 @@ Atualizado em 2026-10-22T17:21:17.292Z. Foram considerados **27 relatórios** de
 | 2026-10-22 02:08:38Z | Arch Linux rolling | `test:private:environments` | both | all | passed | 16 | 0 | `rodada-001.json` |
 | 2026-10-22 00:58:41Z | Arch Linux rolling | `test:private:environments:unit` | unit | all | passed | 33 | 0 | `rodada-001.json` |
 | 2026-10-22 01:06:14Z | Arch Linux rolling | `test:private:flows` | unit | all | passed | 1 | 0 | `rodada-001.json` |
+| 2026-10-22 17:35:51Z | Arch Linux rolling | `test:private:flows:menu` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-22 01:06:21Z | Arch Linux rolling | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-22 01:06:08Z | Arch Linux rolling | `test:private:project` | unit | all | passed | 12 | 0 | `rodada-001.json` |
 | 2026-10-22 01:06:37Z | Arch Linux rolling | `test:private:regression-plan` | unit | all | passed | 19 | 0 | `rodada-001.json` |
-| 2026-10-22 02:20:59Z | Arch Linux rolling | `test:private:reports` | unit | all | passed | 42 | 0 | `rodada-001.json` |
+| 2026-10-22 17:41:20Z | Arch Linux rolling | `test:private:reports` | unit | all | passed | 42 | 0 | `rodada-001.json` |
 | 2026-10-22 01:05:51Z | Arch Linux rolling | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-22 01:07:46Z | Arch Linux rolling | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-22 02:15:08Z | Arch Linux rolling | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |
@@ -41,3 +42,4 @@ Atualizado em 2026-10-22T17:21:17.292Z. Foram considerados **27 relatórios** de
 | 2026-10-22 01:08:27Z | Arch Linux rolling | `test:private:window-controls` | unit | all | passed | 5 | 0 | `rodada-001.json` |
 | 2026-10-22 02:13:52Z | Arch Linux rolling | `test:private:workspaces` | both | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-22 00:57:32Z | Arch Linux rolling | `test:private:workspaces:unit` | unit | all | passed | 11 | 0 | `rodada-001.json` |
+| 2026-10-22 17:39:51Z | Arch Linux rolling | `test:regression:flows` | both | flows | passed | 4 | 0 | `rodada-001.json` |
