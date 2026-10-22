@@ -18,9 +18,9 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-22T15:54:08.098Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas/plataformas sem relatórios locais (**197 relatórios**).
+Atualizado em 2026-10-22T17:21:17.292Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas/plataformas sem relatórios locais (**199 relatórios**).
 
-**Etapas aprovadas: 100.0%** (5786/5786) · **Execuções aprovadas: 100.0%** (197/197) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (5797/5797) · **Execuções aprovadas: 100.0%** (199/199) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema/plataforma, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
@@ -29,7 +29,7 @@ Atualizado em 2026-10-22T15:54:08.098Z. Gerado a partir dos relatórios JSON em 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | macOS / nativo | 45 | 45 | 0 | 0 | 0 | 1115 | 0 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux / nativo | 42 | 42 | 0 | 0 | 0 | 1101 | 0 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
-| Linux / WSL Ubuntu | 37 | 37 | 0 | 0 | 0 | 947 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl-ubuntu/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl-ubuntu/steps.md) |
+| Linux / WSL Ubuntu | 39 | 39 | 0 | 0 | 0 | 958 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl-ubuntu/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl-ubuntu/steps.md) |
 | Linux / WSL Arch Linux | 27 | 27 | 0 | 0 | 0 | 932 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl-arch/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl-arch/steps.md) |
 | Windows / nativo | 46 | 46 | 0 | 0 | 0 | 1691 | 0 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->
