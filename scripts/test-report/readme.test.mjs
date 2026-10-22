@@ -7,7 +7,7 @@ import {
   collectReports, renderDashboard, renderPlatformSteps, renderPlatformSummary, replaceDashboard, updateTestDashboard,
 } from "./readme.mjs";
 
-test("dashboard contains overall percentages and links only to per-OS reports", () => {
+test("dashboard labels system and platform and links to per-platform reports", () => {
   const reports = [
     {
       platform: "win32", suite: "test:private:about", status: "passed",
@@ -28,12 +28,14 @@ test("dashboard contains overall percentages and links only to per-OS reports", 
   assert.match(output, /Execuções aprovadas: 50\.0%\*\* \(1\/2\)/);
   assert.match(output, /\[resumos\]\(docs\/markdown\/testing\/coverage\/windows\/summary\.md\)/);
   assert.match(output, /\[passos\]\(docs\/markdown\/testing\/coverage\/windows\/steps\.md\)/);
-  assert.match(output, /\[resumos\]\(docs\/markdown\/testing\/coverage\/linux-wsl\/summary\.md\)/);
+  assert.match(output, /\| Sistema \/ Plataforma \|/);
+  assert.match(output, /\[resumos\]\(docs\/markdown\/testing\/coverage\/linux-wsl-ubuntu\/summary\.md\)/);
+  assert.match(output, /\[resumos\]\(docs\/markdown\/testing\/coverage\/linux-wsl-arch\/summary\.md\)/);
   assert.doesNotMatch(output, /opened|expected|rodada-001\.json|Execução de passos/u);
-  assert.equal((output.match(/^\| /gmu) ?? []).length, 6);
+  assert.equal((output.match(/^\| /gmu) ?? []).length, 7);
 });
 
-test("dashboard updates available systems while preserving previous rows for other systems", () => {
+test("dashboard separates Ubuntu and Arch WSL rows and preserves other system rows", () => {
   const previous = renderDashboard([
     {
       platform: "win32", suite: "test:private:about", status: "passed",
@@ -48,9 +50,50 @@ test("dashboard updates available systems while preserving previous rows for oth
       passedSteps: [], failures: ["FAIL"],
     },
   ], "current", previous);
-  assert.match(updated, /\| Linux \(WSL\) \| 1 \| 0 \| 1 \| 0 \| 0 \| 0 \| 1 \|/);
-  assert.match(updated, /\| Windows \| 1 \| 1 \| 0 \| 0 \| 0 \| 1 \| 0 \|/);
+  assert.match(updated, /\| Linux \/ WSL \(distribuição não identificada\) \| 1 \| 0 \| 1 \| 0 \| 0 \| 0 \| 1 \|/);
+  assert.match(updated, /\| Windows \/ nativo \| 1 \| 1 \| 0 \| 0 \| 0 \| 1 \| 0 \|/);
   assert.match(updated, /2 relatórios/);
+});
+
+test("dashboard retains an old combined WSL row only while distro-specific reports are unavailable", () => {
+  const previous = renderDashboard([{
+    platform: "linux-wsl", suite: "test:private:about", status: "passed",
+    target: "desktop", scenario: "all", round: 1, startedAt: "2026-10-20T12:00:00.000Z",
+    passedSteps: ["PASS"], failures: [],
+  }], "previous");
+  const legacy = renderDashboard([], "current", previous);
+  assert.match(legacy, /\| Linux \/ WSL \(distribuição não identificada\) \| 1 \| 1 \|/);
+
+  const separated = renderDashboard([
+    {
+      platform: "linux-wsl", distribution: { id: "ubuntu", name: "Ubuntu", version: "24.04" },
+      suite: "test:private:about", status: "passed", target: "desktop", scenario: "all",
+      round: 1, startedAt: "2026-10-21T12:00:00.000Z", passedSteps: ["PASS"], failures: [],
+    },
+    {
+      platform: "linux-wsl", distribution: { id: "arch", name: "Arch Linux", version: "rolling" },
+      suite: "test:private:about", status: "passed", target: "desktop", scenario: "all",
+      round: 1, startedAt: "2026-10-21T12:00:00.000Z", passedSteps: ["PASS"], failures: [],
+    },
+  ], "current", previous);
+  assert.match(separated, /2 relatórios/);
+  assert.doesNotMatch(separated, /Linux \/ WSL \(distribuição não identificada\)/);
+});
+
+test("dashboard keeps Ubuntu and Arch WSL reports in separate platform groups", () => {
+  const base = {
+    platform: "linux-wsl", suite: "test:private:about", target: "desktop", scenario: "all",
+    status: "passed", round: 1, startedAt: "2026-10-21T12:00:00.000Z",
+    passedSteps: ["PASS"], failures: [],
+  };
+  const output = renderDashboard([
+    { ...base, distribution: { id: "ubuntu", name: "Ubuntu", version: "24.04" } },
+    { ...base, distribution: { id: "arch", name: "Arch Linux", version: "rolling" } },
+  ], "2026-10-21");
+  assert.match(output, /\| Linux \/ WSL Ubuntu \| 1 \| 1 \| 0 \|/);
+  assert.match(output, /\| Linux \/ WSL Arch Linux \| 1 \| 1 \| 0 \|/);
+  assert.match(output, /coverage\/linux-wsl-ubuntu\/summary\.md/);
+  assert.match(output, /coverage\/linux-wsl-arch\/summary\.md/);
 });
 
 test("per-OS files separate summary and step tables", () => {
@@ -111,7 +154,7 @@ test("latest test state replaces its row, steps and counts across rounds, tags a
     const dashboard = renderDashboard(reports, "now");
     const counts = { passed: "2 \\| 0 \\| 0 \\| 0", failed: "1 \\| 1 \\| 0 \\| 0",
       interrupted: "1 \\| 0 \\| 1 \\| 0", running: "1 \\| 0 \\| 0 \\| 1" };
-    assert.match(dashboard, new RegExp(`\\| macOS \\| 2 \\| ${counts[status]} \\| 2 \\| 0 \\|`));
+    assert.match(dashboard, new RegExp(`\\| macOS \\/ nativo \\| 2 \\| ${counts[status]} \\| 2 \\| 0 \\|`));
     assert.equal(renderPlatformSummary({ ...platform, reports: [...reports].reverse() }, "now"), summary);
   }
 });
@@ -132,8 +175,8 @@ test("summary keeps different systems, targets and scenarios distinct and resolv
     { ...base, platform: "linux" },
   ];
   const dashboard = renderDashboard(reports, "now");
-  assert.match(dashboard, /\| macOS \| 3 \| 1 \| 2 \|/);
-  assert.match(dashboard, /\| Linux \| 1 \| 0 \| 1 \|/);
+  assert.match(dashboard, /\| macOS \/ nativo \| 3 \| 1 \| 2 \|/);
+  assert.match(dashboard, /\| Linux \/ nativo \| 1 \| 0 \| 1 \|/);
   const summary = renderPlatformSummary({
     label: "macOS", reports: reports.filter(report => report.platform === "darwin"),
   }, "now");
@@ -187,7 +230,7 @@ test("dashboard accepts legacy running reports without step arrays on every OS",
     const dashboard = await readFile(path.join(workspace, "README.md"), "utf8");
     assert.match(dashboard, /5 relatórios/);
     assert.match(dashboard, /5 em andamento/);
-    assert.match(dashboard, /\| Windows \| 2 \| 0 \| 0 \| 0 \| 2 \| 1 \| 0 \|/);
+    assert.match(dashboard, /\| Windows \/ nativo \| 2 \| 0 \| 0 \| 0 \| 2 \| 1 \| 0 \|/);
     assert.match(await readFile(path.join(workspace, "docs/markdown/testing/coverage/windows/summary.md"), "utf8"),
       /running/);
     const original = JSON.parse(await readFile(path.join(directory, "win32.json"), "utf8"));
@@ -260,7 +303,7 @@ test("dashboard creates missing files, replaces local data and preserves publish
   try {
     await updateTestDashboard({ workspace, generatedAt: "initial" });
     assert.match(await readFile(path.join(workspace, "README.md"), "utf8"), /Atualizado em initial/);
-    for (const system of ["macos", "linux", "linux-wsl", "windows"]) {
+    for (const system of ["macos", "linux", "linux-wsl-ubuntu", "linux-wsl-arch", "windows"]) {
       assert.match(await readFile(path.join(coverage, system, "summary.md"), "utf8"), /Nenhum relatório encontrado/);
       assert.match(await readFile(path.join(coverage, system, "steps.md"), "utf8"), /Nenhuma etapa registrada/);
     }
@@ -284,7 +327,7 @@ test("dashboard creates missing files, replaces local data and preserves publish
     await updateTestDashboard({ workspace, generatedAt: "current" });
     const readme = await readFile(path.join(workspace, "README.md"), "utf8");
     assert.match(readme, /Atualizado em current/);
-    assert.match(readme, /\| macOS \| 1 \| 1 \| 0 \|/);
+    assert.match(readme, /\| macOS \/ nativo \| 1 \| 1 \| 0 \|/);
     assert.equal(JSON.parse(await readFile(reportPath, "utf8")).status, "failed");
     const summary = await readFile(path.join(coverage, "macos", "summary.md"), "utf8");
     assert.match(summary, /Atualizado em current/);

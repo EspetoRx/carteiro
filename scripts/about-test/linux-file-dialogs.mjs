@@ -75,28 +75,52 @@ export function createLinuxFileDialogIO(runtime, run = exec, { acceptViaFocusedW
         [dialog] = found;
         return !!dialog;
       }, `GTK ${kind} dialog owned by test PID ${applicationPid}; tests require GDK_BACKEND=x11 and GTK_USE_PORTAL=0`);
-      async function interact(operation, ...args) {
+      async function interact(operation, args = [], { allowClosed = false } = {}) {
         // Reassert ownership before every native action, never match a global window title.
-        assert.ok((await dialogs()).includes(dialog), `Linux dialog ${dialog} is no longer owned by PID ${applicationPid}.`);
+        const owned = (await dialogs()).includes(dialog);
+        if (!owned && allowClosed) return false;
+        assert.ok(owned, `Linux dialog ${dialog} is no longer owned by PID ${applicationPid}.`);
         if (operation === "accept-focused-window") {
           await command("xdotool", ["windowactivate", "--sync", dialog]);
-          const { stdout } = await command("xdotool", ["getwindowfocus"]);
-          assert.equal(stdout.trim(), dialog, `Linux dialog ${dialog} did not receive keyboard focus.`);
+          let focusError;
+          try {
+            const { stdout } = await command("xdotool", ["getwindowfocus"]);
+            if (stdout.trim() !== dialog) {
+              focusError = new Error(`Linux dialog ${dialog} did not receive keyboard focus.`);
+            }
+          } catch (cause) {
+            focusError = cause;
+          }
+          if (focusError) {
+            if (!(await dialogs()).includes(dialog)) return;
+            try {
+              await command("/usr/bin/python3", [
+                accessibilityHelper, "accept", String(applicationPid), ...args,
+              ]);
+              return;
+            } catch (fallbackError) {
+              if (!(await dialogs()).includes(dialog)) return;
+              throw new AggregateError([focusError, fallbackError],
+                `Could not focus or activate the default action in Linux dialog ${dialog}.`);
+            }
+          }
           await command("xdotool", ["key", "--clearmodifiers", "Return"]);
           return;
         }
         await command("/usr/bin/python3", [accessibilityHelper, operation, String(applicationPid), ...args]);
+        return true;
       }
       try {
         if (file == null) await interact("cancel");
         else {
           await interact("location");
-          await interact("path", file);
-          await interact(acceptViaFocusedWindow ? "accept-focused-window" : "accept", kind);
+          await interact("path", [file]);
+          const acceptOperation = acceptViaFocusedWindow ? "accept-focused-window" : "accept";
+          await interact(acceptOperation, [kind]);
           if (acceptViaFocusedWindow || kind === "directory") {
             await delay(250);
-            if ((await visibleWindows()).includes(dialog)) {
-              await interact(acceptViaFocusedWindow ? "accept-focused-window" : "accept", kind);
+            if ((await dialogs()).includes(dialog)) {
+              await interact(acceptOperation, [kind], { allowClosed: true });
             }
           }
         }
@@ -109,7 +133,7 @@ export function createLinuxFileDialogIO(runtime, run = exec, { acceptViaFocusedW
         }
       } catch (cause) {
         try {
-          if ((await visibleWindows()).includes(dialog)) {
+          if ((await dialogs()).includes(dialog)) {
             await interact("cancel");
             await waitFor(async () => !(await visibleWindows()).includes(dialog), "Linux dialog dismissed after failure");
           }

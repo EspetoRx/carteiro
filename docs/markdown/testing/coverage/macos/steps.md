@@ -1,8 +1,8 @@
-# Testes automatizados — macOS
+# Testes automatizados — macOS / nativo
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T22:26:37.519Z. Foram considerados **40 relatórios** deste sistema operacional.
+Atualizado em 2026-10-22T02:21:01.176Z. Foram considerados **40 relatórios** deste sistema/plataforma.
 
 **Etapas aprovadas: 100.0%** (1101/1101) · **Execuções aprovadas: 100.0%** (40/40) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 

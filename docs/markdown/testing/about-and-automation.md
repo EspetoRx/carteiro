@@ -82,13 +82,17 @@ back the complete path before confirmation, including spaces and Unicode.
 WSL routes through `scripts/about-test/wsl-file-dialogs.mjs`, which activates
 the PID-owned picker, verifies it has keyboard focus, and sends Return because
 WSL's GTK accessibility tree does not consistently expose the confirmation
-button role, default state, or label. It sends one additional Return only if
-the same dialog remains visible after the location field is committed. After
-the dialog closes, control returns to the WebDriver scenario. Cancellation
-presses the native Cancel action, not a translated mnemonic or a guessed
-coordinate. Paths are set through AT-SPI, not global typing or clipboard
-replacement; dialogs are never matched by title alone, and no portal mocks or
-simulated successful saves are used.
+button role, default state, or label. If X11 cannot report the focused window,
+the adapter first checks whether the same picker is still open. If it is, the
+adapter falls back to the PID-scoped AT-SPI default-button action rather than
+sending an unverified global keystroke. If it has closed, the normal completion
+checks still require the dialog to be gone and, for saves, the exact output file
+to exist. It sends one additional Return only if the same dialog remains visible
+after the location field is committed. After the dialog closes, control returns
+to the WebDriver scenario. Cancellation presses the native Cancel action, not a
+translated mnemonic or a guessed coordinate. Paths are set through AT-SPI, not
+global typing or clipboard replacement; dialogs are never matched by title
+alone, and no portal mocks or simulated successful saves are used.
 
 Save operations wait for the exact chosen file to exist. Feature scenarios
 also validate file contents, imported UI/state and the selected directory.

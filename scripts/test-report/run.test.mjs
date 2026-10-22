@@ -287,8 +287,11 @@ test("Linux report runner removes locks from exited processes and preserves acti
 
 test("reports suite creates and refreshes the dashboard after every round's final result, even on failure", async () => fixture(async workspace => {
   const directory = path.join(workspace, "tests");
-  const platform = systemIdentity().platform;
-  const platformDirectory = { darwin: "macos", win32: "windows" }[platform] ?? platform;
+  const identity = systemIdentity();
+  const wslDirectories = { ubuntu: "linux-wsl-ubuntu", arch: "linux-wsl-arch" };
+  const platformDirectory = identity.platform === "linux-wsl"
+    ? wslDirectories[identity.distribution.id] ?? "linux-wsl"
+    : { darwin: "macos", linux: "linux", win32: "windows" }[identity.platform];
   const coverage = path.join(workspace, "docs/markdown/testing/coverage", platformDirectory);
   const configuration = { ...settings(directory), cwd: workspace };
   const options = reportOptions(["test:private:reports", "--", "--eval", "console.log('PASS first');", "--runs=2"]);

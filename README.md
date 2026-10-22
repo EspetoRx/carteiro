@@ -18,19 +18,20 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-21T22:26:37.519Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas sem relatórios locais (**158 relatórios**).
+Atualizado em 2026-10-22T02:21:01.176Z. Gerado a partir dos relatórios JSON em `tests/` e dos dados publicados para sistemas/plataformas sem relatórios locais (**185 relatórios**).
 
-**Etapas aprovadas: 100.0%** (4658/4658) · **Execuções aprovadas: 100.0%** (158/158) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (5590/5590) · **Execuções aprovadas: 100.0%** (185/185) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
-> Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
+> Cada suíte/alvo/cenário aparece uma vez por sistema/plataforma, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
 
-| Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |
+| Sistema / Plataforma | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| macOS | 40 | 40 | 0 | 0 | 0 | 1101 | 0 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
-| Linux | 38 | 38 | 0 | 0 | 0 | 1045 | 0 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
-| Linux (WSL) | 36 | 36 | 0 | 0 | 0 | 834 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl/steps.md) |
-| Windows | 44 | 44 | 0 | 0 | 0 | 1678 | 0 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
+| macOS / nativo | 40 | 40 | 0 | 0 | 0 | 1101 | 0 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
+| Linux / nativo | 38 | 38 | 0 | 0 | 0 | 1045 | 0 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
+| Linux / WSL Ubuntu | 36 | 36 | 0 | 0 | 0 | 834 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl-ubuntu/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl-ubuntu/steps.md) |
+| Linux / WSL Arch Linux | 27 | 27 | 0 | 0 | 0 | 932 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl-arch/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl-arch/steps.md) |
+| Windows / nativo | 44 | 44 | 0 | 0 | 0 | 1678 | 0 | [resumos](docs/markdown/testing/coverage/windows/summary.md) · [passos](docs/markdown/testing/coverage/windows/steps.md) |
 <!-- test-dashboard:end -->
 
 ## Novidades da versão 1.4.0
@@ -451,6 +452,18 @@ pnpm exec playwright install chromium
 
 No Linux/CI, caso faltem bibliotecas do Chromium, use
 `pnpm exec playwright install --with-deps chromium`.
+
+`--with-deps` usa `apt-get` e deve ser usado somente em Debian/Ubuntu. No Arch
+Linux/WSL, instale as bibliotecas do Chromium com `pacman` e baixe o navegador
+separadamente:
+
+```bash
+sudo pacman -S --needed alsa-lib at-spi2-core atk cairo cups dbus fontconfig \
+  freetype2 gcc-libs glib2 gtk3 libdrm libx11 libxcb libxcomposite libxdamage \
+  libxext libxfixes libxkbcommon libxrandr libxshmfence mesa nspr nss pango \
+  wayland
+pnpm exec playwright install chromium
+```
 
 Execute o mesmo cenário nas duas versões:
 

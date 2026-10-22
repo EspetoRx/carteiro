@@ -1,8 +1,8 @@
-# Testes automatizados — Windows
+# Testes automatizados — Windows / nativo
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T22:26:37.519Z. Foram considerados **44 relatórios** deste sistema operacional.
+Atualizado em 2026-10-22T02:21:01.176Z. Foram considerados **44 relatórios** deste sistema/plataforma.
 
 **Etapas aprovadas: 100.0%** (1678/1678) · **Execuções aprovadas: 100.0%** (44/44) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 

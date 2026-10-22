@@ -7,11 +7,13 @@ const reportsPath = path.join(root, "tests");
 const startMarker = "<!-- test-dashboard:start -->";
 const endMarker = "<!-- test-dashboard:end -->";
 const platforms = [
-  ["darwin", "macOS", "macos"],
-  ["linux", "Linux", "linux"],
-  ["linux-wsl", "Linux (WSL)", "linux-wsl"],
-  ["win32", "Windows", "windows"],
+  ["darwin", "macOS / nativo", "macos"],
+  ["linux", "Linux / nativo", "linux"],
+  ["linux-wsl-ubuntu", "Linux / WSL Ubuntu", "linux-wsl-ubuntu"],
+  ["linux-wsl-arch", "Linux / WSL Arch Linux", "linux-wsl-arch"],
+  ["win32", "Windows / nativo", "windows"],
 ];
+const legacyWslPlatform = ["linux-wsl", "Linux / WSL (distribuição não identificada)", "linux-wsl"];
 
 const escapeCell = value => String(value ?? "—").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll("|", "\\|").replace(/\r?\n/gu, "<br>");
@@ -24,13 +26,21 @@ function latestReports(reports) {
     || (a.round ?? 1) - (b.round ?? 1)
     || String(a.reportFile ?? "").localeCompare(String(b.reportFile ?? "")));
   for (const report of ordered) {
-    const key = JSON.stringify([report.platform, report.suite, report.target ?? "both", report.scenario ?? "all"]);
+    const key = JSON.stringify([reportPlatformId(report), report.suite, report.target ?? "both", report.scenario ?? "all"]);
     latest.set(key, report);
   }
   return [...latest.values()].sort((a, b) =>
     a.suite.localeCompare(b.suite)
     || String(a.target ?? "both").localeCompare(String(b.target ?? "both"))
     || String(a.scenario ?? "all").localeCompare(String(b.scenario ?? "all")));
+}
+
+function reportPlatformId(report) {
+  if (report.platform !== "linux-wsl") return report.platform;
+  const distribution = report.distribution?.id?.toLowerCase();
+  if (distribution === "ubuntu") return "linux-wsl-ubuntu";
+  if (distribution === "arch" || distribution === "archlinux") return "linux-wsl-arch";
+  return "linux-wsl";
 }
 
 export async function collectReports(directory = reportsPath) {
@@ -98,21 +108,27 @@ function dashboardPlatformCounts(readme) {
 }
 
 function aggregate(reports, previousCounts = new Map()) {
-  const byPlatform = new Map(platforms.map(([id, label, directory]) => [id, { id, label, directory, reports: [] }]));
+  const byPlatform = new Map([...platforms, legacyWslPlatform]
+    .map(([id, label, directory]) => [id, { id, label, directory, reports: [] }]));
   for (const report of latestReports(reports)) {
-    let platform = byPlatform.get(report.platform);
+    const id = reportPlatformId(report);
+    let platform = byPlatform.get(id);
     if (!platform) {
       platform = {
-        id: report.platform,
-        label: report.platform,
-        directory: report.platform.replace(/[^A-Za-z0-9_-]/gu, "-"),
+        id,
+        label: id,
+        directory: id.replace(/[^A-Za-z0-9_-]/gu, "-"),
         reports: [],
       };
-      byPlatform.set(report.platform, platform);
+      byPlatform.set(id, platform);
     }
     platform.reports.push(report);
   }
-  const grouped = [...byPlatform.values()];
+  const hasClassifiedWslReports = ["linux-wsl-ubuntu", "linux-wsl-arch"]
+    .some(id => byPlatform.get(id).reports.length);
+  const grouped = [...byPlatform.values()].filter(platform =>
+    platform.directory !== "linux-wsl" || platform.reports.length
+      || (!hasClassifiedWslReports && previousCounts.has(platform.directory)));
   const total = { reports: 0, passed: 0, failed: 0, interrupted: 0, running: 0, passedSteps: 0, failedSteps: 0 };
   for (const platform of grouped) {
     platform.counts = platform.reports.length
@@ -138,14 +154,14 @@ export function renderDashboard(reports, generatedAt = new Date().toISOString(),
   const lines = [
     "## Painel de testes automatizados",
     "",
-    `Atualizado em ${generatedAt}. Gerado a partir dos relatórios JSON em \`tests/\` e dos dados publicados para sistemas sem relatórios locais (**${total.reports} relatórios**).`,
+    `Atualizado em ${generatedAt}. Gerado a partir dos relatórios JSON em \`tests/\` e dos dados publicados para sistemas/plataformas sem relatórios locais (**${total.reports} relatórios**).`,
     "",
     `**Etapas aprovadas: ${percentage(total.passedSteps, countedSteps)}** (${total.passedSteps}/${countedSteps}) · **Execuções aprovadas: ${percentage(total.passed, countedRuns)}** (${total.passed}/${countedRuns}) · ${total.failed} execuções com falha · ${total.interrupted} interrompidas · ${total.running} em andamento.`,
     "",
     "> A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).",
-    "> Cada suíte/alvo/cenário aparece uma vez por sistema, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.",
+    "> Cada suíte/alvo/cenário aparece uma vez por sistema/plataforma, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.",
     "",
-    "| Sistema | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |",
+    "| Sistema / Plataforma | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
   ];
   for (const platform of grouped) {
@@ -178,7 +194,7 @@ function platformHeader(platform, generatedAt) {
     "",
     `[Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)`,
     "",
-    `Atualizado em ${generatedAt}. Foram considerados **${reports.length} relatórios** deste sistema operacional.`,
+    `Atualizado em ${generatedAt}. Foram considerados **${reports.length} relatórios** deste sistema/plataforma.`,
     "",
     `**Etapas aprovadas: ${percentage(counts.passedSteps, counts.countedSteps)}** (${counts.passedSteps}/${counts.countedSteps}) · **Execuções aprovadas: ${percentage(counts.passed, counts.countedRuns)}** (${counts.passed}/${counts.countedRuns}) · ${counts.failed} execuções com falha · ${counts.interrupted} interrompidas · ${counts.running} em andamento.`,
     "",

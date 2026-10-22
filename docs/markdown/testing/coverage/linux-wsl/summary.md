@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-21T22:26:37.519Z. Foram considerados **36 relatórios** deste sistema operacional.
+Atualizado em 2026-10-22T00:49:33.449Z. Foram considerados **37 relatórios** deste sistema operacional.
 
-**Etapas aprovadas: 100.0%** (834/834) · **Execuções aprovadas: 100.0%** (36/36) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 99.9%** (834/835) · **Execuções aprovadas: 97.3%** (36/37) · 1 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -14,7 +14,8 @@ Atualizado em 2026-10-21T22:26:37.519Z. Foram considerados **36 relatórios** de
 
 | Data (UTC) | Versão do SO | Suíte | Alvo | Cenário | Resultado | Etapas + | Etapas − | Relatório |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | --- |
-| 2026-10-21 00:56:17Z | Ubuntu 24.04 | `test:private:about` | both | all | passed | 4 | 0 | `rodada-001.json` |
+| 2026-10-22 00:37:01Z | Arch Linux rolling | `test:private:about` | both | all | failed | 2 | 1 | `rodada-001.json` |
+| 2026-10-22 00:48:31Z | Arch Linux rolling | `test:private:about` | desktop | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 00:58:30Z | Ubuntu 24.04 | `test:private:about:unit` | unit | all | passed | 41 | 0 | `rodada-001.json` |
 | 2026-10-21 20:33:38Z | Ubuntu 24.04 | `test:private:all` | both | all | passed | 23 | 0 | `rodada-001.json` |
 | 2026-10-21 00:58:31Z | Ubuntu 24.04 | `test:private:application` | unit | all | passed | 13 | 0 | `rodada-001.json` |
@@ -30,7 +31,7 @@ Atualizado em 2026-10-21T22:26:37.519Z. Foram considerados **36 relatórios** de
 | 2026-10-21 01:18:27Z | Ubuntu 24.04 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 01:18:14Z | Ubuntu 24.04 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-21 01:18:43Z | Ubuntu 24.04 | `test:private:regression-plan` | unit | all | passed | 14 | 0 | `rodada-001.json` |
-| 2026-10-21 20:57:48Z | Ubuntu 24.04 | `test:private:reports` | unit | all | passed | 40 | 0 | `rodada-001.json` |
+| 2026-10-22 00:49:30Z | Arch Linux rolling | `test:private:reports` | unit | all | passed | 40 | 0 | `rodada-001.json` |
 | 2026-10-21 01:17:56Z | Ubuntu 24.04 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-21 20:56:22Z | Ubuntu 24.04 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 01:12:55Z | Ubuntu 24.04 | `test:private:settings` | both | all | passed | 82 | 0 | `rodada-001.json` |
