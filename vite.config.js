@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { syncVersion } from "./scripts/sync-version.mjs";
+import { syncVersion } from "./scripts-testes-carteiro/sync-version.mjs";
 
 const host = process.env.TAURI_DEV_HOST;
 const port = Number(

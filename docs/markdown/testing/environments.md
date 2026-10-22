@@ -10,7 +10,7 @@ synthetic `.cenv` fixtures and no network requests or credentials.
 pnpm test:private:environments --target=web
 pnpm test:private:environments --target=desktop
 pnpm test:private:environments:unit
-node scripts/environments-test/windows-file-dialogs.mjs
+node scripts-testes-carteiro/environments-test/windows-file-dialogs.mjs
 pnpm test:regression:environments --target=both
 pnpm test:regression:master --target=web --scenario=environments,workspaces --runs=2
 ```
@@ -125,7 +125,7 @@ activated.
 
 Desktop import/export uses actual system dialogs on every platform. The
 Windows native file-dialog automation is isolated in
-`scripts/environments-test/windows-file-dialogs.mjs` so it can be exercised
+`scripts-testes-carteiro/environments-test/windows-file-dialogs.mjs` so it can be exercised
 without rerunning unrelated CRUD scenarios. Browser import uses the real file
 input fallback. This fallback does not grant write access, so no autosave
 prompt is expected there. Desktop imports explicitly choose memory-only
@@ -177,12 +177,12 @@ it neither reads nor changes the user's clipboard.
 
 ## Organization and isolation
 
-`scripts/environments-test/scenario.mjs` owns the shared scenario,
+`scripts-testes-carteiro/environments-test/scenario.mjs` owns the shared scenario,
 `options.mjs` the count/probability contract, and `fixtures.mjs` the temporary
 `.cenv` files. `platforms/dom.mjs` implements browser/WebDriver controls;
 `platforms/macos.mjs` implements accessibility and native value verification.
 Shared modal/file-dialog helpers and Windows UI Automation are reused from
-`scripts/workspaces-test/platforms/`; no duplicate OS dialog implementation is
+`scripts-testes-carteiro/workspaces-test/platforms/`; no duplicate OS dialog implementation is
 introduced.
 
 `options.test.mjs` checks all counts and equal route slots.

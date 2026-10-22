@@ -129,7 +129,7 @@ It does **not** claim to automate the browser's operating-system save dialog.
 
 ## Organization and regression isolation
 
-`scripts/workspaces-test/scenario.mjs` owns the shared assertions;
+`scripts-testes-carteiro/workspaces-test/scenario.mjs` owns the shared assertions;
 `options.mjs` validates counts and route selection; `fixtures.mjs` owns temporary
 files. Platform-specific automation lives under `platforms/`: `dom.mjs`
 shares browser/WebDriver DOM controls, `macos.mjs` uses accessibility,

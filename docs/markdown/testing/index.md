@@ -186,7 +186,7 @@ Reports are ignored by Git. VS Code can hide the directory when
 `explorer.excludeGitIgnore` is enabled; use the absolute path printed at the
 end of the command to open the summary directly. Review reports before sharing:
 output and arguments
-can contain local paths or data printed by the tests. Direct `node scripts/...`
+can contain local paths or data printed by the tests. Direct `node scripts-testes-carteiro/...`
 calls bypass the package report wrapper; use the documented `pnpm` commands
 for persistent reports.
 
@@ -258,8 +258,8 @@ filenames but do not link to local-only files.
 The unit scopes run through Node's `node:test`; normal Node test-runner options
 can be passed to them. Interactive scopes launch Chromium and/or the application.
 Standalone interactive entry points that do not follow the `*.test.mjs` naming
-pattern are `scripts/about-test/about-menu.desktop.mjs` and
-`scripts/regression-test/tab-bar.desktop.mjs`.
+pattern are `scripts-testes-carteiro/about-test/about-menu.desktop.mjs` and
+`scripts-testes-carteiro/regression-test/tab-bar.desktop.mjs`.
 
 ### Regression commands
 
@@ -319,20 +319,20 @@ interactive responsive runner, not an ordinary unit-test file.
 
 | Scope | Available files |
 | --- | --- |
-| About | `scripts/about-test/accessibility.test.mjs`, `macos.test.mjs`, `paths.test.mjs`, `platform.test.mjs`, `shared.test.mjs`, `webdriver-interactions.test.mjs`, `webdriver.test.mjs`, `windows-window.test.mjs`; interactive: `about.test.mjs`, `about-menu.desktop.mjs` |
-| Application | `scripts/app-test/platforms/web/core-composables.test.mjs`, `tab-bar.test.mjs`, `terminal-panel.test.mjs` |
-| Documentation | `scripts/documentation-test/documentation-examples.test.mjs`, `documentation-view.test.mjs`, `downloadables.test.mjs`, `scenario.test.mjs`, `search.test.mjs`; interactive: `documentation-menu.test.mjs`, `downloadables-menu.test.mjs` |
-| Regression | `scripts/regression-test/regression-plan.test.mjs`, `platforms/macos/collections.test.mjs`; interactive: `regression.test.mjs`, `collections-drag-drop.test.mjs`, `collections-visual.test.mjs`, `tab-bar.desktop.mjs` |
-| Reports | `scripts/test-report/run.test.mjs`; shared package-command wrapper: `scripts/test-report/run.mjs` |
-| Settings | `scripts/settings-test/controls.test.mjs`, `dom.test.mjs`, `effects.test.mjs`, `scenario.test.mjs`; interactive: `settings-menu.test.mjs` |
-| Workspaces | `scripts/workspaces-test/options.test.mjs`, `platforms/web.test.mjs`; interactive: `workspaces-menu.mjs`; platform adapters: `platforms/dom.mjs`, `macos.mjs`, `native.mjs`, `windows.ps1` |
-| Environments | `scripts/environments-test/options.test.mjs`, `platforms/web.test.mjs`; interactive: `environments-menu.mjs`; adapters: `platforms/dom.mjs`, `macos.mjs`; native dialogs reuse Workspace platform helpers |
-| Requests | `scripts/requests-test/code-generators.test.mjs`, `pasted-requests.test.mjs`, `request-settings-panels.test.mjs` |
-| Project | `scripts/project-test/source-structure.test.mjs`, `sync-version.test.mjs` |
-| Flows | `scripts/flows-test/flow-editor.test.mjs` |
-| Git | `scripts/git-test/git-panels.test.mjs` |
-| Responsive | `scripts/responsive-test/selectors-visual.test.mjs` (interactive runner) |
-| Window controls | `scripts/window-control-test/scenario.test.mjs` |
+| About | `scripts-testes-carteiro/about-test/accessibility.test.mjs`, `macos.test.mjs`, `paths.test.mjs`, `platform.test.mjs`, `shared.test.mjs`, `webdriver-interactions.test.mjs`, `webdriver.test.mjs`, `windows-window.test.mjs`; interactive: `about.test.mjs`, `about-menu.desktop.mjs` |
+| Application | `scripts-testes-carteiro/app-test/platforms/web/core-composables.test.mjs`, `tab-bar.test.mjs`, `terminal-panel.test.mjs` |
+| Documentation | `scripts-testes-carteiro/documentation-test/documentation-examples.test.mjs`, `documentation-view.test.mjs`, `downloadables.test.mjs`, `scenario.test.mjs`, `search.test.mjs`; interactive: `documentation-menu.test.mjs`, `downloadables-menu.test.mjs` |
+| Regression | `scripts-testes-carteiro/regression-test/regression-plan.test.mjs`, `platforms/macos/collections.test.mjs`; interactive: `regression.test.mjs`, `collections-drag-drop.test.mjs`, `collections-visual.test.mjs`, `tab-bar.desktop.mjs` |
+| Reports | `scripts-testes-carteiro/test-report/run.test.mjs`; shared package-command wrapper: `scripts-testes-carteiro/test-report/run.mjs` |
+| Settings | `scripts-testes-carteiro/settings-test/controls.test.mjs`, `dom.test.mjs`, `effects.test.mjs`, `scenario.test.mjs`; interactive: `settings-menu.test.mjs` |
+| Workspaces | `scripts-testes-carteiro/workspaces-test/options.test.mjs`, `platforms/web.test.mjs`; interactive: `workspaces-menu.mjs`; platform adapters: `platforms/dom.mjs`, `macos.mjs`, `native.mjs`, `windows.ps1` |
+| Environments | `scripts-testes-carteiro/environments-test/options.test.mjs`, `platforms/web.test.mjs`; interactive: `environments-menu.mjs`; adapters: `platforms/dom.mjs`, `macos.mjs`; native dialogs reuse Workspace platform helpers |
+| Requests | `scripts-testes-carteiro/requests-test/code-generators.test.mjs`, `pasted-requests.test.mjs`, `request-settings-panels.test.mjs` |
+| Project | `scripts-testes-carteiro/project-test/source-structure.test.mjs`, `sync-version.test.mjs` |
+| Flows | `scripts-testes-carteiro/flows-test/flow-editor.test.mjs` |
+| Git | `scripts-testes-carteiro/git-test/git-panels.test.mjs` |
+| Responsive | `scripts-testes-carteiro/responsive-test/selectors-visual.test.mjs` (interactive runner) |
+| Window controls | `scripts-testes-carteiro/window-control-test/scenario.test.mjs` |
 
 ## Results and prerequisites
 

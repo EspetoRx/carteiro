@@ -376,7 +376,7 @@ A única fonte da versão atual é o campo `version` do [package.json](./package
 Altere esse campo e execute `pnpm sync:version`, ou use `npm version patch --no-git-tag-version`
 (também aceita `minor`, `major` ou uma versão explícita).
 
-O [script de sincronização](./scripts/sync-version.mjs) atualiza:
+O [script de sincronização](./scripts-testes-carteiro/sync-version.mjs) atualiza:
 
 - a versão do pacote Rust em [Cargo.toml](./src-tauri/Cargo.toml);
 - somente a entrada `carteiro` em [Cargo.lock](./src-tauri/Cargo.lock), quando o arquivo existe, sem alterar dependências;
@@ -660,7 +660,7 @@ o foco do sistema operacional.
 ### Pesquisa na documentação
 
 `--search-for-words=N` sorteia **N termos distintos**, sem reposição, da lista
-`searchWords` em [search.mjs](scripts/documentation-test/search.mjs). A lista inclui
+`searchWords` em [search.mjs](scripts-testes-carteiro/documentation-test/search.mjs). A lista inclui
 termos técnicos e palavras inexistentes; o padrão é cinco. Um número maior que a
 lista disponível causa erro explícito. Para usar termos específicos, informe uma
 lista separada por vírgulas ou um array JSON (permite vírgulas dentro de um termo).
@@ -830,7 +830,7 @@ maiúsculas/minúsculas: "Delete request" do menu não deve ser confundido com
 "Delete Request", botão de exclusão permanente na árvore. A espera é registrada
 como um único passo, sem imprimir uma linha para cada tentativa de consulta.
 Novos cenários podem ser adicionados ao objeto `scenarios` em
-[regression.test.mjs](scripts/regression-test/regression.test.mjs), sem alterar o executor.
+[regression.test.mjs](scripts-testes-carteiro/regression-test/regression.test.mjs), sem alterar o executor.
 Os pré-requisitos de desktop são os mesmos do About, com as exigências de
 isolamento e os limites de plataforma de Downloadables descritos abaixo.
 
@@ -922,7 +922,7 @@ também clica no item do menu nativo Tauri; Windows/Linux usam seu acelerador
 General, Proxy, Certificates, Appearance, Language e Keyboard Shortcuts e a
 seleção/visibilidade de cada painel.
 
-O [catálogo de ações](scripts/settings-test/scenario.mjs) mantém casos separados:
+O [catálogo de ações](scripts-testes-carteiro/settings-test/scenario.mjs) mantém casos separados:
 
 | Seção              | Alterações verificadas                                                                                                                                                            |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -933,7 +933,7 @@ O [catálogo de ações](scripts/settings-test/scenario.mjs) mantém casos separ
 | Language           | Cada um dos seis idiomas; seleção, tradução da navegação, persistência assíncrona e atributo de idioma do documento, inclusive ao selecionar o idioma já detectado pelo navegador |
 | Keyboard Shortcuts | Gravação e restauração em macOS/Windows/Linux; botões editar/cancelar, Escape, troca de plataforma durante gravação, conflitos e reset global                                     |
 
-Os testes separados em [settings-test](scripts/settings-test) também verificam
+Os testes separados em [settings-test](scripts-testes-carteiro/settings-test) também verificam
 persistência após reload, mudança claro/escuro do sistema no modo Automático,
 timeout e limite de resposta no transporte web real com respostas locais simuladas,
 rejeição explícita de HTTP/1.1 forçado/SSL desativado/proxy/certificados na web,

@@ -64,7 +64,7 @@ The five `scenario.test.mjs` cases verify:
 ## Windows native resize helper tests
 
 The native bounds/resize helper lives in
-`scripts/about-test/windows-window.test.mjs`; see
+`scripts-testes-carteiro/about-test/windows-window.test.mjs`; see
 [About and test automation](./about-and-automation.md). It verifies DPI
 conversion, PID-scoped resizing, partial rectangles, and explicit propagation
 of native errors. The visual scenario is deliberately kept separate from this

@@ -83,7 +83,7 @@ themes, and session cleanup. The desktop boundary is mocked with Tauri's
 Run the focused modal and workspace checks with:
 
 ```sh
-node --test scripts/app-test/platforms/web/modals.test.mjs
+node --test scripts-testes-carteiro/app-test/platforms/web/modals.test.mjs
 ```
 
 The checks mount production components and verify:

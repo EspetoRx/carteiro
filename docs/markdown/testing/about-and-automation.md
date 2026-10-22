@@ -7,7 +7,7 @@ be reported as a successful test.
 
 ## About modal workflow
 
-**Runner:** `scripts/about-test/about.test.mjs`
+**Runner:** `scripts-testes-carteiro/about-test/about.test.mjs`
 
 ```sh
 pnpm test:private:about --target=web --open=menu --close=close --runs=2
@@ -74,12 +74,12 @@ On Ubuntu, install the automation prerequisites:
 sudo apt install xdotool x11-utils python3-gi gir1.2-atspi-2.0
 ```
 
-`scripts/about-test/linux-file-dialogs.mjs` is the shared Linux adapter;
+`scripts-testes-carteiro/about-test/linux-file-dialogs.mjs` is the shared Linux adapter;
 its Python companion uses GTK AT-SPI accessibility. The adapter gets the
 application PID through Tauri, identifies its native picker, and uses the
 picker's `show_location`, editable-text and default-button actions. It reads
 back the complete path before confirmation, including spaces and Unicode.
-WSL routes through `scripts/about-test/wsl-file-dialogs.mjs`, which activates
+WSL routes through `scripts-testes-carteiro/about-test/wsl-file-dialogs.mjs`, which activates
 the PID-owned picker, verifies it has keyboard focus, and sends Return because
 WSL's GTK accessibility tree does not consistently expose the confirmation
 button role, default state, or label. If X11 cannot report the focused window,
@@ -114,7 +114,7 @@ retain their existing behavior and limitations.
 ### macOS collection matching regression
 
 Collection-specific adapter tests live in
-`scripts/regression-test/platforms/macos/collections.test.mjs`:
+`scripts-testes-carteiro/regression-test/platforms/macos/collections.test.mjs`:
 
 ```sh
 pnpm test:private:regression-plan
@@ -154,7 +154,7 @@ contamination, and select diagnostics, see
 
 ### macOS wait budgets
 
-Native regression waits use `macTimeouts` in `scripts/about-test/macos.mjs`:
+Native regression waits use `macTimeouts` in `scripts-testes-carteiro/about-test/macos.mjs`:
 
 | Operation | Previous limit | Current limit |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ pnpm test:regression:master --target=desktop
 
 ### Shared macOS native file dialogs
 
-`scripts/about-test/macos-file-dialogs.mjs` provides the common native panel
+`scripts-testes-carteiro/about-test/macos-file-dialogs.mjs` provides the common native panel
 lifecycle for workspace/environment imports and exports, certificate/key
 selection, Downloadables saves, and the Git clone parent-folder picker.
 Only macOS adapters use it; Web, Windows and Linux keep their existing drivers.
