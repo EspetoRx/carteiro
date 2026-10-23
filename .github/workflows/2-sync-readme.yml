@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Synchronize current version indicators
-        run: node scripts-testes-carteiro/sync-version.mjs
+        run: node scripts/sync-version.mjs
 
       - name: Push README and logo to public repository
         id: sync

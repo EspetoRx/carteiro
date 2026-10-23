@@ -376,7 +376,7 @@ A única fonte da versão atual é o campo `version` do [package.json](./package
 Altere esse campo e execute `pnpm sync:version`, ou use `npm version patch --no-git-tag-version`
 (também aceita `minor`, `major` ou uma versão explícita).
 
-O [script de sincronização](https://github.com/EspetoRx/scripts-testes-carteiro/blob/develop/sync-version.mjs) atualiza:
+O [script de sincronização](./scripts/sync-version.mjs) atualiza:
 
 - a versão do pacote Rust em [Cargo.toml](./src-tauri/Cargo.toml);
 - somente a entrada `carteiro` em [Cargo.lock](./src-tauri/Cargo.lock), quando o arquivo existe, sem alterar dependências;
