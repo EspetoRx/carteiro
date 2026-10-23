@@ -22,6 +22,17 @@ commands. Test documentation is grouped by feature:
 
 ## Setup and execution
 
+The test scripts and generated reports are independent sibling repositories,
+not application submodules. From the Carteiro root, run this once per checkout
+to clone the siblings when needed and create ignored local links:
+
+```sh
+pnpm test:repositories:setup
+```
+
+The setup refuses to replace existing sibling repositories that have local
+changes. Test commands must still be launched from the Carteiro root.
+
 Install dependencies with `pnpm install`; install Playwright Chromium with
 `pnpm exec playwright install chromium` when needed. UI tests use controlled
 fixtures. Desktop workflows additionally need the Tauri/Rust toolchain, a

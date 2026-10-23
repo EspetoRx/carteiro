@@ -10,6 +10,7 @@
     "tauri": "node scripts-testes-carteiro/sync-version.mjs && tauri",
     "sync:version": "node scripts-testes-carteiro/sync-version.mjs",
     "version": "node scripts-testes-carteiro/sync-version.mjs",
+    "test:repositories:setup": "node scripts/test-repositories.mjs",
     "test:all": "node scripts-testes-carteiro/test-report/run.mjs test:all -- scripts-testes-carteiro/test-report/sequential.mjs --scope=all",
     "test:private:all": "node scripts-testes-carteiro/test-report/run.mjs test:private:all -- scripts-testes-carteiro/test-report/sequential.mjs --scope=private",
     "test:regression:all": "node scripts-testes-carteiro/test-report/run.mjs test:regression:all -- scripts-testes-carteiro/test-report/sequential.mjs --scope=regression",
