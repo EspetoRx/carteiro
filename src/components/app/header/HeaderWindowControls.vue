@@ -32,6 +32,7 @@ const {
     </button>
     <button
       class="window-control window-control-maximize"
+      id="window-control-maximize"
       type="button"
       :aria-label="
         platform === 'macos'

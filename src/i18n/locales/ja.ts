@@ -308,6 +308,8 @@ const ja: Record<MessageKey, string> = {
   "history.noUrl": "URL なし",
 
   "view.fullScreen": "フルスクリーンにする",
+  "view.fullScreenActive": "全画面表示中",
+  "view.windowed": "ウィンドウ表示",
   "view.appearance": "外観",
   "view.dark": "ダークモード（既定）",
   "view.light": "ライトモード（既定）",

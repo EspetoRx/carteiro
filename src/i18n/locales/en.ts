@@ -307,6 +307,8 @@ const en = {
   "history.noUrl": "No URL",
 
   "view.fullScreen": "Enter Full Screen",
+  "view.fullScreenActive": "Full screen is active",
+  "view.windowed": "Windowed mode",
   "view.appearance": "Appearance",
   "view.dark": "Dark Mode default",
   "view.light": "Light Mode default",

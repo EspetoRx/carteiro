@@ -11,6 +11,7 @@ commands. Test documentation is grouped by feature:
 - [Response files test guide](./response-file-tests.md)
 - [Regression scenarios and collections](./regression.md)
 - [Settings and preferences](./settings.md)
+- [View menu and AppHeader](./view-menu.md)
 - [Workspace menus, files and lifecycle](./workspaces.md)
 - [Environment menus, variables and .cenv lifecycle](./environments.md)
 - [Requests, generated code, and pasted snippets](./requests.md)

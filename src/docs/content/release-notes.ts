@@ -126,7 +126,7 @@ const page: DocumentationPage = {
         "Enhanced terminal tab navigation with scroll arrows for compact widths, with close action aligned to the right.",
         "Added Post-response script support and log routing for Flow executions, and fixed pre-delay and repeat execution behavior.",
         "Theming refinements: active tabs in the TabBar now feature theme accent highlights in both light and dark themes; sidebar active indicators adapt to the selected theme; and all App Header and Status Bar dropdown/dropup menus strictly follow the theme palette.",
-        "macOS window controls update: native green maximize button now toggles native Full Screen, while the View menu option maximizes the window within the visible work area.",
+        "The macOS View menu full-screen toggle now enters native Full Screen, matching the green window control.",
         "Added public testing workspace with examples for WebSocket, Socket.IO, GraphQL, gRPC, MQTT, and SSE (.cwsk).",
         "Added .creq sample files and new documentation topics detailing script phases, execution, and assertions.",
         "Updated application version metadata, About modal, README, and HTTP User-Agent to 1.0.8.",

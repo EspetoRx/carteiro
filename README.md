@@ -18,16 +18,16 @@ O Carteiro é um cliente de APIs com aplicação desktop para Windows, macOS e L
 <!-- test-dashboard:start -->
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-22T18:38:31.015Z. Gerado a partir dos relatórios JSON em `tests-carteiro/` e dos dados publicados para sistemas/plataformas sem relatórios locais (**201 relatórios**).
+Atualizado em 2026-10-23T04:40:05.296Z. Gerado a partir dos relatórios JSON em `tests-carteiro/` e dos dados publicados para sistemas/plataformas sem relatórios locais (**207 relatórios**).
 
-**Etapas aprovadas: 100.0%** (5803/5803) · **Execuções aprovadas: 100.0%** (201/201) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (5865/5865) · **Execuções aprovadas: 100.0%** (207/207) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema/plataforma, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
 
 | Sistema / Plataforma | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Detalhes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| macOS / nativo | 45 | 45 | 0 | 0 | 0 | 1115 | 0 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
+| macOS / nativo | 51 | 51 | 0 | 0 | 0 | 1177 | 0 | [resumos](docs/markdown/testing/coverage/macos/summary.md) · [passos](docs/markdown/testing/coverage/macos/steps.md) |
 | Linux / nativo | 42 | 42 | 0 | 0 | 0 | 1101 | 0 | [resumos](docs/markdown/testing/coverage/linux/summary.md) · [passos](docs/markdown/testing/coverage/linux/steps.md) |
 | Linux / WSL Ubuntu | 39 | 39 | 0 | 0 | 0 | 958 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl-ubuntu/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl-ubuntu/steps.md) |
 | Linux / WSL Arch Linux | 29 | 29 | 0 | 0 | 0 | 938 | 0 | [resumos](docs/markdown/testing/coverage/linux-wsl-arch/summary.md) · [passos](docs/markdown/testing/coverage/linux-wsl-arch/steps.md) |
@@ -177,7 +177,7 @@ O painel Git oferece descarte de alterações por arquivo ou em lote, sempre com
   - Destaque temático reforçado para abas ativas na TabBar em temas claros e escuros usando a cor de destaque (`--accent-color`).
   - Indicador lateral de arquivo aberto/ativo nos Flows da barra lateral adaptado às cores do tema selecionado.
   - Menus dropdown do App Header e menus dropup do App Status Bar (Workspace, Environment, Temas, Idioma e Sessões de Arquivos) totalmente integrados às variáveis de tema.
-- **Ajuste de tela cheia e maximização no macOS**: inversão dos comportamentos no macOS para que o botão verde nativo ative o modo tela cheia (_Full Screen_) e o menu Visualizar maximize a janela na área útil disponível da tela sem ocultar a barra de menus do sistema.
+- **Tela cheia no menu Visualizar do macOS**: o toggle nativo ocupa a área da mesa no modo _Full Screen_, sem maximizar a janela na área útil.
 - **Exemplos e documentação completa de scripts**: novos arquivos de exemplo `.creq` na pasta `docs/` e tópicos detalhados sobre scripts de pré-requisição, scripts pós-resposta e asserções de testes na documentação integrada.
 - Versão do aplicativo atualizada para 1.0.8 nos metadados, na interface e no User-Agent.
 

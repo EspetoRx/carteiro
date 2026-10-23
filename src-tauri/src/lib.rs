@@ -2156,13 +2156,10 @@ pub fn run() {
                     &PredefinedMenuItem::select_all(app, None)?,
                 ])
                 .build()?;
-            #[cfg(target_os = "macos")]
-            let view_window_size_item = PredefinedMenuItem::maximize(app, None)?;
-            #[cfg(not(target_os = "macos"))]
-            let view_window_size_item = PredefinedMenuItem::fullscreen(app, None)?;
+            let view_full_screen_item = PredefinedMenuItem::fullscreen(app, None)?;
             let view_menu = SubmenuBuilder::with_id(app, "menu-view", "View")
                 .items(&[
-                    &view_window_size_item,
+                    &view_full_screen_item,
                     &MenuItemBuilder::with_id("view-dev-tools", "Dev Tools").build(app)?,
                     &SubmenuBuilder::with_id(app, "menu-appearance", "Appearance")
                         .items(&[
@@ -2195,6 +2192,7 @@ pub fn run() {
             let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
                     &PredefinedMenuItem::minimize(app, None)?,
+                    &PredefinedMenuItem::fullscreen(app, None)?,
                     &PredefinedMenuItem::close_window(app, None)?,
                 ])
                 .build()?;

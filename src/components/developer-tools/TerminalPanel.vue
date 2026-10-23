@@ -39,6 +39,8 @@ const {
   <section
     v-show="isOpen"
     class="terminal-panel"
+    data-testid="developer-tools-panel"
+    id="developer-tools-panel"
     :class="{ 'terminal-panel--open': isOpen, 'is-resizing': isResizing }"
     :style="{ '--terminal-height': `${terminalHeight}px` }"
     :aria-hidden="!isOpen"

@@ -30,13 +30,25 @@ const context = useHeaderController(props, emit);
 const {
   platform,
   isDesktop,
+  isFullscreen,
+  t,
   startWindowDragging,
   toggleMaximizeWindow,
 } = toRefs(context);
 </script>
 
 <template>
-  <header class="app-header" :class="`platform-${platform}`">
+  <header
+    id="app-header"
+    class="app-header"
+    :class="[`platform-${platform}`, { 'app-header--fullscreen': isFullscreen }]"
+  >
+    <span
+      id="fullscreen-state"
+      class="app-header-screen-reader-only"
+      role="status"
+      aria-live="polite"
+    >{{ t(isFullscreen ? "view.fullScreenActive" : "view.windowed") }}</span>
     <div class="header-left">
       <HeaderBrandMenu :context="context" />
 

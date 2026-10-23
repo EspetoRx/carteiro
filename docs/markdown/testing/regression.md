@@ -19,6 +19,7 @@ pnpm test:regression:master --target=web --runs=2
 pnpm test:regression:requests-menu --target=web
 pnpm test:regression:master --target=both --scenario=about,settings
 pnpm test:regression:settings --target=web --settings-actions=general-ssl,appearance-nord
+pnpm test:regression:view-menu --target=both
 pnpm test:regression:documentation --target=web --downloadables-action=open
 pnpm test:regression:workspaces --target=web
 pnpm test:regression:environments --target=web
@@ -35,7 +36,7 @@ Options:
 - `--runs=N` repeats the suite for a positive safe integer.
 - `--tag=VALUE` labels reports; repeat the flag to attach multiple tags.
 - `--scenario=name[,name...]` selects registered scenarios: `about`,
-  `documentation`, `settings`, `collectionsDesktop`, `collectionsDragDrop`,
+  `documentation`, `settings`, `viewMenu`, `collectionsDesktop`, `collectionsDragDrop`,
   `responsiveSelectors`, `tabBar`, `requestsMenu`, `workspaces`,
   `environments`, and `flows`.
 - `flows` exercises the Flow menu, editor tabs, imports, exports, deletion and

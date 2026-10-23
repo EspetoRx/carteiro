@@ -284,6 +284,8 @@ const zhCN: Record<MessageKey, string> = {
   "history.noUrl": "无 URL",
 
   "view.fullScreen": "进入全屏",
+  "view.fullScreenActive": "全屏模式已开启",
+  "view.windowed": "窗口模式",
   "view.appearance": "外观",
   "view.dark": "深色模式（默认）",
   "view.light": "浅色模式（默认）",

@@ -17,6 +17,7 @@ const { openMenu, toggleMenu, closeMenus } = useStatusBarMenus();
 <template>
   <footer
     class="app-status-bar"
+    id="app-status-bar"
     aria-label="Application status"
     style="overflow: visible !important; position: relative; z-index: 50"
   >

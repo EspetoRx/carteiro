@@ -2,9 +2,9 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-22T18:38:31.015Z. Foram considerados **45 relatórios** deste sistema/plataforma.
+Atualizado em 2026-10-23T04:40:05.296Z. Foram considerados **51 relatórios** deste sistema/plataforma.
 
-**Etapas aprovadas: 100.0%** (1115/1115) · **Execuções aprovadas: 100.0%** (45/45) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 100.0%** (1177/1177) · **Execuções aprovadas: 100.0%** (51/51) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código.
 
@@ -35,7 +35,7 @@ Atualizado em 2026-10-22T18:38:31.015Z. Foram considerados **45 relatórios** de
 | 2026-10-21 08:06:40Z | 25.6.0 | `test:private:git` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:36Z | 25.6.0 | `test:private:project` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:45Z | 25.6.0 | `test:private:regression-plan` | unit | all | passed | 21 | 0 | `rodada-001.json` |
-| 2026-10-22 12:57:55Z | 25.6.0 | `test:private:reports` | unit | all | passed | 42 | 0 | `rodada-001.json` |
+| 2026-10-23 04:40:04Z | 25.6.0 | `test:private:reports` | unit | all | passed | 42 | 0 | `rodada-001.json` |
 | 2026-10-21 08:06:30Z | 25.6.0 | `test:private:requests` | unit | all | passed | 25 | 0 | `rodada-001.json` |
 | 2026-10-21 21:48:39Z | 25.6.0 | `test:private:responsive` | both | all | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 21:26:02Z | 25.6.0 | `test:private:settings` | both | all | passed | 85 | 0 | `rodada-001.json` |
@@ -43,8 +43,12 @@ Atualizado em 2026-10-22T18:38:31.015Z. Foram considerados **45 relatórios** de
 | 2026-10-21 08:05:40Z | 25.6.0 | `test:private:settings:unit` | unit | all | passed | 64 | 0 | `rodada-001.json` |
 | 2026-10-21 21:02:58Z | 25.6.0 | `test:private:tab-bar` | unit | all | passed | 4 | 0 | `rodada-001.json` |
 | 2026-10-21 22:17:51Z | 25.6.0 | `test:private:tab-bar:desktop` | desktop | all | passed | 2 | 0 | `rodada-001.json` |
+| 2026-10-23 04:34:05Z | 25.6.0 | `test:private:view-menu` | both | all | passed | 16 | 0 | `rodada-001.json` |
+| 2026-10-23 04:38:33Z | 25.6.0 | `test:private:view-menu` | desktop | all | passed | 8 | 0 | `rodada-001.json` |
+| 2026-10-22 20:08:28Z | 25.6.0 | `test:private:view-menu` | web | all | passed | 8 | 0 | `rodada-001.json` |
+| 2026-10-23 04:35:38Z | 25.6.0 | `test:private:view-menu:unit` | unit | all | passed | 5 | 0 | `rodada-001.json` |
 | 2026-10-20 21:48:11Z | 25.6.0 | `test:private:window-controls` | desktop | all | passed | 5 | 0 | `rodada-001.json` |
-| 2026-10-21 08:07:57Z | 25.6.0 | `test:private:window-controls` | unit | all | passed | 5 | 0 | `rodada-001.json` |
+| 2026-10-23 03:09:47Z | 25.6.0 | `test:private:window-controls` | unit | all | passed | 5 | 0 | `rodada-001.json` |
 | 2026-10-21 07:53:21Z | 25.6.0 | `test:private:workspaces` | both | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-21 08:01:16Z | 25.6.0 | `test:private:workspaces:unit` | unit | all | passed | 11 | 0 | `rodada-001.json` |
 | 2026-10-21 06:18:01Z | 25.6.0 | `test:regression:about` | both | about | passed | 2 | 0 | `rodada-001.json` |
@@ -58,4 +62,6 @@ Atualizado em 2026-10-22T18:38:31.015Z. Foram considerados **45 relatórios** de
 | 2026-10-21 06:31:27Z | 25.6.0 | `test:regression:responsive` | both | responsiveSelectors | passed | 2 | 0 | `rodada-001.json` |
 | 2026-10-21 06:19:58Z | 25.6.0 | `test:regression:settings` | both | settings | passed | 53 | 0 | `rodada-001.json` |
 | 2026-10-21 06:34:06Z | 25.6.0 | `test:regression:tab-bar` | both | tabBar | passed | 8 | 0 | `rodada-001.json` |
+| 2026-10-23 04:35:58Z | 25.6.0 | `test:regression:view-menu` | both | viewMenu | passed | 18 | 0 | `rodada-001.json` |
+| 2026-10-22 19:27:44Z | 25.6.0 | `test:regression:view-menu` | web | viewMenu | passed | 7 | 0 | `rodada-001.json` |
 | 2026-10-21 05:03:34Z | 25.6.0 | `test:regression:workspaces` | both | workspaces | passed | 13 | 0 | `rodada-001.json` |

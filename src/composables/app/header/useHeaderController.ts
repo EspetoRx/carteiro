@@ -135,14 +135,24 @@ export function useHeaderController(
   function handleEscape(event: KeyboardEvent) {
     if (event.key === "Escape") closeMenus();
   }
+  function handleFullScreenShortcut(event: KeyboardEvent) {
+    if (windowControls.isDesktop && platform !== "linux") return;
+    if (!["Enter", "Return"].includes(event.key) || (!event.ctrlKey && !event.metaKey)) return;
+    if ((event.target as HTMLElement)?.closest?.("input, textarea, [contenteditable='true']")) return;
+    event.preventDefault();
+    closeMenus();
+    void windowControls.toggleFullScreen();
+  }
 
   onMounted(() => {
     document.addEventListener("click", handleDocumentClick, true);
     document.addEventListener("keydown", handleEscape);
+    window.addEventListener("keydown", handleFullScreenShortcut, true);
   });
   onUnmounted(() => {
     document.removeEventListener("click", handleDocumentClick, true);
     document.removeEventListener("keydown", handleEscape);
+    window.removeEventListener("keydown", handleFullScreenShortcut, true);
   });
 
   return reactive({

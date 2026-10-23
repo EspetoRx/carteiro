@@ -20,18 +20,28 @@ export function useHeaderWindow(openBrandMenu: () => void) {
   const isBrandDragCursorVisible = ref(false);
 
   async function toggleFullScreen() {
-    if (!isDesktop) return;
-    try {
-      const appWindow = getCurrentWindow();
-      const shouldEnterFullscreen = !(await appWindow.isFullscreen());
-      await appWindow.setFullscreen(shouldEnterFullscreen);
-      isFullscreen.value = shouldEnterFullscreen;
-    } catch {
-      if (typeof document === "undefined") return;
-      if (document.fullscreenElement) await document.exitFullscreen?.();
-      else await document.documentElement.requestFullscreen?.();
-      isFullscreen.value = Boolean(document.fullscreenElement);
+    if (isDesktop) {
+      if (isChangingWindowSize) return;
+      isChangingWindowSize = true;
+      try {
+        const appWindow = getCurrentWindow();
+        const nativeFullscreen = await appWindow.isFullscreen();
+        const shouldEnterFullscreen = !nativeFullscreen;
+        await appWindow.setFullscreen(shouldEnterFullscreen);
+        isFullscreen.value = shouldEnterFullscreen;
+        return;
+      } catch (error) {
+        console.error("Unable to toggle native full-screen mode.", error);
+        throw error;
+      } finally {
+        isChangingWindowSize = false;
+      }
     }
+    if (typeof document === "undefined") throw new Error("Full-screen mode requires a document.");
+    if (document.fullscreenElement) await document.exitFullscreen?.();
+    else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    else throw new Error("This browser does not support full-screen mode.");
+    isFullscreen.value = Boolean(document.fullscreenElement);
   }
 
   async function minimizeWindow() {
@@ -130,9 +140,17 @@ export function useHeaderWindow(openBrandMenu: () => void) {
   }
 
 
-  onMounted(() => window.addEventListener("mouseup", finishBrandDragHold));
+  function handleNativeFullScreenToggle() {
+    void toggleFullScreen();
+  }
+
+  onMounted(() => {
+    window.addEventListener("mouseup", finishBrandDragHold);
+    window.addEventListener("carteiro:toggle-full-screen", handleNativeFullScreenToggle);
+  });
   onUnmounted(() => {
     window.removeEventListener("mouseup", finishBrandDragHold);
+    window.removeEventListener("carteiro:toggle-full-screen", handleNativeFullScreenToggle);
     if (brandDragTimer !== null) window.clearTimeout(brandDragTimer);
   });
 

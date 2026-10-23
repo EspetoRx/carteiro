@@ -317,6 +317,8 @@ const es: Record<MessageKey, string> = {
   "history.noUrl": "Sin URL",
 
   "view.fullScreen": "Entrar en pantalla completa",
+  "view.fullScreenActive": "Pantalla completa activa",
+  "view.windowed": "Modo ventana",
   "view.appearance": "Apariencia",
   "view.dark": "Modo oscuro predeterminado",
   "view.light": "Modo claro predeterminado",

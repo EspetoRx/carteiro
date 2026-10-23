@@ -316,6 +316,8 @@ const ptBR: Record<MessageKey, string> = {
   "history.noUrl": "Sem URL",
 
   "view.fullScreen": "Entrar em Tela Cheia",
+  "view.fullScreenActive": "Tela cheia ativa",
+  "view.windowed": "Modo em janela",
   "view.appearance": "Aparência",
   "view.dark": "Modo Escuro padrão",
   "view.light": "Modo Claro padrão",

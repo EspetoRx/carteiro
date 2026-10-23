@@ -45,15 +45,27 @@ const {
     <button
       class="icon-menu-btn"
       :class="{ active: openMenu === 'view' }"
+      data-testid="view-menu-trigger"
+      id="view-menu-trigger"
+      :aria-expanded="openMenu === 'view'"
       type="button"
       @click.stop="toggleMenu('view')"
     >
       <PhEye :size="18"></PhEye>
       {{ t("menu.view") }}
     </button>
-    <div v-if="openMenu === 'view'" class="dropdown-menu">
+    <div
+      v-if="openMenu === 'view'"
+      id="view-menu-panel"
+      class="dropdown-menu"
+      data-testid="view-menu-panel"
+      role="group"
+      :aria-label="t('menu.view')"
+    >
       <button
         class="dropdown-item"
+        data-testid="view-full-screen"
+        id="view-full-screen"
         type="button"
         @click="run(toggleFullScreen)"
       >
@@ -65,7 +77,10 @@ const {
       </button>
       <button
         class="dropdown-item"
+        data-testid="view-dev-tools"
+        id="view-dev-tools"
         :class="{ selected: devToolsOpen }"
+        :aria-pressed="devToolsOpen"
         type="button"
         @click="run(() => emit('toggle-dev-tools'))"
       >
@@ -75,6 +90,8 @@ const {
       <div class="dropdown-submenu">
         <button
           class="dropdown-submenu-toggle"
+          data-testid="view-appearance-toggle"
+          id="view-appearance-toggle"
           type="button"
           :aria-expanded="isAppearanceOpen"
           @click.stop="toggleAppearance"
@@ -98,8 +115,11 @@ const {
               v-for="option in group.options"
               :key="option.id"
               class="dropdown-item"
+              :data-testid="`view-theme-${option.id}`"
+              :id="`view-theme-${option.id}`"
               type="button"
               :class="{ selected: themeMode === option.id }"
+              :aria-pressed="themeMode === option.id"
               @click="handleTheme(option.id)"
             >
               <span class="menu-icon">
@@ -111,8 +131,11 @@ const {
           </div>
           <button
             class="dropdown-item"
+            data-testid="view-theme-system"
+            id="view-theme-system"
             type="button"
             :class="{ selected: themeMode === systemThemeOption.id }"
+            :aria-pressed="themeMode === systemThemeOption.id"
             @click="handleTheme(systemThemeOption.id)"
           >
             <span class="menu-icon"
@@ -125,6 +148,8 @@ const {
       <div class="dropdown-submenu">
         <button
           class="dropdown-submenu-toggle"
+          data-testid="view-language-toggle"
+          id="view-language-toggle"
           type="button"
           :aria-expanded="isLanguageOpen"
           @click.stop="isLanguageOpen = !isLanguageOpen"
@@ -141,8 +166,11 @@ const {
             v-for="option in locales"
             :key="option.code"
             class="dropdown-item"
+            :data-testid="`view-language-${option.code}`"
+            :id="`view-language-${option.code}`"
             type="button"
             :class="{ selected: locale === option.code } + 'flag-wraper'"
+            :aria-pressed="locale === option.code"
             @click="handleLocale(option.code)"
           >
             <span class="menu-icon"

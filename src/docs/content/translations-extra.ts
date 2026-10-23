@@ -121,7 +121,7 @@ export const additionalDocumentationTranslations: Partial<
           "Navegação com setas laterais para rolagem de abas de terminal em larguras menores e botão de fechar alinhado à direita.",
           "Suporte a scripts de pós-resposta nos Flows, envio automático dos logs para o Console e correção na execução de pre-delay e repetições.",
           "Aprimoramento de temas: abas ativas com destaque colorido da cor do tema em temas claros e escuros; indicadores de arquivos/flows ativos adaptados ao tema; e menus do cabeçalho e da barra de status alinhados à paleta ativa.",
-          "Ajuste nos controles do macOS: o botão verde nativo agora ativa tela cheia e o menu Visualizar maximiza a janela na área disponível sem entrar em tela cheia.",
+          "Ajuste nos controles do macOS: o menu Visualizar e o botão verde nativo agora ativam o mesmo modo de tela cheia.",
           "Novos exemplos .creq e inclusão de 3 tópicos dedicados a scripts na documentação integrada.",
           "Versão da aplicação atualizada para 1.0.8 nos metadados, na janela Sobre, no README e no User-Agent HTTP.",
         ]),

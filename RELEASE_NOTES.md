@@ -195,7 +195,7 @@ Resumo das alterações após `3272edf`, incluindo mudanças ainda não commitad
   - Aba ativa na TabBar com realce usando a cor de destaque (`--accent-color`) tanto no tema escuro quanto no claro.
   - Menus suspensos do App Header e menus dropup da barra de status (Workspace, Environment, Temas, Idioma e Sessões de Arquivos) com herança completa das cores de fundo, bordas e destaque do tema ativo.
   - Indicador lateral de arquivos/flows ativos e abertos alinhado à cor do tema escolhido.
-- **Comportamento de tela cheia e maximização no macOS**: inversão para que o botão verde nativo ative o modo Full Screen e a opção do menu Visualizar maximize a janela na área útil disponível da tela sem entrar em tela cheia.
+- **Tela cheia no menu Visualizar do macOS**: o toggle nativo ocupa a área da mesa no modo Full Screen, sem maximizar a janela na área útil.
 - **Documentação de scripts e exemplos .creq**: inclusão de arquivos `.creq` de exemplo cobrindo todas as fases de scripts e 3 novos tópicos detalhados sobre scripts na documentação interna do menu Carteiro.
 - Versão do aplicativo atualizada para 1.0.8 nos metadados, na interface e no User-Agent.
 
