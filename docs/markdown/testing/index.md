@@ -31,7 +31,10 @@ pnpm test:repositories:setup
 ```
 
 The setup refuses to replace existing sibling repositories that have local
-changes. Test commands must still be launched from the Carteiro root.
+changes. Test commands must still be launched from the Carteiro root and check
+that both sibling repositories are valid Git repositories before starting.
+They fail with a setup hint instead of running or creating report directories
+when either repository is missing.
 
 Install dependencies with `pnpm install`; install Playwright Chromium with
 `pnpm exec playwright install chromium` when needed. UI tests use controlled

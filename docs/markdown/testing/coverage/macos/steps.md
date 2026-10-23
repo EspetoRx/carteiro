@@ -2,7 +2,7 @@
 
 [Voltar ao painel geral](../../../../../README.md#painel-de-testes-automatizados)
 
-Atualizado em 2026-10-23T04:40:05.296Z. Foram considerados **51 relatórios** deste sistema/plataforma.
+Atualizado em 2026-10-23T05:42:01.544Z. Foram considerados **51 relatórios** deste sistema/plataforma.
 
 **Etapas aprovadas: 100.0%** (1177/1177) · **Execuções aprovadas: 100.0%** (51/51) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
 
@@ -539,48 +539,48 @@ Atualizado em 2026-10-23T04:40:05.296Z. Foram considerados **51 relatórios** de
 | 2026-10-21 08:06:45Z | `test:private:regression-plan #1` | Aprovado | ✔ win32: failures in final scenarios do not stop window controls, other targets or rounds (0.180416ms) | `rodada-001.json` |
 | 2026-10-21 08:06:45Z | `test:private:regression-plan #1` | Aprovado | ✔ suite reports success without creating runtimes for empty scenario lists (0.061458ms) | `rodada-001.json` |
 | 2026-10-21 08:06:45Z | `test:private:regression-plan #1` | Aprovado | ✔ persistent setup failures still produce a complete final summary (0.163292ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ dashboard labels system and platform and links to per-platform reports (6.3715ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ dashboard separates Ubuntu and Arch WSL rows and preserves other system rows (0.229ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ dashboard retains an old combined WSL row only while distro-specific reports are unavailable (0.150583ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ dashboard keeps Ubuntu and Arch WSL reports in separate platform groups (0.083292ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ per-OS files separate summary and step tables (0.277209ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ per-OS report handles an OS without recorded runs (0.057041ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ latest test state replaces its row, steps and counts across rounds, tags and versions (0.7315ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ summary keeps different systems, targets and scenarios distinct and resolves timestamp ties (0.14875ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ collectReports reads nested JSON reports (3.74825ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ dashboard accepts legacy running reports without step arrays on every OS (6.866458ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ collectReports still rejects missing completed steps and malformed metadata or steps (4.476125ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ collectReports treats a missing reports directory as an empty collection (0.330125ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ replaceDashboard replaces only one well-formed README marker pair (0.143875ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ dashboard creates missing files, replaces local data and preserves published foreign data (9.218166ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ report flags preserve runner options and validate tags and rounds (0.923959ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ Linux reports distinguish WSL from native and include distribution name and version (0.339208ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ each round persists steps, stderr, environment and result while retaining terminal output (56.018208ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ a successful private aggregate is persisted with passed status (26.791916ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ logs flush UTF-8 and unterminated output lines and remove terminal control sequences (24.992375ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ same identity overwrites reports and removes stale rounds, preserving other versions and tags (113.212625ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ failures are reported without swallowing diagnostics or skipping subsequent rounds (45.994709ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ readable summaries list real successful steps and failures, and print their absolute paths (25.4905ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ interrupts persist a result, stop future rounds and release the report lock (24.45375ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ concurrent writes to the same report identity fail explicitly without corrupting the active report (30.908958ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ Windows report runner removes locks from exited processes and preserves active locks (44.282167ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ Linux report runner removes locks from exited processes and preserves active locks (44.539584ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ reports suite creates and refreshes the dashboard after every round's final result, even on failure (69.605792ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ dashboard generation errors fail explicitly after the reports suite result is persisted (24.476709ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ every public private/regression command goes through the report runner (0.332625ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ private, regression and combined aggregates select disjoint command groups (2.886667ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ commands run one at a time and failures do not prevent later commands (16.913625ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ only complete passing reports for the exact version and platform are cached (8.945084ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ pnpm launchers use the native executable or Node according to platform (0.222125ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ interruption stops remaining commands and launch errors are reported without stopping later commands (0.237083ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ previously passing tests are skipped and unresolved tests still execute (0.093916ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ aggregate reruns only missing, failed, and running tests (0.097875ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ private and regression aggregates cache passed suites normally and rerun them with force (5.565666ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ --force executes commands with passing reports instead of using the cache (0.152125ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ CLI runs only private commands in manifest order and keeps going after failures (45.143917ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ private aggregate CLI starts only suites without a passing report (41.397417ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ test:all invokes the private and regression aggregates once and continues after private failure (245.51ms) | `rodada-001.json` |
-| 2026-10-23 04:40:04Z | `test:private:reports #1` | Aprovado | ✔ aggregate commands are never treated as cached test results (0.094667ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ dashboard labels system and platform and links to per-platform reports (6.111625ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ dashboard separates Ubuntu and Arch WSL rows and preserves other system rows (0.220041ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ dashboard retains an old combined WSL row only while distro-specific reports are unavailable (0.149084ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ dashboard keeps Ubuntu and Arch WSL reports in separate platform groups (0.089709ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ per-OS files separate summary and step tables (0.288583ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ per-OS report handles an OS without recorded runs (0.058041ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ latest test state replaces its row, steps and counts across rounds, tags and versions (0.939542ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ summary keeps different systems, targets and scenarios distinct and resolves timestamp ties (0.175083ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ collectReports reads nested JSON reports (4.13625ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ dashboard accepts legacy running reports without step arrays on every OS (6.119875ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ collectReports still rejects missing completed steps and malformed metadata or steps (4.253791ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ collectReports treats a missing reports directory as an empty collection (0.265917ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ replaceDashboard replaces only one well-formed README marker pair (0.156417ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ dashboard creates missing files, replaces local data and preserves published foreign data (11.268667ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ report flags preserve runner options and validate tags and rounds (0.999459ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ Linux reports distinguish WSL from native and include distribution name and version (0.34375ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ each round persists steps, stderr, environment and result while retaining terminal output (62.654ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ a successful private aggregate is persisted with passed status (50.58575ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ logs flush UTF-8 and unterminated output lines and remove terminal control sequences (26.919583ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ same identity overwrites reports and removes stale rounds, preserving other versions and tags (111.96625ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ failures are reported without swallowing diagnostics or skipping subsequent rounds (51.013833ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ readable summaries list real successful steps and failures, and print their absolute paths (24.378583ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ interrupts persist a result, stop future rounds and release the report lock (24.471084ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ concurrent writes to the same report identity fail explicitly without corrupting the active report (30.691417ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ Windows report runner removes locks from exited processes and preserves active locks (43.779833ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ Linux report runner removes locks from exited processes and preserves active locks (44.238042ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ reports suite creates and refreshes the dashboard after every round's final result, even on failure (70.829041ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ dashboard generation errors fail explicitly after the reports suite result is persisted (25.102917ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ every public private/regression command goes through the report runner (0.659042ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ private, regression and combined aggregates select disjoint command groups (2.867042ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ commands run one at a time and failures do not prevent later commands (16.618958ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ only complete passing reports for the exact version and platform are cached (12.065917ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ pnpm launchers use the native executable or Node according to platform (0.171292ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ interruption stops remaining commands and launch errors are reported without stopping later commands (0.223333ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ previously passing tests are skipped and unresolved tests still execute (0.087208ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ aggregate reruns only missing, failed, and running tests (0.0955ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ private and regression aggregates cache passed suites normally and rerun them with force (6.570542ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ --force executes commands with passing reports instead of using the cache (0.25725ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ CLI runs only private commands in manifest order and keeps going after failures (74.344833ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ private aggregate CLI starts only suites without a passing report (44.874333ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ test:all invokes the private and regression aggregates once and continues after private failure (203.082209ms) | `rodada-001.json` |
+| 2026-10-23 05:42:00Z | `test:private:reports #1` | Aprovado | ✔ aggregate commands are never treated as cached test results (0.096542ms) | `rodada-001.json` |
 | 2026-10-21 08:06:30Z | `test:private:requests #1` | Aprovado | ✔ all code-generation targets and flow variants retain their exact output (12.871958ms) | `rodada-001.json` |
 | 2026-10-21 08:06:30Z | `test:private:requests #1` | Aprovado | ✔ code-generation headers preserve resolution, authentication and generated-header filtering (0.42775ms) | `rodada-001.json` |
 | 2026-10-21 08:06:30Z | `test:private:requests #1` | Aprovado | ✔ Snippet 1: curl GET with Accept header (2.720792ms) | `rodada-001.json` |
