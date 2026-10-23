@@ -304,7 +304,6 @@ export const additionalDocumentationTranslations: Partial<
           "No Environment is a persisted empty selection. Next selects the first environment from this state; Previous does nothing. Navigation stops at list boundaries without wrapping.",
           "Environment names are unique ignoring case and surrounding whitespace. Add Variable preselects the active target and rejects an existing trimmed, case-sensitive key in that environment with a red error and disabled confirmation; it never silently overwrites the value.",
           "Import asks for a unique new name on conflict. Cancelling or closing imports nothing. Exporting a chosen environment preserves selection. Deleting the active one selects No Environment; deleting another preserves selection, after an irreversible-action confirmation.",
-          "The private/regression Environment guide, environments.md, is available in documentation Downloads, including the seven count options.",
         ]),
         section(
           "Create an environment",
@@ -347,7 +346,6 @@ export const additionalDocumentationTranslations: Partial<
           "Names must be unique, ignoring case and surrounding whitespace. Git clone validates the parent directory, platform-specific folder name and nonempty destinations before allowing creation.",
           "No Workspace is a persisted empty selection. Next selects the first workspace from this state; next/previous never wrap. Deleting the active workspace selects No Workspace, while deleting another preserves selection. The last workspace cannot be deleted.",
           "Export workspace... includes the chosen workspace's own environments without changing selection. Escape or outside click closes the menu; full names remain available at narrow widths.",
-          "The Workspaces automated testing guide (workspaces.md) is available in documentation Downloads, including private/regression commands and the seven count options.",
         ]),
         section(
           "Workspace structure",

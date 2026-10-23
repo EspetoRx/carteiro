@@ -29,7 +29,6 @@ const page: DocumentationPage = {
         "Exportar workspace atual usa a seleção ativa; Exportar workspace... permite escolher outro projeto sem trocar de workspace, incluindo seus próprios ambientes.",
         "Excluir pede confirmação irreversível. Excluir o workspace ativo muda para No Workspace; excluir outro preserva a seleção. A última workspace não pode ser excluída.",
         "Escape ou um clique fora fecha o menu. Os nomes completos ficam disponíveis no seletor e os menus se adaptam a telas estreitas.",
-        "Os testes privados e regressivos de Workspaces e suas sete opções de contagem estão descritos em workspaces.md, disponível nos Downloads da documentação.",
       ],
     },
     {

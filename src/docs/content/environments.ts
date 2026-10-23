@@ -28,7 +28,6 @@ const page: DocumentationPage = {
         "Adicionar Variável pré-seleciona o ambiente ativo e permite escolher outro. Chaves são sensíveis a maiúsculas/minúsculas; uma chave já existente no ambiente escolhido exibe erro vermelho e bloqueia a confirmação, sem sobrescrever seu valor.",
         "Importar um .cenv com nome existente pede um novo nome antes de adicioná-lo e ativá-lo. Cancelar ou fechar esse modal não importa o ambiente.",
         "Exportar Ambiente... salva o ambiente escolhido com suas variáveis sem mudar a seleção. Excluir pede confirmação irreversível; excluir o ativo seleciona Sem Ambiente e excluir outro preserva o ativo.",
-        "A suíte privada/regressiva de Ambientes e suas sete opções de contagem estão documentadas em environments.md, disponível nos Downloads da documentação.",
       ],
     },
     {
