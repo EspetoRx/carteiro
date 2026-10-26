@@ -675,6 +675,8 @@ const en = {
   "collection.paste": "Paste request in root",
   "collection.empty":
     "Your collection is empty. Create a new request or import one to get started.",
+  "collection.noWorkspace":
+    "Select a workspace to view and manage calls and folders in this collection.",
 
   "envPanel.title": "Variables",
   "envPanel.variable": "VARIABLE",

@@ -532,6 +532,8 @@ const es: Record<MessageKey, string> = {
   "collection.paste": "Pegar solicitud en la raíz",
   "collection.empty":
     "Tu colección está vacía. Crea una nueva solicitud o importa una para empezar.",
+  "collection.noWorkspace":
+    "Selecciona un workspace para ver y gestionar las llamadas y carpetas de esta colección.",
 
   "envPanel.title": "Variables",
   "envPanel.variable": "VARIABLE",

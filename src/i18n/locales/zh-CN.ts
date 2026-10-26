@@ -494,6 +494,7 @@ const zhCN: Record<MessageKey, string> = {
   "collection.folders": "文件夹",
   "collection.paste": "在根目录粘贴请求",
   "collection.empty": "您的集合为空。新建或导入一个请求即可开始。",
+  "collection.noWorkspace": "选择一个工作区以查看和管理此集合中的调用和文件夹。",
 
   "envPanel.title": "变量",
   "envPanel.variable": "变量",

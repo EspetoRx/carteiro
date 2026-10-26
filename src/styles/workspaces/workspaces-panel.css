@@ -77,6 +77,13 @@
   background: #2a2d2e;
   color: var(--text-main);
 }
+.action-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.action-btn:disabled:hover {
+  background: transparent;
+}
 .inline-create-box {
   padding: 8px 10px;
   background-color: #2d2d2d;

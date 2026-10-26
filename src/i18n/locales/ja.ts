@@ -522,6 +522,8 @@ const ja: Record<MessageKey, string> = {
   "collection.paste": "ルートにリクエストを貼り付け",
   "collection.empty":
     "コレクションは空です。新しいリクエストを作成するか、インポートして始めましょう。",
+  "collection.noWorkspace":
+    "このコレクションの呼び出しとフォルダーを表示・管理するには、ワークスペースを選択してください。",
 
   "envPanel.title": "変数",
   "envPanel.variable": "変数",

@@ -385,6 +385,7 @@ watch(
         <button
           class="action-btn"
           id="create-root-folder"
+          :disabled="!currentWorkspace"
           :title="t('collection.newFolder')"
           :aria-label="t('collection.newFolder')"
           @click="handleCreateRootFolder"
@@ -396,6 +397,7 @@ watch(
         </button>
         <button
           class="action-btn"
+          :disabled="!currentWorkspace"
           :title="t('collection.newRequest')"
           :aria-label="t('collection.newRequest')"
           @click="handleCreateRootRequest()"
@@ -467,6 +469,10 @@ watch(
       @close="isAlertModalOpen = false"
       @confirm="isAlertModalOpen = false"
     />
+
+    <div v-if="!currentWorkspace" class="collection-empty-state" role="status">
+      {{ t("collection.noWorkspace") }}
+    </div>
 
     <div class="workspace-tree" v-if="currentWorkspace">
       <div v-if="rootEntries.length === 0" class="collection-empty-state">

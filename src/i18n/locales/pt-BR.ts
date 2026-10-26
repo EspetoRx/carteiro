@@ -679,6 +679,8 @@ const ptBR: Record<MessageKey, string> = {
   "collection.paste": "Colar requisição na raiz",
   "collection.empty":
     "Sua coleção está vazia. Crie uma nova requisição ou importe uma para começar.",
+  "collection.noWorkspace":
+    "Selecione uma workspace para ver e gerenciar suas chamadas e pastas desta coleção.",
 
   "envPanel.title": "Variáveis",
   "envPanel.variable": "VARIÁVEL",
