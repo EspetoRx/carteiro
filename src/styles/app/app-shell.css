@@ -467,17 +467,47 @@ body {
 .app-status-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  min-height: 24px;
+  height: 28px;
+  min-height: 28px;
   padding: 0 12px;
   box-sizing: border-box;
   background: var(--bg-card);
   border-top: 1px solid var(--border-color);
   color: var(--text-muted);
   font-size: 11px;
-  line-height: 24px;
+  line-height: 1;
   white-space: nowrap;
+}
+
+.app-status-bar__status {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: 24px;
+}
+
+.app-status-bar__leading-actions,
+.app-status-bar__trailing-actions {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 24px;
+}
+
+.app-status-bar__leading-actions {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.app-status-bar__trailing-actions {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .status-compact-icon {
@@ -495,21 +525,26 @@ body {
 }
 
 .app-status-bar .footer-context-selector {
-  flex: 0 1 320px;
-  max-width: 320px;
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: min(220px, 24vw);
   min-width: 0;
+  height: 24px;
 }
 
 .app-status-bar .footer-context-selector .footer-workspace-btn {
   box-sizing: border-box;
-  width: 100%;
-  max-width: 220px;
+  width: auto;
+  max-width: 100%;
   min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  line-height: 24px;
 }
 
 .app-status-bar .footer-context-selector .footer-selector-value {
   display: block;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -518,9 +553,12 @@ body {
 
 .status-item {
   display: inline-flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: 5px;
   min-width: 0;
+  height: 24px;
+  line-height: 24px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1118,109 +1156,100 @@ body,
 
 @media (max-width: 520px) {
   .app-status-bar {
-    gap: 0;
+    gap: 4px;
     padding-right: 4px;
     padding-left: 4px;
   }
 
-  .app-status-bar .status-item--right {
-    margin-left: 0;
-  }
-
-  .app-status-bar > * {
-    flex: 1 1 0;
-    min-width: 0;
-    justify-content: center;
-  }
-
-  .app-status-bar > .footer-context-selector {
-    flex: 1 1 0;
-    max-width: 320px;
-  }
-
-  .app-status-bar > .status-item:first-child {
-    gap: 3px;
-  }
-
-  .app-status-bar > .status-item:first-child .status-label {
-    display: inline;
-    min-width: 0;
-    overflow: hidden;
-    font-size: 9px;
-    text-overflow: ellipsis;
-  }
-
-  .app-status-bar .status-item {
-    gap: 3px;
-  }
-
-  .app-status-bar .git-status-indicator > span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
 
 @media (max-width: 760px) {
   .app-status-bar {
-    justify-content: space-between;
-    gap: 0;
     padding-right: 6px;
     padding-left: 6px;
-    overflow-x: hidden;
   }
 
-  .app-status-bar > .footer-workspace-selector:not(.footer-icon-menu) {
+  .app-status-bar__status {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+  }
+
+  .app-status-bar__leading-actions,
+  .app-status-bar__trailing-actions {
+    flex: 0 0 auto;
     gap: 4px;
   }
 
-  .app-status-bar > .footer-workspace-selector:not(.footer-icon-menu)
+  .app-status-bar__leading-actions {
+    margin-left: auto;
+  }
+
+  .app-status-bar__trailing-actions {
+    margin-left: 0;
+  }
+
+  .app-status-bar__status .status-item {
+    justify-content: flex-start;
+    gap: 3px;
+  }
+
+  .app-status-bar__status .status-label {
+    display: inline;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 10px;
+    text-overflow: ellipsis;
+  }
+
+  .app-status-bar__leading-actions > .footer-workspace-selector:not(.footer-icon-menu)
     .footer-selector-label,
-  .app-status-bar > .footer-workspace-selector:not(.footer-icon-menu)
+  .app-status-bar__leading-actions > .footer-workspace-selector:not(.footer-icon-menu)
     .footer-selector-value,
-  .app-status-bar > .footer-workspace-selector:not(.footer-icon-menu)
+  .app-status-bar__leading-actions > .footer-workspace-selector:not(.footer-icon-menu)
     .footer-selector-chevron {
     display: none;
   }
 
-  .app-status-bar > .footer-workspace-selector:not(.footer-icon-menu)
+  .app-status-bar__leading-actions > .footer-workspace-selector:not(.footer-icon-menu)
     .footer-selector-icon {
     display: inline-flex;
   }
 
   .app-status-bar .footer-workspace-btn {
     gap: 3px !important;
+    width: 24px !important;
+    max-width: 24px !important;
+    justify-content: center;
     padding-right: 4px !important;
     padding-left: 4px !important;
   }
 
-  .app-status-bar .status-item {
-    flex: 1 1 0;
-    min-width: 0;
-    justify-content: center;
+  .app-status-bar__leading-actions > .footer-context-selector {
+    flex: 0 0 24px;
+    width: 24px;
+    max-width: 24px;
   }
 
-  .app-status-bar > * {
-    flex: 1 1 0;
-    min-width: 0;
-    justify-content: center;
+  .app-status-bar__trailing-actions .status-item--right {
+    margin-left: 0;
   }
 
-  .app-status-bar .status-metric-label,
+  .app-status-bar__trailing-actions .status-metric-label,
+  .app-status-bar__leading-actions .file-sessions-label,
   .app-status-bar .footer-icon-chevron {
     display: none;
   }
 
+  .app-status-bar__trailing-actions .footer-icon-btn {
+    width: 24px;
+    min-width: 24px;
+    justify-content: center;
+    padding-right: 2px;
+    padding-left: 2px;
+  }
+
   .status-compact-icon {
     display: inline-flex;
-  }
-}
-
-@media (max-width: 520px) {
-  .app-status-bar {
-    gap: 4px;
-    padding-right: 5px;
-    padding-left: 5px;
   }
 }
 

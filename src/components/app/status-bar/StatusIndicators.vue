@@ -13,7 +13,12 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <span class="status-item" :class="`status-item--${requestStatus.state}`">
+  <span
+    class="status-item"
+    data-testid="status-request"
+    role="status"
+    :class="`status-item--${requestStatus.state}`"
+  >
     <span class="status-indicator" aria-hidden="true"></span>
     <span class="status-label">{{ requestStatus.label }}</span>
   </span>

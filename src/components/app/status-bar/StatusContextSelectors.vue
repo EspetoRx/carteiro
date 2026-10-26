@@ -46,6 +46,7 @@ const activeWorkspaceName = computed(
       data-testid="status-environment-selector-button"
       :title="`${t('status.environment')} ${activeEnvironmentName}`"
       :aria-label="`${t('status.environment')} ${activeEnvironmentName}`"
+      :aria-expanded="openMenu === 'environment'"
       @click.stop="emit('toggle-menu', 'environment')"
       style="
         background: transparent;
@@ -130,6 +131,7 @@ const activeWorkspaceName = computed(
       data-testid="status-workspace-selector-button"
       :title="`${t('status.workspace')} ${activeWorkspaceName}`"
       :aria-label="`${t('status.workspace')} ${activeWorkspaceName}`"
+      :aria-expanded="openMenu === 'workspace'"
       @click.stop="emit('toggle-menu', 'workspace')"
       style="
         background: transparent;

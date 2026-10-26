@@ -21,54 +21,61 @@ const { openMenu, toggleMenu, closeMenus } = useStatusBarMenus();
     aria-label="Application status"
     style="overflow: visible !important; position: relative; z-index: 50"
   >
-    <StatusIndicators
-      :request-status="requestStatus"
-      :git-action-status="gitActionStatus"
-      :git-connected="gitConnected"
-      :git-branch="gitBranch"
-    />
-    <StatusFileSessions
-      :open="openMenu === 'files'"
-      @toggle-menu="toggleMenu('files')"
-    />
-    <StatusContextSelectors
-      :workspaces="workspaces"
-      :active-workspace-id="activeWorkspaceId"
-      :active-environment-name="activeEnvironmentName"
-      :environments="environments"
-      :active-env-id="activeEnvId"
-      :open-menu="openMenu"
-      @select-workspace="emit('select-workspace', $event)"
-      @select-env="emit('select-env', $event)"
-      @toggle-menu="toggleMenu"
-      @close-menu="closeMenus"
-    />
-    <span class="status-item status-item--right">
-      <PhFiles class="status-compact-icon" :size="14" aria-hidden="true" />
-      <span class="status-metric-value">{{ tabCount }}</span>
-      <span class="status-metric-label">{{
-        tabCount === 1 ? t("status.tab") : t("status.tabs")
-      }}</span>
-    </span>
-    <button
-      type="button"
-      class="footer-icon-btn footer-panel-toggle"
-      :class="{ active: devToolsOpen }"
-      :title="t('devTools.toggle')"
-      :aria-label="t('devTools.toggle')"
-      :aria-pressed="devToolsOpen"
-      @click="emit('toggle-dev-tools')"
-    >
-      <PhTerminal :size="16" aria-hidden="true" />
-    </button>
+    <div class="app-status-bar__status">
+      <StatusIndicators
+        :request-status="requestStatus"
+        :git-action-status="gitActionStatus"
+        :git-connected="gitConnected"
+        :git-branch="gitBranch"
+      />
+    </div>
+    <div class="app-status-bar__leading-actions" data-testid="status-bar-leading-actions">
+      <StatusFileSessions
+        :open="openMenu === 'files'"
+        @toggle-menu="toggleMenu('files')"
+      />
+      <StatusContextSelectors
+        :workspaces="workspaces"
+        :active-workspace-id="activeWorkspaceId"
+        :active-environment-name="activeEnvironmentName"
+        :environments="environments"
+        :active-env-id="activeEnvId"
+        :open-menu="openMenu"
+        @select-workspace="emit('select-workspace', $event)"
+        @select-env="emit('select-env', $event)"
+        @toggle-menu="toggleMenu"
+        @close-menu="closeMenus"
+      />
+    </div>
+    <div class="app-status-bar__trailing-actions" data-testid="status-bar-trailing-actions">
+      <span class="status-item status-item--right">
+        <PhFiles class="status-compact-icon" :size="14" aria-hidden="true" />
+        <span class="status-metric-value">{{ tabCount }}</span>
+        <span class="status-metric-label">{{
+          tabCount === 1 ? t("status.tab") : t("status.tabs")
+        }}</span>
+      </span>
+      <button
+        type="button"
+        class="footer-icon-btn footer-panel-toggle"
+        data-testid="status-dev-tools-toggle"
+        :class="{ active: devToolsOpen }"
+        :title="t('devTools.toggle')"
+        :aria-label="t('devTools.toggle')"
+        :aria-pressed="devToolsOpen"
+        @click="emit('toggle-dev-tools')"
+      >
+        <PhTerminal :size="16" aria-hidden="true" />
+      </button>
 
-    <StatusPreferences
-      :theme-mode="themeMode"
-      :open-menu="openMenu"
-      @set-theme="emit('set-theme', $event)"
-      @toggle-menu="toggleMenu"
-      @close-menu="closeMenus"
-    />
+      <StatusPreferences
+        :theme-mode="themeMode"
+        :open-menu="openMenu"
+        @set-theme="emit('set-theme', $event)"
+        @toggle-menu="toggleMenu"
+        @close-menu="closeMenus"
+      />
+    </div>
   </footer>
 </template>
 

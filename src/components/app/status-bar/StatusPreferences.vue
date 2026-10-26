@@ -31,7 +31,9 @@ const { t, locale, locales, setLocale } = useI18n();
     <button
       type="button"
       class="footer-icon-btn"
+      data-testid="status-theme-toggle"
       :title="t('view.appearance')"
+      :aria-expanded="openMenu === 'theme'"
       @click.stop="emit('toggle-menu', 'theme')"
     >
       <span><PhPaintRoller :size="18" weight="regular"></PhPaintRoller></span>
@@ -54,6 +56,7 @@ const { t, locale, locales, setLocale } = useI18n();
           :key="option.id"
           type="button"
           class="footer-dropup-item"
+          :data-testid="`status-theme-option-${option.id}`"
           :class="{ selected: themeMode === option.id }"
           @click="
             emit('set-theme', option.id);
@@ -71,6 +74,7 @@ const { t, locale, locales, setLocale } = useI18n();
       <button
         type="button"
         class="footer-dropup-item"
+        :data-testid="`status-theme-option-${systemThemeOption.id}`"
         :class="{ selected: themeMode === systemThemeOption.id }"
         @click="
           emit('set-theme', systemThemeOption.id);
@@ -90,7 +94,9 @@ const { t, locale, locales, setLocale } = useI18n();
     <button
       type="button"
       class="footer-icon-btn"
+      data-testid="status-language-toggle"
       :title="t('view.language')"
+      :aria-expanded="openMenu === 'language'"
       @click.stop="emit('toggle-menu', 'language')"
     >
       <span><PhGlobe :size="18"></PhGlobe></span>
@@ -104,6 +110,7 @@ const { t, locale, locales, setLocale } = useI18n();
         :key="option.code"
         type="button"
         class="footer-dropup-item"
+        :data-testid="`status-language-option-${option.code}`"
         :class="{ selected: locale === option.code }"
         @click="
           setLocale(option.code);
