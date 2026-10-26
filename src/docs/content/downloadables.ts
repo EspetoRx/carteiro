@@ -48,6 +48,21 @@ const page: DocumentationPage = {
       ],
     },
     {
+      title: "Workspace de testes de APIs públicas e protocolos",
+      paragraphs: [
+        "Baixe public-api-protocol-test-workspace.cwsk na seção de downloads e importe-o. A pasta HTTP - Direct values exercita URLs e payloads sem variáveis; HTTP - Environment, scripts & assertions usa o ambiente Public API tests em URL, query, headers, autenticação Basic e body. As requests HTTP incluem scripts de teste para conferir status e valores da resposta, e exemplos pré e pós-request que atualizam variáveis.",
+        "Envie cada request HTTP pelo botão Send. Abra Scripts → Tests para ver as assertivas aprovadas ou reprovadas; o status, o tempo e o body da resposta ficam no painel Response. Execute primeiro as requests de GET e depois as demais. JSONPlaceholder simula POST e não persiste as alterações.",
+        "A request httpbin 10 second delay aguarda uma resposta deliberadamente lenta. Pressione Cancel enquanto ela está em andamento: a request deve parar, sair do estado de carregamento e informar que foi cancelada. Sem cancelar, a resposta deve chegar em aproximadamente dez segundos. O timeout geral continua configurável em Settings.",
+        "As requests GraphQL, WebSocket, Socket.IO, gRPC, MQTT e SSE usam serviços públicos distintos. Envie-as individualmente e confirme a resposta, os eventos recebidos ou o estado da conexão na interface do protocolo. MQTT publica em tópico público; use somente dados não confidenciais. gRPC requer o aplicativo desktop.",
+      ],
+      bullets: [
+        "Para validar variáveis, selecione Public API tests no seletor de ambientes e envie as requests na pasta HTTP - Environment. O script de pré-request gera TEST_RUN_ID e o script pós-request salva valores da resposta no ambiente.",
+        "Para testar sem variáveis, envie as requests da pasta HTTP - Direct values; elas usam URLs, headers e payloads fixos.",
+        "A autenticação Basic usa as credenciais de demonstração do httpbin, não credenciais pessoais. Troque as variáveis BASIC_USER e BASIC_PASSWORD para experimentar outros valores.",
+        "Serviços públicos podem ficar indisponíveis, alterar schemas, limitar tráfego ou bloquear CORS no navegador. Se uma chamada falhar, verifique primeiro a conexão e tente novamente; isso não demonstra por si só um defeito no Carteiro.",
+      ],
+    },
+    {
       title: "Testes visuais de coleções e requisições",
       paragraphs: [
         "Importe left-sidebar-collections-requests-visual-tests.cwsk pela seção de downloads para obter um workspace de demonstração com mais de 30 requests, pastas raiz e aninhadas, payloads, parâmetros, autenticações, scripts e protocolos realtime. Os tokens e credenciais são placeholders; substitua-os apenas se quiser testar autenticação real.",

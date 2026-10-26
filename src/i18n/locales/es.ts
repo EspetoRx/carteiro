@@ -156,7 +156,9 @@ const es: Record<MessageKey, string> = {
     "Cambia la búsqueda o borra el filtro para ver todos los temas.",
   "docs.testsDownloadsTitle": "Descargar ejemplos de solicitudes y workspaces",
   "docs.testsDownloadsDescription":
-    "Elige un ejemplo para abrir el diálogo de guardado. El conjunto incluye 13 solicitudes .creq independientes con APIs públicas, incluidos ejemplos de scripts previos a la solicitud, posteriores a la respuesta y de pruebas, un entorno .cenv con variables compartidas y workspaces de prueba .cwsk.",
+    "Elige un ejemplo para abrir el diálogo de guardado. La colección incluye solicitudes independientes y workspaces de prueba para APIs públicas, variables de entorno, scripts y protocolos en tiempo real.",
+  "docs.testsDownloads.publicApisProtocols":
+    "Workspace de pruebas de APIs públicas, scripts y protocolos (.cwsk)",
   "docs.testsDownloads.httpMethods": "Métodos HTTP y flujo secuencial",
   "docs.testsDownloads.additionalMethods":
     "OPTIONS, HEAD, TRACE, CONNECT y métodos personalizados",

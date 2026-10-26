@@ -157,8 +157,10 @@ const fr: Record<MessageKey, string> = {
   "docs.testsDownloadsTitle":
     "Télécharger des exemples de requêtes et workspaces",
   "docs.testsDownloadsDescription":
-    "Choisissez un exemple pour ouvrir la boîte de dialogue d’enregistrement. L’ensemble comprend 13 requêtes .creq utilisant des API publiques, notamment des exemples de scripts avant-requête, après-réponse et de test, un environnement .cenv avec les variables partagées et des workspaces de test .cwsk.",
+    "Choisissez un exemple pour ouvrir la boîte de dialogue d’enregistrement. La collection comprend des requêtes indépendantes et des workspaces de test pour les API publiques, les variables d’environnement, les scripts et les protocoles temps réel.",
   "docs.testsDownloads.httpMethods": "Méthodes HTTP et flux séquentiel",
+  "docs.testsDownloads.publicApisProtocols":
+    "Workspace de test des API publiques, scripts et protocoles (.cwsk)",
   "docs.testsDownloads.additionalMethods":
     "OPTIONS, HEAD, TRACE, CONNECT et méthodes personnalisées",
   "docs.testsDownloads.environment":

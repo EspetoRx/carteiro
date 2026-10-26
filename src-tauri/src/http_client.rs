@@ -4,7 +4,10 @@ use reqwest::{RequestBuilder, Url};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
+use tauri::State;
+use tokio::sync::oneshot;
 
 const KEYRING_SERVICE: &str = "com.lucascarvalho.carteiro.proxy";
 
@@ -18,6 +21,11 @@ pub struct HttpRequest {
     pub auth: Option<DigestAuth>,
     #[serde(default)]
     pub settings: Option<RequestSettings>,
+}
+
+#[derive(Default)]
+pub struct RequestCancellationState {
+    pending: Mutex<HashMap<String, oneshot::Sender<()>>>,
 }
 
 #[derive(Debug, Deserialize, Clone)]
@@ -282,7 +290,55 @@ fn delete_proxy_secret_entry(entry: &keyring::Entry) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn send_request(request: HttpRequest) -> Result<HttpResponse, String> {
+pub async fn send_request(
+    state: State<'_, RequestCancellationState>,
+    request_id: String,
+    request: HttpRequest,
+) -> Result<HttpResponse, String> {
+    let (cancel_sender, mut cancel_receiver) = oneshot::channel();
+    {
+        let mut pending = state
+            .pending
+            .lock()
+            .map_err(|_| "Unable to register the HTTP request for cancellation.".to_string())?;
+        if pending.contains_key(&request_id) {
+            return Err("An HTTP request with this identifier is already running.".to_string());
+        }
+        pending.insert(request_id.clone(), cancel_sender);
+    }
+
+    let result = tokio::select! {
+        biased;
+        _ = &mut cancel_receiver => Err("Request cancelled by user.".to_string()),
+        response = perform_request(request) => response,
+    };
+
+    state
+        .pending
+        .lock()
+        .map_err(|_| "Unable to clear the completed HTTP request.".to_string())?
+        .remove(&request_id);
+    result
+}
+
+#[tauri::command]
+pub fn cancel_request(
+    state: State<'_, RequestCancellationState>,
+    request_id: String,
+) -> Result<bool, String> {
+    let sender = state
+        .pending
+        .lock()
+        .map_err(|_| "Unable to find the HTTP request to cancel.".to_string())?
+        .remove(&request_id);
+    if let Some(sender) = sender {
+        Ok(sender.send(()).is_ok())
+    } else {
+        Ok(false)
+    }
+}
+
+async fn perform_request(request: HttpRequest) -> Result<HttpResponse, String> {
     let settings = request.settings.unwrap_or_default();
     let mut client_builder =
         reqwest::Client::builder().danger_accept_invalid_certs(!settings.verify_ssl_certificate);

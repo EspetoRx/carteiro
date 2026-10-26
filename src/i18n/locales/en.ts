@@ -151,7 +151,9 @@ const en = {
     "Change the search or clear the filter to browse all topics.",
   "docs.testsDownloadsTitle": "Download request and workspace examples",
   "docs.testsDownloadsDescription":
-    "Choose any example to open a save dialog. The set includes 13 standalone .creq requests using public APIs, including pre-request, post-response, and test script examples, a .cenv environment for shared variables, and .cwsk test workspaces.",
+    "Choose any example to open a save dialog. The collection includes standalone requests and test workspaces for public APIs, environment variables, scripts, and realtime protocols.",
+  "docs.testsDownloads.publicApisProtocols":
+    "Public API, scripts, and protocols test workspace (.cwsk)",
   "docs.testsDownloads.httpMethods": "HTTP methods and sequential flow",
   "docs.testsDownloads.additionalMethods": "OPTIONS, HEAD, TRACE, CONNECT, and custom methods",
   "docs.testsDownloads.environment": "HTTP methods with environment variables",

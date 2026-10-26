@@ -16,7 +16,10 @@ mod grpc_client;
 mod http_client;
 mod git_clone_validation;
 use grpc_client::send_grpc_request;
-use http_client::{delete_proxy_secret, send_request, set_proxy_secret};
+use http_client::{
+    cancel_request, delete_proxy_secret, send_request, set_proxy_secret,
+    RequestCancellationState,
+};
 
 #[derive(Default)]
 struct TerminalSessions {
@@ -1922,6 +1925,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(TerminalSessions::default())
+        .manage(RequestCancellationState::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .on_window_event(|_window, _event| {
@@ -2347,6 +2351,7 @@ pub fn run() {
             git_clone_repository,
             git_clone_validation::git_validate_clone_destination,
             send_request,
+            cancel_request,
             send_grpc_request,
             set_proxy_secret,
             delete_proxy_secret,

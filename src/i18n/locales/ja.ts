@@ -151,7 +151,9 @@ const ja: Record<MessageKey, string> = {
   "docs.testsDownloadsTitle":
     "リクエストとワークスペースのサンプルをダウンロード",
   "docs.testsDownloadsDescription":
-    "サンプルを選ぶと保存ダイアログが開きます。公開 API を使う13個の .creq リクエスト（リクエスト前・レスポンス後・テストスクリプトの例を含む）、共有変数を含む .cenv 環境、テスト用 .cwsk ワークスペースを用意しています。",
+    "サンプルを選ぶと保存ダイアログが開きます。公開 API、環境変数、スクリプト、リアルタイムプロトコルを試せる独立リクエストとテスト用ワークスペースを用意しています。",
+  "docs.testsDownloads.publicApisProtocols":
+    "公開 API、スクリプト、プロトコルのテストワークスペース (.cwsk)",
   "docs.testsDownloads.httpMethods": "HTTP メソッドと順次フロー",
   "docs.testsDownloads.additionalMethods":
     "OPTIONS、HEAD、TRACE、CONNECT、カスタムメソッド",

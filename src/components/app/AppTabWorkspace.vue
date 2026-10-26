@@ -58,6 +58,7 @@ const props = defineProps<{
   openGitFileHistory: GitIntegration["openGitFileHistory"];
   reloadWorkspaceAfterGitFileSave: GitIntegration["reloadWorkspaceAfterGitFileSave"];
   handleSend: AppState["handleSend"];
+  handleCancel: AppState["handleCancel"];
   runPostRequestScript: AppState["runPostRequestScript"];
 }>();
 
@@ -205,6 +206,7 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
           :loading="tab.loading"
           :variables="activeEnvVariables"
           @send="handleSend(tab)"
+          @cancel="handleCancel(tab)"
         />
 
         <div

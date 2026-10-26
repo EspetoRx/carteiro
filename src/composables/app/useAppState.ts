@@ -72,7 +72,12 @@ export function useAppState() {
   });
 
   const { clearHistory, removeHistoryItem } = useHistory();
-  const { history, handleSend, runPostRequestScript } = useHttpSender();
+  const {
+    history,
+    handleSend,
+    handleCancel,
+    runPostRequestScript,
+  } = useHttpSender();
   const {
     saveRequestToFile,
     saveMultipleRequestsToFile,
@@ -126,6 +131,7 @@ export function useAppState() {
     removeHistoryItem,
     history,
     handleSend,
+    handleCancel,
     runPostRequestScript,
     saveRequestToFile,
     saveMultipleRequestsToFile,

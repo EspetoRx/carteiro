@@ -125,6 +125,14 @@
   background: var(--accent-hover);
 }
 
+.cancel-btn {
+  background: var(--color-danger, #c74e39);
+}
+
+.cancel-btn:hover {
+  background: var(--color-danger-hover, #a93e2e);
+}
+
 .send-btn:active {
   transform: translateY(1px);
 }

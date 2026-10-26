@@ -13,6 +13,8 @@ interface SendHttpRequestCommand {
   };
 }
 
+const browserRequestControllers = new Map<string, AbortController>();
+
 const FORBIDDEN_HEADERS = new Set([
   "accept-charset",
   "accept-encoding",
@@ -183,10 +185,11 @@ async function readResponseBytes(
 
 async function sendBrowserRequest({
   request,
-}: SendHttpRequestCommand): Promise<HttpResponsePayload> {
+}: SendHttpRequestCommand, requestId: string): Promise<HttpResponsePayload> {
   assertBrowserRequestSupported({ request });
 
   const controller = new AbortController();
+  browserRequestControllers.set(requestId, controller);
   const timeout =
     request.settings.requestTimeoutMs > 0
       ? window.setTimeout(
@@ -233,6 +236,9 @@ async function sendBrowserRequest({
     };
   } catch (error) {
     if (controller.signal.aborted) {
+      if (controller.signal.reason === "Request cancelled by user.") {
+        throw new Error("Request cancelled by user.");
+      }
       throw new Error(
         `The request timed out after ${request.settings.requestTimeoutMs} ms.`,
       );
@@ -244,6 +250,7 @@ async function sendBrowserRequest({
     }
     throw error;
   } finally {
+    browserRequestControllers.delete(requestId);
     if (timeout !== undefined) window.clearTimeout(timeout);
   }
 }
@@ -254,8 +261,23 @@ export function isDesktopRuntime() {
 
 export function sendHttpRequest(
   command: SendHttpRequestCommand,
+  requestId: string,
 ): Promise<HttpResponsePayload> {
   return isTauri()
-    ? invoke<HttpResponsePayload>("send_request", { request: command.request })
-    : sendBrowserRequest(command);
+    ? invoke<HttpResponsePayload>("send_request", {
+        request: command.request,
+        requestId,
+      })
+    : sendBrowserRequest(command, requestId);
+}
+
+export async function cancelHttpRequest(requestId: string): Promise<boolean> {
+  if (isTauri()) {
+    return invoke<boolean>("cancel_request", { requestId });
+  }
+
+  const controller = browserRequestControllers.get(requestId);
+  if (!controller) return false;
+  controller.abort("Request cancelled by user.");
+  return true;
 }

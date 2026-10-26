@@ -9,6 +9,14 @@ export interface DocumentationDownload {
 
 export const documentationDownloads: DocumentationDownload[] = [
   {
+    label: "docs.testsDownloads.publicApisProtocols",
+    href: new URL(
+      "../../docs/workspaces/testes/public-api-protocol-test-workspace.cwsk",
+      import.meta.url,
+    ).href,
+    fileName: "public-api-protocol-test-workspace.cwsk",
+  },
+  {
     label: "docs.testsDownloads.httpMethods",
     href: new URL(
       "../../docs/workspaces/http-methods/http-methods-test-workspace.cwsk",

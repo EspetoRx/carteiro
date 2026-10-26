@@ -154,7 +154,9 @@ const ptBR: Record<MessageKey, string> = {
     "Altere a pesquisa ou limpe o filtro para navegar por todos os tópicos.",
   "docs.testsDownloadsTitle": "Baixar exemplos de requests e workspaces",
   "docs.testsDownloadsDescription":
-    "Selecione um exemplo para abrir a caixa de diálogo de salvamento. O conjunto inclui 13 requests .creq independentes com APIs públicas, incluindo exemplos de scripts pré-requisição, pós-resposta e testes, um ambiente .cenv com variáveis compartilhadas e workspaces de teste .cwsk.",
+    "Selecione um exemplo para abrir a caixa de diálogo de salvamento. O conjunto inclui requests independentes e workspaces de teste com APIs públicas, variáveis de ambiente, scripts e protocolos realtime.",
+  "docs.testsDownloads.publicApisProtocols":
+    "Workspace de testes de APIs públicas, scripts e protocolos (.cwsk)",
   "docs.testsDownloads.httpMethods": "Métodos HTTP e flow sequencial",
   "docs.testsDownloads.additionalMethods":
     "OPTIONS, HEAD, TRACE, CONNECT e métodos personalizados",

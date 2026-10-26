@@ -72,6 +72,7 @@ const {
   removeHistoryItem,
   history,
   handleSend,
+  handleCancel,
   runPostRequestScript,
   saveRequestToFile,
   saveMultipleRequestsToFile,
@@ -590,6 +591,7 @@ const modalOptions = {
         :open-git-file-history="openGitFileHistory"
         :reload-workspace-after-git-file-save="reloadWorkspaceAfterGitFileSave"
         :handle-send="handleSend"
+        :handle-cancel="handleCancel"
         :run-post-request-script="runPostRequestScript"
         @close-sidebar="isSidebarOpen = false"
         @cookie-manager="isCookieManagerOpen = true"

@@ -132,8 +132,9 @@ const zhCN: Record<MessageKey, string> = {
   "docs.clearSearch": "修改搜索词或清除筛选以浏览全部主题。",
   "docs.testsDownloadsTitle": "下载请求和工作区示例",
   "docs.testsDownloadsDescription":
-    "选择示例后会打开保存对话框。示例包含 13 个调用公共 API 的独立 .creq 请求（含请求前、响应后和测试脚本示例）、含共享变量的 .cenv 环境，以及 .cwsk 测试工作区。",
+    "选择示例后会打开保存对话框。示例包含独立请求和测试工作区，可用于测试公共 API、环境变量、脚本和实时协议。",
   "docs.testsDownloads.httpMethods": "HTTP 方法和顺序流程",
+  "docs.testsDownloads.publicApisProtocols": "公共 API、脚本和协议测试工作区 (.cwsk)",
   "docs.testsDownloads.additionalMethods":
     "OPTIONS、HEAD、TRACE、CONNECT 和自定义方法",
   "docs.testsDownloads.environment": "使用环境变量的 HTTP 方法",

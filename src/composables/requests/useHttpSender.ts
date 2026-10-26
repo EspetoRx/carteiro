@@ -13,6 +13,7 @@ import { useRequestSettings } from "../../utils/requests/requestSettings";
 import {
   isBrowserManagedHeader,
   isDesktopRuntime,
+  cancelHttpRequest,
   sendHttpRequest,
 } from "../../utils/requests/httpTransport";
 
@@ -40,6 +41,14 @@ export function useHttpSender() {
       activeTab.response,
       ct,
     );
+  }
+
+  async function handleCancel(activeTab: Tab) {
+    try {
+      await cancelHttpRequest(activeTab.id);
+    } catch (error) {
+      activeTab.errorMsg = `Could not cancel request: ${String(error)}`;
+    }
   }
 
   async function handleSend(activeTab: Tab) {
@@ -203,7 +212,7 @@ export function useHttpSender() {
               : null,
           settings: { ...requestSettings.value },
         },
-      });
+      }, activeTab.id);
       if (isDesktopRuntime()) {
         captureResponseCookies(res.headers, res.set_cookies, resolvedUrl);
       }
@@ -254,6 +263,7 @@ export function useHttpSender() {
   return {
     history,
     handleSend,
+    handleCancel,
     runPostRequestScript,
   };
 }
