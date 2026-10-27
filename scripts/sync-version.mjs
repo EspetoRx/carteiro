@@ -3,6 +3,64 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
+const dashboardStart = "<!-- test-dashboard:start -->";
+const dashboardEnd = "<!-- test-dashboard:end -->";
+
+function findDashboard(content, filename) {
+  const start = content.indexOf(dashboardStart);
+  const end = content.indexOf(dashboardEnd);
+  if (
+    start < 0
+    || end < start
+    || content.indexOf(dashboardStart, start + dashboardStart.length) >= 0
+    || content.indexOf(dashboardEnd, end + dashboardEnd.length) >= 0
+  ) {
+    throw new Error(`Cannot find a single complete test dashboard in ${filename}.`);
+  }
+  return {
+    start,
+    end: end + dashboardEnd.length,
+    content: content.slice(start, end + dashboardEnd.length),
+  };
+}
+
+function placeDashboard(readme, dashboard) {
+  const existing = readme.includes(dashboardStart) || readme.includes(dashboardEnd)
+    ? findDashboard(readme, "README.md")
+    : null;
+  const cleanReadme = existing
+    ? readme.slice(0, existing.start) + readme.slice(existing.end)
+    : readme;
+  const technologyHeading = /^## Tecnologias[ \t]*\r?$/m.exec(cleanReadme);
+  if (!technologyHeading) {
+    throw new Error("Cannot find the technologies section in README.md.");
+  }
+
+  const sectionBodyStart = technologyHeading.index + technologyHeading[0].length;
+  const nextHeadingPattern = /^#{1,6}[ \t]+.+$/gm;
+  nextHeadingPattern.lastIndex = sectionBodyStart;
+  const nextHeading = nextHeadingPattern.exec(cleanReadme);
+  const insertionPoint = nextHeading ? nextHeading.index : cleanReadme.length;
+  const before = cleanReadme.slice(0, insertionPoint).replace(/\s*$/, "");
+  const after = cleanReadme.slice(insertionPoint).replace(/^\s*/, "");
+  return `${before}\n\n${dashboard}\n\n${after}`;
+}
+
+export function syncTestDashboard(root = projectRoot) {
+  const testReadme = path.join(root, "scripts-testes-carteiro", "README.md");
+  if (!existsSync(testReadme)) {
+    throw new Error("Cannot find scripts-testes-carteiro/README.md. Run `pnpm test:repositories:setup` first.");
+  }
+
+  const dashboard = findDashboard(
+    readFileSync(testReadme, "utf8"),
+    "scripts-testes-carteiro/README.md",
+  ).content;
+  const readmePath = path.join(root, "README.md");
+  const readme = readFileSync(readmePath, "utf8");
+  const updatedReadme = placeDashboard(readme, dashboard);
+  if (readme !== updatedReadme) writeFileSync(readmePath, updatedReadme);
+}
 
 export function syncVersion(root = projectRoot) {
   const { version } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
@@ -51,12 +109,13 @@ export function syncVersion(root = projectRoot) {
   update("README.md", readme => {
     const badge = /Version-[^"]+-blue\?logo=semver&logoColor=white" alt="Versão [^"]+"/;
     const table = /(\| Recurso\s+\| Desktop\s+\| Web )([^|\r\n]+?)(\s*\|)/;
-    if (!badge.test(readme) || !table.test(readme)) {
+    if (!badge.test(readme)) {
       throw new Error("Cannot find the current version badge or support table in README.md.");
     }
-    return readme
+    const updatedReadme = readme
       .replace(badge, `Version-${version.replaceAll("-", "--")}-blue?logo=semver&logoColor=white" alt="Versão ${version}"`)
       .replace(table, (_, prefix, _currentVersion, suffix) => `${prefix}${version}${suffix}`);
+    return updatedReadme;
   });
   update("RELEASE_NOTES.md", notes => {
     const title = /^# Carteiro [^\r\n]+(?=\r?$)/m;
@@ -71,5 +130,11 @@ export function syncVersion(root = projectRoot) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  console.log(`Project version synchronized: ${syncVersion()}`);
+  if (process.argv[2] === "--dashboard") {
+    syncTestDashboard();
+    console.log("Test dashboard synchronized.");
+  } else {
+    const version = syncVersion();
+    console.log(`Project version synchronized: ${version}`);
+  }
 }

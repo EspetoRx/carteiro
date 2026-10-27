@@ -1,7 +1,7 @@
 {
   "name": "carteiro",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.4.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "tauri": "node scripts/sync-version.mjs && tauri",
     "sync:version": "node scripts/sync-version.mjs",
+    "sync:test-dashboard": "node scripts/sync-version.mjs --dashboard",
     "test:repositories:setup": "node scripts/test-repositories.mjs",
     "pretest:all": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:all -- scripts-testes-carteiro/test-report/sequential.mjs --scope=all",
     "test:all": "node scripts-testes-carteiro/test-report/run.mjs test:all -- scripts-testes-carteiro/test-report/sequential.mjs --scope=all",
