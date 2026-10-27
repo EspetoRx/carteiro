@@ -1,0 +1,12 @@
+.preview-search-match {
+  background-color: #613214 !important;
+  color: #ffcc66 !important;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.preview-search-match.active {
+  background-color: #f18c14 !important;
+  color: #000000 !important;
+  font-weight: bold;
+}

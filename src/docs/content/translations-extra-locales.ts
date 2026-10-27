@@ -159,6 +159,11 @@ export const localizedAdditionalPages: Partial<
       "Mantén URLs base y valores por entorno sin duplicar solicitudes.",
       ["environment", "variables", "baseUrl", "placeholder"],
       [
+        s("Menú y selección de entorno", [
+          "Usa el menú del encabezado o los atajos para crear, añadir variables, navegar, importar, exportar y eliminar. macOS y Windows también ofrecen menús nativos. Escape o un clic fuera cierra el menú.",
+          "Sin entorno conserva una selección vacía; Siguiente selecciona el primero y Anterior no hace nada. La navegación no es circular. Los nombres son únicos ignorando mayúsculas y espacios exteriores.",
+          "Añadir variable preselecciona el entorno activo y bloquea las claves duplicadas en el destino con error rojo, sin sobrescribir valores. Las claves distinguen mayúsculas. Importar un nombre existente pide otro; cancelar no importa nada.",
+        ]),
         s(
           "Crear un entorno",
           [],
@@ -195,6 +200,11 @@ export const localizedAdditionalPages: Partial<
       "Organiza solicitudes, carpetas, entornos y flows por proyecto.",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        s("Menú y selección de workspace", [
+          "El menú del encabezado permite crear, importar, navegar, exportar y eliminar. En desktop también puedes clonar desde Git; macOS y Windows ofrecen un menú nativo.",
+          "Los nombres deben ser únicos, sin distinguir mayúsculas ni espacios exteriores. Git valida el directorio padre, el nombre de carpeta según el sistema y los destinos no vacíos.",
+          "No Workspace conserva una selección vacía. Siguiente elige el primer proyecto desde ese estado; la navegación no vuelve al inicio. Eliminar el activo selecciona No Workspace; eliminar otro conserva la selección. No se puede eliminar el último workspace.",
+        ]),
         s(
           "Estructura",
           [
@@ -709,6 +719,11 @@ export const localizedAdditionalPages: Partial<
       "Gardez URLs de base et valeurs par environnement sans dupliquer les requêtes.",
       ["environment", "variables", "baseUrl", "placeholder"],
       [
+        s("Menu et sélection de l’environnement", [
+          "Le menu de l’en-tête et les raccourcis permettent de créer, ajouter des variables, parcourir, importer, exporter et supprimer. macOS et Windows proposent aussi des menus natifs. Échap ou un clic extérieur ferme le menu.",
+          "Sans environnement mémorise une sélection vide ; Suivant choisit le premier et Précédent ne fait rien. La navigation ne boucle pas. Les noms sont uniques sans distinction de casse ni d’espaces extérieurs.",
+          "Ajouter une variable présélectionne l’environnement actif et bloque une clé existante dans la cible avec une erreur rouge, sans écraser sa valeur. Les clés sont sensibles à la casse. Un import en conflit demande un autre nom ; annuler n’importe rien.",
+        ]),
         s(
           "Créer un environnement",
           [],
@@ -745,6 +760,11 @@ export const localizedAdditionalPages: Partial<
       "Organisez requêtes, dossiers, environnements et flows par projet.",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        s("Menu et sélection du workspace", [
+          "Le menu de l’en-tête permet de créer, importer, parcourir, exporter et supprimer. Sur desktop, il permet aussi de cloner depuis Git ; macOS et Windows proposent un menu natif.",
+          "Les noms doivent être uniques, sans distinction de casse ni d’espaces aux extrémités. Le clonage valide le dossier parent, le nom selon le système et les destinations non vides.",
+          "No Workspace mémorise une sélection vide. Suivant choisit alors le premier projet ; la navigation ne boucle pas. Supprimer le workspace actif sélectionne No Workspace ; supprimer un autre conserve la sélection. Le dernier workspace ne peut pas être supprimé.",
+        ]),
         s(
           "Structure",
           [
@@ -1251,6 +1271,11 @@ export const localizedAdditionalPages: Partial<
       "リクエストを複製せず、環境ごとに base URL と値を切り替えます。",
       ["environment", "variables", "baseUrl", "placeholder"],
       [
+        s("環境メニューと選択", [
+          "ヘッダーのメニューまたはショートカットで作成、変数追加、移動、Import、Export、削除を行います。macOS と Windows にはネイティブメニューもあります。Escape または外側のクリックで閉じます。",
+          "環境なしは未選択状態を保存します。この状態で次へ進むと最初の環境を選び、前へは何もしません。移動は末尾から先頭に戻りません。環境名は前後の空白と大文字小文字を無視して一意です。",
+          "変数追加では現在の環境が選択されます。同じ環境の既存キーは赤いエラーで拒否し、値を上書きしません。キーは大文字小文字を区別します。名前が重複する Import は新しい名前を求め、キャンセルでは追加しません。",
+        ]),
         s(
           "環境を作成",
           [],
@@ -1287,6 +1312,11 @@ export const localizedAdditionalPages: Partial<
       "プロジェクトごとに保存リクエスト、フォルダー、環境、Flow を整理します。",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        s("Workspace メニューと選択", [
+          "ヘッダーのメニューで作成、Import、移動、Export、削除を行います。Desktop では Git clone も利用でき、macOS と Windows にはネイティブメニューがあります。",
+          "名前は前後の空白と大文字小文字を無視して一意である必要があります。Git clone は親フォルダー、OS に適したフォルダー名、空でない保存先を検証します。",
+          "No Workspace は未選択状態を保存します。この状態で次へ進むと最初の Workspace を選び、移動は末尾から先頭に戻りません。アクティブな Workspace を削除すると No Workspace に移り、別の Workspace の削除では選択を維持します。最後の Workspace は削除できません。",
+        ]),
         s(
           "構成",
           [
@@ -1792,6 +1822,11 @@ export const localizedAdditionalPages: Partial<
       "按环境管理 base URL 和变量，无需复制请求。",
       ["environment", "variables", "baseUrl", "placeholder"],
       [
+        s("环境菜单与选择", [
+          "使用标题栏菜单或快捷键创建、添加变量、切换、导入、导出和删除。macOS 和 Windows 还提供原生菜单。Escape 或点击外部关闭菜单。",
+          "无环境会保存未选择状态，此时下一项选择第一个环境，上一项不执行操作，切换不会循环。环境名称忽略大小写和首尾空格后必须唯一。",
+          "添加变量默认选中当前环境；目标环境中重复的键会显示红色错误并禁止确认，不会覆盖原值。键区分大小写。导入名称冲突时要求新名称，取消不导入。",
+        ]),
         s(
           "创建环境",
           [],
@@ -1827,6 +1862,11 @@ export const localizedAdditionalPages: Partial<
       "按项目整理已保存请求、文件夹、环境和 Flow。",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        s("Workspace 菜单与选择", [
+          "使用标题栏菜单创建、导入、切换、导出和删除。桌面版还支持从 Git 克隆；macOS 和 Windows 提供原生菜单。",
+          "名称必须唯一，忽略大小写和首尾空格。Git 克隆会验证父目录、符合操作系统规则的文件夹名称以及非空目标目录。",
+          "No Workspace 会保存未选择状态，此时下一项会选择第一个项目；切换不会循环。删除当前 Workspace 会进入 No Workspace，删除其他项目保持当前选择，最后一个 Workspace 不可删除。",
+        ]),
         s(
           "Workspace 结构",
           [

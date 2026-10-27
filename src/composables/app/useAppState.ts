@@ -1,0 +1,150 @@
+import { ref } from "vue";
+
+import { useFileOperations } from "../files/useFileOperations";
+import { useHistory } from "../history/useHistory";
+import { useHttpSender } from "../requests/useHttpSender";
+import { useWorkspaces } from "../workspaces/useWorkspaces";
+import { useTabs } from "./tab-bar/useTabs";
+
+import type { LeftSidebarTab } from "../../types/app/sidebar";
+
+import { useFlowRunner } from "../flows/useFlowRunner";
+import { useCollectionTabs } from "./state/useCollectionTabs";
+import { useRequestTabNavigation } from "./state/useRequestTabNavigation";
+
+export function useAppState() {
+  const {
+    tabs,
+    activeTabId,
+    activeTab,
+    addNewTab,
+    closeTab,
+    getTabLabel,
+    renameTab,
+    duplicateTab,
+    closeTabsExcept,
+    closeTabsToLeft,
+    closeTabsToRight,
+    moveTab,
+    reorderTabs,
+  } = useTabs();
+
+  const {
+    activeRun,
+    isRunning: isFlowRunning,
+    runFlow,
+    pauseOrResume,
+    stop,
+  } = useFlowRunner();
+
+  const {
+    workspaces,
+    activeWorkspaceId,
+    environments,
+    activeEnvId,
+    activeEnvVariables,
+    handleCreateWorkspace,
+    handleDeleteWorkspace,
+    handleCreateFolder,
+    handleDeleteFolder,
+    handleCreateRequest,
+    handleDeleteRequest: deleteRequestFromWorkspace,
+    handleImportWorkspace,
+  } = useWorkspaces(addNewTab, (requestId) => {
+    tabs.value = tabs.value.map((tab) =>
+      tab.savedRequestId === requestId
+        ? { ...tab, savedRequestId: undefined }
+        : tab,
+    );
+  });
+
+  function handleDeleteRequest(payload: {
+    workspaceId: string;
+    requestId: string;
+  }) {
+    deleteRequestFromWorkspace(payload);
+  }
+  const navigation = useRequestTabNavigation({
+    tabs, activeTabId, addNewTab, workspaces, activeWorkspaceId,
+  });
+  const collection = useCollectionTabs({
+    tabs, activeTabId, activeTab, workspaces, activeWorkspaceId,
+  });
+
+  const { clearHistory, removeHistoryItem } = useHistory();
+  const {
+    history,
+    handleSend,
+    handleCancel,
+    runPostRequestScript,
+  } = useHttpSender();
+  const {
+    saveRequestToFile,
+    saveMultipleRequestsToFile,
+    openRequestFile,
+  } = useFileOperations({
+    removeTabsFromMemory: (tabIds) => tabIds.forEach(closeTab),
+  });
+
+  const isSidebarOpen = ref(false);
+  const isLeftSidebarOpen = ref(true);
+  const leftSidebarTab = ref<LeftSidebarTab>("workspaces");
+
+  function closeAllTabs() {
+    [...tabs.value].forEach((tab) => closeTab(tab.id));
+  }
+
+  function handleSaveRequest() {
+    if (!activeTab.value || activeTab.value.documentation) return;
+    saveRequestToFile(activeTab.value, "preserve");
+  }
+
+  return {
+    tabs,
+    activeTabId,
+    activeTab,
+    addNewTab,
+    closeTab,
+    getTabLabel,
+    renameTab,
+    duplicateTab,
+    closeTabsExcept,
+    closeTabsToLeft,
+    closeTabsToRight,
+    moveTab,
+    reorderTabs,
+    workspaces,
+    activeWorkspaceId,
+    environments,
+    activeEnvId,
+    activeEnvVariables,
+    handleCreateWorkspace,
+    handleDeleteWorkspace,
+    handleCreateFolder,
+    handleDeleteFolder,
+    handleCreateRequest,
+    handleImportWorkspace,
+    handleDeleteRequest,
+    ...navigation,
+    ...collection,
+    clearHistory,
+    removeHistoryItem,
+    history,
+    handleSend,
+    handleCancel,
+    runPostRequestScript,
+    saveRequestToFile,
+    saveMultipleRequestsToFile,
+    openRequestFile,
+    isSidebarOpen,
+    isLeftSidebarOpen,
+    leftSidebarTab,
+    closeAllTabs,
+    handleSaveRequest,
+    activeRun,
+    isFlowRunning,
+    runFlow,
+    pauseOrResume,
+    stop,
+  };
+}

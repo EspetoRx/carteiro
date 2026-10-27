@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { lstat, unlink } from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -11,21 +12,67 @@ const endpoint = process.platform === "win32"
   ? `\\\\.\\pipe\\carteiro-vite-${id}`
   : path.join(os.tmpdir(), `carteiro-vite-${id}.sock`);
 
-async function stop() {
-  await new Promise((resolve, reject) => {
+function sendControlCommand(command) {
+  return new Promise((resolve, reject) => {
     const socket = net.createConnection(endpoint);
-    socket.setTimeout(10_000, () => {
-      socket.destroy(new Error("Timed out stopping the Carteiro Vite server."));
-    });
-    socket.on("connect", () => socket.write("stop\n"));
     let response = "";
-    socket.on("data", (chunk) => { response += chunk; });
-    socket.on("error", reject);
-    socket.on("end", () => {
-      if (response === "stopped\n") resolve();
-      else reject(new Error("The Carteiro Vite server did not confirm shutdown."));
+    let connected = false;
+    const finish = (error) => {
+      socket.destroy();
+      if (error) reject(error);
+      else resolve({ connected, response });
+    };
+    socket.setTimeout(2_000, () => finish(new Error("Timed out communicating with the Carteiro Vite server.")));
+    socket.once("connect", () => {
+      connected = true;
+      socket.write(`${command}\n`);
     });
+    socket.on("data", (chunk) => { response += chunk; });
+    socket.once("error", (error) => {
+      if (connected) finish();
+      else finish(error);
+    });
+    socket.once("end", () => finish());
   });
+}
+
+async function removeStaleSocket() {
+  if (process.platform === "win32") return false;
+  try {
+    const details = await lstat(endpoint);
+    if (!details.isSocket()) return false;
+    await unlink(endpoint);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+async function listenControl(control) {
+  await new Promise((resolve, reject) => {
+    const onError = (error) => {
+      control.off("listening", onListening);
+      reject(error);
+    };
+    const onListening = () => {
+      control.off("error", onError);
+      resolve();
+    };
+    control.once("error", onError);
+    control.once("listening", onListening);
+    control.listen(endpoint);
+  });
+}
+
+async function stop() {
+  const { connected, response } = await sendControlCommand("stop");
+  if (!connected) {
+    throw new Error("No Carteiro Vite server is listening. If the socket is stale, remove it and retry.");
+  }
+  if (response !== "stopped\n") {
+    throw new Error("The Carteiro Vite server did not confirm shutdown. It may be an incompatible server; stop its VS Code task and retry.");
+  }
   console.log("Carteiro Vite server stopped.");
 }
 
@@ -47,6 +94,8 @@ async function start() {
             socket.end("failed\n");
           },
         );
+      } else if (command === "status\n") {
+        socket.end("ready\n");
       } else if (command.includes("\n") || command.length > 32) {
         socket.end("invalid command\n");
       }
@@ -62,10 +111,31 @@ async function start() {
   }
 
   try {
-    await new Promise((resolve, reject) => {
-      control.once("error", reject);
-      control.listen(endpoint, resolve);
-    });
+    try {
+      await listenControl(control);
+    } catch (error) {
+      if (error.code !== "EADDRINUSE") throw error;
+      const existing = await sendControlCommand("status").catch((probeError) => {
+        if (probeError.code === "ECONNREFUSED" || probeError.code === "ENOENT") {
+          return { connected: false, response: "" };
+        }
+        throw probeError;
+      });
+      if (existing.connected) {
+        if (existing.response !== "ready\n") {
+          throw new Error("Another process is using the Carteiro Vite control socket. Stop its VS Code task with `ui: stop` before restarting.");
+        }
+        await vite.close();
+        console.log("Carteiro Vite server is already running.");
+        console.log("CARTEIRO_VITE_READY");
+        return;
+      }
+      if (await removeStaleSocket()) {
+        await listenControl(control);
+      } else {
+        throw new Error("The Carteiro Vite control socket is occupied. Run the `ui: stop` task; if no server is running, remove the stale socket and retry.", { cause: error });
+      }
+    }
     await vite.listen();
   } catch (error) {
     await shutdown();

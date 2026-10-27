@@ -1,0 +1,32 @@
+@import "./protocol-panel.css";
+
+.socketio-version-control {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.socketio-version-control select {
+  box-sizing: border-box;
+  min-width: 58px;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-input, var(--bg-main));
+  color: var(--text-main);
+  font-size: 12px;
+}
+
+.socketio-version-control select:disabled {
+  opacity: 0.65;
+}
+
+
+.socketio-event-input {
+  width: 200px;
+}

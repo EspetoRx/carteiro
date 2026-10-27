@@ -1,0 +1,54 @@
+.paste-request-overlay {
+  z-index: 3000;
+}
+
+:deep(.paste-request-modal) {
+  width: min(720px, calc(100vw - 32px));
+  max-width: 720px;
+}
+
+.paste-request-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: min(42vh, 360px);
+  margin-top: 0;
+  padding: 12px;
+  resize: vertical;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  outline: none;
+  background: var(--bg-input, #1e1e1e);
+  color: var(--text-main);
+  font: 14px/1.5 "Fira Code", Monaco, Consolas, "Courier New", monospace;
+}
+
+.paste-request-label {
+  display: block;
+  margin: 16px 0 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+html[data-theme="light"] .paste-request-input {
+  background: var(--bg-input, #ffffff);
+  color: var(--text-main, #1f2328);
+}
+
+.paste-request-input:focus {
+  border-color: var(--accent-color, #0e639c);
+}
+
+.paste-request-status {
+  min-height: 20px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.paste-request-error {
+  color: var(--error-color, #e74c3c);
+}
+
+:deep(.paste-request-modal .save-choice-actions) {
+  margin-top: 12px;
+}

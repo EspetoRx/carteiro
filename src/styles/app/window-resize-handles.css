@@ -1,0 +1,77 @@
+.window-resize-handles {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  pointer-events: none;
+}
+
+.resize-handle {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.resize-handle--north,
+.resize-handle--south {
+  right: 8px;
+  left: 8px;
+  height: 5px;
+}
+
+.resize-handle--north {
+  top: 0;
+  cursor: ns-resize;
+}
+
+.resize-handle--south {
+  bottom: 0;
+  cursor: ns-resize;
+}
+
+.resize-handle--east,
+.resize-handle--west {
+  top: 8px;
+  bottom: 8px;
+  width: 5px;
+}
+
+.resize-handle--east {
+  right: 0;
+  cursor: ew-resize;
+}
+
+.resize-handle--west {
+  left: 0;
+  cursor: ew-resize;
+}
+
+.resize-handle--north-east,
+.resize-handle--north-west,
+.resize-handle--south-east,
+.resize-handle--south-west {
+  width: 10px;
+  height: 10px;
+}
+
+.resize-handle--north-east {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.resize-handle--north-west {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.resize-handle--south-east {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+
+.resize-handle--south-west {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}

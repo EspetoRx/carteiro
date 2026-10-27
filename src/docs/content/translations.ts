@@ -10,6 +10,140 @@ export const documentationPageTranslations: Record<
   string,
   Partial<Record<Locale, LocalizedPage>>
 > = {
+  appearance: {
+    en: {
+      title: "Themes and appearance",
+      category: "Start here",
+      summary:
+        "The 13 Carteiro palettes, the Automatic mode, and what changes across the app when you switch themes — with prints for each theme family.",
+      keywords: [
+        "theme",
+        "appearance",
+        "light",
+        "dark",
+        "catppuccin",
+        "nord",
+        "view",
+        "automatic",
+        "system",
+        "palette",
+        "wordmark",
+      ],
+      sections: [
+        {
+          title: "Switching themes",
+          paragraphs: [
+            "The theme controls the window background, panel and menu surfaces, text colors, accents, buttons, and even the Monaco editors used by scripts, Flows, and protocols.",
+            "Switching is immediate across the whole app, requires no restart, and never affects the content of open requests.",
+          ],
+          steps: [
+            "Open the View menu in the header.",
+            "Hover over Appearance to expand the palette submenu.",
+            "Pick an option from the Light or Dark group; the active palette is marked as selected.",
+            "Choose Automatic to follow the operating system appearance.",
+          ],
+          callout: {
+            kind: "note",
+            title: "Local preference",
+            content:
+              "Your theme choice is stored in the browser or desktop installation and restored on the next launch.",
+          },
+          images: [
+            {
+              src: "/docs/appearance-menu.svg",
+              alt: "View menu with the Appearance submenu expanded",
+              caption:
+                "View → Appearance: Light and Dark groups with the 13 palettes plus the Automatic option.",
+            },
+          ],
+        },
+        {
+          title: "Light themes",
+          paragraphs: [
+            "The five light themes swap background, surfaces, text, and accent while keeping panel and response contrast readable.",
+          ],
+          bullets: [
+            "Light Mode default: light blue-gray with a blue accent.",
+            "Light Monochrome: neutral gray with a graphite accent.",
+            "Light Pastel: soft pink tones with a lilac accent.",
+            "Catppuccin Latte: blue-gray with a purple accent.",
+            "VS Code Light: the VS Code light look with a blue accent.",
+          ],
+          images: [
+            {
+              src: "/docs/appearance-theme-light-default.svg",
+              alt: "Carteiro using the Light Mode default theme",
+              caption: "Light Mode default.",
+            },
+            {
+              src: "/docs/appearance-theme-catppuccin-latte.svg",
+              alt: "Carteiro using the Catppuccin Latte theme",
+              caption: "Catppuccin Latte.",
+            },
+            {
+              src: "/docs/appearance-theme-vs-code-light.svg",
+              alt: "Carteiro using the VS Code Light theme",
+              caption: "VS Code Light.",
+            },
+          ],
+        },
+        {
+          title: "Dark themes",
+          paragraphs: [
+            "The eight dark themes suit long sessions; the response panel success color also follows the palette.",
+          ],
+          bullets: [
+            "Dark Mode default: the original Carteiro look with a blue accent.",
+            "Dark Monochrome: black and gray with a graphite accent.",
+            "Dark Pastel: deep purple with a light lilac accent.",
+            "Catppuccin Frappe, Macchiato, and Mocha: the Catppuccin family in progressively darker shades.",
+            "Nord: ice blue with a cyan accent.",
+            "VS Code Dark: the VS Code dark look with a blue accent.",
+          ],
+          images: [
+            {
+              src: "/docs/appearance-theme-dark-default.svg",
+              alt: "Carteiro using the Dark Mode default theme",
+              caption: "Dark Mode default.",
+            },
+            {
+              src: "/docs/appearance-theme-catppuccin-mocha.svg",
+              alt: "Carteiro using the Catppuccin Mocha theme",
+              caption: "Catppuccin Mocha.",
+            },
+            {
+              src: "/docs/appearance-theme-nord.svg",
+              alt: "Carteiro using the Nord theme",
+              caption: "Nord.",
+            },
+          ],
+        },
+        {
+          title: "What follows the theme",
+          bullets: [
+            "Monaco editors for requests, Flows, protocols, Markdown, and diffs inherit the palette background, text, selection, and diff colors.",
+            "Menus, dropdowns, hover, and focus stay legible across every light and dark theme.",
+            "The loading screen uses the active theme background and swaps the wordmark: dark on light themes, light on dark themes.",
+            "The native desktop window background follows the color scheme to avoid a white flash on launch.",
+          ],
+          images: [
+            {
+              src: "/docs/appearance-loading-screens.svg",
+              alt: "Carteiro loading screen in the light and dark themes",
+              caption:
+                "The same loading dialog with the wordmark suited to each color scheme.",
+            },
+          ],
+          callout: {
+            kind: "note",
+            title: "Content preserved",
+            content:
+              "Switching themes never reloads requests, tabs, environments, or history — only the interface appearance changes.",
+          },
+        },
+      ],
+    },
+  },
   overview: {
     en: {
       title: "Carteiro end to end",

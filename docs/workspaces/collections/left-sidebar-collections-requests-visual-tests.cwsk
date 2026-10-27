@@ -1,0 +1,728 @@
+{
+  "id": "workspace-left-sidebar-collections-requests-visual-tests",
+  "name": "Left Sidebar - Collections & Requests Visual Tests",
+  "folders": [
+    {
+      "id": "folder-visual-http",
+      "name": "01 - HTTP methods & payloads",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "folder-visual-move-lab",
+      "name": "02 - Move & reorder lab",
+      "parentId": null,
+      "order": 1
+    },
+    {
+      "id": "folder-visual-nested",
+      "name": "Nested target folder",
+      "parentId": "folder-visual-move-lab",
+      "order": 0
+    },
+    {
+      "id": "folder-visual-auth",
+      "name": "03 - Authentication & scripts",
+      "parentId": null,
+      "order": 2
+    },
+    {
+      "id": "folder-visual-auth-nested",
+      "name": "Nested auth requests",
+      "parentId": "folder-visual-auth",
+      "order": 10
+    },
+    {
+      "id": "folder-visual-realtime",
+      "name": "04 - GraphQL & realtime",
+      "parentId": null,
+      "order": 3
+    },
+    {
+      "id": "folder-visual-delete-empty",
+      "name": "Delete me - empty folder",
+      "parentId": null,
+      "order": 4
+    },
+    {
+      "id": "folder-visual-delete-nested",
+      "name": "Delete me - nested folder",
+      "parentId": "folder-visual-move-lab",
+      "order": 20
+    }
+  ],
+  "requests": [
+    {
+      "id": "visual-root-get",
+      "folderId": null,
+      "order": 5,
+      "name": "Root - GET echo with query params",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/root?view=collection",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "visual-root-param-1",
+          "key": "region",
+          "value": "global",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        },
+        {
+          "id": "visual-root-param-2",
+          "key": "optional",
+          "value": "disabled example",
+          "enabled": false,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"root GET responds successfully\", () => {\n  expect(response.status).toBe(200);\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-root-post",
+      "folderId": null,
+      "order": 6,
+      "name": "Root - POST JSON",
+      "method": "POST",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/root",
+      "reqBody": "{\n  \"title\": \"Root level request\",\n  \"tags\": [\"visual-test\", \"root\"],\n  \"enabled\": true\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "visual-root-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-http-get",
+      "folderId": "folder-visual-http",
+      "order": 0,
+      "name": "GET - Query, headers & assertions",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/collections",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "visual-http-get-param",
+          "key": "search",
+          "value": "nested folders",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "headerParams": [
+        {
+          "id": "visual-http-get-header",
+          "key": "X-Visual-Test",
+          "value": "get-request",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "ct.env.set(\"visualRun\", \"sidebar-collection-tests\");",
+      "testScript": "test(\"GET echo includes the request URL\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().url).toContain(\"collections\");\n});",
+      "postRequestScript": "console.log(\"GET visual test completed\");"
+    },
+    {
+      "id": "visual-http-post-json",
+      "folderId": "folder-visual-http",
+      "order": 1,
+      "name": "POST - JSON body",
+      "method": "POST",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/requests",
+      "reqBody": "{\n  \"name\": \"visual fixture\",\n  \"count\": 3,\n  \"active\": true\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "visual-post-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "test(\"POST echoes a JSON payload\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.name).toBe(\"visual fixture\");\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-http-put",
+      "folderId": "folder-visual-http",
+      "order": 2,
+      "name": "PUT - Replace resource",
+      "method": "PUT",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/resources/42",
+      "reqBody": "{\n  \"id\": 42,\n  \"name\": \"updated resource\"\n}",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-http-patch",
+      "folderId": "folder-visual-http",
+      "order": 3,
+      "name": "PATCH - Partial update",
+      "method": "PATCH",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/resources/42",
+      "reqBody": "{\n  \"active\": false\n}",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-http-delete",
+      "folderId": "folder-visual-http",
+      "order": 4,
+      "name": "DELETE - Remove resource",
+      "method": "DELETE",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/resources/42",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-http-head",
+      "folderId": "folder-visual-http",
+      "order": 5,
+      "name": "HEAD - Headers only",
+      "method": "HEAD",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/headers-only",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-http-options",
+      "folderId": "folder-visual-http",
+      "order": 6,
+      "name": "OPTIONS - Method discovery",
+      "method": "OPTIONS",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/methods",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-http-form",
+      "folderId": "folder-visual-http",
+      "order": 7,
+      "name": "POST - URL-encoded form",
+      "method": "POST",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/form",
+      "reqBody": "displayName=Sidebar+Tester&category=visual",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "visual-form-content-type",
+          "key": "Content-Type",
+          "value": "application/x-www-form-urlencoded",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-move-get",
+      "folderId": "folder-visual-move-lab",
+      "order": 1,
+      "name": "GET - Reorder target A",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/move/a",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-move-post",
+      "folderId": "folder-visual-move-lab",
+      "order": 2,
+      "name": "POST - Reorder target B",
+      "method": "POST",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/move/b",
+      "reqBody": "{\n  \"target\": \"folder\"\n}",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-nested-patch",
+      "folderId": "folder-visual-nested",
+      "order": 1,
+      "name": "PATCH - Nested reorder target",
+      "method": "PATCH",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/nested/target",
+      "reqBody": "{\n  \"nested\": true\n}",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-nested-delete",
+      "folderId": "folder-visual-nested",
+      "order": 2,
+      "name": "DELETE - Nested request removal target",
+      "method": "DELETE",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/nested/remove",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-delete-folder-child",
+      "folderId": "folder-visual-delete-nested",
+      "order": 0,
+      "name": "DELETE - Request in folder deletion target",
+      "method": "DELETE",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/delete-folder-child",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-bearer",
+      "folderId": "folder-visual-auth",
+      "order": 0,
+      "name": "Bearer token - placeholder only",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/bearer",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "bearer",
+        "bearerToken": "replace-with-test-token"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-basic",
+      "folderId": "folder-visual-auth",
+      "order": 1,
+      "name": "Basic auth - placeholder credentials",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/basic",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "basic",
+        "basicUsername": "visual-user",
+        "basicPassword": "replace-me"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-apikey-header",
+      "folderId": "folder-visual-auth",
+      "order": 2,
+      "name": "API key - header",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/api-key-header",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "apiKey",
+        "apiKeyKey": "X-Demo-Key",
+        "apiKeyValue": "replace-with-demo-key",
+        "apiKeyAddTo": "header"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-apikey-query",
+      "folderId": "folder-visual-auth",
+      "order": 3,
+      "name": "API key - query parameter",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/api-key-query",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "apiKey",
+        "apiKeyKey": "api_key",
+        "apiKeyValue": "replace-with-demo-key",
+        "apiKeyAddTo": "query"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-oauth2",
+      "folderId": "folder-visual-auth",
+      "order": 4,
+      "name": "OAuth 2 - placeholder token",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/oauth2",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "oauth2",
+        "oauth2Token": "replace-with-oauth2-token"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-jwt",
+      "folderId": "folder-visual-auth",
+      "order": 5,
+      "name": "JWT Bearer - placeholder token",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/jwt",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "jwtBearer",
+        "jwtToken": "replace-with-jwt-token"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-digest",
+      "folderId": "folder-visual-auth-nested",
+      "order": 0,
+      "name": "Digest - placeholder credentials",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/digest",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "digest",
+        "digestUsername": "visual-user",
+        "digestPassword": "replace-me"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-oauth1",
+      "folderId": "folder-visual-auth-nested",
+      "order": 1,
+      "name": "OAuth 1 - placeholder credentials",
+      "method": "POST",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/oauth1",
+      "reqBody": "{\n  \"demo\": true\n}",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "oauth1",
+        "oauth1ConsumerKey": "replace-consumer-key",
+        "oauth1ConsumerSecret": "replace-consumer-secret",
+        "oauth1Token": "replace-access-token",
+        "oauth1TokenSecret": "replace-token-secret",
+        "oauth1SignatureMethod": "HMAC-SHA256"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-hawk",
+      "folderId": "folder-visual-auth-nested",
+      "order": 2,
+      "name": "Hawk - placeholder credentials",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/hawk",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "hawk",
+        "hawkId": "visual-id",
+        "hawkKey": "replace-with-demo-key",
+        "hawkAlgorithm": "sha256",
+        "hawkExt": "sidebar visual test"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-auth-aws",
+      "folderId": "folder-visual-auth-nested",
+      "order": 3,
+      "name": "AWS Signature - placeholder credentials",
+      "method": "GET",
+      "protocol": "http",
+      "url": "https://httpbin.org/anything/auth/aws",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "awsSignature",
+        "awsAccessKeyId": "replace-access-key",
+        "awsSecretAccessKey": "replace-secret-key",
+        "awsRegion": "us-east-1",
+        "awsService": "execute-api"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-realtime-websocket",
+      "folderId": "folder-visual-realtime",
+      "order": 0,
+      "name": "WebSocket - Postman echo",
+      "method": "GET",
+      "protocol": "websocket",
+      "url": "wss://ws.postman-echo.com/raw",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "message": "Sidebar collection visual test"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-realtime-socketio",
+      "folderId": "folder-visual-realtime",
+      "order": 1,
+      "name": "Socket.IO - Public chat handshake",
+      "method": "GET",
+      "protocol": "socketio",
+      "url": "https://socketio-realtime-chat-2523447915c9.herokuapp.com",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "event": "message:created",
+        "message": "{\"text\":\"Sidebar visual test\"}",
+        "clientVersion": "v4"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-realtime-graphql",
+      "folderId": "folder-visual-realtime",
+      "order": 2,
+      "name": "GraphQL - Countries query",
+      "method": "POST",
+      "protocol": "graphql",
+      "url": "https://countries.trevorblades.com/",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "query": "query VisualTestCountries($code: ID!) {\n  country(code: $code) {\n    code\n    name\n    capital\n  }\n}",
+        "variables": "{\n  \"code\": \"BR\"\n}",
+        "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-realtime-grpc",
+      "folderId": "folder-visual-realtime",
+      "order": 3,
+      "name": "gRPC - Health check",
+      "method": "POST",
+      "protocol": "grpc",
+      "url": "https://grpcb.in:9001",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "serviceMethod": "grpc.health.v1.Health/Check",
+        "requestMessage": "{\n  \"service\": \"\"\n}",
+        "protoDefinition": "syntax = \"proto3\";\npackage grpc.health.v1;\nmessage HealthCheckRequest { string service = 1; }\nmessage HealthCheckResponse { enum ServingStatus { UNKNOWN = 0; SERVING = 1; NOT_SERVING = 2; } ServingStatus status = 1; }\nservice Health { rpc Check(HealthCheckRequest) returns (HealthCheckResponse); }"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-realtime-mqtt",
+      "folderId": "folder-visual-realtime",
+      "order": 4,
+      "name": "MQTT - EMQX public broker",
+      "method": "GET",
+      "protocol": "mqtt",
+      "url": "wss://broker.emqx.io:8084/mqtt",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {
+        "topic": "carteiro/visual-tests/collections",
+        "payload": "{\"test\":\"left-sidebar-collections\",\"source\":\"downloadable-workspace\"}"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "visual-realtime-sse",
+      "folderId": "folder-visual-realtime",
+      "order": 5,
+      "name": "SSE - Public event stream",
+      "method": "GET",
+      "protocol": "eventstream",
+      "url": "https://sse.tools.typinks.com/api/story",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "none"
+      },
+      "protocolConfig": {},
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    }
+  ],
+  "environments": [],
+  "activeEnvId": null,
+  "flows": []
+}

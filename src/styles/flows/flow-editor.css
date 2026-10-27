@@ -1,0 +1,10 @@
+@import "./flows-panel.css";
+
+.flow-script-editor {
+  height: 120px;
+  margin-top: 4px;
+}
+
+.flow-script-group {
+  margin-top: 8px;
+}

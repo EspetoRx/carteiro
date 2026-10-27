@@ -14,8 +14,12 @@ use tauri::{Emitter, Manager, State, Wry};
 
 mod grpc_client;
 mod http_client;
+mod git_clone_validation;
 use grpc_client::send_grpc_request;
-use http_client::{delete_proxy_secret, send_request, set_proxy_secret};
+use http_client::{
+    cancel_request, delete_proxy_secret, send_request, set_proxy_secret,
+    RequestCancellationState,
+};
 
 #[derive(Default)]
 struct TerminalSessions {
@@ -441,11 +445,53 @@ fn fill_env_submenu(
 }
 
 #[tauri::command]
+fn update_workspace_menus(
+    app: tauri::AppHandle,
+    workspaces: Vec<EnvMenuEntry>,
+    active_id: String,
+) -> Result<(), String> {
+    let Some(menu) = app.menu() else { return Ok(()); };
+    let workspace_item = menu.get("menu-workspace")
+        .ok_or("Native Workspace menu is missing")?;
+    let workspace_menu = workspace_item.as_submenu()
+        .ok_or("Native Workspace menu is not a submenu")?;
+    let active = workspaces.iter().position(|workspace| workspace.id == active_id);
+    for (id, enabled) in [
+        ("next-workspace", !workspaces.is_empty() && active.map_or(true, |index| index + 1 < workspaces.len())),
+        ("previous-workspace", active.is_some_and(|index| index > 0)),
+        ("export-workspace", active.is_some()),
+        ("delete-workspace", active.is_some() && workspaces.len() > 1),
+    ] {
+        let item = workspace_menu.get(id)
+            .ok_or_else(|| format!("Native Workspace action is missing: {id}"))?;
+        let item = item.as_menuitem()
+            .ok_or_else(|| format!("Native Workspace action is not a menu item: {id}"))?;
+        item.set_enabled(enabled).map_err(|error| error.to_string())?;
+    }
+    for (id, prefix) in [
+        ("export-workspace-menu", "export-workspace"),
+        ("delete-workspace-menu", "delete-workspace"),
+    ] {
+        let item = workspace_menu.get(id)
+            .ok_or_else(|| format!("Native Workspace submenu is missing: {id}"))?;
+        let submenu = item.as_submenu()
+            .ok_or_else(|| format!("Native Workspace action is not a submenu: {id}"))?;
+        fill_env_submenu(&app, submenu, prefix, &workspaces)
+            .map_err(|error| error.to_string())?;
+        if id == "delete-workspace-menu" {
+            submenu.set_enabled(workspaces.len() > 1).map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
 fn update_environment_menus(
     app: tauri::AppHandle,
     state: tauri::State<EnvMenuState>,
     environments: Vec<EnvMenuEntry>,
     has_active: bool,
+    active_id: String,
 ) -> Result<(), String> {
     let map = |e: tauri::Error| e.to_string();
     fill_env_submenu(&app, &state.export_menu, "export-env", &environments).map_err(map)?;
@@ -456,6 +502,19 @@ fn update_environment_menus(
         .add_variable
         .set_enabled(!environments.is_empty())
         .map_err(map)?;
+    if let Some(menu) = app.menu() {
+        let item = menu.get("menu-environments").ok_or("Native Environments menu is missing")?;
+        let submenu = item.as_submenu().ok_or("Native Environments menu is not a submenu")?;
+        let index = environments.iter().position(|environment| environment.id == active_id);
+        for (id, enabled) in [
+            ("next-environment", !environments.is_empty() && index.map_or(true, |index| index + 1 < environments.len())),
+            ("previous-environment", index.is_some_and(|index| index > 0)),
+        ] {
+            let item = submenu.get(id).ok_or_else(|| format!("Native environment action is missing: {id}"))?;
+            item.as_menuitem().ok_or_else(|| format!("Native environment action is not a menu item: {id}"))?
+                .set_enabled(enabled).map_err(map)?;
+        }
+    }
     Ok(())
 }
 
@@ -1866,6 +1925,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(TerminalSessions::default())
+        .manage(RequestCancellationState::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .on_window_event(|_window, _event| {
@@ -1959,9 +2019,9 @@ pub fn run() {
             let about_carteiro = MenuItemBuilder::with_id("about-carteiro", "About Carteiro")
                 .accelerator("CmdOrCtrl+Shift+F2")
                 .build(app)?;
-            #[cfg(target_os = "macos")]
-            let release_notes =
-                MenuItemBuilder::with_id("release-notes", "Release Notes").build(app)?;
+            let release_notes = MenuItemBuilder::with_id("release-notes", "Release Notes")
+                .accelerator("CmdOrCtrl+Shift+F4")
+                .build(app)?;
             let file_separator = PredefinedMenuItem::separator(app)?;
 
             let file_menu = SubmenuBuilder::with_id(app, "menu-file", "Requests")
@@ -1991,8 +2051,10 @@ pub fn run() {
                     &previous_workspace,
                     &PredefinedMenuItem::separator(app)?,
                     &export_workspace,
+                    &SubmenuBuilder::with_id(app, "export-workspace-menu", "Export Workspace...").build()?,
                     &PredefinedMenuItem::separator(app)?,
                     &delete_workspace,
+                    &SubmenuBuilder::with_id(app, "delete-workspace-menu", "Delete Workspace...").build()?,
                 ])
                 .build()?;
 
@@ -2030,7 +2092,7 @@ pub fn run() {
                             .build(app)?,
                         &PredefinedMenuItem::separator(app)?,
                         &MenuItemBuilder::with_id("import-environment", "Import Environment...")
-                            .accelerator("CmdOrCtrl+Alt+I")
+                            .accelerator("CmdOrCtrl+Alt+Shift+M")
                             .build(app)?,
                         &env_export_active,
                         &env_export_menu,
@@ -2098,13 +2160,10 @@ pub fn run() {
                     &PredefinedMenuItem::select_all(app, None)?,
                 ])
                 .build()?;
-            #[cfg(target_os = "macos")]
-            let view_window_size_item = PredefinedMenuItem::maximize(app, None)?;
-            #[cfg(not(target_os = "macos"))]
-            let view_window_size_item = PredefinedMenuItem::fullscreen(app, None)?;
+            let view_full_screen_item = PredefinedMenuItem::fullscreen(app, None)?;
             let view_menu = SubmenuBuilder::with_id(app, "menu-view", "View")
                 .items(&[
-                    &view_window_size_item,
+                    &view_full_screen_item,
                     &MenuItemBuilder::with_id("view-dev-tools", "Dev Tools").build(app)?,
                     &SubmenuBuilder::with_id(app, "menu-appearance", "Appearance")
                         .items(&[
@@ -2134,30 +2193,18 @@ pub fn run() {
             let settings = MenuItemBuilder::with_id("open-settings", "Settings")
                 .accelerator("CmdOrCtrl+Comma")
                 .build(app)?;
-            #[cfg(target_os = "macos")]
             let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
                 .items(&[
-                    &documentation,
-                    &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::minimize(app, None)?,
+                    &PredefinedMenuItem::fullscreen(app, None)?,
                     &PredefinedMenuItem::close_window(app, None)?,
                 ])
                 .build()?;
-            #[cfg(not(target_os = "macos"))]
-            let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
-                .items(&[
-                    &settings,
-                    &documentation,
-                    &PredefinedMenuItem::separator(app)?,
-                    &PredefinedMenuItem::minimize(app, None)?,
-                    &PredefinedMenuItem::close_window(app, None)?,
-                ])
-                .build()?;
-
             #[cfg(target_os = "macos")]
             let app_menu = SubmenuBuilder::new(app, "Carteiro")
                 .items(&[
                     &about_carteiro,
+                    &documentation,
                     &release_notes,
                     &PredefinedMenuItem::separator(app)?,
                     &settings,
@@ -2168,6 +2215,17 @@ pub fn run() {
                     &PredefinedMenuItem::show_all(app, None)?,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::quit(app, None)?,
+                ])
+                .build()?;
+
+            #[cfg(not(target_os = "macos"))]
+            let app_menu = SubmenuBuilder::new(app, "Carteiro")
+                .items(&[
+                    &about_carteiro,
+                    &documentation,
+                    &release_notes,
+                    &PredefinedMenuItem::separator(app)?,
+                    &settings,
                 ])
                 .build()?;
 
@@ -2186,6 +2244,7 @@ pub fn run() {
             ]);
             #[cfg(not(target_os = "macos"))]
             let menu_builder = menu_builder.items(&[
+                &app_menu,
                 &file_menu,
                 &workspace_menu,
                 &environment_menu,
@@ -2206,6 +2265,8 @@ pub fn run() {
             app.on_menu_event(|app, event| {
                 let id = event.id().as_ref();
                 for (prefix, action) in [
+                    ("export-workspace:", "export-workspace"),
+                    ("delete-workspace:", "delete-workspace"),
                     ("export-env:", "export-environment"),
                     ("delete-env:", "delete-environment"),
                     ("export-flow:", "export-flow"),
@@ -2288,7 +2349,9 @@ pub fn run() {
             git_workspace_file_operation,
             git_workspace_rebind_project,
             git_clone_repository,
+            git_clone_validation::git_validate_clone_destination,
             send_request,
+            cancel_request,
             send_grpc_request,
             set_proxy_secret,
             delete_proxy_secret,
@@ -2305,6 +2368,7 @@ pub fn run() {
             quit_application,
             update_delete_workspace_menu,
             update_environment_menus,
+            update_workspace_menus,
             update_flow_menus,
             update_history_menu,
             set_native_menu_labels

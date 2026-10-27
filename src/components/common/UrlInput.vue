@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useEnvironmentHighlighting, type HighlightVariables } from "../../composables/useEnvironmentHighlighting";
+import { useEnvironmentHighlighting, type HighlightVariables } from "../../composables/environments/useEnvironmentHighlighting";
 
 const props = withDefaults(
   defineProps<{
@@ -84,5 +84,5 @@ function syncScroll() {
 </template>
 
 <style scoped>
-@import "./../../styles/common/urlInput.css";
+@import "../../styles/common/url-input.css";
 </style>

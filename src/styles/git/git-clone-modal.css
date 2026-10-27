@@ -1,0 +1,12 @@
+:deep(.git-clone-modal) { width:min(460px, calc(100vw - 32px)); box-sizing:border-box; }
+.git-clone-modal form { display:flex; flex-direction:column; gap:14px; margin-top:16px; }
+.git-clone-modal label { display:flex; flex-direction:column; gap:6px; color:var(--text-muted, #aaa); font-size:12px; }
+.git-clone-modal input { min-width:0; height:34px; box-sizing:border-box; border:1px solid var(--border-color); border-radius:5px; padding:0 9px; background:var(--bg-input, #2d2d2d); color:var(--text-main, #fff); font:inherit; }
+.git-clone-modal input.git-clone-invalid { border-color:var(--error-color,#e66); }
+.git-clone-folder-picker { display:flex; gap:6px; }
+.git-clone-folder-picker input { flex:1; }
+.git-clone-folder-picker button { display:grid; place-items:center; width:30px; height:30px; border:1px solid var(--border-color); border-radius:5px; background:var(--bg-input, #2d2d2d); color:inherit; cursor:pointer; }
+.git-clone-error { margin:0; color:var(--error-color,#e66); font-size:12px; overflow-wrap:anywhere; }
+.git-clone-cancel,.git-clone-submit { border:1px solid var(--border-color); border-radius:5px; padding:7px 12px; background:var(--bg-input, #2d2d2d); color:inherit; cursor:pointer; }
+.git-clone-submit { border-color:var(--accent-color); background:var(--accent-color); color:var(--text-on-accent,#fff); }
+.git-clone-cancel:disabled,.git-clone-submit:disabled { opacity:.5; cursor:default; }

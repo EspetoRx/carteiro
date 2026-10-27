@@ -27,9 +27,25 @@ export const additionalDocumentationTranslations: Partial<
     "release-notes": page(
       "Notas de versão",
       "Referência",
-      "Resumo acumulado até a versão 1.3.0: arquivos web, destaque de variáveis, editores por tema e debug multiplataforma.",
-      ["versão", "atualizações", "release", "1.3.0", "web", "arquivos", "temas"],
+      "Resumo acumulado até a versão 1.4.0: exemplos e importação de snippets corrigidos, carregamento inicial, arquitetura modular e regressões automatizadas.",
+      ["versão", "atualizações", "release", "1.4.0", "web", "arquivos", "temas", "refatoração", "testes"],
       [
+        section("Versão 1.4.0 — 17 de outubro de 2026", [
+          "Alterações após o commit 59926ef até a preparação desta versão: 11 commits de exemplos, documentação, parser de snippets, abas, carregamento, refatoração e testes. Histórico das versões anteriores preservado.",
+        ], [
+          "Downloadables revisados com Workspaces autocontidos, URLs/queries GraphQL, endpoints/mensagens realtime e configurações de protocolos. HTTP usa valores concretos sem headers gerados obsoletos. Flow Runner inclui os dois Flows; abrir cópia resolve dependências, e download/abertura validam JSON e preservam scripts e bodies.",
+          "Parser de colagem ampliado para cURL, Fetch, Axios, Python requests, PHP cURL e Go, com variáveis, objetos de headers/body, JSON, formulários e métodos HTTP. Novo Workspace com 20 snippets e testes dos modelos de requisição interpretados.",
+          "Correções do dimensionamento/overflow da barra de abas e da apresentação defensiva de badges por protocolo. Apresentação, rolagem, arraste, renomeação, menus e progresso separados, preservando indicadores da Collection e proteção de abas auxiliares.",
+          "Carregamento desktop com progresso, status localizado, wordmarks por tema e transição para a aplicação. Inicialização coordena atalhos, listeners, resize e recuperação de sessões; a web não exige a tela nativa.",
+          "Sobre, Documentação e Notas da versão agrupados no menu Carteiro das plataformas desktop. Notas da versão usa Ctrl/Cmd+Shift+F4; atalhos de Sobre/Documentação/Notas também funcionam na web. Traduções de menus e carregamento complementadas.",
+          "App desacoplado em estado, ações, navegação, painéis e inicialização; cabeçalho e status bar divididos em controles especializados. Modais compatíveis reutilizam BaseModal com especificações no host central, preservando conteúdos e fluxos próprios.",
+          "Terminal, documentação, editor de Flows, painéis Git, requisição/resposta e configurações divididos em componentes/composables menores. Corrigidos erros de IDE em terminal, Git, MQTT, exportação e itens de Workspace, além de bindings e referências DOM extraídos.",
+          "CSS dos componentes e dos nomes duplicados extraído por área, preservando escopo e temas. TypeScript avulso saiu de components para composables, utils e types organizados por domínio; imports, lazy loading e mapa de fontes atualizados.",
+          "Dez módulos extensos divididos: geração/parser de código, agendamento/passos/transportes dos Flows, registro/persistência/autorização/autosave de sessões, importação/exportação de requests, navegação/sincronização das abas, persistência de Workspaces e operações Git de workspace/repositório/arquivos. APIs públicas e estado singleton preservados; nenhum módulo nas três pastas supera 310 linhas nesta entrega.",
+          "Artigos de Git/Explorer e guia de aparência com as 13 paletas, modo Automático e ilustrações. README ampliado com arquitetura e comandos de testes; exemplos de colagem documentados.",
+          "Executores de Sobre, Documentação e Downloadables em web/desktop, com macOS/WebDriver e regressão combinada com cenários sorteados. Testes Chromium cobrem abas, painéis, temas, atalhos, arquivos, Flows e Git com IO simulado. Validação da entrega: 123 testes, regressão web, TypeScript/build e diagnósticos IDE aprovados; 1.464 saídas de geração idênticas. Testes simulados não equivalem a validação nativa em todas as plataformas.",
+          "Versão 1.4.0 centralizada em package.json. Script sync:version existente sincroniza Cargo e indicadores atuais do README; Tauri referencia package.json, Vite injeta a versão da interface e o workflow do README executa a sincronização. TypeScript incluído nas ferramentas de desenvolvimento e script de versão coberto por testes. Notas em português/inglês atualizadas; sem commit, tag, deploy ou release GitHub implícitos. Limites da web/CORS e integrações exclusivas do desktop preservados.",
+        ]),
         section("Versão 1.3.0 — 14 de outubro de 2026", [
           "Commits e alterações locais após 99add34. As integrações desktop foram preservadas; operações web permanecem locais ao navegador e a hospedagem continua servindo apenas arquivos estáticos.",
         ], [
@@ -105,7 +121,7 @@ export const additionalDocumentationTranslations: Partial<
           "Navegação com setas laterais para rolagem de abas de terminal em larguras menores e botão de fechar alinhado à direita.",
           "Suporte a scripts de pós-resposta nos Flows, envio automático dos logs para o Console e correção na execução de pre-delay e repetições.",
           "Aprimoramento de temas: abas ativas com destaque colorido da cor do tema em temas claros e escuros; indicadores de arquivos/flows ativos adaptados ao tema; e menus do cabeçalho e da barra de status alinhados à paleta ativa.",
-          "Ajuste nos controles do macOS: o botão verde nativo agora ativa tela cheia e o menu Visualizar maximiza a janela na área disponível sem entrar em tela cheia.",
+          "Ajuste nos controles do macOS: o menu Visualizar e o botão verde nativo agora ativam o mesmo modo de tela cheia.",
           "Novos exemplos .creq e inclusão de 3 tópicos dedicados a scripts na documentação integrada.",
           "Versão da aplicação atualizada para 1.0.8 nos metadados, na janela Sobre, no README e no User-Agent HTTP.",
         ]),
@@ -283,6 +299,12 @@ export const additionalDocumentationTranslations: Partial<
       "Keep base URLs and values per environment without duplicating requests.",
       ["environment", "variables", "baseUrl", "placeholder", "pre-request"],
       [
+        section("Environment menu and selection", [
+          "Use the header menu or shortcuts to create, add variables, navigate, import, export and delete. macOS and Windows also provide native menus. Escape or an outside click closes the menu.",
+          "No Environment is a persisted empty selection. Next selects the first environment from this state; Previous does nothing. Navigation stops at list boundaries without wrapping.",
+          "Environment names are unique ignoring case and surrounding whitespace. Add Variable preselects the active target and rejects an existing trimmed, case-sensitive key in that environment with a red error and disabled confirmation; it never silently overwrites the value.",
+          "Import asks for a unique new name on conflict. Cancelling or closing imports nothing. Exporting a chosen environment preserves selection. Deleting the active one selects No Environment; deleting another preserves selection, after an irreversible-action confirmation.",
+        ]),
         section(
           "Create an environment",
           [],
@@ -319,6 +341,12 @@ export const additionalDocumentationTranslations: Partial<
       "Organize saved requests, folders, environments, and flows by project.",
       ["workspace", "collection", "folder", ".cwsk", "autosave"],
       [
+        section("Workspace menu and selection", [
+          "Use the header Workspace menu to create, import, navigate, export or delete. Desktop also supports cloning from Git; macOS and Windows provide the native menu.",
+          "Names must be unique, ignoring case and surrounding whitespace. Git clone validates the parent directory, platform-specific folder name and nonempty destinations before allowing creation.",
+          "No Workspace is a persisted empty selection. Next selects the first workspace from this state; next/previous never wrap. Deleting the active workspace selects No Workspace, while deleting another preserves selection. The last workspace cannot be deleted.",
+          "Export workspace... includes the chosen workspace's own environments without changing selection. Escape or outside click closes the menu; full names remain available at narrow widths.",
+        ]),
         section(
           "Workspace structure",
           [

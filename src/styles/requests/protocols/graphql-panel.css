@@ -1,0 +1,68 @@
+@import "./protocol-panel.css";
+
+.composer-tabs {
+  display: flex;
+  background: var(--bg-card, #252526);
+  border-bottom: 1px solid var(--border-color, #3c3c3c);
+  padding: 0 4px;
+}
+
+.composer-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #888);
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.composer-tab-btn.active {
+  color: var(--accent-color, #3b82f6);
+  border-bottom-color: var(--accent-color, #3b82f6);
+}
+
+.response-content {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.response-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #333;
+  color: #fff;
+}
+.status-pill.success { background: #2ecc71; color: #111; }
+.status-pill.error { background: #e74c3c; color: #fff; }
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted, #aaa);
+}
+
+.error-box {
+  padding: 16px;
+  margin: 12px;
+  background: rgba(231, 76, 60, 0.1);
+  border: 1px solid #e74c3c;
+  border-radius: 4px;
+  color: #e74c3c;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}

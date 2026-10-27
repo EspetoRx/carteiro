@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="660" viewBox="0 0 1120 660" role="img" aria-labelledby="title desc">
+  <title id="title">Carteiro — Light Mode default</title>
+  <desc id="desc">Janela do Carteiro com o tema Light Mode default aplicado a cabeçalho, abas, sidebar, painéis e barra de status.</desc>
+  <defs>
+    <clipPath id="win"><rect width="1120" height="660" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect width="1120" height="660" fill="#f4f6f8"/>
+    <!-- header -->
+    <rect width="1120" height="46" fill="#ffffff"/>
+    <line x1="0" y1="46" x2="1120" y2="46" stroke="#d5dbe1"/>
+    <circle cx="26" cy="23" r="11" fill="#0e639c"/>
+    <text x="26" y="27" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">C</text>
+    <text x="46" y="28" font-size="13.5" font-weight="700" fill="#17212b">Carteiro</text>
+    <text x="136" y="28" font-size="12.5" fill="#5f6b76">Requisições</text>
+    <text x="224" y="28" font-size="12.5" fill="#5f6b76">Workspaces</text>
+    <text x="312" y="28" font-size="12.5" fill="#5f6b76">Ambientes</text>
+    <text x="392" y="28" font-size="12.5" fill="#5f6b76">Flows</text>
+    <text x="444" y="28" font-size="12.5" fill="#5f6b76">Histórico</text>
+    <rect x="508" y="8" width="84" height="30" rx="6" fill="#e9eef2"/>
+    <text x="522" y="28" font-size="12.5" font-weight="600" fill="#17212b">Visualizar</text>
+    <rect x="920" y="10" width="120" height="26" rx="6" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="934" y="27" font-size="12" fill="#5f6b76">Produção ⌄</text>
+    <circle cx="1064" cy="23" r="4.5" fill="#5f6b76" opacity="0.55"/>
+    <circle cx="1084" cy="23" r="4.5" fill="#5f6b76" opacity="0.55"/>
+    <circle cx="1104" cy="23" r="4.5" fill="#5f6b76" opacity="0.55"/>
+    <!-- tab bar -->
+    <rect y="46" width="1120" height="36" fill="#f4f6f8"/>
+    <line x1="0" y1="82" x2="1120" y2="82" stroke="#d5dbe1"/>
+    <rect x="8" y="52" width="168" height="30" rx="6" fill="#ffffff" stroke="#d5dbe1"/>
+    <circle cx="22" cy="67" r="3.5" fill="#0e639c"/>
+    <text x="34" y="71" font-size="12" fill="#17212b">Listar usuários</text>
+    <text x="158" y="71" font-size="12" fill="#5f6b76">×</text>
+    <rect x="184" y="52" width="132" height="30" rx="6" fill="#f4f6f8"/>
+    <text x="196" y="71" font-size="12" fill="#5f6b76">Criar pedido ×</text>
+    <!-- icon rail -->
+    <rect y="82" width="56" height="554" fill="#ffffff"/>
+    <line x1="56" y1="82" x2="56" y2="636" stroke="#d5dbe1"/>
+    <rect x="18" y="98" width="20" height="20" rx="5" fill="#0e639c"/>
+    <rect x="18" y="134" width="20" height="20" rx="5" fill="#5f6b76" opacity="0.3"/>
+    <rect x="18" y="170" width="20" height="20" rx="5" fill="#5f6b76" opacity="0.3"/>
+    <rect x="18" y="206" width="20" height="20" rx="5" fill="#5f6b76" opacity="0.3"/>
+    <rect x="18" y="242" width="20" height="20" rx="5" fill="#5f6b76" opacity="0.3"/>
+    <!-- side panel -->
+    <rect x="56" y="82" width="236" height="554" fill="#f4f6f8"/>
+    <line x1="292" y1="82" x2="292" y2="636" stroke="#d5dbe1"/>
+    <text x="76" y="116" font-size="10" font-weight="700" letter-spacing="1.4" fill="#5f6b76">WORKSPACES</text>
+    <text x="76" y="146" font-size="12.5" fill="#17212b">▾ Loja Virtual</text>
+    <text x="90" y="174" font-size="12.5" fill="#5f6b76">▾ Projetos</text>
+    <rect x="70" y="188" width="208" height="26" rx="5" fill="#e9eef2"/>
+    <rect x="70" y="188" width="3" height="26" fill="#0e639c"/>
+    <text x="104" y="205" font-size="12.5" fill="#17212b">Listar usuários</text>
+    <text x="104" y="233" font-size="12.5" fill="#5f6b76">Criar pedido</text>
+    <line x1="76" y1="258" x2="272" y2="258" stroke="#d5dbe1"/>
+    <text x="76" y="288" font-size="10" font-weight="700" letter-spacing="1.4" fill="#5f6b76">AMBIENTES</text>
+    <circle cx="82" cy="310" r="4" fill="#0e639c"/>
+    <text x="94" y="314" font-size="12.5" fill="#17212b">Produção</text>
+    <circle cx="82" cy="338" r="4" fill="#5f6b76" opacity="0.5"/>
+    <text x="94" y="342" font-size="12.5" fill="#5f6b76">Homologação</text>
+    <!-- request bar -->
+    <rect x="292" y="82" width="828" height="52" fill="#ffffff"/>
+    <line x1="292" y1="134" x2="1120" y2="134" stroke="#d5dbe1"/>
+    <rect x="308" y="95" width="62" height="27" rx="6" fill="#0e639c" opacity="0.18"/>
+    <text x="339" y="113" font-size="12.5" font-weight="700" fill="#0e639c" text-anchor="middle">GET</text>
+    <rect x="382" y="95" width="520" height="27" rx="6" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="394" y="113" font-size="12" fill="#5f6b76">https://api.exemplo.com/v1/usuarios?page=2</text>
+    <rect x="916" y="95" width="84" height="27" rx="6" fill="#0e639c"/>
+    <text x="958" y="113" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">Enviar</text>
+    <circle cx="1032" cy="108" r="4" fill="#5f6b76" opacity="0.55"/>
+    <circle cx="1050" cy="108" r="4" fill="#5f6b76" opacity="0.55"/>
+    <!-- request panel tabs -->
+    <rect x="292" y="134" width="828" height="34" fill="#f4f6f8"/>
+    <line x1="292" y1="168" x2="1120" y2="168" stroke="#d5dbe1"/>
+    <text x="308" y="156" font-size="12" fill="#5f6b76">Params</text>
+    <text x="366" y="156" font-size="12" font-weight="600" fill="#17212b">Headers</text>
+    <rect x="364" y="165" width="52" height="2.5" fill="#0e639c"/>
+    <text x="434" y="156" font-size="12" fill="#5f6b76">Body</text>
+    <text x="484" y="156" font-size="12" fill="#5f6b76">Auth</text>
+    <text x="530" y="156" font-size="12" fill="#5f6b76">Script</text>
+    <text x="588" y="156" font-size="12" fill="#5f6b76">Tests</text>
+    <!-- header rows -->
+    <rect x="308" y="182" width="14" height="14" rx="3" fill="#0e639c" opacity="0.8"/>
+    <rect x="332" y="178" width="222" height="26" rx="5" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="344" y="195" font-size="12" fill="#17212b">Authorization</text>
+    <rect x="564" y="178" width="404" height="26" rx="5" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="576" y="195" font-size="12" fill="#5f6b76">Bearer </text>
+    <text x="622" y="195" font-size="12" fill="#0e639c">{{token}}</text>
+    <rect x="308" y="220" width="14" height="14" rx="3" fill="#0e639c" opacity="0.8"/>
+    <rect x="332" y="216" width="222" height="26" rx="5" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="344" y="233" font-size="12" fill="#17212b">Accept</text>
+    <rect x="564" y="216" width="404" height="26" rx="5" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="576" y="233" font-size="12" fill="#17212b">application/json</text>
+    <text x="332" y="266" font-size="12" fill="#0e639c">+ Adicionar header</text>
+    <text x="332" y="300" font-size="11" fill="#5f6b76">Variáveis resolvidas pelo ambiente: Produção</text>
+    <!-- response panel -->
+    <rect x="292" y="328" width="828" height="308" fill="#ffffff"/>
+    <line x1="292" y1="328" x2="1120" y2="328" stroke="#d5dbe1"/>
+    <text x="308" y="352" font-size="12" font-weight="600" fill="#17212b">Body</text>
+    <rect x="306" y="361" width="36" height="2.5" fill="#0e639c"/>
+    <text x="360" y="352" font-size="12" fill="#5f6b76">Tests</text>
+    <text x="408" y="352" font-size="12" fill="#5f6b76">Script Output</text>
+    <line x1="292" y1="368" x2="1120" y2="368" stroke="#d5dbe1"/>
+    <text x="308" y="394" font-size="13" font-weight="700" fill="#0a7d4f">200 OK</text>
+    <text x="376" y="394" font-size="12" fill="#5f6b76">142 ms · 1,4 KB · JSON</text>
+    <line x1="292" y1="410" x2="1120" y2="410" stroke="#d5dbe1"/>
+    <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5">
+      <text x="308" y="438" fill="#5f6b76">{</text>
+      <text x="308" y="462" fill="#0e639c">  "page": <tspan fill="#0a7d4f">2</tspan>,</text>
+      <text x="308" y="486" fill="#0e639c">  "total": <tspan fill="#0a7d4f">48</tspan>,</text>
+      <text x="308" y="510" fill="#0e639c">  "users": [</text>
+      <text x="308" y="534" fill="#5f6b76">    { "id": <tspan fill="#0a7d4f">1042</tspan>, "name": <tspan fill="#0a7d4f">"Ana Souza"</tspan> },</text>
+      <text x="308" y="558" fill="#5f6b76">    { "id": <tspan fill="#0a7d4f">1043</tspan>, "name": <tspan fill="#0a7d4f">"Bruno Lima"</tspan> }</text>
+      <text x="308" y="582" fill="#0e639c">  ]</text>
+      <text x="308" y="606" fill="#5f6b76">}</text>
+    </g>
+    <!-- status bar -->
+    <rect y="636" width="1120" height="24" fill="#ffffff"/>
+    <line x1="0" y1="636" x2="1120" y2="636" stroke="#d5dbe1"/>
+    <text x="14" y="652" font-size="11" fill="#5f6b76">Workspace: Loja Virtual · Ambiente: Produção · 3 abas</text>
+    <text x="1106" y="652" font-size="11" fill="#5f6b76" text-anchor="end">Tema: Light Mode default</text>
+
+
+  </g>
+  <rect x="0.5" y="0.5" width="1119" height="659" rx="14" fill="none" stroke="#d5dbe1"/>
+</svg>

@@ -1,0 +1,178 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import type { FlowStepResult } from "../../../types/flows/flow";
+import type { SavedRequest } from "../../../types/workspaces/workspace";
+import type { HttpResponsePayload } from "../../../types/requests/http";
+import { PhArrowDown } from "@phosphor-icons/vue";
+import {
+  downloadResponseFile, isBinaryResponse, responseBytes, responseFileName, responseMimeType,
+} from "../../../utils/requests/responseFiles";
+
+const props = defineProps<{
+  result: FlowStepResult & { repeatIndex: number };
+  request?: SavedRequest;
+}>();
+const responseName = computed(() => props.request?.name || `flow-response-${props.result.repeatIndex || 1}`);
+
+function flowResponsePreviewUrl(response: HttpResponsePayload) {
+  if (!response.body_base64) return "";
+  return `data:${responseMimeType(response) || "application/octet-stream"};base64,${response.body_base64}`;
+}
+
+function flowResponseSize(response: HttpResponsePayload) {
+  const size = response.body_size ?? responseBytes(response).byteLength;
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / 1024 / 1024).toFixed(2)} MB`;
+}
+
+async function downloadFlowResponse(
+  response: HttpResponsePayload,
+  name: string,
+) {
+  try {
+    await downloadResponseFile(response, name);
+  } catch (error) {
+    console.error("Unable to download flow response:", error);
+    alert("Could not download the flow response file.");
+  }
+}
+</script>
+
+<template>
+  <div
+    class="flow-step-output-card"
+    :class="{
+      'success-highlight':
+        result.response &&
+        result.response.status >= 200 &&
+        result.response.status < 300 &&
+        !result.error,
+      'error-highlight':
+        result.error ||
+        (result.response && result.response.status >= 400),
+    }"
+  >
+    <div class="output-card-header">
+      <span class="output-step-name">
+        <span
+          v-if="request"
+          class="flow-method-badge"
+          :class="
+            (request?.method || 'GET').toLowerCase()
+          "
+        >
+          {{ request?.method || "GET" }}
+        </span>
+        {{ request?.name || `Step ${result.stepId}` }}
+        Step ID: {{ result.stepId }}
+        <span v-if="result.repeatIndex" class="repeat-tag"
+          >#repeat {{ result.repeatIndex }}</span
+        >
+      </span>
+      <span v-if="result.error" class="status-badge error">
+        Error
+      </span>
+      <span v-else-if="result.response" class="status-badge success">
+        {{ result.response.status }} {{ result.response.status_text }}
+      </span>
+    </div>
+    <div v-if="result.error" class="flow-output-error">
+      {{ result.error }}
+    </div>
+    <div v-if="result.response">
+      <div class="output-meta-info">
+        Duration:
+        {{ result.durationMs.toFixed(0) }}
+        ms
+      </div>
+      <div class="flow-response-file-toolbar">
+        <span>
+          {{ responseMimeType(result.response) || "text/plain" }}
+          · {{ flowResponseSize(result.response) }}
+        </span>
+        <button
+          type="button"
+          @click="
+            downloadFlowResponse(
+              result.response,
+              responseName,
+            )
+          "
+        >
+          <PhArrowDown :size="14" weight="regular" />
+          Download response
+        </button>
+      </div>
+      <div
+        v-if="isBinaryResponse(result.response)"
+        class="flow-binary-preview"
+      >
+        <img
+          v-if="responseMimeType(result.response).startsWith('image/')"
+          :src="flowResponsePreviewUrl(result.response)"
+          :alt="
+            responseFileName(result.response, responseName)
+          "
+        />
+        <iframe
+          v-else-if="
+            responseMimeType(result.response) === 'application/pdf'
+          "
+          :src="flowResponsePreviewUrl(result.response)"
+          :title="
+            responseFileName(result.response, responseName)
+          "
+        />
+        <div v-else class="flow-binary-file-label">
+          {{
+            responseFileName(result.response, responseName)
+          }}
+          · binary response
+        </div>
+      </div>
+      <div v-if="result.testResult" class="output-tests">
+        Tests passed:
+        {{
+          result.testResult.assertions?.filter(a => a.passed)
+            .length || 0
+        }}
+      </div>
+      <div
+        v-if="result.postRequestResult"
+        class="output-post-request"
+      >
+        <strong>Post-response script</strong>
+        <span>
+          {{ result.postRequestResult.durationMs.toFixed(1) }} ms
+        </span>
+        <div
+          v-if="result.postRequestResult.error"
+          class="output-post-request-error"
+        >
+          {{ result.postRequestResult.error }}
+        </div>
+        <div
+          v-for="(assertion, index) in result.postRequestResult.assertions"
+          :key="`${index}-${assertion.name}`"
+          class="output-post-request-assertion"
+          :class="{ failed: !assertion.passed }"
+        >
+          {{ assertion.passed ? "PASS" : "FAIL" }}:
+          {{ assertion.name }}
+          <span v-if="assertion.message">
+            — {{ assertion.message }}
+          </span>
+        </div>
+        <pre v-if="result.postRequestResult.logs.length">{{
+          result.postRequestResult.logs.join("\n")
+        }}</pre>
+      </div>
+      <pre
+        v-if="!isBinaryResponse(result.response)"
+        class="response-body-pre"
+        >{{ result.response.body }}</pre
+      >
+    </div>
+  </div>
+</template>
