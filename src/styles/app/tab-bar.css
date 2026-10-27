@@ -1,0 +1,523 @@
+.tabs-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: #181818;
+  border-bottom: 1px solid var(--border-color);
+  overflow-y: hidden;
+}
+
+body.tabs-dragging,
+body.tabs-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.tabs-shell--dragging,
+.tabs-shell--dragging * {
+  cursor: grabbing !important;
+}
+
+.tabs-shell .tabs-bar {
+  display: flex;
+  align-items: center;
+  background-color: #181818;
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+}
+
+.tabs-shell .tabs-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.tabs-shell .tabs-progress__bar {
+  height: 100%;
+  width: 0;
+  transition:
+    width 0.18s ease,
+    background-color 0.2s ease;
+  background: var(--accent-color);
+}
+
+.tabs-shell .tabs-progress.loading .tabs-progress__bar {
+  background: var(--accent-color);
+}
+
+.tabs-shell .tabs-progress.success .tabs-progress__bar {
+  background: #2ecc71;
+}
+
+.tabs-shell .tabs-progress.error .tabs-progress__bar {
+  background: #e74c3c;
+}
+
+.tabs-shell .tabs-scroll-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.tabs-shell .tabs-scroll-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tabs-shell .context-menu-shortcut {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--text-muted);
+  font-size: 10px;
+  white-space: nowrap;
+  border-color: var(--accent-color);
+}
+
+.tabs-shell .tabs-scroll-btn--left {
+  margin-left: 8px;
+  margin-right: 4px;
+}
+
+.tabs-shell .tabs-scroll-btn--right {
+  margin-left: 4px;
+  margin-right: 8px;
+}
+
+.tabs-shell .tabs-scroll-area {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.tabs-shell .tabs-scroll-area::-webkit-scrollbar {
+  height: 0;
+  width: 0;
+  display: none;
+}
+
+.tabs-shell .tabs-list {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 4px;
+  padding-right: 4px;
+  height: 100%;
+}
+
+.tabs-shell .tabs-scroll-area > .tabs-list {
+  flex: 0 0 max-content;
+  min-width: max-content;
+  overflow-x: visible;
+  overflow-y: hidden;
+}
+
+.tabs-shell .tab-item,
+body.tabs-dragging > .tab-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background-color: #2d2d2d;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  border: 1px solid transparent;
+  border-bottom: none;
+
+  flex-shrink: 0;
+  min-width: 80px;
+  max-width: 240px;
+  height: 100%;
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  user-select: none;
+}
+
+.tabs-shell .tab-item:hover,
+body.tabs-dragging > .tab-item:hover {
+  background-color: #383838;
+  color: var(--text-main);
+}
+
+.tabs-shell .tab-item--ghost,
+body.tabs-dragging > .tab-item--ghost {
+  opacity: 0.35;
+  background-color: var(--accent-color);
+}
+
+.tabs-shell .tab-item--chosen,
+body.tabs-dragging > .tab-item--chosen {
+  color: var(--text-main);
+}
+
+.tabs-shell .tab-item--dragging,
+body.tabs-dragging > .tab-item--dragging {
+  cursor: grabbing;
+}
+
+.tabs-shell .tab-item.active,
+body.tabs-dragging > .tab-item.active {
+  background-color: color-mix(in srgb, var(--accent-color) 28%, var(--bg-dark));
+  color: var(--text-main);
+  border-color: var(--border-color);
+  border-top: 3px solid var(--accent-color);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--accent-color) 70%, transparent);
+  font-weight: 600;
+}
+
+html[data-theme-name] .tabs-shell .tabs-scroll-area .tab-item.active {
+  background-color: color-mix(
+    in srgb,
+    var(--accent-color) 28%,
+    var(--bg-input)
+  );
+  color: var(--text-main);
+  border-color: var(--border-color);
+  border-top: 3px solid var(--accent-color) !important;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--accent-color) 70%, transparent);
+}
+
+html[data-theme="light"] .tabs-shell .tabs-scroll-area .tab-item.active {
+  background-color: color-mix(
+    in srgb,
+    var(--accent-color) 20%,
+    var(--bg-card)
+  ) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+  border-top: 3px solid var(--accent-color) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 60%, transparent),
+    0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  font-weight: 600;
+}
+
+.tabs-shell .tab-title,
+body.tabs-dragging > .tab-item .tab-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.tabs-shell .tab-title-input,
+body.tabs-dragging > .tab-item .tab-title-input {
+  flex: 1;
+  min-width: 0;
+  background: #1e1e1e;
+  border: 1px solid var(--accent-color);
+  color: var(--text-main);
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  outline: none;
+}
+html[data-theme="light"] .tabs-shell .tab-title-input,
+html[data-theme="light"] body.tabs-dragging > .tab-item .tab-title-input {
+  background: #e9eef2 !important;
+}
+
+.tabs-shell .tab-method-badge,
+body.tabs-dragging > .tab-item .tab-method-badge {
+  font-size: 10px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.tabs-shell .tab-method-badge.get,
+body.tabs-dragging > .tab-item .tab-method-badge.get {
+  color: #61afef;
+}
+.tabs-shell .tab-method-badge.post,
+body.tabs-dragging > .tab-item .tab-method-badge.post {
+  color: #98c379;
+}
+.tabs-shell .tab-method-badge.put,
+body.tabs-dragging > .tab-item .tab-method-badge.put {
+  color: #e5c07b;
+}
+.tabs-shell .tab-method-badge.delete,
+body.tabs-dragging > .tab-item .tab-method-badge.delete {
+  color: #e06c75;
+}
+.tabs-shell .tab-method-badge.patch,
+body.tabs-dragging > .tab-item .tab-method-badge.patch {
+  color: #d19a66;
+}
+.tabs-shell .tab-method-badge.ws,
+.tabs-shell .tab-method-badge.websocket,
+body.tabs-dragging > .tab-item .tab-method-badge.ws,
+body.tabs-dragging > .tab-item .tab-method-badge.websocket {
+  color: #98c379;
+}
+.tabs-shell .tab-method-badge.sio,
+.tabs-shell .tab-method-badge.socketio,
+body.tabs-dragging > .tab-item .tab-method-badge.sio,
+body.tabs-dragging > .tab-item .tab-method-badge.socketio {
+  color: #00d2d3;
+}
+.tabs-shell .tab-method-badge.gql,
+.tabs-shell .tab-method-badge.graphql,
+body.tabs-dragging > .tab-item .tab-method-badge.gql,
+body.tabs-dragging > .tab-item .tab-method-badge.graphql {
+  color: #e06c75;
+}
+.tabs-shell .tab-method-badge.grpc,
+body.tabs-dragging > .tab-item .tab-method-badge.grpc {
+  color: #56b6c2;
+}
+.tabs-shell .tab-method-badge.mqtt,
+body.tabs-dragging > .tab-item .tab-method-badge.mqtt {
+  color: #c678dd;
+}
+.tabs-shell .tab-method-badge.sse,
+.tabs-shell .tab-method-badge.eventstream,
+body.tabs-dragging > .tab-item .tab-method-badge.sse,
+body.tabs-dragging > .tab-item .tab-method-badge.eventstream {
+  color: #e5c07b;
+}
+
+.tabs-shell .tab-close-btn,
+body.tabs-dragging > .tab-item .tab-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.tabs-shell .tab-close-btn:hover,
+body.tabs-dragging > .tab-item .tab-close-btn:hover {
+  background: transparent;
+  color: #e06c75;
+}
+
+.tabs-shell .tab-close-btn:focus-visible,
+body.tabs-dragging > .tab-item .tab-close-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
+.tabs-shell .tab-context-menu {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  background: #1f1f1f;
+  border: 1px solid #3d3d3d;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  padding: 8px;
+}
+
+.tabs-shell .context-menu-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tabs-shell .context-menu-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.tabs-shell .context-menu-submenu--nested {
+  margin-top: 2px;
+  margin-bottom: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.tabs-shell .context-menu-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.tabs-shell .context-menu-item {
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tabs-shell .context-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.tabs-shell .submenu-item {
+  padding-left: 8px;
+  font-size: 11px;
+}
+
+.tabs-shell .submenu-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.tabs-shell .context-menu-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.tabs-shell .add-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-left: 4px;
+  position: relative;
+  right: 6px;
+}
+
+.tabs-shell .add-tab-btn:hover {
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.tabs-shell .tabs-right-actions {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background-color: #181818;
+  flex-shrink: 0;
+  z-index: 5;
+  box-shadow: -6px 0 10px rgba(0, 0, 0, 0.4);
+  height: 100%;
+}
+
+.tabs-shell .code-export-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tabs-shell .code-export-btn:hover {
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.tabs-shell .code-export-btn.active {
+  color: #61afef;
+  background-color: rgba(14, 99, 156, 0.2);
+  border-color: var(--accent-color);
+}
+
+.tabs-shell .collection-indicator,
+body.tabs-dragging > .tab-item .collection-indicator {
+  width: 6px;
+  height: 6px;
+  background-color: #61afef; /* Cor da bolinha (pode ajustar para combinar com o tema) */
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 4px rgba(97, 175, 239, 0.6);
+}
+
+.tabs-shell .tab-method-badge.flow,
+body.tabs-dragging > .tab-item .tab-method-badge.flow {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tabs-shell .tab-method-badge.environment,
+body.tabs-dragging > .tab-item .tab-method-badge.environment {
+  color: #c792ea;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+html[data-theme="light"] .tabs-shell .tab-method-badge.environment,
+html[data-theme="light"] body.tabs-dragging > .tab-item .tab-method-badge.environment {
+  color: #7e22ce;
+}
+
+.tabs-shell .tab-method-badge.settings,
+body.tabs-dragging > .tab-item .tab-method-badge.settings {
+  color: #56b6c2;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+html[data-theme="light"] .tabs-shell .tab-method-badge.settings,
+html[data-theme="light"] body.tabs-dragging > .tab-item .tab-method-badge.settings {
+  color: #0e7490;
+}

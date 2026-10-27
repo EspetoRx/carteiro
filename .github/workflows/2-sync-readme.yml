@@ -15,6 +15,9 @@ jobs:
       - name: Checkout private repository
         uses: actions/checkout@v4
 
+      - name: Synchronize current version indicators
+        run: node scripts/sync-version.mjs
+
       - name: Push README and logo to public repository
         id: sync
         env:

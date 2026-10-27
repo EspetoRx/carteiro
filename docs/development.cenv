@@ -1,0 +1,17 @@
+{
+  "name": "Development",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://jsonplaceholder.typicode.com",
+      "enabled": true,
+      "show": true
+    },
+    {
+      "key": "fixture_19b042c3",
+      "value": "value-19b042c3-42",
+      "enabled": true,
+      "show": true
+    }
+  ]
+}

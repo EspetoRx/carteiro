@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { AuthConfig } from "../../types/http";
+import type { AuthConfig } from "../../types/requests/http";
 import UrlInput from "../../components/common/UrlInput.vue";
 import { PhEye, PhEyeSlash } from "@phosphor-icons/vue";
 
@@ -389,6 +389,4 @@ function toggleShowPassword() {
   </div>
 </template>
 
-<style scoped>
-@import "./../../styles/components/auth-panel.css";
-</style>
+<style scoped src="../../styles/requests/auth-panel.css"></style>

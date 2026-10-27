@@ -1,0 +1,14 @@
+@import "./protocol-panel.css";
+
+.mqtt-client-id-input {
+  width: 280px;
+}
+
+.mqtt-clear-button {
+  color: var(--accent-color);
+  font-size: 11px;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  padding: 3px 8px;
+  border-radius: 3px;
+}

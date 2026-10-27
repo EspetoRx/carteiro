@@ -4,9 +4,29 @@ const page: DocumentationPage = {
   id: "release-notes",
   title: "Release notes",
   category: "Reference",
-  summary: "Accumulated release highlights through version 1.3.0: web files, variable highlighting, theme-aware editors and cross-platform debugging.",
-  keywords: ["release", "version", "updates", "changelog", "1.3.0", "web", "files", "themes"],
+  summary: "Accumulated release highlights through version 1.4.0: corrected examples and snippet imports, startup loading, modular architecture and automated regressions.",
+  keywords: ["release", "version", "updates", "changelog", "1.4.0", "web", "files", "themes", "refactoring", "tests"],
   sections: [
+    {
+      title: "Version 1.4.0 — October 17, 2026",
+      paragraphs: [
+        "Changes after commit 59926ef through this release preparation: 11 commits covering examples, documentation, snippet parsing, tabs, startup loading, refactoring and tests. Previous release history is preserved.",
+      ],
+      bullets: [
+        "Revised Downloadables with self-contained Workspaces, configured GraphQL queries/URLs, realtime endpoints/messages and protocol settings. HTTP examples use concrete values without obsolete generated headers. Flow Runner includes both Flows; opening a Flow copy resolves dependencies, and downloads/opening validate JSON and preserve scripts and bodies.",
+        "Expanded pasted-request parsing for cURL, Fetch, Axios, Python requests, PHP cURL and Go, including variables, header/body objects, JSON, forms and HTTP methods. Added a Workspace with 20 snippets and assertions for the parsed request models.",
+        "Fixed tab bar sizing/overflow and defensive protocol badge rendering. Split presentation, scrolling, dragging, renaming, menus and progress while preserving Collection indicators and auxiliary-tab protections.",
+        "Added desktop startup loading with progress, localized status, theme-specific wordmarks and transition to the application. Startup coordinates shortcuts, listeners, resizing and session recovery; web does not require the native loading screen.",
+        "Grouped About, Documentation and Release Notes in the Carteiro native menu across desktop platforms. Release Notes uses Ctrl/Cmd+Shift+F4; corresponding About/Documentation/Release Notes shortcuts also work on web. Added localized labels and loading text.",
+        "Decoupled App state, actions, navigation, panels and startup; split header and status bar into specialized controls. Compatible dialogs reuse BaseModal with centralized host specifications while retaining their specialized content and workflows.",
+        "Split terminal, documentation, Flow editor, Git panels, request/response and settings into focused components/composables. Fixed IDE errors in terminal, Git, MQTT, export and Workspace items, along with extracted bindings and DOM references.",
+        "Extracted component CSS and duplicate-name styling into area-specific styles while preserving scope and themes. Moved standalone TypeScript out of components into domain-organized composables, utilities and types; updated imports, lazy loading and the source tree.",
+        "Split ten large modules: code generation/parsing, Flow scheduling/steps/transports, file session registry/persistence/authorization/autosave, request file import/export, app tab navigation/collection synchronization, Workspace persistence and Git workspace/repository/file operations. Public APIs and singleton state remain intact; none of the three TypeScript folders contains a module above 310 lines in this release.",
+        "Added Git/Explorer articles and an appearance guide covering 13 palettes and Automatic mode with illustrations. Expanded README architecture and test instructions and documented pasted-request examples.",
+        "Added web/desktop About, Documentation and Downloadables runners with macOS/WebDriver support and combined, randomized regression scenarios. Chromium tests cover tabs, panels, themes, shortcuts, files, Flows and Git with simulated IO. Release validation passed 123 tests, web regression, TypeScript/build and IDE diagnostics; 1,464 code-generation outputs remain byte-for-byte identical. Simulated integration tests do not imply native validation on every platform.",
+        "Centralized version 1.4.0 in package.json. The existing sync:version script synchronizes Cargo and current README indicators; Tauri references package.json, Vite injects the UI version, and the README publishing workflow runs synchronization. Added TypeScript development tooling and version-script tests. English/Portuguese release notes are updated; no commit, tag, deployment or GitHub release is implied. Existing web/CORS and desktop-only integration limits remain.",
+      ],
+    },
     {
       title: "Version 1.3.0 — October 14, 2026",
       paragraphs: [
@@ -106,7 +126,7 @@ const page: DocumentationPage = {
         "Enhanced terminal tab navigation with scroll arrows for compact widths, with close action aligned to the right.",
         "Added Post-response script support and log routing for Flow executions, and fixed pre-delay and repeat execution behavior.",
         "Theming refinements: active tabs in the TabBar now feature theme accent highlights in both light and dark themes; sidebar active indicators adapt to the selected theme; and all App Header and Status Bar dropdown/dropup menus strictly follow the theme palette.",
-        "macOS window controls update: native green maximize button now toggles native Full Screen, while the View menu option maximizes the window within the visible work area.",
+        "The macOS View menu full-screen toggle now enters native Full Screen, matching the green window control.",
         "Added public testing workspace with examples for WebSocket, Socket.IO, GraphQL, gRPC, MQTT, and SSE (.cwsk).",
         "Added .creq sample files and new documentation topics detailing script phases, execution, and assertions.",
         "Updated application version metadata, About modal, README, and HTTP User-Agent to 1.0.8.",

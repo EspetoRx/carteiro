@@ -1,0 +1,144 @@
+/* src/styles/workspaces/workspaces-modals.css */
+.delete-confirm-box {
+  background-color: var(--bg-card, #252526);
+  border-bottom: 1px solid var(--border-color, #e06c75);
+}
+.conflict-msg {
+  font-size: 11px;
+  color: #e06c75;
+  margin-bottom: 2px;
+}
+.delete-msg {
+  font-weight: 500;
+  word-break: break-all;
+}
+.btn-delete-confirm {
+  background-color: #e06c75;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.create-actions,
+.inline-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.create-actions .btn-delete-confirm,
+.create-actions .btn-cancel,
+.inline-create-actions .btn-confirm,
+.inline-create-actions .btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-delete-confirm:hover {
+  background-color: #d15762;
+}
+.workspaces-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--bg-card, #252526);
+  color: var(--text-main, #ccc);
+}
+.workspace-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-color, #3c3c3c);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted, #aaa);
+}
+.action-buttons {
+  display: flex;
+  gap: 4px;
+}
+.action-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #aaa);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.action-btn:hover {
+  background-color: var(--bg-hover, rgba(255, 255, 255, 0.05));
+  color: var(--text-main, #fff);
+}
+.inline-create-box {
+  padding: 8px 10px;
+  background-color: var(--bg-input, #2d2d2d);
+  border-bottom: 1px solid var(--border-color, #3c3c3c);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.inline-create-row {
+  display: flex;
+  gap: 4px;
+}
+.method-select,
+.protocol-select {
+  background-color: var(--bg-input, #3c3c3c);
+  color: var(--text-main, #fff);
+  border: 1px solid var(--border-color, #555);
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-size: 11px;
+}
+.protocol-select.websocket {
+  color: #98c379;
+}
+.protocol-select.socketio {
+  color: #00d2d3;
+}
+.protocol-select.graphql {
+  color: #e06c75;
+}
+.protocol-select.grpc {
+  color: #56b6c2;
+}
+.protocol-select.mqtt {
+  color: #c678dd;
+}
+.protocol-select.eventstream {
+  color: #e5c07b;
+}
+.name-input {
+  flex: 1;
+  background-color: var(--bg-dark, #1e1e1e);
+  color: var(--text-main, #fff);
+  border: 1px solid var(--border-color, #555);
+  border-radius: 3px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.inline-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.btn-confirm,
+.btn-cancel {
+  background-color: var(--bg-input, #3c3c3c);
+  color: var(--text-main, #fff);
+  border: 1px solid var(--border-color, transparent);
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.btn-confirm:hover {
+  background-color: var(--accent-color);
+  color: var(--text-on-accent);
+}
+.btn-cancel:hover {
+  background-color: var(--bg-hover, #555);
+}

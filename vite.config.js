@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
+import { syncVersion } from "./scripts/sync-version.mjs";
 
 const host = process.env.TAURI_DEV_HOST;
 const port = Number(
@@ -9,6 +10,9 @@ const port = Number(
 // https://vite.dev/config/
 export default defineConfig(async () => ({
   plugins: [vue()],
+  define: {
+    __APP_VERSION__: JSON.stringify(syncVersion()),
+  },
   assetsInclude: ["**/*.creq", "**/*.cenv", "**/*.cflow"],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`

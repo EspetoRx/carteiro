@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ParamItem } from "../../types/http";
+import type { ParamItem } from "../../types/requests/http";
 import UrlInput from "../../components/common/UrlInput.vue";
 import { PhEye, PhEyeSlash, PhLock, PhTrash } from "@phosphor-icons/vue";
 
@@ -138,6 +138,4 @@ function isAuthItem(item: ParamItem): boolean {
   </div>
 </template>
 
-<style scoped>
-@import "./../../styles/components/param-table.css";
-</style>
+<style scoped src="../../styles/requests/param-table.css"></style>

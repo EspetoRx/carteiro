@@ -1,0 +1,42 @@
+import type { HttpMethod } from "../requests/http";
+import type { Flow } from "../flows/flow";
+import type { ProtocolType } from "../requests/protocol";
+import type { Environment } from "../environments/environment";
+
+export interface SavedRequest {
+  id: string;
+  folderId: string | null;
+  order?: number;
+  name: string;
+  method: HttpMethod;
+  url: string;
+  protocol?: ProtocolType;
+  reqBody?: string;
+  queryParams?: any[];
+  headerParams?: any[];
+  auth?: any;
+  preRequestScript?: string;
+  testScript?: string;
+  postRequestScript?: string;
+  protocolConfig?: Record<string, any>;
+}
+
+export interface Folder {
+  id: string;
+  name: string;
+  order?: number;
+  parentId?: string | null;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  projectPath?: string;
+  projectPathSelected?: boolean;
+  projectInitialized?: boolean;
+  folders: Folder[];
+  requests: SavedRequest[];
+  environments: Environment[];
+  activeEnvId?: string | null;
+  flows?: Flow[];
+}

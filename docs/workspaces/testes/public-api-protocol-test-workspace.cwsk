@@ -1,0 +1,393 @@
+{
+  "id": "workspace-public-api-protocol-tests",
+  "name": "Public API & Protocol Test Suite",
+  "folders": [
+    {
+      "id": "folder-http-no-env",
+      "name": "HTTP - Direct values (no environment)",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "folder-http-env",
+      "name": "HTTP - Environment, scripts & assertions",
+      "parentId": null,
+      "order": 1
+    },
+    {
+      "id": "folder-realtime",
+      "name": "Realtime & RPC - send and inspect responses",
+      "parentId": null,
+      "order": 2
+    }
+  ],
+  "requests": [
+    {
+      "id": "test-http-get-jsonplaceholder",
+      "folderId": "folder-http-no-env",
+      "order": 0,
+      "name": "GET - JSONPlaceholder post (direct URL)",
+      "method": "GET",
+      "url": "https://jsonplaceholder.typicode.com/posts/1",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "http",
+      "preRequestScript": "",
+      "testScript": "test(\"responds with HTTP 200\", () => {\n  expect(response.status).toBe(200);\n});\n\ntest(\"returns post 1 with a title\", () => {\n  const post = response.json();\n  expect(post.id).toBe(1);\n  expect(post.title).toBeTruthy();\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-http-post-httpbin-direct",
+      "folderId": "folder-http-no-env",
+      "order": 1,
+      "name": "POST - httpbin JSON echo (direct values)",
+      "method": "POST",
+      "url": "https://httpbin.org/post",
+      "reqBody": "{\n  \"source\": \"carteiro-test-suite\",\n  \"message\": \"Public echo request\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "http-direct-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        },
+        {
+          "id": "http-direct-custom-header",
+          "key": "X-Test-Source",
+          "value": "carteiro-direct",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": { "type": "none" },
+      "protocol": "http",
+      "preRequestScript": "",
+      "testScript": "test(\"echoes request body and custom header\", () => {\n  expect(response.status).toBe(200);\n  const data = response.json();\n  expect(data.json.message).toBe(\"Public echo request\");\n  expect(data.headers[\"X-Test-Source\"]).toBe(\"carteiro-direct\");\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-http-get-env-query",
+      "folderId": "folder-http-env",
+      "order": 0,
+      "name": "GET - httpbin params and header (environment variables)",
+      "method": "GET",
+      "url": "{{HTTPBIN_URL}}/get",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "env-query-source",
+          "key": "source",
+          "value": "{{TEST_SOURCE}}",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        },
+        {
+          "id": "env-query-id",
+          "key": "runId",
+          "value": "{{TEST_RUN_ID}}",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "headerParams": [
+        {
+          "id": "env-query-header",
+          "key": "X-Test-Run",
+          "value": "{{TEST_RUN_ID}}",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": { "type": "none" },
+      "protocol": "http",
+      "preRequestScript": "ct.env.set(\"TEST_RUN_ID\", `run-${Date.now()}`);",
+      "testScript": "test(\"returns the echoed query and header values\", () => {\n  expect(response.status).toBe(200);\n  const data = response.json();\n  expect(data.args.source).toBe(ct.env.get(\"TEST_SOURCE\"));\n  expect(data.args.runId).toBe(ct.env.get(\"TEST_RUN_ID\"));\n  expect(data.headers[\"X-Test-Run\"]).toBe(ct.env.get(\"TEST_RUN_ID\"));\n});",
+      "postRequestScript": "ct.env.set(\"LAST_HTTP_STATUS\", response.status);"
+    },
+    {
+      "id": "test-http-post-env-jsonplaceholder",
+      "folderId": "folder-http-env",
+      "order": 1,
+      "name": "POST - JSONPlaceholder create (environment body)",
+      "method": "POST",
+      "url": "{{JSONPLACEHOLDER_URL}}/posts",
+      "reqBody": "{\n  \"title\": \"{{POST_TITLE}}\",\n  \"body\": \"{{POST_BODY}}\",\n  \"userId\": {{USER_ID}}\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-post-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": { "type": "none" },
+      "protocol": "http",
+      "preRequestScript": "",
+      "testScript": "test(\"accepts the environment-driven create\", () => {\n  expect(response.status).toBe(201);\n  const post = response.json();\n  expect(post.title).toBe(ct.env.get(\"POST_TITLE\"));\n  expect(post.userId).toBe(Number(ct.env.get(\"USER_ID\")));\n  expect(post.id).toBeGreaterThan(0);\n});",
+      "postRequestScript": "ct.env.set(\"CREATED_POST_ID\", response.json().id);"
+    },
+    {
+      "id": "test-http-put-env-httpbin",
+      "folderId": "folder-http-env",
+      "order": 2,
+      "name": "PUT - httpbin replace (environment body)",
+      "method": "PUT",
+      "url": "{{HTTPBIN_URL}}/put",
+      "reqBody": "{\n  \"name\": \"{{POST_TITLE}}\",\n  \"userId\": {{USER_ID}}\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-put-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": { "type": "none" },
+      "protocol": "http",
+      "preRequestScript": "",
+      "testScript": "test(\"echoes the replacement body\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.name).toBe(ct.env.get(\"POST_TITLE\"));\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-http-patch-env-httpbin",
+      "folderId": "folder-http-env",
+      "order": 3,
+      "name": "PATCH - httpbin partial update (environment)",
+      "method": "PATCH",
+      "url": "{{HTTPBIN_URL}}/patch",
+      "reqBody": "{\n  \"changedField\": \"{{POST_TITLE}}\"\n}",
+      "queryParams": [],
+      "headerParams": [
+        {
+          "id": "env-patch-content-type",
+          "key": "Content-Type",
+          "value": "application/json",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "auth": { "type": "none" },
+      "protocol": "http",
+      "preRequestScript": "",
+      "testScript": "test(\"echoes the changed field\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().json.changedField).toBe(ct.env.get(\"POST_TITLE\"));\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-http-delete-env-httpbin",
+      "folderId": "folder-http-env",
+      "order": 4,
+      "name": "DELETE - httpbin query echo (environment)",
+      "method": "DELETE",
+      "url": "{{HTTPBIN_URL}}/delete",
+      "reqBody": "",
+      "queryParams": [
+        {
+          "id": "env-delete-id",
+          "key": "resource",
+          "value": "{{TEST_RUN_ID}}",
+          "enabled": true,
+          "show": true,
+          "isApiKey": false
+        }
+      ],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "http",
+      "preRequestScript": "",
+      "testScript": "test(\"returns the resource sent to delete\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().args.resource).toBe(ct.env.get(\"TEST_RUN_ID\"));\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-http-basic-auth",
+      "folderId": "folder-http-env",
+      "order": 5,
+      "name": "GET - httpbin Basic Auth (environment credentials)",
+      "method": "GET",
+      "url": "{{HTTPBIN_URL}}/basic-auth/{{BASIC_USER}}/{{BASIC_PASSWORD}}",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": {
+        "type": "basic",
+        "basicUsername": "{{BASIC_USER}}",
+        "basicPassword": "{{BASIC_PASSWORD}}"
+      },
+      "protocol": "http",
+      "preRequestScript": "",
+      "testScript": "test(\"authenticates with the configured Basic credentials\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().authenticated).toBe(true);\n  expect(response.json().user).toBe(ct.env.get(\"BASIC_USER\"));\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-http-delay-cancel",
+      "folderId": "folder-http-env",
+      "order": 6,
+      "name": "GET - httpbin 10 second delay (cancel manually)",
+      "method": "GET",
+      "url": "{{HTTPBIN_URL}}/delay/10",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "http",
+      "preRequestScript": "",
+      "testScript": "test(\"the delayed response arrives when not cancelled\", () => {\n  expect(response.status).toBe(200);\n  expect(response.json().url).toContain(\"/delay/10\");\n});",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-graphql-countries",
+      "folderId": "folder-realtime",
+      "order": 0,
+      "name": "GraphQL - Countries query",
+      "method": "POST",
+      "url": "https://countries.trevorblades.com/",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "graphql",
+      "protocolConfig": {
+        "query": "query TestCountries {\n  countries(filter: { continent: { eq: \"SA\" } }) {\n    code\n    name\n  }\n}",
+        "variables": "{\n  \n}",
+        "headers": "{\n  \"Content-Type\": \"application/json\"\n}"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-websocket-postman-echo",
+      "folderId": "folder-realtime",
+      "order": 1,
+      "name": "WebSocket - Postman Echo",
+      "method": "GET",
+      "url": "wss://ws.postman-echo.com/raw",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "websocket",
+      "protocolConfig": {
+        "message": "Carteiro WebSocket test - expect the same message back"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-socketio-public",
+      "folderId": "folder-realtime",
+      "order": 2,
+      "name": "Socket.IO - Public chat (server may require auth)",
+      "method": "GET",
+      "url": "https://socketio-realtime-chat-2523447915c9.herokuapp.com",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "socketio",
+      "protocolConfig": {
+        "event": "new message",
+        "message": "Carteiro Socket.IO test",
+        "clientVersion": "v4"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-grpc-health",
+      "folderId": "folder-realtime",
+      "order": 3,
+      "name": "gRPC - Public health check",
+      "method": "POST",
+      "url": "https://grpcb.in:9001",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "grpc",
+      "protocolConfig": {
+        "serviceMethod": "grpc.health.v1.Health/Check",
+        "protoDefinition": "syntax = \"proto3\";\n\npackage grpc.health.v1;\n\nmessage HealthCheckRequest {\n  string service = 1;\n}\n\nmessage HealthCheckResponse {\n  enum ServingStatus {\n    UNKNOWN = 0;\n    SERVING = 1;\n    NOT_SERVING = 2;\n  }\n  ServingStatus status = 1;\n}\n\nservice Health {\n  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);\n}",
+        "requestMessage": "{\n  \"service\": \"\"\n}"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-mqtt-emqx",
+      "folderId": "folder-realtime",
+      "order": 4,
+      "name": "MQTT - EMQX public broker",
+      "method": "GET",
+      "url": "wss://broker.emqx.io:8084/mqtt",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "mqtt",
+      "protocolConfig": {
+        "topic": "carteiro/test-suite/public",
+        "payload": "{\"source\":\"Carteiro\",\"check\":\"publish-and-inspect\"}"
+      },
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    },
+    {
+      "id": "test-sse-public",
+      "folderId": "folder-realtime",
+      "order": 5,
+      "name": "SSE - Public story event stream",
+      "method": "GET",
+      "url": "https://sse.tools.typinks.com/api/story",
+      "reqBody": "",
+      "queryParams": [],
+      "headerParams": [],
+      "auth": { "type": "none" },
+      "protocol": "eventstream",
+      "protocolConfig": {},
+      "preRequestScript": "",
+      "testScript": "",
+      "postRequestScript": ""
+    }
+  ],
+  "environments": [
+    {
+      "id": "env-public-api-tests",
+      "name": "Public API tests",
+      "variables": [
+        { "id": "httpbin-url", "key": "HTTPBIN_URL", "value": "https://httpbin.org", "enabled": true },
+        { "id": "jsonplaceholder-url", "key": "JSONPLACEHOLDER_URL", "value": "https://jsonplaceholder.typicode.com", "enabled": true },
+        { "id": "test-source", "key": "TEST_SOURCE", "value": "carteiro-workspace-tests", "enabled": true },
+        { "id": "test-run-id", "key": "TEST_RUN_ID", "value": "manual-run", "enabled": true },
+        { "id": "post-title", "key": "POST_TITLE", "value": "Carteiro public API test", "enabled": true },
+        { "id": "post-body", "key": "POST_BODY", "value": "JSONPlaceholder simulates writes; this post is not persisted.", "enabled": true },
+        { "id": "user-id", "key": "USER_ID", "value": "1", "enabled": true },
+        { "id": "basic-user", "key": "BASIC_USER", "value": "user", "enabled": true },
+        { "id": "basic-password", "key": "BASIC_PASSWORD", "value": "passwd", "enabled": true },
+        { "id": "last-http-status", "key": "LAST_HTTP_STATUS", "value": "", "enabled": true },
+        { "id": "created-post-id", "key": "CREATED_POST_ID", "value": "", "enabled": true }
+      ]
+    }
+  ],
+  "activeEnvId": "env-public-api-tests",
+  "flows": []
+}

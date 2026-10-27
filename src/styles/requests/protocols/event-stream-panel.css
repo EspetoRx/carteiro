@@ -1,0 +1,5 @@
+@import "./protocol-panel.css";
+
+.eventstream-stream {
+  flex: 1;
+}

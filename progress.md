@@ -44,8 +44,10 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 
 - [x] Extraída de `App.vue` a responsabilidade de importar/exportar workspaces e registrar sessões de arquivo para `useWorkspaceFileHandler`.
 - [x] Atualizado o contrato de `useFlowActions` para declarar o `workspaces` que já era usado na implementação.
-- [x] Adicionado `docs/source-tree.md` com as árvores das pastas `src` e `src-tauri`, sem os artefatos gerados de `target`.
+- [x] Adicionado `docs/markdown/project/source-tree.md` com as árvores das pastas `src` e `src-tauri`, sem os artefatos gerados de `target`.
 - [x] Ampliado o README para descrever funcionalidades atuais, formatos, armazenamento local, ressalvas de segurança e instruções de desenvolvimento.
+- [x] Reorganizados scripts de teste e exemplos/documentação em `docs` por área e assunto; regressão desktop agora valida Quit Carteiro via clique ou atalho.
+- [x] Regressão desktop valida minimizar, maximizar/restaurar, fechar, cursor de movimento, arraste/snap nas quatro bordas e duplo clique nas áreas de título da janela.
 
 ## Distribuição e releases\*\*
 

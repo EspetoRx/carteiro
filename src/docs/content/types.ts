@@ -4,6 +4,7 @@ export interface DocumentationSection {
   bullets?: string[];
   steps?: string[];
   code?: Array<{ language: string; content: string }>;
+  images?: Array<{ src: string; alt: string; caption?: string }>;
   callout?: { kind: "note" | "warning"; title: string; content: string };
 }
 

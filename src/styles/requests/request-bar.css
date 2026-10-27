@@ -1,0 +1,166 @@
+.request-bar {
+  display: flex;
+  gap: 8px;
+  background: var(--bg-card);
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  align-items: center;
+}
+
+.method-select {
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 0 12px;
+  height: 35px;
+  border-radius: 4px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.request-bar :deep(.method-select) {
+  box-sizing: border-box;
+  height: 35px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.request-bar :deep(.method-select:focus) {
+  border-color: var(--accent-color);
+  background: var(--bg-dark, #1e1e1e);
+  outline: none;
+}
+
+.request-bar :deep(.method-select--custom) {
+  width: 118px;
+  min-width: 92px;
+  color: var(--text-main);
+  cursor: text;
+}
+
+.request-bar :deep(.method-select--custom::placeholder) {
+  color: var(--text-muted);
+}
+
+.request-bar :deep(.method-select.get) {
+  color: #61afef;
+}
+.request-bar :deep(.method-select.post) {
+  color: #98c379;
+}
+.request-bar :deep(.method-select.put) {
+  color: #d19a66;
+}
+.request-bar :deep(.method-select.delete) {
+  color: #e06c75;
+}
+.request-bar :deep(.method-select.patch) {
+  color: #e5c07b;
+}
+.request-bar :deep(.method-select.options) {
+  color: #56b6c2;
+}
+.request-bar :deep(.method-select.head) {
+  color: #61afef;
+}
+.request-bar :deep(.method-select.trace) {
+  color: #c678dd;
+}
+.request-bar :deep(.method-select.connect) {
+  color: #d19a66;
+}
+
+.url-input-wrapper {
+  flex: 1;
+  min-width: 0;
+  height: 35px;
+}
+
+.send-btn {
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+  border: none;
+  padding: 0 16px;
+  height: 35px;
+  min-width: 110px; /* Garante que o botão não mude de tamanho entre "Send" e "Sending..." */
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.send-btn__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.send-btn__icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0; /* Impede que o ícone mude de tamanho base no flex */
+  display: block;
+  transition: transform 0.25s ease;
+  will-change: transform, opacity;
+}
+
+.send-btn:hover {
+  background: var(--accent-hover);
+}
+
+.cancel-btn {
+  background: var(--color-danger, #c74e39);
+}
+
+.cancel-btn:hover {
+  background: var(--color-danger-hover, #a93e2e);
+}
+
+.send-btn:active {
+  transform: translateY(1px);
+}
+
+.send-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.send-btn.is-sending .send-btn__icon {
+  animation: fly-out 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.send-btn.is-sending .send-btn__label {
+  opacity: 1;
+}
+
+@keyframes fly-out {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(0, 0) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(110px, 0) rotate(45deg);
+    opacity: 0;
+  }
+}

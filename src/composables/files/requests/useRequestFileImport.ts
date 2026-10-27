@@ -1,0 +1,146 @@
+import type { Tab } from "../../../types/app/tab";
+import { open, readTextFile } from "../../../utils/files/fileSystem";
+import { createRequestPayload } from "../../../utils/files/requestFilePayload";
+import { isTabOpen } from "../../app/tab-bar/useTabs";
+import {
+  askFileAutoSave,
+  performFileOperation,
+  registerFileSession,
+  rejectIfFileAlreadyOpen,
+} from "../useFileSessions";
+
+export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: string[]) => void }) {
+  async function openRequestFile(
+    addNewTab: (data: Partial<Tab>) => Tab | void,
+    multiple = false,
+  ) {
+    try {
+      const selectedPath = await open({
+        multiple,
+        filters: [{ name: "Carteiro Request", extensions: ["creq"] }],
+      });
+
+      if (selectedPath) {
+        const selectedPaths = Array.isArray(selectedPath)
+          ? selectedPath
+          : [selectedPath];
+
+        for (const selectedPathItem of selectedPaths) {
+          const filePathStr = selectedPathItem as string;
+          if (rejectIfFileAlreadyOpen(filePathStr)) continue;
+          const content = await performFileOperation(
+            filePathStr,
+            "reading",
+            () => readTextFile(filePathStr),
+          );
+          const parsed = JSON.parse(content);
+          const requests = Array.isArray(parsed?.requests)
+            ? parsed.requests
+            : parsed?.request
+              ? [parsed.request]
+              : [];
+
+          if (!requests.length || requests.some((request: unknown) =>
+            !request || typeof request !== "object" ||
+            !("method" in request) || typeof request.method !== "string" ||
+            !("url" in request) || typeof request.url !== "string",
+          )) {
+            throw new Error("O arquivo selecionado não contém requisições válidas.");
+          }
+          const autoSave = await askFileAutoSave(filePathStr);
+          const openedTabs: Tab[] = [];
+
+          for (const req of requests) {
+            // Nome do arquivo como fallback para o caso de arquivos sem título salvo
+            const fileNameFallback =
+              filePathStr
+                .split(/[/\\]/)
+                .pop()
+                ?.replace(/\.(?:creq|json)$/i, "") || "Requisição";
+
+            // Cadeia de fallback: salva no raiz -> salva no request -> nome do arquivo
+            const tabName =
+              parsed.name ||
+              parsed.title ||
+              req.name ||
+              req.title ||
+              fileNameFallback;
+
+            const openedTab = addNewTab({
+              name: req.name || parsed.name || tabName,
+              method: req.method,
+              protocol: req.protocol || "http",
+              protocolConfig: req.protocolConfig,
+              url: req.url,
+              queryParams: req.queryParams,
+              headerParams: req.headerParams,
+              auth: req.auth,
+              reqBody: req.body ?? req.reqBody ?? "",
+              preRequestScript: req.preRequestScript,
+              testScript: req.testScript,
+              postRequestScript: req.postRequestScript,
+            });
+            if (openedTab) openedTabs.push(openedTab);
+          }
+
+          if (openedTabs.length > 0) {
+            registerFileSession({
+              id: `request:${filePathStr}`,
+              path: filePathStr,
+              kind: "request",
+              autoSave,
+              relatedIds: openedTabs.map((tab) => tab.id),
+              isOpen: () => openedTabs.some((tab) => isTabOpen(tab.id)),
+              removeFromMemory: () => {
+                options.removeTabsFromMemory?.(
+                  openedTabs.map((tab) => tab.id),
+                );
+              },
+              source: () =>
+                openedTabs.map((tab) => ({
+                  name: tab.name,
+                  method: tab.method,
+                  protocol: tab.protocol,
+                  protocolConfig: tab.protocolConfig,
+                  url: tab.url,
+                  queryParams: tab.queryParams,
+                  headerParams: tab.headerParams,
+                  auth: tab.auth,
+                  body: tab.reqBody,
+                  preRequestScript: tab.preRequestScript,
+                  testScript: tab.testScript,
+                  postRequestScript: tab.postRequestScript,
+                })),
+              serialize: () => {
+                const fileRequests = openedTabs.map((tab) =>
+                  createRequestPayload(tab),
+                );
+                const savedAt = new Date().toISOString();
+                return JSON.stringify(
+                  fileRequests.length === 1
+                    ? {
+                      version: parsed.version || "1.0",
+                      savedAt,
+                      name: openedTabs[0].name || "",
+                      request: fileRequests[0],
+                    }
+                    : {
+                      version: parsed.version || "1.0",
+                      savedAt,
+                      requests: fileRequests,
+                    },
+                  null,
+                  2,
+                );
+              },
+            });
+          }
+        }
+      }
+    } catch (err: any) {
+      alert(`Erro ao abrir: ${err?.message || String(err)}`);
+    }
+  }
+
+  return { openRequestFile };
+}

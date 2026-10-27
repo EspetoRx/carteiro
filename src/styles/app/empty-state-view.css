@@ -1,0 +1,123 @@
+/* src/styles/app/empty-state-view.css */
+.empty-state-container {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  /* Remove o fallback escuro fixo para aceitar o tema ativo */
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  height: 100%;
+  width: 100%;
+}
+
+.empty-state-card {
+  text-align: center;
+  padding: 40px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.empty-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 8px;
+  opacity: 0.85;
+}
+
+.empty-state-card h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-title); /* Adaptável ao tema */
+  margin: 0;
+}
+
+.empty-state-card p {
+  font-size: 0.95rem;
+  color: var(--text-muted); /* Adaptável ao tema */
+  margin: 0 0 16px 0;
+  line-height: 1.4;
+}
+
+.empty-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-primary,
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition:
+    background 0.2s,
+    transform 0.1s;
+  width: 100%;
+}
+
+.btn-primary {
+  background-color: var(--accent-color, #3b82f6);
+  color: var(--text-on-accent, #fff);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover, #2563eb);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface); /* Dinâmico para Light/Dark */
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-surface-hover);
+}
+
+.shortcut {
+  margin-left: auto;
+  font-size: 0.75rem;
+  /* Fundo sutil adaptável ao tema atual */
+  background-color: var(--bg-surface-hover);
+  /* Cor do texto principal para garantir leitura e contraste */
+  color: var(--text-main);
+  /* Borda leve para destacar o botão de atalho em ambos os modos */
+  border: 1px solid var(--border-color);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.shortcut-white {
+  margin-left: auto;
+  font-size: 0.75rem;
+  /* Fundo sutil adaptável ao tema atual */
+  background-color: var(--bg-surface-hover);
+  /* Cor do texto principal para garantir leitura e contraste */
+  color: var(--text-white);
+  /* Borda leve para destacar o botão de atalho em ambos os modos */
+  border: 1px solid var(--border-color);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.linha-alinhada {
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente na tela/bloco */
+  align-items: top; /* Alinha a imagem e o texto perfeitamente no meio da linha */
+  gap: 10px; /* Cria um espaço de 10px entre a imagem e o texto */
+}

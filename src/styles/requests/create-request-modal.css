@@ -1,0 +1,97 @@
+@import "../workspaces/workspaces-modals.css";
+
+:deep(.create-request-dialog) {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.large-select {
+  height: 38px;
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.method-select-container :deep(.method-select) {
+  height: 38px !important;
+  min-height: 38px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 6px 12px !important;
+  border-radius: 5px !important;
+  border: 1px solid var(--border-color) !important;
+  background-color: var(--bg-input) !important;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.modal-input {
+  height: 38px;
+  min-height: 38px;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.modal-input:focus,
+.large-select:focus,
+.method-select-container :deep(.method-select:focus) {
+  border-color: var(--accent-color) !important;
+  outline: none;
+}
+
+.save-choice-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.request-form-fields {
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.request-field-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.request-protocol-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.request-field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.request-method-field {
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.request-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
