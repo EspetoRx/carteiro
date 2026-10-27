@@ -13,7 +13,11 @@ const files = useGitFiles(props, emit);
 </script>
 
 <template>
-  <section class="git-files-panel">
+  <section
+    id="git-files-left-panel"
+    class="git-files-panel"
+    :aria-label="t('gitFiles.title')"
+  >
     <header class="git-files-header">
       <div class="git-files-title">
         <h2>{{ t("gitFiles.title") }}</h2>

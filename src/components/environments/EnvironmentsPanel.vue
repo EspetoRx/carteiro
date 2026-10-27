@@ -38,7 +38,12 @@ function openEnvironmentVariables() {
 </script>
 
 <template>
-  <div class="panel-container">
+  <div
+    id="environments-left-panel"
+    class="panel-container"
+    role="region"
+    :aria-label="t('sidebar.environments')"
+  >
     <div class="panel-top-bar">
       <EnvironmentHeader @add-variable="handleAddVariable" />
       <button

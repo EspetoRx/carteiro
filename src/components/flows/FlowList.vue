@@ -73,7 +73,12 @@ function closeDeleteModal() {
 </script>
 
 <template>
-  <div id="flows-left-panel" class="flows-list-container">
+  <div
+    id="flows-left-panel"
+    class="flows-list-container"
+    role="region"
+    :aria-label="t('flowList.title')"
+  >
     <div class="flows-list-header">
       <span class="panel-title">
         <span class="linha-alinhada text-title"

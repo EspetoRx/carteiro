@@ -19,7 +19,7 @@ const actions = useGitActions(repository);
 </script>
 
 <template>
-<section class="git-panel">
+<section id="git-left-panel" class="git-panel" :aria-label="t('sidebar.git')">
     <div v-if="!workspace" class="git-empty-state">{{ t("git.noWorkspace") }}</div>
     <template v-else>
       <div v-if="!workspace.projectPathSelected || !repository.currentRoot" class="git-empty-state">

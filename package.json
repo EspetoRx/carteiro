@@ -68,6 +68,8 @@
     "test:private:flows:menu": "node scripts-testes-carteiro/test-report/run.mjs test:private:flows:menu -- scripts-testes-carteiro/flows-test/flows-menu.mjs",
     "pretest:private:git": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:git -- --test scripts-testes-carteiro/git-test/*.test.mjs",
     "test:private:git": "node scripts-testes-carteiro/test-report/run.mjs test:private:git -- --test scripts-testes-carteiro/git-test/*.test.mjs",
+    "pretest:private:sidebar": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:sidebar -- --test --test-concurrency=1 scripts-testes-carteiro/sidebar-test/*.test.mjs",
+    "test:private:sidebar": "node scripts-testes-carteiro/test-report/run.mjs test:private:sidebar -- --test --test-concurrency=1 scripts-testes-carteiro/sidebar-test/*.test.mjs",
     "pretest:private:regression-plan": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:regression-plan -- --test scripts-testes-carteiro/regression-test/regression-plan.test.mjs scripts-testes-carteiro/regression-test/collections-desktop.test.mjs scripts-testes-carteiro/regression-test/platforms/macos/collections.test.mjs",
     "test:private:regression-plan": "node scripts-testes-carteiro/test-report/run.mjs test:private:regression-plan -- --test scripts-testes-carteiro/regression-test/regression-plan.test.mjs scripts-testes-carteiro/regression-test/collections-desktop.test.mjs scripts-testes-carteiro/regression-test/platforms/macos/collections.test.mjs",
     "pretest:private:reports": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:reports -- --test scripts-testes-carteiro/test-report/run.test.mjs scripts-testes-carteiro/test-report/sequential.test.mjs scripts-testes-carteiro/test-report/readme.test.mjs",
@@ -104,8 +106,10 @@
     "test:regression:requests-menu": "node scripts-testes-carteiro/test-report/run.mjs test:regression:requests-menu -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=requestsMenu",
     "pretest:regression:flows": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:regression:flows -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=flows",
     "test:regression:flows": "node scripts-testes-carteiro/test-report/run.mjs test:regression:flows -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=flows",
-    "pretest:regression:master": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:regression:master -- scripts-testes-carteiro/regression-test/regression.test.mjs",
-    "test:regression:master": "node scripts-testes-carteiro/test-report/run.mjs test:regression:master -- scripts-testes-carteiro/regression-test/regression.test.mjs"
+    "pretest:regression:sidebar": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:regression:sidebar -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=sidebarPanels",
+    "test:regression:sidebar": "node scripts-testes-carteiro/test-report/run.mjs test:regression:sidebar -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=sidebarPanels",
+    "pretest:regression:master": "node scripts/run-test-command.mjs --validate-only",
+    "test:regression:master": "node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/run.mjs test:regression:master -- scripts-testes-carteiro/regression-test/regression.test.mjs"
   },
   "dependencies": {
     "@guolao/vue-monaco-editor": "^1.6.0",

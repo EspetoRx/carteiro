@@ -38,7 +38,12 @@ function formatTime(timestamp: number): string {
 </script>
 
 <template>
-  <div class="panel-container">
+  <div
+    id="history-left-panel"
+    class="panel-container"
+    role="region"
+    :aria-label="t('sidebar.history')"
+  >
     <div class="panel-header">
       <span class="panel-title"
         ><span class="linha-alinhada text-title"

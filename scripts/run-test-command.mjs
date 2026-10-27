@@ -42,37 +42,45 @@ for (const repository of requiredRepositories) {
   await assertRepository(repository);
 }
 
-const [command, ...args] = process.argv.slice(2);
-if (!command) {
-  throw new Error("Specify the test command to run.");
-}
+const commandArgs = process.argv.slice(2);
+if (commandArgs[0] === "--validate-only") {
+  process.exitCode = 0;
+} else {
+  const forceRun = commandArgs[0] === "--run";
+  const [command, ...args] = commandArgs.slice(forceRun ? 1 : 0);
+  if (!command) {
+    throw new Error("Specify the test command to run.");
+  }
 
-const scriptPath = path.resolve(appRoot, command);
-const repositoryPath = path.join(appRoot, command.split(path.sep)[0]);
-if ((await lstat(repositoryPath)).isSymbolicLink()) {
-  const child = spawn(process.execPath, [
-    "--preserve-symlinks",
-    "--preserve-symlinks-main",
-    scriptPath,
-    ...args,
-  ], {
-    cwd: appRoot,
-    env: {
-      ...process.env,
-      NODE_OPTIONS: [
-        process.env.NODE_OPTIONS,
-        "--preserve-symlinks",
-        "--preserve-symlinks-main",
-      ].filter(Boolean).join(" "),
-    },
-    stdio: "inherit",
-  });
+  const scriptPath = path.resolve(appRoot, command);
+  const repositoryPath = path.join(appRoot, command.split(path.sep)[0]);
+  const preserveSymlinks = (await lstat(repositoryPath)).isSymbolicLink();
+  if (forceRun || preserveSymlinks) {
+    const child = spawn(process.execPath, [
+      ...(preserveSymlinks ? ["--preserve-symlinks", "--preserve-symlinks-main"] : []),
+      scriptPath,
+      ...args,
+    ], {
+      cwd: appRoot,
+      env: preserveSymlinks
+        ? {
+            ...process.env,
+            NODE_OPTIONS: [
+              process.env.NODE_OPTIONS,
+              "--preserve-symlinks",
+              "--preserve-symlinks-main",
+            ].filter(Boolean).join(" "),
+          }
+        : process.env,
+      stdio: "inherit",
+    });
 
-  child.on("error", error => {
-    console.error(error);
-    process.exitCode = 1;
-  });
-  child.on("exit", code => {
-    process.exitCode = code ?? 1;
-  });
+    child.on("error", error => {
+      console.error(error);
+      process.exitCode = 1;
+    });
+    child.on("exit", code => {
+      process.exitCode = code ?? 1;
+    });
+  }
 }

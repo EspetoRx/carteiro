@@ -256,6 +256,7 @@ onUnmounted(() => {
           :class="{ active: isOpen && activeTab === 'history' }"
           :aria-pressed="isOpen && activeTab === 'history'"
           :title="t('sidebar.history')"
+          id="sidebar-history-toggle"
           @click="handleIconClick('history')"
         >
           <PhClock :size="22" weight="bold" />
@@ -267,6 +268,7 @@ onUnmounted(() => {
           :class="{ active: isOpen && activeTab === 'git' }"
           :aria-pressed="isOpen && activeTab === 'git'"
           :title="t('sidebar.git')"
+          id="sidebar-git-toggle"
           @click="handleIconClick('git')"
         >
           <PhGitBranch :size="22" weight="bold" />
@@ -278,6 +280,7 @@ onUnmounted(() => {
           :class="{ active: isOpen && activeTab === 'git-files' }"
           :aria-pressed="isOpen && activeTab === 'git-files'"
           :title="t('gitFiles.title')"
+          id="sidebar-git-files-toggle"
           @click="handleIconClick('git-files')"
         >
           <PhFiles :size="22" weight="bold" />
@@ -372,7 +375,7 @@ onUnmounted(() => {
         @git-output="emit('git-output', $event)"
         @git-status="emit('git-status', $event)"
       />
-      <p v-if="activeTab === 'git' && !isDesktop" role="status">
+      <p v-if="activeTab === 'git' && !isDesktop" id="git-web-unavailable" role="status">
         {{ t("git.webUnavailable") }}
       </p>
 
