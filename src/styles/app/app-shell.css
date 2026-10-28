@@ -1058,26 +1058,6 @@ body,
     overflow-y: auto;
   }
 
-  .left-sidebar-container {
-    position: relative;
-    flex: 0 0 48px;
-    width: 48px;
-  }
-
-  .left-sidebar-container .sidebar-content-panel {
-    position: absolute;
-    z-index: 2;
-    top: 0;
-    bottom: 0;
-    left: 48px;
-    width: min(var(--sidebar-content-width, 260px), calc(100vw - 60px));
-    flex-basis: min(var(--sidebar-content-width, 260px), calc(100vw - 60px));
-    max-width: calc(100vw - 60px);
-    height: auto;
-    box-sizing: border-box;
-    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.28);
-  }
-
   .request-bar {
     flex-wrap: wrap;
   }

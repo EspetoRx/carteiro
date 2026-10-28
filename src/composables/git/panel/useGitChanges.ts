@@ -1,6 +1,7 @@
 import { computed, onUnmounted, reactive, ref, toRefs } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
 import { loadWorkspaceProject } from "../../../utils/workspaces/workspaceProject";
 import type { GitPanelProps, GitPanelEmit, CommitAction, ChangedFile } from "../../../types/git/panel";
 import type { GitRepository } from "./useGitRepository";
@@ -70,7 +71,7 @@ export function useGitChanges(props: GitPanelProps, emit: GitPanelEmit, reposito
     }
     const message = commitMessage.value.trim();
     if (!message) {
-      alert(t("git.menu.commitMessageRequired"));
+      showAppAlert(t("git.alert.commitMessageRequired"));
       focusCommitMessage(true);
       return;
     }

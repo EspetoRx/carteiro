@@ -1,4 +1,5 @@
 import { computed, ref, type Ref } from "vue";
+import { useI18n } from "../../i18n";
 import type { Flow } from "../../types/flows/flow";
 import type { Workspace } from "../../types/workspaces/workspace";
 import type { Tab } from "../../types/app/tab";
@@ -6,6 +7,7 @@ import { unregisterFileSessionsByOwner } from "../files/useFileSessions";
 import { parseExternalFiles } from "../../utils/files/external-import";
 import { bundleToFlows } from "../../utils/files/external-import/convert";
 import { pickExternalFiles } from "../../utils/files/external-import/pick";
+import { showAppAlert } from "../app/useAppAlerts";
 import {
   registerFlowFileSession,
   useFlowFileHandler,
@@ -20,6 +22,7 @@ export function useFlowActions(options: {
   closeTab: (tabId: string) => void;
 }) {
   const { workspaces, activeWorkspaceId, tabs, openFlow, closeTab } = options;
+  const { t } = useI18n();
   const { exportFlowJson, importFlowFile } = useFlowFileHandler();
 
   const flowToDelete = ref<Flow | null>(null);
@@ -102,7 +105,11 @@ export function useFlowActions(options: {
     } catch (err: any) {
       if (err?.name === "AbortError") return;
       console.error("Unable to import external flow.", err);
-      alert(`Erro ao importar flow: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("flow.alert.importExternal", {
+          error: err?.message || String(err),
+        }),
+      );
     }
   }
 

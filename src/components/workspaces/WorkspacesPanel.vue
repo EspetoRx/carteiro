@@ -8,7 +8,6 @@ import type { Tab } from "../../types/app/tab";
 import WorkspaceFolder from "./WorkspaceFolder.vue";
 import WorkspaceItem from "./WorkspaceItem.vue";
 import WorkspaceModals from "./WorkspaceModals.vue";
-import BaseModal from "../common/BaseModal.vue";
 import { useWorkspaceActions } from "../../composables/workspaces/useWorkspaceActions";
 import { useI18n } from "../../i18n";
 import {
@@ -74,8 +73,6 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-const isAlertModalOpen = ref(false);
-const alertMessage = ref("");
 const selectedRequestId = ref<string | null>(props.initialRequestId || null);
 const copiedRequest = ref<SavedRequest | null>(null);
 
@@ -454,20 +451,6 @@ watch(
       }"
       @close="cancelDeleteWorkspace"
       @confirm="confirmDeleteWorkspace"
-    />
-
-    <BaseModal
-      v-if="isAlertModalOpen"
-      :spec="{
-        kind: 'confirmation',
-        open: true,
-        title: 'Cannot Delete Workspace',
-        description: alertMessage,
-        confirmLabel: 'OK',
-        dialogClass: 'delete-confirm-box',
-      }"
-      @close="isAlertModalOpen = false"
-      @confirm="isAlertModalOpen = false"
     />
 
     <div v-if="!currentWorkspace" class="collection-empty-state" role="status">

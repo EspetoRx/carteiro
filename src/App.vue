@@ -27,6 +27,7 @@ import { useFlowActions } from "./composables/flows/useFlowActions";
 import { useWorkspaceActions } from "./composables/workspaces/useWorkspaceActions";
 import { useSystemMetrics } from "./composables/developer-tools/useSystemMetrics";
 import { useAppTheme } from "./composables/app/useAppTheme";
+import { showAppAlert } from "./composables/app/useAppAlerts";
 import { useWorkspaceFileHandler } from "./composables/workspaces/useWorkspaceFileHandler";
 import {
   pendingFileSessionRecoveries,
@@ -480,10 +481,7 @@ const { isAppReady, isAppLoadingVisible, loadingProgress, loadingStatusText } =
       "native-menu:export-workspace": triggerExportWorkspaceFromHeader,
       "native-menu:delete-workspace": () => {
         if (workspaces.value.length <= 1) {
-          alertTitle.value = "Cannot Delete Workspace";
-          alertMessage.value =
-            "You must have at least one workspace. The last workspace cannot be deleted.";
-          isAlertModalOpen.value = true;
+          showAppAlert(t("workspace.lastCannotDelete"));
           return;
         }
         const activeWorkspace = workspaces.value.find(
@@ -538,9 +536,6 @@ const { isAppReady, isAppLoadingVisible, loadingProgress, loadingStatusText } =
 
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);
-const isAlertModalOpen = ref(false);
-const alertMessage = ref("");
-const alertTitle = ref("");
 
 function openAbout() {
   isAboutOpen.value = true;
@@ -597,9 +592,6 @@ const modalOptions = {
   isGitCloneModalOpen,
   isPasteRequestModalOpen,
   isCreateRequestModalOpen,
-  isAlertModalOpen,
-  alertTitle,
-  alertMessage,
   fileRecoveryIssues,
   workspaces,
   flowToDelete,

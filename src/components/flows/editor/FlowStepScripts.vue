@@ -3,15 +3,17 @@ import type { FlowStep } from "../../../types/flows/flow";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import { useEnvironmentHighlighting } from "../../../composables/environments/useEnvironmentHighlighting";
 import { useCodeEditorTheme } from "../../../composables/common/useCodeEditorTheme";
+import { useI18n } from "../../../i18n";
 
 defineProps<{ step: FlowStep }>();
 const emit = defineEmits<{ (event: "change"): void }>();
+const { t } = useI18n();
 const { highlightEditor } = useEnvironmentHighlighting();
 const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
 const scripts = [
-  { key: "preRequestScript", label: "Pre-request" },
-  { key: "postRequestScript", label: "Post-response" },
-  { key: "testScript", label: "Tests" },
+  { key: "preRequestScript", label: "flow.runner.preRequest" },
+  { key: "postRequestScript", label: "flow.runner.postResponse" },
+  { key: "testScript", label: "flow.runner.tests" },
 ] as const;
 const editorOptions = {
   automaticLayout: true,
@@ -27,14 +29,14 @@ const editorOptions = {
 
 <template>
 <details class="flow-step-scripts">
-  <summary>Scripts</summary>
+  <summary>{{ t("flow.runner.scripts") }}</summary>
   <div
     v-for="(script, index) in scripts"
     :key="script.key"
     class="script-editor-group"
     :class="{ 'flow-script-group': index > 0 }"
   >
-    <label>{{ script.label }}</label>
+    <label>{{ t(script.label) }}</label>
     <div class="editor-wrapper flow-script-editor">
       <VueMonacoEditor
         v-model:value="step[script.key]"

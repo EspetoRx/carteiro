@@ -1,4 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
+import { showAppAlert } from "../../composables/app/useAppAlerts";
 import type { OpenDialogOptions, SaveDialogOptions } from "@tauri-apps/plugin-dialog";
 
 interface BrowserFileHandle {
@@ -294,8 +295,7 @@ export const ask: typeof import("@tauri-apps/plugin-dialog").ask = async (text, 
   return window.confirm(text);
 };
 
-export const message: typeof import("@tauri-apps/plugin-dialog").message = async (text, options) => {
-  if (isTauri()) return (await import("@tauri-apps/plugin-dialog")).message(text, options);
-  window.alert(text);
+export const message: typeof import("@tauri-apps/plugin-dialog").message = async (text, _options) => {
+  showAppAlert(text);
   return "Ok";
 };

@@ -1,5 +1,6 @@
 import { onUnmounted, ref } from "vue";
 import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import type { GitWorkspaceIntegrationOptions } from "../../types/git/workspaceIntegration";
 import type { Workspace } from "../../types/workspaces/workspace";
 import { isDesktopRuntime } from "../../utils/requests/httpTransport";
@@ -22,7 +23,7 @@ export function useGitWorkspaceIntegration(options: GitWorkspaceIntegrationOptio
 
   function openGitCloneModal() {
     if (!isDesktopRuntime()) {
-      alert(t("git.webUnavailable"));
+      showAppAlert(t("git.webUnavailable"));
       return false;
     }
     isGitCloneModalOpen.value = true;
@@ -60,8 +61,8 @@ export function useGitWorkspaceIntegration(options: GitWorkspaceIntegrationOptio
         `Unable to reload workspace after saving ${payload.path}.`,
         error,
       );
-      alert(
-        `The file was saved, but Carteiro could not reload the workspace data: ${String(error)}`,
+      showAppAlert(
+        t("git.alert.reloadWorkspace", { error: String(error) }),
       );
     }
     await refreshActiveWorkspaceGitStatus();
@@ -119,7 +120,9 @@ export function useGitWorkspaceIntegration(options: GitWorkspaceIntegrationOptio
         workspace.projectPath = previousPath;
         workspace.projectPathSelected = previousPathSelected;
         workspace.projectInitialized = previousInitialized;
-        alert(`Unable to connect this workspace folder: ${String(syncError)}`);
+        showAppAlert(
+          t("git.alert.connectWorkspace", { error: String(syncError) }),
+        );
         return;
       }
     }

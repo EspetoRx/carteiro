@@ -54,6 +54,9 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 - [x] Esclarecida a arquitetura Web: as chamadas HTTP são feitas pelo navegador do usuário, sem backend próprio do Carteiro, e ficam sujeitas às regras do navegador, como CORS.
 - [x] Reorganizados scripts de teste e exemplos/documentação em `docs` por área e assunto; regressão desktop agora valida Quit Carteiro via clique ou atalho.
 - [x] Regressão desktop valida minimizar, maximizar/restaurar, fechar, cursor de movimento, arraste/snap nas quatro bordas e duplo clique nas áreas de título da janela.
+- [x] Painel de execução dos flows alterna entre etapas e respostas lado a lado ou empilhadas, salva a preferência localmente, inicia lado a lado e oculta o controle em telas estreitas.
+- [x] Textos do Flow Runner, controles das etapas, resultados e erros próprios da execução internacionalizados nos seis idiomas disponíveis.
+- [x] Alertas nativos substituídos por modais acessíveis com mensagens localizadas e exibição em fila nos seis idiomas.
 
 ## Distribuição e releases
 

@@ -1,4 +1,6 @@
 import type { Tab } from "../../../types/app/tab";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
 import { join, open, save, supportsDirectoryWriting, writeTextFile } from "../../../utils/files/fileSystem";
 import { createRequestPayload } from "../../../utils/files/requestFilePayload";
 import {
@@ -6,6 +8,7 @@ import {
 } from "../useFileSessions";
 
 export function useRequestFileExport() {
+  const { t } = useI18n();
   let isSaveDialogOpen = false;
 
   async function saveRequestToFile(
@@ -64,7 +67,9 @@ export function useRequestFileExport() {
         );
       }
     } catch (err: any) {
-      alert(`Erro ao salvar: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("files.alert.saveRequest", { error: err?.message || String(err) }),
+      );
     } finally {
       isSaveDialogOpen = false;
     }
@@ -129,7 +134,9 @@ export function useRequestFileExport() {
         );
       }
     } catch (err: any) {
-      alert(`Erro ao salvar requisições: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("files.alert.saveRequests", { error: err?.message || String(err) }),
+      );
     } finally {
       isSaveDialogOpen = false;
     }

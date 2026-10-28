@@ -1,4 +1,6 @@
 import { ref } from "vue";
+import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import { useEnvironments } from "./useEnvironments";
 import { useFileOperations } from "../files/useFileOperations";
 import { pickTextFile } from "../../utils/files/filePicker";
@@ -61,6 +63,7 @@ export function registerEnvironmentFileSession(
 }
 
 export function useEnvironmentActions() {
+  const { t } = useI18n();
   const { environments, activeEnvId, activeEnvironment, importEnvironment } =
     useEnvironments();
   const { exportEnvironmentToFile } = useFileOperations();
@@ -139,7 +142,9 @@ export function useEnvironmentActions() {
     } catch (err: any) {
       if (err?.name === "AbortError") return;
       console.error("Unable to import environment.", err);
-      alert(`Falha ao importar environment: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("environment.alert.import", { error: err?.message || String(err) }),
+      );
     }
   }
 
@@ -164,7 +169,9 @@ export function useEnvironmentActions() {
     } catch (err: any) {
       if (err?.name === "AbortError") return;
       console.error("Unable to import external environment.", err);
-      alert(`Falha ao importar ambiente: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("environment.alert.import", { error: err?.message || String(err) }),
+      );
     }
   }
 

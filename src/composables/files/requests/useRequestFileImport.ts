@@ -1,4 +1,6 @@
 import type { Tab } from "../../../types/app/tab";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
 import { open, readTextFile } from "../../../utils/files/fileSystem";
 import { createRequestPayload } from "../../../utils/files/requestFilePayload";
 import { parseExternalFiles } from "../../../utils/files/external-import";
@@ -12,6 +14,7 @@ import {
 } from "../useFileSessions";
 
 export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: string[]) => void }) {
+  const { t } = useI18n();
   async function openRequestFile(
     addNewTab: (data: Partial<Tab>) => Tab | void,
     multiple = false,
@@ -140,7 +143,9 @@ export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: 
         }
       }
     } catch (err: any) {
-      alert(`Erro ao abrir: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("files.alert.openRequest", { error: err?.message || String(err) }),
+      );
     }
   }
 
@@ -160,7 +165,7 @@ export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: 
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      alert(`Erro ao importar requisição: ${message}`);
+      showAppAlert(t("files.alert.importRequest", { error: message }));
     }
   }
 

@@ -1,5 +1,6 @@
 // src/composables/flows/useFlowFileHandler.ts
 import { ref } from "vue";
+import { useI18n } from "../../i18n";
 import type { Flow } from "../../types/flows/flow";
 import { pickTextFile } from "../../utils/files/filePicker";
 import { save, writeTextFile } from "../../utils/files/fileSystem";
@@ -9,6 +10,7 @@ import {
   registerFileSession,
   rejectIfFileAlreadyOpen,
 } from "../files/useFileSessions";
+import { showAppAlert } from "../app/useAppAlerts";
 
 export function registerFlowFileSession(
   flow: Flow,
@@ -32,6 +34,7 @@ export function registerFlowFileSession(
 }
 
 export function useFlowFileHandler() {
+  const { t } = useI18n();
   const fileInputRef = ref<HTMLInputElement | null>(null);
 
   async function exportFlowJson(flow: Flow) {
@@ -48,7 +51,9 @@ export function useFlowFileHandler() {
         );
       }
     } catch (err: any) {
-      alert(`Failed to export flow: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("flow.alert.export", { error: err?.message || String(err) }),
+      );
     }
   }
 
@@ -65,7 +70,7 @@ export function useFlowFileHandler() {
 
       const imported = JSON.parse(picked.text);
       if (!imported.id || !imported.name || !Array.isArray(imported.steps)) {
-        alert("Invalid Flow file format.");
+        showAppAlert(t("flow.alert.invalidFormat"));
         return null;
       }
       return {
@@ -74,7 +79,9 @@ export function useFlowFileHandler() {
         autoSave: await askFileAutoSave(picked.path),
       };
     } catch (err: any) {
-      alert(`Failed to import flow: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("flow.alert.import", { error: err?.message || String(err) }),
+      );
       return null;
     }
   }

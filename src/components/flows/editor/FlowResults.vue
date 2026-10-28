@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { PhRows } from "@phosphor-icons/vue";
 import type { FlowRun } from "../../../types/flows/flow";
 import type { Workspace } from "../../../types/workspaces/workspace";
+import { useI18n } from "../../../i18n";
 import FlowResultCard from "./FlowResultCard.vue";
 
-const props = defineProps<{ currentRun: FlowRun | null; workspace: Workspace }>();
+const props = defineProps<{
+  currentRun: FlowRun | null;
+  workspace: Workspace;
+  horizontalLayout: boolean;
+}>();
+const emit = defineEmits<{ (event: "toggle-layout"): void }>();
+const { t } = useI18n();
 const enrichedResults = computed(() => {
   const counts: Record<string, number> = {};
   return (props.currentRun?.results || []).map(result => {
@@ -17,7 +25,20 @@ const enrichedResults = computed(() => {
 <template>
   <div class="flow-builder-column responses-column">
     <div class="flow-builder-header-row">
-      <div class="flow-builder-title">Execution Responses &amp; Logs</div>
+      <div class="flow-builder-title">
+        {{ t("flow.runner.responsesAndLogs") }}
+      </div>
+      <button
+        v-if="horizontalLayout"
+        class="flow-icon-button flow-layout-toggle"
+        type="button"
+        :title="t('flow.layout.switchToVertical')"
+        :aria-label="t('flow.layout.switchToVertical')"
+        :aria-pressed="horizontalLayout"
+        @click="emit('toggle-layout')"
+      >
+        <PhRows :size="18" aria-hidden="true" />
+      </button>
     </div>
     <div class="force-visible-list response-output-container">
       <div
@@ -28,7 +49,7 @@ const enrichedResults = computed(() => {
         "
         class="flows-empty"
       >
-        Run the flow to inspect execution responses here.
+        {{ t("flow.runner.emptyResults") }}
       </div>
 
       <FlowResultCard

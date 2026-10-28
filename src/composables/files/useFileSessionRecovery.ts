@@ -1,4 +1,6 @@
 import { ref, type Ref } from "vue";
+import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import type { Environment } from "../../types/environments/environment";
 import type { Workspace } from "../../types/workspaces/workspace";
 import type { Flow } from "../../types/flows/flow";
@@ -37,6 +39,7 @@ export function useFileSessionRecovery({
   deleteEnvironment,
   removeWorkspaceFromMemory,
 }: FileSessionRecoveryOptions) {
+  const { t } = useI18n();
   const fileRecoveryIssues = ref<PersistedFileSession[]>([]);
 
   function registerRecoveredRequestSession(
@@ -115,7 +118,7 @@ export function useFileSessionRecovery({
       session.relatedIds?.forEach((id) => closeTab(id));
     } else if (session.kind === "workspace" && session.entityId) {
       if (!removeWorkspaceFromMemory(session.entityId)) {
-        alert("The workspace could not be removed from application memory.");
+        showAppAlert(t("workspace.alert.removeMemory"));
         return false;
       }
     } else if (session.kind === "environment" && session.entityId) {

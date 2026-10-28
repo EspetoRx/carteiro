@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { Flow, FlowRun } from "../../../types/flows/flow";
 import { PhExport, PhFloppyDisk, PhX } from "@phosphor-icons/vue";
+import { useI18n } from "../../../i18n";
 
 defineProps<{ flow: Flow; isRunning: boolean; currentRun: FlowRun | null }>();
+const { t } = useI18n();
 const emit = defineEmits<{
   (event: "execute" | "pause-resume" | "stop" | "export" | "save-results" | "clear-results"): void;
 }>();
@@ -10,10 +12,10 @@ const emit = defineEmits<{
 
 <template>
   <div class="flow-title-row">
-    <input v-model="flow.name" aria-label="Flow name" />
+    <input v-model="flow.name" :aria-label="t('flow.runner.name')" />
 
     <label class="flow-delay-control inline-delay">
-      <span>Global delay</span>
+      <span>{{ t("flow.runner.globalDelay") }}</span>
       <input
         v-model.number="flow.globalDelayMs"
         type="number"
@@ -29,27 +31,33 @@ const emit = defineEmits<{
         :disabled="isRunning"
         @click="$emit('execute')"
       >
-        Run flow
+        {{ t("flow.runner.run") }}
       </button>
       <button
         v-if="isRunning"
         class="flow-secondary-button"
         @click="$emit('pause-resume')"
       >
-        {{ currentRun?.status === "paused" ? "Resume" : "Hold" }}
+        {{
+          t(
+            currentRun?.status === "paused"
+              ? "flow.runner.resume"
+              : "flow.runner.pause",
+          )
+        }}
       </button>
       <button
         v-if="isRunning"
         class="flow-secondary-button"
         @click="$emit('stop')"
       >
-        Stop
+        {{ t("flow.runner.stop") }}
       </button>
     </div>
     <button
       class="flow-icon-button"
-      aria-label="Export flow"
-      title="Export Flow as .clow"
+      :aria-label="t('flow.runner.exportFlow')"
+      :title="t('flow.runner.exportFlowFile')"
       @click="emit('export')"
     >
       <PhExport :size="16" weight="regular" />
@@ -58,8 +66,8 @@ const emit = defineEmits<{
     <button
       v-if="currentRun && currentRun.results && currentRun.results.length > 0"
       class="flow-icon-button"
-      aria-label="Save flow results"
-      title="Save results as JSON"
+      :aria-label="t('flow.runner.saveResults')"
+      :title="t('flow.runner.saveResultsJson')"
       @click="emit('save-results')"
     >
       <PhFloppyDisk :size="16" weight="regular" />
@@ -68,8 +76,8 @@ const emit = defineEmits<{
     <button
       v-if="currentRun && currentRun.results && currentRun.results.length > 0"
       class="flow-icon-button danger"
-      aria-label="Clear run results"
-      title="Clear run results"
+      :aria-label="t('flow.runner.clearResults')"
+      :title="t('flow.runner.clearResults')"
       @click="$emit('clear-results')"
     >
       <PhX :size="16" weight="regular" />

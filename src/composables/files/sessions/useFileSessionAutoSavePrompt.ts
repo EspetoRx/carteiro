@@ -1,4 +1,6 @@
 import { ref } from "vue";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
 import { fileName } from "../../../utils/files/fileSessionMetadata";
 import { authorizeFileWrite, canAutoSaveFile } from "../../../utils/files/fileSystem";
 
@@ -17,6 +19,7 @@ export function askFileAutoSave(path: string): Promise<boolean> {
 }
 
 export async function answerAutoSavePrompt(enabled: boolean) {
+  const { t } = useI18n();
   const prompt = autoSavePrompt.value;
   autoSavePrompt.value = null;
   if (!prompt) return;
@@ -26,11 +29,15 @@ export async function answerAutoSavePrompt(enabled: boolean) {
   }
   try {
     const authorized = await authorizeFileWrite(prompt.path);
-    if (!authorized) alert("O navegador não autorizou o salvamento automático.");
+    if (!authorized) showAppAlert(t("files.alert.autoSaveDenied"));
     prompt.resolve(authorized);
   } catch (error) {
     console.error("Unable to authorize file writes:", error);
-    alert(`Não foi possível autorizar o salvamento: ${error instanceof Error ? error.message : String(error)}`);
+    showAppAlert(
+      t("files.alert.permissionError", {
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
     prompt.resolve(false);
   }
 }

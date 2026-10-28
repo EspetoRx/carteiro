@@ -1,4 +1,6 @@
 import type { Ref } from "vue";
+import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import type { Flow } from "../../types/flows/flow";
 import type { Environment } from "../../types/environments/environment";
 import type { Workspace } from "../../types/workspaces/workspace";
@@ -28,6 +30,8 @@ export function useDocumentationExamples({
   openEnvironmentVariables,
   openFlow,
 }: DocumentationExamplesOptions) {
+  const { t } = useI18n();
+
   function uniqueEnvironmentCopyName(name: string) {
     const baseName = `${name.trim() || "Imported Environment"} Copy`;
     let candidate = baseName;
@@ -205,10 +209,12 @@ export function useDocumentationExamples({
       throw new Error(`Unsupported documentation file: ${payload.fileName}`);
     } catch (error) {
       console.error("Unable to open a documentation example copy.", error);
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Unable to open the selected documentation example.",
+      showAppAlert(
+        t("docs.alert.openExample", {
+          error: error instanceof Error
+            ? error.message
+            : String(error),
+        }),
       );
     }
   }

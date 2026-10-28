@@ -1,8 +1,12 @@
 import type { Flow, FlowRun, FlowStep } from "../../../types/flows/flow";
 import type { Workspace } from "../../../types/workspaces/workspace";
-import { save, ask, message, writeTextFile, isBrowserPath } from "../../../utils/files/fileSystem";
+import { save, ask, writeTextFile, isBrowserPath } from "../../../utils/files/fileSystem";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
 
 export function useFlowFiles(options: { flow: Flow; workspace: Workspace; currentRun: FlowRun | null }) {
+  const { t } = useI18n();
+
   async function handleSaveResultsCustom() {
     try {
       if (!options.currentRun || !options.currentRun.results) return;
@@ -23,7 +27,11 @@ export function useFlowFiles(options: { flow: Flow; workspace: Workspace; curren
       await writeTextFile(filePath, dataToSave);
     } catch (error) {
       console.error("Error saving results file:", error);
-      await message(`Could not save flow results: ${error instanceof Error ? error.message : String(error)}`, { kind: "error" });
+      showAppAlert(
+        t("flow.alert.saveResults", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
   }
 
@@ -85,7 +93,11 @@ export function useFlowFiles(options: { flow: Flow; workspace: Workspace; curren
       await writeTextFile(finalPath, dataToSave);
     } catch (error) {
       console.error("Error exporting flow:", error);
-      await message(`Could not export flow: ${error instanceof Error ? error.message : String(error)}`, { kind: "error" });
+      showAppAlert(
+        t("flow.alert.exportCustom", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
   }
 

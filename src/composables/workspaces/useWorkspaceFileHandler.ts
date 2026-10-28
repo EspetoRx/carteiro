@@ -1,4 +1,6 @@
 import type { ComputedRef, Ref } from "vue";
+import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import type { Environment } from "../../types/environments/environment";
 import type { Workspace } from "../../types/workspaces/workspace";
 import type { Tab } from "../../types/app/tab";
@@ -47,6 +49,7 @@ export function useWorkspaceFileHandler({
   importWorkspace,
   requestImportRenames,
 }: WorkspaceFileHandlerOptions) {
+  const { t } = useI18n();
   const { environments: globalEnvironments } = useEnvironments();
 
   async function prepareWorkspaceImport(source: Workspace) {
@@ -148,7 +151,7 @@ export function useWorkspaceFileHandler({
         !Array.isArray(workspaceData.folders) ||
         !Array.isArray(workspaceData.requests)
       ) {
-        alert("O arquivo selecionado não é um arquivo .cwsk válido.");
+        showAppAlert(t("workspace.alert.invalidFile"));
         return;
       }
 
@@ -177,8 +180,10 @@ export function useWorkspaceFileHandler({
       }
     } catch (err: any) {
       if (err?.name !== "AbortError") {
-        alert(
-          `Erro ao ler o arquivo .cwsk do workspace: ${err?.message || String(err)}`,
+        showAppAlert(
+          t("workspace.alert.readFile", {
+            error: err?.message || String(err),
+          }),
         );
         console.error(err);
       }
@@ -218,8 +223,10 @@ export function useWorkspaceFileHandler({
     } catch (err: any) {
       if (err?.name !== "AbortError") {
         console.error("Erro ao exportar workspace:", err);
-        alert(
-          `Não foi possível salvar o arquivo: ${err?.message || String(err)}`,
+        showAppAlert(
+          t("workspace.alert.saveFile", {
+            error: err?.message || String(err),
+          }),
         );
       }
     }
@@ -299,7 +306,9 @@ export function useWorkspaceFileHandler({
     } catch (err: any) {
       if (err?.name === "AbortError") return;
       console.error("Unable to import external workspace.", err);
-      alert(`Erro ao importar workspace: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("workspace.alert.import", { error: err?.message || String(err) }),
+      );
     }
   }
 

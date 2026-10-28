@@ -7,11 +7,14 @@ import { PhArrowDown } from "@phosphor-icons/vue";
 import {
   downloadResponseFile, isBinaryResponse, responseBytes, responseFileName, responseMimeType,
 } from "../../../utils/requests/responseFiles";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../../composables/app/useAppAlerts";
 
 const props = defineProps<{
   result: FlowStepResult & { repeatIndex: number };
   request?: SavedRequest;
 }>();
+const { t } = useI18n();
 const responseName = computed(() => props.request?.name || `flow-response-${props.result.repeatIndex || 1}`);
 
 function flowResponsePreviewUrl(response: HttpResponsePayload) {
@@ -34,7 +37,7 @@ async function downloadFlowResponse(
     await downloadResponseFile(response, name);
   } catch (error) {
     console.error("Unable to download flow response:", error);
-    alert("Could not download the flow response file.");
+    showAppAlert(t("flow.runner.downloadError"));
   }
 }
 </script>
@@ -64,14 +67,14 @@ async function downloadFlowResponse(
         >
           {{ request?.method || "GET" }}
         </span>
-        {{ request?.name || `Step ${result.stepId}` }}
-        Step ID: {{ result.stepId }}
+        {{ request?.name || t("flow.runner.step", { stepId: result.stepId }) }}
+        {{ t("flow.runner.stepId", { stepId: result.stepId }) }}
         <span v-if="result.repeatIndex" class="repeat-tag"
-          >#repeat {{ result.repeatIndex }}</span
+          >{{ t("flow.runner.repeatIndex", { count: result.repeatIndex }) }}</span
         >
       </span>
       <span v-if="result.error" class="status-badge error">
-        Error
+        {{ t("flow.runner.error") }}
       </span>
       <span v-else-if="result.response" class="status-badge success">
         {{ result.response.status }} {{ result.response.status_text }}
@@ -82,7 +85,7 @@ async function downloadFlowResponse(
     </div>
     <div v-if="result.response">
       <div class="output-meta-info">
-        Duration:
+        {{ t("flow.runner.duration") }}:
         {{ result.durationMs.toFixed(0) }}
         ms
       </div>
@@ -101,7 +104,7 @@ async function downloadFlowResponse(
           "
         >
           <PhArrowDown :size="14" weight="regular" />
-          Download response
+          {{ t("flow.runner.downloadResponse") }}
         </button>
       </div>
       <div
@@ -128,21 +131,20 @@ async function downloadFlowResponse(
           {{
             responseFileName(result.response, responseName)
           }}
-          · binary response
+          · {{ t("flow.runner.binaryResponse") }}
         </div>
       </div>
       <div v-if="result.testResult" class="output-tests">
-        Tests passed:
-        {{
-          result.testResult.assertions?.filter(a => a.passed)
-            .length || 0
-        }}
+        {{ t("flow.runner.testsPassed", {
+          count:
+            result.testResult.assertions?.filter(a => a.passed).length || 0,
+        }) }}
       </div>
       <div
         v-if="result.postRequestResult"
         class="output-post-request"
       >
-        <strong>Post-response script</strong>
+        <strong>{{ t("flow.runner.postResponseScript") }}</strong>
         <span>
           {{ result.postRequestResult.durationMs.toFixed(1) }} ms
         </span>
@@ -158,7 +160,13 @@ async function downloadFlowResponse(
           class="output-post-request-assertion"
           :class="{ failed: !assertion.passed }"
         >
-          {{ assertion.passed ? "PASS" : "FAIL" }}:
+          {{
+            t(
+              assertion.passed
+                ? "flow.runner.passed"
+                : "flow.runner.failed",
+            )
+          }}:
           {{ assertion.name }}
           <span v-if="assertion.message">
             — {{ assertion.message }}

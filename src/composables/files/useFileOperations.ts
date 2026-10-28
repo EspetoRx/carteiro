@@ -1,4 +1,6 @@
 import type { Environment } from "../../types/environments/environment";
+import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import { save, writeTextFile } from "../../utils/files/fileSystem";
 import { useRequestFileExport } from "./requests/useRequestFileExport";
 import { useRequestFileImport } from "./requests/useRequestFileImport";
@@ -7,6 +9,7 @@ import { performFileOperation } from "./useFileSessions";
 export function useFileOperations(options: {
   removeTabsFromMemory?: (tabIds: string[]) => void;
 } = {}) {
+  const { t } = useI18n();
   const { saveRequestToFile, saveMultipleRequestsToFile } = useRequestFileExport();
   const { openRequestFile, openExternalRequestFile } = useRequestFileImport(options);
   async function exportEnvironmentToFile(env: Environment) {
@@ -35,7 +38,11 @@ export function useFileOperations(options: {
         );
       }
     } catch (err: any) {
-      alert(`Erro ao exportar ambiente: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("files.alert.environmentExport", {
+          error: err?.message || String(err),
+        }),
+      );
     }
   }
 
