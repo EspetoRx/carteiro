@@ -1494,16 +1494,16 @@ html[data-theme-name="nord"] {
 }
 
 html[data-theme-name="windows-95-98"] {
-  --bg-dark: #008080;
-  --bg-card: #c0c0c0;
+  --bg-dark: #c0c0c0;
+  --bg-card: #d4d0c8;
   --bg-input: #ffffff;
-  --bg-hover: #d6d6d6;
-  --bg-subtle: #b8b8b8;
+  --bg-hover: #e4e1da;
+  --bg-subtle: #b8b6b0;
   --border-color: #808080;
   --text-main: #000000;
   --text-muted: #404040;
-  --accent-color: #000080;
-  --accent-hover: #0000a0;
+  --accent-color: #008000;
+  --accent-hover: #006400;
   --text-on-accent: #ffffff;
   --env-var-valid-color: #006000;
   --env-var-valid-background: #d9ead3;

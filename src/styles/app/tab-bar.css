@@ -197,6 +197,14 @@ body.tabs-dragging > .tab-item.active {
   font-weight: 600;
 }
 
+html[data-theme-name="windows-95-98"] .tabs-shell .tab-item:not(.active) {
+  background-color: #d4d0c8 !important;
+}
+
+html[data-theme-name="windows-95-98"] .tabs-shell .tab-item:not(.active):hover {
+  background-color: #e4e1da !important;
+}
+
 .tabs-shell .tab-title,
 body.tabs-dragging > .tab-item .tab-title {
   white-space: nowrap;

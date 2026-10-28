@@ -348,6 +348,9 @@
   gap: 8px;
   min-height: 220px;
 }
+.request-panel .script-container {
+  gap: 0;
+}
 .request-panel .tests-toolbar {
   display: flex;
   align-items: center;
@@ -355,24 +358,46 @@
   color: var(--text-muted);
   font-size: 12px;
 }
-.request-panel .script-type-selector {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.request-panel .script-type-tabs {
+  display: flex;
+  gap: 0;
+  min-width: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 13px;
 }
-.request-panel .script-type-selector select {
-  min-height: 26px;
-  padding: 3px 24px 3px 8px;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background: var(--bg-card);
-  color: var(--text-main);
+.request-panel .script-type-tabs button {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 36px;
+  margin-bottom: -1px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border-color);
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: inherit;
   font: inherit;
   cursor: pointer;
+  white-space: nowrap;
 }
-.request-panel .script-type-selector select:focus-visible {
-  outline: 1px solid var(--accent-color);
-  outline-offset: 1px;
+.request-panel .script-type-tabs button.active {
+  z-index: 1;
+  border-color: var(--border-color);
+  border-top: 2px solid var(--accent-color);
+  border-bottom-color: var(--bg-card);
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+.request-panel .script-type-tabs button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
+.request-panel .script-type-tabs button:hover:not(.active) {
+  color: var(--text-main);
 }
 .request-panel .test-help-button,
 .request-panel .test-help-close {

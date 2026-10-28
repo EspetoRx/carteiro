@@ -9,22 +9,62 @@ const { t } = useI18n();
 
 defineProps<{ panel: RequestPanelState; response: RequestPanelProps["response"]; loading: boolean }>();
 const emit = defineEmits<RequestPanelEmit>();
+
+const scriptTypes = ["pre-request", "post-response"] as const;
+
+function handleScriptTypeKeydown(
+  event: KeyboardEvent,
+  panel: RequestPanelState,
+  currentType: (typeof scriptTypes)[number],
+) {
+  const currentIndex = scriptTypes.indexOf(currentType);
+  let nextIndex: number | undefined;
+
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    nextIndex = (currentIndex + 1) % scriptTypes.length;
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    nextIndex = (currentIndex - 1 + scriptTypes.length) % scriptTypes.length;
+  } else if (event.key === "Home") {
+    nextIndex = 0;
+  } else if (event.key === "End") {
+    nextIndex = scriptTypes.length - 1;
+  }
+
+  if (nextIndex === undefined) return;
+  event.preventDefault();
+  panel.scriptType = scriptTypes[nextIndex];
+  const target = event.currentTarget as HTMLButtonElement;
+  const tablist = target.closest('[role="tablist"]');
+  tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
+}
 </script>
 
 <template>
   <div v-if="panel.activeTab === 'script'" class="tests-container script-container">
     <div class="tests-toolbar">
-      <label class="script-type-selector">
-        <span>{{ t("request.scriptType") }}</span>
-        <select v-model="panel.scriptType">
-          <option value="pre-request">
-            {{ t("request.preRequestScript") }}
-          </option>
-          <option value="post-response">
-            {{ t("request.postResponseScript") }}
-          </option>
-        </select>
-      </label>
+      <div
+        class="script-type-tabs"
+        role="tablist"
+        :aria-label="t('request.scriptType')"
+      >
+        <button
+          v-for="type in scriptTypes"
+          :key="type"
+          type="button"
+          role="tab"
+          :aria-selected="panel.scriptType === type"
+          :tabindex="panel.scriptType === type ? 0 : -1"
+          :class="{ active: panel.scriptType === type }"
+          @click="panel.scriptType = type"
+          @keydown="handleScriptTypeKeydown($event, panel, type)"
+        >
+          {{
+            type === "pre-request"
+              ? t("request.preRequestScript")
+              : t("request.postResponseScript")
+          }}
+        </button>
+      </div>
       <div class="post-request-actions">
         <button
           v-if="panel.scriptType === 'post-response'"

@@ -65,10 +65,10 @@ export const themePalettes: Record<ThemeId, ThemePalette> = {
     accent: "#007acc",
   },
   "windows-95-98": {
-    background: "#008080",
-    surface: "#c0c0c0",
+    background: "#c0c0c0",
+    surface: "#d4d0c8",
     text: "#000000",
-    accent: "#000080",
+    accent: "#008000",
   },
   "windows-xp": {
     background: "#eaf3fb",
