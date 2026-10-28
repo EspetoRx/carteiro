@@ -16,6 +16,12 @@ import {
   cancelHttpRequest,
   sendHttpRequest,
 } from "../../utils/requests/httpTransport";
+import { applyAuth } from "../../utils/requests/requestAuth";
+import {
+  encodeRequestBody,
+  inferBodyType,
+  requestBodyBytes,
+} from "../../utils/requests/requestBody";
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
@@ -193,12 +199,87 @@ export function useHttpSender() {
     const supportsBody = supportsRequestBody(methodUpper);
 
     try {
+      const bodyType =
+        activeTab.bodyType ?? inferBodyType(activeHeaders, activeTab.reqBody || "");
+      let requestBody = {
+        body: supportsBody
+          ? typeof resolvedBody === "string"
+            ? resolvedBody
+            : resolvedBody == null
+              ? null
+              : JSON.stringify(resolvedBody)
+          : null,
+        bodyBase64: null as string | null,
+      };
+      if (supportsBody && bodyType === "multipart") {
+        const multipart = await encodeRequestBody(
+          activeTab.reqBody || "",
+          "multipart",
+          resolveVariables,
+        );
+        requestBody = {
+          body: multipart.body,
+          bodyBase64: multipart.bodyBase64,
+        };
+        const contentTypeHeader = Object.keys(activeHeaders).find(
+          (name) => name.toLowerCase() === "content-type",
+        );
+        if (contentTypeHeader) delete activeHeaders[contentTypeHeader];
+        if (multipart.contentType) {
+          activeHeaders["Content-Type"] = multipart.contentType;
+        }
+      } else if (
+        supportsBody &&
+        bodyType === "json" &&
+        requestBody.body?.trim()
+      ) {
+        try {
+          JSON.parse(requestBody.body);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Invalid JSON.";
+          throw new Error(`Invalid JSON request body: ${message}`);
+        }
+      }
+
+      if (supportsBody && requestBody.body?.trim() && bodyType !== "multipart") {
+        const contentTypeHeader = Object.keys(activeHeaders).find(
+          (name) => name.toLowerCase() === "content-type",
+        );
+        if (!contentTypeHeader || !activeHeaders[contentTypeHeader].trim()) {
+          activeHeaders[contentTypeHeader ?? "Content-Type"] =
+            bodyType === "json"
+              ? "application/json"
+              : bodyType === "urlencoded"
+                ? "application/x-www-form-urlencoded"
+                : "text/plain";
+        }
+      }
+
+      if (
+        activeTab.auth &&
+        ["oauth1", "hawk", "awsSignature", "ntlm", "edgegrid"].includes(
+          activeTab.auth.type,
+        )
+      ) {
+        await applyAuth(
+          activeTab.auth,
+          resolveVariables,
+          resolvedUrl,
+          methodUpper,
+          requestBody.bodyBase64
+            ? requestBodyBytes(requestBody.bodyBase64)
+            : requestBody.body,
+          activeHeaders,
+        );
+      }
+
       const res = await sendHttpRequest({
         request: {
           url: resolvedUrl,
           method: methodUpper,
           headers: activeHeaders,
-          body: supportsBody ? resolvedBody : null,
+          body: requestBody.body,
+          bodyBase64: requestBody.bodyBase64,
           auth:
             activeTab.auth?.type === "digest"
               ? {

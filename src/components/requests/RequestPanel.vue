@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import type { ParamItem, AuthConfig } from "../../types/requests/http";
+import type {
+  BodyDrafts,
+  BodyType,
+  ParamItem,
+  AuthConfig,
+} from "../../types/requests/http";
 import AuthPanel from "./AuthPanel.vue";
 import ParamTable from "./ParamTable.vue";
 import type { RequestPanelProps, RequestPanelEmit } from "../../types/requests/request";
@@ -30,6 +35,8 @@ const auth = defineModel<AuthConfig>("auth", {
 });
 
 const reqBody = defineModel<string>("body", { default: "" });
+const bodyType = defineModel<BodyType | undefined>("bodyType");
+const bodyDrafts = defineModel<BodyDrafts | undefined>("bodyDrafts");
 
 const queryParams = defineModel<ParamItem[]>("queryParams", {
   default: () => [],
@@ -48,6 +55,8 @@ const panel = useRequestPanel(props, {
   headerParams,
   auth,
   reqBody,
+  bodyType,
+  bodyDrafts,
   queryParams,
   preRequestScript,
   testScript,

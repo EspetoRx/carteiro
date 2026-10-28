@@ -13,6 +13,11 @@ import {
   sendHttpRequest as sendTransportRequest,
 } from "../../../utils/requests/httpTransport";
 import { applyAuth } from "../../../utils/requests/requestAuth";
+import {
+  encodeRequestBody,
+  inferBodyType,
+  requestBodyBytes,
+} from "../../../utils/requests/requestBody";
 import { useRequestSettings } from "../../../utils/requests/requestSettings";
 import { useCookieJar } from "../../requests/useCookieJar";
 
@@ -53,14 +58,6 @@ export function useFlowRequests(resolveVariables: ResolveFlowVariables) {
       }
     });
 
-    const authResult = applyAuth(
-      request.auth,
-      (value) => resolveVariables(value),
-      url,
-      headers,
-    );
-    url = authResult.url;
-
     const queryParts = (request.queryParams || [])
       .filter((param) => param.enabled && param.key.trim())
       .map(
@@ -71,15 +68,54 @@ export function useFlowRequests(resolveVariables: ResolveFlowVariables) {
       url += `${url.includes("?") ? "&" : "?"}${queryParts.join("&")}`;
 
     const method = (request.method || "GET").toUpperCase();
+    const bodyType = inferBodyType(headers, request.reqBody || "");
+    let body: string | null = supportsRequestBody(method)
+      ? resolveVariables(request.reqBody || "")
+      : null;
+    let bodyBase64: string | null = null;
+    if (supportsRequestBody(method) && bodyType === "multipart") {
+      const multipart = await encodeRequestBody(
+        request.reqBody || "",
+        "multipart",
+        resolveVariables,
+      );
+      body = multipart.body;
+      bodyBase64 = multipart.bodyBase64;
+      const contentTypeHeader = Object.keys(headers).find(
+        (name) => name.toLowerCase() === "content-type",
+      );
+      if (contentTypeHeader) delete headers[contentTypeHeader];
+      if (multipart.contentType) headers["Content-Type"] = multipart.contentType;
+    } else if (
+      supportsRequestBody(method) &&
+      bodyType === "json" &&
+      body?.trim()
+    ) {
+      try {
+        JSON.parse(body);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Invalid JSON.";
+        throw new Error(`Invalid JSON request body in flow: ${message}`);
+      }
+    }
+    const authResult = await applyAuth(
+      request.auth,
+      (value) => resolveVariables(value),
+      url,
+      method,
+      bodyBase64 ? requestBodyBytes(bodyBase64) : body,
+      headers,
+    );
+    url = authResult.url;
+
     if (isDesktopRuntime()) addCookieHeader(url, headers);
     const response = await sendTransportRequest({
       request: {
         url,
         method,
         headers,
-        body: supportsRequestBody(method)
-          ? resolveVariables(request.reqBody || "")
-          : null,
+        body,
+        bodyBase64,
         auth: authResult.digest,
         settings: { ...requestSettings.value },
       },

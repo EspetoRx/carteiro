@@ -158,6 +158,10 @@ export function useWorkspaces(
         protocolConfig: newReq.protocolConfig,
         url: newReq.url,
         reqBody: newReq.reqBody,
+        bodyType: newReq.bodyType,
+        bodyDrafts: newReq.bodyDrafts
+          ? JSON.parse(JSON.stringify(newReq.bodyDrafts))
+          : undefined,
         workspaceId: ws.id,
         savedRequestId: newReq.id,
         queryParams: newReq.queryParams,

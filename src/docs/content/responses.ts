@@ -45,6 +45,7 @@ const page: DocumentationPage = {
       ],
       bullets: [
         "Texto, JSON e HTML continuam disponíveis como body textual.",
+        "Respostas JSON válidas são identadas; XML válido é identado no Body. Conteúdos malformados permanecem sem alterações.",
         "Imagens recebem preview inline no separador Preview.",
         "application/pdf abre um viewer inline quando suportado pelo WebView.",
         "Outros binários mostram nome, MIME e tamanho com ação Download.",

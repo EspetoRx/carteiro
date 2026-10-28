@@ -49,6 +49,7 @@ onBeforeUnmount(() => clearTimeout(sendAnimationTimeout));
     <HttpMethodSelect v-model="method" fit-width />
 
     <UrlInput
+      id="request-url"
       v-model="url"
       :variables="variables"
       placeholder="https://api.exemplo.com/v1/recurso"

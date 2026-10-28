@@ -54,6 +54,10 @@ export function useCollectionTabs(
         : undefined,
       url: tab.url,
       reqBody: tab.reqBody,
+      bodyType: tab.bodyType,
+      bodyDrafts: tab.bodyDrafts
+        ? JSON.parse(JSON.stringify(tab.bodyDrafts))
+        : undefined,
       queryParams: JSON.parse(JSON.stringify(tab.queryParams)),
       headerParams: JSON.parse(JSON.stringify(tab.headerParams)),
       auth: JSON.parse(JSON.stringify(tab.auth)),
@@ -127,6 +131,10 @@ export function useCollectionTabs(
             );
           }
           savedReq.reqBody = newTab.reqBody;
+          savedReq.bodyType = newTab.bodyType;
+          savedReq.bodyDrafts = newTab.bodyDrafts
+            ? JSON.parse(JSON.stringify(newTab.bodyDrafts))
+            : undefined;
           savedReq.queryParams = JSON.parse(JSON.stringify(newTab.queryParams));
           savedReq.headerParams = JSON.parse(
             JSON.stringify(newTab.headerParams),

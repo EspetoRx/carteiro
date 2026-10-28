@@ -221,6 +221,8 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
           <RequestPanel
             :key="tab.id"
             v-model:body="tab.reqBody"
+            v-model:bodyType="tab.bodyType"
+            v-model:bodyDrafts="tab.bodyDrafts"
             v-model:queryParams="tab.queryParams"
             v-model:headerParams="tab.headerParams"
             v-model:auth="tab.auth"

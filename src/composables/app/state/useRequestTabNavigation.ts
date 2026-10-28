@@ -166,6 +166,10 @@ export function useRequestTabNavigation(
         ? JSON.parse(JSON.stringify(req.protocolConfig))
         : undefined,
       reqBody: req.reqBody || "",
+      bodyType: req.bodyType,
+      bodyDrafts: req.bodyDrafts
+        ? JSON.parse(JSON.stringify(req.bodyDrafts))
+        : undefined,
       workspaceId: activeWorkspaceId.value,
       savedRequestId: req.id,
       queryParams: req.queryParams

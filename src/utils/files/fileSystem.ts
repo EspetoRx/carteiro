@@ -212,6 +212,30 @@ async function resolveEntry(path: string, create = false): Promise<BrowserEntry>
   return getEntry(path);
 }
 
+export async function readFileData(
+  path: string,
+): Promise<{ bytes: Uint8Array; contentType: string }> {
+  if (isTauri()) {
+    const bytes = await (await import("@tauri-apps/plugin-fs")).readFile(path);
+    return { bytes, contentType: "application/octet-stream" };
+  }
+  const entry = await resolveEntry(path);
+  if ("kind" in entry && entry.kind === "file" &&
+      await entry.queryPermission({ mode: "read" }) !== "granted") {
+    throw new Error("Autorize o acesso reabrindo este arquivo pelo seletor.");
+  }
+  const file = entry instanceof File
+    ? entry
+    : "kind" in entry && entry.kind === "file"
+      ? await entry.getFile()
+      : null;
+  if (!file) throw new Error("O item selecionado não é um arquivo legível.");
+  return {
+    bytes: new Uint8Array(await file.arrayBuffer()),
+    contentType: file.type || "application/octet-stream",
+  };
+}
+
 export async function readTextFile(path: string): Promise<string> {
   if (isTauri()) return (await import("@tauri-apps/plugin-fs")).readTextFile(path);
   const entry = await resolveEntry(path);

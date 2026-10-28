@@ -1,8 +1,145 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { isTauri } from "@tauri-apps/api/core";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
-import { supportsRequestBody, type HttpMethod } from "../../../types/requests/http";
+import { PhFileArrowUp, PhPlus, PhTrash } from "@phosphor-icons/vue";
+import {
+  supportsRequestBody,
+  type BodyType,
+  type HttpMethod,
+} from "../../../types/requests/http";
+import {
+  createMultipartBody,
+  isMultipartBody,
+  parseMultipartBody,
+  type MultipartPart,
+} from "../../../utils/requests/requestBody";
+import { open, readFileData } from "../../../utils/files/fileSystem";
 import type { RequestPanelState } from "../../../composables/requests/request/useRequestPanel";
-defineProps<{ panel: RequestPanelState; method: HttpMethod }>();
+const props = defineProps<{ panel: RequestPanelState; method: HttpMethod }>();
+const bodyTypes: BodyType[] = ["json", "text", "urlencoded", "multipart"];
+
+const multipartParts = computed(() => {
+  if (!isMultipartBody(props.panel.reqBody)) return [];
+  try {
+    return parseMultipartBody(props.panel.reqBody);
+  } catch {
+    return [];
+  }
+});
+
+const jsonError = computed(() => {
+  if (props.panel.bodyType !== "json" || !props.panel.reqBody.trim()) return "";
+  if (/\{\{\s*[^{}]+\s*\}\}/.test(props.panel.reqBody)) return "";
+  try {
+    JSON.parse(props.panel.reqBody);
+    return "";
+  } catch (error) {
+    return error instanceof Error ? error.message : "Invalid JSON.";
+  }
+});
+
+function selectBodyType(type: BodyType) {
+  if (props.panel.bodyType === type) return;
+  props.panel.bodyDrafts[props.panel.bodyType] = props.panel.reqBody;
+  const savedBody = props.panel.bodyDrafts[type];
+  const nextBody =
+    savedBody ?? (type === "multipart" ? createMultipartBody([]) : "");
+  props.panel.bodyType = type;
+  props.panel.bodyDrafts[type] = nextBody;
+  props.panel.reqBody = nextBody;
+}
+
+function handleBodyTypeKeydown(event: KeyboardEvent, currentType: BodyType) {
+  const currentIndex = bodyTypes.indexOf(currentType);
+  let nextIndex: number | undefined;
+
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    nextIndex = (currentIndex + 1) % bodyTypes.length;
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    nextIndex = (currentIndex - 1 + bodyTypes.length) % bodyTypes.length;
+  } else if (event.key === "Home") {
+    nextIndex = 0;
+  } else if (event.key === "End") {
+    nextIndex = bodyTypes.length - 1;
+  }
+
+  if (nextIndex === undefined) return;
+  event.preventDefault();
+  selectBodyType(bodyTypes[nextIndex]);
+  (event.currentTarget as HTMLElement)
+    .parentElement
+    ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]
+    ?.focus();
+}
+
+function updatePart(index: number, patch: Partial<MultipartPart>) {
+  const parts = [...multipartParts.value];
+  parts[index] = { ...parts[index], ...patch } as MultipartPart;
+  props.panel.reqBody = createMultipartBody(parts);
+}
+
+function addField() {
+  props.panel.reqBody = createMultipartBody([
+    ...multipartParts.value,
+    { kind: "field", name: "", value: "", enabled: true },
+  ]);
+}
+
+function addFile() {
+  props.panel.reqBody = createMultipartBody([
+    ...multipartParts.value,
+    {
+      kind: "file",
+      name: "",
+      filename: "",
+      contentType: "application/octet-stream",
+      dataBase64: "",
+      enabled: true,
+    },
+  ]);
+}
+
+function removePart(index: number) {
+  props.panel.reqBody = createMultipartBody(
+    multipartParts.value.filter((_, itemIndex) => itemIndex !== index),
+  );
+}
+
+function encodeBase64(bytes: Uint8Array) {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function selectFile(index: number) {
+  const selected = await open({ multiple: false });
+  if (!selected) return;
+  const path = Array.isArray(selected) ? selected[0] : selected;
+  if (!path) return;
+  const file = await readFileData(path);
+  const pathSegments = path.split(/[/\\]/);
+  const filename = pathSegments[pathSegments.length - 1];
+  if (!filename) throw new Error(`Unable to determine the selected filename: ${path}`);
+  updatePart(index, {
+    filename,
+    contentType: file.contentType,
+    dataBase64: encodeBase64(file.bytes),
+  });
+}
+
+async function selectBrowserFile(index: number, event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  updatePart(index, {
+    filename: file.name,
+    contentType: file.type || "application/octet-stream",
+    dataBase64: encodeBase64(new Uint8Array(await file.arrayBuffer())),
+  });
+}
 </script>
 
 <template>
@@ -11,37 +148,134 @@ defineProps<{ panel: RequestPanelState; method: HttpMethod }>();
     v-show="panel.activeTab === 'body' && supportsRequestBody(method)"
     class="body-container"
   >
-    <div class="body-types">
-      <label>
-        <input type="radio" value="json" v-model="panel.bodyType" /> JSON
-      </label>
-      <label>
-        <input type="radio" value="text" v-model="panel.bodyType" /> Text
-      </label>
-      <label>
-        <input type="radio" value="urlencoded" v-model="panel.bodyType" />
-        URL-Encoded
-      </label>
+    <div class="body-types" role="tablist" aria-label="Request body type">
+      <button
+        v-for="type in bodyTypes"
+        :key="type"
+        type="button"
+        role="tab"
+        :data-body-type="type"
+        :aria-selected="panel.bodyType === type"
+        :tabindex="panel.bodyType === type ? 0 : -1"
+        :class="{ active: panel.bodyType === type }"
+        @click="selectBodyType(type)"
+        @keydown="handleBodyTypeKeydown($event, type)"
+      >
+        {{ type === "urlencoded" ? "URL-Encoded" : type === "multipart" ? "Multipart" : type === "json" ? "JSON" : "Text" }}
+      </button>
     </div>
 
-    <div class="editor-wrapper">
-      <VueMonacoEditor
-        v-model:value="panel.reqBody"
-        :language="panel.bodyType === 'json' ? 'json' : 'plaintext'"
-        :theme="panel.editorTheme"
-        @before-mount="panel.prepareEditorTheme"
-        @mount="panel.handleEditorMount"
-        :options="{
-          automaticLayout: true,
-          minimap: { enabled: false },
-          fontSize: 13,
-          scrollBeyondLastLine: false,
-          lineNumbers: 'on',
-          tabSize: 2,
-          formatOnPaste: true,
-          formatOnType: true,
-        }"
-      />
+    <div class="body-content-panel" role="tabpanel" tabindex="0">
+      <div v-if="panel.bodyType === 'multipart'" class="multipart-form">
+        <p class="body-help">
+          Fields and selected files are stored with this request. Large files increase its saved size.
+        </p>
+        <div
+          v-for="(part, index) in multipartParts"
+          :key="index"
+          class="multipart-part"
+        >
+        <button
+          type="button"
+          class="multipart-enabled"
+          role="switch"
+          :aria-checked="part.enabled"
+          :aria-label="`Send ${part.name || (part.kind === 'file' ? 'file' : 'field')}`"
+          @click="updatePart(index, { enabled: !part.enabled })"
+        >
+          <span class="multipart-switch-track" aria-hidden="true">
+            <span class="multipart-switch-thumb"></span>
+          </span>
+        </button>
+        <input
+          :id="`multipart-field-name-${index}`"
+          class="multipart-name"
+          aria-label="Multipart field name"
+          :value="part.name"
+          placeholder="Field name"
+          @input="updatePart(index, { name: ($event.target as HTMLInputElement).value })"
+        />
+        <template v-if="part.kind === 'field'">
+          <input
+            :id="`multipart-field-value-${index}`"
+            class="multipart-value"
+            aria-label="Multipart field value"
+            :value="part.value"
+            placeholder="Value"
+            @input="updatePart(index, { value: ($event.target as HTMLInputElement).value })"
+          />
+        </template>
+        <template v-else>
+          <div
+            :id="`multipart-file-container-${index}`"
+            class="multipart-file-input"
+          >
+            <button
+              v-if="isTauri()"
+              type="button"
+              :id="`multipart-file-input-${index}`"
+              :aria-label="`Select file for ${part.name || 'multipart field'}`"
+              class="multipart-file-select"
+              @click="selectFile(index)"
+            >
+              Browse…
+            </button>
+            <span
+              v-if="isTauri()"
+              class="multipart-file-name"
+              :title="part.filename || 'No file selected'"
+            >
+              {{ part.filename || "No file selected" }}
+              <span v-if="part.filename" class="multipart-file-type">· {{ part.contentType }}</span>
+            </span>
+            <input
+              v-else
+              :id="`multipart-file-input-${index}`"
+              type="file"
+              :aria-label="`Select file for ${part.name || 'multipart field'}`"
+              @change="selectBrowserFile(index, $event)"
+            />
+          </div>
+        </template>
+        <button
+          type="button"
+          class="multipart-remove"
+          :aria-label="`Remove ${part.name || (part.kind === 'file' ? 'file' : 'field')}`"
+          title="Remove"
+          @click="removePart(index)"
+        >
+          <PhTrash :size="16" aria-hidden="true" />
+        </button>
+        </div>
+        <div class="multipart-actions">
+          <button type="button" @click="addField"><PhPlus :size="15" aria-hidden="true" /> Add field</button>
+          <button type="button" @click="addFile"><PhFileArrowUp :size="22" aria-hidden="true" /> Add file</button>
+        </div>
+      </div>
+
+      <div v-else class="editor-wrapper">
+        <VueMonacoEditor
+          v-model:value="panel.reqBody"
+          :language="panel.bodyType === 'json' ? 'json' : 'plaintext'"
+          :theme="panel.editorTheme"
+          @before-mount="panel.prepareEditorTheme"
+          @mount="panel.handleEditorMount"
+          :options="{
+            automaticLayout: true,
+            minimap: { enabled: false },
+            fontSize: 13,
+            ariaLabel: 'Request body editor',
+            scrollBeyondLastLine: false,
+            lineNumbers: 'on',
+            tabSize: 2,
+            formatOnPaste: true,
+            formatOnType: true,
+          }"
+        />
+      </div>
     </div>
+    <p v-if="jsonError" class="body-validation-error" role="alert">
+      Invalid JSON: {{ jsonError }}
+    </p>
   </div>
 </template>

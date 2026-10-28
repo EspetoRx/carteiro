@@ -1,5 +1,12 @@
 import type { Ref } from "vue";
-import type { HttpMethod, HttpResponsePayload, ParamItem, AuthConfig } from "./http";
+import type {
+  BodyDrafts,
+  BodyType,
+  HttpMethod,
+  HttpResponsePayload,
+  ParamItem,
+  AuthConfig,
+} from "./http";
 import type { TestRunResult } from "./tests";
 
 export type RequestPanelProps = {
@@ -22,6 +29,8 @@ export interface RequestModels {
   headerParams: Ref<ParamItem[]>;
   auth: Ref<AuthConfig>;
   reqBody: Ref<string>;
+  bodyType: Ref<BodyType | undefined>;
+  bodyDrafts: Ref<BodyDrafts | undefined>;
   queryParams: Ref<ParamItem[]>;
   preRequestScript: Ref<string>;
   testScript: Ref<string>;

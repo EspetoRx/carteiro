@@ -10,6 +10,8 @@ export function externalRequestFromTab(tab: Tab): SavedRequest {
     url: tab.url,
     protocol: tab.protocol || "http",
     reqBody: tab.reqBody,
+    bodyType: tab.bodyType,
+    bodyDrafts: tab.bodyDrafts,
     queryParams: tab.queryParams,
     headerParams: tab.headerParams,
     auth: tab.auth,

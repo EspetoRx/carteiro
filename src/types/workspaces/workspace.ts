@@ -1,4 +1,4 @@
-import type { HttpMethod } from "../requests/http";
+import type { BodyDrafts, BodyType, HttpMethod } from "../requests/http";
 import type { Flow } from "../flows/flow";
 import type { ProtocolType } from "../requests/protocol";
 import type { Environment } from "../environments/environment";
@@ -12,6 +12,8 @@ export interface SavedRequest {
   url: string;
   protocol?: ProtocolType;
   reqBody?: string;
+  bodyType?: BodyType;
+  bodyDrafts?: BodyDrafts;
   queryParams?: any[];
   headerParams?: any[];
   auth?: any;

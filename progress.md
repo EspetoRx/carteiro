@@ -9,15 +9,19 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 ### Cliente HTTP
 
 - [x] Envio de `GET`, `POST`, `PUT`, `PATCH` e `DELETE` por backend Rust com `reqwest`.
-- [x] Configuração de URL, query params, headers, autenticação e body JSON, texto ou URL-encoded.
+- [x] Na versão Web, envio HTTP direto do navegador com `fetch` (sem backend ou proxy próprio do Carteiro), cancelamento e timeout por `AbortController`.
+- [x] Tratamento das limitações do navegador na Web, incluindo CORS, headers bloqueados e opções de transporte incompatíveis; recursos como proxy, certificados de cliente e Digest permanecem disponíveis apenas no desktop quando suportados.
+- [x] Configuração de URL, query params, headers, autenticação e body JSON, texto, URL-encoded ou multipart/form-data com campos e arquivos.
+- [x] Validação de JSON após resolução de variáveis, interrompendo o envio de requests inválidas, inclusive em flows.
 - [x] Resolução de variáveis `{{chave}}` do ambiente ativo na preparação de requests.
 - [x] Scripts pre-request e scripts de teste com acesso controlado a variáveis e resposta.
-- [x] Autenticação Bearer, JWT Bearer, OAuth 2.0 por token, Basic, API Key e Digest; há campos adicionais para outros esquemas que precisam ser validados contra os provedores de uso.
+- [x] Autenticação Bearer, JWT Bearer, OAuth 2.0 por token, Basic, API Key, Digest, OAuth 1.0, Hawk, AWS Signature v4 e Akamai EdgeGrid; NTLM é identificado como não suportado e não é enviado silenciosamente.
 - [x] Headers automáticos e gerados pelo transporte, com controles para evitar overrides incompatíveis.
 
 ### Respostas e cookies
 
 - [x] Exibição de status, duração, headers e body, com formatação, cópia e busca.
+- [x] Formatação de respostas JSON válidas e indentação de XML válido; conteúdo malformado permanece disponível sem alterações.
 - [x] Preview HTML e de imagens, além de viewer PDF conforme suporte do WebView.
 - [x] Preservação de respostas binárias, identificação de MIME/tamanho e download de respostas.
 - [x] Cookie jar local com captura de `Set-Cookie` e envio conforme domínio, path, segurança e expiração.
@@ -34,6 +38,7 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 
 ### Arquivos, desktop e preferências
 
+- [x] Interface Vue compartilhada entre desktop e Web, com transporte HTTP por Tauri/Rust no desktop e pelo navegador na Web.
 - [x] Formatos próprios `.creq`, `.cwsk`, `.cenv` e `.cflw` para requests, workspaces, ambientes e flows.
 - [x] Autosave opcional no arquivo de origem importado, com estado de gravação indicado na interface.
 - [x] Exportação de resultados de flows em JSON e download de respostas.
@@ -46,48 +51,71 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 - [x] Atualizado o contrato de `useFlowActions` para declarar o `workspaces` que já era usado na implementação.
 - [x] Adicionado `docs/markdown/project/source-tree.md` com as árvores das pastas `src` e `src-tauri`, sem os artefatos gerados de `target`.
 - [x] Ampliado o README para descrever funcionalidades atuais, formatos, armazenamento local, ressalvas de segurança e instruções de desenvolvimento.
+- [x] Esclarecida a arquitetura Web: as chamadas HTTP são feitas pelo navegador do usuário, sem backend próprio do Carteiro, e ficam sujeitas às regras do navegador, como CORS.
 - [x] Reorganizados scripts de teste e exemplos/documentação em `docs` por área e assunto; regressão desktop agora valida Quit Carteiro via clique ou atalho.
 - [x] Regressão desktop valida minimizar, maximizar/restaurar, fechar, cursor de movimento, arraste/snap nas quatro bordas e duplo clique nas áreas de título da janela.
 
-## Distribuição e releases\*\*
+## Distribuição e releases
 
 - [x] Automatizar builds e empacotamento para macOS, Windows e Linux.
 - [x] Publicar notas de versão, instruções de atualização e matriz de compatibilidade.
 
+## Melhorias anteriores já realizadas
+
+- [x] Criada uma suíte de testes automatizados com testes unitários, regressões de interface e cenários para desktop e Web, incluindo comandos agregados e por área.
+- [x] Implementadas assinaturas OAuth 1.0 (HMAC-SHA1/SHA256), Hawk (SHA-1/SHA-256), AWS Signature v4 e Akamai EdgeGrid no envio HTTP e em flows, com validação de campos obrigatórios.
+- [x] Documentado NTLM como não suportado: o transporte desktop não implementa a negociação e a Web não expõe o desafio necessário. O envio falha explicitamente em vez de omitir autenticação.
+- [x] Adicionado multipart/form-data com campos habilitáveis, upload de arquivos e serialização binária comum aos transportes Web e desktop; boundary é criado no envio e o Content-Type gerado inclui esse boundary.
+- [x] Adicionada validação do payload multipart, validação de JSON no painel e nos flows, e formatação de resposta XML sem alterar XML malformado.
+- [x] Movidos os testes de referências de assinatura e de formatos de corpo/resposta para o repositório de testes; incluídos na suíte privada de requests e no cenário `npm run test:regression:request-formats`.
+- [x] Adicionado filtro para localizar itens no histórico de requests.
+- [x] Implementada importação e exportação para vários formatos de clientes de API, com documentação das limitações e perdas de conversão.
+- [x] Integrado o armazenamento de credenciais do sistema operacional para senhas de perfis de proxy no desktop.
+- [x] Extraída parte da coordenação de `App.vue` para composables e handlers por domínio e adicionada documentação da árvore do projeto.
+
 ## Próximas melhorias propostas
 
-Estas são sugestões para priorização, não funcionalidades já disponíveis.
+Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme as necessidades do produto.
 
-1. **Testes automatizados de interface e integração**
-   - Cobrir envio de requests, resolução de variáveis, autenticação, cookies, autosave e execução de flows.
-   - Criar fixtures e um servidor HTTP local controlado para os cenários de integração.
-   - Adicionar checagens de lint e tipos ao fluxo de contribuição.
+1. **Ampliar testes e verificações de qualidade**
+   - Cobrir com testes de integração o transporte HTTP, resolução de variáveis, autenticação, cookies, autosave e execução de flows, usando um servidor local controlado.
+   - Incluir verificações automatizadas de lint e tipos no fluxo de contribuição, se ainda não estiverem cobertas pela CI.
 
-2. **Completar e validar autenticações avançadas**
-   - Verificar cobertura real de OAuth 1.0, Hawk, AWS Signature, NTLM e EdgeGrid contra implementações de referência.
-   - Melhorar validação dos campos e mensagens de erro por provedor.
+2. **Aumentar fidelidade da interoperabilidade**
+   - Expandir a preservação de scripts, autenticação, variáveis secretas e metadados nos formatos externos já suportados.
+   - Documentar e testar explicitamente os dados que não podem ser convertidos, incluindo as diferenças de importação de coleções na Web.
 
-3. **Mais formatos de corpo e envio de arquivos**
-   - Avaliar `multipart/form-data`, upload de arquivos e edição de formulários URL-encoded mais rica.
-   - Adicionar validação de JSON e suporte de visualização para XML.
+3. **Melhorar análise e comparação de execuções**
+   - Permitir comparar respostas de duas execuções, com destaque de diferenças em status, headers e body.
+   - Adicionar filtros para resultados de flows e facilitar a exportação e revisão dos testes executados.
 
-4. **Interoperabilidade de coleções**
-   - Estudar importação e exportação de formatos externos populares, preservando scripts, ambientes e autenticação quando possível.
-   - Documentar claramente diferenças e dados que não possam ser convertidos.
+4. **Estender a proteção de credenciais**
+   - Avaliar o uso do armazenamento seguro do sistema para outros segredos além das senhas de proxy, sem gravá-los em preferências ou exports sem aviso.
+   - Oferecer controles para revisar e limpar credenciais presentes em histórico e arquivos exportados.
 
-5. **Ferramentas de análise de respostas**
-   - Comparar respostas de execuções diferentes.
-   - Oferecer filtros adicionais para histórico e resultados de flows.
-   - Facilitar a exportação e revisão de resultados de testes.
+5. **Continuar a manutenção arquitetural e de tipos**
+   - Reduzir responsabilidades remanescentes em `App.vue` e componentes extensos, extraindo coordenação por domínio quando isso simplificar o código.
+   - Substituir usos de `any` em requests, scripts e resultados de flows por tipos mais precisos.
+   - Manter a documentação da árvore e dos contratos atualizada junto às mudanças estruturais.
 
-6. **Segurança e proteção de dados locais**
-   - Avaliar integração com o armazenamento seguro do sistema operacional para segredos.
-   - Oferecer avisos ou opções de limpeza de credenciais em histórico e arquivos exportados.
+6. **Adicionar importação de contratos OpenAPI**
+   - Importar especificações OpenAPI para criar requests organizadas por tags e operações.
+   - Validar parâmetros e bodies contra o schema e permitir atualizar requests quando a especificação mudar.
 
-7. **Manutenção arquitetural**
-   - Continuar reduzindo responsabilidades de `App.vue` e de componentes extensos, extraindo coordenação por domínio.
-   - Melhorar a tipagem de modelos que ainda usam `any`, especialmente requests salvas, scripts e resultados de flows.
-   - Manter a documentação da árvore e dos contratos atualizada com alterações estruturais.
+7. **Aproximar os fluxos Web e desktop**
+   - Identificar limitações de armazenamento e de APIs do navegador e oferecer alternativas explícitas para importar, exportar e recuperar workspaces.
+   - Manter avisos claros sobre recursos exclusivos do desktop, sem sugerir que chamadas Web passam por um backend ou proxy do Carteiro.
+
+8. **Aprimorar acessibilidade e navegação por teclado**
+   - Revisar nomes acessíveis, foco, atalhos e operação por teclado nos editores, diálogos, abas e painéis redimensionáveis.
+   - Acrescentar regressões automatizadas para os principais fluxos de acessibilidade.
+
+## Pendências de validação das melhorias recentes
+
+- As assinaturas de OAuth 1.0, Hawk, AWS Signature v4 e EdgeGrid passaram testes locais comparados com cálculos independentes. Ainda falta validar chamadas contra sandboxes/provedores reais com credenciais de teste; esses testes não foram executados por não haver credenciais disponíveis.
+- NTLM continua deliberadamente sem implementação: se for necessário suportá-lo, falta implementar a negociação no transporte desktop e definir uma estratégia para Web, cujas APIs não expõem o desafio NTLM genérico.
+- Multipart mantém cobertura de serialização, bytes binários, validação e compilação dos transportes. A regressão `request-formats` executa os testes Web e, no desktop, abre o seletor nativo de arquivo por plataforma, envia o arquivo a um servidor HTTP local e compara os bytes recebidos. A execução integrada passou em macOS; os adaptadores existentes para Linux e Windows foram adicionados, mas ainda precisam ser executados nesses sistemas. Ainda falta a integração com servidor local no runtime Web; os arquivos continuam incorporados em Base64 ao estado salvo, sem limite de tamanho específico, e a conversão para formatos externos precisa ser verificada quanto à preservação dos arquivos.
+- A validação atual `npm run test:regression:request-formats` passou em macOS nos alvos Web e desktop, incluindo os oito testes Web e o upload binário pelo diálogo nativo macOS. `npm run build` e `npx tsc --noEmit` também passaram após as mudanças. A suíte privada `npm run test:private:requests` anteriormente passou os oito testes movidos, mas o conjunto terminou com 10 falhas em testes existentes de importação/exportação por falta de fixtures `docs/examples/third-party-requests`; a regressão visual `request-settings-panels` também expirou aguardando o menu inicial em uma execução anterior. `cargo check --manifest-path src-tauri/Cargo.toml` havia passado antes desta mudança, que não alterou código Rust.
 
 ## Observações
 
@@ -95,4 +123,5 @@ Estas são sugestões para priorização, não funcionalidades já disponíveis.
 - Cookies não são incluídos nos arquivos exportados.
 - Autosave altera diretamente o arquivo de origem quando habilitado; mantenha cópias de segurança de arquivos importantes.
 - O Carteiro não é um cofre de segredos. Revise credenciais antes de compartilhar arquivos, snippets ou histórico.
-- O projeto não declara atualmente uma suíte de testes automatizados de frontend ou um script dedicado de typecheck no `package.json`.
+- Electron não é usado pela aplicação; as referências encontradas estão limitadas a dados de exemplo e documentação de importação do Advanced REST Client.
+- O repositório possui testes automatizados unitários e de regressão; a cobertura de cenários de integração e as verificações de lint e tipos devem ser avaliadas continuamente.

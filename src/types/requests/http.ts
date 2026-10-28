@@ -56,7 +56,8 @@ export interface ParamItem {
   managedByTransport?: boolean;
 }
 
-export type BodyType = "json" | "text" | "urlencoded";
+export type BodyType = "json" | "text" | "urlencoded" | "multipart";
+export type BodyDrafts = Partial<Record<BodyType, string>>;
 
 export type AuthType =
   | "none"

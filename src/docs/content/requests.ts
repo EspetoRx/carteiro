@@ -48,7 +48,8 @@ const page: DocumentationPage = {
     {
       title: "Body",
       paragraphs: [
-        "O editor Monaco aceita JSON, texto e URL-encoded. A troca do tipo atualiza o Content-Type correspondente nos headers. Variáveis de ambiente podem ser usadas dentro do body.",
+        "O editor aceita JSON, texto, URL-Encoded e multipart/form-data. A troca do tipo atualiza o Content-Type correspondente nos headers. Corpos JSON são validados depois da resolução das variáveis de ambiente e requests inválidas não são enviadas.",
+        "Multipart permite adicionar campos habilitáveis e arquivos. Os arquivos selecionados ficam armazenados com a request em Base64; eles aumentam seu tamanho nos arquivos de coleção/exportação. O boundary multipart é criado ao enviar. Web usa fetch (e está sujeito a CORS); desktop usa o transporte HTTP nativo.",
       ],
       code: [
         {

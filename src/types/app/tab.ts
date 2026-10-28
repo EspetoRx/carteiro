@@ -3,6 +3,8 @@ import type {
   HttpResponsePayload,
   ParamItem,
   AuthConfig,
+  BodyDrafts,
+  BodyType,
 } from "../requests/http";
 import type { PostRequestScriptResult, TestRunResult } from "../requests/tests";
 import type { ProtocolType } from "../requests/protocol";
@@ -19,6 +21,8 @@ export interface Tab {
   headerParams: ParamItem[];
   auth: AuthConfig;
   reqBody: string;
+  bodyType?: BodyType;
+  bodyDrafts?: BodyDrafts;
   response: HttpResponsePayload | null;
   loading: boolean;
   errorMsg: string | null;

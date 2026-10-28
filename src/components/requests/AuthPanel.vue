@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import type { AuthConfig } from "../../types/requests/http";
+import { isDesktopRuntime } from "../../utils/requests/httpTransport";
 import UrlInput from "../../components/common/UrlInput.vue";
 import { PhEye, PhEyeSlash } from "@phosphor-icons/vue";
 
 const showPassword = ref(false);
+const isDesktop = isDesktopRuntime();
 defineProps<{ variables?: Record<string, string> }>();
 
 const auth = defineModel<AuthConfig | undefined>({
@@ -285,6 +287,17 @@ function toggleShowPassword() {
           type="password"
           @update:model-value="updateField('oauth1TokenSecret', $event)"
         />
+        <label>Signature Method</label>
+        <select
+          :value="auth.oauth1SignatureMethod || 'HMAC-SHA1'"
+          @change="updateField('oauth1SignatureMethod', ($event.target as HTMLSelectElement).value)"
+        >
+          <option value="HMAC-SHA1">HMAC-SHA1</option>
+          <option value="HMAC-SHA256">HMAC-SHA256</option>
+        </select>
+        <p class="auth-desc">
+          Consumer Key and Secret are required. Token and Token Secret are required together.
+        </p>
       </div>
 
       <div v-if="auth.type === 'hawk'" class="auth-form-group">
@@ -307,6 +320,15 @@ function toggleShowPassword() {
           :variables="variables"
           @update:model-value="updateField('hawkExt', $event)"
         />
+        <label>Hash Algorithm</label>
+        <select
+          :value="auth.hawkAlgorithm || 'sha256'"
+          @change="updateField('hawkAlgorithm', ($event.target as HTMLSelectElement).value)"
+        >
+          <option value="sha256">SHA-256</option>
+          <option value="sha1">SHA-1</option>
+        </select>
+        <p class="auth-desc">The request payload is included in the Hawk payload hash.</p>
       </div>
 
       <div v-if="auth.type === 'awsSignature'" class="auth-form-group">
@@ -337,6 +359,16 @@ function toggleShowPassword() {
           placeholder="execute-api"
           @update:model-value="updateField('awsService', $event)"
         />
+        <label>Session Token (optional)</label>
+        <UrlInput
+          :model-value="auth.awsSessionToken || ''"
+          :variables="variables"
+          type="password"
+          @update:model-value="updateField('awsSessionToken', $event)"
+        />
+        <p class="auth-desc">
+          Access Key ID, Secret Access Key, Region and Service are required.
+        </p>
       </div>
 
       <div v-if="auth.type === 'ntlm'" class="auth-form-group">
@@ -359,8 +391,18 @@ function toggleShowPassword() {
           :variables="variables"
           @update:model-value="updateField('ntlmDomain', $event)"
         />
-        <p class="auth-desc">
-          NTLM negotiation is beta and depends on the server challenge.
+        <label>Workstation (optional)</label>
+        <UrlInput
+          :model-value="auth.ntlmWorkstation || ''"
+          :variables="variables"
+          @update:model-value="updateField('ntlmWorkstation', $event)"
+        />
+        <p class="auth-desc auth-warning">
+          {{
+            isDesktop
+              ? "NTLM is not yet supported by the desktop HTTP transport."
+              : "NTLM is unavailable on the Web because browsers do not expose the server challenge needed for negotiation."
+          }}
         </p>
       </div>
 
@@ -384,6 +426,9 @@ function toggleShowPassword() {
           :variables="variables"
           @update:model-value="updateField('edgegridAccessToken', $event)"
         />
+        <p class="auth-desc">
+          The Client Secret must be Base64 encoded. All three credentials are required.
+        </p>
       </div>
     </div>
   </div>

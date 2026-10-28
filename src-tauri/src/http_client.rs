@@ -18,6 +18,7 @@ pub struct HttpRequest {
     pub method: String,
     pub headers: HashMap<String, String>,
     pub body: Option<String>,
+    pub body_base64: Option<String>,
     pub auth: Option<DigestAuth>,
     #[serde(default)]
     pub settings: Option<RequestSettings>,
@@ -359,6 +360,15 @@ async fn perform_request(request: HttpRequest) -> Result<HttpResponse, String> {
         .method
         .parse::<reqwest::Method>()
         .map_err(|error| format!("Método inválido: {error}"))?;
+    let body_bytes = request
+        .body_base64
+        .as_ref()
+        .map(|encoded| {
+            BASE64
+                .decode(encoded)
+                .map_err(|error| format!("Invalid encoded request body: {error}"))
+        })
+        .transpose()?;
 
     let build_request = |authorization: Option<&str>| {
         let mut builder: RequestBuilder = client.request(method.clone(), &request.url);
@@ -373,7 +383,9 @@ async fn perform_request(request: HttpRequest) -> Result<HttpResponse, String> {
         if let Some(value) = authorization {
             builder = builder.header("Authorization", value);
         }
-        if let Some(body_content) = &request.body {
+        if let Some(body_content) = &body_bytes {
+            builder = builder.body(body_content.clone());
+        } else if let Some(body_content) = &request.body {
             builder = builder.body(body_content.clone());
         }
         builder

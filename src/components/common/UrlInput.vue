@@ -5,6 +5,7 @@ import { useEnvironmentHighlighting, type HighlightVariables } from "../../compo
 const props = withDefaults(
   defineProps<{
     modelValue: string;
+    id?: string;
     placeholder?: string;
     type?: string;
     readonly?: boolean;
@@ -68,6 +69,7 @@ function syncScroll() {
 
     <input
       ref="inputRef"
+      :id="id"
       :type="type"
       :value="modelValue"
       :placeholder="placeholder"
