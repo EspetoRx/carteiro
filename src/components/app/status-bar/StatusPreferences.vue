@@ -30,7 +30,7 @@ const { t, locale, locales, setLocale } = useI18n();
   <span class="status-item footer-workspace-selector footer-icon-menu">
     <button
       type="button"
-      class="footer-icon-btn"
+      class="footer-icon-btn footer-preference-btn"
       data-testid="status-theme-toggle"
       :title="t('view.appearance')"
       :aria-expanded="openMenu === 'theme'"
@@ -93,7 +93,7 @@ const { t, locale, locales, setLocale } = useI18n();
   <span class="status-item footer-workspace-selector footer-icon-menu">
     <button
       type="button"
-      class="footer-icon-btn"
+      class="footer-icon-btn footer-preference-btn"
       data-testid="status-language-toggle"
       :title="t('view.language')"
       :aria-expanded="openMenu === 'language'"

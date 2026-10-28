@@ -204,6 +204,7 @@ const ja: Record<MessageKey, string> = {
   "request.pasteCode.cancel": "キャンセル",
   "request.pasteCode.create": "リクエストを作成",
   "request.method.select": "HTTP メソッド",
+  "request.send": "送信",
   "request.script": "スクリプト",
   "request.scriptType": "スクリプトの種類",
   "request.preRequestScript": "リクエスト前",

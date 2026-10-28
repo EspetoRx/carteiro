@@ -15,7 +15,6 @@ import {
   PhFile,
   PhFolder,
   PhTrash,
-  PhX,
   PhArrowBendUpLeft,
 } from "@phosphor-icons/vue";
 
@@ -29,6 +28,7 @@ const props = defineProps<{
   requestCount?: number;
   canPasteRequest?: boolean;
   activeRequestId?: string | null;
+  showStatusIndicator?: boolean;
 }>();
 
 const indicatorColor = getCollectionColor(props.request.id);
@@ -137,7 +137,7 @@ useContextMenuDismissal({
     @contextmenu.prevent="openContextMenu($event)"
   >
     <span
-      v-if="isOpen"
+      v-if="isOpen && props.showStatusIndicator"
       class="collection-indicator"
       :style="{
         backgroundColor: indicatorColor,
@@ -176,7 +176,7 @@ useContextMenuDismissal({
         emit('delete-request', { requestId: request.id, name: request.name })
       "
     >
-      <PhX :size="12" weight="bold" aria-hidden="true" />
+      <PhTrash :size="14" aria-hidden="true" />
     </button>
   </div>
 

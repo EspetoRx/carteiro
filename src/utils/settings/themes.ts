@@ -4,6 +4,12 @@ export type ThemeId =
   | "light-pastel"
   | "catppuccin-latte"
   | "vs-code-light"
+  | "windows-95-98"
+  | "windows-xp"
+  | "windows-10"
+  | "windows-11"
+  | "macos-aqua"
+  | "macos-big-sur"
   | "dark-default"
   | "dark-monochrome"
   | "dark-pastel"
@@ -11,7 +17,11 @@ export type ThemeId =
   | "catppuccin-macchiato"
   | "catppuccin-mocha"
   | "nord"
-  | "vs-code-dark";
+  | "vs-code-dark"
+  | "windows-vista"
+  | "windows-7"
+  | "macos-mojave"
+  | "macos-sonoma";
 
 export type ThemeMode = ThemeId | "system";
 export type ThemeColorScheme = "light" | "dark";
@@ -53,6 +63,42 @@ export const themePalettes: Record<ThemeId, ThemePalette> = {
     surface: "#ffffff",
     text: "#333333",
     accent: "#007acc",
+  },
+  "windows-95-98": {
+    background: "#008080",
+    surface: "#c0c0c0",
+    text: "#000000",
+    accent: "#000080",
+  },
+  "windows-xp": {
+    background: "#eaf3fb",
+    surface: "#dceafb",
+    text: "#1e3a5f",
+    accent: "#316ac5",
+  },
+  "windows-10": {
+    background: "#f3f3f3",
+    surface: "#ffffff",
+    text: "#1b1b1b",
+    accent: "#0078d4",
+  },
+  "windows-11": {
+    background: "#f3f6fb",
+    surface: "#ffffff",
+    text: "#1b1b1b",
+    accent: "#0067c0",
+  },
+  "macos-aqua": {
+    background: "#e7f2fc",
+    surface: "#f7fbff",
+    text: "#1d2b3a",
+    accent: "#1683d8",
+  },
+  "macos-big-sur": {
+    background: "#e9edf4",
+    surface: "#f7f8fb",
+    text: "#20242c",
+    accent: "#3478c8",
   },
   "dark-default": {
     background: "#1e1e1e",
@@ -102,6 +148,30 @@ export const themePalettes: Record<ThemeId, ThemePalette> = {
     text: "#cccccc",
     accent: "#007acc",
   },
+  "windows-vista": {
+    background: "#182b45",
+    surface: "#243b5a",
+    text: "#ecf5ff",
+    accent: "#4aa3df",
+  },
+  "windows-7": {
+    background: "#15283b",
+    surface: "#23394d",
+    text: "#f0f7ff",
+    accent: "#3d9bd9",
+  },
+  "macos-mojave": {
+    background: "#25272b",
+    surface: "#303237",
+    text: "#f2f2f4",
+    accent: "#d19a66",
+  },
+  "macos-sonoma": {
+    background: "#20232b",
+    surface: "#2b2f39",
+    text: "#f1f3f8",
+    accent: "#8aa8ff",
+  },
 };
 
 export const themeGroups = [
@@ -114,6 +184,12 @@ export const themeGroups = [
       { id: "light-pastel", label: "Light Pastel" },
       { id: "catppuccin-latte", label: "Catppuccin Latte" },
       { id: "vs-code-light", label: "VS Code Light" },
+      { id: "windows-95-98", label: "Windows 95/98" },
+      { id: "windows-xp", label: "Windows XP" },
+      { id: "windows-10", label: "Windows 10" },
+      { id: "windows-11", label: "Windows 11" },
+      { id: "macos-aqua", label: "Mac OS X Aqua" },
+      { id: "macos-big-sur", label: "macOS Big Sur" },
     ],
   },
   {
@@ -128,6 +204,10 @@ export const themeGroups = [
       { id: "catppuccin-mocha", label: "Catppuccin Mocha" },
       { id: "nord", label: "Nord" },
       { id: "vs-code-dark", label: "VS Code Dark" },
+      { id: "windows-vista", label: "Windows Vista" },
+      { id: "windows-7", label: "Windows 7" },
+      { id: "macos-mojave", label: "macOS Mojave" },
+      { id: "macos-sonoma", label: "macOS Sonoma" },
     ],
   },
 ] as const satisfies ReadonlyArray<{
@@ -153,7 +233,13 @@ export function isThemeMode(value: string | null): value is ThemeMode {
 export function getThemeColorScheme(theme: ThemeId): ThemeColorScheme {
   return theme.startsWith("light-") ||
     theme === "catppuccin-latte" ||
-    theme === "vs-code-light"
+    theme === "vs-code-light" ||
+    theme === "windows-95-98" ||
+    theme === "windows-xp" ||
+    theme === "windows-10" ||
+    theme === "windows-11" ||
+    theme === "macos-aqua" ||
+    theme === "macos-big-sur"
     ? "light"
     : "dark";
 }

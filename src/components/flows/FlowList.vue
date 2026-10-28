@@ -21,6 +21,7 @@ const props = defineProps<{
   tabs?: Tab[];
   activeRun?: any;
   isRunning?: boolean;
+  showStatusIndicator?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -118,9 +119,8 @@ function closeDeleteModal() {
         @click="$emit('select', flow.id)"
       >
         <div class="flow-item-left">
-          <!-- O indicador só aparece se getFlowTab(flow.id) existir -->
           <span
-            v-if="getFlowTab(flow.id)"
+            v-if="props.showStatusIndicator && getFlowTab(flow.id)"
             class="flow-status-dot"
             :style="{ backgroundColor: getFlowTabColor(flow.id) }"
           ></span>

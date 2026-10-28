@@ -5,7 +5,7 @@ const page: DocumentationPage = {
   title: "Temas e aparência",
   category: "Comece aqui",
   summary:
-    "As 13 paletas do Carteiro, o modo Automático e o que muda na interface ao trocar de tema — com prints de cada família de temas.",
+    "As 23 paletas do Carteiro, incluindo temas inspirados nas eras do Windows e macOS, o modo Automático e o que muda na interface ao trocar de tema.",
   keywords: [
     "tema",
     "aparência",
@@ -13,6 +13,8 @@ const page: DocumentationPage = {
     "dark",
     "catppuccin",
     "nord",
+    "macos",
+    "windows",
     "visualizar",
     "automático",
     "sistema",
@@ -22,7 +24,7 @@ const page: DocumentationPage = {
   artwork: {
     src: "/docs/appearance-themes-map.svg",
     alt: "Mapa das paletas de tema do Carteiro",
-    caption: "Cinco temas claros, oito temas escuros e o modo Automático.",
+    caption: "Onze temas claros, doze temas escuros e o modo Automático.",
   },
   sections: [
     {
@@ -48,14 +50,14 @@ const page: DocumentationPage = {
           src: "/docs/appearance-menu.svg",
           alt: "Menu Visualizar com o submenu Aparência aberto",
           caption:
-            "Visualizar → Aparência: grupos Light e Dark com as 13 paletas e a opção Automático.",
+            "Visualizar → Aparência: grupos Light e Dark com as 23 paletas e a opção Automático.",
         },
       ],
     },
     {
       title: "Temas claros",
       paragraphs: [
-        "Os cinco temas claros trocam fundo, superfícies, texto e acento sem perder o contraste dos painéis e do painel de resposta.",
+        "Os onze temas claros trocam fundo, superfícies, texto e acento sem perder o contraste dos painéis e do painel de resposta.",
       ],
       bullets: [
         "Light Mode default: cinza-azulado claro com acento azul.",
@@ -63,6 +65,12 @@ const page: DocumentationPage = {
         "Light Pastel: tons rosados suaves com acento lilás.",
         "Catppuccin Latte: azul-acinzentado com acento roxo.",
         "VS Code Light: aparência do VS Code em tema claro com acento azul-claro.",
+        "Windows 95/98: área de trabalho verde-azulada, superfícies cinza e acento azul-marinho.",
+        "Windows XP: tons de azul inspirados no tema Luna.",
+        "Windows 10: superfícies claras com acento azul.",
+        "Windows 11: tons claros e azul suave inspirados no Fluent Design.",
+        "Mac OS X Aqua: tons azulados e acento azul inspirados na interface Aqua.",
+        "macOS Big Sur: superfícies claras e suaves inspiradas no visual renovado do sistema.",
       ],
       images: [
         {
@@ -85,7 +93,7 @@ const page: DocumentationPage = {
     {
       title: "Temas escuros",
       paragraphs: [
-        "Os oito temas escuros são ideais para sessões longas; a cor de sucesso do painel de resposta também acompanha a paleta.",
+        "Os doze temas escuros são ideais para sessões longas; a cor de sucesso do painel de resposta também acompanha a paleta.",
       ],
       bullets: [
         "Dark Mode default: o visual original do Carteiro, com acento azul.",
@@ -94,6 +102,10 @@ const page: DocumentationPage = {
         "Catppuccin Frappe, Macchiato e Mocha: a família Catppuccin em tons progressivamente mais escuros.",
         "Nord: azul-gelo com acento ciano.",
         "VS Code Dark: aparência do VS Code em tema escuro com acento azul-claro.",
+        "Windows Vista: tons de azul profundo com acento inspirado no Aero.",
+        "Windows 7: superfícies azul-escuras com acento azul-celeste.",
+        "macOS Mojave: cinzas profundos com acento quente inspirado no modo escuro.",
+        "macOS Sonoma: grafite azulado com acento azul suave.",
       ],
       images: [
         {

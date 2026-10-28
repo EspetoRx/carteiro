@@ -1513,6 +1513,206 @@ html[data-theme-name="nord"] {
   --env-var-invalid-border: rgba(191, 97, 106, 0.28);
 }
 
+html[data-theme-name="windows-95-98"] {
+  --bg-dark: #008080;
+  --bg-card: #c0c0c0;
+  --bg-input: #ffffff;
+  --bg-hover: #d6d6d6;
+  --bg-subtle: #b8b8b8;
+  --border-color: #808080;
+  --text-main: #000000;
+  --text-muted: #404040;
+  --accent-color: #000080;
+  --accent-hover: #0000a0;
+  --text-on-accent: #ffffff;
+  --env-var-valid-color: #006000;
+  --env-var-valid-background: #d9ead3;
+  --env-var-valid-border: #93c47d;
+  --env-var-invalid-color: #990000;
+  --env-var-invalid-background: #f4cccc;
+  --env-var-invalid-border: #e6b8af;
+}
+
+html[data-theme-name="windows-xp"] {
+  --bg-dark: #eaf3fb;
+  --bg-card: #dceafb;
+  --bg-input: #ffffff;
+  --bg-hover: #c8dcf4;
+  --bg-subtle: #e2eefb;
+  --border-color: #9ab6d8;
+  --text-main: #1e3a5f;
+  --text-muted: #526b87;
+  --accent-color: #316ac5;
+  --accent-hover: #2455a4;
+  --text-on-accent: #ffffff;
+  --env-var-valid-color: #287a3d;
+  --env-var-valid-background: #e0f0df;
+  --env-var-valid-border: #a4c99c;
+  --env-var-invalid-color: #b42318;
+  --env-var-invalid-background: #fce4e4;
+  --env-var-invalid-border: #e7a5a5;
+}
+
+html[data-theme-name="windows-vista"] {
+  --bg-dark: #182b45;
+  --bg-card: #243b5a;
+  --bg-input: #1d314d;
+  --bg-hover: #34516f;
+  --bg-subtle: #203652;
+  --border-color: #456480;
+  --text-main: #ecf5ff;
+  --text-muted: #b9cee2;
+  --accent-color: #4aa3df;
+  --accent-hover: #73b9e8;
+  --text-on-accent: #10243a;
+  --env-var-valid-color: #9bd6a4;
+  --env-var-valid-background: rgba(83, 160, 98, 0.2);
+  --env-var-valid-border: rgba(155, 214, 164, 0.35);
+  --env-var-invalid-color: #ffaaa5;
+  --env-var-invalid-background: rgba(210, 78, 70, 0.2);
+  --env-var-invalid-border: rgba(255, 170, 165, 0.35);
+}
+
+html[data-theme-name="windows-7"] {
+  --bg-dark: #15283b;
+  --bg-card: #23394d;
+  --bg-input: #1b3044;
+  --bg-hover: #344f67;
+  --bg-subtle: #1c3043;
+  --border-color: #405b72;
+  --text-main: #f0f7ff;
+  --text-muted: #b5c8d8;
+  --accent-color: #3d9bd9;
+  --accent-hover: #65b5e8;
+  --text-on-accent: #10283a;
+  --env-var-valid-color: #9bd6a4;
+  --env-var-valid-background: rgba(83, 160, 98, 0.2);
+  --env-var-valid-border: rgba(155, 214, 164, 0.35);
+  --env-var-invalid-color: #ffaaa5;
+  --env-var-invalid-background: rgba(210, 78, 70, 0.2);
+  --env-var-invalid-border: rgba(255, 170, 165, 0.35);
+}
+
+html[data-theme-name="windows-10"] {
+  --bg-dark: #f3f3f3;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #e5f1fb;
+  --bg-subtle: #f3f3f3;
+  --border-color: #d1d1d1;
+  --text-main: #1b1b1b;
+  --text-muted: #616161;
+  --accent-color: #0078d4;
+  --accent-hover: #0063b1;
+  --text-on-accent: #ffffff;
+  --env-var-valid-color: #107c10;
+  --env-var-valid-background: #e7f2e7;
+  --env-var-valid-border: #a8cfa8;
+  --env-var-invalid-color: #a4262c;
+  --env-var-invalid-background: #fde7e9;
+  --env-var-invalid-border: #e8a7ab;
+}
+
+html[data-theme-name="windows-11"] {
+  --bg-dark: #f3f6fb;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #e8f0fa;
+  --bg-subtle: #f7f9fc;
+  --border-color: #d8e0ea;
+  --text-main: #1b1b1b;
+  --text-muted: #5d6672;
+  --accent-color: #0067c0;
+  --accent-hover: #0057a3;
+  --text-on-accent: #ffffff;
+  --env-var-valid-color: #107c10;
+  --env-var-valid-background: #e7f2e7;
+  --env-var-valid-border: #a8cfa8;
+  --env-var-invalid-color: #a4262c;
+  --env-var-invalid-background: #fde7e9;
+  --env-var-invalid-border: #e8a7ab;
+}
+
+html[data-theme-name="macos-aqua"] {
+  --bg-dark: #e7f2fc;
+  --bg-card: #f7fbff;
+  --bg-input: #ffffff;
+  --bg-hover: #d7e9f9;
+  --bg-subtle: #edf5fc;
+  --border-color: #b7cde0;
+  --text-main: #1d2b3a;
+  --text-muted: #5c6e7d;
+  --accent-color: #1683d8;
+  --accent-hover: #086bb8;
+  --text-on-accent: #ffffff;
+  --env-var-valid-color: #247a4b;
+  --env-var-valid-background: #e2f2e8;
+  --env-var-valid-border: #a8d1b5;
+  --env-var-invalid-color: #b42332;
+  --env-var-invalid-background: #fce8e9;
+  --env-var-invalid-border: #e8afb3;
+}
+
+html[data-theme-name="macos-big-sur"] {
+  --bg-dark: #e9edf4;
+  --bg-card: #f7f8fb;
+  --bg-input: #ffffff;
+  --bg-hover: #dce4ef;
+  --bg-subtle: #eff2f7;
+  --border-color: #c9d1de;
+  --text-main: #20242c;
+  --text-muted: #606a78;
+  --accent-color: #3478c8;
+  --accent-hover: #2864ad;
+  --text-on-accent: #ffffff;
+  --env-var-valid-color: #25804a;
+  --env-var-valid-background: #e4f2e9;
+  --env-var-valid-border: #add2b8;
+  --env-var-invalid-color: #b42332;
+  --env-var-invalid-background: #fce8e9;
+  --env-var-invalid-border: #e8afb3;
+}
+
+html[data-theme-name="macos-mojave"] {
+  --bg-dark: #25272b;
+  --bg-card: #303237;
+  --bg-input: #383a40;
+  --bg-hover: #44464d;
+  --bg-subtle: #2b2d32;
+  --border-color: #4a4c52;
+  --text-main: #f2f2f4;
+  --text-muted: #b9bbc2;
+  --accent-color: #d19a66;
+  --accent-hover: #e0b17f;
+  --text-on-accent: #242323;
+  --env-var-valid-color: #9bd6a4;
+  --env-var-valid-background: rgba(83, 160, 98, 0.2);
+  --env-var-valid-border: rgba(155, 214, 164, 0.35);
+  --env-var-invalid-color: #ffaaa5;
+  --env-var-invalid-background: rgba(210, 78, 70, 0.2);
+  --env-var-invalid-border: rgba(255, 170, 165, 0.35);
+}
+
+html[data-theme-name="macos-sonoma"] {
+  --bg-dark: #20232b;
+  --bg-card: #2b2f39;
+  --bg-input: #333844;
+  --bg-hover: #3e4553;
+  --bg-subtle: #252933;
+  --border-color: #454c5a;
+  --text-main: #f1f3f8;
+  --text-muted: #b8bfce;
+  --accent-color: #8aa8ff;
+  --accent-hover: #abc0ff;
+  --text-on-accent: #1b2438;
+  --env-var-valid-color: #9bd6a4;
+  --env-var-valid-background: rgba(83, 160, 98, 0.2);
+  --env-var-valid-border: rgba(155, 214, 164, 0.35);
+  --env-var-invalid-color: #ffaaa5;
+  --env-var-invalid-background: rgba(210, 78, 70, 0.2);
+  --env-var-invalid-border: rgba(255, 170, 165, 0.35);
+}
+
 html[data-theme-name="light-default"] :is(
     input,
     textarea,
@@ -1784,6 +1984,29 @@ html[data-theme-name] .delete-confirm-box {
 html[data-theme-name] .inline-create-box {
   background-color: var(--bg-card) !important;
   border-color: var(--border-color) !important;
+}
+
+html[data-theme-name] .workspaces-panel :is(
+    .action-btn,
+    .folder-header,
+    .request-item:not(.active)
+  ) {
+  background-color: var(--bg-card) !important;
+}
+
+html[data-theme-name] .workspaces-panel :is(
+    .action-btn:hover:not(:disabled),
+    .folder-header:hover,
+    .request-item:hover:not(.active)
+  ) {
+  background-color: var(--bg-hover) !important;
+}
+
+html[data-theme-name] .workspaces-panel :is(
+    .folder-actions .tiny-btn,
+    .req-delete
+  ) {
+  background-color: var(--bg-hover) !important;
 }
 
 html[data-theme-name] .btn-cancel {

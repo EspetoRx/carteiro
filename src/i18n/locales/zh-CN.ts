@@ -181,6 +181,7 @@ const zhCN: Record<MessageKey, string> = {
   "request.pasteCode.cancel": "取消",
   "request.pasteCode.create": "创建请求",
   "request.method.select": "HTTP 方法",
+  "request.send": "发送",
   "request.script": "脚本",
   "request.scriptType": "脚本类型",
   "request.preRequestScript": "请求前",

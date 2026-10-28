@@ -491,7 +491,7 @@ body.tabs-dragging > .tab-item .collection-indicator {
 body.tabs-dragging > .tab-item .tab-method-badge.flow {
   font-size: 10px;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--accent-color);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }

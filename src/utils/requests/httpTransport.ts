@@ -13,6 +13,11 @@ interface SendHttpRequestCommand {
   };
 }
 
+type DesktopHttpResponsePayload = Omit<HttpResponsePayload, "elapsed_ms"> & {
+  elapsed_ms?: number;
+  elapsedMs?: number;
+};
+
 const browserRequestControllers = new Map<string, AbortController>();
 
 const FORBIDDEN_HEADERS = new Set([
@@ -263,12 +268,18 @@ export function sendHttpRequest(
   command: SendHttpRequestCommand,
   requestId: string,
 ): Promise<HttpResponsePayload> {
-  return isTauri()
-    ? invoke<HttpResponsePayload>("send_request", {
+  if (!isTauri()) return sendBrowserRequest(command, requestId);
+
+  return invoke<DesktopHttpResponsePayload>("send_request", {
         request: command.request,
         requestId,
-      })
-    : sendBrowserRequest(command, requestId);
+      }).then((response) => {
+    const elapsedMs = response.elapsed_ms ?? response.elapsedMs;
+    if (typeof elapsedMs !== "number" || !Number.isFinite(elapsedMs)) {
+      throw new Error("The HTTP response did not include its elapsed time.");
+    }
+    return { ...response, elapsed_ms: elapsedMs };
+  });
 }
 
 export async function cancelHttpRequest(requestId: string): Promise<boolean> {

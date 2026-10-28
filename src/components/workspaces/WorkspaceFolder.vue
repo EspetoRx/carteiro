@@ -15,7 +15,6 @@ import {
   PhFolderOpen,
   PhLightning,
   PhTrash,
-  PhX,
   PhPlus,
 } from "@phosphor-icons/vue";
 import { useI18n } from "../../i18n";
@@ -180,7 +179,7 @@ useContextMenuDismissal({
             emit('delete-folder', { folderId: folder.id, name: folder.name })
           "
         >
-          <PhX :size="12" weight="bold" aria-hidden="true" />
+          <PhTrash :size="14" aria-hidden="true" />
         </button>
       </div>
     </div>

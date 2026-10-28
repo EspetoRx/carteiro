@@ -10,6 +10,7 @@ const props = defineProps<{
   tab: Tab;
   activeTabId: string;
   getTabLabel: (tab: Tab) => string;
+  showStatusIndicator?: boolean;
 }>();
 const emit = defineEmits<{
   (event: "select", id: string): void;
@@ -41,7 +42,7 @@ function handleTabClick(event: MouseEvent) {
     <TabBadge :tab="tab" />
 
     <span
-      v-if="tab.savedRequestId || tab.flowId"
+      v-if="props.showStatusIndicator && (tab.savedRequestId || tab.flowId)"
       class="collection-indicator"
       :style="{
         backgroundColor: getCollectionColor(

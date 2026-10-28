@@ -4,7 +4,7 @@ import { useI18n } from "../../i18n";
 import { STANDARD_HTTP_METHODS, type HttpMethod } from "../../types/requests/http";
 
 const method = defineModel<HttpMethod>({ required: true });
-defineProps<{ id?: string }>();
+const props = defineProps<{ id?: string; fitWidth?: boolean }>();
 const { t } = useI18n();
 const customOptionValue = "";
 
@@ -30,6 +30,12 @@ const selectedMethod = computed({
   },
 });
 
+const methodSelectContentWidth = computed(() =>
+  selectedMethod.value === customOptionValue
+    ? `${t("request.method.addCustom").length}ch`
+    : `${method.value.length}ch`,
+);
+
 function updateCustomMethod(event: Event) {
   method.value = (event.target as HTMLInputElement).value.toUpperCase();
 }
@@ -40,7 +46,12 @@ function updateCustomMethod(event: Event) {
     :id="id"
     v-model="selectedMethod"
     class="method-select"
-    :class="method.toLowerCase()"
+    :class="[method.toLowerCase(), { 'method-select--fit': props.fitWidth }]"
+    :style="
+      props.fitWidth
+        ? { '--method-select-content-width': methodSelectContentWidth }
+        : undefined
+    "
     :aria-label="t('request.method.select')"
   >
     <option
