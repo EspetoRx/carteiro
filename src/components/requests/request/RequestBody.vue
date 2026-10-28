@@ -16,7 +16,9 @@ import {
 } from "../../../utils/requests/requestBody";
 import { open, readFileData } from "../../../utils/files/fileSystem";
 import type { RequestPanelState } from "../../../composables/requests/request/useRequestPanel";
+import { useI18n } from "../../../i18n";
 const props = defineProps<{ panel: RequestPanelState; method: HttpMethod }>();
+const { t } = useI18n();
 const bodyTypes: BodyType[] = ["json", "text", "urlencoded", "multipart"];
 
 const multipartParts = computed(() => {
@@ -148,7 +150,11 @@ async function selectBrowserFile(index: number, event: Event) {
     v-show="panel.activeTab === 'body' && supportsRequestBody(method)"
     class="body-container"
   >
-    <div class="body-types" role="tablist" aria-label="Request body type">
+    <div
+      class="body-types"
+      role="tablist"
+      :aria-label="t('request.body.type')"
+    >
       <button
         v-for="type in bodyTypes"
         :key="type"
@@ -168,7 +174,7 @@ async function selectBrowserFile(index: number, event: Event) {
     <div class="body-content-panel" role="tabpanel" tabindex="0">
       <div v-if="panel.bodyType === 'multipart'" class="multipart-form">
         <p class="body-help">
-          Fields and selected files are stored with this request. Large files increase its saved size.
+          {{ t("request.body.multipart.description") }}
         </p>
         <div
           v-for="(part, index) in multipartParts"
@@ -180,7 +186,17 @@ async function selectBrowserFile(index: number, event: Event) {
           class="multipart-enabled"
           role="switch"
           :aria-checked="part.enabled"
-          :aria-label="`Send ${part.name || (part.kind === 'file' ? 'file' : 'field')}`"
+          :aria-label="
+            t('request.body.multipart.send', {
+              item:
+                part.name ||
+                t(
+                  part.kind === 'file'
+                    ? 'request.body.multipart.file'
+                    : 'request.body.multipart.field',
+                ),
+            })
+          "
           @click="updatePart(index, { enabled: !part.enabled })"
         >
           <span class="multipart-switch-track" aria-hidden="true">
@@ -190,18 +206,18 @@ async function selectBrowserFile(index: number, event: Event) {
         <input
           :id="`multipart-field-name-${index}`"
           class="multipart-name"
-          aria-label="Multipart field name"
+          :aria-label="t('request.body.multipart.nameLabel')"
           :value="part.name"
-          placeholder="Field name"
+          :placeholder="t('request.body.multipart.namePlaceholder')"
           @input="updatePart(index, { name: ($event.target as HTMLInputElement).value })"
         />
         <template v-if="part.kind === 'field'">
           <input
             :id="`multipart-field-value-${index}`"
             class="multipart-value"
-            aria-label="Multipart field value"
+            :aria-label="t('request.body.multipart.valueLabel')"
             :value="part.value"
-            placeholder="Value"
+            :placeholder="t('request.body.multipart.valuePlaceholder')"
             @input="updatePart(index, { value: ($event.target as HTMLInputElement).value })"
           />
         </template>
@@ -214,25 +230,37 @@ async function selectBrowserFile(index: number, event: Event) {
               v-if="isTauri()"
               type="button"
               :id="`multipart-file-input-${index}`"
-              :aria-label="`Select file for ${part.name || 'multipart field'}`"
+              :aria-label="
+                t('request.body.multipart.selectFile', {
+                  name:
+                    part.name || t('request.body.multipart.genericField'),
+                })
+              "
               class="multipart-file-select"
               @click="selectFile(index)"
             >
-              Browse…
+              {{ t("request.body.multipart.browse") }}
             </button>
             <span
               v-if="isTauri()"
               class="multipart-file-name"
-              :title="part.filename || 'No file selected'"
+              :title="
+                part.filename || t('request.body.multipart.noFile')
+              "
             >
-              {{ part.filename || "No file selected" }}
+              {{ part.filename || t("request.body.multipart.noFile") }}
               <span v-if="part.filename" class="multipart-file-type">· {{ part.contentType }}</span>
             </span>
             <input
               v-else
               :id="`multipart-file-input-${index}`"
               type="file"
-              :aria-label="`Select file for ${part.name || 'multipart field'}`"
+              :aria-label="
+                t('request.body.multipart.selectFile', {
+                  name:
+                    part.name || t('request.body.multipart.genericField'),
+                })
+              "
               @change="selectBrowserFile(index, $event)"
             />
           </div>
@@ -240,16 +268,32 @@ async function selectBrowserFile(index: number, event: Event) {
         <button
           type="button"
           class="multipart-remove"
-          :aria-label="`Remove ${part.name || (part.kind === 'file' ? 'file' : 'field')}`"
-          title="Remove"
+          :aria-label="
+            t('request.body.multipart.remove', {
+              item:
+                part.name ||
+                t(
+                  part.kind === 'file'
+                    ? 'request.body.multipart.file'
+                    : 'request.body.multipart.field',
+                ),
+            })
+          "
+          :title="t('request.body.multipart.removeTitle')"
           @click="removePart(index)"
         >
           <PhTrash :size="16" aria-hidden="true" />
         </button>
         </div>
         <div class="multipart-actions">
-          <button type="button" @click="addField"><PhPlus :size="15" aria-hidden="true" /> Add field</button>
-          <button type="button" @click="addFile"><PhFileArrowUp :size="22" aria-hidden="true" /> Add file</button>
+          <button type="button" @click="addField">
+            <PhPlus :size="15" aria-hidden="true" />
+            {{ t("request.body.multipart.addField") }}
+          </button>
+          <button type="button" @click="addFile">
+            <PhFileArrowUp :size="22" aria-hidden="true" />
+            {{ t("request.body.multipart.addFile") }}
+          </button>
         </div>
       </div>
 
