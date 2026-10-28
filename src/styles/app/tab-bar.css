@@ -174,8 +174,26 @@ html[data-theme-name] .tabs-shell .tab-item:not(.active):hover {
 
 .tabs-shell .tab-item--ghost,
 body.tabs-dragging > .tab-item--ghost {
-  opacity: 0.35;
+  position: relative;
+  background-color: transparent;
+}
+
+.tabs-shell .tab-item--ghost > *,
+body.tabs-dragging > .tab-item--ghost > * {
+  visibility: hidden;
+}
+
+.tabs-shell .tab-item--ghost::before,
+body.tabs-dragging > .tab-item--ghost::before {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
   background-color: var(--accent-color);
+  box-shadow: 0 0 8px var(--accent-color);
+  content: "";
 }
 
 .tabs-shell .tab-item--chosen,
