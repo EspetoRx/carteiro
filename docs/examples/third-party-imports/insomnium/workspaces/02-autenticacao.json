@@ -1,0 +1,99 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnium.desktop.app:v0.2.3-a",
+  "resources": [
+    {
+      "_id": "wrk_00bu",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Autenticação",
+      "scope": "collection"
+    },
+    {
+      "_id": "req_00bv",
+      "_type": "request",
+      "parentId": "wrk_00bu",
+      "name": "Entrar",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/auth/login",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"username\":\"{{ _.username }}\",\"password\":\"secret\"}"
+      },
+      "authentication": {},
+      "metaSortKey": -900
+    },
+    {
+      "_id": "req_00bw",
+      "_type": "request",
+      "parentId": "wrk_00bu",
+      "name": "Perfil",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/me",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -800
+    },
+    {
+      "_id": "req_00bx",
+      "_type": "request",
+      "parentId": "wrk_00bu",
+      "name": "Sair",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/auth/logout",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -700
+    },
+    {
+      "_id": "env_00by",
+      "_type": "environment",
+      "parentId": "wrk_00bu",
+      "name": "Base Environment",
+      "data": {
+        "appName": "carteiro-sample"
+      }
+    },
+    {
+      "_id": "env_00bz",
+      "_type": "environment",
+      "parentId": "env_00by",
+      "name": "Local",
+      "data": {
+        "baseUrl": "https://api.example.test/local",
+        "token": "local-token",
+        "username": "ana"
+      }
+    },
+    {
+      "_id": "env_00c0",
+      "_type": "environment",
+      "parentId": "env_00by",
+      "name": "Staging",
+      "data": {
+        "baseUrl": "https://api.example.test/staging",
+        "token": "staging-token",
+        "username": "bia"
+      }
+    }
+  ]
+}

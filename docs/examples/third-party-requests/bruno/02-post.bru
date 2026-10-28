@@ -1,0 +1,21 @@
+meta {
+  name: Create sample
+  type: http
+  seq: 2
+}
+
+post {
+  url: https://api.example.test/items
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "sample": true
+  }
+}

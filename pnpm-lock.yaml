@@ -38,13 +38,16 @@ importers:
       vue-draggable-next:
         specifier: ^2.3.0
         version: 2.3.0(sortablejs@1.15.7)(vue@3.5.41(typescript@5.9.3))
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       '@tauri-apps/cli':
         specifier: ^2
         version: 2.11.4
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
-        version: 5.2.4(vite@6.4.3)(vue@3.5.41(typescript@5.9.3))
+        version: 5.2.4(vite@6.4.3(yaml@2.9.1))(vue@3.5.41(typescript@5.9.3))
       playwright:
         specifier: ^1.56.0
         version: 1.64.1
@@ -53,7 +56,7 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^6.0.3
-        version: 6.4.3
+        version: 6.4.3(yaml@2.9.1)
 
 packages:
 
@@ -694,6 +697,11 @@ packages:
       typescript:
         optional: true
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
 snapshots:
 
   '@babel/helper-string-parser@7.29.7': {}
@@ -951,9 +959,9 @@ snapshots:
   '@types/trusted-types@2.0.7':
     optional: true
 
-  '@vitejs/plugin-vue@5.2.4(vite@6.4.3)(vue@3.5.41(typescript@5.9.3))':
+  '@vitejs/plugin-vue@5.2.4(vite@6.4.3(yaml@2.9.1))(vue@3.5.41(typescript@5.9.3))':
     dependencies:
-      vite: 6.4.3
+      vite: 6.4.3(yaml@2.9.1)
       vue: 3.5.41(typescript@5.9.3)
 
   '@vue/compiler-core@3.5.41':
@@ -1134,7 +1142,7 @@ snapshots:
 
   typescript@5.9.3: {}
 
-  vite@6.4.3:
+  vite@6.4.3(yaml@2.9.1):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -1144,6 +1152,7 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       fsevents: 2.3.3
+      yaml: 2.9.1
 
   vue-demi@0.14.10(vue@3.5.41(typescript@5.9.3)):
     dependencies:
@@ -1163,3 +1172,5 @@ snapshots:
       '@vue/shared': 3.5.41
     optionalDependencies:
       typescript: 5.9.3
+
+  yaml@2.9.1: {}

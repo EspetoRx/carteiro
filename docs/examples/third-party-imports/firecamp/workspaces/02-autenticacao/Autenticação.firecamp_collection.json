@@ -1,0 +1,127 @@
+{
+  "name": "Autenticação",
+  "description": "",
+  "auth": {},
+  "preScripts": [],
+  "postScripts": [],
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/local"
+    },
+    {
+      "key": "token",
+      "value": "local-token"
+    },
+    {
+      "key": "username",
+      "value": "ana"
+    }
+  ],
+  "folders": [],
+  "requests": [
+    {
+      "url": {
+        "raw": "{{baseUrl}}/auth/login",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "POST",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"username\":\"{{username}}\",\"password\":\"secret\"}"
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Entrar",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_003w",
+        "collectionId": "col_003v"
+      },
+      "name": "Entrar"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/me",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "bearer",
+        "value": {
+          "token": "{{token}}"
+        }
+      },
+      "__meta": {
+        "name": "Perfil",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_003x",
+        "collectionId": "col_003v"
+      },
+      "name": "Perfil"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/auth/logout",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "POST",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "bearer",
+        "value": {
+          "token": "{{token}}"
+        }
+      },
+      "__meta": {
+        "name": "Sair",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_003y",
+        "collectionId": "col_003v"
+      },
+      "name": "Sair"
+    }
+  ],
+  "__meta": {
+    "schema": "https://firecamp.dev/schema/collection.json",
+    "version": "2.0.0",
+    "fOrders": [],
+    "rOrders": [
+      "req_003w",
+      "req_003x",
+      "req_003y"
+    ]
+  },
+  "__ref": {
+    "id": "col_003v"
+  }
+}

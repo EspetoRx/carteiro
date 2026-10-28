@@ -82,6 +82,7 @@ export function useAppState() {
     saveRequestToFile,
     saveMultipleRequestsToFile,
     openRequestFile,
+    openExternalRequestFile,
   } = useFileOperations({
     removeTabsFromMemory: (tabIds) => tabIds.forEach(closeTab),
   });
@@ -136,6 +137,7 @@ export function useAppState() {
     saveRequestToFile,
     saveMultipleRequestsToFile,
     openRequestFile,
+    openExternalRequestFile,
     isSidebarOpen,
     isLeftSidebarOpen,
     leftSidebarTab,

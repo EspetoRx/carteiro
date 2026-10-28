@@ -6,6 +6,7 @@ import AppLoadingScreen from "./components/app/AppLoadingScreen.vue";
 import ModalHost from "./components/app/ModalHost.vue";
 import AppTabWorkspace from "./components/app/AppTabWorkspace.vue";
 import AppNavigation from "./components/app/AppNavigation.vue";
+import ExternalExportModal from "./components/app/ExternalExportModal.vue";
 import { useI18n, type Locale } from "./i18n";
 import { computed, ref, watch } from "vue";
 import { AppStatusBar, TerminalPanel } from "./utils/app/lazyAppComponents";
@@ -14,6 +15,7 @@ import { useAppState } from "./composables/app/useAppState";
 import { useDuplicateNameHandling } from "./composables/common/useDuplicateNameHandling";
 import { useDocumentationExamples } from "./composables/documentation/useDocumentationExamples";
 import { useFileSessionRecovery } from "./composables/files/useFileSessionRecovery";
+import { useExternalExport } from "./composables/files/useExternalExport";
 import { usePastedRequest } from "./composables/requests/usePastedRequest";
 import { useGitWorkspaceIntegration } from "./composables/git/useGitWorkspaceIntegration";
 import { useDeveloperTools } from "./composables/developer-tools/useDeveloperTools";
@@ -31,6 +33,9 @@ import {
   totalOpenFileSizeBytes,
 } from "./composables/files/useFileSessions";
 import type { Flow } from "./types/flows/flow";
+import type { HttpMethod } from "./types/requests/http";
+import type { ProtocolType } from "./types/requests/protocol";
+import { externalRequestFromTab } from "./utils/files/externalExportPayload";
 
 const appState = useAppState();
 const {
@@ -90,8 +95,8 @@ function openCreateRequestModal() {
 
 function handleConfirmCreateRequest(payload: {
   name: string;
-  method: import("./types/requests/http").HttpMethod;
-  protocol: import("./types/requests/protocol").ProtocolType;
+  method: HttpMethod;
+  protocol: ProtocolType;
 }) {
   addNewTab({
     name: payload.name,
@@ -362,6 +367,62 @@ const { openDocumentationFileCopy } = useDocumentationExamples({
   openFlow,
 });
 
+const externalExportActions = useExternalExport();
+const {
+  selection: externalExportSelection,
+  selectedTarget: externalExportTarget,
+  isExporting: isExternalExporting,
+  error: externalExportError,
+  targets: externalExportTargets,
+} = externalExportActions;
+
+function openExternalRequestExport() {
+  const requests = tabs.value
+    .filter((tab) => !tab.documentation && !tab.isSettings)
+    .map(externalRequestFromTab);
+  if (!requests.length) return;
+  externalExportActions.openExport({
+    context: "request",
+    name: requests.length === 1 ? requests[0].name : "Requests",
+    payload: requests,
+  });
+}
+
+function openExternalWorkspaceExport(workspaceId = activeWorkspaceId.value) {
+  const workspace = workspaces.value.find((item) => item.id === workspaceId);
+  if (!workspace) return;
+  externalExportActions.openExport({
+    context: "workspace",
+    name: workspace.name,
+    payload: workspace,
+  });
+}
+
+function openExternalEnvironmentExport(environmentId = globalActiveEnvId.value) {
+  const environment = globalEnvironments.value.find(
+    (item) => item.id === environmentId,
+  );
+  if (!environment) return;
+  externalExportActions.openExport({
+    context: "environment",
+    name: environment.name,
+    payload: environment,
+  });
+}
+
+function openExternalFlowExport(flowId: string) {
+  const owner = workspaces.value.find((item) =>
+    item.flows?.some((flow) => flow.id === flowId),
+  );
+  const flow = owner?.flows?.find((item) => item.id === flowId);
+  if (!owner || !flow) return;
+  externalExportActions.openExport({
+    context: "flow",
+    name: flow.name,
+    payload: { flow, workspace: owner },
+  });
+}
+
 const { isAppReady, isAppLoadingVisible, loadingProgress, loadingStatusText } =
   useAppStartup({
     nativeMenuActions: {
@@ -390,6 +451,18 @@ const { isAppReady, isAppLoadingVisible, loadingProgress, loadingStatusText } =
       },
       "native-menu:open-request": () =>
         openRequestFile(openRequestFromFile, true),
+      "native-menu:import-external-requests": () =>
+        appState.openExternalRequestFile(openRequestFromFile, true),
+      "native-menu:import-external-workspace":
+        workspaceFileHandler.importExternalWorkspace,
+      "native-menu:import-external-environment":
+        environmentActions.importExternalEnvironments,
+      "native-menu:import-external-flow": flowActions.importExternalFlow,
+      "native-menu:export-external-requests": openExternalRequestExport,
+      "native-menu:export-external-workspace": () =>
+        openExternalWorkspaceExport(),
+      "native-menu:export-external-environment": () =>
+        openExternalEnvironmentExport(),
       "native-menu:save-request": handleSaveRequest,
       "native-menu:save-multiple-requests": () =>
         saveMultipleRequestsToFile(tabs.value),
@@ -447,6 +520,12 @@ const { isAppReady, isAppLoadingVisible, loadingProgress, loadingStatusText } =
       else if (action === "export-workspace") triggerExportWorkspaceById(id);
       else if (action === "delete-workspace") promptDeleteWorkspaceById(id);
       else if (action === "export-flow") exportFlowById(id);
+      else if (action === "export-external-workspace")
+        openExternalWorkspaceExport(id);
+      else if (action === "export-external-environment")
+        openExternalEnvironmentExport(id);
+      else if (action === "export-external-flow")
+        openExternalFlowExport(id);
       else if (action === "delete-flow") promptDeleteFlow(id);
       else if (action === "delete-history") removeHistoryItem(id);
     },
@@ -564,6 +643,7 @@ const modalOptions = {
       @new-request="openCreateRequestModal"
       @paste-request="isPasteRequestModalOpen = true"
       @cookie-manager="isCookieManagerOpen = true"
+      @external-export="externalExportActions.openExport"
     >
       <EmptyStateView
         v-if="tabs.length === 0 || !activeTab"
@@ -646,6 +726,17 @@ const modalOptions = {
     />
 
     <ModalHost :options="modalOptions" />
+    <ExternalExportModal
+      v-if="externalExportSelection"
+      :targets="externalExportTargets"
+      :context="externalExportSelection.context"
+      :selected-target="externalExportTarget"
+      :is-exporting="isExternalExporting"
+      :error="externalExportError"
+      @update:selected-target="externalExportTarget = $event"
+      @close="externalExportActions.closeExport"
+      @confirm="externalExportActions.confirmExport"
+    />
 
     <WindowResizeHandles />
 

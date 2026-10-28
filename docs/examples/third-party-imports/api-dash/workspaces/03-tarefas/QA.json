@@ -1,0 +1,30 @@
+{
+  "id": "env-QA",
+  "name": "QA",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/qa",
+      "type": "variable",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "qa-token",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "user",
+      "value": "qa",
+      "type": "variable",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "qa-pass",
+      "type": "variable",
+      "enabled": true
+    }
+  ]
+}

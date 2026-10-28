@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_00a7" activeEnvironment="Default" name="Tarefas" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:RestService" id="svc_00a8" wadlVersion="http://wadl.dev.java.net/2009/02" name="Tarefas API" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:definitionCache/>
+    <con:endpoints><con:endpoint>${#Project#baseUrl}</con:endpoint></con:endpoints>
+    <con:resource name="/tasks" path="/tasks" id="res_00a9">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Listar tarefas abertas" method="GET" id="mth_00aa">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_00ab" postQueryString="false">
+          <con:settings/>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request></con:request>
+          <con:parameters><entry key="status" value="open" xmlns="http://eviware.com/soapui/config"/></con:parameters>
+        </con:request>
+      </con:method>
+      <con:method name="Listar concluídas" method="GET" id="mth_00ac">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_00ad" postQueryString="false">
+          <con:settings/>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request></con:request>
+          <con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#password}</con:password><con:selectedAuthProfile>Basic</con:selectedAuthProfile><con:addedBasicAuthenticationTypes>Basic</con:addedBasicAuthenticationTypes><con:preemptive>true</con:preemptive><con:authType>Preemptive</con:authType></con:credentials>
+          <con:parameters><entry key="status" value="done" xmlns="http://eviware.com/soapui/config"/></con:parameters>
+        </con:request>
+      </con:method>
+    </con:resource>
+    <con:resource name="/tasks/7" path="/tasks/7" id="res_00ae">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Concluir tarefa" method="PATCH" id="mth_00af">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_00ag" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request><![CDATA[{"done":true}]]></con:request>
+          <con:parameters/>
+        </con:request>
+      </con:method>
+    </con:resource>
+    <con:resource name="/health" path="/health" id="res_00ah">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Saúde" method="GET" id="mth_00ai">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_00aj" postQueryString="false">
+          <con:settings/>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request></con:request>
+          <con:parameters/>
+        </con:request>
+      </con:method>
+    </con:resource>
+  </con:interface>
+  <con:properties><con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/qa</con:value></con:property><con:property><con:name>token</con:name><con:value>qa-token</con:value></con:property><con:property><con:name>user</con:name><con:value>qa</con:value></con:property><con:property><con:name>password</con:name><con:value>qa-pass</con:value></con:property></con:properties>
+  <con:environmentSpec>
+    <con:environment id="env_00ak" name="QA">
+      <con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/qa</con:value></con:property>
+      <con:property><con:name>token</con:name><con:value>qa-token</con:value></con:property>
+      <con:property><con:name>user</con:name><con:value>qa</con:value></con:property>
+      <con:property><con:name>password</con:name><con:value>qa-pass</con:value></con:property>
+    </con:environment>
+  </con:environmentSpec>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

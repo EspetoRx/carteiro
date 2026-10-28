@@ -1,0 +1,89 @@
+[
+  {
+    "v": 8,
+    "name": "Ciclo de tarefa",
+    "folders": [],
+    "requests": [
+      {
+        "v": "11",
+        "name": "Criar tarefa",
+        "method": "POST",
+        "endpoint": "<<baseUrl>>/tasks",
+        "params": [],
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": "application/json",
+          "body": "{\"title\":\"Revisar\"}"
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Atualizar tarefa",
+        "method": "PUT",
+        "endpoint": "<<baseUrl>>/tasks/7",
+        "params": [],
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": "application/json",
+          "body": "{\"title\":\"Revisado\"}"
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Excluir tarefa",
+        "method": "DELETE",
+        "endpoint": "<<baseUrl>>/tasks/7",
+        "params": [],
+        "headers": [],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      }
+    ],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

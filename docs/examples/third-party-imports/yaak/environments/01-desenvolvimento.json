@@ -1,0 +1,63 @@
+{
+  "yaakVersion": "2025.1.2",
+  "yaakSchema": 4,
+  "timestamp": "2025-01-01T00:00:00",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_005e",
+        "name": "Ambiente Desenvolvimento",
+        "description": ""
+      }
+    ],
+    "environments": [
+      {
+        "model": "environment",
+        "id": "ev_005f",
+        "workspaceId": "wk_005e",
+        "name": "Global Variables",
+        "public": true,
+        "parentModel": "workspace",
+        "parentId": null,
+        "variables": [
+          {
+            "enabled": true,
+            "name": "appName",
+            "value": "carteiro-sample"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_005g",
+        "workspaceId": "wk_005e",
+        "name": "Desenvolvimento",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_005f",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test/dev"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "dev-token"
+          },
+          {
+            "enabled": true,
+            "name": "timeout",
+            "value": "5000"
+          }
+        ]
+      }
+    ],
+    "folders": [],
+    "httpRequests": [],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}

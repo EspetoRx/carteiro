@@ -1,0 +1,7 @@
+name: Perfil
+method: GET
+url: $baseUrl/me
+auth:
+  type: bearer_token
+  bearer_token:
+    token: $token

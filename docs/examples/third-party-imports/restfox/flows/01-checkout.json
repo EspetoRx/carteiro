@@ -1,0 +1,98 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [
+    {
+      "_id": "req_008r",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008q",
+      "name": "Adicionar ao carrinho",
+      "method": "POST",
+      "url": "{{baseUrl}}/cart/items",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"sku\":\"CAN-01\",\"qty\":1}"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 0
+    },
+    {
+      "_id": "req_008s",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008q",
+      "name": "Calcular frete",
+      "method": "GET",
+      "url": "{{baseUrl}}/shipping",
+      "parameters": [
+        {
+          "name": "zip",
+          "value": "01001000"
+        }
+      ],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 1
+    },
+    {
+      "_id": "req_008t",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008q",
+      "name": "Fechar pedido",
+      "method": "POST",
+      "url": "{{baseUrl}}/orders",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"cart\":\"current\"}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{token}}"
+      },
+      "sortOrder": 2
+    },
+    {
+      "_id": "req_008u",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008q",
+      "name": "Consultar pagamento",
+      "method": "GET",
+      "url": "{{baseUrl}}/payments/99",
+      "parameters": [],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{token}}"
+      },
+      "sortOrder": 3
+    }
+  ],
+  "environments": [],
+  "plugins": []
+}

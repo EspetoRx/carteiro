@@ -12,6 +12,9 @@ import { registerWorkspaceFileSession } from "./useWorkspaceFileSession";
 import { useEnvironments } from "../environments/useEnvironments";
 import { loadWorkspaceProject } from "../../utils/workspaces/workspaceProject";
 import { open, save, readTextFile, writeTextFile, isBrowserPath, ask } from "../../utils/files/fileSystem";
+import { parseExternalFiles } from "../../utils/files/external-import";
+import { bundleToWorkspace, workspaceBundles } from "../../utils/files/external-import/convert";
+import { pickExternalFiles } from "../../utils/files/external-import/pick";
 
 interface WorkspaceFileHandlerOptions {
   workspaces: Ref<Workspace[]>;
@@ -281,8 +284,28 @@ export function useWorkspaceFileHandler({
     return true;
   }
 
+  async function importExternalWorkspace() {
+    try {
+      const files = await pickExternalFiles(true);
+      if (!files.length) return;
+      const bundles = workspaceBundles(parseExternalFiles(files));
+      if (!bundles.length) {
+        throw new Error("Nenhuma coleção ou workspace compatível foi encontrado nos arquivos selecionados.");
+      }
+      for (const bundle of bundles) {
+        // A cópia importada não é associada ao arquivo de origem para nunca sobrescrever o export do outro app.
+        await handleWorkspaceImport(bundleToWorkspace(bundle));
+      }
+    } catch (err: any) {
+      if (err?.name === "AbortError") return;
+      console.error("Unable to import external workspace.", err);
+      alert(`Erro ao importar workspace: ${err?.message || String(err)}`);
+    }
+  }
+
   return {
     importWorkspaceFromFile,
+    importExternalWorkspace,
     exportActiveWorkspace,
     exportWorkspaceById,
     handleWorkspaceImport,

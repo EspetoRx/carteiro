@@ -1,0 +1,174 @@
+{
+  "meta": {
+    "format": "httpie",
+    "version": "1.0.0",
+    "contentType": "workspace",
+    "schema": "https://schema.httpie.io/1.0.0.json",
+    "docs": "https://httpie.io/r/help/export-from-httpie",
+    "source": "HTTPie Desktop 2025.1.0"
+  },
+  "entry": {
+    "name": "Autenticação",
+    "collections": [
+      {
+        "name": "Autenticação",
+        "icon": {
+          "name": "default",
+          "color": "gray"
+        },
+        "auth": {
+          "type": "none"
+        },
+        "requests": [
+          {
+            "name": "Entrar",
+            "url": "{{baseUrl}}/auth/login",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "queryParams": [],
+            "pathParams": [],
+            "auth": {
+              "type": "inherited"
+            },
+            "body": {
+              "type": "text",
+              "file": {
+                "name": ""
+              },
+              "text": {
+                "value": "{\"username\":\"{{username}}\",\"password\":\"secret\"}",
+                "format": "application/json"
+              },
+              "form": {
+                "isMultipart": false,
+                "fields": []
+              },
+              "graphql": {
+                "query": "",
+                "variables": ""
+              }
+            }
+          },
+          {
+            "name": "Perfil",
+            "url": "{{baseUrl}}/me",
+            "method": "GET",
+            "headers": [],
+            "queryParams": [],
+            "pathParams": [],
+            "auth": {
+              "type": "bearer",
+              "credentials": {
+                "username": "",
+                "password": "{{token}}"
+              },
+              "target": "headers"
+            },
+            "body": {
+              "type": "none",
+              "file": {
+                "name": ""
+              },
+              "text": {
+                "value": "",
+                "format": "application/json"
+              },
+              "form": {
+                "isMultipart": false,
+                "fields": []
+              },
+              "graphql": {
+                "query": "",
+                "variables": ""
+              }
+            }
+          },
+          {
+            "name": "Sair",
+            "url": "{{baseUrl}}/auth/logout",
+            "method": "POST",
+            "headers": [],
+            "queryParams": [],
+            "pathParams": [],
+            "auth": {
+              "type": "bearer",
+              "credentials": {
+                "username": "",
+                "password": "{{token}}"
+              },
+              "target": "headers"
+            },
+            "body": {
+              "type": "none",
+              "file": {
+                "name": ""
+              },
+              "text": {
+                "value": "",
+                "format": "application/json"
+              },
+              "form": {
+                "isMultipart": false,
+                "fields": []
+              },
+              "graphql": {
+                "query": "",
+                "variables": ""
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "environments": [
+      {
+        "name": "Local",
+        "isDefault": false,
+        "variables": [
+          {
+            "name": "baseUrl",
+            "value": "https://api.example.test/local",
+            "isSecret": false
+          },
+          {
+            "name": "token",
+            "value": "local-token",
+            "isSecret": true
+          },
+          {
+            "name": "username",
+            "value": "ana",
+            "isSecret": false
+          }
+        ]
+      },
+      {
+        "name": "Staging",
+        "isDefault": false,
+        "variables": [
+          {
+            "name": "baseUrl",
+            "value": "https://api.example.test/staging",
+            "isSecret": false
+          },
+          {
+            "name": "token",
+            "value": "staging-token",
+            "isSecret": true
+          },
+          {
+            "name": "username",
+            "value": "bia",
+            "isSecret": false
+          }
+        ]
+      }
+    ]
+  }
+}

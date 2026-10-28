@@ -10,6 +10,7 @@ import type { useWorkspaceActions } from "../../composables/workspaces/useWorksp
 import type { useWorkspaceFileHandler } from "../../composables/workspaces/useWorkspaceFileHandler";
 import type { useWorkspaceNavigation } from "../../composables/workspaces/useWorkspaceNavigation";
 import { AppHeader, LeftSidebar, TabBar } from "../../utils/app/lazyAppComponents";
+import { externalRequestFromTab } from "../../utils/files/externalExportPayload";
 
 const props = defineProps<{
   app: ReturnType<typeof useAppState>;
@@ -28,6 +29,14 @@ const emit = defineEmits<{
   (event: "new-request"): void;
   (event: "paste-request"): void;
   (event: "cookie-manager"): void;
+  (
+    event: "external-export",
+    selection: {
+      context: "request" | "workspace" | "environment" | "flow";
+      name: string;
+      payload: unknown;
+    },
+  ): void;
 }>();
 
 const {
@@ -63,6 +72,7 @@ const {
   saveRequestToFile,
   saveMultipleRequestsToFile,
   openRequestFile,
+  openExternalRequestFile,
   isSidebarOpen,
   isLeftSidebarOpen,
   leftSidebarTab,
@@ -116,6 +126,51 @@ const {
   changeWorkspace,
   promptDeleteWorkspaceById,
 } = props.navigation;
+
+function exportExternalRequests() {
+  const requests = tabs.value
+    .filter((tab) => !tab.documentation && !tab.isSettings)
+    .map(externalRequestFromTab);
+  if (!requests.length) return;
+  emit("external-export", {
+    context: "request",
+    name: requests.length === 1 ? requests[0].name : "Requests",
+    payload: requests,
+  });
+}
+
+function exportExternalWorkspace(id: string) {
+  const workspace = workspaces.value.find((item) => item.id === id);
+  if (!workspace) return;
+  emit("external-export", {
+    context: "workspace",
+    name: workspace.name,
+    payload: workspace,
+  });
+}
+
+function exportExternalEnvironment(id: string) {
+  const environment = globalEnvironments.value.find((item) => item.id === id);
+  if (!environment) return;
+  emit("external-export", {
+    context: "environment",
+    name: environment.name,
+    payload: environment,
+  });
+}
+
+function exportExternalFlow(id: string) {
+  const owner = workspaces.value.find((item) =>
+    item.flows?.some((flow) => flow.id === id),
+  );
+  const flow = owner?.flows?.find((item) => item.id === id);
+  if (!owner || !flow) return;
+  emit("external-export", {
+    context: "flow",
+    name: flow.name,
+    payload: { flow, workspace: owner },
+  });
+}
 </script>
 
 <template>
@@ -132,8 +187,13 @@ const {
     @create-env="environmentActions.openModal('create')"
     @add-variable="environmentActions.openModal('add-variable')"
     @import-env="importEnvironmentFromFile"
+    @import-external-env="environmentActions.importExternalEnvironments"
     @export-active-env="exportActiveEnvironment"
     @export-env="exportEnvironmentById"
+    @export-external-active-env="
+      activeEnvId && exportExternalEnvironment(activeEnvId)
+    "
+    @export-external-env="exportExternalEnvironment"
     @delete-active-env="openDeleteActive"
     @delete-env="openDeleteById"
     @next-env="changeEnvironment(1)"
@@ -142,16 +202,20 @@ const {
     :history="history"
     @create-flow="createFlow"
     @import-flow="importFlow"
+    @import-external-flow="props.flows.importExternalFlow"
     @export-flow="exportFlowById"
+    @export-external-flow="exportExternalFlow"
     @delete-flow="promptDeleteFlow"
     @select-history="onSelectHistory"
     @delete-history="removeHistoryItem"
     @clear-history="clearHistory"
     @new-tab="emit('new-request')"
+    @export-external-requests="exportExternalRequests"
     @paste-request="emit('paste-request')"
     @close-tab="closeTab(activeTabId)"
     @close-all-tabs="closeAllTabs"
     @open="openRequestFile(openRequestFromFile, true)"
+    @import-requests="openExternalRequestFile(openRequestFromFile, true)"
     @save="handleSaveRequest()"
     @save-multiple="saveMultipleRequestsToFile(tabs)"
     @save-to-collection="handleSaveTabToCollection(activeTabId)"
@@ -169,10 +233,13 @@ const {
     @clone-workspace-from-git="openGitCloneModal"
     @select-workspace="activeWorkspaceId = $event"
     @import-workspace="workspaceFiles.importWorkspaceFromFile"
+    @import-external-workspace="workspaceFiles.importExternalWorkspace"
     @export-workspace="triggerExportWorkspaceFromHeader"
     @next-workspace="changeWorkspace(1)"
     @previous-workspace="changeWorkspace(-1)"
     @export-workspace-by-id="triggerExportWorkspaceById"
+    @export-external-workspace="activeWorkspaceId && exportExternalWorkspace(activeWorkspaceId)"
+    @export-external-workspace-by-id="exportExternalWorkspace"
     @delete-workspace-by-id="promptDeleteWorkspaceById"
     @delete-workspace="
       () => {

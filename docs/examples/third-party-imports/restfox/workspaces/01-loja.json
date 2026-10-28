@@ -1,0 +1,109 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [
+    {
+      "_id": "grp_0087",
+      "_type": "request_group",
+      "parentId": null,
+      "workspaceId": "ws_0086",
+      "name": "Produtos",
+      "sortOrder": 0
+    },
+    {
+      "_id": "req_0088",
+      "_type": "request",
+      "parentId": "grp_0087",
+      "workspaceId": "ws_0086",
+      "name": "Listar produtos",
+      "method": "GET",
+      "url": "{{baseUrl}}/products",
+      "parameters": [
+        {
+          "name": "limit",
+          "value": "10"
+        }
+      ],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 1
+    },
+    {
+      "_id": "req_0089",
+      "_type": "request",
+      "parentId": "grp_0087",
+      "workspaceId": "ws_0086",
+      "name": "Criar produto",
+      "method": "POST",
+      "url": "{{baseUrl}}/products",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"name\":\"Caneca\",\"price\":19.9}"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 2
+    },
+    {
+      "_id": "grp_008a",
+      "_type": "request_group",
+      "parentId": null,
+      "workspaceId": "ws_0086",
+      "name": "Pedidos",
+      "sortOrder": 3
+    },
+    {
+      "_id": "req_008b",
+      "_type": "request",
+      "parentId": "grp_008a",
+      "workspaceId": "ws_0086",
+      "name": "Consultar pedido",
+      "method": "GET",
+      "url": "{{baseUrl}}/orders/42",
+      "parameters": [],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{token}}"
+      },
+      "sortOrder": 4
+    }
+  ],
+  "environments": [
+    {
+      "name": "Desenvolvimento",
+      "environment": {
+        "baseUrl": "https://api.example.test/dev",
+        "token": "dev-token"
+      }
+    },
+    {
+      "name": "Produção",
+      "environment": {
+        "baseUrl": "https://api.example.test",
+        "token": "prod-token"
+      }
+    }
+  ],
+  "plugins": []
+}

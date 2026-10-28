@@ -1,0 +1,99 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007o",
+      "name": "Adicionar ao carrinho",
+      "method": "POST",
+      "url": "{{baseUrl}}/cart/items",
+      "headers": "Content-Type: application/json",
+      "payload": "{\"sku\":\"CAN-01\",\"qty\":1}",
+      "projects": [
+        "arcproj_007n"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007p",
+      "name": "Calcular frete",
+      "method": "GET",
+      "url": "{{baseUrl}}/shipping?zip=01001000",
+      "headers": "",
+      "payload": "",
+      "projects": [
+        "arcproj_007n"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007q",
+      "name": "Fechar pedido",
+      "method": "POST",
+      "url": "{{baseUrl}}/orders",
+      "headers": "Content-Type: application/json\nAuthorization: Bearer {{token}}",
+      "payload": "{\"cart\":\"current\"}",
+      "projects": [
+        "arcproj_007n"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007r",
+      "name": "Consultar pagamento",
+      "method": "GET",
+      "url": "{{baseUrl}}/payments/99",
+      "headers": "Authorization: Bearer {{token}}",
+      "payload": "",
+      "projects": [
+        "arcproj_007n"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    }
+  ],
+  "projects": [
+    {
+      "kind": "ARC#ProjectData",
+      "key": "arcproj_007n",
+      "name": "Checkout",
+      "order": 0,
+      "requests": [
+        "arcreq_007o",
+        "arcreq_007p",
+        "arcreq_007q",
+        "arcreq_007r"
+      ],
+      "created": 1735689600000
+    }
+  ],
+  "variables": [
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test",
+      "enabled": true,
+      "environment": "Checkout"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "flow-token",
+      "enabled": true,
+      "environment": "Checkout"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+name: Saúde
+method: GET
+url: $baseUrl/health

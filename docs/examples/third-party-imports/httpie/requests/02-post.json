@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "format": "httpie",
+    "version": "1.0.0",
+    "contentType": "request",
+    "schema": "https://schema.httpie.io/1.0.0.json",
+    "docs": "https://httpie.io/r/help/export-from-httpie",
+    "source": "HTTPie Desktop 2025.1.0"
+  },
+  "entry": {
+    "name": "Criar item",
+    "url": "https://api.example.test/items",
+    "method": "POST",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json",
+        "enabled": true
+      }
+    ],
+    "queryParams": [],
+    "pathParams": [],
+    "auth": {
+      "type": "inherited"
+    },
+    "body": {
+      "type": "text",
+      "file": {
+        "name": ""
+      },
+      "text": {
+        "value": "{\"sample\":true}",
+        "format": "application/json"
+      },
+      "form": {
+        "isMultipart": false,
+        "fields": []
+      },
+      "graphql": {
+        "query": "",
+        "variables": ""
+      }
+    }
+  }
+}

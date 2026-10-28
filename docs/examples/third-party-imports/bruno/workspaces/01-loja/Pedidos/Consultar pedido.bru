@@ -1,0 +1,15 @@
+meta {
+  name: Consultar pedido
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/orders/42
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

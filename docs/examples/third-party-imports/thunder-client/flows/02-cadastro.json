@@ -1,0 +1,76 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Cadastro de usuário",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req_006z",
+      "colId": "col_006y",
+      "containerId": "",
+      "name": "Criar conta",
+      "url": "{{baseUrl}}/users",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"email\":\"ana@example.test\"}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_0070",
+      "colId": "col_006y",
+      "containerId": "",
+      "name": "Confirmar e-mail",
+      "url": "{{baseUrl}}/users/confirm",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"code\":\"123456\"}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_0071",
+      "colId": "col_006y",
+      "containerId": "",
+      "name": "Ler conta",
+      "url": "{{baseUrl}}/users/me",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "tests": []
+    }
+  ],
+  "ref": "col_006y"
+}

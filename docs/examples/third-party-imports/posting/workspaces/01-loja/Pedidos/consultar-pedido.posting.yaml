@@ -1,0 +1,7 @@
+name: Consultar pedido
+method: GET
+url: $baseUrl/orders/42
+auth:
+  type: bearer_token
+  bearer_token:
+    token: $token

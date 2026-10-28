@@ -1,0 +1,12 @@
+name: Fechar pedido
+method: POST
+url: $baseUrl/orders
+body:
+  content: '{"cart":"current"}'
+auth:
+  type: bearer_token
+  bearer_token:
+    token: $token
+headers:
+  - name: Content-Type
+    value: application/json

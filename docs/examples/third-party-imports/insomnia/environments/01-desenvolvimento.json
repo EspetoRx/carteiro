@@ -1,0 +1,35 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v8.6.1",
+  "resources": [
+    {
+      "_id": "wrk_000q",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Ambientes Desenvolvimento",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_000r",
+      "_type": "environment",
+      "parentId": "wrk_000q",
+      "name": "Base Environment",
+      "data": {
+        "appName": "carteiro-sample"
+      }
+    },
+    {
+      "_id": "env_000s",
+      "_type": "environment",
+      "parentId": "env_000r",
+      "name": "Desenvolvimento",
+      "data": {
+        "baseUrl": "https://api.example.test/dev",
+        "token": "dev-token",
+        "timeout": "5000"
+      }
+    }
+  ]
+}

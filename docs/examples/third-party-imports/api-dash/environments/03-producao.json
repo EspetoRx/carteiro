@@ -1,0 +1,24 @@
+{
+  "id": "env-03-producao",
+  "name": "Produção",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test",
+      "type": "variable",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "prod-token",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "region",
+      "value": "sa-east-1",
+      "type": "variable",
+      "enabled": true
+    }
+  ]
+}

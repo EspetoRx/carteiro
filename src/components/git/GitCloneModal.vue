@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
 import { useI18n } from "../../i18n";
 import {
   validateGitCloneDestination,
@@ -107,6 +106,7 @@ function updateSuggestedName() {
 
 async function chooseParentFolder() {
   try {
+    const { open } = await import("@tauri-apps/plugin-dialog");
     const selected = await open({ directory: true, multiple: false });
     if (typeof selected === "string") parentPath.value = selected;
   } catch (cause) {

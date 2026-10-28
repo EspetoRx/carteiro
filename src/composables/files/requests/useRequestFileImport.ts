@@ -1,6 +1,8 @@
 import type { Tab } from "../../../types/app/tab";
 import { open, readTextFile } from "../../../utils/files/fileSystem";
 import { createRequestPayload } from "../../../utils/files/requestFilePayload";
+import { parseExternalFiles } from "../../../utils/files/external-import";
+import { pickExternalFiles } from "../../../utils/files/external-import/pick";
 import { isTabOpen } from "../../app/tab-bar/useTabs";
 import {
   askFileAutoSave,
@@ -142,5 +144,25 @@ export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: 
     }
   }
 
-  return { openRequestFile };
+  async function openExternalRequestFile(
+    addNewTab: (data: Partial<Tab>) => Tab | void,
+    multiple = true,
+  ) {
+    try {
+      const files = await pickExternalFiles(multiple);
+      if (!files.length) return;
+      const requests = parseExternalFiles(files).flatMap((bundle) => bundle.requests);
+      if (!requests.length) {
+        throw new Error("Nenhuma requisição HTTP compatível foi encontrada nos arquivos selecionados.");
+      }
+      for (const { id: _id, folderId: _folderId, order: _order, ...request } of requests) {
+        addNewTab(request);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      alert(`Erro ao importar requisição: ${message}`);
+    }
+  }
+
+  return { openRequestFile, openExternalRequestFile };
 }

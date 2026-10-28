@@ -116,6 +116,18 @@ const {
       <button
         class="dropdown-item"
         type="button"
+        @click="run(() => emit('import-external-env'))"
+        data-environment-action="import-external-environment"
+        id="environment-action-import-external-environment"
+      >
+        <span class="menu-icon"
+          ><PhDownloadSimple :size="18"></PhDownloadSimple
+        ></span>
+        <span>{{ t("env.importExternal") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
         :disabled="!hasActiveEnv"
         @click="run(() => emit('export-active-env'))"
         id="environment-action-export-active-environment"
@@ -123,6 +135,17 @@ const {
         <span class="menu-icon"><PhExport :size="18"></PhExport></span>
         <span>{{ t("env.exportActive") }}</span>
         <span class="menu-shortcut">{{ shortcut("export-active-environment") }}</span>
+      </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        :disabled="!hasActiveEnv"
+        @click="run(() => emit('export-external-active-env'))"
+        data-environment-action="export-external-active-environment"
+        id="environment-action-export-external-active-environment"
+      >
+        <span class="menu-icon"><PhExport :size="18"></PhExport></span>
+        <span>{{ t("env.exportExternalActive") }}</span>
       </button>
       <div class="dropdown-submenu">
         <button
@@ -152,6 +175,41 @@ const {
             class="dropdown-item"
             type="button"
             @click="run(() => emit('export-env', env.id))"
+          >
+            <span class="linha-alinhada"
+              ><PhPassword :size="18"></PhPassword>{{ env.name }}</span
+            >
+          </button>
+        </div>
+      </div>
+      <div class="dropdown-submenu">
+        <button
+          class="dropdown-submenu-toggle"
+          type="button"
+          :disabled="environments.length === 0"
+          :aria-expanded="openEnvSubmenu === 'export-external'"
+          @click.stop="toggleEnvSubmenu('export-external')"
+          id="environment-action-export-external-environment-any"
+        >
+          <span class="menu-icon"><PhExport :size="18"></PhExport></span>
+          <span>{{ t("env.exportExternalAny") }}</span>
+          <span class="submenu-chevron">
+            <PhCaretDown v-if="openEnvSubmenu === 'export-external'" :size="14" aria-hidden="true" />
+            <PhCaretRight v-else :size="14" aria-hidden="true" />
+          </span>
+        </button>
+        <div
+          v-if="openEnvSubmenu === 'export-external'"
+          class="dropdown-submenu-options"
+        >
+          <button
+            v-for="env in environments"
+            :key="env.id"
+            :id="`environment-export-external-${env.id}`"
+            :title="env.name"
+            class="dropdown-item"
+            type="button"
+            @click="run(() => emit('export-external-env', env.id))"
           >
             <span class="linha-alinhada"
               ><PhPassword :size="18"></PhPassword>{{ env.name }}</span

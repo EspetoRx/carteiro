@@ -1,0 +1,117 @@
+{
+  "name": "Cadastro de usuário",
+  "description": "",
+  "auth": {},
+  "preScripts": [],
+  "postScripts": [],
+  "variables": [],
+  "folders": [],
+  "requests": [
+    {
+      "url": {
+        "raw": "{{baseUrl}}/users",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "POST",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"email\":\"ana@example.test\"}"
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Criar conta",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004i",
+        "collectionId": "col_004h"
+      },
+      "name": "Criar conta"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/users/confirm",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "POST",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"code\":\"123456\"}"
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Confirmar e-mail",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004j",
+        "collectionId": "col_004h"
+      },
+      "name": "Confirmar e-mail"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/users/me",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "bearer",
+        "value": {
+          "token": "{{token}}"
+        }
+      },
+      "__meta": {
+        "name": "Ler conta",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004k",
+        "collectionId": "col_004h"
+      },
+      "name": "Ler conta"
+    }
+  ],
+  "__meta": {
+    "schema": "https://firecamp.dev/schema/collection.json",
+    "version": "2.0.0",
+    "fOrders": [],
+    "rOrders": [
+      "req_004i",
+      "req_004j",
+      "req_004k"
+    ]
+  },
+  "__ref": {
+    "id": "col_004h"
+  }
+}

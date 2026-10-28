@@ -1,0 +1,106 @@
+{
+  "version": "1",
+  "name": "Cadastro de usuário",
+  "items": [
+    {
+      "type": "http-request",
+      "name": "Criar conta",
+      "seq": 1,
+      "request": {
+        "url": "{{baseUrl}}/users",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\"email\":\"ana@example.test\"}"
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http-request",
+      "name": "Confirmar e-mail",
+      "seq": 2,
+      "request": {
+        "url": "{{baseUrl}}/users/confirm",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\"code\":\"123456\"}"
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http-request",
+      "name": "Ler conta",
+      "seq": 3,
+      "request": {
+        "url": "{{baseUrl}}/users/me",
+        "method": "GET",
+        "headers": [],
+        "params": [],
+        "body": {
+          "mode": "none"
+        },
+        "auth": {
+          "mode": "bearer",
+          "bearer": {
+            "token": "{{token}}"
+          }
+        }
+      }
+    }
+  ],
+  "environments": [
+    {
+      "name": "Cadastro",
+      "variables": [
+        {
+          "name": "baseUrl",
+          "value": "https://api.example.test/accounts",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "token",
+          "value": "signup-token",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "brunoConfig": {
+    "version": "1",
+    "name": "Cadastro de usuário",
+    "type": "collection",
+    "ignore": [
+      "node_modules",
+      ".git"
+    ]
+  },
+  "exportedAt": "2025-01-01T00:00:00.000Z",
+  "exportedUsing": "Bruno/v1.38.0"
+}

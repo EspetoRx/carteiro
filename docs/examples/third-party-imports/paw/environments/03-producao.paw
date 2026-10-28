@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE database SYSTEM "file:///System/Library/DTDs/CoreData.dtd">
+
+<database>
+    <databaseInfo>
+        <version>134481920</version>
+        <UUID>00000000-0000-4000-8000-000000000069</UUID>
+        <nextObjectID>109</nextObjectID>
+        <metadata><plist version="1.0"><dict><key>LMDocumentVersion</key><string>LMDocumentVersion4</string></dict></plist></metadata>
+    </databaseInfo>
+    <object type="LMENVIRONMENTDOMAIN" id="z101">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-000000000068</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <attribute name="name" type="string">Default Domain</attribute>
+        <relationship name="environments" type="0/0" destination="LMENVIRONMENT" idrefs="z102"></relationship>
+        <relationship name="variables" type="0/0" destination="LMENVIRONMENTVARIABLE" idrefs="z103 z104 z105"></relationship>
+    </object>
+    <object type="LMENVIRONMENT" id="z102">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-000000000064</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <attribute name="name" type="string">Produção</attribute>
+        <relationship name="domain" type="0/0" destination="LMENVIRONMENTDOMAIN" idrefs="z101"></relationship>
+        <relationship name="variablesvalues" type="0/0" destination="LMENVIRONMENTVARIABLEVALUE" idrefs="z106 z107 z108"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLE" id="z103">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-000000000065</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <attribute name="name" type="string">baseUrl</attribute>
+        <relationship name="domain" type="0/0" destination="LMENVIRONMENTDOMAIN" idrefs="z101"></relationship>
+        <relationship name="values" type="0/0" destination="LMENVIRONMENTVARIABLEVALUE" idrefs="z106"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLE" id="z104">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-000000000066</attribute>
+        <attribute name="order" type="int64">1</attribute>
+        <attribute name="name" type="string">token</attribute>
+        <relationship name="domain" type="0/0" destination="LMENVIRONMENTDOMAIN" idrefs="z101"></relationship>
+        <relationship name="values" type="0/0" destination="LMENVIRONMENTVARIABLEVALUE" idrefs="z107"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLE" id="z105">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-000000000067</attribute>
+        <attribute name="order" type="int64">2</attribute>
+        <attribute name="name" type="string">region</attribute>
+        <relationship name="domain" type="0/0" destination="LMENVIRONMENTDOMAIN" idrefs="z101"></relationship>
+        <relationship name="values" type="0/0" destination="LMENVIRONMENTVARIABLEVALUE" idrefs="z108"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLEVALUE" id="z106">
+        <attribute name="value" type="string">https://api.example.test</attribute>
+        <relationship name="environment" type="1/1" destination="LMENVIRONMENT" idrefs="z102"></relationship>
+        <relationship name="variable" type="1/1" destination="LMENVIRONMENTVARIABLE" idrefs="z103"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLEVALUE" id="z107">
+        <attribute name="value" type="string">prod-token</attribute>
+        <relationship name="environment" type="1/1" destination="LMENVIRONMENT" idrefs="z102"></relationship>
+        <relationship name="variable" type="1/1" destination="LMENVIRONMENTVARIABLE" idrefs="z104"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLEVALUE" id="z108">
+        <attribute name="value" type="string">sa-east-1</attribute>
+        <relationship name="environment" type="1/1" destination="LMENVIRONMENT" idrefs="z102"></relationship>
+        <relationship name="variable" type="1/1" destination="LMENVIRONMENTVARIABLE" idrefs="z105"></relationship>
+    </object>
+</database>

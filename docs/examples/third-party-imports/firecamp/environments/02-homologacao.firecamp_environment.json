@@ -1,0 +1,28 @@
+{
+  "name": "Homologação",
+  "description": "",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/hml",
+      "initialValue": "https://api.example.test/hml"
+    },
+    {
+      "key": "token",
+      "value": "hml-token",
+      "initialValue": "hml-token"
+    },
+    {
+      "key": "tenant",
+      "value": "acme",
+      "initialValue": "acme"
+    }
+  ],
+  "__meta": {
+    "type": "environment",
+    "version": "2.0.0"
+  },
+  "__ref": {
+    "id": "env_004a"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v8.6.1",
+  "resources": [
+    {
+      "_id": "wrk_0001",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Loja Exemplo",
+      "scope": "collection"
+    },
+    {
+      "_id": "fld_0002",
+      "_type": "request_group",
+      "parentId": "wrk_0001",
+      "name": "Produtos",
+      "metaSortKey": -900
+    },
+    {
+      "_id": "req_0003",
+      "_type": "request",
+      "parentId": "fld_0002",
+      "name": "Listar produtos",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/products",
+      "parameters": [
+        {
+          "name": "limit",
+          "value": "10"
+        }
+      ],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": -800
+    },
+    {
+      "_id": "req_0004",
+      "_type": "request",
+      "parentId": "fld_0002",
+      "name": "Criar produto",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/products",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"name\":\"Caneca\",\"price\":19.9}"
+      },
+      "authentication": {},
+      "metaSortKey": -700
+    },
+    {
+      "_id": "fld_0005",
+      "_type": "request_group",
+      "parentId": "wrk_0001",
+      "name": "Pedidos",
+      "metaSortKey": -600
+    },
+    {
+      "_id": "req_0006",
+      "_type": "request",
+      "parentId": "fld_0005",
+      "name": "Consultar pedido",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/orders/42",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -500
+    },
+    {
+      "_id": "env_0007",
+      "_type": "environment",
+      "parentId": "wrk_0001",
+      "name": "Base Environment",
+      "data": {
+        "appName": "carteiro-sample"
+      }
+    },
+    {
+      "_id": "env_0008",
+      "_type": "environment",
+      "parentId": "env_0007",
+      "name": "Desenvolvimento",
+      "data": {
+        "baseUrl": "https://api.example.test/dev",
+        "token": "dev-token"
+      }
+    },
+    {
+      "_id": "env_0009",
+      "_type": "environment",
+      "parentId": "env_0007",
+      "name": "Produção",
+      "data": {
+        "baseUrl": "https://api.example.test",
+        "token": "prod-token"
+      }
+    }
+  ]
+}

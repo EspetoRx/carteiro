@@ -1,0 +1,64 @@
+opencollection: 1.0.0
+info:
+  name: Ciclo de tarefa
+items:
+  - info:
+      name: Criar tarefa
+      type: http
+      seq: 1
+    http:
+      method: POST
+      url: "{{baseUrl}}/tasks"
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: '{"title":"Revisar"}'
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+  - info:
+      name: Atualizar tarefa
+      type: http
+      seq: 2
+    http:
+      method: PUT
+      url: "{{baseUrl}}/tasks/7"
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: '{"title":"Revisado"}'
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+  - info:
+      name: Excluir tarefa
+      type: http
+      seq: 3
+    http:
+      method: DELETE
+      url: "{{baseUrl}}/tasks/7"
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+extensions:
+  bruno:
+    exportedAt: 2025-01-01T00:00:00.000Z
+    exportedUsing: Bruno/2.9.0
+config:
+  environments:
+    - name: Tarefas
+      variables:
+        - name: baseUrl
+          value: https://api.example.test/tasks-api
+        - name: token
+          value: task-token

@@ -1,0 +1,100 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Checkout",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req_006u",
+      "colId": "col_006t",
+      "containerId": "",
+      "name": "Adicionar ao carrinho",
+      "url": "{{baseUrl}}/cart/items",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"sku\":\"CAN-01\",\"qty\":1}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_006v",
+      "colId": "col_006t",
+      "containerId": "",
+      "name": "Calcular frete",
+      "url": "{{baseUrl}}/shipping?zip=01001000",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "zip",
+          "value": "01001000",
+          "isPath": false
+        }
+      ],
+      "tests": []
+    },
+    {
+      "_id": "req_006w",
+      "colId": "col_006t",
+      "containerId": "",
+      "name": "Fechar pedido",
+      "url": "{{baseUrl}}/orders",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"cart\":\"current\"}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_006x",
+      "colId": "col_006t",
+      "containerId": "",
+      "name": "Consultar pagamento",
+      "url": "{{baseUrl}}/payments/99",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "tests": []
+    }
+  ],
+  "ref": "col_006t"
+}

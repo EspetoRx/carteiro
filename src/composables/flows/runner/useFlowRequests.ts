@@ -83,7 +83,7 @@ export function useFlowRequests(resolveVariables: ResolveFlowVariables) {
         auth: authResult.digest,
         settings: { ...requestSettings.value },
       },
-    });
+    }, crypto.randomUUID());
     if (isDesktopRuntime()) {
       captureResponseCookies(response.headers, response.set_cookies, url);
     }
@@ -115,7 +115,7 @@ export function useFlowRequests(resolveVariables: ResolveFlowVariables) {
         auth: null,
         settings: { ...requestSettings.value },
       },
-    });
+    }, crypto.randomUUID());
     if (isDesktopRuntime()) {
       captureResponseCookies(
         response.headers,

@@ -502,14 +502,17 @@ fn quit_application(app: tauri::AppHandle) {
 
 struct EnvMenuState {
     export_menu: Submenu<Wry>,
+    export_external_menu: Submenu<Wry>,
     delete_menu: Submenu<Wry>,
     export_active: MenuItem<Wry>,
+    export_external_active: MenuItem<Wry>,
     delete_active: MenuItem<Wry>,
     add_variable: MenuItem<Wry>,
 }
 
 struct FlowMenuState {
     export_menu: Submenu<Wry>,
+    export_external_menu: Submenu<Wry>,
     delete_menu: Submenu<Wry>,
 }
 
@@ -557,6 +560,7 @@ fn update_workspace_menus(
         ("next-workspace", !workspaces.is_empty() && active.map_or(true, |index| index + 1 < workspaces.len())),
         ("previous-workspace", active.is_some_and(|index| index > 0)),
         ("export-workspace", active.is_some()),
+        ("export-external-workspace", active.is_some()),
         ("delete-workspace", active.is_some() && workspaces.len() > 1),
     ] {
         let item = workspace_menu.get(id)
@@ -567,6 +571,7 @@ fn update_workspace_menus(
     }
     for (id, prefix) in [
         ("export-workspace-menu", "export-workspace"),
+        ("export-external-workspace-menu", "export-external-workspace"),
         ("delete-workspace-menu", "delete-workspace"),
     ] {
         let item = workspace_menu.get(id)
@@ -592,8 +597,19 @@ fn update_environment_menus(
 ) -> Result<(), String> {
     let map = |e: tauri::Error| e.to_string();
     fill_env_submenu(&app, &state.export_menu, "export-env", &environments).map_err(map)?;
+    fill_env_submenu(
+        &app,
+        &state.export_external_menu,
+        "export-external-env",
+        &environments,
+    )
+    .map_err(map)?;
     fill_env_submenu(&app, &state.delete_menu, "delete-env", &environments).map_err(map)?;
     state.export_active.set_enabled(has_active).map_err(map)?;
+    state
+    .export_external_active
+    .set_enabled(has_active)
+    .map_err(map)?;
     state.delete_active.set_enabled(has_active).map_err(map)?;
     state
         .add_variable
@@ -623,6 +639,13 @@ fn update_flow_menus(
 ) -> Result<(), String> {
     let map = |e: tauri::Error| e.to_string();
     fill_env_submenu(&app, &state.export_menu, "export-flow", &flows).map_err(map)?;
+    fill_env_submenu(
+        &app,
+        &state.export_external_menu,
+        "export-external-flow",
+        &flows,
+    )
+    .map_err(map)?;
     fill_env_submenu(&app, &state.delete_menu, "delete-flow", &flows).map_err(map)?;
     Ok(())
 }
@@ -2129,6 +2152,16 @@ pub fn run() {
                     &close_all,
                     &file_separator,
                     &open_request,
+                    &MenuItemBuilder::with_id(
+                        "import-external-requests",
+                        "Import Requests from Another App...",
+                    )
+                    .build(app)?,
+                    &MenuItemBuilder::with_id(
+                        "export-external-requests",
+                        "Export Requests to Another App...",
+                    )
+                    .build(app)?,
                     &save_request,
                     &save_multiple_requests,
                     &save_to_collection,
@@ -2144,6 +2177,22 @@ pub fn run() {
                     &new_workspace,
                     &clone_workspace_from_git,
                     &import_workspace,
+                    &MenuItemBuilder::with_id(
+                        "import-external-workspace",
+                        "Import Workspace from Another App...",
+                    )
+                    .build(app)?,
+                    &MenuItemBuilder::with_id(
+                        "export-external-workspace",
+                        "Export Active Workspace to Another App...",
+                    )
+                    .build(app)?,
+                    &SubmenuBuilder::with_id(
+                        app,
+                        "export-external-workspace-menu",
+                        "Export Workspace to Another App...",
+                    )
+                    .build()?,
                     &next_workspace,
                     &previous_workspace,
                     &PredefinedMenuItem::separator(app)?,
@@ -2162,6 +2211,11 @@ pub fn run() {
                 MenuItemBuilder::with_id("export-active-environment", "Export Active Environment")
                     .accelerator("CmdOrCtrl+Alt+E")
                     .build(app)?;
+            let env_export_external_active = MenuItemBuilder::with_id(
+                "export-external-environment",
+                "Export Active Environment to Another App...",
+            )
+            .build(app)?;
             let env_delete_active =
                 MenuItemBuilder::with_id("delete-active-environment", "Delete Active Environment")
                     .accelerator("CmdOrCtrl+Alt+Backspace")
@@ -2169,6 +2223,12 @@ pub fn run() {
             let env_export_menu =
                 SubmenuBuilder::with_id(app, "export-environment-menu", "Export Environment")
                     .build()?;
+            let env_export_external_menu = SubmenuBuilder::with_id(
+                app,
+                "export-external-environment-menu",
+                "Export Environment to Another App...",
+            )
+            .build()?;
             let env_delete_menu =
                 SubmenuBuilder::with_id(app, "delete-environment-menu", "Delete Environment")
                     .build()?;
@@ -2191,8 +2251,15 @@ pub fn run() {
                         &MenuItemBuilder::with_id("import-environment", "Import Environment...")
                             .accelerator("CmdOrCtrl+Alt+Shift+M")
                             .build(app)?,
+                        &MenuItemBuilder::with_id(
+                            "import-external-environment",
+                            "Import Environment from Another App...",
+                        )
+                        .build(app)?,
+                        &env_export_external_active,
                         &env_export_active,
                         &env_export_menu,
+                        &env_export_external_menu,
                         &PredefinedMenuItem::separator(app)?,
                         &env_delete_active,
                         &env_delete_menu,
@@ -2201,14 +2268,22 @@ pub fn run() {
 
             app.manage(EnvMenuState {
                 export_menu: env_export_menu,
+                export_external_menu: env_export_external_menu,
                 delete_menu: env_delete_menu,
                 export_active: env_export_active,
+                export_external_active: env_export_external_active,
                 delete_active: env_delete_active,
                 add_variable: env_add_variable,
             });
 
             let flow_export_menu =
                 SubmenuBuilder::with_id(app, "export-flow-menu", "Export Flow").build()?;
+            let flow_export_external_menu = SubmenuBuilder::with_id(
+                app,
+                "export-external-flow-menu",
+                "Export Flow to Another App...",
+            )
+            .build()?;
             let flow_delete_menu =
                 SubmenuBuilder::with_id(app, "delete-flow-menu", "Delete Flow").build()?;
             let flow_menu = SubmenuBuilder::with_id(app, "menu-flows", "Flows")
@@ -2219,6 +2294,12 @@ pub fn run() {
                     &MenuItemBuilder::with_id("import-flow", "Import Flow...")
                         .accelerator("CmdOrCtrl+Alt+Shift+I")
                         .build(app)?,
+                    &MenuItemBuilder::with_id(
+                        "import-external-flow",
+                        "Import Flow from Another App...",
+                    )
+                    .build(app)?,
+                    &flow_export_external_menu,
                     &PredefinedMenuItem::separator(app)?,
                     &flow_export_menu,
                     &flow_delete_menu,
@@ -2226,6 +2307,7 @@ pub fn run() {
                 .build()?;
             app.manage(FlowMenuState {
                 export_menu: flow_export_menu,
+                export_external_menu: flow_export_external_menu,
                 delete_menu: flow_delete_menu,
             });
 
@@ -2363,10 +2445,13 @@ pub fn run() {
                 let id = event.id().as_ref();
                 for (prefix, action) in [
                     ("export-workspace:", "export-workspace"),
+                    ("export-external-workspace:", "export-external-workspace"),
                     ("delete-workspace:", "delete-workspace"),
                     ("export-env:", "export-environment"),
+                    ("export-external-env:", "export-external-environment"),
                     ("delete-env:", "delete-environment"),
                     ("export-flow:", "export-flow"),
+                    ("export-external-flow:", "export-external-flow"),
                     ("delete-flow:", "delete-flow"),
                     ("delete-history:", "delete-history"),
                 ] {
@@ -2382,6 +2467,13 @@ pub fn run() {
                     "close-request" => "native-menu:close-request",
                     "close-all-requests" => "native-menu:close-all-requests",
                     "open-request" => "native-menu:open-request",
+                    "import-external-requests" => "native-menu:import-external-requests",
+                    "export-external-requests" => "native-menu:export-external-requests",
+                    "import-external-workspace" => "native-menu:import-external-workspace",
+                    "export-external-workspace" => "native-menu:export-external-workspace",
+                    "import-external-environment" => "native-menu:import-external-environment",
+                    "export-external-environment" => "native-menu:export-external-environment",
+                    "import-external-flow" => "native-menu:import-external-flow",
                     "save-request" => "native-menu:save-request",
                     "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",

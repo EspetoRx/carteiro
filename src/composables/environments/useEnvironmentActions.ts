@@ -2,6 +2,9 @@ import { ref } from "vue";
 import { useEnvironments } from "./useEnvironments";
 import { useFileOperations } from "../files/useFileOperations";
 import { pickTextFile } from "../../utils/files/filePicker";
+import { parseExternalFiles } from "../../utils/files/external-import";
+import { bundleToEnvironmentData } from "../../utils/files/external-import/convert";
+import { pickExternalFiles } from "../../utils/files/external-import/pick";
 import type { Environment } from "../../types/environments/environment";
 import {
   askFileAutoSave,
@@ -140,6 +143,31 @@ export function useEnvironmentActions() {
     }
   }
 
+  async function importExternalEnvironments() {
+    try {
+      const files = await pickExternalFiles(true);
+      if (!files.length) return;
+      const imported = parseExternalFiles(files).flatMap(bundleToEnvironmentData);
+      if (!imported.length) {
+        throw new Error("Nenhum ambiente de variáveis compatível foi encontrado nos arquivos selecionados.");
+      }
+      for (const data of imported) {
+        const usedNames = new Set(
+          environments.value.map((item) => item.name.trim().toLowerCase()),
+        );
+        let name = data.name.trim() || "Imported Environment";
+        for (let suffix = 2; usedNames.has(name.toLowerCase()); suffix += 1) {
+          name = `${data.name.trim() || "Imported Environment"} (${suffix})`;
+        }
+        importEnvironment(data, name);
+      }
+    } catch (err: any) {
+      if (err?.name === "AbortError") return;
+      console.error("Unable to import external environment.", err);
+      alert(`Falha ao importar ambiente: ${err?.message || String(err)}`);
+    }
+  }
+
   return {
     environments,
     activeEnvId,
@@ -155,5 +183,6 @@ export function useEnvironmentActions() {
     exportEnvironmentById,
     cycleEnvironment,
     importEnvironmentFromFile,
+    importExternalEnvironments,
   };
 }

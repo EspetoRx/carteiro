@@ -8,7 +8,7 @@ export function useFileOperations(options: {
   removeTabsFromMemory?: (tabIds: string[]) => void;
 } = {}) {
   const { saveRequestToFile, saveMultipleRequestsToFile } = useRequestFileExport();
-  const { openRequestFile } = useRequestFileImport(options);
+  const { openRequestFile, openExternalRequestFile } = useRequestFileImport(options);
   async function exportEnvironmentToFile(env: Environment) {
     const exportData = {
       name: env.name,
@@ -43,6 +43,7 @@ export function useFileOperations(options: {
     saveRequestToFile,
     saveMultipleRequestsToFile,
     openRequestFile,
+    openExternalRequestFile,
     exportEnvironmentToFile,
   };
 }

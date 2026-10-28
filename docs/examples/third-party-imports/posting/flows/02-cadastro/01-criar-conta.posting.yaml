@@ -1,0 +1,8 @@
+name: Criar conta
+method: POST
+url: $baseUrl/users
+body:
+  content: '{"email":"ana@example.test"}'
+headers:
+  - name: Content-Type
+    value: application/json

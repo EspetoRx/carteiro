@@ -3,6 +3,9 @@ import type { Flow } from "../../types/flows/flow";
 import type { Workspace } from "../../types/workspaces/workspace";
 import type { Tab } from "../../types/app/tab";
 import { unregisterFileSessionsByOwner } from "../files/useFileSessions";
+import { parseExternalFiles } from "../../utils/files/external-import";
+import { bundleToFlows } from "../../utils/files/external-import/convert";
+import { pickExternalFiles } from "../../utils/files/external-import/pick";
 import {
   registerFlowFileSession,
   useFlowFileHandler,
@@ -71,6 +74,38 @@ export function useFlowActions(options: {
     openFlow(newFlow.id);
   }
 
+  async function importExternalFlow() {
+    try {
+      if (!workspace.value) return;
+      const files = await pickExternalFiles(true);
+      if (!files.length) return;
+      const target = workspace.value;
+      let firstFlowId: string | undefined;
+      for (const bundle of parseExternalFiles(files)) {
+        const imported = bundleToFlows(bundle);
+        if (!imported.flows.length) continue;
+        target.folders = [
+          ...target.folders,
+          {
+            ...imported.folder,
+            order: target.folders.filter((folder) => !folder.parentId).length,
+          },
+        ];
+        target.requests = [...target.requests, ...imported.requests];
+        target.flows = [...(target.flows || []), ...imported.flows];
+        firstFlowId ??= imported.flows[0].id;
+      }
+      if (!firstFlowId) {
+        throw new Error("Nenhum fluxo ou sequência de requisições compatível foi encontrado nos arquivos selecionados.");
+      }
+      openFlow(firstFlowId);
+    } catch (err: any) {
+      if (err?.name === "AbortError") return;
+      console.error("Unable to import external flow.", err);
+      alert(`Erro ao importar flow: ${err?.message || String(err)}`);
+    }
+  }
+
   function exportFlowById(flowId: string) {
     const flow = flows.value.find((f) => f.id === flowId);
     if (flow) exportFlowJson(flow);
@@ -101,6 +136,7 @@ export function useFlowActions(options: {
     flowToDelete,
     createFlow,
     importFlow,
+    importExternalFlow,
     exportFlowById,
     promptDeleteFlow,
     cancelDeleteFlow,

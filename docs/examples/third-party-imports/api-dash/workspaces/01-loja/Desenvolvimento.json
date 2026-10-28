@@ -1,0 +1,18 @@
+{
+  "id": "env-Desenvolvimento",
+  "name": "Desenvolvimento",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/dev",
+      "type": "variable",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "dev-token",
+      "type": "secret",
+      "enabled": true
+    }
+  ]
+}

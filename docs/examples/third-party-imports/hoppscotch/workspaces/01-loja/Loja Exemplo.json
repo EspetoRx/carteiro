@@ -1,0 +1,123 @@
+[
+  {
+    "v": 8,
+    "name": "Loja Exemplo",
+    "folders": [
+      {
+        "v": 8,
+        "name": "Produtos",
+        "folders": [],
+        "requests": [
+          {
+            "v": "11",
+            "name": "Listar produtos",
+            "method": "GET",
+            "endpoint": "<<baseUrl>>/products",
+            "params": [
+              {
+                "key": "limit",
+                "value": "10",
+                "active": true,
+                "description": ""
+              }
+            ],
+            "headers": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "active": true,
+                "description": ""
+              }
+            ],
+            "auth": {
+              "authType": "inherit",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "preRequestScript": "",
+            "testScript": "",
+            "requestVariables": [],
+            "responses": {}
+          },
+          {
+            "v": "11",
+            "name": "Criar produto",
+            "method": "POST",
+            "endpoint": "<<baseUrl>>/products",
+            "params": [],
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "active": true,
+                "description": ""
+              }
+            ],
+            "auth": {
+              "authType": "inherit",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\"name\":\"Caneca\",\"price\":19.9}"
+            },
+            "preRequestScript": "",
+            "testScript": "",
+            "requestVariables": [],
+            "responses": {}
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": [],
+        "variables": []
+      },
+      {
+        "v": 8,
+        "name": "Pedidos",
+        "folders": [],
+        "requests": [
+          {
+            "v": "11",
+            "name": "Consultar pedido",
+            "method": "GET",
+            "endpoint": "<<baseUrl>>/orders/42",
+            "params": [],
+            "headers": [],
+            "auth": {
+              "authType": "bearer",
+              "authActive": true,
+              "token": "<<token>>"
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "preRequestScript": "",
+            "testScript": "",
+            "requestVariables": [],
+            "responses": {}
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": [],
+        "variables": []
+      }
+    ],
+    "requests": [],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_00bc" activeEnvironment="Default" name="Ciclo de tarefa" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:testSuite id="ts_00bd" name="Ciclo de tarefa Suite">
+    <con:settings/>
+    <con:testCase id="tc_00be" failOnError="true" keepSession="false" name="Ciclo de tarefa" searchProperties="true">
+      <con:settings/>
+      <con:testStep type="httprequest" name="Criar tarefa" id="step_00bf">
+        <con:settings/>
+        <con:config method="POST" xsi:type="con:HttpRequest" name="Criar tarefa" id="cfg_00bg" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}/tasks</con:endpoint>
+          <con:request><![CDATA[{"title":"Revisar"}]]></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="httprequest" name="Atualizar tarefa" id="step_00bh">
+        <con:settings/>
+        <con:config method="PUT" xsi:type="con:HttpRequest" name="Atualizar tarefa" id="cfg_00bi" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}/tasks/7</con:endpoint>
+          <con:request><![CDATA[{"title":"Revisado"}]]></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="httprequest" name="Excluir tarefa" id="step_00bj">
+        <con:settings/>
+        <con:config method="DELETE" xsi:type="con:HttpRequest" name="Excluir tarefa" id="cfg_00bk" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings/>
+          <con:endpoint>${#Project#baseUrl}/tasks/7</con:endpoint>
+          <con:request></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:properties/>
+    </con:testCase>
+    <con:properties/>
+  </con:testSuite>
+  <con:properties><con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/tasks-api</con:value></con:property><con:property><con:name>token</con:name><con:value>task-token</con:value></con:property></con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

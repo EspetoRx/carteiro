@@ -1,0 +1,118 @@
+[
+  {
+    "v": 8,
+    "name": "Checkout",
+    "folders": [],
+    "requests": [
+      {
+        "v": "11",
+        "name": "Adicionar ao carrinho",
+        "method": "POST",
+        "endpoint": "<<baseUrl>>/cart/items",
+        "params": [],
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": "application/json",
+          "body": "{\"sku\":\"CAN-01\",\"qty\":1}"
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Calcular frete",
+        "method": "GET",
+        "endpoint": "<<baseUrl>>/shipping",
+        "params": [
+          {
+            "key": "zip",
+            "value": "01001000",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "headers": [],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Fechar pedido",
+        "method": "POST",
+        "endpoint": "<<baseUrl>>/orders",
+        "params": [],
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "bearer",
+          "authActive": true,
+          "token": "<<token>>"
+        },
+        "body": {
+          "contentType": "application/json",
+          "body": "{\"cart\":\"current\"}"
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Consultar pagamento",
+        "method": "GET",
+        "endpoint": "<<baseUrl>>/payments/99",
+        "params": [],
+        "headers": [],
+        "auth": {
+          "authType": "bearer",
+          "authActive": true,
+          "token": "<<token>>"
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      }
+    ],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

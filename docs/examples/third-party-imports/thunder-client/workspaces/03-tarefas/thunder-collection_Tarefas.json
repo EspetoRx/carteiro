@@ -1,0 +1,110 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Tarefas",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [
+    {
+      "_id": "fld_006n",
+      "name": "Abertas",
+      "containerId": "",
+      "created": "2025-01-01T00:00:00.000Z",
+      "sortNum": 10000
+    },
+    {
+      "_id": "fld_006o",
+      "name": "Concluídas",
+      "containerId": "fld_006n",
+      "created": "2025-01-01T00:00:00.000Z",
+      "sortNum": 20000
+    }
+  ],
+  "requests": [
+    {
+      "_id": "req_006p",
+      "colId": "col_006m",
+      "containerId": "fld_006o",
+      "name": "Listar concluídas",
+      "url": "{{baseUrl}}/tasks?status=done",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "status",
+          "value": "done",
+          "isPath": false
+        }
+      ],
+      "auth": {
+        "type": "basic",
+        "basic": {
+          "username": "{{user}}",
+          "password": "{{password}}"
+        }
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_006q",
+      "colId": "col_006m",
+      "containerId": "fld_006n",
+      "name": "Listar tarefas abertas",
+      "url": "{{baseUrl}}/tasks?status=open",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "status",
+          "value": "open",
+          "isPath": false
+        }
+      ],
+      "tests": []
+    },
+    {
+      "_id": "req_006r",
+      "colId": "col_006m",
+      "containerId": "fld_006n",
+      "name": "Concluir tarefa",
+      "url": "{{baseUrl}}/tasks/7",
+      "method": "PATCH",
+      "sortNum": 50000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"done\":true}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_006s",
+      "colId": "col_006m",
+      "containerId": "",
+      "name": "Saúde",
+      "url": "{{baseUrl}}/health",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": []
+    }
+  ],
+  "ref": "col_006m"
+}

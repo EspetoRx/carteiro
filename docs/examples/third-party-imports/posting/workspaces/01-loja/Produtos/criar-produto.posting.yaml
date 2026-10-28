@@ -1,0 +1,8 @@
+name: Criar produto
+method: POST
+url: $baseUrl/products
+body:
+  content: '{"name":"Caneca","price":19.9}'
+headers:
+  - name: Content-Type
+    value: application/json

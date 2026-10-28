@@ -1,0 +1,89 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnium.desktop.app:v0.2.3-a",
+  "resources": [
+    {
+      "_id": "wrk_00cw",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Ciclo de tarefa",
+      "scope": "collection"
+    },
+    {
+      "_id": "req_00cx",
+      "_type": "request",
+      "parentId": "wrk_00cw",
+      "name": "Criar tarefa",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/tasks",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"title\":\"Revisar\"}"
+      },
+      "authentication": {},
+      "metaSortKey": -900
+    },
+    {
+      "_id": "req_00cy",
+      "_type": "request",
+      "parentId": "wrk_00cw",
+      "name": "Atualizar tarefa",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/tasks/7",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"title\":\"Revisado\"}"
+      },
+      "authentication": {},
+      "metaSortKey": -800
+    },
+    {
+      "_id": "req_00cz",
+      "_type": "request",
+      "parentId": "wrk_00cw",
+      "name": "Excluir tarefa",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/tasks/7",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": -700
+    },
+    {
+      "_id": "env_00d0",
+      "_type": "environment",
+      "parentId": "wrk_00cw",
+      "name": "Base Environment",
+      "data": {
+        "appName": "carteiro-sample"
+      }
+    },
+    {
+      "_id": "env_00d1",
+      "_type": "environment",
+      "parentId": "env_00d0",
+      "name": "Tarefas",
+      "data": {
+        "baseUrl": "https://api.example.test/tasks-api",
+        "token": "task-token"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Listar produtos
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/products?limit=10
+  body: none
+  auth: none
+}
+
+params:query {
+  limit: 10
+}
+
+headers {
+  Accept: application/json
+}

@@ -1,0 +1,18 @@
+{
+  "id": "env-Produção",
+  "name": "Produção",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test",
+      "type": "variable",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "prod-token",
+      "type": "secret",
+      "enabled": true
+    }
+  ]
+}

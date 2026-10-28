@@ -1,0 +1,15 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "insomnia.desktop.app",
+  "resources": [
+    {
+      "_id": "req_query",
+      "_type": "request",
+      "name": "Search sample",
+      "method": "GET",
+      "url": "https://api.example.test/search",
+      "parameters": [{ "name": "term", "value": "sample" }]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+name: Entrar
+method: POST
+url: $baseUrl/auth/login
+body:
+  content: '{"username":"$username","password":"secret"}'
+headers:
+  - name: Content-Type
+    value: application/json

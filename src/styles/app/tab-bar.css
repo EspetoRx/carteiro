@@ -341,8 +341,10 @@ body.tabs-dragging > .tab-item .tab-close-btn:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 180px;
-  max-height: calc(100vh - 16px);
+  box-sizing: border-box;
+  min-width: min(180px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
   overflow-y: auto;
   background: #1f1f1f;
   border: 1px solid #3d3d3d;

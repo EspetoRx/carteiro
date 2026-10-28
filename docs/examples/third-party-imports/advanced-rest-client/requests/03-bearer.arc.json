@@ -1,0 +1,23 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_0078",
+      "name": "Ler perfil",
+      "method": "GET",
+      "url": "https://api.example.test/me",
+      "headers": "Authorization: Bearer sample-token",
+      "payload": "",
+      "projects": [],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    }
+  ],
+  "projects": [],
+  "variables": []
+}

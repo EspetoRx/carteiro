@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { toRefs } from "vue";
+import { nextTick, onMounted, onUnmounted, ref, toRefs, watch } from "vue";
 import {
   PhPencilSimple,
   PhFloppyDisk,
@@ -30,6 +30,33 @@ const props = defineProps<{
   getTabLabel: (tab: Tab) => string;
 }>();
 const { t } = useI18n();
+const menuElement = ref<HTMLElement | null>(null);
+const menuPosition = ref({ left: 0, top: 0 });
+
+async function updateMenuPosition() {
+  await nextTick();
+  const menu = menuElement.value;
+  if (!menu || !contextMenu.value.tabId) return;
+
+  const margin = 8;
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = document.documentElement.clientHeight;
+  const { width, height } = menu.getBoundingClientRect();
+  const preferredLeft =
+    contextMenu.value.x + width > viewportWidth - margin
+      ? contextMenu.value.x - width
+      : contextMenu.value.x;
+  const preferredTop =
+    contextMenu.value.y + height > viewportHeight - margin
+      ? contextMenu.value.y - height
+      : contextMenu.value.y;
+
+  menuPosition.value = {
+    left: Math.max(margin, Math.min(preferredLeft, viewportWidth - width - margin)),
+    top: Math.max(margin, Math.min(preferredTop, viewportHeight - height - margin)),
+  };
+}
+
 function shortcut(id: string) {
   return formatShortcut(getShortcutBinding(id));
 }
@@ -58,13 +85,23 @@ const {
   handleCloseAllTabs,
   handleMoveTab,
 } = toRefs(props.controller);
+
+watch(
+  () => [contextMenu.value.tabId, contextMenu.value.x, contextMenu.value.y],
+  updateMenuPosition,
+  { flush: "post" },
+);
+
+onMounted(() => window.addEventListener("resize", updateMenuPosition));
+onUnmounted(() => window.removeEventListener("resize", updateMenuPosition));
 </script>
 
 <template>
   <div
     v-if="contextMenu.tabId"
+    ref="menuElement"
     class="tab-context-menu"
-    :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
+    :style="{ left: `${menuPosition.left}px`, top: `${menuPosition.top}px` }"
     @click.stop
     @contextmenu.prevent="closeContextMenu"
   >

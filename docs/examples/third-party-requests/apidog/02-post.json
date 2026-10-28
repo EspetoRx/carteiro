@@ -1,0 +1,18 @@
+{
+  "info": {
+    "_postman_id": "sample-apidog-post",
+    "name": "Apidog JSON body sample",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create sample",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"sample\":true}" },
+        "url": { "raw": "https://api.example.test/items" }
+      }
+    }
+  ]
+}

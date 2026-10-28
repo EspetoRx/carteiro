@@ -103,6 +103,16 @@ const {
         <span class="menu-shortcut">{{ shortcut("open-request") }}</span>
       </button>
       <button
+        id="requests-menu-import-requests"
+        data-menu-action="import-requests"
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('import-requests'))"
+      >
+        <span class="menu-icon"><PhFile :size="18"></PhFile></span>
+        <span>{{ t("file.importRequests") }}</span>
+      </button>
+      <button
         id="requests-menu-save-request"
         data-menu-action="save-request"
         class="dropdown-item"
@@ -113,6 +123,17 @@ const {
         <span class="menu-icon"><PhExport :size="18"></PhExport></span>
         <span>{{ t("file.save") }}</span>
         <span class="menu-shortcut">{{ shortcut("save-request") }}</span>
+      </button>
+      <button
+        id="requests-menu-export-external"
+        data-menu-action="export-external-requests"
+        class="dropdown-item"
+        type="button"
+        :disabled="tabCount === 0"
+        @click="run(() => emit('export-external-requests'))"
+      >
+        <span class="menu-icon"><PhExport :size="18"></PhExport></span>
+        <span>{{ t("file.exportExternal") }}</span>
       </button>
       <button
         id="requests-menu-save-multiple-requests"
