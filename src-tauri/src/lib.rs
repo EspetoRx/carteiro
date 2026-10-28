@@ -64,6 +64,103 @@ fn terminate_terminal_session(session: &mut TerminalSession) -> Result<(), Strin
     }
 }
 
+#[tauri::command]
+async fn resize_main_window(
+    window: tauri::WebviewWindow,
+    width: f64,
+    height: f64,
+) -> Result<(), String> {
+    if !width.is_finite()
+        || !height.is_finite()
+        || !(320.0..=10000.0).contains(&width)
+        || !(480.0..=10000.0).contains(&height)
+    {
+        return Err("Requested desktop window size is outside the allowed range.".into());
+    }
+
+    let monitor = window
+        .current_monitor()
+        .map_err(|error| format!("Unable to detect the current monitor: {error}"))?
+        .or(
+            window
+                .primary_monitor()
+                .map_err(|error| format!("Unable to detect the primary monitor: {error}"))?,
+        )
+        .ok_or_else(|| "Unable to find a monitor for the desktop window.".to_string())?;
+
+    window
+        .set_min_size(Some(tauri::LogicalSize::new(320.0, 480.0)))
+        .map_err(|error| format!("Unable to set the desktop window minimum size: {error}"))?;
+    window
+        .set_size(tauri::LogicalSize::new(width, height))
+        .map_err(|error| format!("Unable to resize the desktop window: {error}"))?;
+
+    let scale_factor = window
+        .scale_factor()
+        .map_err(|error| format!("Unable to read the desktop window scale factor: {error}"))?;
+    let expected_width = (width * scale_factor).round() as u32;
+    let expected_height = (height * scale_factor).round() as u32;
+    let mut resized = false;
+    for _ in 0..40 {
+        let actual = window
+            .inner_size()
+            .map_err(|error| format!("Unable to read the resized desktop window size: {error}"))?;
+        if actual.width.abs_diff(expected_width) <= 2
+            && actual.height.abs_diff(expected_height) <= 2
+        {
+            resized = true;
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+
+    if !resized {
+        let actual = window
+            .inner_size()
+            .map_err(|error| format!("Unable to verify the desktop window size: {error}"))?;
+        return Err(format!(
+            "Desktop window resize timed out: requested {width}x{height}, actual {}x{} physical pixels.",
+            actual.width, actual.height
+        ));
+    }
+
+    let resized_window = window
+        .outer_size()
+        .map_err(|error| format!("Unable to read the resized desktop window bounds: {error}"))?;
+    let monitor_position = monitor.position();
+    let monitor_size = monitor.size();
+    let centered_x = monitor_position.x
+        + (monitor_size.width as i32 - resized_window.width as i32) / 2;
+    let centered_y = monitor_position.y
+        + (monitor_size.height as i32 - resized_window.height as i32) / 2;
+    window
+        .set_position(tauri::PhysicalPosition::new(centered_x, centered_y))
+        .map_err(|error| format!("Unable to center the desktop window on its monitor: {error}"))?;
+
+    let mut centered = false;
+    for _ in 0..20 {
+        let position = window
+            .outer_position()
+            .map_err(|error| format!("Unable to verify the desktop window position: {error}"))?;
+        if position.x.abs_diff(centered_x) <= 1 && position.y.abs_diff(centered_y) <= 1 {
+            centered = true;
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    if !centered {
+        let position = window
+            .outer_position()
+            .map_err(|error| format!("Unable to verify the desktop window position: {error}"))?;
+        return Err(format!(
+            "Desktop window centering timed out: requested position {centered_x},{centered_y}, actual {},{}.",
+            position.x, position.y
+        ));
+    }
+
+    Ok(())
+}
+
 fn default_terminal_shell() -> Result<String, String> {
     #[cfg(windows)]
     let shell = std::env::var("COMSPEC").unwrap_or_else(|_| "cmd.exe".to_string());
@@ -2336,6 +2433,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            resize_main_window,
             set_native_menu_shortcuts,
             clear_native_menu_shortcuts,
             sync_workspace_project,

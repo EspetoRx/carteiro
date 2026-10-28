@@ -7,12 +7,7 @@ import ModalHost from "./components/app/ModalHost.vue";
 import AppTabWorkspace from "./components/app/AppTabWorkspace.vue";
 import AppNavigation from "./components/app/AppNavigation.vue";
 import { useI18n, type Locale } from "./i18n";
-import {
-  computed,
-  ref,
-  watch,
-} from "vue";
-
+import { computed, ref, watch } from "vue";
 import { AppStatusBar, TerminalPanel } from "./utils/app/lazyAppComponents";
 import { useAppStartup } from "./composables/app/useAppStartup";
 import { useAppState } from "./composables/app/useAppState";
@@ -140,7 +135,13 @@ const {
   importEnvironmentFromFile,
 } = environmentActions;
 
-const flowActions = useFlowActions({ workspaces, activeWorkspaceId, tabs, openFlow, closeTab });
+const flowActions = useFlowActions({
+  workspaces,
+  activeWorkspaceId,
+  tabs,
+  openFlow,
+  closeTab,
+});
 const {
   flows,
   flowToDelete,
@@ -361,104 +362,100 @@ const { openDocumentationFileCopy } = useDocumentationExamples({
   openFlow,
 });
 
-const {
-  isAppReady,
-  isAppLoadingVisible,
-  loadingProgress,
-  loadingStatusText,
-} = useAppStartup({
-  nativeMenuActions: {
-    "native-menu:new-request": openCreateRequestModal,
-    "native-menu:paste-request": () => {
-      isPasteRequestModalOpen.value = true;
+const { isAppReady, isAppLoadingVisible, loadingProgress, loadingStatusText } =
+  useAppStartup({
+    nativeMenuActions: {
+      "native-menu:new-request": openCreateRequestModal,
+      "native-menu:paste-request": () => {
+        isPasteRequestModalOpen.value = true;
+      },
+      "native-menu:close-request": () => closeTab(activeTabId.value),
+      "native-menu:close-all-requests": closeAllTabs,
+      "native-menu:rename-tab": () => {
+        const tab = activeTab.value;
+        if (tab && !tab.isSettings && !tab.documentation) {
+          window.dispatchEvent(new CustomEvent("tabbar:rename-active"));
+        }
+      },
+      "native-menu:duplicate-tab": () => {
+        const tab = activeTab.value;
+        if (
+          tab &&
+          !tab.environmentId &&
+          !tab.isSettings &&
+          !tab.documentation
+        ) {
+          duplicateTab(tab.id);
+        }
+      },
+      "native-menu:open-request": () =>
+        openRequestFile(openRequestFromFile, true),
+      "native-menu:save-request": handleSaveRequest,
+      "native-menu:save-multiple-requests": () =>
+        saveMultipleRequestsToFile(tabs.value),
+      "native-menu:save-to-collection": () =>
+        handleSaveTabToCollection(activeTabId.value),
+      "native-menu:save-multiple-to-collection":
+        handleSaveMultipleTabsToCollection,
+      "native-menu:new-workspace": () => {
+        isCreateWorkspaceModalOpen.value = true;
+      },
+      "native-menu:clone-workspace-from-git": openGitCloneModal,
+      "native-menu:import-workspace": triggerImportFromHeader,
+      "native-menu:next-workspace": () => changeWorkspace(1),
+      "native-menu:previous-workspace": () => changeWorkspace(-1),
+      "native-menu:export-workspace": triggerExportWorkspaceFromHeader,
+      "native-menu:delete-workspace": () => {
+        if (workspaces.value.length <= 1) {
+          alertTitle.value = "Cannot Delete Workspace";
+          alertMessage.value =
+            "You must have at least one workspace. The last workspace cannot be deleted.";
+          isAlertModalOpen.value = true;
+          return;
+        }
+        const activeWorkspace = workspaces.value.find(
+          (workspace) => workspace.id === activeWorkspaceId.value,
+        );
+        if (activeWorkspace) promptDeleteWorkspace(activeWorkspace);
+      },
+      "native-menu:about-carteiro": openAbout,
+      "native-menu:cookie-manager": () => {
+        isCookieManagerOpen.value = true;
+      },
+      "native-menu:open-documentation": () => openDocumentationTab(),
+      "native-menu:release-notes": () => openDocumentationTab("release-notes"),
+      "native-menu:open-settings": openSettingsTab,
+      "native-menu:new-environment": () => openModal("create"),
+      "native-menu:add-variable": () => openModal("add-variable"),
+      "native-menu:import-environment": importEnvironmentFromFile,
+      "native-menu:export-active-environment": exportActiveEnvironment,
+      "native-menu:next-environment": () => changeEnvironment(1),
+      "native-menu:previous-environment": () => changeEnvironment(-1),
+      "native-menu:delete-active-environment": openDeleteActive,
+      "native-menu:theme-dark": () => setTheme("dark-default"),
+      "native-menu:theme-light": () => setTheme("light-default"),
+      "native-menu:theme-system": () => setTheme("system"),
+      "native-menu:toggle-dev-tools": toggleDevToolsPanel,
+      "native-menu:new-flow": createFlow,
+      "native-menu:import-flow": importFlow,
+      "native-menu:clear-history": clearHistory,
     },
-    "native-menu:close-request": () => closeTab(activeTabId.value),
-    "native-menu:close-all-requests": closeAllTabs,
-    "native-menu:rename-tab": () => {
-      const tab = activeTab.value;
-      if (tab && !tab.isSettings && !tab.documentation) {
-        window.dispatchEvent(new CustomEvent("tabbar:rename-active"));
-      }
+    onDynamicMenuAction: (action, id) => {
+      if (action === "language") setLocale(id as Locale);
+      else if (action === "export-environment") exportEnvironmentById(id);
+      else if (action === "delete-environment") openDeleteById(id);
+      else if (action === "export-workspace") triggerExportWorkspaceById(id);
+      else if (action === "delete-workspace") promptDeleteWorkspaceById(id);
+      else if (action === "export-flow") exportFlowById(id);
+      else if (action === "delete-flow") promptDeleteFlow(id);
+      else if (action === "delete-history") removeHistoryItem(id);
     },
-    "native-menu:duplicate-tab": () => {
-      const tab = activeTab.value;
-      if (
-        tab &&
-        !tab.environmentId &&
-        !tab.isSettings &&
-        !tab.documentation
-      ) {
-        duplicateTab(tab.id);
-      }
+    onResize: closeSidebarOnCompactViewport,
+    restoreFileSessions: restorePersistedFileSessions,
+    onFileRecoveryError: () => {
+      fileRecoveryIssues.value = [...pendingFileSessionRecoveries.value];
     },
-    "native-menu:open-request": () => openRequestFile(openRequestFromFile, true),
-    "native-menu:save-request": handleSaveRequest,
-    "native-menu:save-multiple-requests": () =>
-      saveMultipleRequestsToFile(tabs.value),
-    "native-menu:save-to-collection": () =>
-      handleSaveTabToCollection(activeTabId.value),
-    "native-menu:save-multiple-to-collection":
-      handleSaveMultipleTabsToCollection,
-    "native-menu:new-workspace": () => {
-      isCreateWorkspaceModalOpen.value = true;
-    },
-    "native-menu:clone-workspace-from-git": openGitCloneModal,
-    "native-menu:import-workspace": triggerImportFromHeader,
-    "native-menu:next-workspace": () => changeWorkspace(1),
-    "native-menu:previous-workspace": () => changeWorkspace(-1),
-    "native-menu:export-workspace": triggerExportWorkspaceFromHeader,
-    "native-menu:delete-workspace": () => {
-      if (workspaces.value.length <= 1) {
-        alertTitle.value = "Cannot Delete Workspace";
-        alertMessage.value =
-          "You must have at least one workspace. The last workspace cannot be deleted.";
-        isAlertModalOpen.value = true;
-        return;
-      }
-      const activeWorkspace = workspaces.value.find(
-        (workspace) => workspace.id === activeWorkspaceId.value,
-      );
-      if (activeWorkspace) promptDeleteWorkspace(activeWorkspace);
-    },
-    "native-menu:about-carteiro": openAbout,
-    "native-menu:cookie-manager": () => {
-      isCookieManagerOpen.value = true;
-    },
-    "native-menu:open-documentation": () => openDocumentationTab(),
-    "native-menu:release-notes": () =>
-      openDocumentationTab("release-notes"),
-    "native-menu:open-settings": openSettingsTab,
-    "native-menu:new-environment": () => openModal("create"),
-    "native-menu:add-variable": () => openModal("add-variable"),
-    "native-menu:import-environment": importEnvironmentFromFile,
-    "native-menu:export-active-environment": exportActiveEnvironment,
-    "native-menu:next-environment": () => changeEnvironment(1),
-    "native-menu:previous-environment": () => changeEnvironment(-1),
-    "native-menu:delete-active-environment": openDeleteActive,
-    "native-menu:theme-dark": () => setTheme("dark-default"),
-    "native-menu:theme-light": () => setTheme("light-default"),
-    "native-menu:theme-system": () => setTheme("system"),
-    "native-menu:toggle-dev-tools": toggleDevToolsPanel,
-    "native-menu:new-flow": createFlow,
-    "native-menu:import-flow": importFlow,
-    "native-menu:clear-history": clearHistory,
-  },
-  onDynamicMenuAction: (action, id) => {
-    if (action === "language") setLocale(id as Locale);
-    else if (action === "export-environment") exportEnvironmentById(id);
-    else if (action === "delete-environment") openDeleteById(id);
-    else if (action === "export-workspace") triggerExportWorkspaceById(id);
-    else if (action === "delete-workspace") promptDeleteWorkspaceById(id);
-    else if (action === "export-flow") exportFlowById(id);
-    else if (action === "delete-flow") promptDeleteFlow(id);
-    else if (action === "delete-history") removeHistoryItem(id);
-  },
-  onResize: closeSidebarOnCompactViewport,
-  restoreFileSessions: restorePersistedFileSessions,
-  onFileRecoveryError: () => {
-    fileRecoveryIssues.value = [...pendingFileSessionRecoveries.value];
-  },
-});
+  });
 
 const isAboutOpen = ref(false);
 const isCookieManagerOpen = ref(false);

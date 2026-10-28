@@ -1,9 +1,15 @@
 import { computed, onMounted, onUnmounted, ref, nextTick } from "vue";
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useI18n } from "../../i18n";
 import { getShortcutBinding, matchesShortcut, shortcutDefinitions, useShortcuts } from "../../utils/settings/shortcuts";
 import { isDesktopRuntime } from "../../utils/requests/httpTransport";
+
+const savedWindowSizeKey = "carteiro.window-size.v5";
+const defaultWindowSize = { width: 1300, height: 850 };
+const normalWindowMinSize = { width: 320, height: 480 };
+const windowResizeAttempts = 4;
 
 export function useAppStartup(options: {
   nativeMenuActions: Record<string, () => void>;
@@ -20,6 +26,116 @@ export function useAppStartup(options: {
   const loadingStatusText = computed(() => t("app.loading"));
   const { syncNativeShortcuts } = useShortcuts();
   let unlistenNativeMenu: UnlistenFn | undefined;
+  let unlistenWindowResize: UnlistenFn | undefined;
+  let canPersistWindowSize = false;
+
+  async function prepareDesktopWindow() {
+    const appWindow = getCurrentWindow();
+    unlistenWindowResize = await appWindow.onResized(async (event) => {
+      if (!canPersistWindowSize) return;
+
+      try {
+        const currentSize = await appWindow.innerSize();
+        if (
+          currentSize.width !== event.payload.width ||
+          currentSize.height !== event.payload.height
+        ) {
+          return;
+        }
+
+        const logicalSize = event.payload.toLogical(
+          await appWindow.scaleFactor(),
+        );
+        if (
+          logicalSize.width < normalWindowMinSize.width ||
+          logicalSize.height < normalWindowMinSize.height
+        ) {
+          return;
+        }
+        localStorage.setItem(
+          savedWindowSizeKey,
+          JSON.stringify({
+            width: logicalSize.width,
+            height: logicalSize.height,
+          }),
+        );
+      } catch (error) {
+        console.error("Unable to persist the application window size.", error);
+      }
+    });
+  }
+
+  async function applyDesktopWindowSize(size: {
+    width: number;
+    height: number;
+  }) {
+    const appWindow = getCurrentWindow();
+
+    for (let attempt = 0; attempt < windowResizeAttempts; attempt += 1) {
+      await invoke("resize_main_window", {
+        width: size.width,
+        height: size.height,
+      });
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
+
+      const actual = (await appWindow.innerSize()).toLogical(
+        await appWindow.scaleFactor(),
+      );
+      if (
+        Math.abs(actual.width - size.width) <= 1 &&
+        Math.abs(actual.height - size.height) <= 1
+      ) {
+        return;
+      }
+    }
+
+    const actual = (await appWindow.innerSize()).toLogical(
+      await appWindow.scaleFactor(),
+    );
+    throw new Error(
+      `Could not resize the desktop window to ${size.width}x${size.height}; actual size is ${Math.round(actual.width)}x${Math.round(actual.height)}.`,
+    );
+  }
+
+  async function restoreDesktopWindowSize() {
+    let size = defaultWindowSize;
+
+    try {
+      const savedSize = localStorage.getItem(savedWindowSizeKey);
+      if (savedSize) {
+        const parsedSize: unknown = JSON.parse(savedSize);
+        if (
+          typeof parsedSize === "object" &&
+          parsedSize !== null &&
+          "width" in parsedSize &&
+          "height" in parsedSize &&
+          typeof parsedSize.width === "number" &&
+          Number.isFinite(parsedSize.width) &&
+          typeof parsedSize.height === "number" &&
+          Number.isFinite(parsedSize.height) &&
+          parsedSize.width >= normalWindowMinSize.width &&
+          parsedSize.height >= normalWindowMinSize.height
+        ) {
+          size = { width: parsedSize.width, height: parsedSize.height };
+        }
+      }
+    } catch (error) {
+      console.error("Unable to read the saved application window size.", error);
+    }
+
+    try {
+      await applyDesktopWindowSize(size);
+      canPersistWindowSize = true;
+    } catch (error) {
+      console.error("Unable to restore the saved application window size.", error);
+      try {
+        await applyDesktopWindowSize(defaultWindowSize);
+        canPersistWindowSize = true;
+      } catch (error) {
+        console.error("Unable to apply the default application window size.", error);
+      }
+    }
+  }
 
   function handleMenuShortcut(event: KeyboardEvent) {
     const tabAction = shortcutDefinitions.find((item) =>
@@ -117,13 +233,10 @@ export function useAppStartup(options: {
   }
 
   onMounted(async () => {
-    const safetyTimeout = setTimeout(() => {
-      loadingProgress.value = 100;
-      isAppReady.value = true;
-      isAppLoadingVisible.value = false;
-    }, 500);
-
     try {
+      if (isDesktop) {
+        await prepareDesktopWindow();
+      }
       loadingProgress.value = 30;
       window.addEventListener("keydown", handleMenuShortcut);
       window.addEventListener("resize", options.onResize);
@@ -148,7 +261,6 @@ export function useAppStartup(options: {
         options.onFileRecoveryError(error);
       }
     } finally {
-      clearTimeout(safetyTimeout);
       if (isDesktop) {
         const totalTestMs = 1000;
         const intervalMs = 100;
@@ -170,6 +282,9 @@ export function useAppStartup(options: {
         loadingProgress.value = 100;
       }
       await nextTick();
+      if (isDesktop) {
+        await restoreDesktopWindowSize();
+      }
       isAppReady.value = true;
       if (isDesktop) {
         setTimeout(() => {
@@ -185,6 +300,7 @@ export function useAppStartup(options: {
     window.removeEventListener("keydown", handleMenuShortcut);
     window.removeEventListener("resize", options.onResize);
     unlistenNativeMenu?.();
+    unlistenWindowResize?.();
   });
 
   return {
