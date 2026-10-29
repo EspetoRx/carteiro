@@ -47,73 +47,75 @@ onUnmounted(() => {
 <template>
   <div class="tabs-shell" :class="{ 'tabs-shell--dragging': isDragging }">
     <div class="tabs-bar">
-      <button
-        v-if="canScrollLeft"
-        class="tabs-scroll-btn tabs-scroll-btn--left"
-        type="button"
-        aria-label="Scroll tabs left"
-        @click="scrollTabs('left')"
-      >
-        <PhCaretLeft :size="16" aria-hidden="true" />
-      </button>
-
-      <div
-        ref="scrollContainer"
-        class="tabs-scroll-area"
-        @scroll="updateScrollButtons"
-        @wheel.prevent="handleWheel"
-      >
-        <Draggable
-          v-model="draggableTabs"
-          class="tabs-list"
-          item-key="id"
-          :animation="0"
-          direction="horizontal"
-          :invert-swap="true"
-          :inverted-swap-threshold="0.8"
-          ghost-class="tab-item--ghost"
-          chosen-class="tab-item--chosen"
-          drag-class="tab-item--dragging"
-          :fallback-on-body="true"
-          :force-fallback="true"
-          :fallback-tolerance="3"
-          @start="handleDragStart"
-          @end="handleDragEnd"
+      <div class="tabs-scroll-controls">
+        <button
+          v-if="canScrollLeft"
+          class="tabs-scroll-btn tabs-scroll-btn--left"
+          type="button"
+          aria-label="Scroll tabs left"
+          @click="scrollTabs('left')"
         >
-          <TabItem
-            v-for="tab in draggableTabs"
-            :key="tab.id"
-            v-model:editing-tab-id="editingTabId"
-            :tab="tab"
-            :active-tab-id="activeTabId"
-            :get-tab-label="getTabLabel"
-            @select="emit('select', $event)"
-            @close="(id, event) => emit('close', id, event)"
-            @rename="emit('rename', $event)"
-            @context-menu="context.openContextMenu"
-          />
-        </Draggable>
+          <PhCaretLeft :size="16" aria-hidden="true" />
+        </button>
+
+        <div
+          ref="scrollContainer"
+          class="tabs-scroll-area"
+          @scroll="updateScrollButtons"
+          @wheel.prevent="handleWheel"
+        >
+          <Draggable
+            v-model="draggableTabs"
+            class="tabs-list"
+            item-key="id"
+            :animation="0"
+            direction="horizontal"
+            :invert-swap="true"
+            :inverted-swap-threshold="0.8"
+            ghost-class="tab-item--ghost"
+            chosen-class="tab-item--chosen"
+            drag-class="tab-item--dragging"
+            :fallback-on-body="true"
+            :force-fallback="true"
+            :fallback-tolerance="3"
+            @start="handleDragStart"
+            @end="handleDragEnd"
+          >
+            <TabItem
+              v-for="tab in draggableTabs"
+              :key="tab.id"
+              v-model:editing-tab-id="editingTabId"
+              :tab="tab"
+              :active-tab-id="activeTabId"
+              :get-tab-label="getTabLabel"
+              @select="emit('select', $event)"
+              @close="(id, event) => emit('close', id, event)"
+              @rename="emit('rename', $event)"
+              @context-menu="context.openContextMenu"
+            />
+          </Draggable>
+
+          <button
+            class="add-tab-btn"
+            type="button"
+            aria-label="New tab"
+            title="New tab"
+            @click="emit('add')"
+          >
+            <PhPlus :size="16" weight="bold" aria-hidden="true" />
+          </button>
+        </div>
 
         <button
-          class="add-tab-btn"
+          v-if="canScrollRight"
+          class="tabs-scroll-btn tabs-scroll-btn--right"
           type="button"
-          aria-label="New tab"
-          title="New tab"
-          @click="emit('add')"
+          aria-label="Scroll tabs right"
+          @click="scrollTabs('right')"
         >
-          <PhPlus :size="16" weight="bold" aria-hidden="true" />
+          <PhCaretRight :size="16" aria-hidden="true" />
         </button>
       </div>
-
-      <button
-        v-if="canScrollRight"
-        class="tabs-scroll-btn tabs-scroll-btn--right"
-        type="button"
-        aria-label="Scroll tabs right"
-        @click="scrollTabs('right')"
-      >
-        <PhCaretRight :size="16" aria-hidden="true" />
-      </button>
 
       <TabContextMenu
         :controller="context"

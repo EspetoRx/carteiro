@@ -63,7 +63,7 @@ body.tabs-dragging * {
   height: 28px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg-card);
   color: var(--text-main);
   cursor: pointer;
   display: flex;
@@ -76,7 +76,7 @@ body.tabs-dragging * {
 }
 
 .tabs-shell .tabs-scroll-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-hover);
 }
 
 .tabs-shell .context-menu-shortcut {
@@ -88,12 +88,29 @@ body.tabs-dragging * {
   border-color: var(--accent-color);
 }
 
+.tabs-shell .tabs-scroll-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+}
+
+.tabs-shell .tabs-scroll-btn {
+  position: absolute;
+  z-index: 2;
+}
+
 .tabs-shell .tabs-scroll-btn--left {
+  left: 0;
   margin-left: 8px;
   margin-right: 4px;
 }
 
 .tabs-shell .tabs-scroll-btn--right {
+  right: 0;
   margin-left: 4px;
   margin-right: 8px;
 }
@@ -137,7 +154,7 @@ body.tabs-dragging > .tab-item {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background-color: var(--bg-card);
+  background-color: transparent;
   color: var(--text-muted);
   font-size: 12px;
   cursor: pointer;
@@ -157,7 +174,7 @@ body.tabs-dragging > .tab-item {
 
 html[data-theme] .tabs-shell .tab-item:not(.active),
 html[data-theme-name] .tabs-shell .tab-item:not(.active) {
-  background-color: var(--bg-card);
+  background-color: transparent;
   border-color: transparent;
 }
 
@@ -213,10 +230,6 @@ body.tabs-dragging > .tab-item.active {
   border-color: transparent;
   border-top: 1px solid var(--accent-color);
   font-weight: 600;
-}
-
-html[data-theme-name="windows-95-98"] .tabs-shell .tab-item:not(.active) {
-  background-color: #d4d0c8 !important;
 }
 
 html[data-theme-name="windows-95-98"] .tabs-shell .tab-item:not(.active):hover {
