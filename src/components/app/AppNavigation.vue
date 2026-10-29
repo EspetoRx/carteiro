@@ -73,7 +73,6 @@ const {
   saveMultipleRequestsToFile,
   openRequestFile,
   openExternalRequestFile,
-  isSidebarOpen,
   isLeftSidebarOpen,
   leftSidebarTab,
   onSelectHistory,
@@ -299,34 +298,41 @@ function exportExternalFlow(id: string) {
       @git-status="showGitActionStatus"
     />
 
-    <div class="content-container">
-      <TabBar
-        v-if="tabs.length > 0"
-        :tabs="tabs"
-        :active-tab-id="activeTabId"
-        :get-tab-label="getTabLabel"
-        :is-sidebar-open="isSidebarOpen"
-        @select="activeTabId = $event"
-        @close="closeTab"
-        @close-other-tabs="closeTabsExcept"
-        @close-tabs-left="closeTabsToLeft"
-        @close-tabs-right="closeTabsToRight"
-        @close-all-tabs="closeAllTabs"
-        @move-tab="moveTab"
-        @reorder-tabs="reorderTabs"
-        @save-tab="
-          (id: string) => {
-            const tab = tabs.find((item) => item.id === id);
-            if (tab) saveRequestToFile(tab);
-          }
-        "
-        @save-to-collection="handleSaveTabToCollection"
-        @duplicate-tab="duplicateTab"
-        @add="emit('new-request')"
-        @toggle-sidebar="isSidebarOpen = !isSidebarOpen"
-        @rename="({ id, name }: { id: string; name: string }) => renameTab(id, name)"
-      />
-      <slot />
+    <div
+      class="center-column"
+      :class="{ 'has-tabs': tabs.length > 0, 'dev-tools-open': isTerminalOpen }"
+    >
+      <div class="content-container" :class="{ 'has-tabs': tabs.length > 0 }">
+        <TabBar
+          v-if="tabs.length > 0"
+          :tabs="tabs"
+          :active-tab-id="activeTabId"
+          :get-tab-label="getTabLabel"
+          @select="activeTabId = $event"
+          @close="closeTab"
+          @close-other-tabs="closeTabsExcept"
+          @close-tabs-left="closeTabsToLeft"
+          @close-tabs-right="closeTabsToRight"
+          @close-all-tabs="closeAllTabs"
+          @move-tab="moveTab"
+          @reorder-tabs="reorderTabs"
+          @save-tab="
+            (id: string) => {
+              const tab = tabs.find((item) => item.id === id);
+              if (tab) saveRequestToFile(tab);
+            }
+          "
+          @save-to-collection="handleSaveTabToCollection"
+          @duplicate-tab="duplicateTab"
+          @add="emit('new-request')"
+          @rename="({ id, name }: { id: string; name: string }) => renameTab(id, name)"
+        />
+        <slot />
+      </div>
+
+      <slot name="bottom-panel" />
     </div>
+
+    <slot name="right-sidebar" />
   </div>
 </template>

@@ -5,6 +5,8 @@ import AppFooter from "./components/app/AppFooter.vue";
 import AppGlobalOverlays from "./components/app/AppGlobalOverlays.vue";
 import AppTabWorkspace from "./components/app/AppTabWorkspace.vue";
 import AppNavigation from "./components/app/AppNavigation.vue";
+import RightSidebar from "./components/app/RightSidebar.vue";
+import { TerminalPanel } from "./utils/app/lazyAppComponents";
 import { useI18n } from "./i18n";
 import { computed, ref } from "vue";
 import { useAppStartup } from "./composables/app/useAppStartup";
@@ -278,7 +280,7 @@ const appFooterStatus = computed<StatusBarProps>(() => ({
       ? activeWorkspaceGitStatus.value.branch
       : "",
 }));
-const appFooterTerminal = computed<TerminalPanelProps>(() => ({
+const developerToolsPanel = computed<TerminalPanelProps>(() => ({
   isOpen: isTerminalOpen.value,
   activeView: activeBottomPanel.value,
   consoleEntries: postRequestConsoleEntries.value,
@@ -499,8 +501,6 @@ const modalOptions = {
         :global-environments="globalEnvironments"
         :workspaces="workspaces"
         :active-workspace-id="activeWorkspaceId"
-        :active-flow-code="activeFlowCode"
-        :is-sidebar-open="isSidebarOpen"
         :git-history-refresh-key="gitHistoryRefreshKey"
         :set-theme="setTheme"
         :open-documentation-file-copy="openDocumentationFileCopy"
@@ -510,21 +510,47 @@ const modalOptions = {
         :handle-send="handleSend"
         :handle-cancel="handleCancel"
         :run-post-request-script="runPostRequestScript"
-        @close-sidebar="isSidebarOpen = false"
         @cookie-manager="isCookieManagerOpen = true"
         @compact-viewport="isLeftSidebarOpen = false"
       />
+
+      <template #bottom-panel>
+        <TerminalPanel
+          v-if="isTerminalInitialized"
+          :is-open="developerToolsPanel.isOpen"
+          :active-view="developerToolsPanel.activeView"
+          :console-entries="developerToolsPanel.consoleEntries"
+          :git-entries="developerToolsPanel.gitEntries"
+          :git-log-level="developerToolsPanel.gitLogLevel"
+          :memory-usage="developerToolsPanel.memoryUsage"
+          :cpu-usage="developerToolsPanel.cpuUsage"
+          :storage-usage="developerToolsPanel.storageUsage"
+          :process-id="developerToolsPanel.processId"
+          :runtime-seconds="developerToolsPanel.runtimeSeconds"
+          :open-files-size="developerToolsPanel.openFilesSize"
+          :format-bytes="developerToolsPanel.formatBytes"
+          @select-view="activeBottomPanel = $event"
+          @clear-console="clearPostRequestConsole"
+          @clear-git-output="clearGitOutput"
+          @update-git-log-level="updateGitLogLevel"
+          @toggle="isTerminalOpen = false"
+        />
+      </template>
+
+      <template #right-sidebar>
+        <RightSidebar
+          v-model:is-open="isSidebarOpen"
+          :tab="activeTab"
+          :flow="activeFlowCode?.flow"
+          :flow-requests="activeFlowCode?.requests"
+          :missing-flow-request-ids="activeFlowCode?.missingRequestIds"
+          :env-variables="activeEnvVariables"
+        />
+      </template>
     </AppNavigation>
 
     <AppFooter
       :status="appFooterStatus"
-      :terminal="appFooterTerminal"
-      :terminal-initialized="isTerminalInitialized"
-      @select-view="activeBottomPanel = $event"
-      @clear-console="clearPostRequestConsole"
-      @clear-git-output="clearGitOutput"
-      @update-git-log-level="updateGitLogLevel"
-      @close-terminal="isTerminalOpen = false"
       @set-theme="setTheme"
       @select-workspace="activeWorkspaceId = $event"
       @select-env="selectEnvironment"

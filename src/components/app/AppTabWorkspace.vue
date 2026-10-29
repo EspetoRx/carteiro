@@ -7,16 +7,14 @@ import type { useAppState } from "../../composables/app/useAppState";
 import type { useAppTheme } from "../../composables/app/useAppTheme";
 import type { useDocumentationExamples } from "../../composables/documentation/useDocumentationExamples";
 import type { useGitWorkspaceIntegration } from "../../composables/git/useGitWorkspaceIntegration";
-import type { Flow } from "../../types/flows/flow";
 import type { Environment } from "../../types/environments/environment";
-import type { SavedRequest, Workspace } from "../../types/workspaces/workspace";
+import type { Workspace } from "../../types/workspaces/workspace";
 import type { Tab } from "../../types/app/tab";
 import type { ThemeMode } from "../../utils/settings/themes";
 import {
   DocumentationView,
   EnvironmentVariablesTab,
   EventStreamPanel,
-  ExportSidebar,
   FlowsPanel,
   GitDiffTab,
   GitFileEditorTab,
@@ -34,11 +32,6 @@ import {
 
 type AppState = ReturnType<typeof useAppState>;
 type GitIntegration = ReturnType<typeof useGitWorkspaceIntegration>;
-type FlowView = {
-  flow: Flow;
-  requests: Array<SavedRequest & { flowStepNumber: number }>;
-  missingRequestIds: string[];
-};
 
 const props = defineProps<{
   tab: Tab;
@@ -47,8 +40,6 @@ const props = defineProps<{
   globalEnvironments: Environment[];
   workspaces: Workspace[];
   activeWorkspaceId: string;
-  activeFlowCode: FlowView | null;
-  isSidebarOpen: boolean;
   gitHistoryRefreshKey: number;
   setTheme: ReturnType<typeof useAppTheme>["setTheme"];
   openDocumentationFileCopy: ReturnType<
@@ -63,7 +54,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (event: "close-sidebar"): void;
   (event: "cookie-manager"): void;
   (event: "compact-viewport"): void;
 }>();
@@ -279,16 +269,5 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
         </div>
       </template>
     </main>
-
-    <ExportSidebar
-      v-if="!tab.environmentId && !tab.isSettings && !tab.documentation"
-      :tab="tab"
-      :flow="activeFlowCode?.flow"
-      :flow-requests="activeFlowCode?.requests"
-      :missing-flow-request-ids="activeFlowCode?.missingRequestIds"
-      :is-open="isSidebarOpen"
-      :env-variables="activeEnvVariables"
-      @close="emit('close-sidebar')"
-    />
   </div>
 </template>

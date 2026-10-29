@@ -7,7 +7,9 @@
   min-height: 120px;
   max-height: calc(100vh - 150px);
   overflow: hidden;
-  border-top: 1px solid var(--border-color);
+  box-sizing: border-box;
+  border: 1px solid var(--app-block-outline, var(--border-color));
+  border-radius: 10px;
   background: var(--bg-dark);
   color: var(--text-main);
 }

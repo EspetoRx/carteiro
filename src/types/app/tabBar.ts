@@ -4,7 +4,6 @@ export interface TabBarProps {
   tabs: Tab[];
   activeTabId: string;
   getTabLabel: (tab: Tab) => string;
-  isSidebarOpen: boolean;
 }
 
 export interface TabBarEmits {
@@ -25,6 +24,5 @@ export interface TabBarEmits {
   (event: "save-to-collection", id: string): void;
   (event: "duplicate-tab", id: string): void;
   (event: "add"): void;
-  (event: "toggle-sidebar"): void;
   (event: "rename", payload: { id: string; name: string }): void;
 }

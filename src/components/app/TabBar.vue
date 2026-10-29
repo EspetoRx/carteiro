@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
-import { PhCaretLeft, PhCaretRight, PhPlus, PhCode } from "@phosphor-icons/vue";
+import { PhCaretLeft, PhCaretRight, PhPlus } from "@phosphor-icons/vue";
 import TabItem from "./tab-bar/TabItem.vue";
 import TabContextMenu from "./tab-bar/TabContextMenu.vue";
 import TabProgress from "./tab-bar/TabProgress.vue";
@@ -122,30 +122,6 @@ onUnmounted(() => {
         :tab-count="tabs.length"
         :get-tab-label="getTabLabel"
       />
-
-      <div
-        v-if="
-          activeTab &&
-          !activeTab.documentation &&
-          !activeTab.environmentId &&
-          !activeTab.isSettings &&
-          (!activeTab.protocol || activeTab.protocol === 'http')
-        "
-        class="tabs-right-actions"
-      >
-        <button
-          v-if="!activeTab?.environmentId && !activeTab?.isSettings"
-          class="code-export-btn"
-          :class="{ active: isSidebarOpen }"
-          aria-label="Export Code / cURL"
-          type="button"
-          @click="emit('toggle-sidebar')"
-          title="Export Code / cURL"
-        >
-          <PhCode :size="13" aria-hidden="true" />
-          <span>&lt;/&gt; Code</span>
-        </button>
-      </div>
     </div>
 
     <TabProgress :active-tab="activeTab" />

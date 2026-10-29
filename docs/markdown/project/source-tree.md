@@ -49,6 +49,7 @@ src
 │   │   ├── EmptyStateView.vue
 │   │   ├── LeftSidebar.vue
 │   │   ├── ModalHost.vue
+│   │   ├── RightSidebar.vue
 │   │   ├── TabBar.vue
 │   │   └── WindowResizeHandles.vue
 │   ├── common
@@ -328,6 +329,7 @@ src
 │   │   ├── empty-state-view.css
 │   │   ├── left-sidebar.css
 │   │   ├── loading-screen.css
+│   │   ├── right-sidebar.css
 │   │   ├── tab-bar.css
 │   │   └── window-resize-handles.css
 │   ├── common
@@ -493,8 +495,10 @@ src
 
 ## Component boundaries and shared contracts
 
-`App.vue` remains the composition root. Status/footer rendering and global
-overlays live in `AppFooter.vue` and `AppGlobalOverlays.vue`; menu commands,
+`App.vue` remains the composition root. Status bar rendering and global
+overlays live in `AppFooter.vue` and `AppGlobalOverlays.vue`; the developer
+tools panel is rendered in the `AppNavigation.vue` `bottom-panel` slot, below
+the main content and between the sidebars; menu commands,
 active-tab workspace synchronization, external exports, and active-flow
 request resolution are handled by domain composables. Workspace tree sorting
 and drag/drop ordering live in `useWorkspaceTreeOrdering.ts`, while
