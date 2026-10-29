@@ -1,6 +1,15 @@
-import type { BodyDrafts, BodyType, HttpMethod } from "../requests/http";
+import type {
+  AuthConfig,
+  BodyDrafts,
+  BodyType,
+  HttpMethod,
+  SavedRequestParam,
+} from "../requests/http";
 import type { Flow } from "../flows/flow";
-import type { ProtocolType } from "../requests/protocol";
+import type {
+  ProtocolRequestConfig,
+  ProtocolType,
+} from "../requests/protocol";
 import type { Environment } from "../environments/environment";
 
 export interface SavedRequest {
@@ -14,13 +23,13 @@ export interface SavedRequest {
   reqBody?: string;
   bodyType?: BodyType;
   bodyDrafts?: BodyDrafts;
-  queryParams?: any[];
-  headerParams?: any[];
-  auth?: any;
+  queryParams?: SavedRequestParam[];
+  headerParams?: SavedRequestParam[];
+  auth?: AuthConfig;
   preRequestScript?: string;
   testScript?: string;
   postRequestScript?: string;
-  protocolConfig?: Record<string, any>;
+  protocolConfig?: ProtocolRequestConfig;
 }
 
 export interface Folder {

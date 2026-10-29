@@ -3,6 +3,7 @@ import { ref } from "vue";
 import type { AuthConfig } from "../../types/requests/http";
 import { isDesktopRuntime } from "../../utils/requests/httpTransport";
 import UrlInput from "../../components/common/UrlInput.vue";
+import AuthTypeSelector from "./AuthTypeSelector.vue";
 import { PhEye, PhEyeSlash } from "@phosphor-icons/vue";
 
 const showPassword = ref(false);
@@ -53,92 +54,7 @@ function toggleShowPassword() {
 
 <template>
   <div v-if="auth" class="auth-panel">
-    <div class="auth-sidebar">
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'none' }"
-        @click="setType('none')"
-      >
-        No Auth
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'bearer' }"
-        @click="setType('bearer')"
-      >
-        Bearer Token
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'jwtBearer' }"
-        @click="setType('jwtBearer')"
-      >
-        JWT Bearer
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'basic' }"
-        @click="setType('basic')"
-      >
-        Basic Auth
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'apiKey' }"
-        @click="setType('apiKey')"
-      >
-        API Key
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'oauth2' }"
-        @click="setType('oauth2')"
-      >
-        OAuth 2.0
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'digest' }"
-        @click="setType('digest')"
-      >
-        Digest Auth
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'oauth1' }"
-        @click="setType('oauth1')"
-      >
-        OAuth 1.0
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'hawk' }"
-        @click="setType('hawk')"
-      >
-        Hawk Authentication
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'awsSignature' }"
-        @click="setType('awsSignature')"
-      >
-        AWS Signature
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'ntlm' }"
-        @click="setType('ntlm')"
-      >
-        NTLM Authentication [Beta]
-      </div>
-      <div
-        class="sidebar-item"
-        :class="{ active: auth.type === 'edgegrid' }"
-        @click="setType('edgegrid')"
-      >
-        Akamai EdgeGrid
-      </div>
-    </div>
+    <AuthTypeSelector :selected-type="auth.type" @select="setType" />
 
     <div class="auth-content">
       <!-- No Auth -->

@@ -77,8 +77,10 @@ async function executeQuery() {
       if (variables.value.trim()) {
         parsedVariables = JSON.parse(resolveVariables(variables.value));
       }
-    } catch (e: any) {
-      throw new Error(`Invalid JSON in Variables: ${e.message}`);
+    } catch (e) {
+      throw new Error(
+        `Invalid JSON in Variables: ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
 
     let parsedHeaders: Record<string, string> = {
@@ -90,8 +92,10 @@ async function executeQuery() {
         const custom = JSON.parse(resolveVariables(headers.value));
         parsedHeaders = { ...parsedHeaders, ...custom };
       }
-    } catch (e: any) {
-      throw new Error(`Invalid JSON in Headers: ${e.message}`);
+    } catch (e) {
+      throw new Error(
+        `Invalid JSON in Headers: ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
 
     const payload = JSON.stringify({
@@ -125,8 +129,9 @@ async function executeQuery() {
     props.tab.protocolConfig.variables = variables.value;
     props.tab.protocolConfig.headers = headers.value;
 
-  } catch (err: any) {
-    errorMsg.value = err?.message || "GraphQL request failed.";
+  } catch (err) {
+    errorMsg.value =
+      err instanceof Error ? err.message : "GraphQL request failed.";
     responseTime.value = Math.round(performance.now() - startTime);
   } finally {
     loading.value = false;

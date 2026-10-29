@@ -4,12 +4,38 @@ import type { Workspace } from "../../types/workspaces/workspace";
 import type { HttpMethod } from "../../types/requests/http";
 import type { ProtocolType } from "../../types/requests/protocol";
 
+type WorkspaceActionsEmit = {
+  (event: "delete-workspace", id: string): void;
+  (
+    event: "create-folder",
+    payload: { workspaceId: string; parentId: string | null; name: string },
+  ): void;
+  (
+    event: "create-request",
+    payload: {
+      workspaceId: string;
+      folderId: string | null;
+      name: string;
+      method: HttpMethod;
+      protocol: ProtocolType;
+    },
+  ): void;
+  (
+    event: "delete-folder",
+    payload: { workspaceId: string; folderId: string },
+  ): void;
+  (
+    event: "delete-request",
+    payload: { workspaceId: string; requestId: string },
+  ): void;
+};
+
 // Estado compartilhado globalmente para evitar isolamento entre instâncias
 const isCreateWorkspaceModalOpen = ref(false);
 const workspaceToDelete = ref<Workspace | null>(null);
 
 export function useWorkspaceActions(
-  emit?: (event: any, ...args: any[]) => void,
+  emit?: WorkspaceActionsEmit,
   getActiveWorkspaceId?: () => string,
 ) {
   const showNewRequestInput = ref(false);

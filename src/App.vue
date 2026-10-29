@@ -1,21 +1,21 @@
 <!-- src/App.vue -->
 <script setup lang="ts">
-import WindowResizeHandles from "./components/app/WindowResizeHandles.vue";
 import EmptyStateView from "./components/app/EmptyStateView.vue";
-import AppLoadingScreen from "./components/app/AppLoadingScreen.vue";
-import ModalHost from "./components/app/ModalHost.vue";
+import AppFooter from "./components/app/AppFooter.vue";
+import AppGlobalOverlays from "./components/app/AppGlobalOverlays.vue";
 import AppTabWorkspace from "./components/app/AppTabWorkspace.vue";
 import AppNavigation from "./components/app/AppNavigation.vue";
-import ExternalExportModal from "./components/app/ExternalExportModal.vue";
-import { useI18n, type Locale } from "./i18n";
-import { computed, ref, watch } from "vue";
-import { AppStatusBar, TerminalPanel } from "./utils/app/lazyAppComponents";
+import { useI18n } from "./i18n";
+import { computed, ref } from "vue";
 import { useAppStartup } from "./composables/app/useAppStartup";
 import { useAppState } from "./composables/app/useAppState";
 import { useDuplicateNameHandling } from "./composables/common/useDuplicateNameHandling";
 import { useDocumentationExamples } from "./composables/documentation/useDocumentationExamples";
 import { useFileSessionRecovery } from "./composables/files/useFileSessionRecovery";
 import { useExternalExport } from "./composables/files/useExternalExport";
+import { useAppExternalExport } from "./composables/app/useAppExternalExport";
+import { useActiveTabWorkspaceSync } from "./composables/app/useActiveTabWorkspaceSync";
+import { useAppNativeMenuActions } from "./composables/app/useAppNativeMenuActions";
 import { usePastedRequest } from "./composables/requests/usePastedRequest";
 import { useGitWorkspaceIntegration } from "./composables/git/useGitWorkspaceIntegration";
 import { useDeveloperTools } from "./composables/developer-tools/useDeveloperTools";
@@ -24,19 +24,19 @@ import { useNativeMenuSync } from "./composables/app/useNativeMenuSync";
 import { useEnvironments } from "./composables/environments/useEnvironments";
 import { useEnvironmentActions } from "./composables/environments/useEnvironmentActions";
 import { useFlowActions } from "./composables/flows/useFlowActions";
+import { useActiveFlowCode } from "./composables/flows/useActiveFlowCode";
 import { useWorkspaceActions } from "./composables/workspaces/useWorkspaceActions";
 import { useSystemMetrics } from "./composables/developer-tools/useSystemMetrics";
 import { useAppTheme } from "./composables/app/useAppTheme";
-import { showAppAlert } from "./composables/app/useAppAlerts";
 import { useWorkspaceFileHandler } from "./composables/workspaces/useWorkspaceFileHandler";
 import {
   pendingFileSessionRecoveries,
   totalOpenFileSizeBytes,
 } from "./composables/files/useFileSessions";
-import type { Flow } from "./types/flows/flow";
 import type { HttpMethod } from "./types/requests/http";
 import type { ProtocolType } from "./types/requests/protocol";
-import { externalRequestFromTab } from "./utils/files/externalExportPayload";
+import type { StatusBarProps } from "./types/app/statusBar";
+import type { TerminalPanelProps } from "./types/developer-tools/terminal";
 
 const appState = useAppState();
 const {
@@ -90,6 +90,8 @@ const {
 } = appState;
 const isCreateRequestModalOpen = ref(false);
 const isPasteRequestModalOpen = ref(false);
+const isAboutOpen = ref(false);
+const isCookieManagerOpen = ref(false);
 function openCreateRequestModal() {
   isCreateRequestModalOpen.value = true;
 }
@@ -130,16 +132,7 @@ const activeEnvVariables = computed<Record<string, string>>(() =>
   ),
 );
 const environmentActions = useEnvironmentActions();
-const {
-  modalKind: environmentModalKind,
-  openModal,
-  openDeleteActive,
-  openDeleteById,
-  exportActiveEnvironment,
-  exportEnvironmentById,
-  cycleEnvironment,
-  importEnvironmentFromFile,
-} = environmentActions;
+const { modalKind: environmentModalKind } = environmentActions;
 
 const flowActions = useFlowActions({
   workspaces,
@@ -151,39 +144,15 @@ const flowActions = useFlowActions({
 const {
   flows,
   flowToDelete,
-  createFlow,
-  importFlow,
-  exportFlowById,
   promptDeleteFlow,
   cancelDeleteFlow,
   confirmDeleteFlow,
 } = flowActions;
 
-const activeFlowCode = computed(() => {
-  const tab = activeTab.value;
-  if (!tab?.flowId) return null;
-  const workspace =
-    workspaces.value.find(
-      (item) => item.id === (tab.workspaceId || activeWorkspaceId.value),
-    ) ||
-    workspaces.value.find((item) =>
-      item.flows?.some((flow) => flow.id === tab.flowId),
-    );
-  const flow = workspace?.flows?.find((item) => item.id === tab.flowId);
-  if (!workspace || !flow) return null;
-
-  const requests: Array<
-    (typeof workspace.requests)[number] & { flowStepNumber: number }
-  > = [];
-  const missingRequestIds: string[] = [];
-  flow.steps.forEach((step, index) => {
-    const request = workspace.requests.find(
-      (item) => item.id === step.requestId,
-    );
-    if (request) requests.push({ ...request, flowStepNumber: index + 1 });
-    else missingRequestIds.push(step.requestId);
-  });
-  return { flow, requests, missingRequestIds };
+const activeFlowCode = useActiveFlowCode({
+  activeTab,
+  workspaces,
+  activeWorkspaceId,
 });
 // Conectando com as ações e estados compartilhados do workspace
 const workspaceActions = useWorkspaceActions();
@@ -196,7 +165,7 @@ const {
 
 const appTheme = useAppTheme();
 const { themeMode, setTheme } = appTheme;
-const { t, setLocale } = useI18n();
+const { t } = useI18n();
 const {
   memoryUsage,
   cpuUsage,
@@ -217,9 +186,6 @@ const workspaceFileHandler = useWorkspaceFileHandler({
   requestImportRenames: (details) => requestImportRenames(details),
 });
 const {
-  importWorkspaceFromFile: triggerImportFromHeader,
-  exportActiveWorkspace: triggerExportWorkspaceFromHeader,
-  exportWorkspaceById: triggerExportWorkspaceById,
   handleWorkspaceImport,
   removeWorkspaceFromMemory,
 } = workspaceFileHandler;
@@ -243,7 +209,6 @@ const {
   hasActiveGitRepository,
   isGitCloneModalOpen,
   activeWorkspaceGitStatus,
-  openGitCloneModal,
   openGitHistory,
   openGitFileHistory,
   handleGitRepositoryCloned,
@@ -292,6 +257,41 @@ const {
   updateGitLogLevel,
   showGitActionStatus,
 } = developerTools;
+const appFooterStatus = computed<StatusBarProps>(() => ({
+  themeMode: themeMode.value,
+  requestStatus: requestStatus.value,
+  gitActionStatus: gitActionStatus.value,
+  workspaces: workspaces.value,
+  activeWorkspaceId: activeWorkspaceId.value,
+  activeEnvironmentName:
+    activeEnvironment.value?.name || t("status.default"),
+  environments: globalEnvironments.value,
+  activeEnvId: globalActiveEnvId.value,
+  tabCount: tabs.value.length,
+  devToolsOpen: isTerminalOpen.value,
+  gitConnected: Boolean(
+    activeWorkspaceGitStatus.value?.workspaceId === activeWorkspaceId.value &&
+      activeWorkspaceGitStatus.value?.isRepository,
+  ),
+  gitBranch:
+    activeWorkspaceGitStatus.value?.workspaceId === activeWorkspaceId.value
+      ? activeWorkspaceGitStatus.value.branch
+      : "",
+}));
+const appFooterTerminal = computed<TerminalPanelProps>(() => ({
+  isOpen: isTerminalOpen.value,
+  activeView: activeBottomPanel.value,
+  consoleEntries: postRequestConsoleEntries.value,
+  gitEntries: gitOutputEntries.value,
+  gitLogLevel: gitLogLevel.value,
+  memoryUsage: memoryUsage.value,
+  cpuUsage: cpuUsage.value,
+  storageUsage: storageUsage.value,
+  processId: processId.value,
+  runtimeSeconds: runtimeSeconds.value,
+  openFilesSize: totalOpenFileSizeBytes.value,
+  formatBytes,
+}));
 
 const workspaceNavigation = useWorkspaceNavigation({
   app: {
@@ -310,7 +310,9 @@ const workspaceNavigation = useWorkspaceNavigation({
     activeEnvId: globalActiveEnvId,
     deleteEnvironment,
   },
-  environmentActions: { cycleEnvironment },
+  environmentActions: {
+    cycleEnvironment: environmentActions.cycleEnvironment,
+  },
   workspaceActions: {
     isCreateWorkspaceModalOpen,
     workspaceToDelete,
@@ -321,15 +323,10 @@ const workspaceNavigation = useWorkspaceNavigation({
 const {
   executeDeleteWorkspace,
   executeCreateWorkspace,
-  openSettingsTab,
-  openDocumentationTab,
   openEnvironmentVariables,
   closeEnvironmentVariableTabs,
   selectEnvironment,
   deleteEnvironmentAndSyncWorkspaces,
-  changeEnvironment,
-  changeWorkspace,
-  promptDeleteWorkspaceById,
 } = workspaceNavigation;
 
 const {
@@ -376,166 +373,49 @@ const {
   error: externalExportError,
   targets: externalExportTargets,
 } = externalExportActions;
+const {
+  openExternalRequestExport,
+  openExternalWorkspaceExport,
+  openExternalEnvironmentExport,
+  openExternalFlowExport,
+} = useAppExternalExport({
+  tabs,
+  workspaces,
+  activeWorkspaceId,
+  environments: globalEnvironments,
+  activeEnvironmentId: globalActiveEnvId,
+  actions: externalExportActions,
+});
 
-function openExternalRequestExport() {
-  const requests = tabs.value
-    .filter((tab) => !tab.documentation && !tab.isSettings)
-    .map(externalRequestFromTab);
-  if (!requests.length) return;
-  externalExportActions.openExport({
-    context: "request",
-    name: requests.length === 1 ? requests[0].name : "Requests",
-    payload: requests,
-  });
-}
-
-function openExternalWorkspaceExport(workspaceId = activeWorkspaceId.value) {
-  const workspace = workspaces.value.find((item) => item.id === workspaceId);
-  if (!workspace) return;
-  externalExportActions.openExport({
-    context: "workspace",
-    name: workspace.name,
-    payload: workspace,
-  });
-}
-
-function openExternalEnvironmentExport(environmentId = globalActiveEnvId.value) {
-  const environment = globalEnvironments.value.find(
-    (item) => item.id === environmentId,
-  );
-  if (!environment) return;
-  externalExportActions.openExport({
-    context: "environment",
-    name: environment.name,
-    payload: environment,
-  });
-}
-
-function openExternalFlowExport(flowId: string) {
-  const owner = workspaces.value.find((item) =>
-    item.flows?.some((flow) => flow.id === flowId),
-  );
-  const flow = owner?.flows?.find((item) => item.id === flowId);
-  if (!owner || !flow) return;
-  externalExportActions.openExport({
-    context: "flow",
-    name: flow.name,
-    payload: { flow, workspace: owner },
-  });
-}
-
+const appNativeMenuActions = useAppNativeMenuActions({
+  appState,
+  appTheme,
+  developerTools,
+  environmentActions,
+  flows: flowActions,
+  git: gitWorkspaceIntegration,
+  workspaceActions,
+  workspaceFiles: workspaceFileHandler,
+  navigation: workspaceNavigation,
+  isAboutOpen,
+  isCookieManagerOpen,
+  isPasteRequestModalOpen,
+  openCreateRequestModal,
+  openExternalRequestExport,
+  openExternalWorkspaceExport,
+  openExternalEnvironmentExport,
+  openExternalFlowExport,
+});
 const { isAppReady, isAppLoadingVisible, loadingProgress, loadingStatusText } =
   useAppStartup({
-    nativeMenuActions: {
-      "native-menu:new-request": openCreateRequestModal,
-      "native-menu:paste-request": () => {
-        isPasteRequestModalOpen.value = true;
-      },
-      "native-menu:close-request": () => closeTab(activeTabId.value),
-      "native-menu:close-all-requests": closeAllTabs,
-      "native-menu:rename-tab": () => {
-        const tab = activeTab.value;
-        if (tab && !tab.isSettings && !tab.documentation) {
-          window.dispatchEvent(new CustomEvent("tabbar:rename-active"));
-        }
-      },
-      "native-menu:duplicate-tab": () => {
-        const tab = activeTab.value;
-        if (
-          tab &&
-          !tab.environmentId &&
-          !tab.isSettings &&
-          !tab.documentation
-        ) {
-          duplicateTab(tab.id);
-        }
-      },
-      "native-menu:open-request": () =>
-        openRequestFile(openRequestFromFile, true),
-      "native-menu:import-external-requests": () =>
-        appState.openExternalRequestFile(openRequestFromFile, true),
-      "native-menu:import-external-workspace":
-        workspaceFileHandler.importExternalWorkspace,
-      "native-menu:import-external-environment":
-        environmentActions.importExternalEnvironments,
-      "native-menu:import-external-flow": flowActions.importExternalFlow,
-      "native-menu:export-external-requests": openExternalRequestExport,
-      "native-menu:export-external-workspace": () =>
-        openExternalWorkspaceExport(),
-      "native-menu:export-external-environment": () =>
-        openExternalEnvironmentExport(),
-      "native-menu:save-request": handleSaveRequest,
-      "native-menu:save-multiple-requests": () =>
-        saveMultipleRequestsToFile(tabs.value),
-      "native-menu:save-to-collection": () =>
-        handleSaveTabToCollection(activeTabId.value),
-      "native-menu:save-multiple-to-collection":
-        handleSaveMultipleTabsToCollection,
-      "native-menu:new-workspace": () => {
-        isCreateWorkspaceModalOpen.value = true;
-      },
-      "native-menu:clone-workspace-from-git": openGitCloneModal,
-      "native-menu:import-workspace": triggerImportFromHeader,
-      "native-menu:next-workspace": () => changeWorkspace(1),
-      "native-menu:previous-workspace": () => changeWorkspace(-1),
-      "native-menu:export-workspace": triggerExportWorkspaceFromHeader,
-      "native-menu:delete-workspace": () => {
-        if (workspaces.value.length <= 1) {
-          showAppAlert(t("workspace.lastCannotDelete"));
-          return;
-        }
-        const activeWorkspace = workspaces.value.find(
-          (workspace) => workspace.id === activeWorkspaceId.value,
-        );
-        if (activeWorkspace) promptDeleteWorkspace(activeWorkspace);
-      },
-      "native-menu:about-carteiro": openAbout,
-      "native-menu:cookie-manager": () => {
-        isCookieManagerOpen.value = true;
-      },
-      "native-menu:open-documentation": () => openDocumentationTab(),
-      "native-menu:release-notes": () => openDocumentationTab("release-notes"),
-      "native-menu:open-settings": openSettingsTab,
-      "native-menu:new-environment": () => openModal("create"),
-      "native-menu:add-variable": () => openModal("add-variable"),
-      "native-menu:import-environment": importEnvironmentFromFile,
-      "native-menu:export-active-environment": exportActiveEnvironment,
-      "native-menu:next-environment": () => changeEnvironment(1),
-      "native-menu:previous-environment": () => changeEnvironment(-1),
-      "native-menu:delete-active-environment": openDeleteActive,
-      "native-menu:theme-dark": () => setTheme("dark-default"),
-      "native-menu:theme-light": () => setTheme("light-default"),
-      "native-menu:theme-system": () => setTheme("system"),
-      "native-menu:toggle-dev-tools": toggleDevToolsPanel,
-      "native-menu:new-flow": createFlow,
-      "native-menu:import-flow": importFlow,
-      "native-menu:clear-history": clearHistory,
-    },
-    onDynamicMenuAction: (action, id) => {
-      if (action === "language") setLocale(id as Locale);
-      else if (action === "export-environment") exportEnvironmentById(id);
-      else if (action === "delete-environment") openDeleteById(id);
-      else if (action === "export-workspace") triggerExportWorkspaceById(id);
-      else if (action === "delete-workspace") promptDeleteWorkspaceById(id);
-      else if (action === "export-flow") exportFlowById(id);
-      else if (action === "export-external-workspace")
-        openExternalWorkspaceExport(id);
-      else if (action === "export-external-environment")
-        openExternalEnvironmentExport(id);
-      else if (action === "export-external-flow")
-        openExternalFlowExport(id);
-      else if (action === "delete-flow") promptDeleteFlow(id);
-      else if (action === "delete-history") removeHistoryItem(id);
-    },
+    nativeMenuActions: appNativeMenuActions.nativeMenuActions,
+    onDynamicMenuAction: appNativeMenuActions.onDynamicMenuAction,
     onResize: closeSidebarOnCompactViewport,
     restoreFileSessions: restorePersistedFileSessions,
     onFileRecoveryError: () => {
       fileRecoveryIssues.value = [...pendingFileSessionRecoveries.value];
     },
   });
-
-const isAboutOpen = ref(false);
-const isCookieManagerOpen = ref(false);
 
 function openAbout() {
   isAboutOpen.value = true;
@@ -545,44 +425,12 @@ function closeSidebarOnCompactViewport() {
   if (window.innerWidth <= 640) isLeftSidebarOpen.value = false;
 }
 
-watch(
+useActiveTabWorkspaceSync({
   activeTab,
-  (newTab) => {
-    if (!newTab) return;
-
-    if (newTab.gitFileEditor) {
-      if (newTab.gitFileEditor.workspaceId !== activeWorkspaceId.value) {
-        activeWorkspaceId.value = newTab.gitFileEditor.workspaceId;
-      }
-      leftSidebarTab.value = "git-files";
-      isLeftSidebarOpen.value = true;
-      return;
-    }
-
-    if (newTab.flowId) {
-      leftSidebarTab.value = "flows";
-      return;
-    }
-
-    if (newTab.savedRequestId && newTab.workspaceId) {
-      leftSidebarTab.value = "workspaces";
-      if (newTab.workspaceId !== activeWorkspaceId.value) {
-        activeWorkspaceId.value = newTab.workspaceId;
-      }
-    }
-
-    const tabWorkspaceId =
-      newTab.gitFileHistory?.workspaceId ||
-      newTab.gitHistory?.workspaceId ||
-      newTab.gitDiff?.workspaceId ||
-      newTab.markdownEditor?.workspaceId;
-    if (tabWorkspaceId && tabWorkspaceId !== activeWorkspaceId.value) {
-      activeWorkspaceId.value = tabWorkspaceId;
-    }
-    if (newTab.markdownEditor) leftSidebarTab.value = "git-files";
-  },
-  { immediate: true },
-);
+  activeWorkspaceId,
+  leftSidebarTab,
+  isLeftSidebarOpen,
+});
 
 const modalOptions = {
   isAboutOpen,
@@ -668,75 +516,35 @@ const modalOptions = {
       />
     </AppNavigation>
 
-    <TerminalPanel
-      v-if="isTerminalInitialized"
-      :is-open="isTerminalOpen"
-      :active-view="activeBottomPanel"
-      :console-entries="postRequestConsoleEntries"
-      :git-entries="gitOutputEntries"
-      :git-log-level="gitLogLevel"
-      :memory-usage="memoryUsage"
-      :cpu-usage="cpuUsage"
-      :storage-usage="storageUsage"
-      :process-id="processId"
-      :runtime-seconds="runtimeSeconds"
-      :open-files-size="totalOpenFileSizeBytes"
-      :format-bytes="formatBytes"
+    <AppFooter
+      :status="appFooterStatus"
+      :terminal="appFooterTerminal"
+      :terminal-initialized="isTerminalInitialized"
       @select-view="activeBottomPanel = $event"
       @clear-console="clearPostRequestConsole"
       @clear-git-output="clearGitOutput"
       @update-git-log-level="updateGitLogLevel"
-      @toggle="isTerminalOpen = false"
-    />
-
-    <AppStatusBar
-      :theme-mode="themeMode"
+      @close-terminal="isTerminalOpen = false"
       @set-theme="setTheme"
-      :request-status="requestStatus"
-      :git-action-status="gitActionStatus"
-      :workspaces="workspaces"
-      :active-workspace-id="activeWorkspaceId"
-      :active-environment-name="activeEnvironment?.name || t('status.default')"
-      :environments="globalEnvironments"
-      :active-env-id="globalActiveEnvId"
-      @select-env="selectEnvironment"
-      :tab-count="tabs.length"
-      :dev-tools-open="isTerminalOpen"
-      :git-connected="
-        Boolean(
-          activeWorkspaceGitStatus?.workspaceId === activeWorkspaceId &&
-          activeWorkspaceGitStatus?.isRepository,
-        )
-      "
-      :git-branch="
-        activeWorkspaceGitStatus?.workspaceId === activeWorkspaceId
-          ? activeWorkspaceGitStatus.branch
-          : ''
-      "
       @select-workspace="activeWorkspaceId = $event"
+      @select-env="selectEnvironment"
       @toggle-dev-tools="toggleDevToolsPanel"
     />
 
-    <ModalHost :options="modalOptions" />
-    <ExternalExportModal
-      v-if="externalExportSelection"
-      :targets="externalExportTargets"
-      :context="externalExportSelection.context"
-      :selected-target="externalExportTarget"
-      :is-exporting="isExternalExporting"
-      :error="externalExportError"
-      @update:selected-target="externalExportTarget = $event"
-      @close="externalExportActions.closeExport"
-      @confirm="externalExportActions.confirmExport"
-    />
-
-    <WindowResizeHandles />
-
-    <AppLoadingScreen
-      v-if="isAppLoadingVisible"
-      :progress="loadingProgress"
-      :status-text="loadingStatusText"
-      :is-fading-out="isAppReady"
+    <AppGlobalOverlays
+      :modal-options="modalOptions"
+      :external-export-selection="externalExportSelection"
+      :external-export-targets="externalExportTargets"
+      :external-export-target="externalExportTarget"
+      :is-external-exporting="isExternalExporting"
+      :external-export-error="externalExportError"
+      :is-app-loading-visible="isAppLoadingVisible"
+      :is-app-ready="isAppReady"
+      :loading-progress="loadingProgress"
+      :loading-status-text="loadingStatusText"
+      @update:external-export-target="externalExportTarget = $event"
+      @close-external-export="externalExportActions.closeExport"
+      @confirm-external-export="externalExportActions.confirmExport"
     />
   </div>
 </template>

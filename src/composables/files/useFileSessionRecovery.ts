@@ -1,7 +1,10 @@
 import { ref, type Ref } from "vue";
 import { useI18n } from "../../i18n";
 import { showAppAlert } from "../app/useAppAlerts";
-import type { Environment } from "../../types/environments/environment";
+import type {
+  Environment,
+  EnvironmentVariable,
+} from "../../types/environments/environment";
 import type { Workspace } from "../../types/workspaces/workspace";
 import type { Flow } from "../../types/flows/flow";
 import type { Tab } from "../../types/app/tab";
@@ -17,6 +20,26 @@ import {
 import { registerEnvironmentFileSession } from "../environments/useEnvironmentActions";
 import { registerFlowFileSession } from "../flows/useFlowFileHandler";
 import { registerWorkspaceFileSession } from "../workspaces/useWorkspaceFileSession";
+
+type RecoveredRequest = Pick<
+  Partial<Tab>,
+  | "name"
+  | "method"
+  | "url"
+  | "queryParams"
+  | "headerParams"
+  | "auth"
+  | "preRequestScript"
+  | "testScript"
+  | "postRequestScript"
+> & {
+  body?: string;
+  reqBody?: string;
+};
+
+type RecoveredEnvironmentVariable = Omit<EnvironmentVariable, "id"> & {
+  id?: string;
+};
 
 interface FileSessionRecoveryOptions {
   tabs: Ref<Tab[]>;
@@ -149,7 +172,7 @@ export function useFileSessionRecovery({
         const fileData = JSON.parse(fileContent);
 
         if (session.kind === "request") {
-          const fileRequests: Array<Record<string, any>> = Array.isArray(
+          const fileRequests: RecoveredRequest[] = Array.isArray(
             fileData.requests,
           )
             ? fileData.requests
@@ -222,10 +245,12 @@ export function useFileSessionRecovery({
             environment = {
               id: session.entityId,
               name: fileData.name,
-              variables: fileData.variables.map(
-                (variable: any, index: number) => ({
-                  id: variable.id || `recovered-variable-${index}`,
+              variables: (
+                fileData.variables as RecoveredEnvironmentVariable[]
+              ).map(
+                (variable, index) => ({
                   ...variable,
+                  id: variable.id || `recovered-variable-${index}`,
                 }),
               ),
             };

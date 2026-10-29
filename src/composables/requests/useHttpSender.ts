@@ -8,7 +8,10 @@ import {
   runTests,
 } from "./useTestRunner";
 import { useCookieJar } from "./useCookieJar";
-import { supportsRequestBody } from "../../types/requests/http";
+import {
+  supportsRequestBody,
+  type AuthConfig,
+} from "../../types/requests/http";
 import { useRequestSettings } from "../../utils/requests/requestSettings";
 import {
   isBrowserManagedHeader,
@@ -22,6 +25,34 @@ import {
   inferBodyType,
   requestBodyBytes,
 } from "../../utils/requests/requestBody";
+
+function getLegacyAuthString(
+  auth: AuthConfig,
+  key: "username" | "password" | "key" | "value" | "addTo",
+) {
+  switch (key) {
+    case "username":
+      return "username" in auth && typeof auth.username === "string"
+        ? auth.username
+        : undefined;
+    case "password":
+      return "password" in auth && typeof auth.password === "string"
+        ? auth.password
+        : undefined;
+    case "key":
+      return "key" in auth && typeof auth.key === "string"
+        ? auth.key
+        : undefined;
+    case "value":
+      return "value" in auth && typeof auth.value === "string"
+        ? auth.value
+        : undefined;
+    case "addTo":
+      return "addTo" in auth && typeof auth.addTo === "string"
+        ? auth.addTo
+        : undefined;
+  }
+}
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
@@ -97,7 +128,7 @@ export function useHttpSender() {
     let resolvedUrl = resolveVariables(activeTab.url || "").trim();
 
     // 2. Resolução das Variáveis no Body (Suporta String, Objeto ou Array)
-    let resolvedBody: any = null;
+    let resolvedBody: string | null = null;
     if (activeTab.reqBody !== null && activeTab.reqBody !== undefined) {
       resolvedBody = resolveVariables(activeTab.reqBody);
     }
@@ -124,7 +155,7 @@ export function useHttpSender() {
 
     // 4. Resolução das Variáveis nas Configurações de Autenticação (Auth)
     if (activeTab.auth) {
-      const auth = activeTab.auth as any;
+      const auth = activeTab.auth;
 
       if (auth.type === "bearer" && auth.bearerToken) {
         const token = resolveVariables(auth.bearerToken);
@@ -133,8 +164,10 @@ export function useHttpSender() {
         const token = resolveVariables(auth.jwtToken);
         activeHeaders["Authorization"] = `Bearer ${token}`;
       } else if (auth.type === "basic") {
-        const rawUser = auth.basicUsername ?? auth.username ?? "";
-        const rawPass = auth.basicPassword ?? auth.password ?? "";
+        const rawUser =
+          auth.basicUsername ?? getLegacyAuthString(auth, "username") ?? "";
+        const rawPass =
+          auth.basicPassword ?? getLegacyAuthString(auth, "password") ?? "";
 
         if (rawUser || rawPass) {
           const user = resolveVariables(rawUser);
@@ -143,9 +176,11 @@ export function useHttpSender() {
           activeHeaders["Authorization"] = `Basic ${credentials}`;
         }
       } else if (auth.type === "apiKey") {
-        const rawKey = auth.apiKeyKey ?? auth.key ?? "";
-        const rawValue = auth.apiKeyValue ?? auth.value ?? "";
-        const addTo = auth.apiKeyAddTo ?? auth.addTo ?? "header";
+        const rawKey = auth.apiKeyKey ?? getLegacyAuthString(auth, "key") ?? "";
+        const rawValue =
+          auth.apiKeyValue ?? getLegacyAuthString(auth, "value") ?? "";
+        const addTo =
+          auth.apiKeyAddTo ?? getLegacyAuthString(auth, "addTo") ?? "header";
 
         if (rawKey && rawValue) {
           const key = resolveVariables(rawKey);
@@ -312,10 +347,14 @@ export function useHttpSender() {
         title: activeTab.name || activeTab.url || "Untitled tab",
         timestamp: Date.now(),
         status: res.status,
-        duration: res.elapsed_ms || (res as any).duration_ms || 0,
+        duration:
+          res.elapsed_ms ||
+          ("duration_ms" in res && typeof res.duration_ms === "number"
+            ? res.duration_ms
+            : 0),
         ...requestSnapshot,
       });
-    } catch (err: any) {
+    } catch (err) {
       activeTab.errorMsg = String(err);
       activeTab.progress = 100;
       activeTab.progressState = "error";

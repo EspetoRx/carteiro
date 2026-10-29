@@ -1,7 +1,10 @@
 import type { Ref } from "vue";
 import type { Tab } from "../../../types/app/tab";
 import type { HistoryItem } from "../../../types/history/history";
-import type { HttpMethod } from "../../../types/requests/http";
+import {
+  toParamItems,
+  type HttpMethod,
+} from "../../../types/requests/http";
 import type { SavedRequest, Workspace } from "../../../types/workspaces/workspace";
 import type { useTabs } from "../tab-bar/useTabs";
 
@@ -172,12 +175,8 @@ export function useRequestTabNavigation(
         : undefined,
       workspaceId: activeWorkspaceId.value,
       savedRequestId: req.id,
-      queryParams: req.queryParams
-        ? JSON.parse(JSON.stringify(req.queryParams))
-        : [],
-      headerParams: req.headerParams
-        ? JSON.parse(JSON.stringify(req.headerParams))
-        : [],
+      queryParams: toParamItems(req.queryParams),
+      headerParams: toParamItems(req.headerParams),
       auth: req.auth ? JSON.parse(JSON.stringify(req.auth)) : { type: "none" },
       preRequestScript: req.preRequestScript || "",
       testScript: req.testScript || "",

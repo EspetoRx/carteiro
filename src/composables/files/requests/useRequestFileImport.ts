@@ -13,6 +13,18 @@ import {
   rejectIfFileAlreadyOpen,
 } from "../useFileSessions";
 
+function getErrorMessage(error: unknown) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    error.message
+  ) {
+    return String(error.message);
+  }
+  return String(error);
+}
+
 export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: string[]) => void }) {
   const { t } = useI18n();
   async function openRequestFile(
@@ -142,9 +154,9 @@ export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: 
           }
         }
       }
-    } catch (err: any) {
+    } catch (err) {
       showAppAlert(
-        t("files.alert.openRequest", { error: err?.message || String(err) }),
+        t("files.alert.openRequest", { error: getErrorMessage(err) }),
       );
     }
   }

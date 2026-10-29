@@ -13,6 +13,14 @@ import FlowList from "./FlowList.vue";
 import { unregisterFileSessionsByOwner } from "../../composables/files/useFileSessions.ts";
 import FlowEditor from "./FlowEditor.vue";
 
+type RequestCollectionNode = Partial<SavedRequest> & {
+  _id?: string;
+  endpoint?: string;
+  requests?: RequestCollectionNode[];
+  folders?: RequestCollectionNode[];
+  items?: RequestCollectionNode[];
+};
+
 const props = defineProps<{
   workspaces: Workspace[];
   activeWorkspaceId: string;
@@ -59,8 +67,8 @@ watch(
       return;
     }
 
-    const extracted: SavedRequest[] = [];
-    function traverse(node: any) {
+    const extracted: RequestCollectionNode[] = [];
+    function traverse(node: RequestCollectionNode | null) {
       if (!node) return;
       if (node.method || node.url || node.endpoint) extracted.push(node);
       if (node.requests && Array.isArray(node.requests))
@@ -75,9 +83,11 @@ watch(
 
     localAvailableRequests.value = extracted.map((req, idx) => ({
       ...req,
-      id: req.id || (req as any)._id || `req-fallback-${idx}-${Date.now()}`,
+      id: req.id || req._id || `req-fallback-${idx}-${Date.now()}`,
+      folderId: req.folderId ?? null,
       name: req.name || `Request ${idx + 1}`,
       method: req.method || "GET",
+      url: req.url || req.endpoint || "",
     }));
   },
   { immediate: true, deep: true },

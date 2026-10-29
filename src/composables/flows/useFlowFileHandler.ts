@@ -1,7 +1,7 @@
 // src/composables/flows/useFlowFileHandler.ts
 import { ref } from "vue";
 import { useI18n } from "../../i18n";
-import type { Flow } from "../../types/flows/flow";
+import type { Flow, FlowRun } from "../../types/flows/flow";
 import { pickTextFile } from "../../utils/files/filePicker";
 import { save, writeTextFile } from "../../utils/files/fileSystem";
 import {
@@ -33,6 +33,18 @@ export function registerFlowFileSession(
   });
 }
 
+function getErrorMessage(error: unknown) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    error.message
+  ) {
+    return String(error.message);
+  }
+  return String(error);
+}
+
 export function useFlowFileHandler() {
   const { t } = useI18n();
   const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -50,9 +62,9 @@ export function useFlowFileHandler() {
           writeTextFile(filePath, JSON.stringify(flow, null, 2)),
         );
       }
-    } catch (err: any) {
+    } catch (err) {
       showAppAlert(
-        t("flow.alert.export", { error: err?.message || String(err) }),
+        t("flow.alert.export", { error: getErrorMessage(err) }),
       );
     }
   }
@@ -78,15 +90,15 @@ export function useFlowFileHandler() {
         path: picked.path,
         autoSave: await askFileAutoSave(picked.path),
       };
-    } catch (err: any) {
+    } catch (err) {
       showAppAlert(
-        t("flow.alert.import", { error: err?.message || String(err) }),
+        t("flow.alert.import", { error: getErrorMessage(err) }),
       );
       return null;
     }
   }
 
-  function saveResultsJson(currentRun: any, flowName?: string) {
+  function saveResultsJson(currentRun: FlowRun | null, flowName?: string) {
     if (!currentRun || !currentRun.results) return;
     const dataStr =
       "data:text/json;charset=utf-8," +

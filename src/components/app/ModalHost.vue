@@ -32,7 +32,7 @@ type DuplicateNameState = ReturnType<typeof useDuplicateNameHandling>;
 type WorkspaceActionState = ReturnType<typeof useWorkspaceActions>;
 type FlowActionState = ReturnType<typeof useFlowActions>;
 
-interface ModalHostOptions {
+export interface ModalHostOptions {
   isAboutOpen: Ref<boolean>;
   isCookieManagerOpen: Ref<boolean>;
   activeTab: ComputedRef<Tab | null>;

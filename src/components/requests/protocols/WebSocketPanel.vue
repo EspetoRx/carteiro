@@ -80,9 +80,12 @@ function connect() {
       addMessage("system", `Disconnected (Code: ${event.code}${event.reason ? `, ${event.reason}` : ""})`);
       ws.value = null;
     };
-  } catch (error: any) {
+  } catch (error) {
     status.value = "error";
-    addMessage("system", `Connection failed: ${error?.message || error}`);
+    addMessage(
+      "system",
+      `Connection failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 }
 
@@ -101,8 +104,11 @@ function sendMessage() {
   try {
     ws.value.send(msg);
     addMessage("out", msg);
-  } catch (err: any) {
-    addMessage("system", `Send error: ${err?.message || err}`);
+  } catch (err) {
+    addMessage(
+      "system",
+      `Send error: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 }
 

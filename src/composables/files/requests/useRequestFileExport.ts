@@ -7,6 +7,18 @@ import {
   performFileOperation
 } from "../useFileSessions";
 
+function getErrorMessage(error: unknown) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    error.message
+  ) {
+    return String(error.message);
+  }
+  return String(error);
+}
+
 export function useRequestFileExport() {
   const { t } = useI18n();
   let isSaveDialogOpen = false;
@@ -66,9 +78,9 @@ export function useRequestFileExport() {
           writeTextFile(filePath, jsonData),
         );
       }
-    } catch (err: any) {
+    } catch (err) {
       showAppAlert(
-        t("files.alert.saveRequest", { error: err?.message || String(err) }),
+        t("files.alert.saveRequest", { error: getErrorMessage(err) }),
       );
     } finally {
       isSaveDialogOpen = false;
@@ -133,9 +145,9 @@ export function useRequestFileExport() {
           writeTextFile(filePath, JSON.stringify(payload, null, 2)),
         );
       }
-    } catch (err: any) {
+    } catch (err) {
       showAppAlert(
-        t("files.alert.saveRequests", { error: err?.message || String(err) }),
+        t("files.alert.saveRequests", { error: getErrorMessage(err) }),
       );
     } finally {
       isSaveDialogOpen = false;

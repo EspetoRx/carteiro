@@ -42,7 +42,7 @@ export interface GraphqlConfig {
   url: string;
   query: string;
   variables: string;
-  headers?: Array<{ key: string; value: string; enabled: boolean }>;
+  headers?: string;
 }
 
 export interface GrpcConfig {
@@ -66,4 +66,29 @@ export interface MqttConfig {
 export interface EventStreamConfig {
   url: string;
   headers?: Array<{ key: string; value: string; enabled: boolean }>;
+}
+
+export interface ProtocolRequestConfig {
+  url?: string;
+  path?: string;
+  protocols?: string[];
+  headers?: string;
+  clientVersion?: SocketIoClientVersion;
+  transports?: ("websocket" | "polling")[];
+  event?: string;
+  message?: string;
+  query?: string;
+  variables?: string;
+  service?: string;
+  method?: string;
+  serviceMethod?: string;
+  protoDefinition?: string;
+  requestMessage?: string;
+  metadata?: Array<{ key: string; value: string; enabled: boolean }>;
+  topic?: string;
+  payload?: string;
+  qos?: 0 | 1 | 2;
+  clientId?: string;
+  username?: string;
+  password?: string;
 }

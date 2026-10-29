@@ -19,7 +19,7 @@ export interface Flow {
   steps: FlowStep[];
   createdAt: number;
   updatedAt: number;
-  lastRun?: any; // Adicione esta linha para salvar o último resultado da execução
+  lastRun?: FlowRun;
 }
 
 export interface FlowStepResult {

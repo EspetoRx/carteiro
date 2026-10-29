@@ -7,7 +7,10 @@ import type {
   BodyType,
 } from "../requests/http";
 import type { PostRequestScriptResult, TestRunResult } from "../requests/tests";
-import type { ProtocolType } from "../requests/protocol";
+import type {
+  ProtocolRequestConfig,
+  ProtocolType,
+} from "../requests/protocol";
 
 export type ProgressState = "idle" | "loading" | "success" | "error";
 
@@ -39,7 +42,7 @@ export interface Tab {
   environmentId?: string;
   isSettings?: boolean; // Aba de configurações gerais da aplicação
   documentation?: { pageId: string };
-  protocolConfig?: Record<string, any>;
+  protocolConfig?: ProtocolRequestConfig;
   gitDiff?: {
     workspaceId: string;
     path: string;

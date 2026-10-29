@@ -96,10 +96,10 @@ Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme a
    - Avaliar o uso do armazenamento seguro do sistema para outros segredos além das senhas de proxy, sem gravá-los em preferências ou exports sem aviso.
    - Oferecer controles para revisar e limpar credenciais presentes em histórico e arquivos exportados.
 
-5. **Continuar a manutenção arquitetural e de tipos**
-   - Reduzir responsabilidades remanescentes em `App.vue` e componentes extensos, extraindo coordenação por domínio quando isso simplificar o código.
-   - Substituir usos de `any` em requests, scripts e resultados de flows por tipos mais precisos.
-   - Manter a documentação da árvore e dos contratos atualizada junto às mudanças estruturais.
+5. **Manutenção arquitetural e de tipos (concluída)**
+   - [x] Extrair coordenação de menu, exportação, sincronização de workspace, fluxo ativo, árvore de workspaces e conexão Socket.IO para componentes e composables por domínio; `App.vue` permanece como raiz de composição.
+   - [x] Substituir usos explícitos de `any` nos componentes, composables e contratos de requests, scripts e flows por tipos mais precisos.
+   - [x] Atualizar a árvore e a documentação dos contratos compartilhados; componentes extensos foram reduzidos, restando `App.vue` como único SFC acima de 400 linhas.
 
 6. **Adicionar importação de contratos OpenAPI**
    - Importar especificações OpenAPI para criar requests organizadas por tags e operações.

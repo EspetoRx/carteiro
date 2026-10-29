@@ -1,7 +1,7 @@
 <!-- src/components/sidebar/FlowList.vue -->
 <script setup lang="ts">
 import { ref } from "vue";
-import type { Flow } from "../../types/flows/flow";
+import type { Flow, FlowRun } from "../../types/flows/flow";
 import type { Tab } from "../../types/app/tab";
 import { getCollectionColor } from "../../utils/workspaces/collectionColors";
 import { useI18n } from "../../i18n";
@@ -19,7 +19,7 @@ const props = defineProps<{
   flows: Flow[];
   selectedFlowId: string | null;
   tabs?: Tab[];
-  activeRun?: any;
+  activeRun?: FlowRun;
   isRunning?: boolean;
   showStatusIndicator?: boolean;
 }>();
@@ -37,14 +37,14 @@ const showDeleteModal = ref(false);
 
 function getFlowTab(flowId: string): Tab | undefined {
   if (!props.tabs) return undefined;
-  return props.tabs.find((tab: any) => {
+  return props.tabs.find((tab) => {
     return tab.flowId === flowId || tab.id === flowId;
   });
 }
 
 // Retorna a cor apenas se a aba estiver aberta
 function getFlowTabColor(flowId: string): string {
-  const tab: any = getFlowTab(flowId);
+  const tab = getFlowTab(flowId);
   if (!tab) return "";
   return getCollectionColor(tab.flowId || flowId);
 }

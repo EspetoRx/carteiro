@@ -6,6 +6,7 @@ import type { HistoryItem } from "../../types/history/history";
 import type { Workspace, SavedRequest } from "../../types/workspaces/workspace";
 import type { Environment } from "../../types/environments/environment";
 import type { Tab } from "../../types/app/tab";
+import type { HttpMethod } from "../../types/requests/http";
 import HistoryPanel from "../history/HistoryPanel.vue";
 import WorkspacesPanel from "../workspaces/WorkspacesPanel.vue";
 import EnvironmentsPanel from "../environments/EnvironmentsPanel.vue";
@@ -74,7 +75,7 @@ const emit = defineEmits<{
       workspaceId: string;
       folderId: string | null;
       name: string;
-      method: any;
+      method: HttpMethod;
     },
   ): void;
   (e: "open-request", req: SavedRequest): void;

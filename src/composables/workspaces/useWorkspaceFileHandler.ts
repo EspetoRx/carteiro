@@ -39,6 +39,27 @@ interface WorkspaceFileHandlerOptions {
   } | null>;
 }
 
+function getErrorMessage(error: unknown) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    error.message
+  ) {
+    return String(error.message);
+  }
+  return String(error);
+}
+
+function isAbortError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    error.name === "AbortError"
+  );
+}
+
 export function useWorkspaceFileHandler({
   workspaces,
   tabs,
@@ -178,11 +199,11 @@ export function useWorkspaceFileHandler({
           () => removeWorkspaceFromMemory(importedWorkspace.id),
         );
       }
-    } catch (err: any) {
-      if (err?.name !== "AbortError") {
+    } catch (err) {
+      if (!isAbortError(err)) {
         showAppAlert(
           t("workspace.alert.readFile", {
-            error: err?.message || String(err),
+            error: getErrorMessage(err),
           }),
         );
         console.error(err);
@@ -220,12 +241,12 @@ export function useWorkspaceFileHandler({
         );
       }
 
-    } catch (err: any) {
-      if (err?.name !== "AbortError") {
+    } catch (err) {
+      if (!isAbortError(err)) {
         console.error("Erro ao exportar workspace:", err);
         showAppAlert(
           t("workspace.alert.saveFile", {
-            error: err?.message || String(err),
+            error: getErrorMessage(err),
           }),
         );
       }
@@ -303,11 +324,11 @@ export function useWorkspaceFileHandler({
         // A cópia importada não é associada ao arquivo de origem para nunca sobrescrever o export do outro app.
         await handleWorkspaceImport(bundleToWorkspace(bundle));
       }
-    } catch (err: any) {
-      if (err?.name === "AbortError") return;
+    } catch (err) {
+      if (isAbortError(err)) return;
       console.error("Unable to import external workspace.", err);
       showAppAlert(
-        t("workspace.alert.import", { error: err?.message || String(err) }),
+        t("workspace.alert.import", { error: getErrorMessage(err) }),
       );
     }
   }

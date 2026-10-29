@@ -13,6 +13,27 @@ import {
   useFlowFileHandler,
 } from "./useFlowFileHandler";
 
+function getErrorMessage(error: unknown) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    error.message
+  ) {
+    return String(error.message);
+  }
+  return String(error);
+}
+
+function isAbortError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    error.name === "AbortError"
+  );
+}
+
 // Ações de flow acionadas pelo header e pelo menu nativo, fora do painel lateral.
 export function useFlowActions(options: {
   workspaces: Ref<Workspace[]>;
@@ -102,12 +123,12 @@ export function useFlowActions(options: {
         throw new Error("Nenhum fluxo ou sequência de requisições compatível foi encontrado nos arquivos selecionados.");
       }
       openFlow(firstFlowId);
-    } catch (err: any) {
-      if (err?.name === "AbortError") return;
+    } catch (err) {
+      if (isAbortError(err)) return;
       console.error("Unable to import external flow.", err);
       showAppAlert(
         t("flow.alert.importExternal", {
-          error: err?.message || String(err),
+          error: getErrorMessage(err),
         }),
       );
     }

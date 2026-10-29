@@ -84,9 +84,12 @@ function connect() {
       addMessage("system", `MQTT disconnected (Code: ${event.code})`);
       ws.value = null;
     };
-  } catch (err: any) {
+  } catch (err) {
     status.value = "error";
-    addMessage("system", `MQTT connection failed: ${err?.message || err}`);
+    addMessage(
+      "system",
+      `MQTT connection failed: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 }
 
@@ -138,7 +141,7 @@ function handleMqttIncoming(data: Uint8Array) {
         const payloadBytes = data.slice(idx);
         const payloadText = new TextDecoder().decode(payloadBytes);
         addMessage("in", payloadText, incomingTopic);
-      } catch (e: any) {
+      } catch {
         addMessage("in", `[Raw PUBLISH: ${data.length} bytes]`);
       }
       break;
