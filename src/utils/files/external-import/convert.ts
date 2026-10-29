@@ -21,9 +21,9 @@ function savedRequest(request: ImportedRequest, id: string, folderId: string | n
     queryParams: request.queryParams.map((item) => ({ ...item })),
     headerParams: request.headerParams.map((item) => ({ ...item })),
     auth: { ...request.auth },
-    preRequestScript: "",
-    testScript: "",
-    postRequestScript: "",
+    preRequestScript: request.preRequestScript,
+    testScript: request.testScript,
+    postRequestScript: request.postRequestScript,
   };
 }
 
@@ -55,7 +55,7 @@ function environmentsFrom(bundle: ImportedBundle): Environment[] {
       key: variable.key,
       value: variable.value,
       enabled: variable.enabled,
-      show: true,
+      show: !variable.secret,
     })),
   }));
 }
@@ -114,7 +114,7 @@ export function bundleToWorkspace(bundle: ImportedBundle): Workspace {
 export function bundleToEnvironmentData(bundle: ImportedBundle) {
   return bundle.environments.map((environment) => ({
     name: environment.name,
-    variables: environment.variables.map((variable) => ({ ...variable, show: true })),
+    variables: environment.variables.map(({ secret, ...variable }) => ({ ...variable, show: !secret })),
   }));
 }
 

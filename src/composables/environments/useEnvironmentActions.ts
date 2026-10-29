@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { useExternalImportReport } from "../files/useExternalImportReport";
 import { useI18n } from "../../i18n";
 import { showAppAlert } from "../app/useAppAlerts";
 import { useEnvironments } from "./useEnvironments";
@@ -64,6 +65,7 @@ export function registerEnvironmentFileSession(
 
 export function useEnvironmentActions() {
   const { t } = useI18n();
+  const { reportImportWarnings } = useExternalImportReport();
   const { environments, activeEnvId, activeEnvironment, importEnvironment } =
     useEnvironments();
   const { exportEnvironmentToFile } = useFileOperations();
@@ -152,7 +154,8 @@ export function useEnvironmentActions() {
     try {
       const files = await pickExternalFiles(true);
       if (!files.length) return;
-      const imported = parseExternalFiles(files).flatMap(bundleToEnvironmentData);
+      const bundles = parseExternalFiles(files);
+      const imported = bundles.flatMap(bundleToEnvironmentData);
       if (!imported.length) {
         throw new Error("Nenhum ambiente de variáveis compatível foi encontrado nos arquivos selecionados.");
       }
@@ -166,6 +169,7 @@ export function useEnvironmentActions() {
         }
         importEnvironment(data, name);
       }
+      reportImportWarnings(bundles, "environment");
     } catch (err: any) {
       if (err?.name === "AbortError") return;
       console.error("Unable to import external environment.", err);

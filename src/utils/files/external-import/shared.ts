@@ -1,8 +1,10 @@
 import type { AuthConfig, ParamItem } from "../../../types/requests/http";
+import { translateScript } from "./scripts";
 import type {
   ExternalSourceId,
   ImportedBundle,
   ImportedRequest,
+  ImportWarning,
   RawParam,
   RawRequest,
   VariableSyntax,
@@ -41,6 +43,12 @@ export function parseJson(content: string): unknown {
   }
 }
 
+/** Secret flags used by Postman/API Dash (`type: "secret"`), Bruno/Hoppscotch (`secret`) and others. */
+export function isSecretEntry(entry: JsonRecord) {
+  return entry.secret === true || entry.isSecret === true || entry.sensitive === true ||
+    asString(entry.type).toLowerCase() === "secret";
+}
+
 /** Reads key/value lists in the shapes used by the supported clients. */
 export function rawParams(value: unknown): RawParam[] {
   if (Array.isArray(value)) {
@@ -53,7 +61,7 @@ export function rawParams(value: unknown): RawParam[] {
         entry.isActive === false ||
         entry.isEnabled === false ||
         entry.isDisabled === true;
-      return [{ key, value: asString(entry.value), enabled: !disabled }];
+      return [{ key, value: asString(entry.value), enabled: !disabled, ...(isSecretEntry(entry) ? { secret: true } : {}) }];
     });
   }
   if (isRecord(value)) {
@@ -139,6 +147,14 @@ function normalizeAuthVariables(auth: AuthConfig | undefined, syntax: VariableSy
   ) as AuthConfig;
 }
 
+const NO_AUTH = new Set(["", "none", "noauth", "noauthentication", "inherit", "inherited", "inheritauthfromparent"]);
+const unsupportedAuthTypes = new WeakMap<AuthConfig, string>();
+
+/** Source auth type that `authFrom` could not map (the returned config is `none`). */
+export function unsupportedAuthType(auth: AuthConfig | undefined) {
+  return auth ? unsupportedAuthTypes.get(auth) : undefined;
+}
+
 /** Maps auth descriptions from the supported clients into Carteiro's auth model. */
 export function authFrom(
   type: unknown,
@@ -193,7 +209,40 @@ export function authFrom(
       awsService: read("service"),
     };
   }
-  return { type: "none" };
+  if (normalized === "oauth1") {
+    const method = read("signatureMethod", "signature_method").toUpperCase();
+    return {
+      type: "oauth1",
+      oauth1ConsumerKey: read("consumerKey", "consumer_key"),
+      oauth1ConsumerSecret: read("consumerSecret", "consumer_secret"),
+      oauth1Token: read("token", "tokenKey", "accessToken", "access_token"),
+      oauth1TokenSecret: read("tokenSecret", "token_secret", "accessTokenSecret"),
+      oauth1SignatureMethod: method === "HMAC-SHA256" ? "HMAC-SHA256" : "HMAC-SHA1",
+    };
+  }
+  if (normalized === "hawk") {
+    return {
+      type: "hawk",
+      hawkId: read("authId", "id", "hawkId"),
+      hawkKey: read("authKey", "key", "hawkKey"),
+      hawkAlgorithm: read("algorithm").toLowerCase() === "sha1" ? "sha1" : "sha256",
+      hawkExt: read("extraData", "ext"),
+    };
+  }
+  if (["edgegrid", "akamaieg", "akamaiedgegrid"].includes(normalized)) {
+    return {
+      type: "edgegrid",
+      edgegridAccessToken: read("accessToken", "access_token"),
+      edgegridClientToken: read("clientToken", "client_token"),
+      edgegridClientSecret: read("clientSecret", "client_secret"),
+    };
+  }
+  if (["jwt", "jwtbearer"].includes(normalized) && read("token", "jwtToken")) {
+    return { type: "jwtBearer", jwtToken: read("token", "jwtToken") };
+  }
+  const none: AuthConfig = { type: "none" };
+  if (!NO_AUTH.has(normalized)) unsupportedAuthTypes.set(none, asString(type));
+  return none;
 }
 
 /** Builds an auth reader for objects such as `{ token }` and lists such as `[{ key, value }]`. */
@@ -222,7 +271,11 @@ export class BundleBuilder {
     name: string,
     private readonly syntax: VariableSyntax = "mustache",
   ) {
-    this.bundle = { source, name, folders: [], requests: [], environments: [], flows: [] };
+    this.bundle = { source, name, folders: [], requests: [], environments: [], flows: [], warnings: [] };
+  }
+
+  addWarning(warning: ImportWarning) {
+    this.bundle.warnings.push(warning);
   }
 
   private nextId(kind: string) {
@@ -248,11 +301,27 @@ export class BundleBuilder {
     const id = this.nextId("request");
     const query = raw.queryParams?.length ? raw.queryParams : split.query;
     const headerAuth = !raw.auth || raw.auth.type === "none" ? authFromHeaders(raw.headers ?? []) : undefined;
+    const name = raw.name?.trim() || split.url;
+    const scripts = raw.scripts;
+    const translate = (source: string | undefined) => {
+      if (!scripts) return "";
+      const translated = translateScript(source, scripts.dialect);
+      if (translated.status === "partial" || translated.status === "commented") {
+        this.addWarning({
+          code: translated.status === "partial" ? "script-partially-converted" : "script-not-converted",
+          subject: name,
+        });
+      }
+      return translated.script;
+    };
+    const unsupportedAuth = headerAuth?.auth ? undefined : unsupportedAuthType(raw.auth);
+    if (unsupportedAuth) this.addWarning({ code: "auth-unsupported", subject: name, detail: unsupportedAuth });
+    if (raw.description?.trim()) this.addWarning({ code: "description-dropped", subject: name });
     const request: ImportedRequest = {
       id,
       folderId,
       order: this.bundle.requests.filter((item) => item.folderId === folderId).length,
-      name: raw.name?.trim() || split.url,
+      name,
       method: (asString(raw.method, "GET").trim().toUpperCase() || "GET"),
       protocol: "http",
       url: split.url,
@@ -260,22 +329,29 @@ export class BundleBuilder {
       headerParams: paramItems(headerAuth?.headers ?? raw.headers ?? [], `${id}-header`, this.syntax),
       auth: normalizeAuthVariables(headerAuth?.auth ?? raw.auth, this.syntax),
       reqBody: normalizeVariables(raw.body ?? "", this.syntax),
-      preRequestScript: "",
-      testScript: "",
-      postRequestScript: "",
+      preRequestScript: translate(scripts?.preRequest),
+      testScript: translate(scripts?.test),
+      postRequestScript: translate(scripts?.postResponse),
     };
     this.bundle.requests.push(request);
     return request;
   }
 
   addEnvironment(name: string, variables: RawParam[]) {
+    const environmentName = name.trim() || "Ambiente importado";
     this.bundle.environments.push({
-      name: name.trim() || "Ambiente importado",
-      variables: variables.filter((variable) => variable.key).map((variable) => ({
-        key: variable.key,
-        value: normalizeVariables(variable.value, this.syntax),
-        enabled: variable.enabled !== false,
-      })),
+      name: environmentName,
+      variables: variables.filter((variable) => variable.key).map((variable) => {
+        if (variable.secret && !variable.value) {
+          this.addWarning({ code: "secret-value-empty", subject: `${environmentName} / ${variable.key}` });
+        }
+        return {
+          key: variable.key,
+          value: normalizeVariables(variable.value, this.syntax),
+          enabled: variable.enabled !== false,
+          ...(variable.secret ? { secret: true } : {}),
+        };
+      }),
     });
   }
 

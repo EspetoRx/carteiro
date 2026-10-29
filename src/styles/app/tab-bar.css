@@ -58,7 +58,9 @@ body.tabs-dragging * {
   background: #e74c3c;
 }
 
-.tabs-shell .tabs-scroll-btn {
+.tabs-shell .tabs-scroll-btn,
+.tabs-shell .add-tab-btn,
+.tabs-shell .editor-group-actions button {
   width: 28px;
   height: 28px;
   border: 1px solid var(--border-color);
@@ -75,7 +77,9 @@ body.tabs-dragging * {
   transition: all 0.15s ease;
 }
 
-.tabs-shell .tabs-scroll-btn:hover {
+.tabs-shell .tabs-scroll-btn:hover,
+.tabs-shell .add-tab-btn:hover,
+.tabs-shell .editor-group-actions button:hover:not(:disabled) {
   background: var(--bg-hover);
 }
 
@@ -112,7 +116,7 @@ body.tabs-dragging * {
 .tabs-shell .tabs-scroll-btn--right {
   right: 0;
   margin-left: 4px;
-  margin-right: 8px;
+  margin-right: 0;
 }
 
 .tabs-shell .tabs-scroll-area {
@@ -358,6 +362,7 @@ body.tabs-dragging > .tab-item .tab-close-btn:focus-visible {
   flex-direction: column;
   gap: 4px;
   box-sizing: border-box;
+  width: max-content;
   min-width: min(180px, calc(100vw - 16px));
   max-width: calc(100vw - 16px);
   max-height: calc(100dvh - 16px);
@@ -440,22 +445,7 @@ body.tabs-dragging > .tab-item .tab-close-btn:focus-visible {
 }
 
 .tabs-shell .add-tab-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-size: 16px;
-  padding: 4px 10px;
-  cursor: pointer;
-  border-radius: 4px;
-  flex-shrink: 0;
   margin-left: 4px;
-  position: relative;
-  right: 6px;
-}
-
-.tabs-shell .add-tab-btn:hover {
-  color: var(--text-main);
-  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .tabs-shell .collection-indicator,

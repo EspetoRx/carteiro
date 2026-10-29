@@ -7,6 +7,7 @@ import type {
   BodyType,
 } from "../requests/http";
 import type { PostRequestScriptResult, TestRunResult } from "../requests/tests";
+import type { ResponseExecution } from "../requests/execution";
 import type {
   ProtocolRequestConfig,
   ProtocolType,
@@ -27,6 +28,8 @@ export interface Tab {
   bodyType?: BodyType;
   bodyDrafts?: BodyDrafts;
   response: HttpResponsePayload | null;
+  execution?: ResponseExecution;
+  previousExecution?: ResponseExecution;
   loading: boolean;
   errorMsg: string | null;
   progress: number;

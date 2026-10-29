@@ -10,6 +10,7 @@ import {
   rawParams,
   records,
 } from "../shared";
+import { joinScripts } from "../scripts";
 import type { ImportedBundle, RawRequest } from "../types";
 import { bodyText, flattenVariables, sortBy, type FormatParser } from "./common";
 
@@ -31,7 +32,25 @@ function insomniaAuth(value: unknown) {
   return authFrom(type, read);
 }
 
-function insomniaRequest(item: JsonRecord): RawRequest {
+interface InsomniaScripts {
+  preRequest?: string;
+  test?: string;
+}
+
+/** v4 keeps `preRequestScript`/`afterResponseScript`; v5 uses `scripts.preRequest`/`scripts.afterResponse`. */
+function insomniaScripts(item: JsonRecord, parent: InsomniaScripts = {}): InsomniaScripts {
+  const scripts = asRecord(item.scripts);
+  return {
+    preRequest: joinScripts(parent.preRequest, asString(item.preRequestScript ?? scripts.preRequest)),
+    test: joinScripts(parent.test, asString(item.afterResponseScript ?? scripts.afterResponse)),
+  };
+}
+
+function insomniaDescription(item: JsonRecord) {
+  return asString(item.description ?? asRecord(item.meta).description);
+}
+
+function insomniaRequest(item: JsonRecord, parent: InsomniaScripts = {}): RawRequest {
   return {
     name: asString(item.name),
     method: asString(item.method, "GET"),
@@ -40,17 +59,34 @@ function insomniaRequest(item: JsonRecord): RawRequest {
     headers: rawParams(item.headers),
     auth: insomniaAuth(item.authentication),
     body: bodyText(item.body),
+    scripts: { dialect: "insomnia", ...insomniaScripts(item, parent) },
+    description: insomniaDescription(item),
   };
 }
 
+function addFolder(builder: BundleBuilder, item: JsonRecord, folderId: string | null) {
+  const name = asString(item.name);
+  if (insomniaDescription(item).trim()) builder.addWarning({ code: "description-dropped", subject: name });
+  return builder.addFolder(name, folderId);
+}
+
+/** Insomnia 9+ stores typed key/value pairs in `kvPairData`; `type: "secret"` values are masked in the app. */
+function withSecrets(environment: JsonRecord | undefined) {
+  const secrets = new Set(records(environment?.kvPairData)
+    .filter((entry) => asString(entry.type).toLowerCase() === "secret")
+    .map((entry) => asString(entry.name)));
+  return flattenVariables(environment?.data).map((variable) =>
+    secrets.has(variable.key) ? { ...variable, secret: true } : variable);
+}
+
 function addEnvironmentTree(builder: BundleBuilder, base: JsonRecord | undefined, children: JsonRecord[]) {
-  const baseVariables = flattenVariables(base?.data);
+  const baseVariables = withSecrets(base);
   if (!children.length) {
     if (base && baseVariables.length) builder.addEnvironment(asString(base.name) || "Base Environment", baseVariables);
     return;
   }
   for (const child of children) {
-    const own = flattenVariables(child.data);
+    const own = withSecrets(child);
     const ownKeys = new Set(own.map((variable) => variable.key));
     builder.addEnvironment(
       asString(child.name) || "Environment",
@@ -70,10 +106,11 @@ function parseV4(root: JsonRecord, fallbackName: string): ImportedBundle[] {
   return groups.map((workspace) => {
     const workspaceId = asString(workspace._id);
     const builder = new BundleBuilder("insomnia", asString(workspace.name) || fallbackName, "insomnia");
-    const visit = (parentId: string, folderId: string | null) => {
+    const visit = (parentId: string, folderId: string | null, scripts: InsomniaScripts = {}) => {
       for (const item of childrenOf(parentId)) {
-        if (item._type === "request_group") visit(asString(item._id), builder.addFolder(asString(item.name), folderId));
-        else if (item._type === "request") builder.addRequest(insomniaRequest(item), folderId);
+        if (item._type === "request_group") {
+          visit(asString(item._id), addFolder(builder, item, folderId), insomniaScripts(item, scripts));
+        } else if (item._type === "request") builder.addRequest(insomniaRequest(item, scripts), folderId);
       }
     };
     if (workspaces.length) {
@@ -95,11 +132,12 @@ function parseV4(root: JsonRecord, fallbackName: string): ImportedBundle[] {
   });
 }
 
-function addV5Items(builder: BundleBuilder, items: unknown, folderId: string | null) {
+function addV5Items(builder: BundleBuilder, items: unknown, folderId: string | null, scripts: InsomniaScripts = {}) {
   const ordered = sortBy(records(items), (item) => asNumber(asRecord(item.meta).sortKey));
   for (const item of ordered) {
-    if (Array.isArray(item.children)) addV5Items(builder, item.children, builder.addFolder(asString(item.name), folderId));
-    else if (typeof item.url === "string") builder.addRequest(insomniaRequest(item), folderId);
+    if (Array.isArray(item.children)) {
+      addV5Items(builder, item.children, addFolder(builder, item, folderId), insomniaScripts(item, scripts));
+    } else if (typeof item.url === "string") builder.addRequest(insomniaRequest(item, scripts), folderId);
   }
 }
 

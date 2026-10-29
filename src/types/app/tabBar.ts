@@ -1,9 +1,12 @@
 import type { Tab } from "./tab";
+import type { DropEdge } from "../../utils/app/editorGroups";
 
 export interface TabBarProps {
   tabs: Tab[];
   activeTabId: string;
   getTabLabel: (tab: Tab) => string;
+  groupId?: string;
+  focused?: boolean;
 }
 
 export interface TabBarEmits {
@@ -25,4 +28,5 @@ export interface TabBarEmits {
   (event: "duplicate-tab", id: string): void;
   (event: "add"): void;
   (event: "rename", payload: { id: string; name: string }): void;
+  (event: "drop-group-tab", id: string, groupId: string, edge: DropEdge, beforeId?: string): void;
 }

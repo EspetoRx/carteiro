@@ -10,6 +10,7 @@ import {
   rawParams,
   records,
 } from "../shared";
+import type { AuthConfig } from "../../../../types/requests/http";
 import type { ImportedBundle, RawParam } from "../types";
 import { bodyText, flattenVariables, sortBy, type FormatParser } from "./common";
 
@@ -125,9 +126,18 @@ function hoppscotchAuth(value: unknown) {
   return authFrom(type, read);
 }
 
-function addHoppscotchCollection(builder: BundleBuilder, collection: JsonRecord, folderId: string | null) {
+const isHoppscotchInherit = (value: unknown) => !isRecord(value) || asString(value.authType) === "inherit";
+
+/** Requests and folders with `authType: "inherit"` use the auth of the closest parent collection. */
+function addHoppscotchCollection(
+  builder: BundleBuilder,
+  collection: JsonRecord,
+  folderId: string | null,
+  parentAuth?: AuthConfig,
+) {
+  const auth = isHoppscotchInherit(collection.auth) ? parentAuth : hoppscotchAuth(collection.auth);
   for (const folder of records(collection.folders)) {
-    addHoppscotchCollection(builder, folder, builder.addFolder(asString(folder.name), folderId));
+    addHoppscotchCollection(builder, folder, builder.addFolder(asString(folder.name), folderId), auth);
   }
   for (const request of records(collection.requests)) {
     builder.addRequest({
@@ -136,8 +146,10 @@ function addHoppscotchCollection(builder: BundleBuilder, collection: JsonRecord,
       url: asString(request.endpoint ?? request.url),
       queryParams: rawParams(request.params),
       headers: rawParams(request.headers),
-      auth: hoppscotchAuth(request.auth),
+      auth: isHoppscotchInherit(request.auth) ? auth : hoppscotchAuth(request.auth),
       body: bodyText(asRecord(request.body).body ?? request.body),
+      scripts: { dialect: "hoppscotch", preRequest: asString(request.preRequestScript), test: asString(request.testScript) },
+      description: asString(request.description),
     }, folderId);
   }
 }
@@ -153,6 +165,7 @@ function hoppscotchVariables(value: unknown): RawParam[] {
     key: asString(variable.key),
     value: asString(variable.currentValue || variable.value || variable.initialValue),
     enabled: true,
+    ...(variable.secret === true ? { secret: true } : {}),
   }));
 }
 
@@ -351,12 +364,19 @@ export const restfoxParser: FormatParser = {
 
 /* --------------------------------------------------------------------- HTTPie */
 
-function httpieRequest(request: JsonRecord) {
-  const body = asRecord(request.body);
-  const type = asString(body.type);
-  const auth = asRecord(request.auth);
+function httpieAuth(value: unknown): AuthConfig {
+  const auth = asRecord(value);
   const credentials = asRecord(auth.credentials);
   const authType = asString(auth.type);
+  return authType === "bearer"
+    ? { type: "bearer", bearerToken: asString(credentials.password || credentials.token || credentials.username) }
+    : authFrom(authType, authReader(credentials, auth));
+}
+
+function httpieRequest(request: JsonRecord, collectionAuth?: AuthConfig) {
+  const body = asRecord(request.body);
+  const type = asString(body.type);
+  const authType = asString(asRecord(request.auth).type);
   let text = "";
   if (type === "text") text = asString(asRecord(body.text).value);
   else if (type === "form") text = rawParams(asRecord(body.form).fields).filter((field) => field.enabled !== false)
@@ -371,15 +391,15 @@ function httpieRequest(request: JsonRecord) {
     url: asString(request.url),
     queryParams: rawParams(request.queryParams),
     headers: rawParams(request.headers),
-    auth: authType === "bearer"
-      ? { type: "bearer" as const, bearerToken: asString(credentials.password || credentials.token || credentials.username) }
-      : authFrom(authType, authReader(credentials, auth)),
+    auth: authType === "inherited" ? collectionAuth : httpieAuth(request.auth),
     body: text,
   };
 }
 
+/** Requests with `auth.type: "inherited"` use the auth configured on their collection. */
 function addHttpieCollection(builder: BundleBuilder, collection: JsonRecord, folderId: string | null) {
-  for (const request of records(collection.requests)) builder.addRequest(httpieRequest(request), folderId);
+  const auth = httpieAuth(collection.auth);
+  for (const request of records(collection.requests)) builder.addRequest(httpieRequest(request, auth), folderId);
 }
 
 /** HTTPie Desktop/Web export (`meta.format: "httpie"`, `entry`). */

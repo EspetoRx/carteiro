@@ -54,6 +54,9 @@ export interface ExternalExportRequest {
   headers: Array<{ key: string; value: string; enabled: boolean }>;
   auth: AuthConfig;
   body: string;
+  preRequestScript: string;
+  testScript: string;
+  postRequestScript: string;
 }
 
 export interface ExternalExportModel {

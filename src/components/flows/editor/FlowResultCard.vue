@@ -9,6 +9,7 @@ import {
 } from "../../../utils/requests/responseFiles";
 import { useI18n } from "../../../i18n";
 import { showAppAlert } from "../../../composables/app/useAppAlerts";
+import { failedFlowResult } from "../../../utils/flows/resultAnalysis";
 
 const props = defineProps<{
   result: FlowStepResult & { repeatIndex: number };
@@ -50,10 +51,8 @@ async function downloadFlowResponse(
         result.response &&
         result.response.status >= 200 &&
         result.response.status < 300 &&
-        !result.error,
-      'error-highlight':
-        result.error ||
-        (result.response && result.response.status >= 400),
+        !failedFlowResult(result),
+      'error-highlight': failedFlowResult(result),
     }"
   >
     <div class="output-card-header">
@@ -83,7 +82,26 @@ async function downloadFlowResponse(
     <div v-if="result.error" class="flow-output-error">
       {{ result.error }}
     </div>
+    <details v-if="result.testResult || result.postRequestResult" class="flow-test-review" open>
+      <summary>{{ t("execution.reviewTests") }}</summary>
+      <template v-for="(script, index) in [result.testResult, result.postRequestResult]" :key="index">
+        <template v-if="script">
+          <strong>{{ index === 0 ? t("execution.tests") : t("flow.runner.postResponseScript") }} · {{ script.durationMs.toFixed(1) }} ms</strong>
+          <p v-if="script.error" class="failed">{{ script.error }}</p>
+          <ul>
+            <li v-for="(assertion, assertionIndex) in script.assertions" :key="assertionIndex" :class="{ failed: !assertion.passed }">
+              {{ t(assertion.passed ? "flow.runner.passed" : "flow.runner.failed") }}: {{ assertion.name }}
+              <span v-if="assertion.message"> — {{ assertion.message }}</span>
+            </li>
+          </ul>
+        </template>
+      </template>
+    </details>
     <div v-if="result.response">
+      <details class="flow-result-headers">
+        <summary>Headers</summary>
+        <table><tbody><tr v-for="(value, name) in result.response.headers" :key="name"><th scope="row">{{ name }}</th><td>{{ value }}</td></tr></tbody></table>
+      </details>
       <div class="output-meta-info">
         {{ t("flow.runner.duration") }}:
         {{ result.durationMs.toFixed(0) }}
@@ -144,34 +162,6 @@ async function downloadFlowResponse(
         v-if="result.postRequestResult"
         class="output-post-request"
       >
-        <strong>{{ t("flow.runner.postResponseScript") }}</strong>
-        <span>
-          {{ result.postRequestResult.durationMs.toFixed(1) }} ms
-        </span>
-        <div
-          v-if="result.postRequestResult.error"
-          class="output-post-request-error"
-        >
-          {{ result.postRequestResult.error }}
-        </div>
-        <div
-          v-for="(assertion, index) in result.postRequestResult.assertions"
-          :key="`${index}-${assertion.name}`"
-          class="output-post-request-assertion"
-          :class="{ failed: !assertion.passed }"
-        >
-          {{
-            t(
-              assertion.passed
-                ? "flow.runner.passed"
-                : "flow.runner.failed",
-            )
-          }}:
-          {{ assertion.name }}
-          <span v-if="assertion.message">
-            — {{ assertion.message }}
-          </span>
-        </div>
         <pre v-if="result.postRequestResult.logs.length">{{
           result.postRequestResult.logs.join("\n")
         }}</pre>

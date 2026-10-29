@@ -1,4 +1,5 @@
 import { computed, ref, type Ref } from "vue";
+import { useExternalImportReport } from "../files/useExternalImportReport";
 import { useI18n } from "../../i18n";
 import type { Flow } from "../../types/flows/flow";
 import type { Workspace } from "../../types/workspaces/workspace";
@@ -44,6 +45,7 @@ export function useFlowActions(options: {
 }) {
   const { workspaces, activeWorkspaceId, tabs, openFlow, closeTab } = options;
   const { t } = useI18n();
+  const { reportImportWarnings } = useExternalImportReport();
   const { exportFlowJson, importFlowFile } = useFlowFileHandler();
 
   const flowToDelete = ref<Flow | null>(null);
@@ -105,7 +107,8 @@ export function useFlowActions(options: {
       if (!files.length) return;
       const target = workspace.value;
       let firstFlowId: string | undefined;
-      for (const bundle of parseExternalFiles(files)) {
+      const bundles = parseExternalFiles(files);
+      for (const bundle of bundles) {
         const imported = bundleToFlows(bundle);
         if (!imported.flows.length) continue;
         target.folders = [
@@ -123,6 +126,7 @@ export function useFlowActions(options: {
         throw new Error("Nenhum fluxo ou sequência de requisições compatível foi encontrado nos arquivos selecionados.");
       }
       openFlow(firstFlowId);
+      reportImportWarnings(bundles, "flow");
     } catch (err) {
       if (isAbortError(err)) return;
       console.error("Unable to import external flow.", err);

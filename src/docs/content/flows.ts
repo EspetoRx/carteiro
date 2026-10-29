@@ -56,6 +56,14 @@ const page: DocumentationPage = {
       },
     },
     {
+      title: "Filtrar, revisar e comparar resultados",
+      paragraphs: [
+        "Combine busca por request, teste, erro ou log com filtros de resultado e classe HTTP. Falhas incluem erro de transporte, HTTP 4xx/5xx, erro de script e asserções reprovadas. A revisão detalha mensagens, duração e asserções de Tests e Post-response; a numeração original das repetições é preservada.",
+        "Comparar execuções oferece respostas do run atual e do anterior quando disponível. Iniciar um novo run preserva o último run com resultados. Abrir outro flow em um grupo não substitui a execução em andamento.",
+        "Exportar filtrados JSON/CSV grava somente os resultados encontrados. JSON inclui filtros, contagens, respostas e testes completos; CSV inclui resumo e detalhes de asserções/logs, com escape e proteção contra fórmulas de planilha. O salvamento original do run completo continua disponível. Revise respostas, headers, URLs e logs antes de compartilhar: os relatórios podem conter dados sensíveis.",
+      ],
+    },
+    {
       title: "Importar, exportar e resultados",
       bullets: [
         "Flows podem ser importados/exportados em .cflow; .cflw continua aceito para compatibilidade.",

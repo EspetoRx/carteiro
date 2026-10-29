@@ -6,16 +6,26 @@ import { useResponsePanel } from "../../composables/requests/response/useRespons
 import ResponseToolbar from "./response/ResponseToolbar.vue";
 import ResponsePreview from "./response/ResponsePreview.vue";
 import ResponseScriptResults from "./response/ResponseScriptResults.vue";
+import ResponseComparison from "./response/ResponseComparison.vue";
+import { ref } from "vue";
+import { useI18n } from "../../i18n";
 
 const props = defineProps<ResponsePanelProps>();
 const panel = useResponsePanel(props);
+const comparing = ref(false);
+const { t } = useI18n();
 </script>
 
 <template>
   <div class="response-panel">
     <ResponseToolbar v-bind="props" :panel="panel" />
+    <button v-if="executions" type="button" class="compare-response-button" data-testid="compare-responses"
+      :disabled="executions.length < 2" :aria-pressed="comparing" @click="comparing = !comparing">
+      {{ t(comparing ? "execution.closeCompare" : "execution.compare") }}
+    </button>
+    <ResponseComparison v-if="comparing && executions" :executions="executions" :initial-id="executionId" />
 
-    <div class="response-body">
+    <div v-else class="response-body">
       <div v-if="error" class="error-msg">{{ error }}</div>
 
       <div
@@ -100,3 +110,4 @@ const panel = useResponsePanel(props);
 </template>
 
 <style src="../../styles/requests/response-panel.css"></style>
+<style src="../../styles/requests/response-comparison.css"></style>

@@ -11,6 +11,7 @@ import type { Environment } from "../../types/environments/environment";
 import type { Workspace } from "../../types/workspaces/workspace";
 import type { Tab } from "../../types/app/tab";
 import type { ThemeMode } from "../../utils/settings/themes";
+import type { ResponseExecution } from "../../types/requests/execution";
 import {
   DocumentationView,
   EnvironmentVariablesTab,
@@ -51,6 +52,7 @@ const props = defineProps<{
   handleSend: AppState["handleSend"];
   handleCancel: AppState["handleCancel"];
   runPostRequestScript: AppState["runPostRequestScript"];
+  executions: ResponseExecution[];
 }>();
 
 const emit = defineEmits<{
@@ -265,6 +267,8 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
             :error="tab.errorMsg"
             :test-result="tab.testResult"
             :post-request-result="tab.postRequestResult"
+            :executions="executions"
+            :execution-id="tab.execution?.id"
           />
         </div>
       </template>

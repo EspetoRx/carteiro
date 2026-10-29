@@ -691,14 +691,75 @@ fn apply_menu_labels(items: Vec<MenuItemKind<Wry>>, labels: &HashMap<String, Str
     }
 }
 
+fn apply_window_menu_labels<R: tauri::Runtime>(
+    menu: &tauri::menu::Menu<R>,
+    labels: &HashMap<String, String>,
+) -> Result<(), String> {
+    let Some(item) = menu.get(tauri::menu::WINDOW_SUBMENU_ID) else {
+        return Ok(());
+    };
+    let submenu = item
+        .as_submenu()
+        .ok_or("Tauri Window menu is not a submenu.")?;
+
+    if let Some(text) = labels.get("menu-window") {
+        submenu
+            .set_text(text)
+            .map_err(|error| format!("Unable to update Window menu label: {error}"))?;
+    }
+
+    let mut action_labels = window_menu_action_labels(labels).into_iter();
+    for item in submenu
+        .items()
+        .map_err(|error| format!("Unable to read Window menu items: {error}"))?
+    {
+        let Some(predefined) = item.as_predefined_menuitem() else {
+            continue;
+        };
+        if predefined
+            .text()
+            .map_err(|error| format!("Unable to read Window menu item label: {error}"))?
+            .is_empty()
+        {
+            continue;
+        }
+        let Some(text) = action_labels.next() else {
+            break;
+        };
+        if let Some(text) = text {
+            predefined.set_text(text).map_err(|error| {
+                format!("Unable to update Window menu item label: {error}")
+            })?;
+        }
+    }
+
+    Ok(())
+}
+
+fn window_menu_action_labels<'a>(
+    labels: &'a HashMap<String, String>,
+) -> [Option<&'a str>; 3] {
+    [
+        labels.get("window-minimize"),
+        labels.get("window-zoom"),
+        labels.get("window-close"),
+    ]
+    .map(|label| label.map(String::as_str))
+}
+
 // Troca o idioma dos itens fixos do menu nativo; itens dinâmicos já vêm com o nome do dado.
 #[tauri::command]
-fn set_native_menu_labels(app: tauri::AppHandle, labels: HashMap<String, String>) {
+fn set_native_menu_labels(
+    app: tauri::AppHandle,
+    labels: HashMap<String, String>,
+) -> Result<(), String> {
     if let Some(menu) = app.menu() {
+        apply_window_menu_labels(&menu, &labels)?;
         if let Ok(items) = menu.items() {
             apply_menu_labels(items, &labels);
         }
     }
+    Ok(())
 }
 
 #[tauri::command]
@@ -2037,6 +2098,111 @@ fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
         }
     }
 }
+fn default_window_menu<R: tauri::Runtime>(
+    app_handle: &tauri::AppHandle<R>,
+) -> Result<MenuItemKind<R>, Box<dyn std::error::Error>> {
+    let default_menu = tauri::menu::Menu::default(app_handle)?;
+    default_menu
+        .get(tauri::menu::WINDOW_SUBMENU_ID)
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Tauri default Window menu was not found.",
+            )
+            .into()
+        })
+}
+
+fn uses_tauri_default_window_menu(target_os: &str) -> bool {
+    target_os == "macos"
+}
+
+#[cfg(test)]
+mod window_menu_tests {
+    use super::uses_tauri_default_window_menu;
+    #[cfg(not(target_os = "macos"))]
+    use super::apply_window_menu_labels;
+    use super::window_menu_action_labels;
+    use std::collections::HashMap;
+
+    #[test]
+    fn window_menu_action_labels_follow_the_native_action_order() {
+        let labels = HashMap::from([
+            ("window-minimize".to_string(), "Réduire".to_string()),
+            ("window-zoom".to_string(), "Zoom".to_string()),
+            ("window-close".to_string(), "Fermer la fenêtre".to_string()),
+        ]);
+
+        assert_eq!(
+            window_menu_action_labels(&labels),
+            [
+                Some("Réduire"),
+                Some("Zoom"),
+                Some("Fermer la fenêtre")
+            ]
+        );
+    }
+
+    #[test]
+    fn only_macos_uses_tauri_default_window_menu() {
+        assert_eq!(
+            uses_tauri_default_window_menu(std::env::consts::OS),
+            cfg!(target_os = "macos")
+        );
+        assert!(uses_tauri_default_window_menu("macos"));
+        assert!(!uses_tauri_default_window_menu("windows"));
+        assert!(!uses_tauri_default_window_menu("linux"));
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn tauri_default_window_menu_contains_the_standard_window_actions() {
+        let app = tauri::test::mock_app();
+        let menu =
+            tauri::menu::Menu::default(app.handle()).expect("Tauri default menu exists");
+        let labels = HashMap::from([
+            ("menu-window".to_string(), "Fenêtre".to_string()),
+            ("window-minimize".to_string(), "Réduire".to_string()),
+            ("window-zoom".to_string(), "Zoom".to_string()),
+            ("window-close".to_string(), "Fermer la fenêtre".to_string()),
+        ]);
+        apply_window_menu_labels(&menu, &labels)
+            .expect("Window menu labels should be updated");
+
+        let window_menu = menu
+            .get(tauri::menu::WINDOW_SUBMENU_ID)
+            .expect("Tauri default Window menu exists");
+        assert_eq!(
+            window_menu.id().as_ref(),
+            tauri::menu::WINDOW_SUBMENU_ID
+        );
+
+        let submenu = window_menu
+            .as_submenu()
+            .expect("Tauri default Window menu is a submenu");
+        assert_eq!(
+            submenu.text().expect("Window menu title is readable"),
+            "Fenêtre"
+        );
+        let labels = submenu
+            .items()
+            .expect("Tauri default Window menu items are readable")
+            .iter()
+            .map(|item| {
+                item.as_predefined_menuitem()
+                    .expect("default Window menu items are predefined")
+                    .text()
+                    .expect("default Window menu item text is readable")
+            })
+            .collect::<Vec<_>>();
+
+        #[cfg(target_os = "windows")]
+        assert_eq!(labels, ["Réduire", "Zoom", "Fermer la fenêtre"]);
+        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        assert_eq!(labels, ["Réduire", "Zoom", "Fermer la fenêtre"]);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Corrige o bug de tela preta em ambientes Linux (XFCE, GNOME com certas GPUs/drivers)
@@ -2372,13 +2538,19 @@ pub fn run() {
             let settings = MenuItemBuilder::with_id("open-settings", "Settings")
                 .accelerator("CmdOrCtrl+Comma")
                 .build(app)?;
-            let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
-                .items(&[
-                    &PredefinedMenuItem::minimize(app, None)?,
-                    &PredefinedMenuItem::fullscreen(app, None)?,
-                    &PredefinedMenuItem::close_window(app, None)?,
-                ])
-                .build()?;
+            let window_menu = if uses_tauri_default_window_menu(std::env::consts::OS) {
+                default_window_menu(app.handle())?
+            } else {
+                MenuItemKind::Submenu(
+                    SubmenuBuilder::with_id(app, "menu-window", "Window")
+                        .items(&[
+                            &PredefinedMenuItem::minimize(app, None)?,
+                            &PredefinedMenuItem::fullscreen(app, None)?,
+                            &PredefinedMenuItem::close_window(app, None)?,
+                        ])
+                        .build()?,
+                )
+            };
             #[cfg(target_os = "macos")]
             let app_menu = SubmenuBuilder::new(app, "Carteiro")
                 .items(&[

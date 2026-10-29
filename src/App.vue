@@ -4,6 +4,7 @@ import EmptyStateView from "./components/app/EmptyStateView.vue";
 import AppFooter from "./components/app/AppFooter.vue";
 import AppGlobalOverlays from "./components/app/AppGlobalOverlays.vue";
 import AppTabWorkspace from "./components/app/AppTabWorkspace.vue";
+import EditorGroupTree from "./components/app/EditorGroupTree.vue";
 import AppNavigation from "./components/app/AppNavigation.vue";
 import RightSidebar from "./components/app/RightSidebar.vue";
 import { TerminalPanel } from "./utils/app/lazyAppComponents";
@@ -41,6 +42,9 @@ import type { StatusBarProps } from "./types/app/statusBar";
 import type { TerminalPanelProps } from "./types/developer-tools/terminal";
 
 const appState = useAppState();
+const responseExecutions = computed(() => appState.tabs.value.flatMap(tab =>
+  [tab.execution, tab.previousExecution].filter((execution): execution is NonNullable<typeof execution> => !!execution),
+).filter((execution, index, all) => all.findIndex(item => item.id === execution.id) === index));
 const {
   tabs,
   activeTabId,
@@ -493,26 +497,35 @@ const modalOptions = {
         @open-request="openRequestFile(openRequestFromFile, true)"
       />
 
-      <AppTabWorkspace
+      <EditorGroupTree
         v-else
-        :tab="activeTab"
-        :theme-mode="themeMode"
-        :active-env-variables="activeEnvVariables"
-        :global-environments="globalEnvironments"
-        :workspaces="workspaces"
-        :active-workspace-id="activeWorkspaceId"
-        :git-history-refresh-key="gitHistoryRefreshKey"
-        :set-theme="setTheme"
-        :open-documentation-file-copy="openDocumentationFileCopy"
-        :open-git-diff="openGitDiff"
-        :open-git-file-history="openGitFileHistory"
-        :reload-workspace-after-git-file-save="reloadWorkspaceAfterGitFileSave"
-        :handle-send="handleSend"
-        :handle-cancel="handleCancel"
-        :run-post-request-script="runPostRequestScript"
-        @cookie-manager="isCookieManagerOpen = true"
-        @compact-viewport="isLeftSidebarOpen = false"
-      />
+        :node="appState.editorLayout.value"
+        :app="appState"
+        @new-request="openCreateRequestModal"
+      >
+        <template #default="{ tab }">
+          <AppTabWorkspace
+            :tab="tab"
+            :executions="responseExecutions"
+            :theme-mode="themeMode"
+            :active-env-variables="activeEnvVariables"
+            :global-environments="globalEnvironments"
+            :workspaces="workspaces"
+            :active-workspace-id="activeWorkspaceId"
+            :git-history-refresh-key="gitHistoryRefreshKey"
+            :set-theme="setTheme"
+            :open-documentation-file-copy="openDocumentationFileCopy"
+            :open-git-diff="openGitDiff"
+            :open-git-file-history="openGitFileHistory"
+            :reload-workspace-after-git-file-save="reloadWorkspaceAfterGitFileSave"
+            :handle-send="handleSend"
+            :handle-cancel="handleCancel"
+            :run-post-request-script="runPostRequestScript"
+            @cookie-manager="isCookieManagerOpen = true"
+            @compact-viewport="isLeftSidebarOpen = false"
+          />
+        </template>
+      </EditorGroupTree>
 
       <template #bottom-panel>
         <TerminalPanel

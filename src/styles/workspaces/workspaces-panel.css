@@ -190,3 +190,11 @@
 .text-title {
   font-weight: bolder;
 }
+
+.app-alert-message {
+  white-space: pre-line;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-height: 50vh;
+  overflow-y: auto;
+}

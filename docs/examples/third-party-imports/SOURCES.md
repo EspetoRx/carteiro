@@ -47,14 +47,49 @@ Todas as opções detectam o formato automaticamente, sem perguntar qual é o pr
 
 ## Comportamentos e limitações
 
-- Scripts de pré-request, testes e asserções **nunca** são importados nem executados.
-- Variáveis em sintaxes estrangeiras (`{{var}}` com prefixos, `<<var>>`, `${var}`, `$var`, `${{ var }}` etc.) são convertidas para a sintaxe do Carteiro.
+### Scripts
+
+| Origem | Pré-request | Testes / pós-resposta | Herança de pasta/coleção |
+|---|---|---|---|
+| Postman (v1 e v2.x) e exports compatíveis | `event` `prerequest` | `event` `test` → testes | Coleção → pastas → requisição |
+| Insomnia v4/v5 | `preRequestScript` / `scripts.preRequest` | `afterResponseScript` / `scripts.afterResponse` → testes | Pastas (`request_group`) |
+| Bruno `.bru`, JSON e OpenCollection | `script:pre-request` / `before-request` | `tests` → testes; `script:post-response` / `after-response` → pós-request | `collection.bru`, `folder.bru` e `root` do JSON |
+| Hoppscotch | `preRequestScript` | `testScript` → testes | — |
+| Demais formatos | — | — | — |
+
+- Os scripts são **traduzidos** para a API do Carteiro: variáveis de ambiente/coleção/globais (`pm.environment`, `pm.collectionVariables`, `insomnia.environment`, `bru.setEnvVar`, `bru.setVar`, `pw.env` etc.) viram `ct.env.get/set`; `pm.test`/`pm.expect`, `pm.response.json()/text()/code/responseTime/headers`, `res.getBody()/getStatus()` e `pw.response.*` viram `test`, `expect` e `response.*`; matchers Chai comuns (`to.equal`, `to.eql`, `to.include`, `to.be.above`…) viram os matchers do Carteiro.
+- Linhas que ainda usam uma API sem equivalente (por exemplo `pm.sendRequest`, `pm.cookies`, `bru.runRequest`, `.not`, matchers Chai não mapeados) são mantidas como comentário `// [Carteiro] unsupported: ...` e o script recebe um cabeçalho explicando a origem.
+- Se o resultado não compilar, o script inteiro é importado comentado, para nunca ser executado em um estado quebrado.
+- Scripts das pastas e da coleção são concatenados antes do script da requisição, na ordem em que o app de origem os executa.
+
+### Autenticação
+
+- Suportadas: Basic, Bearer, API Key, Digest, NTLM, AWS Signature v4, OAuth 2.0, **OAuth 1.0**, **Hawk**, **Akamai EdgeGrid** e JWT pronto (`jwt`/`jwtBearer` com token).
+- `inherit`/"herdar do pai" usa a autenticação da pasta ou coleção (Postman, Insomnia, Bruno, Hoppscotch e HTTPie).
+- Tipos sem equivalente (por exemplo JWT que precisa ser **assinado** pelo Postman, Atlassian ASAP) são importados como "Sem autenticação" e listados no aviso pós-importação.
 - Headers `Authorization: Bearer|Basic` sem autenticação explícita viram a autenticação correspondente.
-- Bruno não salva valores de `vars:secret`; essas variáveis são criadas vazias.
+
+### Variáveis secretas
+
+- Variáveis marcadas como segredo (`type: "secret"` no Postman/API Dash, `kvPairData` `secret` no Insomnia, `secret: true` no Bruno/Hoppscotch/OpenCollection, `isSecret` no HTTPie) são importadas com o valor **mascarado** (olho fechado no editor de ambiente).
+- Bruno e OpenCollection não salvam valores de segredos; essas variáveis são criadas vazias e o aviso pós-importação as lista.
+
+### Dados não convertidos
+
+- Descrições/documentação de coleções, pastas e requisições (`description`, `docs`, `meta.description`) não têm campo no Carteiro e são descartadas; o aviso pós-importação as lista.
+- Scripts de passos de flow, runners, mocks, monitores, cookies salvos e certificados de cliente não são importados.
+- Variáveis em sintaxes estrangeiras (`{{var}}` com prefixos, `<<var>>`, `${var}`, `$var`, `${{ var }}` etc.) são convertidas para a sintaxe do Carteiro.
 - API Dash exporta coleções como HAR, então não há pastas; HTTPie e ARC exportam coleções planas.
 - SoapUI open source só tem propriedades do projeto (viram um ambiente com o nome do projeto); ReadyAPI acrescenta `con:environment`.
-- Na versão Web, o seletor de arquivos não expõe diretórios: coleções Bruno e Posting compostas por vários arquivos são importadas sem a hierarquia de pastas (no app desktop a hierarquia é preservada).
 - Requestly e Kreya não foram incluídos por não publicarem um formato de export de coleção estável.
+
+Depois de cada importação (workspace, ambiente, requisição ou flow), o Carteiro mostra **Importação concluída com observações** com os itens acima agrupados por tipo — scripts parcialmente convertidos, scripts comentados, autenticação não suportada, segredos sem valor e descrições descartadas — somente quando algo não foi convertido.
+
+### Diferenças da versão Web
+
+- O seletor de arquivos do navegador não expõe diretórios nem caminhos. Coleções Bruno e Posting compostas por vários arquivos são importadas **sem a hierarquia de pastas** (no app desktop a hierarquia é preservada).
+- Pelo mesmo motivo, autenticação e scripts de `folder.bru` não são associados às requisições na Web; os de `collection.bru` continuam sendo aplicados quando o arquivo é selecionado junto.
+- Formatos de arquivo único (Postman, Insomnia, Hoppscotch, Bruno JSON/OpenCollection etc.) têm a mesma fidelidade na Web e no desktop.
 
 ## Testes
 
@@ -77,6 +112,17 @@ Os menus de Requisições, Workspace, Ambiente e Flows também oferecem **Export
 | Ambiente | O ambiente escolhido e suas variáveis. |
 | Flow | O flow escolhido; destinos sem suporte nativo recebem uma coleção ordenada com as requisições dos passos. |
 
-Os destinos são Postman, Insomnia, Bruno, Apidog, Paw, Firecamp, Yaak, API Dash, Hoppscotch, HTTPie, Thunder Client, Advanced REST Client, Restfox, Posting e SoapUI. HAR não é oferecido como destino porque é um formato de arquivo genérico, não um aplicativo. Scripts de pré-request, pós-request e testes não são incluídos nos arquivos exportados.
+Os destinos são Postman, Insomnia, Bruno, Apidog, Paw, Firecamp, Yaak, API Dash, Hoppscotch, HTTPie, Thunder Client, Advanced REST Client, Restfox, Posting e SoapUI. HAR não é oferecido como destino porque é um formato de arquivo genérico, não um aplicativo.
+
+Fidelidade da exportação:
+
+| Dado | Destinos que preservam | Observações |
+|---|---|---|
+| Scripts de pré-request, testes e pós-request | Postman, Apidog, Insomnia, Hoppscotch, Bruno (OpenCollection) | `ct.env`, `response`, `test` e `expect` são traduzidos para a API do destino. Postman, Apidog, Insomnia e Hoppscotch têm uma única fase pós-resposta, que recebe os testes e o script pós-request juntos. Os demais destinos não recebem scripts. |
+| OAuth 1.0, Hawk | Postman, Apidog, Insomnia | |
+| Akamai EdgeGrid | Postman, Apidog | Insomnia não tem EdgeGrid; a requisição sai sem autenticação. |
+| JWT pronto | Postman, Apidog, Insomnia (como Bearer) | O token já assinado é enviado como Bearer. |
+| Variáveis secretas | Postman, Hoppscotch, API Dash, HTTPie, Bruno (ambiente JSON) e OpenCollection | OpenCollection grava o segredo **sem valor**, como o próprio Bruno. Insomnia v4 não tem marcador de segredo e exporta o valor como variável comum. |
+| Scripts de passos de flow | — | Não existem nos outros apps e nunca são exportados. |
 
 Os testes privados validam a serialização e a reabertura dos quatro contextos pelos importadores do Carteiro, além da seleção visual de destino e da extensão do arquivo. Execute `pnpm test:private:external-export`; detalhes em `scripts-testes-carteiro/docs/testing/external-export.md`.

@@ -1,4 +1,5 @@
 import type { ComputedRef, Ref } from "vue";
+import { useExternalImportReport } from "../files/useExternalImportReport";
 import { useI18n } from "../../i18n";
 import { showAppAlert } from "../app/useAppAlerts";
 import type { Environment } from "../../types/environments/environment";
@@ -71,6 +72,7 @@ export function useWorkspaceFileHandler({
   requestImportRenames,
 }: WorkspaceFileHandlerOptions) {
   const { t } = useI18n();
+  const { reportImportWarnings } = useExternalImportReport();
   const { environments: globalEnvironments } = useEnvironments();
 
   async function prepareWorkspaceImport(source: Workspace) {
@@ -324,6 +326,7 @@ export function useWorkspaceFileHandler({
         // A cópia importada não é associada ao arquivo de origem para nunca sobrescrever o export do outro app.
         await handleWorkspaceImport(bundleToWorkspace(bundle));
       }
+      reportImportWarnings(bundles, "workspace");
     } catch (err) {
       if (isAbortError(err)) return;
       console.error("Unable to import external workspace.", err);

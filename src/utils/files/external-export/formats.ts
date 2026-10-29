@@ -1,6 +1,7 @@
 import { stringify as stringifyYaml } from "yaml";
 import type { AuthConfig } from "../../../types/requests/http";
 import type { Folder } from "../../../types/workspaces/workspace";
+import { afterResponseScript, exportScript } from "./scripts";
 import type { ExternalExportModel, ExternalExportRequest } from "./types";
 
 const json = (value: unknown) => JSON.stringify(value, null, 2);
@@ -27,9 +28,31 @@ const authParameters = (auth: AuthConfig): Record<string, string> => {
       region: auth.awsRegion ?? "",
       service: auth.awsService ?? "",
     };
+    case "oauth1": return {
+      consumerKey: auth.oauth1ConsumerKey ?? "",
+      consumerSecret: auth.oauth1ConsumerSecret ?? "",
+      token: auth.oauth1Token ?? "",
+      tokenSecret: auth.oauth1TokenSecret ?? "",
+      signatureMethod: auth.oauth1SignatureMethod ?? "HMAC-SHA1",
+    };
+    case "hawk": return {
+      authId: auth.hawkId ?? "",
+      authKey: auth.hawkKey ?? "",
+      algorithm: auth.hawkAlgorithm ?? "sha256",
+      ext: auth.hawkExt ?? "",
+    };
+    case "edgegrid": return {
+      accessToken: auth.edgegridAccessToken ?? "",
+      clientToken: auth.edgegridClientToken ?? "",
+      clientSecret: auth.edgegridClientSecret ?? "",
+    };
+    case "jwtBearer": return { token: auth.jwtToken ?? "" };
     default: return {};
   }
 };
+/** Postman-style `[{ key, value, type }]` list of the auth parameters. */
+const authList = (auth: AuthConfig) =>
+  Object.entries(authParameters(auth)).map(([key, value]) => ({ key, value, type: "string" }));
 const withAuthHeader = (request: ExternalExportRequest) => {
   const headers = request.headers.map((header) => ({ ...header }));
   const auth = request.auth;
@@ -128,6 +151,11 @@ function postmanAuth(auth: AuthConfig) {
       { key: "region", value: auth.awsRegion ?? "", type: "string" },
       { key: "service", value: auth.awsService ?? "", type: "string" },
     ] };
+    case "oauth1": return { type: "oauth1", oauth1: authList(auth) };
+    case "hawk": return { type: "hawk", hawk: authList(auth) };
+    case "edgegrid": return { type: "edgegrid", edgegrid: authList(auth) };
+    // Postman's "jwt" type signs a new token; a ready JWT is sent as a bearer token.
+    case "jwtBearer": return { type: "bearer", bearer: [{ key: "token", value: auth.jwtToken ?? "", type: "string" }] };
     default: return { type: "noauth" };
   }
 }
@@ -167,11 +195,24 @@ function postmanRequest(request: ExternalExportRequest) {
   };
 }
 
+function postmanEvents(request: ExternalExportRequest) {
+  const event = (listen: string, script: string) => ({ listen, script: { type: "text/javascript", exec: script.split("\n") } });
+  const preRequest = exportScript(request.preRequestScript, "postman");
+  const test = afterResponseScript(request, "postman");
+  return [
+    ...(preRequest ? [event("prerequest", preRequest)] : []),
+    ...(test ? [event("test", test)] : []),
+  ];
+}
+
 function postmanItems(model: ExternalExportModel) {
   const tree = requestTree(model);
   const items = (node: typeof tree): unknown[] => [
     ...node.folders.map((folder) => ({ name: folder.name, item: items(folder) })),
-    ...node.requests.map((request) => ({ name: request.name, request: postmanRequest(request) })),
+    ...node.requests.map((request) => {
+      const event = postmanEvents(request);
+      return { name: request.name, ...(event.length ? { event } : {}), request: postmanRequest(request) };
+    }),
   ];
   return items(tree);
 }
@@ -196,7 +237,7 @@ function postmanEnvironment(environment: ExternalExportModel["environments"][num
       key: item.key,
       value: item.value,
       enabled: item.enabled,
-      type: "default",
+      type: item.show === false ? "secret" : "default",
     })),
     _postman_variable_scope: "environment",
   };
@@ -232,6 +273,22 @@ function insomniaAuth(auth: AuthConfig) {
     region: auth.awsRegion ?? "",
     service: auth.awsService ?? "",
   };
+  if (auth.type === "oauth1") return {
+    type: "oauth1",
+    consumerKey: auth.oauth1ConsumerKey ?? "",
+    consumerSecret: auth.oauth1ConsumerSecret ?? "",
+    tokenKey: auth.oauth1Token ?? "",
+    tokenSecret: auth.oauth1TokenSecret ?? "",
+    signatureMethod: auth.oauth1SignatureMethod ?? "HMAC-SHA1",
+  };
+  if (auth.type === "hawk") return {
+    type: "hawk",
+    id: auth.hawkId ?? "",
+    key: auth.hawkKey ?? "",
+    algorithm: auth.hawkAlgorithm ?? "sha256",
+    ext: auth.hawkExt ?? "",
+  };
+  if (auth.type === "jwtBearer") return { type: "bearer", token: auth.jwtToken ?? "" };
   return { type: "none" };
 }
 
@@ -276,6 +333,8 @@ function insomniaDocument(model: ExternalExportModel) {
         parameters: request.queryParams.map(({ key, value, enabled: isEnabled }) => ({ name: key, value, disabled: !isEnabled })),
         authentication: insomniaAuth(request.auth),
         body: { mimeType: "text/plain", text: request.body },
+        preRequestScript: exportScript(request.preRequestScript, "insomnia"),
+        afterResponseScript: afterResponseScript(request, "insomnia"),
         metaSortKey: resources.length,
       });
     }
@@ -300,6 +359,11 @@ function openCollection(model: ExternalExportModel) {
     const auth = request.auth.type === "none"
       ? { type: "none" }
       : { type: request.auth.type, ...authParameters(request.auth) };
+    const scripts = [
+      { type: "before-request", code: exportScript(request.preRequestScript, "bruno") },
+      { type: "after-response", code: exportScript(request.postRequestScript, "bruno") },
+      { type: "tests", code: exportScript(request.testScript, "bruno") },
+    ].filter((script) => script.code);
     return {
       info: { type: "http", name: request.name },
       http: {
@@ -311,6 +375,7 @@ function openCollection(model: ExternalExportModel) {
         auth,
         body: { type: "text", data: request.body },
       },
+      ...(scripts.length ? { runtime: { scripts } } : {}),
     };
   };
   const items = (node: typeof tree): unknown[] => [
@@ -327,7 +392,10 @@ function openCollection(model: ExternalExportModel) {
     config: {
       environments: model.environments.map((environment) => ({
         name: environment.name,
-        variables: environment.variables.map((item) => ({ name: item.key, value: { data: item.value }, disabled: !item.enabled })),
+        // OpenCollection secret variables carry no value, like Bruno's own `vars:secret`.
+        variables: environment.variables.map((item) => item.show === false
+          ? { name: item.key, secret: true, disabled: !item.enabled }
+          : { name: item.key, value: { data: item.value }, disabled: !item.enabled }),
       })),
     },
   };
@@ -351,6 +419,8 @@ function hoppscotchRequest(request: ExternalExportRequest) {
     headers: request.headers.map(({ key, value, enabled: isEnabled }) => ({ key, value, enabled: isEnabled })),
     auth,
     body: { body: request.body },
+    preRequestScript: exportScript(request.preRequestScript, "hoppscotch"),
+    testScript: afterResponseScript(request, "hoppscotch"),
   };
 }
 
@@ -461,7 +531,9 @@ function apiDashEnvironment(environment: ExternalExportModel["environments"][num
   return {
     id: `env-${slug(environment.name)}`,
     name: environment.name,
-    values: environment.variables.map(({ key, value, enabled: isEnabled }) => ({ key, value, enabled: isEnabled, type: "variable" })),
+    values: environment.variables.map(({ key, value, enabled: isEnabled, show }) => ({
+      key, value, enabled: isEnabled, type: show === false ? "secret" : "variable",
+    })),
   };
 }
 
@@ -830,7 +902,7 @@ export function serializeEnvironmentFormat(format: ExportFormat, environment: Ex
       return {
         name: `${name}.environment.json`,
         content: json({ name: environment.name, variables: environment.variables.map((item) => ({
-          name: item.key, value: item.value, enabled: item.enabled, secret: false,
+          name: item.key, value: item.value, enabled: item.enabled, secret: item.show === false,
         })) }),
       };
     case "paw":
@@ -860,8 +932,8 @@ export function serializeEnvironmentFormat(format: ExportFormat, environment: Ex
     case "hoppscotch":
       return {
         name: `${name}.hoppscotch.json`,
-        content: json({ name: environment.name, variables: environment.variables.map(({ key, value }) => ({
-          key, value, initialValue: value, currentValue: value,
+        content: json({ name: environment.name, variables: environment.variables.map(({ key, value, show }) => ({
+          key, value, initialValue: value, currentValue: value, secret: show === false,
         })) }),
       };
     case "httpie":
@@ -870,7 +942,9 @@ export function serializeEnvironmentFormat(format: ExportFormat, environment: Ex
         content: json({ meta: { format: "httpie", contentType: "collection" }, entry: {
           name: environment.name,
           requests: [],
-          environments: [{ name: environment.name, variables: values }],
+          environments: [{ name: environment.name, variables: environment.variables.map(({ key, value, enabled: isEnabled, show }) => ({
+            key, value, enabled: isEnabled, isSecret: show === false,
+          })) }],
         } }),
       };
     case "thunder-client":

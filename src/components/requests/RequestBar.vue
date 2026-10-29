@@ -76,8 +76,8 @@ onBeforeUnmount(() => clearTimeout(sendAnimationTimeout));
       @click="loading ? emit('cancel') : emit('send')"
     >
       <span class="send-btn__content">
-        <span v-if="!loading">{{ t("request.send") }}</span>
-        <span v-else-if="sendAnimationComplete">{{ t("common.cancel") }}</span>
+        <span v-if="!loading" class="send-btn__label">{{ t("request.send") }}</span>
+        <span v-else-if="sendAnimationComplete" class="send-btn__label">{{ t("common.cancel") }}</span>
         <PhPaperPlaneTilt
           v-if="!loading || !sendAnimationComplete"
           :size="16"

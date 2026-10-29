@@ -1,4 +1,6 @@
 import { asNumber, asRecord, asString, authFrom, authReader, BundleBuilder, fileBaseName, isRecord, rawParams, records, directoryOf } from "../shared";
+import { joinScripts } from "../scripts";
+import type { AuthConfig } from "../../../../types/requests/http";
 import type { ExternalFile, ImportedBundle, RawParam, RawRequest } from "../types";
 import { bodyText, sortBy, type FormatParser } from "./common";
 
@@ -30,13 +32,42 @@ export function bruDictionary(block = ""): RawParam[] {
   });
 }
 
-function bruRequest(blocks: Map<string, string>, fallbackName: string): (RawRequest & { seq: number }) | undefined {
+/** Auth and scripts that `collection.bru` and `folder.bru` pass down to their requests. */
+interface BruInherited {
+  auth?: AuthConfig;
+  preRequest?: string;
+  postResponse?: string;
+  test?: string;
+}
+
+function bruAuth(blocks: Map<string, string>, mode: string, inherited: BruInherited) {
+  if (mode.toLowerCase() === "inherit") return inherited.auth;
+  const authBlock = Object.fromEntries(bruDictionary(blocks.get(`auth:${mode}`)).map((entry) => [entry.key, entry.value]));
+  return authFrom(mode, authReader(authBlock));
+}
+
+/** Combines the scripts and auth of a `collection.bru`/`folder.bru` with the inherited ones. */
+function bruInherit(content: string, parent: BruInherited): BruInherited {
+  const blocks = bruBlocks(content);
+  const mode = Object.fromEntries(bruDictionary(blocks.get("auth")).map((entry) => [entry.key, entry.value])).mode;
+  return {
+    auth: mode ? bruAuth(blocks, mode, parent) : parent.auth,
+    preRequest: joinScripts(parent.preRequest, blocks.get("script:pre-request")),
+    postResponse: joinScripts(parent.postResponse, blocks.get("script:post-response")),
+    test: joinScripts(parent.test, blocks.get("tests")),
+  };
+}
+
+function bruRequest(
+  blocks: Map<string, string>,
+  fallbackName: string,
+  inherited: BruInherited = {},
+): (RawRequest & { seq: number }) | undefined {
   const method = HTTP_BLOCKS.find((name) => blocks.has(name));
   if (!method) return undefined;
   const meta = Object.fromEntries(bruDictionary(blocks.get("meta")).map((entry) => [entry.key, entry.value]));
   const http = Object.fromEntries(bruDictionary(blocks.get(method)).map((entry) => [entry.key, entry.value]));
   const authMode = http.auth || "none";
-  const authBlock = Object.fromEntries(bruDictionary(blocks.get(`auth:${authMode}`)).map((entry) => [entry.key, entry.value]));
   const bodyMode = (http.body || "none").toLowerCase();
   const bodyKey = [...blocks.keys()].find((key) => key.toLowerCase() === `body:${bodyMode}`);
   let body = bodyKey ? blocks.get(bodyKey) ?? "" : "";
@@ -51,8 +82,15 @@ function bruRequest(blocks: Map<string, string>, fallbackName: string): (RawRequ
     url: http.url ?? "",
     queryParams: bruDictionary(blocks.get("params:query") ?? blocks.get("query")),
     headers: bruDictionary(blocks.get("headers")),
-    auth: authFrom(authMode, authReader(authBlock)),
+    auth: bruAuth(blocks, authMode, inherited),
     body,
+    scripts: {
+      dialect: "bruno",
+      preRequest: joinScripts(inherited.preRequest, blocks.get("script:pre-request")),
+      postResponse: joinScripts(inherited.postResponse, blocks.get("script:post-response")),
+      test: joinScripts(inherited.test, blocks.get("tests")),
+    },
+    description: blocks.get("docs"),
   };
 }
 
@@ -63,7 +101,7 @@ export function isBruRequest(content: string) {
 function bruEnvironment(content: string): RawParam[] {
   const blocks = bruBlocks(content);
   const secrets = (blocks.get("vars:secret") ?? "").split(/[\n,]/).map((name) => name.trim()).filter(Boolean)
-    .map((name) => ({ key: name.replace(/^~/, ""), value: "", enabled: !name.startsWith("~") }));
+    .map((name) => ({ key: name.replace(/^~/, ""), value: "", enabled: !name.startsWith("~"), secret: true }));
   return [...bruDictionary(blocks.get("vars")), ...secrets];
 }
 
@@ -90,17 +128,26 @@ export function parseBrunoFiles(files: ExternalFile[]): ImportedBundle {
     return rootDir.every((part, index) => dir[index] === part) ? dir.slice(rootDir.length) : [];
   };
 
-  const folderMeta = new Map<string, { name: string; seq: number }>();
+  const folderMeta = new Map<string, { name: string; seq: number; content: string }>();
   for (const file of bruFiles.filter((item) => item.name.toLowerCase() === "folder.bru")) {
-    const meta = Object.fromEntries(bruDictionary(bruBlocks(file.content).get("meta")).map((entry) => [entry.key, entry.value]));
-    folderMeta.set(relativeDir(file).join("/"), { name: meta.name, seq: asNumber(meta.seq, Number.MAX_SAFE_INTEGER) });
+    const blocks = bruBlocks(file.content);
+    const meta = Object.fromEntries(bruDictionary(blocks.get("meta")).map((entry) => [entry.key, entry.value]));
+    folderMeta.set(relativeDir(file).join("/"), { name: meta.name, seq: asNumber(meta.seq, Number.MAX_SAFE_INTEGER), content: file.content });
+    if (blocks.get("docs")?.trim()) builder.addWarning({ code: "description-dropped", subject: meta.name || relativeDir(file).join("/") });
   }
+  const collectionFile = bruFiles.find((file) => file.name.toLowerCase() === "collection.bru");
+  const rootInherited = collectionFile ? bruInherit(collectionFile.content, {}) : {};
+  const inheritedFor = (dir: string[]): BruInherited => dir.reduce<BruInherited>((parent, _, index) => {
+    const folder = folderMeta.get(dir.slice(0, index + 1).join("/"));
+    return folder ? bruInherit(folder.content, parent) : parent;
+  }, rootInherited);
 
   const requests = bruFiles.flatMap((file) => {
     const lower = file.name.toLowerCase();
     if (lower === "folder.bru" || lower === "collection.bru" || !isBruRequest(file.content)) return [];
-    const request = bruRequest(bruBlocks(file.content), fileBaseName(file.name));
-    return request ? [{ request, dir: relativeDir(file) }] : [];
+    const dir = relativeDir(file);
+    const request = bruRequest(bruBlocks(file.content), fileBaseName(file.name), inheritedFor(dir));
+    return request ? [{ request, dir }] : [];
   });
 
   const folderIds = new Map<string, string>();
@@ -131,10 +178,25 @@ export function parseBrunoFiles(files: ExternalFile[]): ImportedBundle {
   return builder.bundle;
 }
 
-function brunoJsonRequest(item: Record<string, unknown>): RawRequest {
+/** Bruno JSON keeps collection/folder settings under `root.request` (`auth`, `script.req/res`, `tests`). */
+function brunoJsonInherit(owner: Record<string, unknown>, parent: BruInherited): BruInherited {
+  const request = asRecord(asRecord(owner.root).request);
+  const auth = asRecord(request.auth);
+  const mode = asString(auth.mode);
+  const script = asRecord(request.script);
+  return {
+    auth: !mode || mode === "inherit" ? parent.auth : authFrom(mode, authReader(auth[mode], auth)),
+    preRequest: joinScripts(parent.preRequest, asString(script.req)),
+    postResponse: joinScripts(parent.postResponse, asString(script.res)),
+    test: joinScripts(parent.test, asString(request.tests)),
+  };
+}
+
+function brunoJsonRequest(item: Record<string, unknown>, inherited: BruInherited = {}): RawRequest {
   const request = asRecord(item.request);
   const auth = asRecord(request.auth);
   const mode = asString(auth.mode);
+  const script = asRecord(request.script);
   const body = asRecord(request.body);
   const bodyMode = asString(body.mode);
   const params = records(request.params);
@@ -144,17 +206,25 @@ function brunoJsonRequest(item: Record<string, unknown>): RawRequest {
     url: asString(request.url),
     queryParams: rawParams(params.filter((param) => asString(param.type, "query") === "query")),
     headers: rawParams(request.headers),
-    auth: authFrom(mode, authReader(auth[mode], auth)),
+    auth: mode === "inherit" ? inherited.auth : authFrom(mode, authReader(auth[mode], auth)),
     body: bodyMode && typeof body[bodyMode] === "string" ? asString(body[bodyMode]) : bodyText(body[bodyMode] ? { [bodyMode]: body[bodyMode] } : body),
+    scripts: {
+      dialect: "bruno",
+      preRequest: joinScripts(inherited.preRequest, asString(script.req)),
+      postResponse: joinScripts(inherited.postResponse, asString(script.res)),
+      test: joinScripts(inherited.test, asString(request.tests)),
+    },
+    description: asString(request.docs),
   };
 }
 
-function addBrunoJsonItems(builder: BundleBuilder, items: unknown, folderId: string | null) {
+function addBrunoJsonItems(builder: BundleBuilder, items: unknown, folderId: string | null, inherited: BruInherited) {
   for (const item of sortBy(records(items), (entry) => asNumber(entry.seq, Number.MAX_SAFE_INTEGER))) {
     if (item.type === "folder" || Array.isArray(item.items)) {
-      addBrunoJsonItems(builder, item.items, builder.addFolder(asString(item.name), folderId));
+      if (asString(asRecord(item.root).docs).trim()) builder.addWarning({ code: "description-dropped", subject: asString(item.name) });
+      addBrunoJsonItems(builder, item.items, builder.addFolder(asString(item.name), folderId), brunoJsonInherit(item, inherited));
     } else if (isRecord(item.request)) {
-      builder.addRequest(brunoJsonRequest(item), folderId);
+      builder.addRequest(brunoJsonRequest(item, inherited), folderId);
     }
   }
 }
@@ -167,7 +237,7 @@ export const brunoJsonParser: FormatParser = {
   parse: ({ data, file }) => {
     const root = asRecord(data);
     const builder = new BundleBuilder("bruno", asString(root.name) || fileBaseName(file.name));
-    addBrunoJsonItems(builder, root.items, null);
+    addBrunoJsonItems(builder, root.items, null, brunoJsonInherit(root, {}));
     for (const environment of records(root.environments)) {
       builder.addEnvironment(asString(environment.name), rawParams(environment.variables));
     }
@@ -194,6 +264,23 @@ export const brunoEnvironmentJsonParser: FormatParser = {
   },
 };
 
+/**
+ * OpenCollection scripts: `runtime.scripts` (or `scripts`) as a list of
+ * `{ type: "before-request" | "after-response" | "tests", code }`.
+ */
+function openCollectionScripts(item: Record<string, unknown>) {
+  const list = records(asRecord(item.runtime).scripts ?? item.scripts);
+  const code = (...types: string[]) => joinScripts(...list
+    .filter((entry) => types.includes(asString(entry.type).toLowerCase()))
+    .map((entry) => asString(entry.code ?? entry.script)));
+  return {
+    dialect: "bruno" as const,
+    preRequest: code("before-request", "pre-request"),
+    postResponse: code("after-response", "post-response"),
+    test: code("tests", "test"),
+  };
+}
+
 function openCollectionRequest(item: Record<string, unknown>): RawRequest {
   const http = asRecord(item.http);
   const info = asRecord(item.info);
@@ -214,6 +301,8 @@ function openCollectionRequest(item: Record<string, unknown>): RawRequest {
       : records(body.data).filter((entry) => entry.disabled !== true)
         .map((entry) => `${asString(entry.name)}=${asString(entry.value)}`)
         .join(asString(body.type) === "form-urlencoded" ? "&" : "\n"),
+    scripts: openCollectionScripts(item),
+    description: asString(isRecord(item.docs) ? item.docs.content : item.docs),
   };
 }
 
@@ -252,6 +341,7 @@ export const openCollectionParser: FormatParser = {
           key: asString(variable.name),
           value: isRecord(variable.value) ? asString(variable.value.data) : asString(variable.value),
           enabled: variable.disabled !== true,
+          secret: variable.secret === true,
         })),
       );
     }

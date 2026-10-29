@@ -9,7 +9,9 @@ import {
   rawParams,
   records,
 } from "../shared";
-import type { ExternalSourceId, ImportedBundle, RawParam, RawRequest } from "../types";
+import { joinScripts } from "../scripts";
+import type { AuthConfig } from "../../../../types/requests/http";
+import type { ExternalSourceId, ImportedBundle, RawParam, RawRequest, ScriptDialect } from "../types";
 import { bodyText, type FormatParser, type ParsedInput } from "./common";
 
 function postmanUrl(value: unknown): { url: string; query?: RawParam[] } {
@@ -33,9 +35,50 @@ export function postmanAuth(value: unknown) {
   return authFrom(type, authReader(auth[type], auth));
 }
 
+/** Scripts and auth inherited from the collection and parent folders. */
+interface PostmanInherited {
+  auth?: AuthConfig;
+  preRequest?: string;
+  test?: string;
+}
+
+/** `event: [{ listen: "prerequest" | "test", script: { exec } }]` of collections, folders and items. */
+export function postmanEvents(value: unknown) {
+  const script = (listen: string) => joinScripts(...records(value)
+    .filter((event) => asString(event.listen).toLowerCase() === listen && event.disabled !== true)
+    .map((event) => {
+      const exec = asRecord(event.script).exec;
+      return Array.isArray(exec) ? exec.map((line) => asString(line)).join("\n") : asString(exec);
+    }));
+  return { preRequest: script("prerequest"), test: script("test") };
+}
+
+function postmanDescription(value: unknown) {
+  return isRecord(value) ? asString(value.content) : asString(value);
+}
+
+function isInheritedAuth(value: unknown) {
+  return !isRecord(value) || asString(value.type).toLowerCase() === "inherit";
+}
+
+function inherit(parent: PostmanInherited, item: Record<string, unknown>): PostmanInherited {
+  const events = postmanEvents(item.event);
+  return {
+    auth: isInheritedAuth(item.auth) ? parent.auth : postmanAuth(item.auth),
+    preRequest: joinScripts(parent.preRequest, events.preRequest),
+    test: joinScripts(parent.test, events.test),
+  };
+}
+
 /** Request object of Postman collections v2.0/v2.1 (also produced by Apidog, Yaak, Paw and API Dash exports). */
-export function postmanRequest(request: unknown, name: string): RawRequest {
-  if (typeof request === "string") return { name, method: "GET", url: request };
+export function postmanRequest(
+  request: unknown,
+  name: string,
+  inherited: PostmanInherited = {},
+  dialect: ScriptDialect = "postman",
+): RawRequest {
+  const scripts = { dialect, preRequest: inherited.preRequest, test: inherited.test };
+  if (typeof request === "string") return { name, method: "GET", url: request, auth: inherited.auth, scripts };
   const value = asRecord(request);
   const { url, query } = postmanUrl(value.url);
   return {
@@ -44,17 +87,23 @@ export function postmanRequest(request: unknown, name: string): RawRequest {
     url,
     queryParams: query,
     headers: rawParams(value.header ?? value.headers),
-    auth: postmanAuth(value.auth),
+    auth: isInheritedAuth(value.auth) ? inherited.auth : postmanAuth(value.auth),
     body: bodyText(value.body),
+    scripts,
+    description: postmanDescription(value.description),
   };
 }
 
-function addItems(builder: BundleBuilder, items: unknown, folderId: string | null) {
+function addItems(builder: BundleBuilder, items: unknown, folderId: string | null, parent: PostmanInherited) {
   for (const item of records(items)) {
+    const inherited = inherit(parent, item);
     if (Array.isArray(item.item)) {
-      addItems(builder, item.item, builder.addFolder(asString(item.name), folderId));
+      const name = asString(item.name);
+      if (postmanDescription(item.description).trim()) builder.addWarning({ code: "description-dropped", subject: name });
+      addItems(builder, item.item, builder.addFolder(name, folderId), inherited);
     } else if (item.request !== undefined) {
-      builder.addRequest(postmanRequest(item.request, asString(item.name)), folderId);
+      const request = postmanRequest(item.request, asString(item.name), inherited);
+      builder.addRequest({ ...request, description: request.description || postmanDescription(item.description) }, folderId);
     }
   }
 }
@@ -82,6 +131,8 @@ function addV1Collection(builder: BundleBuilder, collection: Record<string, unkn
       headers,
       auth: postmanAuth(request.auth),
       body,
+      scripts: { dialect: "postman", preRequest: asString(request.preRequestScript), test: asString(request.tests) },
+      description: asString(request.description),
     }, folderId);
   };
   const folders = new Map(records(collection.folders).map((folder) => [asString(folder.id), folder]));
@@ -120,7 +171,13 @@ export function parsePostmanCollection(
   const info = asRecord(collection.info);
   const name = asString(info.name ?? collection.name) || fallbackName;
   const builder = new BundleBuilder(source, name);
-  if (Array.isArray(collection.item)) addItems(builder, collection.item, null);
+  if (Array.isArray(collection.item)) {
+    const events = postmanEvents(collection.event);
+    addItems(builder, collection.item, null, {
+      auth: isInheritedAuth(collection.auth) ? undefined : postmanAuth(collection.auth),
+      ...events,
+    });
+  }
   else addV1Collection(builder, collection);
   const variables = rawParams(collection.variable ?? collection.variables);
   if (variables.length) builder.addEnvironment(`${name} (variáveis da coleção)`, variables);

@@ -1,4 +1,5 @@
 import type { Tab } from "../../../types/app/tab";
+import { useExternalImportReport } from "../useExternalImportReport";
 import { useI18n } from "../../../i18n";
 import { showAppAlert } from "../../app/useAppAlerts";
 import { open, readTextFile } from "../../../utils/files/fileSystem";
@@ -27,6 +28,7 @@ function getErrorMessage(error: unknown) {
 
 export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: string[]) => void }) {
   const { t } = useI18n();
+  const { reportImportWarnings } = useExternalImportReport();
   async function openRequestFile(
     addNewTab: (data: Partial<Tab>) => Tab | void,
     multiple = false,
@@ -168,13 +170,15 @@ export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: 
     try {
       const files = await pickExternalFiles(multiple);
       if (!files.length) return;
-      const requests = parseExternalFiles(files).flatMap((bundle) => bundle.requests);
+      const bundles = parseExternalFiles(files);
+      const requests = bundles.flatMap((bundle) => bundle.requests);
       if (!requests.length) {
         throw new Error("Nenhuma requisição HTTP compatível foi encontrada nos arquivos selecionados.");
       }
       for (const { id: _id, folderId: _folderId, order: _order, ...request } of requests) {
         addNewTab(request);
       }
+      reportImportWarnings(bundles, "request");
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       showAppAlert(t("files.alert.importRequest", { error: message }));

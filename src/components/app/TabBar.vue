@@ -16,8 +16,7 @@ const editingTabId = ref<string | null>(null);
 const activeTab = computed(
   () => props.tabs.find(tab => tab.id === props.activeTabId) || props.tabs[0],
 );
-const { draggableTabs, isDragging, handleDragStart, handleDragEnd } =
-  useTabDragging(props, emit);
+const { draggableTabs, isDragging, handleDragStart, handleDragEnd } = useTabDragging(props, emit);
 const {
   scrollContainer,
   canScrollLeft,
@@ -32,7 +31,7 @@ const context = useTabContextMenu(props, emit, id => {
 
 function renameActiveTab() {
   const tab = activeTab.value;
-  if (tab && !tab.isSettings && !tab.documentation) editingTabId.value = tab.id;
+  if (props.focused !== false && tab && !tab.isSettings && !tab.documentation) editingTabId.value = tab.id;
 }
 
 onMounted(() => {
@@ -64,23 +63,11 @@ onUnmounted(() => {
           @scroll="updateScrollButtons"
           @wheel.prevent="handleWheel"
         >
-          <Draggable
-            v-model="draggableTabs"
-            class="tabs-list"
-            item-key="id"
-            :animation="0"
-            direction="horizontal"
-            :invert-swap="true"
-            :inverted-swap-threshold="0.8"
-            ghost-class="tab-item--ghost"
-            chosen-class="tab-item--chosen"
-            drag-class="tab-item--dragging"
-            :fallback-on-body="true"
-            :force-fallback="true"
-            :fallback-tolerance="3"
-            @start="handleDragStart"
-            @end="handleDragEnd"
-          >
+          <Draggable v-model="draggableTabs" class="tabs-list" item-key="id" :animation="0"
+            direction="horizontal" :invert-swap="true" :inverted-swap-threshold="0.8"
+            ghost-class="tab-item--ghost" chosen-class="tab-item--chosen" drag-class="tab-item--dragging"
+            :fallback-on-body="true" :force-fallback="true" :fallback-tolerance="3"
+            @start="handleDragStart" @end="handleDragEnd">
             <TabItem
               v-for="tab in draggableTabs"
               :key="tab.id"
@@ -122,6 +109,7 @@ onUnmounted(() => {
         :tab-count="tabs.length"
         :get-tab-label="getTabLabel"
       />
+      <slot name="actions" />
     </div>
 
     <TabProgress :active-tab="activeTab" />

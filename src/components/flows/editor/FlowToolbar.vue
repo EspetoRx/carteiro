@@ -34,7 +34,7 @@ const emit = defineEmits<{
         {{ t("flow.runner.run") }}
       </button>
       <button
-        v-if="isRunning"
+        v-if="isRunning && currentRun?.flowId === flow.id && ['running', 'paused'].includes(currentRun.status)"
         class="flow-secondary-button"
         @click="$emit('pause-resume')"
       >
@@ -47,7 +47,7 @@ const emit = defineEmits<{
         }}
       </button>
       <button
-        v-if="isRunning"
+        v-if="isRunning && currentRun?.flowId === flow.id && ['running', 'paused'].includes(currentRun.status)"
         class="flow-secondary-button"
         @click="$emit('stop')"
       >
@@ -76,6 +76,7 @@ const emit = defineEmits<{
     <button
       v-if="currentRun && currentRun.results && currentRun.results.length > 0"
       class="flow-icon-button danger"
+      :disabled="isRunning"
       :aria-label="t('flow.runner.clearResults')"
       :title="t('flow.runner.clearResults')"
       @click="$emit('clear-results')"

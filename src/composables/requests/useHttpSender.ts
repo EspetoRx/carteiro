@@ -338,6 +338,15 @@ export function useHttpSender() {
       activeTab.testResult = activeTab.testScript.trim()
         ? runTests(activeTab.testScript, res, ct)
         : null;
+      activeTab.previousExecution = activeTab.execution;
+      activeTab.execution = {
+        id: crypto.randomUUID(),
+        label: activeTab.name || activeTab.url,
+        timestamp: Date.now(),
+        response: JSON.parse(JSON.stringify(res)),
+        testResult: activeTab.testResult ? JSON.parse(JSON.stringify(activeTab.testResult)) : null,
+        postRequestResult: activeTab.postRequestResult ? JSON.parse(JSON.stringify(activeTab.postRequestResult)) : null,
+      };
 
       addHistoryItem({
         id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,

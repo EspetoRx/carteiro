@@ -93,6 +93,9 @@ function normalizeRequest(value: unknown, index: number, folderId: string | null
     headers: normalizeParams(value.headerParams ?? value.headers),
     auth: normalizeAuth(value.auth),
     body: typeof body === "string" ? body : "",
+    preRequestScript: string(value.preRequestScript),
+    testScript: string(value.testScript),
+    postRequestScript: string(value.postRequestScript),
   };
 }
 

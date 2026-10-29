@@ -82,13 +82,16 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 
 Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme as necessidades do produto.
 
-1. **Aumentar fidelidade da interoperabilidade**
-   - Expandir a preservação de scripts, autenticação, variáveis secretas e metadados nos formatos externos já suportados.
-   - Documentar e testar explicitamente os dados que não podem ser convertidos, incluindo as diferenças de importação de coleções na Web.
+1. **Aumentar fidelidade da interoperabilidade (concluída)**
+   - [x] Scripts de Postman, Insomnia, Bruno e Hoppscotch são traduzidos para a API `ct.*` na importação (com herança de coleção/pastas) e de volta na exportação para Postman, Apidog, Insomnia, Hoppscotch e Bruno; chamadas sem equivalente ficam comentadas.
+   - [x] Autenticação OAuth 1.0, Hawk, EdgeGrid e JWT pronto, herança `inherit` e variáveis secretas (mascaradas no Carteiro) preservadas nos formatos que as suportam.
+   - [x] Aviso pós-importação lista scripts parciais/comentados, autenticação não suportada, segredos sem valor e descrições descartadas; a matriz de conversão e as diferenças da Web estão em `docs/examples/third-party-imports/SOURCES.md`, com as suítes `external-import-fidelity` e `external-export-fidelity`.
 
-2. **Melhorar análise e comparação de execuções**
-   - Permitir comparar respostas de duas execuções, com destaque de diferenças em status, headers e body.
-   - Adicionar filtros para resultados de flows e facilitar a exportação e revisão dos testes executados.
+2. **Melhorar análise e comparação de execuções (concluída)**
+   - [x] Grupos de editores com divisões horizontais/verticais aninhadas por arraste, prévia de destino, redimensionamento, retorno de abas, fechamento por grupo e restauração local de layout/rascunhos.
+   - [x] Comparação das duas últimas respostas HTTP concluídas por aba aberta e dos resultados atual/anterior de flows, com diferenças em status, headers e body; diff textual inline/lado a lado e comparação binária explícita.
+   - [x] Filtros combináveis de texto, resultado e classe HTTP nos flows, revisão detalhada de asserções/erros/logs e exportação dos resultados filtrados em JSON/CSV com índices originais e proteção contra fórmulas de planilha.
+   - [x] Guia em [grupos de editores e análise de execuções](docs/markdown/project/execution-analysis.md), documentação incorporada e suítes privadas/visuais com servidor local, além do cenário regressivo `pnpm test:regression:execution-analysis --target=both`.
 
 3. **Estender a proteção de credenciais**
    - Avaliar o uso do armazenamento seguro do sistema para outros segredos além das senhas de proxy, sem gravá-los em preferências ou exports sem aviso.
@@ -113,6 +116,7 @@ Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme a
 
 ## Pendências de validação das melhorias recentes
 
+- A análise de execuções passou 14 testes privados unitários/visuais e o cenário regressivo nos alvos Web e desktop macOS, incluindo arraste real e exportação JSON/CSV por diálogos nativos. Também passaram as regressões existentes de Flow Editor, TabBar e documentação; build e tipos passaram, com lint sem erros (avisos preexistentes). Os adaptadores Windows/Linux ainda precisam ser executados nesses sistemas.
 - As assinaturas de OAuth 1.0, Hawk, AWS Signature v4 e EdgeGrid passaram testes locais comparados com cálculos independentes. Ainda falta validar chamadas contra sandboxes/provedores reais com credenciais de teste; esses testes não foram executados por não haver credenciais disponíveis.
 - NTLM continua deliberadamente sem implementação: se for necessário suportá-lo, falta implementar a negociação no transporte desktop e definir uma estratégia para Web, cujas APIs não expõem o desafio NTLM genérico.
 - Multipart mantém cobertura de serialização, bytes binários, validação e compilação dos transportes. A regressão `request-formats` executa os testes Web e, no desktop, abre o seletor nativo de arquivo por plataforma, envia o arquivo a um servidor HTTP local e compara os bytes recebidos. A execução integrada passou em macOS; os adaptadores existentes para Linux e Windows foram adicionados, mas ainda precisam ser executados nesses sistemas. Ainda falta a integração com servidor local no runtime Web; os arquivos continuam incorporados em Base64 ao estado salvo, sem limite de tamanho específico, e a conversão para formatos externos precisa ser verificada quanto à preservação dos arquivos.

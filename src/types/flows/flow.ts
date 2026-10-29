@@ -20,6 +20,7 @@ export interface Flow {
   createdAt: number;
   updatedAt: number;
   lastRun?: FlowRun;
+  previousRun?: FlowRun;
 }
 
 export interface FlowStepResult {

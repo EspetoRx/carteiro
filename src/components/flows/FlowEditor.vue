@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import type { Flow, FlowStep, FlowRun } from "../../types/flows/flow";
 import type { Workspace } from "../../types/workspaces/workspace";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 import { PhColumns, PhPlus } from "@phosphor-icons/vue";
-import { useFlowRunner } from "../../composables/flows/useFlowRunner";
 import { useFlowSteps, type FlowRequest } from "../../composables/flows/editor/useFlowSteps";
 import { useFlowFiles } from "../../composables/flows/editor/useFlowFiles";
 import { useI18n } from "../../i18n";
@@ -73,8 +72,6 @@ const {
   handleRequestChange, updateStepControls, normalizeStepControls, addStep, removeStep, duplicateStep,
 } = useFlowSteps(props, steps => emit("update:steps", steps));
 const { handleSaveResultsCustom, handleExportFlowCustom } = useFlowFiles(props);
-const { setRun } = useFlowRunner();
-watch(() => props.flow, flow => setRun(flow.lastRun || null), { immediate: true, deep: true });
 
 function updateCompactViewport() {
   isCompactViewport.value = window.innerWidth <= 640;

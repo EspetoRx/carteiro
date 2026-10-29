@@ -47,6 +47,8 @@ export function useFlowRunner() {
   }
 
   async function runFlow(flow: Flow, workspace: Workspace) {
+    if (isRunning.value) return;
+    if (flow.lastRun?.results.length) flow.previousRun = JSON.parse(JSON.stringify(flow.lastRun));
     activeRun.value = {
       flowId: flow.id,
       runId: `flow-run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,

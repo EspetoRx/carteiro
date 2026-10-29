@@ -9,7 +9,7 @@ import type { useGitWorkspaceIntegration } from "../../composables/git/useGitWor
 import type { useWorkspaceActions } from "../../composables/workspaces/useWorkspaceActions";
 import type { useWorkspaceFileHandler } from "../../composables/workspaces/useWorkspaceFileHandler";
 import type { useWorkspaceNavigation } from "../../composables/workspaces/useWorkspaceNavigation";
-import { AppHeader, LeftSidebar, TabBar } from "../../utils/app/lazyAppComponents";
+import { AppHeader, LeftSidebar } from "../../utils/app/lazyAppComponents";
 import { externalRequestFromTab } from "../../utils/files/externalExportPayload";
 
 const props = defineProps<{
@@ -44,14 +44,6 @@ const {
   activeTabId,
   activeTab,
   closeTab,
-  getTabLabel,
-  renameTab,
-  duplicateTab,
-  closeTabsExcept,
-  closeTabsToLeft,
-  closeTabsToRight,
-  moveTab,
-  reorderTabs,
   workspaces,
   activeWorkspaceId,
   environments,
@@ -69,7 +61,6 @@ const {
   clearHistory,
   removeHistoryItem,
   history,
-  saveRequestToFile,
   saveMultipleRequestsToFile,
   openRequestFile,
   openExternalRequestFile,
@@ -303,30 +294,6 @@ function exportExternalFlow(id: string) {
       :class="{ 'has-tabs': tabs.length > 0, 'dev-tools-open': isTerminalOpen }"
     >
       <div class="content-container" :class="{ 'has-tabs': tabs.length > 0 }">
-        <TabBar
-          v-if="tabs.length > 0"
-          :tabs="tabs"
-          :active-tab-id="activeTabId"
-          :get-tab-label="getTabLabel"
-          @select="activeTabId = $event"
-          @close="closeTab"
-          @close-other-tabs="closeTabsExcept"
-          @close-tabs-left="closeTabsToLeft"
-          @close-tabs-right="closeTabsToRight"
-          @close-all-tabs="closeAllTabs"
-          @move-tab="moveTab"
-          @reorder-tabs="reorderTabs"
-          @save-tab="
-            (id: string) => {
-              const tab = tabs.find((item) => item.id === id);
-              if (tab) saveRequestToFile(tab);
-            }
-          "
-          @save-to-collection="handleSaveTabToCollection"
-          @duplicate-tab="duplicateTab"
-          @add="emit('new-request')"
-          @rename="({ id, name }: { id: string; name: string }) => renameTab(id, name)"
-        />
         <slot />
       </div>
 

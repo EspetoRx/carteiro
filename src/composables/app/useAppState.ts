@@ -27,6 +27,13 @@ export function useAppState() {
     closeTabsToRight,
     moveTab,
     reorderTabs,
+    editorLayout,
+    focusedGroupId,
+    focusGroup,
+    moveToGroup,
+    resizeEditorSplit,
+    selectEditorTab,
+    reorderEditorGroup,
   } = useTabs();
 
   const {
@@ -101,6 +108,13 @@ export function useAppState() {
   }
 
   return {
+    editorLayout,
+    focusedGroupId,
+    focusGroup,
+    moveToGroup,
+    resizeEditorSplit,
+    selectEditorTab,
+    reorderEditorGroup,
     tabs,
     activeTabId,
     activeTab,

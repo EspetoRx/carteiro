@@ -43,7 +43,9 @@ const { exportFlowJson, importFlowFile, saveResultsJson } =
 
 const workspace = computed(() => {
   return (
-    props.workspaces.find((item) => item.id === props.activeWorkspaceId)
+    props.workspaces.find((item) => props.initialFlowId
+      ? item.flows?.some(flow => flow.id === props.initialFlowId)
+      : item.id === props.activeWorkspaceId)
   );
 });
 
@@ -56,7 +58,7 @@ const selectedFlow = computed(() => {
 });
 
 const currentRun = computed(() =>
-  activeRun.value?.flowId === selectedFlow.value?.id ? activeRun.value : null,
+  activeRun.value?.flowId === selectedFlow.value?.id ? activeRun.value : selectedFlow.value?.lastRun || null,
 );
 
 watch(
