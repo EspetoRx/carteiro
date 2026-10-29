@@ -75,41 +75,39 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 - [x] Implementada importação e exportação para vários formatos de clientes de API, com documentação das limitações e perdas de conversão.
 - [x] Integrado o armazenamento de credenciais do sistema operacional para senhas de perfis de proxy no desktop.
 - [x] Extraída parte da coordenação de `App.vue` para composables e handlers por domínio e adicionada documentação da árvore do projeto.
+- [x] Adicionados testes de integração com servidor local controlado para resolução de variáveis, autenticação, cookies, autosave e execução de flows na Web e no desktop (`pnpm test:private:integration`, `pnpm test:regression:integration`), além de testes do transporte HTTP Rust (`pnpm test:rust:http`).
+- [x] Adicionadas verificações de tipos (`pnpm typecheck`) e lint (`pnpm lint`), agregadas em `pnpm check` e disponíveis no workflow manual `quality.yml`.
 
 ## Próximas melhorias propostas
 
 Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme as necessidades do produto.
 
-1. **Ampliar testes e verificações de qualidade**
-   - Cobrir com testes de integração o transporte HTTP, resolução de variáveis, autenticação, cookies, autosave e execução de flows, usando um servidor local controlado.
-   - Incluir verificações automatizadas de lint e tipos no fluxo de contribuição, se ainda não estiverem cobertas pela CI.
-
-2. **Aumentar fidelidade da interoperabilidade**
+1. **Aumentar fidelidade da interoperabilidade**
    - Expandir a preservação de scripts, autenticação, variáveis secretas e metadados nos formatos externos já suportados.
    - Documentar e testar explicitamente os dados que não podem ser convertidos, incluindo as diferenças de importação de coleções na Web.
 
-3. **Melhorar análise e comparação de execuções**
+2. **Melhorar análise e comparação de execuções**
    - Permitir comparar respostas de duas execuções, com destaque de diferenças em status, headers e body.
    - Adicionar filtros para resultados de flows e facilitar a exportação e revisão dos testes executados.
 
-4. **Estender a proteção de credenciais**
+3. **Estender a proteção de credenciais**
    - Avaliar o uso do armazenamento seguro do sistema para outros segredos além das senhas de proxy, sem gravá-los em preferências ou exports sem aviso.
    - Oferecer controles para revisar e limpar credenciais presentes em histórico e arquivos exportados.
 
-5. **Manutenção arquitetural e de tipos (concluída)**
+4. **Manutenção arquitetural e de tipos (concluída)**
    - [x] Extrair coordenação de menu, exportação, sincronização de workspace, fluxo ativo, árvore de workspaces e conexão Socket.IO para componentes e composables por domínio; `App.vue` permanece como raiz de composição.
    - [x] Substituir usos explícitos de `any` nos componentes, composables e contratos de requests, scripts e flows por tipos mais precisos.
    - [x] Atualizar a árvore e a documentação dos contratos compartilhados; componentes extensos foram reduzidos, restando `App.vue` como único SFC acima de 400 linhas.
 
-6. **Adicionar importação de contratos OpenAPI**
+5. **Adicionar importação de contratos OpenAPI**
    - Importar especificações OpenAPI para criar requests organizadas por tags e operações.
    - Validar parâmetros e bodies contra o schema e permitir atualizar requests quando a especificação mudar.
 
-7. **Aproximar os fluxos Web e desktop**
+6. **Aproximar os fluxos Web e desktop**
    - Identificar limitações de armazenamento e de APIs do navegador e oferecer alternativas explícitas para importar, exportar e recuperar workspaces.
    - Manter avisos claros sobre recursos exclusivos do desktop, sem sugerir que chamadas Web passam por um backend ou proxy do Carteiro.
 
-8. **Aprimorar acessibilidade e navegação por teclado**
+7. **Aprimorar acessibilidade e navegação por teclado**
    - Revisar nomes acessíveis, foco, atalhos e operação por teclado nos editores, diálogos, abas e painéis redimensionáveis.
    - Acrescentar regressões automatizadas para os principais fluxos de acessibilidade.
 

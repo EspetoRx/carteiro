@@ -43,6 +43,16 @@ cargo build --manifest-path src-tauri/Cargo.toml
 
 Os comandos de empacotamento do aplicativo podem ser executados pelo CLI do Tauri, conforme a configuração e as dependências instaladas para cada plataforma.
 
+## Verificações de qualidade
+
+Antes de abrir um pull request, execute:
+
+```bash
+pnpm check
+```
+
+O comando executa `pnpm typecheck` (vue-tsc), `pnpm lint` (ESLint com regras de Vue e TypeScript), `pnpm build` e `pnpm test:rust:http`, que testa o transporte HTTP desktop contra um servidor local. Avisos de lint marcam padrões existentes e não bloqueiam; erros bloqueiam. O workflow [quality.yml](../../../.github/workflows/quality.yml) executa as mesmas verificações sob demanda, disparado manualmente na aba Actions (não roda junto com a esteira de release). Os testes de integração da interface, com servidor local controlado, ficam no repositório de testes e rodam com `pnpm test:private:integration` e `pnpm test:regression:integration`.
+
 ## Versão do projeto
 
 A única fonte da versão atual é o campo `version` do [package.json](./package.json).

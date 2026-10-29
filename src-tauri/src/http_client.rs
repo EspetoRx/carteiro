@@ -650,3 +650,294 @@ mod tests {
         assert!(settings.certificate_profiles.is_empty());
     }
 }
+
+#[cfg(test)]
+mod transport_tests {
+    use super::{
+        challenge_value, md5_hex, perform_request, DigestAuth, HttpRequest, HttpVersion,
+        RequestSettings, BASE64,
+    };
+    use base64::Engine;
+    use std::collections::HashMap;
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::sync::{Arc, Mutex};
+    use std::thread;
+    use std::time::Duration;
+
+    #[derive(Clone, Debug)]
+    struct Received {
+        method: String,
+        path: String,
+        headers: HashMap<String, String>,
+        body: Vec<u8>,
+    }
+
+    struct Reply {
+        status: &'static str,
+        headers: Vec<(String, String)>,
+        body: Vec<u8>,
+        delay: Duration,
+    }
+
+    impl Reply {
+        fn new(status: &'static str, body: impl Into<Vec<u8>>) -> Self {
+            Self {
+                status,
+                headers: Vec::new(),
+                body: body.into(),
+                delay: Duration::ZERO,
+            }
+        }
+
+        fn header(mut self, name: &str, value: &str) -> Self {
+            self.headers.push((name.to_string(), value.to_string()));
+            self
+        }
+    }
+
+    struct TestServer {
+        url: String,
+        received: Arc<Mutex<Vec<Received>>>,
+    }
+
+    fn read_request(stream: &mut TcpStream) -> Option<Received> {
+        let mut reader = BufReader::new(stream.try_clone().ok()?);
+        let mut line = String::new();
+        reader.read_line(&mut line).ok()?;
+        let mut parts = line.split_whitespace();
+        let method = parts.next()?.to_string();
+        let path = parts.next()?.to_string();
+        let mut headers = HashMap::new();
+        loop {
+            let mut header = String::new();
+            reader.read_line(&mut header).ok()?;
+            let header = header.trim_end();
+            if header.is_empty() {
+                break;
+            }
+            if let Some((name, value)) = header.split_once(':') {
+                headers.insert(name.trim().to_ascii_lowercase(), value.trim().to_string());
+            }
+        }
+        let length = headers
+            .get("content-length")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let mut body = vec![0; length];
+        reader.read_exact(&mut body).ok()?;
+        Some(Received {
+            method,
+            path,
+            headers,
+            body,
+        })
+    }
+
+    fn serve(handler: impl Fn(&Received) -> Reply + Send + Sync + 'static) -> TestServer {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind local test server");
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let received = Arc::new(Mutex::new(Vec::new()));
+        let log = received.clone();
+        let handler = Arc::new(handler);
+        thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { break };
+                let log = log.clone();
+                let handler = handler.clone();
+                thread::spawn(move || {
+                    let Some(request) = read_request(&mut stream) else {
+                        return;
+                    };
+                    log.lock().unwrap().push(request.clone());
+                    let reply = handler(&request);
+                    thread::sleep(reply.delay);
+                    let mut head = format!(
+                        "HTTP/1.1 {}\r\nContent-Length: {}\r\nConnection: close\r\n",
+                        reply.status,
+                        reply.body.len()
+                    );
+                    for (name, value) in &reply.headers {
+                        head.push_str(&format!("{name}: {value}\r\n"));
+                    }
+                    head.push_str("\r\n");
+                    let _ = stream.write_all(head.as_bytes());
+                    let _ = stream.write_all(&reply.body);
+                    let _ = stream.flush();
+                });
+            }
+        });
+        TestServer { url, received }
+    }
+
+    fn request(url: String, method: &str) -> HttpRequest {
+        HttpRequest {
+            url,
+            method: method.to_string(),
+            headers: HashMap::new(),
+            body: None,
+            body_base64: None,
+            auth: None,
+            settings: Some(RequestSettings {
+                http_version: HttpVersion::Http11,
+                ..RequestSettings::default()
+            }),
+        }
+    }
+
+    #[tokio::test]
+    async fn sends_method_headers_and_text_body() {
+        let server = serve(|_| {
+            Reply::new("201 Created", r#"{"ok":true}"#).header("Content-Type", "application/json")
+        });
+        let mut outgoing = request(format!("{}/echo?x=1", server.url), "POST");
+        outgoing
+            .headers
+            .insert("X-Integration".to_string(), "carteiro".to_string());
+        outgoing
+            .headers
+            .insert("Content-Length".to_string(), "999".to_string());
+        outgoing.body = Some(r#"{"name":"test"}"#.to_string());
+
+        let response = perform_request(outgoing).await.expect("request succeeds");
+        let received = server.received.lock().unwrap()[0].clone();
+
+        assert_eq!(response.status, 201);
+        assert_eq!(response.status_text, "Created");
+        assert_eq!(response.body, r#"{"ok":true}"#);
+        assert!(!response.is_binary);
+        assert_eq!(received.method, "POST");
+        assert_eq!(received.path, "/echo?x=1");
+        assert_eq!(received.headers["x-integration"], "carteiro");
+        assert_eq!(received.headers["content-length"], "15");
+        assert_eq!(received.body, br#"{"name":"test"}"#);
+    }
+
+    #[tokio::test]
+    async fn sends_base64_body_bytes_and_returns_binary_responses() {
+        let server = serve(|request| {
+            Reply::new("200 OK", request.body.clone())
+                .header("Content-Type", "application/octet-stream")
+        });
+        let mut outgoing = request(format!("{}/binary", server.url), "PUT");
+        outgoing.body = Some("ignored".to_string());
+        outgoing.body_base64 = Some(BASE64.encode([0_u8, 159, 146, 150, 255]));
+
+        let response = perform_request(outgoing).await.expect("request succeeds");
+
+        assert!(response.is_binary);
+        assert_eq!(response.body, "");
+        assert_eq!(response.body_size, 5);
+        assert_eq!(
+            response.body_base64.as_deref(),
+            Some(BASE64.encode([0_u8, 159, 146, 150, 255]).as_str())
+        );
+        assert_eq!(
+            server.received.lock().unwrap()[0].body,
+            [0, 159, 146, 150, 255]
+        );
+    }
+
+    #[tokio::test]
+    async fn exposes_every_set_cookie_header() {
+        let server = serve(|_| {
+            Reply::new("200 OK", "cookies")
+                .header("Set-Cookie", "session=abc; Path=/; HttpOnly")
+                .header("Set-Cookie", "theme=dark; Max-Age=60")
+        });
+
+        let response = perform_request(request(format!("{}/cookies", server.url), "GET"))
+            .await
+            .expect("request succeeds");
+
+        assert_eq!(
+            response.set_cookies,
+            vec![
+                "session=abc; Path=/; HttpOnly".to_string(),
+                "theme=dark; Max-Age=60".to_string()
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn retries_digest_challenges_with_valid_credentials() {
+        let server = serve(|request| {
+            let Some(authorization) = request.headers.get("authorization") else {
+                return Reply::new("401 Unauthorized", "challenge").header(
+                    "WWW-Authenticate",
+                    r#"Digest realm="carteiro", nonce="abc123", qop="auth""#,
+                );
+            };
+            let value = |key| challenge_value(authorization, key).unwrap_or_default();
+            let ha1 = md5_hex("alice:carteiro:secret");
+            let ha2 = md5_hex(&format!("{}:{}", request.method, value("uri")));
+            let expected = md5_hex(&format!(
+                "{ha1}:abc123:{}:{}:auth:{ha2}",
+                value("nc"),
+                value("cnonce")
+            ));
+            if value("response") == expected && value("uri") == "/digest?scope=all" {
+                Reply::new("200 OK", "digest ok")
+            } else {
+                Reply::new("403 Forbidden", "bad digest")
+            }
+        });
+        let mut outgoing = request(format!("{}/digest?scope=all", server.url), "GET");
+        outgoing.auth = Some(DigestAuth {
+            username: "alice".to_string(),
+            password: "secret".to_string(),
+        });
+
+        let response = perform_request(outgoing).await.expect("request succeeds");
+
+        assert_eq!(response.status, 200);
+        assert_eq!(response.body, "digest ok");
+        assert_eq!(server.received.lock().unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn keeps_401_without_digest_credentials() {
+        let server = serve(|_| {
+            Reply::new("401 Unauthorized", "denied")
+                .header("WWW-Authenticate", r#"Digest realm="r", nonce="n""#)
+        });
+
+        let response = perform_request(request(format!("{}/digest", server.url), "GET"))
+            .await
+            .expect("request succeeds");
+
+        assert_eq!(response.status, 401);
+        assert_eq!(server.received.lock().unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn enforces_request_timeout() {
+        let server = serve(|_| {
+            let mut reply = Reply::new("200 OK", "late");
+            reply.delay = Duration::from_secs(5);
+            reply
+        });
+        let mut outgoing = request(format!("{}/slow", server.url), "GET");
+        outgoing.settings.as_mut().unwrap().request_timeout_ms = 200;
+
+        let started = std::time::Instant::now();
+        perform_request(outgoing)
+            .await
+            .expect_err("request times out");
+
+        assert!(started.elapsed() < Duration::from_secs(3));
+    }
+
+    #[tokio::test]
+    async fn rejects_responses_over_the_size_limit() {
+        let server = serve(|_| Reply::new("200 OK", vec![b'a'; 1024 * 1024 + 1]));
+        let mut outgoing = request(format!("{}/large", server.url), "GET");
+        outgoing.settings.as_mut().unwrap().max_response_size_mb = 1;
+
+        let error = perform_request(outgoing)
+            .await
+            .expect_err("response is too large");
+
+        assert!(error.contains("1 MB"), "{error}");
+    }
+}

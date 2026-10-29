@@ -98,8 +98,7 @@ export function useHttpSender() {
     activeTab.progress = 0;
     activeTab.progressState = "loading";
 
-    let progressTimer: number | undefined;
-    progressTimer = window.setInterval(() => {
+    const progressTimer = window.setInterval(() => {
       activeTab.progress = Math.min(activeTab.progress + 12, 90);
     }, 140);
 

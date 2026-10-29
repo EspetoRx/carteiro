@@ -3,14 +3,14 @@
 import { computed, ref, watch } from "vue";
 import type { Flow } from "../../types/flows/flow.ts";
 import type { Workspace, SavedRequest } from "../../types/workspaces/workspace";
-import type { Tab } from "../../types/app/tab.ts";
-import { useFlowRunner } from "../../composables/flows/useFlowRunner.ts";
+import type { Tab } from "../../types/app/tab";
+import { useFlowRunner } from "../../composables/flows/useFlowRunner";
 import {
   registerFlowFileSession,
   useFlowFileHandler,
-} from "../../composables/flows/useFlowFileHandler.ts";
+} from "../../composables/flows/useFlowFileHandler";
 import FlowList from "./FlowList.vue";
-import { unregisterFileSessionsByOwner } from "../../composables/files/useFileSessions.ts";
+import { unregisterFileSessionsByOwner } from "../../composables/files/useFileSessions";
 import FlowEditor from "./FlowEditor.vue";
 
 type RequestCollectionNode = Partial<SavedRequest> & {
@@ -174,7 +174,7 @@ async function triggerImportFlow() {
     />
 
     <FlowEditor
-      v-if="selectedFlow && !compact"
+      v-if="selectedFlow && workspace && !compact"
       :flow="selectedFlow"
       :workspace="workspace"
       :is-running="isRunning"

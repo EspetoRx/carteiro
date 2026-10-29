@@ -313,7 +313,7 @@ watch(
                 moveRequestToFolder($event.requestId, $event.folderId)
               "
               @reorder-request="handleReorderRequest"
-              @drag-end="handleDragEnd($event as DragEndEvent)"
+              @drag-end="handleDragEnd($event as WorkspaceTreeDragEndEvent)"
               :can-paste-request="Boolean(copiedRequest)"
               @copy-request="copyRequest"
               @paste-request="pasteRequest"

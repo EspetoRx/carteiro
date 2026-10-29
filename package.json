@@ -7,6 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src",
+    "check": "pnpm typecheck && pnpm lint && pnpm build && pnpm test:rust:http",
+    "test:rust:http": "cargo test --manifest-path src-tauri/Cargo.toml http_client",
     "tauri": "node scripts/sync-version.mjs && tauri",
     "sync:version": "node scripts/sync-version.mjs",
     "sync:test-dashboard": "node scripts/sync-version.mjs --dashboard",
@@ -62,6 +66,8 @@
     "pretest:private:external-export": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:external-export -- --test \"scripts-testes-carteiro/external-export-test/**/*.test.mjs\"",
     "test:private:external-export": "node scripts-testes-carteiro/test-report/run.mjs test:private:external-export -- --test \"scripts-testes-carteiro/external-export-test/**/*.test.mjs\"",
     "pretest:private:requests": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:requests -- --test \"scripts-testes-carteiro/requests-test/**/*.test.mjs\"",
+    "pretest:private:integration": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:integration -- --test scripts-testes-carteiro/app-test/platforms/web/request-integration.test.mjs",
+    "test:private:integration": "node scripts-testes-carteiro/test-report/run.mjs test:private:integration -- --test scripts-testes-carteiro/app-test/platforms/web/request-integration.test.mjs",
     "test:private:requests": "node scripts-testes-carteiro/test-report/run.mjs test:private:requests -- --test \"scripts-testes-carteiro/requests-test/**/*.test.mjs\"",
     "pretest:private:requests:windows-dialogs": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:requests:windows-dialogs -- scripts-testes-carteiro/requests-test/windows-file-dialogs.mjs",
     "test:private:requests:windows-dialogs": "node scripts-testes-carteiro/test-report/run.mjs test:private:requests:windows-dialogs -- scripts-testes-carteiro/requests-test/windows-file-dialogs.mjs",
@@ -112,6 +118,8 @@
     "pretest:regression:request-formats": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:regression:request-formats -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=requestFormats",
     "test:regression:request-formats": "node scripts-testes-carteiro/test-report/run.mjs test:regression:request-formats -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=requestFormats",
     "pretest:regression:flows": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:regression:flows -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=flows",
+    "pretest:regression:integration": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:regression:integration -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=requestIntegration",
+    "test:regression:integration": "node scripts-testes-carteiro/test-report/run.mjs test:regression:integration -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=requestIntegration",
     "test:regression:flows": "node scripts-testes-carteiro/test-report/run.mjs test:regression:flows -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=flows",
     "pretest:regression:sidebar": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:regression:sidebar -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=sidebarPanels",
     "test:regression:sidebar": "node scripts-testes-carteiro/test-report/run.mjs test:regression:sidebar -- scripts-testes-carteiro/regression-test/regression.test.mjs --target=both --scenario=sidebarPanels",
@@ -132,10 +140,16 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tauri-apps/cli": "^2",
     "@vitejs/plugin-vue": "^5.2.1",
+    "eslint": "^10.13.0",
+    "eslint-plugin-vue": "^10.12.0",
+    "globals": "^17.13.0",
     "playwright": "^1.56.0",
     "typescript": "^5.9.3",
-    "vite": "^6.0.3"
+    "typescript-eslint": "^8.72.1",
+    "vite": "^6.0.3",
+    "vue-tsc": "^3.3.13"
   }
 }
