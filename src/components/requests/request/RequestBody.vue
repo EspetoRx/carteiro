@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { isTauri } from "@tauri-apps/api/core";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import { PhFileArrowUp, PhPlus, PhTrash } from "@phosphor-icons/vue";
@@ -20,6 +20,26 @@ import { useI18n } from "../../../i18n";
 const props = defineProps<{ panel: RequestPanelState; method: HttpMethod }>();
 const { t } = useI18n();
 const bodyTypes: BodyType[] = ["json", "text", "urlencoded", "multipart"];
+const editorLoaded = ref(false);
+const editorLoadTimedOut = ref(false);
+let editorLoadTimer: ReturnType<typeof setTimeout> | undefined;
+
+function handleEditorMount(
+  ...args: Parameters<RequestPanelState["handleEditorMount"]>
+) {
+  editorLoaded.value = true;
+  editorLoadTimedOut.value = false;
+  clearTimeout(editorLoadTimer);
+  props.panel.handleEditorMount(...args);
+}
+
+onMounted(() => {
+  editorLoadTimer = setTimeout(() => {
+    if (!editorLoaded.value) editorLoadTimedOut.value = true;
+  }, 10_000);
+});
+
+onBeforeUnmount(() => clearTimeout(editorLoadTimer));
 
 const multipartParts = computed(() => {
   if (!isMultipartBody(props.panel.reqBody)) return [];
@@ -303,7 +323,7 @@ async function selectBrowserFile(index: number, event: Event) {
           :language="panel.bodyType === 'json' ? 'json' : 'plaintext'"
           :theme="panel.editorTheme"
           @before-mount="panel.prepareEditorTheme"
-          @mount="panel.handleEditorMount"
+          @mount="handleEditorMount"
           :options="{
             automaticLayout: true,
             minimap: { enabled: false },
@@ -316,6 +336,20 @@ async function selectBrowserFile(index: number, event: Event) {
             formatOnType: true,
           }"
         />
+        <div
+          v-if="editorLoadTimedOut"
+          class="request-body-editor-fallback"
+          role="group"
+          :aria-label="t('request.body.type')"
+        >
+          <p role="status">{{ t("request.body.editorLoadFailed") }}</p>
+          <textarea
+            v-model="panel.reqBody"
+            class="request-body-editor-fallback-input"
+            aria-label="Request body editor"
+            spellcheck="false"
+          />
+        </div>
       </div>
     </div>
     <p v-if="jsonError" class="body-validation-error" role="alert">

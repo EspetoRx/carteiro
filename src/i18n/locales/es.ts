@@ -233,6 +233,8 @@ const es: Record<MessageKey, string> = {
   "file.newRequest": "Nueva solicitud",
   "file.pasteRequest": "Pegar solicitud desde código...",
   "request.body.type": "Tipo de cuerpo de la solicitud",
+  "request.body.editorLoadFailed":
+    "No se pudo cargar el editor de código. Aún puedes editar aquí el cuerpo de la solicitud.",
   "request.body.multipart.description":
     "Los campos y archivos seleccionados se guardan con esta solicitud. Los archivos grandes aumentan su tamaño guardado.",
   "request.body.multipart.send": "Enviar {item}",

@@ -234,6 +234,8 @@ const ptBR: Record<MessageKey, string> = {
   "file.newRequest": "Nova Requisição",
   "file.pasteRequest": "Colar Requisição de Código...",
   "request.body.type": "Tipo do corpo da requisição",
+  "request.body.editorLoadFailed":
+    "Não foi possível carregar o editor de código. Você ainda pode editar o corpo da requisição aqui.",
   "request.body.multipart.description":
     "Os campos e arquivos selecionados são armazenados com esta requisição. Arquivos grandes aumentam o tamanho salvo.",
   "request.body.multipart.send": "Enviar {item}",

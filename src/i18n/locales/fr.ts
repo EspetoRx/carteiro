@@ -235,6 +235,8 @@ const fr: Record<MessageKey, string> = {
   "file.newRequest": "Nouvelle requête",
   "file.pasteRequest": "Coller une requête depuis du code...",
   "request.body.type": "Type de corps de la requête",
+  "request.body.editorLoadFailed":
+    "L’éditeur de code n’a pas pu être chargé. Vous pouvez tout de même modifier le corps de la requête ici.",
   "request.body.multipart.description":
     "Les champs et fichiers sélectionnés sont enregistrés avec cette requête. Les fichiers volumineux augmentent sa taille enregistrée.",
   "request.body.multipart.send": "Envoyer {item}",

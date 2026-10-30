@@ -2233,6 +2233,10 @@ pub fn run() {
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
                 window.set_decorations(false)?;
+                #[cfg(target_os = "linux")]
+                window.set_icon(tauri::image::Image::from_bytes(include_bytes!(
+                    "../icons/128x128@2x.png"
+                ))?)?;
             }
 
             let new_request = MenuItemBuilder::with_id("new-request", "New Request")

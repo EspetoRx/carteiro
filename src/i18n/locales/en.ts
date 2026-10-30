@@ -224,6 +224,8 @@ const en = {
   "file.newRequest": "New Request",
   "file.pasteRequest": "Paste Request from Code...",
   "request.body.type": "Request body type",
+  "request.body.editorLoadFailed":
+    "The code editor could not be loaded. You can still edit the request body here.",
   "request.body.multipart.description":
     "Fields and selected files are stored with this request. Large files increase its saved size.",
   "request.body.multipart.send": "Send {item}",

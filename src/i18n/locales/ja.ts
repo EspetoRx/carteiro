@@ -225,6 +225,8 @@ const ja: Record<MessageKey, string> = {
   "file.newRequest": "新規リクエスト",
   "file.pasteRequest": "コードからリクエストを貼り付け...",
   "request.body.type": "リクエスト本文の種類",
+  "request.body.editorLoadFailed":
+    "コードエディターを読み込めませんでした。ここでリクエスト本文を編集できます。",
   "request.body.multipart.description":
     "フィールドと選択したファイルはこのリクエストと一緒に保存されます。大きなファイルは保存サイズを増加させます。",
   "request.body.multipart.send": "{item}を送信",

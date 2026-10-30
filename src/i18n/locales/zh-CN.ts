@@ -203,6 +203,8 @@ const zhCN: Record<MessageKey, string> = {
   "file.newRequest": "新建请求",
   "file.pasteRequest": "从代码粘贴请求...",
   "request.body.type": "请求正文类型",
+  "request.body.editorLoadFailed":
+    "无法加载代码编辑器。你仍然可以在此处编辑请求正文。",
   "request.body.multipart.description":
     "字段和所选文件会与此请求一同保存。较大的文件会增加保存内容的大小。",
   "request.body.multipart.send": "发送{item}",
