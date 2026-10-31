@@ -638,6 +638,7 @@ body {
 }
 
 .main-content {
+  background-color: var(--bg-main);
   padding: 12px;
   display: flex;
   flex-direction: column;

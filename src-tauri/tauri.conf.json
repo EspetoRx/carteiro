@@ -23,8 +23,7 @@
         "shadow": false,
         "transparent": true,
         "backgroundColor": "#1e1e1e",
-        "center": true,
-        "devtools": false
+        "center": true
       }
     ],
     "security": {
