@@ -1,5 +1,6 @@
 import { toRefs } from "vue";
 import { useI18n } from "../../../i18n";
+import { confirmAppAction } from "../../app/useAppConfirmations";
 import type { GitActionField } from "../../../types/git/panel";
 import type { GitRepository } from "./useGitRepository";
 import type { GitDialog } from "./useGitActionDialog";
@@ -69,10 +70,20 @@ export function useGitRemoteActions(repository: GitRepository, dialog: GitDialog
       if (operation === "add") {
         return await runGit(["remote", "add", name, url]);
       } else if (operation === "remove") {
-        if (!window.confirm(t("git.menu.removeRemoteConfirm", { name: remote }))) return false;
+        if (
+          !(await confirmAppAction(
+            t("git.menu.removeRemoteConfirm", { name: remote }),
+            { danger: true },
+          ))
+        ) return false;
         return await runGit(["remote", "remove", remote]);
       } else if (operation === "delete-branch") {
-        if (!window.confirm(t("git.menu.deleteRemoteBranchConfirm", { name: `${remote}/${branch}` }))) return false;
+        if (
+          !(await confirmAppAction(
+            t("git.menu.deleteRemoteBranchConfirm", { name: `${remote}/${branch}` }),
+            { danger: true },
+          ))
+        ) return false;
         return await runGit(["push", remote, "--delete", branch]);
       } else if (operation === "push-tags") {
         return await runGit(["push", remote, "--tags"]);

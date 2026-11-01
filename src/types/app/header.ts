@@ -23,6 +23,8 @@ export type HeaderEmits = {
   (e: "close-all-tabs"): void;
   (e: "open"): void;
   (e: "import-requests"): void;
+  (e: "import-openapi"): void;
+  (e: "export-openapi-documentation"): void;
   (e: "save"): void;
   (e: "save-multiple"): void;
   (e: "export-external-requests"): void;

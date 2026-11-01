@@ -54,6 +54,7 @@ export function useCollectionTabs(
         : undefined,
       url: tab.url,
       reqBody: tab.reqBody,
+      pathParams: JSON.parse(JSON.stringify(tab.pathParams ?? [])),
       bodyType: tab.bodyType,
       bodyDrafts: tab.bodyDrafts
         ? JSON.parse(JSON.stringify(tab.bodyDrafts))
@@ -64,6 +65,9 @@ export function useCollectionTabs(
       preRequestScript: tab.preRequestScript,
       testScript: tab.testScript,
       postRequestScript: tab.postRequestScript,
+      openApiOperation: tab.openApiOperation
+        ? JSON.parse(JSON.stringify(tab.openApiOperation))
+        : undefined,
     };
 
     workspace.requests = [...workspace.requests, newSavedRequest];
@@ -131,6 +135,7 @@ export function useCollectionTabs(
             );
           }
           savedReq.reqBody = newTab.reqBody;
+          savedReq.pathParams = JSON.parse(JSON.stringify(newTab.pathParams ?? []));
           savedReq.bodyType = newTab.bodyType;
           savedReq.bodyDrafts = newTab.bodyDrafts
             ? JSON.parse(JSON.stringify(newTab.bodyDrafts))
@@ -143,6 +148,9 @@ export function useCollectionTabs(
           savedReq.preRequestScript = newTab.preRequestScript;
           savedReq.testScript = newTab.testScript;
           savedReq.postRequestScript = newTab.postRequestScript;
+          savedReq.openApiOperation = newTab.openApiOperation
+            ? JSON.parse(JSON.stringify(newTab.openApiOperation))
+            : undefined;
           break;
         }
       }

@@ -53,6 +53,10 @@ export function useRequestTabNavigation(
         JSON.stringify(request.queryParams || []) ===
         JSON.stringify(item.queryParams || []);
       if (!sameQueryParams) return false;
+      const samePathParams =
+        JSON.stringify(request.pathParams || []) ===
+        JSON.stringify(item.pathParams || []);
+      if (!samePathParams) return false;
 
       const sameHeaderParams =
         JSON.stringify(request.headerParams || []) ===
@@ -105,6 +109,7 @@ export function useRequestTabNavigation(
       queryParams: item.queryParams
         ? JSON.parse(JSON.stringify(item.queryParams))
         : [],
+      pathParams: toParamItems(item.pathParams),
       headerParams: item.headerParams
         ? JSON.parse(JSON.stringify(item.headerParams))
         : [],
@@ -169,6 +174,7 @@ export function useRequestTabNavigation(
         ? JSON.parse(JSON.stringify(req.protocolConfig))
         : undefined,
       reqBody: req.reqBody || "",
+      pathParams: toParamItems(req.pathParams),
       bodyType: req.bodyType,
       bodyDrafts: req.bodyDrafts
         ? JSON.parse(JSON.stringify(req.bodyDrafts))
@@ -181,6 +187,9 @@ export function useRequestTabNavigation(
       preRequestScript: req.preRequestScript || "",
       testScript: req.testScript || "",
       postRequestScript: req.postRequestScript || "",
+      openApiOperation: req.openApiOperation
+        ? JSON.parse(JSON.stringify(req.openApiOperation))
+        : undefined,
     });
     return tabs.value.find((tab) => tab.id === openedTab.id) || openedTab;
   }

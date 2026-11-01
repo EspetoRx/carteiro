@@ -102,9 +102,10 @@ Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme a
    - [x] Substituir usos explícitos de `any` nos componentes, composables e contratos de requests, scripts e flows por tipos mais precisos.
    - [x] Atualizar a árvore e a documentação dos contratos compartilhados; componentes extensos foram reduzidos, restando `App.vue` como único SFC acima de 400 linhas.
 
-5. **Adicionar importação de contratos OpenAPI**
-   - Importar especificações OpenAPI para criar requests organizadas por tags e operações.
-   - Validar parâmetros e bodies contra o schema e permitir atualizar requests quando a especificação mudar.
+5. **Adicionar importação de contratos OpenAPI (concluída)**
+   - [x] Importar especificações OpenAPI 3.0/3.1 em JSON ou YAML para criar requests organizadas por tags e operações.
+   - [x] Exibir a documentação da operação e validar parâmetros e bodies contra o schema; reimportações atualizam operações correspondentes e preservam requests removidas como desatualizadas.
+   - [x] Exportar a documentação da API em JSON ou YAML, com confirmação e sanitização de credenciais detectáveis.
 
 6. **Aproximar os fluxos Web e desktop**
    - Identificar limitações de armazenamento e de APIs do navegador e oferecer alternativas explícitas para importar, exportar e recuperar workspaces.

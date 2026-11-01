@@ -65,6 +65,8 @@ const {
   saveMultipleRequestsToFile,
   openRequestFile,
   openExternalRequestFile,
+  importOpenApiFile,
+  exportOpenApiDocumentation,
   isLeftSidebarOpen,
   leftSidebarTab,
   onSelectHistory,
@@ -200,7 +202,6 @@ function exportExternalFlow(id: string) {
     @select-history="onSelectHistory"
     @delete-history="removeHistoryItem"
     @clear-history="clearHistory"
-    @redact-history-credentials="redactHistoryCredentials"
     @new-tab="emit('new-request')"
     @export-external-requests="exportExternalRequests"
     @paste-request="emit('paste-request')"
@@ -208,6 +209,8 @@ function exportExternalFlow(id: string) {
     @close-all-tabs="closeAllTabs"
     @open="openRequestFile(openRequestFromFile, true)"
     @import-requests="openExternalRequestFile(openRequestFromFile, true)"
+    @import-openapi="importOpenApiFile"
+    @export-openapi-documentation="exportOpenApiDocumentation"
     @save="handleSaveRequest()"
     @save-multiple="saveMultipleRequestsToFile(tabs)"
     @save-to-collection="handleSaveTabToCollection(activeTabId)"
@@ -265,6 +268,7 @@ function exportExternalFlow(id: string) {
       @select-history="onSelectHistory"
       @delete-history="removeHistoryItem"
       @clear-history="clearHistory"
+      @redact-history-credentials="redactHistoryCredentials"
       @select-workspace="activeWorkspaceId = $event"
       @create-workspace="isCreateWorkspaceModalOpen = true"
       @delete-workspace="handleDeleteWorkspace"

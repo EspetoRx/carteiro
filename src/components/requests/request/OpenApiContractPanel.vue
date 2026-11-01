@@ -1,0 +1,160 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { useI18n } from "../../../i18n";
+import type { ParamItem } from "../../../types/requests/http";
+import type { OpenApiOperationContract } from "../../../types/workspaces/openapi";
+import { validateOpenApiRequest } from "../../../utils/openapi/openapi";
+
+const props = defineProps<{
+  operation: OpenApiOperationContract;
+  components?: unknown;
+  openApiVersion?: string;
+  pathParams: ParamItem[];
+  queryParams: ParamItem[];
+  headerParams: ParamItem[];
+  reqBody: string;
+}>();
+const { t } = useI18n();
+const validationErrors = ref<string[] | null>(null);
+
+function validate() {
+  validationErrors.value = validateOpenApiRequest(
+    props.operation,
+    props.components,
+    {
+      pathParams: props.pathParams,
+      queryParams: props.queryParams,
+      headerParams: props.headerParams,
+      reqBody: props.reqBody,
+    },
+    props.openApiVersion,
+  );
+}
+
+function responseDescription(response: unknown) {
+  if (!response || typeof response !== "object") return "";
+  const description = (response as Record<string, unknown>).description;
+  return typeof description === "string" ? description : "";
+}
+
+function parameterLabel(parameter: OpenApiOperationContract["parameters"][number]) {
+  return `${parameter.in}: ${parameter.name}${parameter.required ? ` (${t("openapi.required")})` : ""}`;
+}
+</script>
+
+<template>
+  <section class="openapi-contract-panel" aria-label="OpenAPI contract">
+    <div class="openapi-contract-panel__heading">
+      <div>
+        <strong>{{ operation.summary || operation.operationId }}</strong>
+        <p v-if="operation.description">{{ operation.description }}</p>
+        <small>{{ operation.method }} {{ operation.path }}</small>
+      </div>
+      <button type="button" class="openapi-contract-panel__validate" @click="validate">
+        {{ t("openapi.validate") }}
+      </button>
+    </div>
+
+    <p v-if="operation.outdated" class="openapi-contract-panel__outdated" role="status">
+      {{ t("openapi.outdated") }}
+    </p>
+
+    <ul
+      v-if="validationErrors"
+      class="openapi-contract-panel__results"
+      :class="{ 'openapi-contract-panel__results--valid': validationErrors.length === 0 }"
+      role="status"
+      aria-live="polite"
+    >
+      <li v-if="validationErrors.length === 0">{{ t("openapi.valid") }}</li>
+      <li v-for="(error, index) in validationErrors" :key="`${index}-${error}`">
+        {{ error }}
+      </li>
+    </ul>
+
+    <div class="openapi-contract-panel__details">
+      <div v-if="operation.parameters.length">
+        <h4>{{ t("openapi.parameters") }}</h4>
+        <ul>
+          <li v-for="parameter in operation.parameters" :key="`${parameter.in}-${parameter.name}`">
+            <strong>{{ parameterLabel(parameter) }}</strong>
+            <span v-if="parameter.description"> — {{ parameter.description }}</span>
+          </li>
+        </ul>
+      </div>
+      <div v-if="operation.requestBody">
+        <h4>{{ t("openapi.requestBody") }}</h4>
+        <p v-if="operation.requestBody.description">{{ operation.requestBody.description }}</p>
+        <p>
+          {{ operation.requestBody.required ? t("openapi.required") : t("openapi.optional") }}
+          <span v-if="Object.keys(operation.requestBody.content).length">
+            · {{ Object.keys(operation.requestBody.content).join(", ") }}
+          </span>
+        </p>
+      </div>
+      <div v-if="Object.keys(operation.responses).length">
+        <h4>{{ t("openapi.responses") }}</h4>
+        <ul>
+          <li v-for="(response, status) in operation.responses" :key="status">
+            <strong>{{ status }}</strong>
+            <span v-if="responseDescription(response)"> — {{ responseDescription(response) }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.openapi-contract-panel {
+  margin: 0.6rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color, #444);
+  border-radius: 6px;
+  background: var(--surface-secondary, rgba(127, 127, 127, 0.08));
+  font-size: 0.9rem;
+}
+
+.openapi-contract-panel__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.openapi-contract-panel__heading p,
+.openapi-contract-panel__details p {
+  margin: 0.35rem 0;
+  white-space: pre-wrap;
+}
+
+.openapi-contract-panel__heading small {
+  opacity: 0.75;
+}
+
+.openapi-contract-panel__validate {
+  flex: 0 0 auto;
+}
+
+.openapi-contract-panel__results,
+.openapi-contract-panel__details ul {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+.openapi-contract-panel__results--valid {
+  color: var(--success-color, #2e9d55);
+}
+
+.openapi-contract-panel__outdated {
+  color: var(--warning-color, #c98518);
+}
+
+.openapi-contract-panel__details {
+  margin-top: 0.5rem;
+}
+
+.openapi-contract-panel__details h4 {
+  margin: 0.75rem 0 0.25rem;
+}
+</style>

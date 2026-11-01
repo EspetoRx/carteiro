@@ -21,6 +21,7 @@ export function createRequestPayload(
         ? param.value
         : resolveVariables(param.value),
     })),
+    pathParams: (tab.pathParams || []).map((param) => ({ ...param })),
     headerParams: (tab.headerParams || []).map((param) => ({
       ...param,
       key: shouldKeepVariables ? param.key : resolveVariables(param.key),
@@ -33,5 +34,8 @@ export function createRequestPayload(
     preRequestScript: tab.preRequestScript || "",
     testScript: tab.testScript || "",
     postRequestScript: tab.postRequestScript || "",
+    openApiOperation: tab.openApiOperation
+      ? JSON.parse(JSON.stringify(tab.openApiOperation))
+      : undefined,
   };
 }

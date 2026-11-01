@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import RequestBar from "../requests/RequestBar.vue";
 import { useI18n } from "../../i18n";
 import { useResizablePanels } from "../../composables/app/useResizablePanels";
@@ -61,6 +61,10 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const currentWorkspace = computed(() =>
+  props.workspaces.find((workspace) => workspace.id === props.tab.workspaceId) ??
+  props.workspaces.find((workspace) => workspace.id === props.activeWorkspaceId),
+);
 const isPanelsHorizontal = ref(false);
 const isCompactViewport = ref(
   typeof window !== "undefined" && window.innerWidth <= 640,
@@ -216,6 +220,7 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
             v-model:bodyType="tab.bodyType"
             v-model:bodyDrafts="tab.bodyDrafts"
             v-model:queryParams="tab.queryParams"
+            v-model:pathParams="tab.pathParams"
             v-model:headerParams="tab.headerParams"
             v-model:auth="tab.auth"
             v-model:preRequestScript="tab.preRequestScript"
@@ -226,6 +231,9 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
             :response="tab.response"
             :loading="tab.loading"
             :env-variables="activeEnvVariables"
+            :open-api-operation="tab.openApiOperation"
+            :open-api-components="currentWorkspace?.openApi?.document.components"
+            :open-api-version="currentWorkspace?.openApi?.openApiVersion"
             :test-result="tab.testResult"
             :horizontal-layout="isPanelsHorizontal"
             :show-layout-toggle="!isCompactViewport"

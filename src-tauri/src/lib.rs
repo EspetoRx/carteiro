@@ -2256,6 +2256,12 @@ pub fn run() {
             let open_request = MenuItemBuilder::with_id("open-request", "Open Request(s)...")
                 .accelerator("CmdOrCtrl+O")
                 .build(app)?;
+            let import_openapi =
+                MenuItemBuilder::with_id("import-openapi", "Import OpenAPI Contract...")
+                    .build(app)?;
+            let export_openapi =
+                MenuItemBuilder::with_id("export-openapi-documentation", "Export OpenAPI Documentation...")
+                    .build(app)?;
             let save_request = MenuItemBuilder::with_id("save-request", "Save Request")
                 .accelerator("CmdOrCtrl+S")
                 .build(app)?;
@@ -2333,6 +2339,8 @@ pub fn run() {
                         "Export Requests to Another App...",
                     )
                     .build(app)?,
+                    &import_openapi,
+                    &export_openapi,
                     &save_request,
                     &save_multiple_requests,
                     &save_to_collection,
@@ -2644,6 +2652,8 @@ pub fn run() {
                     "close-request" => "native-menu:close-request",
                     "close-all-requests" => "native-menu:close-all-requests",
                     "open-request" => "native-menu:open-request",
+                    "import-openapi" => "native-menu:import-openapi",
+                    "export-openapi-documentation" => "native-menu:export-openapi-documentation",
                     "import-external-requests" => "native-menu:import-external-requests",
                     "export-external-requests" => "native-menu:export-external-requests",
                     "import-external-workspace" => "native-menu:import-external-workspace",

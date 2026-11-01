@@ -8,6 +8,7 @@ import type {
   AuthConfig,
 } from "./http";
 import type { TestRunResult } from "./tests";
+import type { OpenApiOperationContract } from "../workspaces/openapi";
 
 export type RequestPanelProps = {
   method: HttpMethod;
@@ -19,6 +20,9 @@ export type RequestPanelProps = {
   showLayoutToggle: boolean;
   /** Dicionário opcional de variáveis de ambiente passadas via prop */
   envVariables?: Record<string, string>;
+  openApiOperation?: OpenApiOperationContract;
+  openApiComponents?: unknown;
+  openApiVersion?: string;
 };
 export type RequestPanelEmit = {
   (event: "cookie-manager"): void;
@@ -32,6 +36,7 @@ export interface RequestModels {
   bodyType: Ref<BodyType | undefined>;
   bodyDrafts: Ref<BodyDrafts | undefined>;
   queryParams: Ref<ParamItem[]>;
+  pathParams: Ref<ParamItem[]>;
   preRequestScript: Ref<string>;
   testScript: Ref<string>;
   postRequestScript: Ref<string>;

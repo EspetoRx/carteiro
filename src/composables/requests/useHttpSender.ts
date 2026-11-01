@@ -25,6 +25,7 @@ import {
   inferBodyType,
   requestBodyBytes,
 } from "../../utils/requests/requestBody";
+import { resolveOpenApiPathParameters } from "../../utils/openapi/openapi";
 
 function getLegacyAuthString(
   auth: AuthConfig,
@@ -124,7 +125,22 @@ export function useHttpSender() {
     }
 
     // 1. Resolução das Variáveis de Ambiente na URL
-    let resolvedUrl = resolveVariables(activeTab.url || "").trim();
+    let resolvedPath: string;
+    try {
+      resolvedPath = resolveOpenApiPathParameters(
+        activeTab.url || "",
+        activeTab.pathParams,
+        resolveVariables,
+      );
+    } catch (error) {
+      activeTab.errorMsg = error instanceof Error ? error.message : String(error);
+      activeTab.progress = 100;
+      activeTab.progressState = "error";
+      activeTab.loading = false;
+      window.clearInterval(progressTimer);
+      return;
+    }
+    let resolvedUrl = resolveVariables(resolvedPath).trim();
 
     // 2. Resolução das Variáveis no Body (Suporta String, Objeto ou Array)
     let resolvedBody: string | null = null;
@@ -218,6 +234,9 @@ export function useHttpSender() {
 
     const requestSnapshot = {
       reqBody: activeTab.reqBody || "",
+      pathParams: activeTab.pathParams
+        ? JSON.parse(JSON.stringify(activeTab.pathParams))
+        : [],
       queryParams: activeTab.queryParams
         ? JSON.parse(JSON.stringify(activeTab.queryParams))
         : [],

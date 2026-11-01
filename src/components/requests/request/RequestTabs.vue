@@ -35,6 +35,7 @@ const tabsActions = toRef(props.panel, "tabsActions");
           panel.visibleTabIds.includes(item.id),
         )"
         :key="tab.id"
+        :data-request-tab="tab.id"
         :class="[{ active: panel.activeTab === tab.id }, tab.statusClass]"
         @click="
           panel.activeTab = tab.id;
@@ -136,6 +137,7 @@ const tabsActions = toRef(props.panel, "tabsActions");
       <button
         v-for="tab in panel.overflowTabs"
         :key="tab.id"
+        :data-request-tab="tab.id"
         type="button"
         role="menuitemradio"
         :aria-checked="panel.activeTab === tab.id"

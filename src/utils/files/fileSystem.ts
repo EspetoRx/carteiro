@@ -1,6 +1,18 @@
 import { isTauri } from "@tauri-apps/api/core";
+import { join as nativeJoin } from "@tauri-apps/api/path";
+import { open as nativeOpen, save as nativeSave } from "@tauri-apps/plugin-dialog";
+import {
+  readFile as nativeReadFile,
+  readTextFile as nativeReadTextFile,
+  writeTextFile as nativeWriteTextFile,
+} from "@tauri-apps/plugin-fs";
 import { showAppAlert } from "../../composables/app/useAppAlerts";
-import type { OpenDialogOptions, SaveDialogOptions } from "@tauri-apps/plugin-dialog";
+import { confirmAppAction } from "../../composables/app/useAppConfirmations";
+import type {
+  ConfirmDialogOptions,
+  OpenDialogOptions,
+  SaveDialogOptions,
+} from "@tauri-apps/plugin-dialog";
 
 interface BrowserFileHandle {
   kind: "file";
@@ -131,7 +143,7 @@ export async function open(
 ): Promise<string | string[] | null> {
   if (isTauri()) {
     const { directoryAccess: _directoryAccess, ...nativeOptions } = options;
-    return (await import("@tauri-apps/plugin-dialog")).open(nativeOptions);
+    return nativeOpen(nativeOptions);
   }
   try {
     if (options.directory && pickers().showDirectoryPicker) {
@@ -164,7 +176,7 @@ export async function open(
 }
 
 export async function save(options: SaveDialogOptions = {}): Promise<string | null> {
-  if (isTauri()) return (await import("@tauri-apps/plugin-dialog")).save(options);
+  if (isTauri()) return nativeSave(options);
   let name = options.defaultPath?.split(/[/\\]/).pop() || "carteiro.json";
   const extension = options.filters?.[0]?.extensions[0];
   if (extension && extension !== "*" && !name.toLowerCase().endsWith(`.${extension}`)) name += `.${extension}`;
@@ -184,7 +196,7 @@ export async function save(options: SaveDialogOptions = {}): Promise<string | nu
 }
 
 export async function join(root: string, ...parts: string[]): Promise<string> {
-  if (isTauri()) return (await import("@tauri-apps/api/path")).join(root, ...parts);
+  if (isTauri()) return nativeJoin(root, ...parts);
   if (parts.some((part) => !part || part === "." || part === ".." || /[/\\]/.test(part))) {
     throw new Error("Invalid relative file path.");
   }
@@ -217,7 +229,7 @@ export async function readFileData(
   path: string,
 ): Promise<{ bytes: Uint8Array; contentType: string }> {
   if (isTauri()) {
-    const bytes = await (await import("@tauri-apps/plugin-fs")).readFile(path);
+    const bytes = await nativeReadFile(path);
     return { bytes, contentType: "application/octet-stream" };
   }
   const entry = await resolveEntry(path);
@@ -238,7 +250,7 @@ export async function readFileData(
 }
 
 export async function readTextFile(path: string): Promise<string> {
-  if (isTauri()) return (await import("@tauri-apps/plugin-fs")).readTextFile(path);
+  if (isTauri()) return nativeReadTextFile(path);
   const entry = await resolveEntry(path);
   if (entry instanceof File) return entry.text();
   if ("kind" in entry && entry.kind === "file") {
@@ -258,7 +270,7 @@ export async function authorizeFileWrite(path: string): Promise<boolean> {
 }
 
 export async function writeTextFile(path: string, content: string): Promise<void> {
-  if (isTauri()) return (await import("@tauri-apps/plugin-fs")).writeTextFile(path, content);
+  if (isTauri()) return nativeWriteTextFile(path, content);
   const entry = await resolveEntry(path, true);
   if ("kind" in entry && entry.kind === "file") {
     if (await entry.queryPermission({ mode: "readwrite" }) !== "granted") {
@@ -290,9 +302,23 @@ export async function writeTextFile(path: string, content: string): Promise<void
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export const ask: typeof import("@tauri-apps/plugin-dialog").ask = async (text, options) => {
-  if (isTauri()) return (await import("@tauri-apps/plugin-dialog")).ask(text, options);
-  return window.confirm(text);
+export const ask: typeof import("@tauri-apps/plugin-dialog").ask = async (
+  text,
+  options,
+) => {
+  const dialogOptions: string | ConfirmDialogOptions | undefined = options;
+  const settings =
+    typeof dialogOptions === "string" ? { title: dialogOptions } : dialogOptions;
+  return confirmAppAction(text, {
+    title: settings?.title,
+    confirmLabel:
+      typeof settings === "object" ? settings?.okLabel : undefined,
+    cancelLabel:
+      typeof settings === "object" ? settings?.cancelLabel : undefined,
+    danger:
+      typeof settings === "object" &&
+      (settings?.kind === "warning" || settings?.kind === "error"),
+  });
 };
 
 export const message: typeof import("@tauri-apps/plugin-dialog").message = async (text, _options) => {

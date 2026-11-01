@@ -78,6 +78,9 @@ export function useAppNativeMenuActions(options: AppNativeMenuOptions) {
       appState.openRequestFile(appState.openRequestFromFile, true),
     "native-menu:import-external-requests": () =>
       appState.openExternalRequestFile(appState.openRequestFromFile, true),
+    "native-menu:import-openapi": appState.importOpenApiFile,
+    "native-menu:export-openapi-documentation":
+      appState.exportOpenApiDocumentation,
     "native-menu:import-external-workspace":
       options.workspaceFiles.importExternalWorkspace,
     "native-menu:import-external-environment":

@@ -36,8 +36,21 @@ function hasSecretUrlParts(value: string) {
     const url = new URL(value);
     return (
       Boolean(url.username || url.password) ||
-      [...url.searchParams.keys()].some(isSensitiveField)
+      [...url.searchParams.keys()].some(
+        (key) =>
+          isSensitiveField(key) &&
+          url.searchParams.getAll(key).some((part) => part.length > 0),
+      )
     );
+  } catch {
+    return false;
+  }
+}
+
+function isAbsoluteUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return Boolean(url.protocol && url.hostname);
   } catch {
     return false;
   }
@@ -130,7 +143,7 @@ export function findCredentialValues(
             findings.push({ path: currentPath, field });
           }
         }
-      } else {
+      } else if (!isAbsoluteUrl(current)) {
         for (const field of embeddedCredentialFields(current)) {
           findings.push({ path: currentPath, field });
         }

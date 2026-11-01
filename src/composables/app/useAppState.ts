@@ -1,6 +1,7 @@
 import { ref } from "vue";
 
 import { useFileOperations } from "../files/useFileOperations";
+import { useOpenApiFiles } from "../files/useOpenApiFiles";
 import { useHistory } from "../history/useHistory";
 import { useHttpSender } from "../requests/useHttpSender";
 import { useWorkspaces } from "../workspaces/useWorkspaces";
@@ -94,6 +95,11 @@ export function useAppState() {
   } = useFileOperations({
     removeTabsFromMemory: (tabIds) => tabIds.forEach(closeTab),
   });
+  const { importOpenApiFile, exportOpenApiDocumentation } = useOpenApiFiles({
+    workspaces,
+    tabs,
+    activeWorkspaceId,
+  });
 
   const isSidebarOpen = ref(false);
   const isLeftSidebarOpen = ref(true);
@@ -154,6 +160,8 @@ export function useAppState() {
     saveMultipleRequestsToFile,
     openRequestFile,
     openExternalRequestFile,
+    importOpenApiFile,
+    exportOpenApiDocumentation,
     isSidebarOpen,
     isLeftSidebarOpen,
     leftSidebarTab,

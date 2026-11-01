@@ -1,5 +1,6 @@
 import { toRefs } from "vue";
 import { useI18n } from "../../../i18n";
+import { confirmAppAction } from "../../app/useAppConfirmations";
 import type { GitActionField } from "../../../types/git/panel";
 import type { GitRepository } from "./useGitRepository";
 import type { GitDialog } from "./useGitActionDialog";
@@ -33,7 +34,13 @@ export function useGitStashTagActions(repository: GitRepository, dialog: GitDial
         options: stashes,
       }],
       async ({ stash }) => {
-        if (action === "drop" && !window.confirm(t("git.menu.dropStashConfirm", { name: stash }))) return false;
+        if (
+          action === "drop" &&
+          !(await confirmAppAction(
+            t("git.menu.dropStashConfirm", { name: stash }),
+            { danger: true },
+          ))
+        ) return false;
         return await runGit(["stash", action, stash]);
       },
       undefined,
@@ -83,10 +90,19 @@ export function useGitStashTagActions(repository: GitRepository, dialog: GitDial
     const title = t(remote ? "git.menu.deleteRemoteTag" : "git.menu.deleteTag");
     openGitActionDialog(title, title, fields, async ({ remote: remoteName, tag }) => {
       if (remote) {
-        if (!window.confirm(t("git.menu.deleteRemoteTagConfirm", { name: `${remoteName}/${tag}` }))) return false;
+        if (
+          !(await confirmAppAction(
+            t("git.menu.deleteRemoteTagConfirm", { name: `${remoteName}/${tag}` }),
+            { danger: true },
+          ))
+        ) return false;
         return await runGit(["push", remoteName, `:refs/tags/${tag}`]);
       } else {
-        if (!window.confirm(t("git.menu.deleteTagConfirm", { name: tag }))) return false;
+        if (
+          !(await confirmAppAction(t("git.menu.deleteTagConfirm", { name: tag }), {
+            danger: true,
+          }))
+        ) return false;
         return await runGit(["tag", "-d", tag]);
       }
     }, undefined, true);
@@ -142,7 +158,11 @@ export function useGitStashTagActions(repository: GitRepository, dialog: GitDial
   }
 
   async function discardStashes() {
-    if (window.confirm(t("git.menu.clearStashesConfirm"))) {
+    if (
+      await confirmAppAction(t("git.menu.clearStashesConfirm"), {
+        danger: true,
+      })
+    ) {
       await runGit(["stash", "clear"]);
     }
   }

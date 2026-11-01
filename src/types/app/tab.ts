@@ -12,6 +12,7 @@ import type {
   ProtocolRequestConfig,
   ProtocolType,
 } from "../requests/protocol";
+import type { OpenApiOperationContract } from "../workspaces/openapi";
 
 export type ProgressState = "idle" | "loading" | "success" | "error";
 
@@ -22,6 +23,7 @@ export interface Tab {
   url: string;
   protocol?: ProtocolType;
   queryParams: ParamItem[];
+  pathParams?: ParamItem[];
   headerParams: ParamItem[];
   auth: AuthConfig;
   reqBody: string;
@@ -46,6 +48,7 @@ export interface Tab {
   isSettings?: boolean; // Aba de configurações gerais da aplicação
   documentation?: { pageId: string };
   protocolConfig?: ProtocolRequestConfig;
+  openApiOperation?: OpenApiOperationContract;
   gitDiff?: {
     workspaceId: string;
     path: string;

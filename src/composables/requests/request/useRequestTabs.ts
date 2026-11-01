@@ -13,6 +13,7 @@ export function useRequestTabs(props: RequestPanelProps, models: RequestModels) 
     | "auth"
     | "script"
     | "tests"
+    | "documentation"
   >("params");
 
   const tabsContainer = ref<HTMLElement | null>(null);
@@ -79,6 +80,7 @@ export function useRequestTabs(props: RequestPanelProps, models: RequestModels) 
           : "tests-failed"
         : undefined,
     },
+    { id: "documentation" as const, label: t("app.documentation") },
   ]);
 
   const overflowTabs = computed(() =>

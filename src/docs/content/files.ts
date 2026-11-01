@@ -53,6 +53,18 @@ const page: DocumentationPage = {
         "No resultado de flow, cada step mantém seu próprio botão de download.",
       ],
     },
+    {
+      title: "Importar e documentar APIs com OpenAPI",
+      paragraphs: [
+        "Use Arquivo > Importar contrato OpenAPI para importar arquivos JSON ou YAML no formato OpenAPI 3.0 ou 3.1. As operações são organizadas por tags em um novo workspace.",
+        "A aba Documentação do painel da request exibe a descrição, parâmetros, corpo e respostas da operação OpenAPI. Nessa aba, Validar contrato confere parâmetros obrigatórios e schemas de parâmetros e corpo. Requests sem contrato também têm a aba Documentação, com um resumo da configuração atual, sem valores de parâmetros ou autenticação. Ao importar novamente um contrato com o mesmo título, você pode atualizar as operações existentes; valores e scripts locais são preservados.",
+      ],
+      bullets: [
+        "Parâmetros de caminho aparecem na aba Params e são substituídos na URL antes do envio.",
+        "Use Arquivo > Exportar documentação OpenAPI para salvar o contrato do workspace ativo. O formato segue a extensão do nome escolhido: .json para JSON, .yaml ou .yml para YAML. No desktop, incluindo macOS, importação e exportação usam os seletores nativos de arquivos; cancelar não altera o workspace nem grava arquivos.",
+        "Se exemplos parecerem conter credenciais, o Carteiro pede autorização antes de importá-los ou exportá-los; sem autorização, os valores sensíveis detectados são removidos.",
+      ],
+    },
   ],
 };
 

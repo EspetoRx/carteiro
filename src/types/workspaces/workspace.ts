@@ -11,6 +11,7 @@ import type {
   ProtocolType,
 } from "../requests/protocol";
 import type { Environment } from "../environments/environment";
+import type { OpenApiOperationContract, OpenApiWorkspaceContract } from "./openapi";
 
 export interface SavedRequest {
   id: string;
@@ -30,6 +31,8 @@ export interface SavedRequest {
   testScript?: string;
   postRequestScript?: string;
   protocolConfig?: ProtocolRequestConfig;
+  pathParams?: SavedRequestParam[];
+  openApiOperation?: OpenApiOperationContract;
 }
 
 export interface Folder {
@@ -37,6 +40,7 @@ export interface Folder {
   name: string;
   order?: number;
   parentId?: string | null;
+  openApiTag?: string;
 }
 
 export interface Workspace {
@@ -50,4 +54,5 @@ export interface Workspace {
   environments: Environment[];
   activeEnvId?: string | null;
   flows?: Flow[];
+  openApi?: OpenApiWorkspaceContract;
 }
