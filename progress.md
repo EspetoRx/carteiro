@@ -94,8 +94,8 @@ Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme a
    - [x] Guia em [grupos de editores e análise de execuções](docs/markdown/project/execution-analysis.md), documentação incorporada e suítes privadas/visuais com servidor local, além do cenário regressivo `pnpm test:regression:execution-analysis --target=both`.
 
 3. **Estender a proteção de credenciais**
-   - Avaliar o uso do armazenamento seguro do sistema para outros segredos além das senhas de proxy, sem gravá-los em preferências ou exports sem aviso.
-   - Oferecer controles para revisar e limpar credenciais presentes em histórico e arquivos exportados.
+   - [x] Valores de variáveis marcadas como secretas usam o cofre do sistema no desktop; na Web permanecem no localStorage com aviso. A tela de autenticação também informa a persistência local das credenciais de requests.
+   - [x] Novos itens do histórico removem credenciais detectáveis e registros antigos podem ser sanitizados. Exports mostram os locais identificados e removem os valores por padrão; em Configurações > Segurança, arquivos existentes podem ser revisados e uma cópia sanitizada pode ser salva sem sobrescrever o original.
 
 4. **Manutenção arquitetural e de tipos (concluída)**
    - [x] Extrair coordenação de menu, exportação, sincronização de workspace, fluxo ativo, árvore de workspaces e conexão Socket.IO para componentes e composables por domínio; `App.vue` permanece como raiz de composição.

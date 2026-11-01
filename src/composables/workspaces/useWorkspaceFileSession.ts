@@ -1,6 +1,7 @@
 import type { Workspace } from "../../types/workspaces/workspace";
 import { registerFileSession } from "../files/useFileSessions";
 import { serializeWorkspaceProject } from "../../utils/workspaces/workspaceProject";
+import { redactCredentialValues } from "../../utils/security/credentialProtection";
 
 export function registerWorkspaceFileSession(
   workspace: Workspace,
@@ -19,6 +20,6 @@ export function registerWorkspaceFileSession(
     serialize: () =>
       workspace.projectPath
         ? serializeWorkspaceProject(workspace)[0].content
-        : JSON.stringify(workspace, null, 2),
+        : JSON.stringify(redactCredentialValues(workspace), null, 2),
   });
 }

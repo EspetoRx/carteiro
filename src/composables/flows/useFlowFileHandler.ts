@@ -3,7 +3,11 @@ import { ref } from "vue";
 import { useI18n } from "../../i18n";
 import type { Flow, FlowRun } from "../../types/flows/flow";
 import { pickTextFile } from "../../utils/files/filePicker";
-import { save, writeTextFile } from "../../utils/files/fileSystem";
+import { ask, save, writeTextFile } from "../../utils/files/fileSystem";
+import {
+  findCredentialValues,
+  redactCredentialValues,
+} from "../../utils/security/credentialProtection";
 import {
   askFileAutoSave,
   performFileOperation,
@@ -29,7 +33,7 @@ export function registerFlowFileSession(
     workspaceId,
     removeFromMemory,
     source: () => flow,
-    serialize: () => JSON.stringify(flow, null, 2),
+    serialize: () => JSON.stringify(redactCredentialValues(flow), null, 2),
   });
 }
 
@@ -49,6 +53,13 @@ export function useFlowFileHandler() {
   const { t } = useI18n();
   const fileInputRef = ref<HTMLInputElement | null>(null);
 
+  async function prepareExportData<T>(data: T): Promise<T> {
+    if (!findCredentialValues(data).length) return data;
+    return (await ask(t("security.exportCredentialsPrompt")))
+      ? data
+      : redactCredentialValues(data);
+  }
+
   async function exportFlowJson(flow: Flow) {
     try {
       const safeName = flow.name.toLowerCase().replace(/\s+/g, "-");
@@ -58,8 +69,9 @@ export function useFlowFileHandler() {
         filters: [{ name: "Carteiro Flow", extensions: ["cflw"] }],
       });
       if (filePath) {
+        const flowToExport = await prepareExportData(flow);
         await performFileOperation(filePath, "writing", () =>
-          writeTextFile(filePath, JSON.stringify(flow, null, 2)),
+          writeTextFile(filePath, JSON.stringify(flowToExport, null, 2)),
         );
       }
     } catch (err) {
@@ -98,11 +110,12 @@ export function useFlowFileHandler() {
     }
   }
 
-  function saveResultsJson(currentRun: FlowRun | null, flowName?: string) {
+  async function saveResultsJson(currentRun: FlowRun | null, flowName?: string) {
     if (!currentRun || !currentRun.results) return;
+    const data = await prepareExportData(currentRun);
     const dataStr =
       "data:text/json;charset=utf-8," +
-      encodeURIComponent(JSON.stringify(currentRun, null, 2));
+      encodeURIComponent(JSON.stringify(data, null, 2));
     const downloadAnchor = document.createElement("a");
     downloadAnchor.setAttribute("href", dataStr);
     const safeName = (flowName || "flow").toLowerCase().replace(/\s+/g, "-");

@@ -78,7 +78,8 @@ export function useAppState() {
     tabs, activeTabId, activeTab, workspaces, activeWorkspaceId,
   });
 
-  const { clearHistory, removeHistoryItem } = useHistory();
+  const { clearHistory, removeHistoryItem, redactHistoryCredentials } =
+    useHistory();
   const {
     history,
     handleSend,
@@ -144,6 +145,7 @@ export function useAppState() {
     ...collection,
     clearHistory,
     removeHistoryItem,
+    redactHistoryCredentials,
     history,
     handleSend,
     handleCancel,

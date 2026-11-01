@@ -2,12 +2,14 @@
 import { ref } from "vue";
 import type { AuthConfig } from "../../types/requests/http";
 import { isDesktopRuntime } from "../../utils/requests/httpTransport";
+import { useI18n } from "../../i18n";
 import UrlInput from "../../components/common/UrlInput.vue";
 import AuthTypeSelector from "./AuthTypeSelector.vue";
 import { PhEye, PhEyeSlash } from "@phosphor-icons/vue";
 
 const showPassword = ref(false);
 const isDesktop = isDesktopRuntime();
+const { t } = useI18n();
 defineProps<{ variables?: Record<string, string> }>();
 
 const auth = defineModel<AuthConfig | undefined>({
@@ -55,6 +57,9 @@ function toggleShowPassword() {
 <template>
   <div v-if="auth" class="auth-panel">
     <AuthTypeSelector :selected-type="auth.type" @select="setType" />
+    <p v-if="auth.type !== 'none'" class="auth-desc auth-storage-notice" role="note">
+      {{ t("auth.storageNotice") }}
+    </p>
 
     <div class="auth-content">
       <!-- No Auth -->

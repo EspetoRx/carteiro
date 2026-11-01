@@ -1,10 +1,14 @@
 import type { Environment } from "../../types/environments/environment";
 import { useI18n } from "../../i18n";
 import { showAppAlert } from "../app/useAppAlerts";
-import { save, writeTextFile } from "../../utils/files/fileSystem";
+import { ask, save, writeTextFile } from "../../utils/files/fileSystem";
 import { useRequestFileExport } from "./requests/useRequestFileExport";
 import { useRequestFileImport } from "./requests/useRequestFileImport";
 import { performFileOperation } from "./useFileSessions";
+import {
+  findCredentialValues,
+  redactCredentialValues,
+} from "../../utils/security/credentialProtection";
 
 export function useFileOperations(options: {
   removeTabsFromMemory?: (tabIds: string[]) => void;
@@ -23,10 +27,20 @@ export function useFileOperations(options: {
       })),
     };
 
-    const jsonData = JSON.stringify(exportData, null, 2);
     const defaultFileName = `${env.name.toLowerCase().replace(/\s+/g, "_")}.cenv`;
 
     try {
+      const includeCredentials =
+        !findCredentialValues(exportData).length ||
+        (await ask(t("security.exportCredentialsPrompt")));
+      const fileContent = JSON.stringify(
+        includeCredentials
+          ? exportData
+          : redactCredentialValues(exportData),
+        null,
+        2,
+      );
+
       const filePath = await save({
         defaultPath: defaultFileName,
         filters: [{ name: "Carteiro Environment", extensions: ["cenv"] }],
@@ -34,7 +48,7 @@ export function useFileOperations(options: {
 
       if (filePath) {
         await performFileOperation(filePath, "writing", () =>
-          writeTextFile(filePath, jsonData),
+          writeTextFile(filePath, fileContent),
         );
       }
     } catch (err: any) {

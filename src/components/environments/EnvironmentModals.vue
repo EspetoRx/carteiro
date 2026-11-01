@@ -120,7 +120,7 @@ async function confirm() {
       break;
     case "import-rename":
       {
-        const environment = importEnvironment(
+        const environment = await importEnvironment(
           pendingImport.value,
           trimmedName.value,
         );

@@ -18,6 +18,10 @@ import { open, save, readTextFile, writeTextFile, isBrowserPath, ask } from "../
 import { parseExternalFiles } from "../../utils/files/external-import";
 import { bundleToWorkspace, workspaceBundles } from "../../utils/files/external-import/convert";
 import { pickExternalFiles } from "../../utils/files/external-import/pick";
+import {
+  findCredentialValues,
+  redactCredentialValues,
+} from "../../utils/security/credentialProtection";
 
 interface WorkspaceFileHandlerOptions {
   workspaces: Ref<Workspace[]>;
@@ -228,7 +232,16 @@ export function useWorkspaceFileHandler({
     delete exportData.projectInitialized;
     exportData.environments = JSON.parse(JSON.stringify(workspace.environments || []));
     exportData.activeEnvId = workspace.activeEnvId || null;
-    const fileContent = JSON.stringify(exportData, null, 2);
+    const hasCredentials = findCredentialValues(exportData).length > 0;
+    const includeCredentials =
+      !hasCredentials || (await ask(t("security.exportCredentialsPrompt")));
+    const fileContent = JSON.stringify(
+      includeCredentials
+        ? exportData
+        : redactCredentialValues(exportData),
+      null,
+      2,
+    );
     const safeName = workspace.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
 
     try {

@@ -60,6 +60,7 @@ const {
   canSaveMultipleToCollection,
   clearHistory,
   removeHistoryItem,
+  redactHistoryCredentials,
   history,
   saveMultipleRequestsToFile,
   openRequestFile,
@@ -199,6 +200,7 @@ function exportExternalFlow(id: string) {
     @select-history="onSelectHistory"
     @delete-history="removeHistoryItem"
     @clear-history="clearHistory"
+    @redact-history-credentials="redactHistoryCredentials"
     @new-tab="emit('new-request')"
     @export-external-requests="exportExternalRequests"
     @paste-request="emit('paste-request')"

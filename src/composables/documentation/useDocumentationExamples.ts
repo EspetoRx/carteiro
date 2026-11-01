@@ -15,7 +15,7 @@ interface DocumentationExamplesOptions {
   importEnvironment: (
     parsedData: unknown,
     customName?: string,
-  ) => Environment | null;
+  ) => Promise<Environment | null>;
   openEnvironmentVariables: (environmentId: string) => void;
   openFlow: (flowId: string) => void;
 }
@@ -128,7 +128,7 @@ export function useDocumentationExamples({
         if (!parsed || typeof parsed !== "object") {
           throw new Error("The environment example is invalid.");
         }
-        const environment = importEnvironment(
+        const environment = await importEnvironment(
           parsed,
           uniqueEnvironmentCopyName(parsed.name || "Example Environment"),
         );

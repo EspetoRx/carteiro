@@ -51,9 +51,9 @@ export function registerEnvironmentFileSession(
           variables: environment.variables.map(
             ({ key, value, enabled, show }) => ({
               key,
-              value,
+              value: show === false ? "" : value,
               enabled,
-              show: show !== false,
+              show: show ?? true,
             }),
           ),
         },
@@ -136,7 +136,7 @@ export function useEnvironmentActions() {
         openModal("import-rename");
         return;
       }
-      const environment = importEnvironment(data, baseName);
+      const environment = await importEnvironment(data, baseName);
       if (!environment) {
         throw new Error("Já existe um environment com esse nome.");
       }
@@ -167,7 +167,7 @@ export function useEnvironmentActions() {
         for (let suffix = 2; usedNames.has(name.toLowerCase()); suffix += 1) {
           name = `${data.name.trim() || "Imported Environment"} (${suffix})`;
         }
-        importEnvironment(data, name);
+        await importEnvironment(data, name);
       }
       reportImportWarnings(bundles, "environment");
     } catch (err: any) {

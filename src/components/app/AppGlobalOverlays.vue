@@ -18,6 +18,8 @@ defineProps<{
   externalExportTarget: ExternalExportTarget;
   isExternalExporting: boolean;
   externalExportError: string;
+  externalExportCredentialFindings: string[];
+  externalExportIncludeCredentials: boolean;
   isAppLoadingVisible: boolean;
   isAppReady: boolean;
   loadingProgress: number;
@@ -26,6 +28,7 @@ defineProps<{
 
 const emit = defineEmits<{
   (event: "update:externalExportTarget", target: ExternalExportTarget): void;
+  (event: "update:externalExportIncludeCredentials", include: boolean): void;
   (event: "close-external-export"): void;
   (event: "confirm-external-export"): void;
 }>();
@@ -40,7 +43,12 @@ const emit = defineEmits<{
     :selected-target="externalExportTarget"
     :is-exporting="isExternalExporting"
     :error="externalExportError"
+    :credential-findings="externalExportCredentialFindings"
+    :include-credentials="externalExportIncludeCredentials"
     @update:selected-target="emit('update:externalExportTarget', $event)"
+    @update:include-credentials="
+      emit('update:externalExportIncludeCredentials', $event)
+    "
     @close="emit('close-external-export')"
     @confirm="emit('confirm-external-export')"
   />

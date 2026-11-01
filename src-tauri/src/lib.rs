@@ -17,7 +17,8 @@ mod http_client;
 mod git_clone_validation;
 use grpc_client::send_grpc_request;
 use http_client::{
-    cancel_request, delete_proxy_secret, send_request, set_proxy_secret,
+    cancel_request, delete_proxy_secret, delete_secure_secret, get_secure_secret,
+    send_request, set_proxy_secret, set_secure_secret,
     RequestCancellationState,
 };
 
@@ -2721,6 +2722,9 @@ pub fn run() {
             send_grpc_request,
             set_proxy_secret,
             delete_proxy_secret,
+            get_secure_secret,
+            set_secure_secret,
+            delete_secure_secret,
             start_terminal_session,
             write_terminal_input,
             resize_terminal_session,

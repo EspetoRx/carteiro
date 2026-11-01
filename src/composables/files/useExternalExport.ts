@@ -6,6 +6,10 @@ import {
   type ExternalExportTarget,
 } from "../../utils/files/external-export";
 import { join, open, save, supportsDirectoryWriting, writeTextFile } from "../../utils/files/fileSystem";
+import {
+  findCredentialValues,
+  redactCredentialValues,
+} from "../../utils/security/credentialProtection";
 
 export interface ExternalExportSelection {
   context: ExternalExportContext;
@@ -63,17 +67,25 @@ export function useExternalExport() {
   const selectedTarget = ref<ExternalExportTarget>("postman");
   const isExporting = ref(false);
   const error = ref("");
+  const credentialFindings = ref<string[]>([]);
+  const includeCredentials = ref(false);
 
   function openExport(next: ExternalExportSelection) {
     selection.value = next;
     selectedTarget.value = EXTERNAL_EXPORT_TARGETS[0]?.id ?? "postman";
     error.value = "";
+    credentialFindings.value = [
+      ...new Set(findCredentialValues(next.payload).map((finding) => finding.path)),
+    ];
+    includeCredentials.value = false;
   }
 
   function closeExport() {
     if (isExporting.value) return;
     selection.value = null;
     error.value = "";
+    credentialFindings.value = [];
+    includeCredentials.value = false;
   }
 
   async function saveOneFile(file: { name: string; content: string }, targetLabel: string) {
@@ -133,7 +145,9 @@ export function useExternalExport() {
       const files = serializeExternalExport(
         selectedTarget.value,
         current.context,
-        current.payload,
+        includeCredentials.value
+          ? current.payload
+          : redactCredentialValues(current.payload),
       );
       if (!files.length) {
         throw new Error("The selected format produced no export files.");
@@ -157,6 +171,8 @@ export function useExternalExport() {
     selectedTarget,
     isExporting,
     error,
+    credentialFindings,
+    includeCredentials,
     targets: EXTERNAL_EXPORT_TARGETS,
     openExport,
     closeExport,

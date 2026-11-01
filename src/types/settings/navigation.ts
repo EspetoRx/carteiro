@@ -4,4 +4,5 @@ export type SettingsSection =
   | "certificates"
   | "appearance"
   | "language"
+  | "security"
   | "shortcuts";

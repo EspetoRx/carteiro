@@ -377,6 +377,8 @@ const {
   selectedTarget: externalExportTarget,
   isExporting: isExternalExporting,
   error: externalExportError,
+  credentialFindings: externalExportCredentialFindings,
+  includeCredentials: externalExportIncludeCredentials,
   targets: externalExportTargets,
 } = externalExportActions;
 const {
@@ -577,11 +579,16 @@ const modalOptions = {
       :external-export-target="externalExportTarget"
       :is-external-exporting="isExternalExporting"
       :external-export-error="externalExportError"
+      :external-export-credential-findings="externalExportCredentialFindings"
+      :external-export-include-credentials="externalExportIncludeCredentials"
       :is-app-loading-visible="isAppLoadingVisible"
       :is-app-ready="isAppReady"
       :loading-progress="loadingProgress"
       :loading-status-text="loadingStatusText"
       @update:external-export-target="externalExportTarget = $event"
+      @update:external-export-include-credentials="
+        externalExportIncludeCredentials = $event
+      "
       @close-external-export="externalExportActions.closeExport"
       @confirm-external-export="externalExportActions.confirmExport"
     />

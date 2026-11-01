@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { toRef } from "vue";
-import { PhArrowsLeftRight, PhCaretLeft, PhCaretRight, PhCertificate, PhGlobe, PhKeyboard, PhSlidersHorizontal, PhSun } from "@phosphor-icons/vue";
+import { PhArrowsLeftRight, PhCaretLeft, PhCaretRight, PhCertificate, PhGlobe, PhKeyboard, PhShieldCheck, PhSlidersHorizontal, PhSun } from "@phosphor-icons/vue";
 import { useI18n } from "../../i18n";
 import type { SettingsSection } from "../../types/settings/navigation";
 import { settingsSections as sections } from "../../utils/settings/sections";
@@ -61,6 +61,7 @@ const { t } = useI18n();
         />
         <PhSun v-else-if="section.id === 'appearance'" :size="17" aria-hidden="true" />
         <PhGlobe v-else-if="section.id === 'language'" :size="17" aria-hidden="true" />
+        <PhShieldCheck v-else-if="section.id === 'security'" :size="17" aria-hidden="true" />
         <PhKeyboard v-else :size="17" aria-hidden="true" />
         <span>{{ t(section.labelKey) }}</span>
       </button>

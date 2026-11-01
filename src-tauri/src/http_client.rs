@@ -10,6 +10,7 @@ use tauri::State;
 use tokio::sync::oneshot;
 
 const KEYRING_SERVICE: &str = "com.lucascarvalho.carteiro.proxy";
+const SECRET_KEYRING_SERVICE: &str = "com.lucascarvalho.carteiro.secrets";
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -278,6 +279,36 @@ pub fn delete_proxy_secret(profile_id: String) -> Result<(), String> {
     let entry = keyring::Entry::new(KEYRING_SERVICE, &profile_id)
         .map_err(|error| format!("Unable to access the system credential store: {error}"))?;
     delete_proxy_secret_entry(&entry)
+}
+
+#[tauri::command]
+pub fn get_secure_secret(secret_id: String) -> Result<Option<String>, String> {
+    let entry = keyring::Entry::new(SECRET_KEYRING_SERVICE, &secret_id)
+        .map_err(|error| format!("Unable to access the system credential store: {error}"))?;
+    match entry.get_password() {
+        Ok(secret) => Ok(Some(secret)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(error) => Err(format!("Unable to retrieve the saved secret: {error}")),
+    }
+}
+
+#[tauri::command]
+pub fn set_secure_secret(secret_id: String, secret: String) -> Result<(), String> {
+    let entry = keyring::Entry::new(SECRET_KEYRING_SERVICE, &secret_id)
+        .map_err(|error| format!("Unable to access the system credential store: {error}"))?;
+    entry
+        .set_password(&secret)
+        .map_err(|error| format!("Unable to save the secret securely: {error}"))
+}
+
+#[tauri::command]
+pub fn delete_secure_secret(secret_id: String) -> Result<(), String> {
+    let entry = keyring::Entry::new(SECRET_KEYRING_SERVICE, &secret_id)
+        .map_err(|error| format!("Unable to access the system credential store: {error}"))?;
+    match entry.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(error) => Err(format!("Unable to remove the saved secret: {error}")),
+    }
 }
 
 fn delete_proxy_secret_entry(entry: &keyring::Entry) -> Result<(), String> {

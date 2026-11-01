@@ -58,6 +58,7 @@ const emit = defineEmits<{
   (e: "select-history", item: HistoryItem): void;
   (e: "clear-history"): void;
   (e: "delete-history", id: string): void;
+  (e: "redact-history-credentials"): void;
   (e: "select-workspace", id: string): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
@@ -361,6 +362,7 @@ onUnmounted(() => {
         @select="emit('select-history', $event)"
         @clear="emit('clear-history')"
         @delete="emit('delete-history', $event)"
+        @redact-credentials="emit('redact-history-credentials')"
       />
 
       <GitPanel

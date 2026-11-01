@@ -14,10 +14,13 @@ const props = defineProps<{
   selectedTarget: ExternalExportTarget;
   isExporting: boolean;
   error: string;
+  credentialFindings: string[];
+  includeCredentials: boolean;
 }>();
 
 const emit = defineEmits<{
   (event: "update:selectedTarget", value: ExternalExportTarget): void;
+  (event: "update:includeCredentials", value: boolean): void;
   (event: "close"): void;
   (event: "confirm"): void;
 }>();
@@ -60,6 +63,35 @@ function updateSelectedTarget(event: Event) {
       <p v-if="context === 'workspace'" class="external-export-note">
         {{ t("externalExport.folder") }}
       </p>
+      <div
+        v-if="credentialFindings.length"
+        class="external-export-credentials"
+        role="alert"
+      >
+        <p>{{ t("externalExport.credentialsFound") }}</p>
+        <ul>
+          <li v-for="finding in credentialFindings" :key="finding">
+            {{ finding }}
+          </li>
+        </ul>
+        <label class="external-export-include-credentials">
+          <input
+            type="checkbox"
+            :checked="includeCredentials"
+            :disabled="isExporting"
+            @change="
+              emit(
+                'update:includeCredentials',
+                ($event.target as HTMLInputElement).checked,
+              )
+            "
+          />
+          {{ t("externalExport.includeCredentials") }}
+        </label>
+        <p v-if="!includeCredentials" class="external-export-note">
+          {{ t("externalExport.credentialsOmitted") }}
+        </p>
+      </div>
       <p v-if="isExporting" class="external-export-status" role="status">
         {{ t("externalExport.saving") }}
       </p>
@@ -112,10 +144,38 @@ function updateSelectedTarget(event: Event) {
 }
 
 .external-export-note,
+.external-export-credentials,
 .external-export-status,
 .external-export-error {
   margin: 4px 0 0;
   font-size: 0.9rem;
+}
+
+.external-export-credentials {
+  padding: 10px;
+  color: var(--color-warning, #9a6700);
+  background: color-mix(in srgb, var(--color-warning, #9a6700) 12%, transparent);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.external-export-credentials p {
+  margin: 0;
+}
+
+.external-export-credentials ul {
+  max-height: 120px;
+  margin: 8px 0;
+  padding-left: 20px;
+  overflow: auto;
+  font-family: var(--font-monospace, monospace);
+  font-size: 0.8rem;
+}
+
+.external-export-include-credentials {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .external-export-error {
