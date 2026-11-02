@@ -796,10 +796,94 @@ function rewriteSchemaReferences(value: unknown): unknown {
   return schema;
 }
 
+function fallbackSchemaErrors(
+  schema: unknown,
+  value: unknown,
+  label: string,
+  components: unknown,
+  seenRefs = new Set<string>(),
+): string[] {
+  if (!isRecord(schema)) return [];
+  if (schema.nullable === true && value === null) return [];
+
+  const ref = schema.$ref;
+  if (typeof ref === "string" && ref.startsWith("#/components/")) {
+    if (seenRefs.has(ref)) return [];
+    const target = ref.slice("#/components/".length)
+      .split("/")
+      .map(part => part.replace(/~1/g, "/").replace(/~0/g, "~"))
+      .reduce<unknown>((current, part) => isRecord(current) ? current[part] : undefined, components);
+    if (target === undefined) return [];
+    const nextRefs = new Set(seenRefs);
+    nextRefs.add(ref);
+    return fallbackSchemaErrors(target, value, label, components, nextRefs);
+  }
+
+  const errors: string[] = [];
+  const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+  if (schema.type !== undefined) {
+    const matchesType = types.some(type => {
+      if (type === "null") return value === null;
+      if (type === "object") return isRecord(value);
+      if (type === "array") return Array.isArray(value);
+      if (type === "integer") return typeof value === "number" && Number.isInteger(value);
+      if (type === "number") return typeof value === "number" && Number.isFinite(value);
+      return typeof value === type;
+    });
+    if (!matchesType) return [`${label}: must be ${types.join(" or ")}`];
+  }
+
+  if (typeof value === "number") {
+    if (typeof schema.minimum === "number" &&
+        (schema.exclusiveMinimum === true ? value <= schema.minimum : value < schema.minimum)) {
+      errors.push(`${label}: must be ${schema.exclusiveMinimum === true ? ">" : ">="} ${schema.minimum}`);
+    }
+    if (typeof schema.maximum === "number" &&
+        (schema.exclusiveMaximum === true ? value >= schema.maximum : value > schema.maximum)) {
+      errors.push(`${label}: must be ${schema.exclusiveMaximum === true ? "<" : "<="} ${schema.maximum}`);
+    }
+    if (typeof schema.exclusiveMinimum === "number" && value <= schema.exclusiveMinimum) {
+      errors.push(`${label}: must be > ${schema.exclusiveMinimum}`);
+    }
+    if (typeof schema.exclusiveMaximum === "number" && value >= schema.exclusiveMaximum) {
+      errors.push(`${label}: must be < ${schema.exclusiveMaximum}`);
+    }
+  }
+  if (typeof value === "string") {
+    const length = [...value].length;
+    if (typeof schema.minLength === "number" && length < schema.minLength) {
+      errors.push(`${label}: must NOT have fewer than ${schema.minLength} characters`);
+    }
+    if (typeof schema.maxLength === "number" && length > schema.maxLength) {
+      errors.push(`${label}: must NOT have more than ${schema.maxLength} characters`);
+    }
+  }
+  if (isRecord(value)) {
+    const properties = isRecord(schema.properties) ? schema.properties : {};
+    for (const required of Array.isArray(schema.required) ? schema.required : []) {
+      if (typeof required === "string" && !(required in value)) {
+        errors.push(`${label}: must have required property "${required}"`);
+      }
+    }
+    for (const [key, propertySchema] of Object.entries(properties)) {
+      if (key in value) {
+        errors.push(...fallbackSchemaErrors(propertySchema, value[key], `${label}.${key}`, components, seenRefs));
+      }
+    }
+  }
+  if (Array.isArray(value) && isRecord(schema.items)) {
+    value.forEach((item, index) => {
+      errors.push(...fallbackSchemaErrors(schema.items, item, `${label}[${index}]`, components, seenRefs));
+    });
+  }
+  return errors;
+}
+
 function schemaValidator(components: unknown, openApiVersion?: string) {
+  const options = { allErrors: true, strict: false } as const;
   const ajv = openApiVersion?.startsWith("3.1")
-    ? new Ajv2020({ allErrors: true, strict: false })
-    : new Ajv({ allErrors: true, strict: false });
+    ? new Ajv2020(options)
+    : new Ajv(options);
   const schemas = isRecord(components) && isRecord(components.schemas)
     ? components.schemas
     : {};
@@ -819,7 +903,9 @@ function schemaValidator(components: unknown, openApiVersion?: string) {
         `${label}: could not compile schema: ${error instanceof Error ? error.message : String(error)}`,
       ];
     }
-    if (validate(value)) return [];
+    if (validate(value)) {
+      return fallbackSchemaErrors(schema, value, label, components);
+    }
     return (validate.errors ?? []).map((error) =>
       `${label}${error.instancePath || ""}: ${error.message || "does not match the schema"}`,
     );
