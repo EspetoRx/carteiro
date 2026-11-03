@@ -5,12 +5,15 @@ import { getCollectionColor } from "../../../utils/workspaces/collectionColors";
 import { isRenameProtected } from "../../../utils/app/tab-bar/tabPresentation";
 import { useTabRenaming } from "../../../composables/app/tab-bar/useTabRenaming";
 import TabBadge from "./TabBadge.vue";
+import { useI18n } from "../../../i18n";
+const { t } = useI18n();
 
 const props = defineProps<{
   tab: Tab;
   activeTabId: string;
   getTabLabel: (tab: Tab) => string;
   showStatusIndicator?: boolean;
+  panelId?: string;
 }>();
 const emit = defineEmits<{
   (event: "select", id: string): void;
@@ -31,13 +34,20 @@ function handleTabClick(event: MouseEvent) {
   <div
     :data-tab-id="tab.id"
     :data-flow-id="tab.flowId || undefined"
-    :id="tab.flowId ? `flow-tab-${tab.flowId}` : undefined"
+    :id="tab.flowId ? `flow-tab-${tab.flowId}` : `editor-tab-${tab.id}`"
     class="tab-item"
-    role="group"
+    role="tab"
+    :aria-selected="tab.id === activeTabId"
+    :aria-controls="panelId"
+    :tabindex="tab.id === activeTabId ? 0 : -1"
     :aria-label="tab.documentation ? `DOC ${getTabLabel(tab)}` : getTabLabel(tab)"
     :class="{ active: tab.id === activeTabId }"
     @click="handleTabClick"
     @contextmenu.prevent="emit('context-menu', tab, $event)"
+    @keydown.enter.self.prevent="emit('select', tab.id)"
+    @keydown.space.self.prevent="emit('select', tab.id)"
+    @keydown.delete.self.prevent="emit('close', tab.id, $event)"
+    @keydown.f2.self.prevent="startEditing"
   >
     <TabBadge :tab="tab" />
 
@@ -79,10 +89,13 @@ function handleTabClick(event: MouseEvent) {
 
     <button
       class="tab-close-btn"
+      type="button"
+      :tabindex="tab.id === activeTabId ? 0 : -1"
       :id="tab.flowId ? `flow-tab-close-${tab.flowId}` : undefined"
       draggable="false"
       @click.stop="emit('close', tab.id, $event)"
-      title="Close tab"
+      :title="t('file.closeRequest')"
+      :aria-label="`${t('file.closeRequest')}: ${getTabLabel(tab)}`"
     >
       <PhX :size="15" weight="bold" aria-hidden="true" />
     </button>

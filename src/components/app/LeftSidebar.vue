@@ -1,6 +1,7 @@
 <!-- src/components/app/LeftSidebar.vue -->
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from "vue";
+import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
 import type { LeftSidebarTab } from "../../types/app/sidebar";
 import type { HistoryItem } from "../../types/history/history";
 import type { Workspace, SavedRequest } from "../../types/workspaces/workspace";
@@ -190,12 +191,9 @@ function startResizing(event: PointerEvent) {
 }
 
 function handleResizeKeydown(event: KeyboardEvent) {
-  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-  event.preventDefault();
-  const delta = event.key === "ArrowRight" ? 16 : -16;
-  sidebarContentWidth.value = clampSidebarWidth(
-    sidebarContentWidth.value + delta,
-  );
+  const value = resizeKeyboardValue(event, sidebarContentWidth.value, minimumSidebarContentWidth,
+    getMaximumSidebarContentWidth(), 260, "ArrowRight", "ArrowLeft", 16);
+  if (value !== undefined) sidebarContentWidth.value = value;
 }
 
 function handleViewportResize() {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
 import { computed, onUnmounted, ref } from "vue";
 import { PhCode } from "@phosphor-icons/vue";
 import type { Tab } from "../../types/app/tab";
@@ -79,12 +80,9 @@ function startResizing(event: PointerEvent) {
 }
 
 function handleResizeKeydown(event: KeyboardEvent) {
-  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-  event.preventDefault();
-  const delta = event.key === "ArrowLeft" ? 16 : -16;
-  sidebarContentWidth.value = clampSidebarWidth(
-    sidebarContentWidth.value + delta,
-  );
+  const value = resizeKeyboardValue(event, sidebarContentWidth.value, minimumSidebarContentWidth,
+    getMaximumSidebarContentWidth(), 340, "ArrowLeft", "ArrowRight", 16);
+  if (value !== undefined) sidebarContentWidth.value = value;
 }
 
 function handleViewportResize() {

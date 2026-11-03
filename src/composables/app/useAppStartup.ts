@@ -138,6 +138,11 @@ export function useAppStartup(options: {
   }
 
   function handleMenuShortcut(event: KeyboardEvent) {
+    if (event.defaultPrevented) return;
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) {
+      if (shortcutDefinitions.some(item => matchesShortcut(getShortcutBinding(item.id), event))) event.preventDefault();
+      return;
+    }
     const tabAction = shortcutDefinitions.find((item) =>
       ["rename-tab", "duplicate-tab"].includes(item.id) &&
       matchesShortcut(getShortcutBinding(item.id), event),
@@ -217,6 +222,7 @@ export function useAppStartup(options: {
   }
 
   function dispatchNativeMenu(payload: string) {
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
     const action = options.nativeMenuActions[payload];
     if (action) {
       action();

@@ -2,6 +2,8 @@
 import { useI18n } from "../../../i18n";
 import type { FileClosePrompt } from "../../../composables/app/status-bar/useFileSessionClose";
 import { PhFloppyDisk, PhHardDrive, PhTrash, PhX } from "@phosphor-icons/vue";
+import { ref } from "vue";
+import { useModalFocus } from "../../../composables/common/useModalFocus";
 
 const emit = defineEmits<{
   (event: "save"): void;
@@ -9,6 +11,8 @@ const emit = defineEmits<{
 }>();
 const fileClosePrompt = defineModel<FileClosePrompt | null>({ required: true });
 const { t } = useI18n();
+const dialogElement = ref<HTMLElement | null>(null);
+useModalFocus(dialogElement, () => !!fileClosePrompt.value, () => fileClosePrompt.value = null);
 </script>
 
 <template>
@@ -19,6 +23,8 @@ const { t } = useI18n();
     @click.self="fileClosePrompt = null"
   >
     <section
+      ref="dialogElement"
+      tabindex="-1"
       class="file-close-dialog"
       role="dialog"
       aria-modal="true"

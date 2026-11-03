@@ -9,7 +9,7 @@ const props = defineProps<{ tab: Tab }>();
 const emit = defineEmits<{ (event: "toggle-layout"): void }>();
 const { t } = useI18n();
 
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 const language = computed(() => {
   const extension = props.tab.gitDiff?.path.split(".").pop()?.toLowerCase();
   const languages: Record<string, string> = {
@@ -78,6 +78,8 @@ const language = computed(() => {
       :theme="editorTheme"
       @before-mount="prepareEditorTheme"
       :options="{
+        ...editorAccessibility,
+        ariaLabel: `${editorAccessibility.ariaLabel}: ${tab.name}`,
         readOnly: true,
         originalEditable: false,
         renderSideBySide: tab.gitDiff.sideBySide,

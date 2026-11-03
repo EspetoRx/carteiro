@@ -30,7 +30,7 @@ defineEmits<{
       <p>{{ t("empty.description") }}</p>
 
       <div class="empty-actions">
-        <button class="btn-primary" @click="$emit('new-request')">
+        <button id="empty-new-request" class="btn-primary" :aria-label="t('empty.newRequest')" @click="$emit('new-request')">
           <span class="linha-alinhada">
             <span><PhPlus :size="18" weight="regular" /></span>
             {{ t("empty.newRequest") }}</span

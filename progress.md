@@ -78,45 +78,65 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 - [x] Adicionados testes de integração com servidor local controlado para resolução de variáveis, autenticação, cookies, autosave e execução de flows na Web e no desktop (`pnpm test:private:integration`, `pnpm test:regression:integration`), além de testes do transporte HTTP Rust (`pnpm test:rust:http`).
 - [x] Adicionadas verificações de tipos (`pnpm typecheck`) e lint (`pnpm lint`), agregadas em `pnpm check` e disponíveis no workflow manual `quality.yml`.
 
-## Próximas melhorias propostas
+## Melhorias recentes implementadas
 
-Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme as necessidades do produto.
-
-1. **Aumentar fidelidade da interoperabilidade (concluída)**
+### Interoperabilidade
    - [x] Scripts de Postman, Insomnia, Bruno e Hoppscotch são traduzidos para a API `ct.*` na importação (com herança de coleção/pastas) e de volta na exportação para Postman, Apidog, Insomnia, Hoppscotch e Bruno; chamadas sem equivalente ficam comentadas.
    - [x] Autenticação OAuth 1.0, Hawk, EdgeGrid e JWT pronto, herança `inherit` e variáveis secretas (mascaradas no Carteiro) preservadas nos formatos que as suportam.
    - [x] Aviso pós-importação lista scripts parciais/comentados, autenticação não suportada, segredos sem valor e descrições descartadas; a matriz de conversão e as diferenças da Web estão em `docs/examples/third-party-imports/SOURCES.md`, com as suítes `external-import-fidelity` e `external-export-fidelity`.
 
-2. **Melhorar análise e comparação de execuções (concluída)**
+### Análise e comparação de execuções
    - [x] Grupos de editores com divisões horizontais/verticais aninhadas por arraste, prévia de destino, redimensionamento, retorno de abas, fechamento por grupo e restauração local de layout/rascunhos.
    - [x] Comparação das duas últimas respostas HTTP concluídas por aba aberta e dos resultados atual/anterior de flows, com diferenças em status, headers e body; diff textual inline/lado a lado e comparação binária explícita.
    - [x] Filtros combináveis de texto, resultado e classe HTTP nos flows, revisão detalhada de asserções/erros/logs e exportação dos resultados filtrados em JSON/CSV com índices originais e proteção contra fórmulas de planilha.
    - [x] Guia em [grupos de editores e análise de execuções](docs/markdown/project/execution-analysis.md), documentação incorporada e suítes privadas/visuais com servidor local, além do cenário regressivo `pnpm test:regression:execution-analysis --target=both`.
 
-3. **Estender a proteção de credenciais**
+### Proteção de credenciais
    - [x] Valores de variáveis marcadas como secretas usam o cofre do sistema no desktop; na Web permanecem no localStorage com aviso. A tela de autenticação também informa a persistência local das credenciais de requests.
    - [x] Novos itens do histórico removem credenciais detectáveis e registros antigos podem ser sanitizados. Exports mostram os locais identificados e removem os valores por padrão; em Configurações > Segurança, arquivos existentes podem ser revisados e uma cópia sanitizada pode ser salva sem sobrescrever o original.
 
-4. **Manutenção arquitetural e de tipos (concluída)**
+### Arquitetura e tipos
    - [x] Extrair coordenação de menu, exportação, sincronização de workspace, fluxo ativo, árvore de workspaces e conexão Socket.IO para componentes e composables por domínio; `App.vue` permanece como raiz de composição.
    - [x] Substituir usos explícitos de `any` nos componentes, composables e contratos de requests, scripts e flows por tipos mais precisos.
    - [x] Atualizar a árvore e a documentação dos contratos compartilhados; componentes extensos foram reduzidos, restando `App.vue` como único SFC acima de 400 linhas.
 
-5. **Adicionar importação de contratos OpenAPI (concluída)**
+### Contratos OpenAPI
    - [x] Importar especificações OpenAPI 3.0/3.1 em JSON ou YAML para criar requests organizadas por tags e operações.
    - [x] Exibir a documentação da operação e validar parâmetros e bodies contra o schema; reimportações atualizam operações correspondentes e preservam requests removidas como desatualizadas.
    - [x] Exportar a documentação da API em JSON ou YAML, com confirmação e sanitização de credenciais detectáveis.
 
-6. **Aproximar os fluxos Web e desktop**
+### Acessibilidade e navegação por teclado
+
+- [x] Diálogos compartilhados com foco inicial, contenção de Tab/Shift+Tab, fundo inerte, Escape e restauração do foco, inclusive em modais sobrepostos. Enter não confirma acidentalmente o modal que acabou de abrir.
+- [x] Abas de editores e seções de requests com nomes localizados, semântica ARIA, seleção por setas/Home/End, foco itinerante e vínculo ao painel. Overflow compacto operável por teclado; F2 renomeia e Delete fecha a aba de editor focada.
+- [x] Editores de código com nomes acessíveis e Tab liberado para navegação por padrão; indicação de foco visível, incluindo cores forçadas do sistema.
+- [x] Separadores de painéis, grupos de editores, flows, barras laterais, configurações e terminal operáveis por setas, Shift+setas, Home/End e Enter para restaurar o tamanho inicial.
+- [x] Suítes privadas `pnpm test:private:accessibility`, `pnpm test:private:accessibility:unit` e regressiva `pnpm test:regression:accessibility`, com adaptadores Web, macOS AX e desktop Windows/Linux WebDriver.
+
+## Próximas melhorias propostas
+
+Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme as necessidades do produto.
+
+1. **Aproximar os fluxos Web e desktop**
    - Identificar limitações de armazenamento e de APIs do navegador e oferecer alternativas explícitas para importar, exportar e recuperar workspaces.
    - Manter avisos claros sobre recursos exclusivos do desktop, sem sugerir que chamadas Web passam por um backend ou proxy do Carteiro.
 
-7. **Aprimorar acessibilidade e navegação por teclado**
-   - Revisar nomes acessíveis, foco, atalhos e operação por teclado nos editores, diálogos, abas e painéis redimensionáveis.
-   - Acrescentar regressões automatizadas para os principais fluxos de acessibilidade.
+2. **Validar experiência com leitores de tela**
+   - Exercitar os fluxos com VoiceOver no macOS, NVDA no Windows e Orca no Linux, incluindo anúncios de execução, erros e resultados.
+   - Medir contraste, zoom de 200%/400% e ordem de leitura em telas compactas nos seis idiomas.
+
+3. **Ampliar navegação sem mouse**
+   - Permitir reordenar e mover abas entre grupos por teclado, sem depender de arraste.
+   - Uniformizar setas e busca por digitação nos menus, árvores de workspaces e listas extensas.
+
+4. **Tornar a validação multiplataforma contínua**
+   - Executar as suítes de navegação em runners com permissões de acessibilidade configuradas para cada sistema.
+   - Diferenciar testes nativos ignorados por ambiente de cenários realmente aprovados nos dashboards.
 
 ## Pendências de validação das melhorias recentes
 
+- A navegação por teclado passou os cenários privados e regressivos Web, os testes compartilhados de foco/redimensionamento e as regressões existentes de TabBar, Flow Editor e Git. O preflight desktop macOS retornou SKIP por indisponibilidade de System Events; isso não comprova navegação nativa. Os adaptadores macOS, Windows e Linux precisam ser executados com permissões e ferramentas disponíveis nesses sistemas; a validação manual com leitores de tela permanece pendente.
+- Tipos, lint e build passaram após as mudanças de acessibilidade. Os 12 testes HTTP Rust passaram isoladamente, mas `pnpm check` também apresentou falha intermitente no teste existente `enforces_request_timeout` (limite de tempo de parede de 3 segundos); o código Rust não foi alterado nesta melhoria.
 - A análise de execuções passou 14 testes privados unitários/visuais e o cenário regressivo nos alvos Web e desktop macOS, incluindo arraste real e exportação JSON/CSV por diálogos nativos. Também passaram as regressões existentes de Flow Editor, TabBar e documentação; build e tipos passaram, com lint sem erros (avisos preexistentes). Os adaptadores Windows/Linux ainda precisam ser executados nesses sistemas.
 - As assinaturas de OAuth 1.0, Hawk, AWS Signature v4 e EdgeGrid passaram testes locais comparados com cálculos independentes. Ainda falta validar chamadas contra sandboxes/provedores reais com credenciais de teste; esses testes não foram executados por não haver credenciais disponíveis.
 - NTLM continua deliberadamente sem implementação: se for necessário suportá-lo, falta implementar a negociação no transporte desktop e definir uma estratégia para Web, cujas APIs não expõem o desafio NTLM genérico.

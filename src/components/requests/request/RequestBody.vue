@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useId } from "vue";
 import { isTauri } from "@tauri-apps/api/core";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
 import { PhFileArrowUp, PhPlus, PhTrash } from "@phosphor-icons/vue";
@@ -19,6 +19,7 @@ import type { RequestPanelState } from "../../../composables/requests/request/us
 import { useI18n } from "../../../i18n";
 const props = defineProps<{ panel: RequestPanelState; method: HttpMethod }>();
 const { t } = useI18n();
+const bodyId = `body-${useId()}`;
 const bodyTypes: BodyType[] = ["json", "text", "urlencoded", "multipart"];
 const editorLoaded = ref(false);
 const editorLoadTimedOut = ref(false);
@@ -181,6 +182,8 @@ async function selectBrowserFile(index: number, event: Event) {
         type="button"
         role="tab"
         :data-body-type="type"
+        :id="`${bodyId}-tab-${type}`"
+        :aria-controls="`${bodyId}-panel`"
         :aria-selected="panel.bodyType === type"
         :tabindex="panel.bodyType === type ? 0 : -1"
         :class="{ active: panel.bodyType === type }"
@@ -191,7 +194,7 @@ async function selectBrowserFile(index: number, event: Event) {
       </button>
     </div>
 
-    <div class="body-content-panel" role="tabpanel" tabindex="0">
+    <div class="body-content-panel" :id="`${bodyId}-panel`" role="tabpanel" tabindex="0" :aria-labelledby="`${bodyId}-tab-${panel.bodyType}`">
       <div v-if="panel.bodyType === 'multipart'" class="multipart-form">
         <p class="body-help">
           {{ t("request.body.multipart.description") }}
@@ -328,7 +331,9 @@ async function selectBrowserFile(index: number, event: Event) {
             automaticLayout: true,
             minimap: { enabled: false },
             fontSize: 13,
-            ariaLabel: 'Request body editor',
+            ariaLabel: t('editor.body'),
+            tabFocusMode: true,
+            accessibilitySupport: 'auto',
             scrollBeyondLastLine: false,
             lineNumbers: 'on',
             tabSize: 2,
@@ -346,7 +351,7 @@ async function selectBrowserFile(index: number, event: Event) {
           <textarea
             v-model="panel.reqBody"
             class="request-body-editor-fallback-input"
-            aria-label="Request body editor"
+            :aria-label="t('editor.body')"
             spellcheck="false"
           />
         </div>

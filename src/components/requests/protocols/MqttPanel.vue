@@ -20,7 +20,7 @@ const props = defineProps<{
   envVariables?: Record<string, string>;
 }>();
 const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 
 const ws = ref<WebSocket | null>(null);
 const status = ref<ConnectionStatus>("disconnected");
@@ -327,6 +327,7 @@ onUnmounted(() => {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               minimap: { enabled: false },
               fontSize: 12,
               lineNumbers: 'on',

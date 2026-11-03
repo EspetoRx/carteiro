@@ -40,28 +40,28 @@ export function useRequestTabs(props: RequestPanelProps, models: RequestModels) 
   const availableTabs = computed(() => [
     {
       id: "params" as const,
-      label: "Params",
+      label: t("request.sectionParams"),
       badge:
         queryParams.value.filter((param) => param.enabled).length || undefined,
     },
     {
       id: "headers" as const,
-      label: "Headers",
+      label: t("request.sectionHeaders"),
       badge:
         headerParams.value.filter((param) => param.enabled).length || undefined,
     },
     ...(supportsRequestBody(props.method)
-      ? [{ id: "body" as const, label: "Body" }]
+      ? [{ id: "body" as const, label: t("request.sectionBody") }]
       : []),
     {
       id: "auth" as const,
-      label: "Auth",
+      label: t("request.sectionAuth"),
       hasIndicator: Boolean(auth.value && auth.value.type !== "none"),
     },
     { id: "script" as const, label: t("request.script") },
     {
       id: "tests" as const,
-      label: "Tests",
+      label: t("request.sectionTests"),
       badge: testScript.value.trim()
         ? props.testResult
           ? `${props.testResult.assertions.filter((item) => item.passed).length}/${props.testResult.assertions.length}`

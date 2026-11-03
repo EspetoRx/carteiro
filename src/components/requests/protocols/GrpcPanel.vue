@@ -24,7 +24,7 @@ const props = defineProps<{
   envVariables?: Record<string, string>;
 }>();
 const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 
 const serviceMethod = ref(
   props.tab.protocolConfig?.serviceMethod || "grpc.health.v1.Health/Check"
@@ -208,6 +208,7 @@ async function executeGrpcCall() {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               minimap: { enabled: false },
               fontSize: 12,
               lineNumbers: 'on',
@@ -224,6 +225,7 @@ async function executeGrpcCall() {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               minimap: { enabled: false },
               fontSize: 12,
               lineNumbers: 'on',
@@ -270,6 +272,7 @@ async function executeGrpcCall() {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               readOnly: true,
               minimap: { enabled: false },
               fontSize: 12,

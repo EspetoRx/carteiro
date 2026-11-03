@@ -15,10 +15,12 @@ import RequestBody from "./request/RequestBody.vue";
 import RequestScriptHelp from "./request/RequestScriptHelp.vue";
 import RequestDocumentation from "./request/RequestDocumentation.vue";
 import { useI18n } from "../../i18n";
+import { useId } from "vue";
 
 const props = defineProps<RequestPanelProps>();
 const emit = defineEmits<RequestPanelEmit>();
 const { t } = useI18n();
+const idPrefix = `request-${useId()}`;
 const headerParams = defineModel<ParamItem[]>("headerParams", {
   default: () => [],
 });
@@ -76,13 +78,15 @@ const panel = useRequestPanel(props, {
   <div class="request-panel">
     <RequestTabs
       :panel="panel"
+      :id-prefix="idPrefix"
       :horizontal-layout="horizontalLayout"
       :show-layout-toggle="showLayoutToggle"
       @cookie-manager="emit('cookie-manager')"
       @toggle-panel-layout="emit('toggle-panel-layout')"
     />
 
-    <div class="tab-content">
+    <div class="tab-content" :id="`${idPrefix}-panel`" role="tabpanel"
+      :aria-labelledby="`${idPrefix}-tab-${panel.activeTab}`" tabindex="0">
       <RequestDocumentation
         v-show="panel.activeTab === 'documentation'"
         :method="method"

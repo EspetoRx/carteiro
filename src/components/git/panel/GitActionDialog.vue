@@ -2,7 +2,13 @@
 import { useI18n } from "../../../i18n";
 import type { GitDialog } from "../../../composables/git/panel/useGitActionDialog";
 import { PhCheck, PhTrash, PhX } from "@phosphor-icons/vue";
-defineProps<{ dialog: GitDialog }>();
+import { ref } from "vue";
+import { useModalFocus } from "../../../composables/common/useModalFocus";
+const props = defineProps<{ dialog: GitDialog }>();
+const dialogElement = ref<HTMLElement | null>(null);
+useModalFocus(dialogElement, () => !!props.dialog.gitActionDialog, () => {
+  if (!props.dialog.gitActionDialogSubmitting) props.dialog.closeGitActionDialog();
+});
 const { t } = useI18n();
 </script>
 
@@ -14,6 +20,8 @@ const { t } = useI18n();
       @click.self="dialog.closeGitActionDialog"
     >
       <form
+        ref="dialogElement"
+        tabindex="-1"
         class="git-action-dialog"
         role="dialog"
         aria-modal="true"

@@ -1,4 +1,15 @@
 /* src/styles/app/app-shell.css */
+:where(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--text-main);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+}
+
 :root {
   --bg-dark: #1e1e1e;
   --bg-card: #252526;

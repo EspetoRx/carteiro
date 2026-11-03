@@ -1,4 +1,5 @@
 import { computed, onUnmounted, ref, type Ref } from "vue";
+import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
 
 const DEFAULT_PANELS_SPLIT = 50;
 
@@ -10,7 +11,8 @@ function getStoredPanelsSplit(key: string): number {
     return Number.isFinite(parsed) && parsed >= 15 && parsed <= 85
       ? parsed
       : DEFAULT_PANELS_SPLIT;
-  } catch {
+  } catch (error) {
+    console.warn("Unable to read the panel split preference.", error);
     return DEFAULT_PANELS_SPLIT;
   }
 }
@@ -27,6 +29,17 @@ export function useResizablePanels(
   );
   const isPanelsResizing = ref(false);
   const panelsContainer = ref<HTMLElement | null>(null);
+  const currentSplit = computed(() => isPanelsHorizontal.value ? panelsSplitHorizontal : panelsSplitVertical);
+  function persistSplit() {
+    try {
+      localStorage.setItem(
+        isPanelsHorizontal.value ? "carteiro:panels-split-horizontal" : "carteiro:panels-split-vertical",
+        String(currentSplit.value.value),
+      );
+    } catch (error) {
+      console.warn("Unable to save the panel split preference.", error);
+    }
+  }
 
   const panelsSplitStyle = computed(() => {
     if (isCompactViewport.value) return {};
@@ -74,21 +87,7 @@ export function useResizablePanels(
     window.removeEventListener("pointerup", stopPanelsResizing);
     window.removeEventListener("pointercancel", stopPanelsResizing);
 
-    try {
-      if (isPanelsHorizontal.value) {
-        localStorage.setItem(
-          "carteiro:panels-split-horizontal",
-          String(panelsSplitHorizontal.value),
-        );
-      } else {
-        localStorage.setItem(
-          "carteiro:panels-split-vertical",
-          String(panelsSplitVertical.value),
-        );
-      }
-    } catch {
-      // Ignore localStorage errors
-    }
+    persistSplit();
     document.body.style.removeProperty("cursor");
     document.body.style.removeProperty("user-select");
   }
@@ -107,55 +106,17 @@ export function useResizablePanels(
   }
 
   function handlePanelsResizeKeydown(event: KeyboardEvent) {
-    if (isPanelsHorizontal.value) {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      event.preventDefault();
-      const delta = event.key === "ArrowRight" ? 2 : -2;
-      panelsSplitHorizontal.value = Math.min(
-        85,
-        Math.max(15, panelsSplitHorizontal.value + delta),
-      );
-      try {
-        localStorage.setItem(
-          "carteiro:panels-split-horizontal",
-          String(panelsSplitHorizontal.value),
-        );
-      } catch {}
-    } else {
-      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-      event.preventDefault();
-      const delta = event.key === "ArrowDown" ? 2 : -2;
-      panelsSplitVertical.value = Math.min(
-        85,
-        Math.max(15, panelsSplitVertical.value + delta),
-      );
-      try {
-        localStorage.setItem(
-          "carteiro:panels-split-vertical",
-          String(panelsSplitVertical.value),
-        );
-      } catch {}
-    }
+    const keys = isPanelsHorizontal.value ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+    const split = currentSplit.value;
+    const value = resizeKeyboardValue(event, split.value, 15, 85, 50, keys[1], keys[0], 2);
+    if (value === undefined) return;
+    split.value = value;
+    persistSplit();
   }
 
   function resetPanelsSplit() {
-    if (isPanelsHorizontal.value) {
-      panelsSplitHorizontal.value = DEFAULT_PANELS_SPLIT;
-      try {
-        localStorage.setItem(
-          "carteiro:panels-split-horizontal",
-          String(DEFAULT_PANELS_SPLIT),
-        );
-      } catch {}
-    } else {
-      panelsSplitVertical.value = DEFAULT_PANELS_SPLIT;
-      try {
-        localStorage.setItem(
-          "carteiro:panels-split-vertical",
-          String(DEFAULT_PANELS_SPLIT),
-        );
-      } catch {}
-    }
+    currentSplit.value.value = DEFAULT_PANELS_SPLIT;
+    persistSplit();
   }
 
   onUnmounted(stopPanelsResizing);

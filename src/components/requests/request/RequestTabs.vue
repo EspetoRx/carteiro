@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { toRef } from "vue";
+import { nextTick, ref, toRef, watch } from "vue";
+import { keyboardListIndex } from "../../../utils/app/keyboardNavigation";
 import { PhCaretLeft, PhCaretRight, PhColumns, PhCookie, PhRows } from "@phosphor-icons/vue";
 
 import { useI18n } from "../../../i18n";
@@ -7,12 +8,60 @@ import type { RequestPanelState } from "../../../composables/requests/request/us
 import type { RequestPanelEmit } from "../../../types/requests/request";
 const { t } = useI18n();
 
-const props = defineProps<{ panel: RequestPanelState; horizontalLayout: boolean; showLayoutToggle: boolean }>();
+const props = defineProps<{ panel: RequestPanelState; horizontalLayout: boolean; showLayoutToggle: boolean; idPrefix: string }>();
+const panel = props.panel;
 const emit = defineEmits<RequestPanelEmit>();
 const tabsContainer = toRef(props.panel, "tabsContainer");
 const tabsList = toRef(props.panel, "tabsList");
 const tabsMeasure = toRef(props.panel, "tabsMeasure");
 const tabsActions = toRef(props.panel, "tabsActions");
+const pendingFocus = ref<string | null>(null);
+watch([pendingFocus, () => props.panel.visibleTabIds], () => {
+  if (!pendingFocus.value) return;
+  const target = document.getElementById(`${props.idPrefix}-tab-${pendingFocus.value}`);
+  if (target) {
+    target.focus();
+    pendingFocus.value = null;
+  }
+}, { flush: "post" });
+
+function selectTab(id: RequestPanelState["activeTab"], focus = false) {
+  if (focus) pendingFocus.value = id;
+  panel.activeTab = id;
+  panel.isTabMenuOpen = false;
+}
+
+function navigate(event: KeyboardEvent, id: string) {
+  const tabs = props.panel.availableTabs;
+  const index = keyboardListIndex(event, tabs.findIndex(tab => tab.id === id), tabs.length);
+  if (index === undefined) return;
+  event.preventDefault();
+  void selectTab(tabs[index].id, true);
+}
+
+async function toggleMenu() {
+  panel.isTabMenuOpen = !panel.isTabMenuOpen;
+  await nextTick();
+  if (props.panel.isTabMenuOpen) {
+    document.getElementById(`${props.idPrefix}-menu`)?.querySelector<HTMLElement>('[role="menuitemradio"]')?.focus();
+  }
+}
+
+function menuKey(event: KeyboardEvent) {
+  const menu = event.currentTarget as HTMLElement;
+  if (event.key === "Escape" || event.key === "Tab") {
+    panel.isTabMenuOpen = false;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      document.getElementById(`${props.idPrefix}-overflow`)?.focus();
+    }
+    return;
+  }
+  const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+  const index = keyboardListIndex(event, items.indexOf(document.activeElement as HTMLElement), items.length);
+  if (index !== undefined) { event.preventDefault(); items[index]?.focus(); }
+}
 </script>
 
 <template>
@@ -24,23 +73,30 @@ const tabsActions = toRef(props.panel, "tabsActions");
       :title="t('tabs.expand')"
       :aria-label="t('tabs.expand')"
       :aria-expanded="panel.isTabMenuOpen"
-      @click="panel.isTabMenuOpen = !panel.isTabMenuOpen"
+      :id="`${idPrefix}-overflow`"
+      aria-haspopup="menu"
+      :aria-controls="`${idPrefix}-menu`"
+      @click="toggleMenu"
     >
       <PhCaretLeft :size="16" aria-hidden="true" />
     </button>
 
-    <div ref="tabsList" class="tabs-list">
+    <div ref="tabsList" class="tabs-list" role="tablist" :aria-label="t('request.navigation')">
       <button
         v-for="tab in panel.availableTabs.filter((item) =>
           panel.visibleTabIds.includes(item.id),
         )"
         :key="tab.id"
         :data-request-tab="tab.id"
+        :id="`${idPrefix}-tab-${tab.id}`"
+        type="button"
+        role="tab"
+        :aria-selected="panel.activeTab === tab.id"
+        :aria-controls="`${idPrefix}-panel`"
+        :tabindex="panel.activeTab === tab.id ? 0 : -1"
         :class="[{ active: panel.activeTab === tab.id }, tab.statusClass]"
-        @click="
-          panel.activeTab = tab.id;
-          panel.isTabMenuOpen = false;
-        "
+        @click="selectTab(tab.id)"
+        @keydown="navigate($event, tab.id)"
       >
         {{ tab.label }}
         <span
@@ -53,7 +109,7 @@ const tabsActions = toRef(props.panel, "tabsActions");
         <span
           v-if="tab.hasIndicator"
           class="auth-indicator"
-          title="Active Authentication"
+          :title="t('request.sectionAuth')"
         ></span>
       </button>
     </div>
@@ -65,7 +121,10 @@ const tabsActions = toRef(props.panel, "tabsActions");
       :title="t('tabs.expand')"
       :aria-label="t('tabs.expand')"
       :aria-expanded="panel.isTabMenuOpen"
-      @click="panel.isTabMenuOpen = !panel.isTabMenuOpen"
+      :id="`${idPrefix}-overflow`"
+      aria-haspopup="menu"
+      :aria-controls="`${idPrefix}-menu`"
+      @click="toggleMenu"
     >
       <PhCaretRight :size="16" aria-hidden="true" />
     </button>
@@ -133,6 +192,9 @@ const tabsActions = toRef(props.panel, "tabsActions");
       class="tabs-expand-menu"
       :class="`tabs-expand-menu--${panel.overflowSide}`"
       role="menu"
+      :id="`${idPrefix}-menu`"
+      :aria-label="t('request.navigation')"
+      @keydown="menuKey"
     >
       <button
         v-for="tab in panel.overflowTabs"
@@ -142,10 +204,7 @@ const tabsActions = toRef(props.panel, "tabsActions");
         role="menuitemradio"
         :aria-checked="panel.activeTab === tab.id"
         :class="{ active: panel.activeTab === tab.id }"
-        @click="
-          panel.activeTab = tab.id;
-          panel.isTabMenuOpen = false;
-        "
+        @click="selectTab(tab.id, true)"
       >
         {{ tab.label }}
       </button>

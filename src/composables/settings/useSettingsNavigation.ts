@@ -1,4 +1,5 @@
 import { ref, onMounted, onBeforeUnmount, reactive } from "vue";
+import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
 
 export function useSettingsNavigation() {
   const SETTINGS_NAV_WIDTH_KEY = "carteiro-settings-navigation-width";
@@ -94,11 +95,10 @@ export function useSettingsNavigation() {
   }
 
   function handleNavigationResizeKeydown(event: KeyboardEvent) {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    updateNavigationWidth(
-      settingsNavigationWidth.value + (event.key === "ArrowRight" ? 16 : -16),
-    );
+    const value = resizeKeyboardValue(event, settingsNavigationWidth.value, minimumNavigationWidth,
+      getMaximumNavigationWidth(), 176, "ArrowRight", "ArrowLeft", 16);
+    if (value === undefined) return;
+    updateNavigationWidth(value);
     persistNavigationWidth();
   }
 

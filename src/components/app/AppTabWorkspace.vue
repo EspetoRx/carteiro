@@ -246,6 +246,7 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
           <div
             v-if="!isCompactViewport"
             class="panels-resize-handle"
+            :id="`request-panels-resize-handle-${tab.id}`"
             :class="[
               isPanelsHorizontal
                 ? 'panels-resize-handle--vertical'

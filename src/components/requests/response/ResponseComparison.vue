@@ -8,7 +8,7 @@ import { useI18n } from "../../../i18n";
 
 const props = defineProps<{ executions: ResponseExecution[]; initialId?: string }>();
 const { t } = useI18n();
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 let diffEditor: { setModel(model: null): void } | null = null;
 function onDiffMount(editor: { setModel(model: null): void }) {
   diffEditor = editor;
@@ -66,7 +66,7 @@ const label = (execution: ResponseExecution) => `${execution.label}${execution.t
       <p v-if="difference.binary">{{ t("execution.binary") }}</p>
       <VueMonacoDiffEditor v-else class="comparison-diff" :original="comparisonBody(before.response)" :modified="comparisonBody(after.response)"
         :theme="editorTheme" @before-mount="prepareEditorTheme" @mount="onDiffMount"
-        :options="{ readOnly: true, originalEditable: false, renderSideBySide: !inline, automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false }" />
+        :options="{ ...editorAccessibility, readOnly: true, originalEditable: false, renderSideBySide: !inline, automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false }" />
     </template>
     <p v-else>{{ t("execution.noComparisons") }}</p>
   </section>

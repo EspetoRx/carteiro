@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { keyboardListIndex } from "../../utils/app/keyboardNavigation";
+import { useI18n } from "../../i18n";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 import { PhCaretLeft, PhCaretRight, PhPlus } from "@phosphor-icons/vue";
 import TabItem from "./tab-bar/TabItem.vue";
@@ -11,6 +13,7 @@ import { useTabContextMenu } from "../../composables/app/tab-bar/useTabContextMe
 import type { TabBarProps, TabBarEmits } from "../../types/app/tabBar";
 
 const props = defineProps<TabBarProps>();
+const { t } = useI18n();
 const emit = defineEmits<TabBarEmits>();
 const editingTabId = ref<string | null>(null);
 const activeTab = computed(
@@ -34,6 +37,24 @@ function renameActiveTab() {
   if (props.focused !== false && tab && !tab.isSettings && !tab.documentation) editingTabId.value = tab.id;
 }
 
+async function navigateTabs(event: KeyboardEvent) {
+  if (!(event.target instanceof HTMLElement) || !event.target.matches('.tab-item[role="tab"]')) return;
+  const id = event.target.dataset.tabId;
+  const index = keyboardListIndex(event, props.tabs.findIndex(tab => tab.id === id), props.tabs.length);
+  if (index === undefined) return;
+  event.preventDefault();
+  emit("select", props.tabs[index].id);
+  await nextTick();
+  scrollContainer.value?.querySelector<HTMLElement>('.tab-item[aria-selected="true"]')?.focus();
+}
+
+async function closeTab(id: string, event: Event) {
+  emit("close", id, event);
+  if (!(event instanceof KeyboardEvent)) return;
+  await nextTick();
+  scrollContainer.value?.querySelector<HTMLElement>('.tab-item[aria-selected="true"]')?.focus();
+}
+
 onMounted(() => {
   window.addEventListener("tabbar:rename-active", renameActiveTab);
 });
@@ -51,7 +72,7 @@ onUnmounted(() => {
           v-if="canScrollLeft"
           class="tabs-scroll-btn tabs-scroll-btn--left"
           type="button"
-          aria-label="Scroll tabs left"
+          :aria-label="t('tabs.scrollLeft')"
           @click="scrollTabs('left')"
         >
           <PhCaretLeft :size="16" aria-hidden="true" />
@@ -64,6 +85,7 @@ onUnmounted(() => {
           @wheel.prevent="handleWheel"
         >
           <Draggable v-model="draggableTabs" class="tabs-list" item-key="id" :animation="0"
+            role="tablist" :aria-label="t('tabs.navigation')" @keydown="navigateTabs"
             direction="horizontal" :invert-swap="true" :inverted-swap-threshold="0.8"
             ghost-class="tab-item--ghost" chosen-class="tab-item--chosen" drag-class="tab-item--dragging"
             :fallback-on-body="true" :force-fallback="true" :fallback-tolerance="3"
@@ -75,8 +97,9 @@ onUnmounted(() => {
               :tab="tab"
               :active-tab-id="activeTabId"
               :get-tab-label="getTabLabel"
+              :panel-id="groupId ? `editor-${groupId}-panel` : undefined"
               @select="emit('select', $event)"
-              @close="(id, event) => emit('close', id, event)"
+              @close="closeTab"
               @rename="emit('rename', $event)"
               @context-menu="context.openContextMenu"
             />
@@ -85,8 +108,8 @@ onUnmounted(() => {
           <button
             class="add-tab-btn"
             type="button"
-            aria-label="New tab"
-            title="New tab"
+            :aria-label="t('empty.newRequest')"
+            :title="t('empty.newRequest')"
             @click="emit('add')"
           >
             <PhPlus :size="16" weight="bold" aria-hidden="true" />
@@ -97,7 +120,7 @@ onUnmounted(() => {
           v-if="canScrollRight"
           class="tabs-scroll-btn tabs-scroll-btn--right"
           type="button"
-          aria-label="Scroll tabs right"
+          :aria-label="t('tabs.scrollRight')"
           @click="scrollTabs('right')"
         >
           <PhCaretRight :size="16" aria-hidden="true" />

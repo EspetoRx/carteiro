@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import type { Flow, FlowStep, FlowRun } from "../../types/flows/flow";
 import type { Workspace } from "../../types/workspaces/workspace";
@@ -133,14 +134,9 @@ function handleSplitKeydown(event: KeyboardEvent) {
   const keys = isStackedLayout.value
     ? ["ArrowUp", "ArrowDown"]
     : ["ArrowLeft", "ArrowRight"];
-  if (!keys.includes(event.key)) return;
-  event.preventDefault();
-  const delta =
-    event.key === "ArrowRight" || event.key === "ArrowDown" ? 2 : -2;
-  const nextSplit = Math.min(
-    MAX_FLOW_SPLIT,
-    Math.max(MIN_FLOW_SPLIT, activeSplit.value + delta),
-  );
+  const nextSplit = resizeKeyboardValue(event, activeSplit.value, MIN_FLOW_SPLIT,
+    MAX_FLOW_SPLIT, 50, keys[1], keys[0], 2);
+  if (nextSplit === undefined) return;
   if (isStackedLayout.value) verticalSplit.value = nextSplit;
   else horizontalSplit.value = nextSplit;
   saveSplit(nextSplit, isStackedLayout.value);

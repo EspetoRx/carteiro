@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { PhQuestionMark } from "@phosphor-icons/vue";
 import { VueMonacoEditor } from "@guolao/vue-monaco-editor";
+import { useId } from "vue";
 
 import { useI18n } from "../../../i18n";
 import type { RequestPanelState } from "../../../composables/requests/request/useRequestPanel";
 import type { RequestPanelProps, RequestPanelEmit } from "../../../types/requests/request";
 const { t } = useI18n();
+const scriptId = `script-${useId()}`;
 
 defineProps<{ panel: RequestPanelState; response: RequestPanelProps["response"]; loading: boolean }>();
 const emit = defineEmits<RequestPanelEmit>();
@@ -52,6 +54,8 @@ function handleScriptTypeKeydown(
           :key="type"
           type="button"
           role="tab"
+          :id="`${scriptId}-tab-${type}`"
+          :aria-controls="`${scriptId}-panel`"
           :aria-selected="panel.scriptType === type"
           :tabindex="panel.scriptType === type ? 0 : -1"
           :class="{ active: panel.scriptType === type }"
@@ -100,6 +104,7 @@ function handleScriptTypeKeydown(
     <div
       v-if="panel.scriptType === 'pre-request'"
       class="test-editor-wrapper"
+      :id="`${scriptId}-panel`" role="tabpanel" :aria-labelledby="`${scriptId}-tab-pre-request`"
     >
       <VueMonacoEditor
         v-model:value="panel.preRequestScript"
@@ -108,6 +113,8 @@ function handleScriptTypeKeydown(
         :theme="panel.editorTheme"
         @before-mount="panel.prepareEditorTheme"
         :options="{
+          ariaLabel: t('request.preRequestScript'),
+          tabFocusMode: true,
           automaticLayout: true,
           minimap: { enabled: false },
           fontSize: 13,
@@ -122,7 +129,7 @@ function handleScriptTypeKeydown(
       />
     </div>
     <template v-else>
-      <div class="test-editor-wrapper post-request-editor-wrapper">
+      <div class="test-editor-wrapper post-request-editor-wrapper" :id="`${scriptId}-panel`" role="tabpanel" :aria-labelledby="`${scriptId}-tab-post-response`">
         <VueMonacoEditor
           v-model:value="panel.postRequestScript"
           @mount="panel.highlightEditor"
@@ -130,6 +137,8 @@ function handleScriptTypeKeydown(
           :theme="panel.editorTheme"
           @before-mount="panel.prepareEditorTheme"
           :options="{
+            ariaLabel: t('request.postResponseScript'),
+            tabFocusMode: true,
             automaticLayout: true,
             minimap: { enabled: false },
             fontSize: 13,
@@ -148,11 +157,11 @@ function handleScriptTypeKeydown(
 
   <div v-if="panel.activeTab === 'tests'" class="tests-container">
     <div class="tests-toolbar">
-      <span>Test script</span>
+      <span>{{ t("request.scriptType") }}</span>
       <button
         class="test-help-button"
-        title="Test script reference"
-        aria-label="Open test script reference"
+        :title="t('request.testHelpTitle')"
+        :aria-label="t('request.testHelpTitle')"
         @click="panel.isTestHelpOpen = true"
       >
         <PhQuestionMark :size="12" weight="bold"></PhQuestionMark>
@@ -166,6 +175,8 @@ function handleScriptTypeKeydown(
         :theme="panel.editorTheme"
         @before-mount="panel.prepareEditorTheme"
         :options="{
+          ariaLabel: t('request.scriptType'),
+          tabFocusMode: true,
           automaticLayout: true,
           minimap: { enabled: false },
           fontSize: 13,

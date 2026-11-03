@@ -9,7 +9,7 @@ defineProps<{ step: FlowStep }>();
 const emit = defineEmits<{ (event: "change"): void }>();
 const { t } = useI18n();
 const { highlightEditor } = useEnvironmentHighlighting();
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 const scripts = [
   { key: "preRequestScript", label: "flow.runner.preRequest" },
   { key: "postRequestScript", label: "flow.runner.postResponse" },
@@ -42,7 +42,7 @@ const editorOptions = {
         v-model:value="step[script.key]"
         language="javascript"
         :theme="editorTheme"
-        :options="editorOptions"
+        :options="{ ...editorOptions, ...editorAccessibility, ariaLabel: t(script.label) }"
         @mount="highlightEditor"
         @before-mount="prepareEditorTheme"
         @change="emit('change')"

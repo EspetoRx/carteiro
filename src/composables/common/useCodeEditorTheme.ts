@@ -1,4 +1,5 @@
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useI18n } from "../../i18n";
 import { getThemeColorScheme, isThemeMode, themePalettes, type ThemeId } from "../../utils/settings/themes";
 
 interface MonacoThemeApi {
@@ -20,6 +21,12 @@ function selectedTheme(): ThemeId {
 }
 
 export function useCodeEditorTheme() {
+  const { t } = useI18n();
+  const editorAccessibility = computed(() => ({
+    ariaLabel: t("editor.code"),
+    tabFocusMode: true,
+    accessibilitySupport: "auto" as const,
+  }));
   const editorTheme = ref(`carteiro-${selectedTheme()}`);
   let monaco: MonacoThemeApi | undefined;
   let observer: MutationObserver | undefined;
@@ -90,5 +97,5 @@ export function useCodeEditorTheme() {
   });
   onUnmounted(() => observer?.disconnect());
 
-  return { editorTheme, prepareEditorTheme };
+  return { editorTheme, prepareEditorTheme, editorAccessibility };
 }

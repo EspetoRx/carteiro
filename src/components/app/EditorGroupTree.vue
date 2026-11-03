@@ -6,6 +6,7 @@ import { draggedEditorTab, editorDragTarget } from "../../composables/app/tab-ba
 import { type DropEdge, type EditorNode } from "../../utils/app/editorGroups";
 import { useI18n } from "../../i18n";
 import type { Tab } from "../../types/app/tab";
+import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
 
 const props = defineProps<{ node: EditorNode; app: ReturnType<typeof useAppState> }>();
 const emit = defineEmits<{ (event: "new-request"): void }>();
@@ -54,9 +55,8 @@ function pointerMove(event: PointerEvent) {
 function resizeKey(event: KeyboardEvent) {
   if (props.node.kind !== "split") return;
   const keys = props.node.axis === "horizontal" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
-  if (!keys.includes(event.key) && event.key !== "Home") return;
-  event.preventDefault();
-  props.app.resizeEditorSplit(props.node.id, event.key === "Home" ? 50 : props.node.ratio + (event.key === keys[0] ? -2 : 2));
+  const ratio = resizeKeyboardValue(event, props.node.ratio, 15, 85, 50, keys[1], keys[0], 2);
+  if (ratio !== undefined) props.app.resizeEditorSplit(props.node.id, ratio);
 }
 </script>
 
@@ -101,7 +101,8 @@ function resizeKey(event: KeyboardEvent) {
         </div>
       </template>
     </TabBar>
-    <div ref="container" class="editor-group-content">
+    <div ref="container" class="editor-group-content" :id="`editor-${node.id}-panel`"
+      role="tabpanel" :aria-labelledby="activeTab ? (activeTab.flowId ? `flow-tab-${activeTab.flowId}` : `editor-tab-${activeTab.id}`) : undefined">
       <slot v-if="activeTab" :tab="activeTab" />
       <div v-if="preview && draggedEditorTab" class="editor-drop-preview" :class="`editor-drop-preview--${preview}`" />
     </div>
