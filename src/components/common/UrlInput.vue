@@ -10,6 +10,7 @@ const props = withDefaults(
     type?: string;
     readonly?: boolean;
     variables?: HighlightVariables;
+    ariaLabel?: string;
   }>(),
   {
     type: "text",
@@ -70,6 +71,7 @@ function syncScroll() {
     <input
       ref="inputRef"
       :id="id"
+      :aria-label="ariaLabel"
       :type="type"
       :value="modelValue"
       :placeholder="placeholder"

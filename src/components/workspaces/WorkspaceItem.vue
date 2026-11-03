@@ -128,6 +128,9 @@ useContextMenuDismissal({
 <template>
   <div
     class="request-item"
+    :id="`collection-request-${request.id}`"
+    role="treeitem" tabindex="-1" :aria-label="request.name" :aria-selected="isActive"
+    :data-tree-id="request.id" :data-tree-parent="parentId ?? ''"
     :class="{
       'root-req': isRoot,
       active: isActive,

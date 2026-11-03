@@ -1,0 +1,123 @@
+name: Navigation accessibility
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "package.json"
+      - ".github/workflows/navigation.yml"
+  push:
+    branches: [develop, main]
+    paths:
+      - "src/**"
+      - "package.json"
+      - ".github/workflows/navigation.yml"
+  workflow_dispatch:
+    inputs:
+      native:
+        description: Run on preconfigured native accessibility runners
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 8 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navigation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:repositories:setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Keyboard helpers and SKIP reporting
+        run: node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/run.mjs test:private:navigation:unit -- --test scripts-testes-carteiro/navigation-test/helpers.test.mjs scripts-testes-carteiro/test-report/run.test.mjs scripts-testes-carteiro/test-report/readme.test.mjs
+      - name: Private keyboard navigation
+        run: node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/run.mjs test:private:navigation -- scripts-testes-carteiro/navigation-test/navigation.test.mjs --target=web
+        env:
+          CARTEIRO_REQUIRE_COMPLETE: "1"
+      - name: Regression keyboard navigation
+        if: ${{ !cancelled() }}
+        run: node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/run.mjs test:regression:navigation -- scripts-testes-carteiro/regression-test/regression.test.mjs --scenario=navigation,accessibility --target=web
+        env:
+          CARTEIRO_REQUIRE_COMPLETE: "1"
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: navigation-web-${{ matrix.os }}
+          path: |
+            tests-carteiro/**/test-private-navigation/**
+            tests-carteiro/**/test-private-navigation-unit/**
+            tests-carteiro/**/test-regression-navigation/**
+          if-no-files-found: error
+      - name: Publish dashboard
+        if: always()
+        shell: bash
+        run: |
+          node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/readme.mjs
+          cat scripts-testes-carteiro/README.md >> "$GITHUB_STEP_SUMMARY"
+          echo "Native jobs require preconfigured self-hosted GUI runners. A skipped native job is not an approved native scenario." >> "$GITHUB_STEP_SUMMARY"
+
+  native:
+    # Never run untrusted pull-request code on machines with desktop permissions.
+    if: (github.event_name == 'schedule' && vars.CARTEIRO_NATIVE_RUNNERS_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.native && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macOS, Windows, Linux]
+    runs-on: [self-hosted, "${{ matrix.os }}", carteiro-accessibility]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:repositories:setup
+      - name: Private native keyboard navigation
+        run: node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/run.mjs test:private:navigation -- scripts-testes-carteiro/navigation-test/navigation.test.mjs --target=desktop
+        env:
+          CARTEIRO_REQUIRE_COMPLETE: "1"
+      - name: Regression native keyboard navigation
+        if: ${{ !cancelled() }}
+        run: node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/run.mjs test:regression:navigation -- scripts-testes-carteiro/regression-test/regression.test.mjs --scenario=navigation,accessibility --target=desktop
+        env:
+          CARTEIRO_REQUIRE_COMPLETE: "1"
+      - name: Upload native reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: navigation-native-${{ matrix.os }}
+          path: |
+            tests-carteiro/**/test-private-navigation/**
+            tests-carteiro/**/test-regression-navigation/**
+          if-no-files-found: error
+      - name: Publish native dashboard
+        if: always()
+        shell: bash
+        run: |
+          node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/readme.mjs
+          cat scripts-testes-carteiro/README.md >> "$GITHUB_STEP_SUMMARY"

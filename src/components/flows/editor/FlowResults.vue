@@ -74,7 +74,8 @@ async function exportResults(format: "json" | "csv") {
         <option v-for="status in ['1', '2', '3', '4', '5']" :key="status" :value="status">{{ status }}xx</option>
         <option value="network">{{ t("execution.noResponse") }}</option>
       </select>
-      <span id="flow-result-count" data-testid="flow-result-count" role="status">{{ filtered.length }} / {{ enrichedResults.length }}</span>
+      <span id="flow-result-count" data-testid="flow-result-count" role="status"
+        :aria-live="currentRun?.status === 'running' ? 'off' : 'polite'">{{ filtered.length }} / {{ enrichedResults.length }}</span>
       <button id="flow-export-json" type="button" :disabled="!currentRun || saving" data-testid="flow-export-json" @click="exportResults('json')">{{ t("execution.exportResults") }} JSON</button>
       <button id="flow-export-csv" type="button" :disabled="!currentRun || saving" data-testid="flow-export-csv" @click="exportResults('csv')">{{ t("execution.exportResults") }} CSV</button>
       <button id="flow-compare" type="button" :disabled="executions.length < 2" :aria-pressed="comparing" data-testid="flow-compare" @click="comparing = !comparing">{{ t(comparing ? "execution.closeCompare" : "execution.compare") }}</button>

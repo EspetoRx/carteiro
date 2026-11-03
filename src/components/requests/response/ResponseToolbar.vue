@@ -1,61 +1,60 @@
 <script setup lang="ts">
-import { toRef } from "vue";
+import { computed, nextTick, ref, toRef } from "vue";
+import { keyboardListIndex } from "../../../utils/app/keyboardNavigation";
 import { PhArrowDown, PhArrowUp, PhCheck, PhClipboard, PhMagnifyingGlass, PhX } from "@phosphor-icons/vue";
 
 import { useI18n } from "../../../i18n";
-import type { ResponsePanelProps } from "../../../types/requests/response";
+import type { ResponsePanelProps, ResponseTab } from "../../../types/requests/response";
 import type { ResponsePanelState } from "../../../composables/requests/response/useResponsePanel";
 const { t } = useI18n();
 
-const props = defineProps<ResponsePanelProps & { panel: ResponsePanelState }>();
+const props = defineProps<ResponsePanelProps & { panel: ResponsePanelState; idPrefix?: string }>();
 const searchInputRef = toRef(props.panel, "searchInputRef");
+const searchToggleRef = ref<HTMLButtonElement | null>(null);
+async function closeSearch() {
+  props.panel.toggleSearch();
+  await nextTick();
+  searchToggleRef.value?.focus();
+}
+const tabs = computed<Array<{ id: ResponseTab; label: string }>>(() => [
+  { id: "body", label: t("request.sectionBody") },
+  ...(!props.panel.responseIsBinary || props.panel.binaryCanPreview || props.panel.htmlCanPreview
+    ? [{ id: "preview" as const, label: t("a11y.preview") }] : []),
+  { id: "headers", label: t("request.sectionHeaders") },
+  ...(props.testResult ? [{ id: "tests" as const, label: t("request.sectionTests") }] : []),
+  ...(props.postRequestResult ? [{ id: "script-output" as const, label: t("request.scriptOutput") }] : []),
+]);
+async function navigate(event: KeyboardEvent) {
+  const index = keyboardListIndex(event, tabs.value.findIndex(tab => tab.id === props.panel.activeTab), tabs.value.length);
+  if (index === undefined) return;
+  event.preventDefault();
+  const list = (event.currentTarget as HTMLElement).parentElement;
+  props.panel.activeTab = tabs.value[index].id;
+  await nextTick();
+  list?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+}
 </script>
 
 <template>
   <div class="response-header">
     <div class="header-left">
-      <span class="title">Response</span>
-      <div v-if="response" class="sub-tabs">
+      <span class="title">{{ t("a11y.response") }}</span>
+      <div v-if="response" class="sub-tabs" role="tablist" :aria-label="t('a11y.response')">
         <button
-          :class="{ active: panel.activeTab === 'body' }"
-          @click="panel.activeTab = 'body'"
-        >
-          Body
-        </button>
-        <button
-          v-if="!panel.responseIsBinary || panel.binaryCanPreview || panel.htmlCanPreview"
-          :class="{ active: panel.activeTab === 'preview' }"
-          @click="panel.activeTab = 'preview'"
-        >
-          Preview
-        </button>
-        <button
-          :class="{ active: panel.activeTab === 'headers' }"
-          @click="panel.activeTab = 'headers'"
-        >
-          Headers
-        </button>
-        <button
-          v-if="testResult"
+          v-for="tab in tabs" :key="tab.id" type="button" role="tab"
+          :id="idPrefix ? `${idPrefix}-tab-${tab.id}` : undefined"
+          :data-response-tab="tab.id"
+          :aria-selected="panel.activeTab === tab.id"
+          :tabindex="panel.activeTab === tab.id ? 0 : -1"
+          :aria-controls="idPrefix ? `${idPrefix}-panel` : undefined"
           :class="{
-            active: panel.activeTab === 'tests',
-            'response-tests-passed':
-              testResult.assertions.length &&
-              testResult.assertions.every((item) => item.passed),
-            'response-tests-failed':
-              !testResult.assertions.every((item) => item.passed) ||
-              testResult.error,
+            active: panel.activeTab === tab.id,
+            'response-tests-passed': tab.id === 'tests' && !!testResult?.assertions.length && testResult.assertions.every(item => item.passed) && !testResult.error,
+            'response-tests-failed': tab.id === 'tests' && !!testResult && (!testResult.assertions.every(item => item.passed) || !!testResult.error),
           }"
-          @click="panel.activeTab = 'tests'"
+          @click="panel.activeTab = tab.id" @keydown="navigate"
         >
-          Tests
-        </button>
-        <button
-          v-if="postRequestResult"
-          :class="{ active: panel.activeTab === 'script-output' }"
-          @click="panel.activeTab = 'script-output'"
-        >
-          {{ t("request.scriptOutput") }}
+          {{ tab.label }}
         </button>
       </div>
     </div>
@@ -63,13 +62,14 @@ const searchInputRef = toRef(props.panel, "searchInputRef");
     <!-- Menu / Dropdown de Busca -->
     <div v-if="response" class="search-wrapper">
       <button
+        ref="searchToggleRef"
         class="search-toggle-btn"
         :class="{ active: panel.isSearchOpen || panel.searchQuery }"
         @click="panel.toggleSearch"
-        title="Buscar na resposta"
+        :title="t('a11y.searchResponse')" :aria-label="t('a11y.searchResponse')"
       >
-        <PhMagnifyingGlass :size="16" weight="bold"></PhMagnifyingGlass>
-        <span v-if="panel.searchQuery" class="search-badge"></span>
+        <PhMagnifyingGlass :size="16" weight="bold" aria-hidden="true"></PhMagnifyingGlass>
+        <span v-if="panel.searchQuery" class="search-badge" aria-hidden="true"></span>
       </button>
 
       <div v-if="panel.isSearchOpen" class="search-dropdown">
@@ -77,10 +77,10 @@ const searchInputRef = toRef(props.panel, "searchInputRef");
           ref="searchInputRef"
           type="text"
           v-model="panel.searchQuery"
-          placeholder="Search Response..."
+          :placeholder="t('a11y.searchResponse')" :aria-label="t('a11y.searchResponse')"
           class="search-input"
           @keyup.enter="panel.nextMatch"
-          @keydown.esc="panel.isSearchOpen = false"
+          @keydown.esc.prevent.stop="closeSearch"
         />
         <div class="search-controls">
           <span class="match-counter">
@@ -90,19 +90,19 @@ const searchInputRef = toRef(props.panel, "searchInputRef");
                 : "0/0"
             }}
           </span>
-          <button class="nav-arrow" @click="panel.prevMatch" title="Anterior">
-            <PhArrowUp size="14" weight="bold"></PhArrowUp>
+          <button class="nav-arrow" @click="panel.prevMatch" :aria-label="t('a11y.previousMatch')" :title="t('a11y.previousMatch')">
+            <PhArrowUp size="14" weight="bold" aria-hidden="true"></PhArrowUp>
           </button>
-          <button class="nav-arrow" @click="panel.nextMatch" title="Próximo">
-            <PhArrowDown size="14" weight="bold"></PhArrowDown>
+          <button class="nav-arrow" @click="panel.nextMatch" :aria-label="t('a11y.nextMatch')" :title="t('a11y.nextMatch')">
+            <PhArrowDown size="14" weight="bold" aria-hidden="true"></PhArrowDown>
           </button>
-          <span
+          <button type="button"
             class="clear-search"
             @click="panel.searchQuery = ''"
-            title="Limpar busca"
+            :title="t('a11y.clearSearch')" :aria-label="t('a11y.clearSearch')"
           >
-            <PhX :size="14" weight="bold"></PhX>
-          </span>
+            <PhX :size="14" weight="bold" aria-hidden="true"></PhX>
+          </button>
         </div>
       </div>
     </div>
@@ -118,27 +118,27 @@ const searchInputRef = toRef(props.panel, "searchInputRef");
         v-if="!panel.responseIsBinary"
         class="copy-btn"
         @click="panel.copyToClipboard"
-        title="Copy response"
-        aria-label="Copy response"
+        :title="t('a11y.copyResponse')"
+        :aria-label="t('a11y.copyResponse')"
       >
         <span v-if="!panel.isCopied" class="response-action-content">
-          <span class="response-action-label">Copy</span>
-          <PhClipboard :size="16" weight="bold" />
+          <span class="response-action-label">{{ t("gitFiles.copy") }}</span>
+          <PhClipboard :size="16" weight="bold" aria-hidden="true" />
         </span>
         <span v-else class="response-action-content">
-          <span class="response-action-label">Copied!</span>
-          <PhCheck :size="14" weight="bold" />
+          <span class="response-action-label">{{ t("gitFiles.copiedLabel") }}!</span>
+          <PhCheck :size="14" weight="bold" aria-hidden="true" />
         </span>
       </button>
       <button
         class="download-response-btn"
         type="button"
-        title="Download response"
-        aria-label="Download response"
+        :title="t('flow.runner.downloadResponse')"
+        :aria-label="t('flow.runner.downloadResponse')"
         @click="panel.downloadCurrentResponse"
       >
-        <PhArrowDown :size="16" weight="bold" />
-        <span class="response-action-label">Download</span>
+        <PhArrowDown :size="16" weight="bold" aria-hidden="true" />
+        <span class="response-action-label">{{ t("a11y.downloadFile") }}</span>
       </button>
     </div>
   </div>

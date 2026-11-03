@@ -271,6 +271,7 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
             @dblclick="resetPanelsSplit"
           ></div>
           <ResponsePanel
+            :loading="tab.loading"
             class="flex-response-panel"
             :response="tab.response"
             :error="tab.errorMsg"

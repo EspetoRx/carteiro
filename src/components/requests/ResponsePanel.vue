@@ -7,26 +7,31 @@ import ResponseToolbar from "./response/ResponseToolbar.vue";
 import ResponsePreview from "./response/ResponsePreview.vue";
 import ResponseScriptResults from "./response/ResponseScriptResults.vue";
 import ResponseComparison from "./response/ResponseComparison.vue";
-import { ref } from "vue";
+import { ref, useId } from "vue";
+import { useResponseAnnouncement } from "../../composables/requests/response/useResponseAnnouncement";
 import { useI18n } from "../../i18n";
 
 const props = defineProps<ResponsePanelProps>();
 const panel = useResponsePanel(props);
 const comparing = ref(false);
 const { t } = useI18n();
+const responseId = `response-${useId()}`;
+const announcement = useResponseAnnouncement(props);
 </script>
 
 <template>
-  <div class="response-panel">
-    <ResponseToolbar v-bind="props" :panel="panel" />
+  <div class="response-panel" role="region" :aria-label="t('a11y.response')">
+    <p :id="`${responseId}-announcement`" class="sr-only execution-announcement" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</p>
+    <ResponseToolbar v-bind="props" :panel="panel" :id-prefix="responseId" />
     <button v-if="executions" type="button" class="compare-response-button" data-testid="compare-responses"
       :disabled="executions.length < 2" :aria-pressed="comparing" @click="comparing = !comparing">
       {{ t(comparing ? "execution.closeCompare" : "execution.compare") }}
     </button>
-    <ResponseComparison v-if="comparing && executions" :executions="executions" :initial-id="executionId" />
-
-    <div v-else class="response-body">
-      <div v-if="error" class="error-msg">{{ error }}</div>
+    <div class="response-body" :id="`${responseId}-panel`" :role="response ? 'tabpanel' : 'region'"
+      :aria-labelledby="response && !comparing ? `${responseId}-tab-${panel.activeTab}` : undefined"
+      :aria-label="comparing || !response ? t('a11y.response') : undefined" tabindex="0" :aria-busy="loading">
+      <ResponseComparison v-if="comparing && executions" :executions="executions" :initial-id="executionId" />
+      <div v-else-if="error" class="error-msg">{{ error }}</div>
 
       <div
         v-else-if="response && panel.activeTab === 'body' && panel.responseIsBinary"
@@ -42,7 +47,7 @@ const { t } = useI18n();
           @click="panel.downloadCurrentResponse"
         >
           <PhDownloadSimple :size="16" aria-hidden="true" />
-          Download file
+          {{ t("a11y.downloadFile") }}
         </button>
       </div>
 
@@ -55,7 +60,7 @@ const { t } = useI18n();
           :key="`${index}-${line}`"
           class="response-line"
         >
-          <span class="line-number">{{ index + 1 }}</span>
+          <span class="line-number" aria-hidden="true">{{ index + 1 }}</span>
           <span
             class="line-content"
             v-html="panel.highlightedBody.split(/\r?\n/)[index] || ''"
@@ -76,8 +81,8 @@ const { t } = useI18n();
         <table class="response-headers-table">
           <thead>
             <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Value</th>
+              <th scope="col">{{ t("a11y.headerName") }}</th>
+              <th scope="col">{{ t("a11y.headerValue") }}</th>
             </tr>
           </thead>
           <tbody>
@@ -87,7 +92,7 @@ const { t } = useI18n();
             </tr>
             <tr v-if="panel.responseHeaders.length === 0">
               <td colspan="2" class="response-headers-empty">
-                No response headers
+                {{ t("a11y.noResponseHeaders") }}
               </td>
             </tr>
           </tbody>
@@ -104,7 +109,7 @@ const { t } = useI18n();
         :panel="panel"
       />
 
-      <div v-else class="empty-state">Click to send request</div>
+      <div v-else class="empty-state">      {{ t("a11y.emptyResponse") }}</div>
     </div>
   </div>
 </template>

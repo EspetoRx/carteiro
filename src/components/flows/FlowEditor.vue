@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import type { Flow, FlowStep, FlowRun } from "../../types/flows/flow";
 import type { Workspace } from "../../types/workspaces/workspace";
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
@@ -45,6 +45,22 @@ const props = defineProps<{
   availableRequests: FlowRequest[];
 }>();
 const { t } = useI18n();
+const announcement = ref("");
+watch(() => [props.currentRun?.status, props.currentRun?.results.length] as const, ([status, count]) => {
+  if (!status || status === "idle") return;
+  const labels = {
+    running: "a11y.flowRunning",
+    paused: "a11y.flowPaused",
+    completed: "a11y.flowCompleted",
+    stopped: "a11y.flowStopped",
+    error: "a11y.flowFailed",
+  } as const;
+  const results = props.currentRun?.results ?? [];
+  const failures = results.filter(result => result.error || (result.response?.status ?? 0) >= 400).length;
+  const testsFailed = results.reduce((total, result) => total + [result.testResult, result.postRequestResult]
+    .reduce((sum, script) => sum + (script?.assertions.filter(assertion => !assertion.passed).length ?? 0) + (script?.error ? 1 : 0), 0), 0);
+  announcement.value = t("a11y.flowProgress", { state: t(labels[status]), count: count ?? 0, failures, testsFailed });
+}, { flush: "post" });
 const isLayoutHorizontal = ref(getInitialHorizontalLayout());
 const isCompactViewport = ref(
   typeof window !== "undefined" && window.innerWidth <= 640,
@@ -175,6 +191,7 @@ onUnmounted(() => {
     class="flow-editor"
     :class="{ 'flows-shell--dragging': isDragging }"
   >
+    <p class="sr-only flow-announcement" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</p>
     <FlowToolbar
       :flow="flow"
       :is-running="isRunning"

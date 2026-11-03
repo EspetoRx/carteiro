@@ -1,6 +1,7 @@
 <!-- src/components/sidebar/FlowList.vue -->
 <script setup lang="ts">
 import { ref } from "vue";
+import { useTreeKeyboard } from "../../composables/common/useTreeKeyboard";
 import type { Flow, FlowRun } from "../../types/flows/flow";
 import type { Tab } from "../../types/app/tab";
 import { getCollectionColor } from "../../utils/workspaces/collectionColors";
@@ -14,6 +15,8 @@ import {
 } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
+const navigationRoot = ref<HTMLElement | null>(null);
+useTreeKeyboard(navigationRoot);
 
 const props = defineProps<{
   flows: Flow[];
@@ -75,6 +78,7 @@ function closeDeleteModal() {
 
 <template>
   <div
+    ref="navigationRoot"
     id="flows-left-panel"
     class="flows-list-container"
     role="region"
@@ -114,6 +118,7 @@ function closeDeleteModal() {
         :data-flow-id="flow.id"
         class="flow-list-item"
         role="group"
+        data-navigation-item tabindex="-1"
         :aria-label="flow.name"
         :class="{ active: flow.id === selectedFlowId }"
         @click="$emit('select', flow.id)"

@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, watch } from "vue";
 
 interface ContextMenuDismissalOptions {
   isOpen: () => boolean;
@@ -11,6 +11,10 @@ export function useContextMenuDismissal({
   close,
   menuSelector,
 }: ContextMenuDismissalOptions) {
+  let opener: HTMLElement | null = null;
+  watch(isOpen, open => {
+    if (open) opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  });
   function closeWhenOutside(event: Event) {
     if (!isOpen()) return;
     const target = event.target;
@@ -26,8 +30,10 @@ export function useContextMenuDismissal({
         event.keyCode !== 27) ||
       !isOpen()
     ) return;
+    if (event.target instanceof Element && event.target.closest(".context-menu-submenu")) return;
     event.preventDefault();
     close();
+    nextTick(() => { if (opener?.isConnected) opener.focus(); });
   }
 
   onMounted(() => {

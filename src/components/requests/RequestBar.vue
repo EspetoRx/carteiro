@@ -50,6 +50,7 @@ onBeforeUnmount(() => clearTimeout(sendAnimationTimeout));
 
     <UrlInput
       id="request-url"
+      :aria-label="t('a11y.requestUrl')"
       v-model="url"
       :variables="variables"
       placeholder="https://api.exemplo.com/v1/recurso"
@@ -58,6 +59,7 @@ onBeforeUnmount(() => clearTimeout(sendAnimationTimeout));
     />
 
     <button
+      id="request-send"
       type="button"
       class="send-btn"
       :class="{

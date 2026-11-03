@@ -23,6 +23,7 @@ export interface TabBarEmits {
     position: "before" | "after",
   ): void;
   (event: "reorder-tabs", ids: string[]): void;
+  (event: "move-group-keyboard", id: string, direction: -1 | 1): void;
   (event: "save-tab", id: string): void;
   (event: "save-to-collection", id: string): void;
   (event: "duplicate-tab", id: string): void;

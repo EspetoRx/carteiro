@@ -31,6 +31,11 @@ const {
 const context = useTabContextMenu(props, emit, id => {
   editingTabId.value = id;
 });
+async function openContext(tab: Parameters<typeof context.openContextMenu>[0], event: MouseEvent) {
+  context.openContextMenu(tab, event);
+  await nextTick();
+  if (event.detail === 0) document.querySelector<HTMLElement>(".tab-context-menu button")?.focus();
+}
 
 function renameActiveTab() {
   const tab = activeTab.value;
@@ -40,6 +45,30 @@ function renameActiveTab() {
 async function navigateTabs(event: KeyboardEvent) {
   if (!(event.target instanceof HTMLElement) || !event.target.matches('.tab-item[role="tab"]')) return;
   const id = event.target.dataset.tabId;
+  if (id && event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey &&
+      ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      emit("move-group-keyboard", id, event.key === "ArrowUp" ? -1 : 1);
+    } else {
+      const ids = props.tabs.map(tab => tab.id);
+      const from = ids.indexOf(id);
+      const to = from + (event.key === "ArrowLeft" ? -1 : 1);
+      if (to >= 0 && to < ids.length) {
+        [ids[from], ids[to]] = [ids[to], ids[from]];
+        emit("reorder-tabs", ids);
+      }
+    }
+    await nextTick();
+    document.querySelectorAll<HTMLElement>('.tab-item').forEach(tab => {
+      if (tab.dataset.tabId === id) {
+        tab.focus();
+        tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    });
+    return;
+  }
   const index = keyboardListIndex(event, props.tabs.findIndex(tab => tab.id === id), props.tabs.length);
   if (index === undefined) return;
   event.preventDefault();
@@ -85,7 +114,7 @@ onUnmounted(() => {
           @wheel.prevent="handleWheel"
         >
           <Draggable v-model="draggableTabs" class="tabs-list" item-key="id" :animation="0"
-            role="tablist" :aria-label="t('tabs.navigation')" @keydown="navigateTabs"
+            role="tablist" :aria-label="t('tabs.navigation')" :aria-description="t('navigation.tabKeys')" @keydown="navigateTabs"
             direction="horizontal" :invert-swap="true" :inverted-swap-threshold="0.8"
             ghost-class="tab-item--ghost" chosen-class="tab-item--chosen" drag-class="tab-item--dragging"
             :fallback-on-body="true" :force-fallback="true" :fallback-tolerance="3"
@@ -101,7 +130,7 @@ onUnmounted(() => {
               @select="emit('select', $event)"
               @close="closeTab"
               @rename="emit('rename', $event)"
-              @context-menu="context.openContextMenu"
+              @context-menu="openContext"
             />
           </Draggable>
 

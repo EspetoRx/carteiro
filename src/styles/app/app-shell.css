@@ -1,4 +1,16 @@
 /* src/styles/app/app-shell.css */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 :where(button, input, select, textarea, a, [tabindex]):focus-visible {
   outline: 2px solid var(--text-main);
   outline-offset: 2px;
@@ -1094,32 +1106,6 @@ body,
     padding: 8px;
     gap: 8px;
     overflow-y: auto;
-  }
-
-  .request-bar {
-    flex-wrap: wrap;
-  }
-
-  .request-bar .method-select {
-    flex: 1 1 auto;
-    min-width: 0;
-    order: 0;
-  }
-
-  .request-bar .send-btn {
-    flex: 0 0 44px;
-    min-width: 44px;
-    padding: 0;
-    order: 1;
-  }
-
-  .request-bar .send-btn__label {
-    display: none;
-  }
-
-  .request-bar .url-input-wrapper {
-    flex: 1 0 100%;
-    order: 2;
   }
 
   .panels-resize-handle {

@@ -28,6 +28,11 @@ const { editingTitle, titleInputRef, startEditing, saveTitle, cancelEditing } =
 function handleTabClick(event: MouseEvent) {
   if (event.button === 0) emit("select", props.tab.id);
 }
+function keyboardContext(event: KeyboardEvent) {
+  const target = event.currentTarget as HTMLElement;
+  const rect = target.getBoundingClientRect();
+  target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: rect.left, clientY: rect.bottom }));
+}
 </script>
 
 <template>
@@ -48,6 +53,8 @@ function handleTabClick(event: MouseEvent) {
     @keydown.space.self.prevent="emit('select', tab.id)"
     @keydown.delete.self.prevent="emit('close', tab.id, $event)"
     @keydown.f2.self.prevent="startEditing"
+    @keydown.shift.f10.self.prevent="keyboardContext"
+    @keydown.context-menu.self.prevent="keyboardContext"
   >
     <TabBadge :tab="tab" />
 

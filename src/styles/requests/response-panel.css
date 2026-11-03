@@ -19,7 +19,7 @@
   all: unset;
   flex: 0 0 auto;
   font-size: 11px;
-  color: #888;
+  color: var(--text-main);
   padding: 2px 8px;
   cursor: pointer;
   border-radius: 3px;
@@ -31,6 +31,10 @@
 .response-panel .sub-tabs button.active {
   background: #3c3c3c;
   color: #fff;
+}
+.response-panel :is(.sub-tabs button, .search-toggle-btn, .search-input, .copy-btn, .download-response-btn, .nav-arrow, .clear-search):focus-visible {
+  outline: 2px solid var(--text-main);
+  outline-offset: -2px;
 }
 .response-panel .sub-tabs button.response-tests-passed {
   color: #42b883;
@@ -134,7 +138,9 @@
   color: #fff;
 }
 .response-panel .clear-search {
-  color: #888;
+  background: transparent;
+  border: 0;
+  color: var(--text-main);
   font-size: 10px;
   cursor: pointer;
   margin-left: 2px;
@@ -252,7 +258,7 @@
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-weight: 600;
   font-size: 12px;
-  color: #ccc;
+  color: var(--text-main);
   text-transform: uppercase;
 }
 .response-panel .metrics {
@@ -280,7 +286,7 @@
 }
 .response-panel .time {
   font-size: 12px;
-  color: #888;
+  color: var(--text-muted);
 }
 .response-panel .response-body-text {
   display: flex;
@@ -359,7 +365,7 @@
 }
 .response-panel .line-number {
   padding: 0 8px 0 10px;
-  color: #666;
+  color: var(--text-muted);
   user-select: none;
   text-align: right;
   border-right: 1px solid #2d2d2d;
@@ -375,7 +381,7 @@
   color: #ce9178;
 }
 .response-panel .empty-state {
-  color: #666;
+  color: var(--text-main);
   font-size: 13px;
   text-align: center;
   margin-top: 40px;

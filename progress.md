@@ -113,6 +113,22 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 - [x] Separadores de painéis, grupos de editores, flows, barras laterais, configurações e terminal operáveis por setas, Shift+setas, Home/End e Enter para restaurar o tamanho inicial.
 - [x] Suítes privadas `pnpm test:private:accessibility`, `pnpm test:private:accessibility:unit` e regressiva `pnpm test:regression:accessibility`, com adaptadores Web, macOS AX e desktop Windows/Linux WebDriver.
 
+### Leitores de tela: semântica, contraste e reflow
+
+- [x] Anúncios localizados nos seis idiomas para início/conclusão HTTP, erro, cancelamento, testes/scripts e estados/progresso de flows, sem ler conteúdo sensível. Resultados salvos não simulam uma nova execução.
+- [x] Nome acessível da URL, abas da resposta com semântica e teclado, busca com botões nomeados, números de linha decorativos e ordem visual/DOM/foco consistente no modo compacto.
+- [x] Testes privados `pnpm test:private:screen-reader`, `pnpm test:private:screen-reader:unit` e regressivos `pnpm test:regression:screen-reader`, com fixtures HTTP locais e adaptação nativa por plataforma.
+- [x] Matriz automatizada dos seis idiomas e temas claro/escuro padrão: contraste de texto >= 4.5:1 (3:1 para texto grande), foco >= 3:1 e reflow equivalente a 200%/400% em 640/320 CSS px. Não equivale a escuta real nem a zoom nativo.
+- [x] Protocolo documentado de VoiceOver/macOS, NVDA/Windows e Orca/Linux em [acessibilidade](docs/markdown/project/accessibility.md), distinguindo PASS, FAIL e SKIP.
+
+### Navegação sem mouse e infraestrutura contínua
+
+- [x] Alt+Shift+Esquerda/Direita reordena abas; Alt+Shift+Cima/Baixo move entre grupos na ordem estrutural, sem circular nos limites. Foco, rascunhos e persistência são preservados; grupos vazios são podados.
+- [x] Menus do header/contexto com setas/Home/End e busca por prefixo; submenus devolvem o foco. Árvore de collections com expansão, pai/filho e foco itinerante; lista de flows com setas, prefixos e Enter/Espaço. Shift+F10 abre menus de contexto.
+- [x] Suítes privadas `pnpm test:private:navigation`, `pnpm test:private:navigation:unit` e regressiva `pnpm test:regression:navigation`, com Web/Windows/Linux WebDriver e macOS AX especializado, usando fixtures isoladas.
+- [x] Relatórios/dashboard separam passos ignorados, execução ignorada e parcial de aprovação completa; cache não reaproveita SKIP/parcial. Modo estrito de CI reprova execução incompleta sem ocultar o motivo.
+- [x] Workflow de matriz Web em macOS/Windows/Linux e jobs nativos confiáveis manuais/semanais, com artefatos/resumos por sistema. Provisionamento de GUI, drivers e permissões é externo e permanece pendente.
+
 ## Próximas melhorias propostas
 
 Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme as necessidades do produto.
@@ -121,21 +137,24 @@ Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme a
    - Identificar limitações de armazenamento e de APIs do navegador e oferecer alternativas explícitas para importar, exportar e recuperar workspaces.
    - Manter avisos claros sobre recursos exclusivos do desktop, sem sugerir que chamadas Web passam por um backend ou proxy do Carteiro.
 
-2. **Validar experiência com leitores de tela**
-   - Exercitar os fluxos com VoiceOver no macOS, NVDA no Windows e Orca no Linux, incluindo anúncios de execução, erros e resultados.
-   - Medir contraste, zoom de 200%/400% e ordem de leitura em telas compactas nos seis idiomas.
+2. **Concluir validação nativa com leitores de tela**
+   - Executar e registrar a escuta real com VoiceOver no macOS, NVDA no Windows e Orca no Linux, incluindo anúncios de execução, erros e resultados. Semântica automatizada não substitui essa validação.
+   - Validar zoom real de 200%/400% e contraste nativo, nos seis idiomas; a matriz automatizada atual cobre reflow equivalente e controles HTTP nos dois temas padrão, não todos os temas/editores/previews.
 
-3. **Ampliar navegação sem mouse**
-   - Permitir reordenar e mover abas entre grupos por teclado, sem depender de arraste.
-   - Uniformizar setas e busca por digitação nos menus, árvores de workspaces e listas extensas.
+3. **Ativar e comprovar os runners nativos contínuos**
+   - Provisionar runners GUI dedicados macOS/Windows/Linux com permissões e drivers documentados; publicar os novos scripts em `develop` e habilitar `CARTEIRO_NATIVE_RUNNERS_ENABLED`.
+   - Executar e registrar as suítes privadas/regressivas nos três sistemas, verificando os motivos de SKIP/parcial e a execução semanal. Workflow configurado não equivale a runners já provisionados ou Windows/Linux aprovados.
 
-4. **Tornar a validação multiplataforma contínua**
-   - Executar as suítes de navegação em runners com permissões de acessibilidade configuradas para cada sistema.
-   - Diferenciar testes nativos ignorados por ambiente de cenários realmente aprovados nos dashboards.
+4. **Expandir a navegação de listas e atalhos**
+   - Estender a navegação por prefixo às outras listas extensas após revisar seus campos editáveis e ações internas.
+   - Avaliar feedback localizado de posição/destino após movimentar abas e personalização dos atalhos de grupos sem conflitar com leitor de tela ou sistema.
 
 ## Pendências de validação das melhorias recentes
 
-- A navegação por teclado passou os cenários privados e regressivos Web, os testes compartilhados de foco/redimensionamento e as regressões existentes de TabBar, Flow Editor e Git. O preflight desktop macOS retornou SKIP por indisponibilidade de System Events; isso não comprova navegação nativa. Os adaptadores macOS, Windows e Linux precisam ser executados com permissões e ferramentas disponíveis nesses sistemas; a validação manual com leitores de tela permanece pendente.
+- A nova navegação privada e regressiva passou na Web e no macOS AX real, junto da acessibilidade existente. Os 53 testes focados de helpers, foco, relatórios/dashboard e cache passaram; typecheck/lint/build e a estrutura YAML da matriz também foram validados. Windows/Linux nativos e os runners contínuos ainda dependem de execução nas respectivas plataformas. Provisionamento/permissões não foram alterados pela aplicação.
+
+- Leitores de tela: a matriz Web passou nos seis idiomas e temas padrão, com contraste mínimo medido de 5.13:1; anúncios HTTP via AX macOS também passaram nos seis idiomas, incluindo erro e cancelamento. Escuta VoiceOver/NVDA/Orca e zoom nativo permanecem pendentes; contraste/reflow CSS nativo macOS é SKIP nesse adaptador. Windows/Linux precisam executar suas suítes nos respectivos sistemas. SKIP não significa aprovação.
+- A navegação por teclado passou os cenários privados/regressivos Web e macOS AX, os testes compartilhados de foco/redimensionamento e as regressões existentes de TabBar, Flow Editor e Git. O adaptador AX trata identificadores ausentes e usa leitura estrutural sem consultas repetidas de ancestrais para evitar o limite de System Events. Windows/Linux precisam executar seus adaptadores nos respectivos sistemas; a validação manual com leitores de tela permanece pendente.
 - Tipos, lint e build passaram após as mudanças de acessibilidade. Os 12 testes HTTP Rust passaram isoladamente, mas `pnpm check` também apresentou falha intermitente no teste existente `enforces_request_timeout` (limite de tempo de parede de 3 segundos); o código Rust não foi alterado nesta melhoria.
 - A análise de execuções passou 14 testes privados unitários/visuais e o cenário regressivo nos alvos Web e desktop macOS, incluindo arraste real e exportação JSON/CSV por diálogos nativos. Também passaram as regressões existentes de Flow Editor, TabBar e documentação; build e tipos passaram, com lint sem erros (avisos preexistentes). Os adaptadores Windows/Linux ainda precisam ser executados nesses sistemas.
 - As assinaturas de OAuth 1.0, Hawk, AWS Signature v4 e EdgeGrid passaram testes locais comparados com cálculos independentes. Ainda falta validar chamadas contra sandboxes/provedores reais com credenciais de teste; esses testes não foram executados por não haver credenciais disponíveis.

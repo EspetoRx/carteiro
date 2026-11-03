@@ -210,7 +210,7 @@ onUnmounted(() => window.removeEventListener("resize", updateMenuPosition));
     </button>
 
     <div v-if="otherTabs.length > 0" class="context-menu-subsection">
-      <button class="context-menu-item" @click="toggleMoveTabMenu">
+      <button class="context-menu-item" aria-haspopup="true" :aria-expanded="showMoveTabMenu" @click="toggleMoveTabMenu">
         <PhListBullets
           class="context-menu-icon"
           :size="16"
@@ -223,6 +223,7 @@ onUnmounted(() => window.removeEventListener("resize", updateMenuPosition));
         <div class="context-menu-subsection">
           <button
             class="context-menu-item submenu-item"
+            aria-haspopup="true" :aria-expanded="showBeforeMenu"
             @click.stop="toggleBeforeMenu"
           >
             <span class="context-menu-label">
@@ -250,6 +251,7 @@ onUnmounted(() => window.removeEventListener("resize", updateMenuPosition));
         <div class="context-menu-subsection">
           <button
             class="context-menu-item submenu-item"
+            aria-haspopup="true" :aria-expanded="showAfterMenu"
             @click.stop="toggleAfterMenu"
           >
             <span class="context-menu-label">

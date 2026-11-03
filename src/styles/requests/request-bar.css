@@ -46,6 +46,11 @@
   outline: none;
 }
 
+.request-bar :deep(.method-select:focus-visible) {
+  outline: 2px solid var(--text-main);
+  outline-offset: -2px;
+}
+
 .request-bar :deep(.method-select--custom) {
   width: 118px;
   min-width: 92px;
@@ -98,25 +103,27 @@
 }
 
 @media (max-width: 640px) {
+  .request-bar {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
   .request-bar :deep(.method-select--fit) {
-    flex: 1 1 0;
-    width: 0;
+    width: max(54px, calc(var(--method-select-content-width) + 2.5rem));
     max-width: none;
     min-width: 0;
-    order: 0;
   }
 
   .request-bar .url-input-wrapper {
     flex: 1 0 100%;
     min-width: 0;
-    order: 2;
   }
 
   .request-bar .send-btn {
     flex: 0 0 auto;
     min-width: max-content;
     padding: 0 12px;
-    order: 1;
+    grid-column: 1 / -1;
   }
 
   .request-bar .send-btn__content {

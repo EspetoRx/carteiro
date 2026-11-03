@@ -15,6 +15,7 @@ import {
 } from "../../composables/workspaces/useWorkspaceTreeOrdering";
 import { useWorkspaceFolderExpansion } from "../../composables/workspaces/useWorkspaceFolderExpansion";
 import { useI18n } from "../../i18n";
+import { useTreeKeyboard } from "../../composables/common/useTreeKeyboard";
 import {
   PhFolder,
   PhPlus,
@@ -75,6 +76,8 @@ const emit = defineEmits<{
 }>();
 
 const selectedRequestId = ref<string | null>(props.initialRequestId || null);
+const navigationRoot = ref<HTMLElement | null>(null);
+useTreeKeyboard(navigationRoot);
 const copiedRequest = ref<SavedRequest | null>(null);
 
 const {
@@ -180,7 +183,7 @@ watch(
 </script>
 
 <template>
-  <div class="workspaces-panel">
+  <div ref="navigationRoot" class="workspaces-panel">
     <div class="workspace-actions-bar">
       <span class="panel-title"
         ><span class="linha-alinhada text-title"
@@ -266,7 +269,7 @@ watch(
       {{ t("collection.noWorkspace") }}
     </div>
 
-    <div class="workspace-tree" v-if="currentWorkspace">
+    <div class="workspace-tree" v-if="currentWorkspace" role="tree" :aria-label="t('collection.title')">
       <div v-if="rootEntries.length === 0" class="collection-empty-state">
         {{ t("collection.empty") }}
       </div>

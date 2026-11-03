@@ -10,6 +10,7 @@ import RightSidebar from "./components/app/RightSidebar.vue";
 import { TerminalPanel } from "./utils/app/lazyAppComponents";
 import { useI18n } from "./i18n";
 import { computed, ref } from "vue";
+import { useMenuKeyboard } from "./composables/common/useMenuKeyboard";
 import { useAppStartup } from "./composables/app/useAppStartup";
 import { useAppState } from "./composables/app/useAppState";
 import { useDuplicateNameHandling } from "./composables/common/useDuplicateNameHandling";
@@ -42,6 +43,7 @@ import type { StatusBarProps } from "./types/app/statusBar";
 import type { TerminalPanelProps } from "./types/developer-tools/terminal";
 
 const appState = useAppState();
+useMenuKeyboard(ref(document.body));
 const responseExecutions = computed(() => appState.tabs.value.flatMap(tab =>
   [tab.execution, tab.previousExecution].filter((execution): execution is NonNullable<typeof execution> => !!execution),
 ).filter((execution, index, all) => all.findIndex(item => item.id === execution.id) === index));

@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import TabBar from "./TabBar.vue";
 import type { useAppState } from "../../composables/app/useAppState";
 import { draggedEditorTab, editorDragTarget } from "../../composables/app/tab-bar/useTabDragging";
-import { type DropEdge, type EditorNode } from "../../utils/app/editorGroups";
+import { editorGroups, type DropEdge, type EditorNode } from "../../utils/app/editorGroups";
 import { useI18n } from "../../i18n";
 import type { Tab } from "../../types/app/tab";
 import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
@@ -38,6 +38,12 @@ function reorderTabs(ids: string[]) {
   const node = props.node;
   if (node.kind !== "group") return;
   props.app.reorderEditorGroup(node.id, ids);
+}
+function moveGroupKeyboard(id: string, direction: -1 | 1) {
+  const groups = editorGroups(props.app.editorLayout.value);
+  const index = groups.findIndex(group => group.tabIds.includes(id));
+  const target = groups[index + direction];
+  if (target) props.app.moveToGroup(id, target.id);
 }
 function resize(event: PointerEvent) {
   if (event.button !== 0 || !container.value || props.node.kind !== "split") return;
@@ -90,6 +96,7 @@ function resizeKey(event: KeyboardEvent) {
       @close-all-tabs="closeGroupTabs([...node.tabIds])"
       @move-tab="moveTab"
       @reorder-tabs="reorderTabs"
+      @move-group-keyboard="moveGroupKeyboard"
       @drop-group-tab="app.moveToGroup"
       @save-tab="id => { const tab = app.tabs.value.find(item => item.id === id); if (tab) app.saveRequestToFile(tab); }"
       @save-to-collection="app.handleSaveTabToCollection" @duplicate-tab="app.duplicateTab"
