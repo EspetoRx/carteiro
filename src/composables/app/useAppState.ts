@@ -6,6 +6,10 @@ import { useHistory } from "../history/useHistory";
 import { useHttpSender } from "../requests/useHttpSender";
 import { useWorkspaces } from "../workspaces/useWorkspaces";
 import { useTabs } from "./tab-bar/useTabs";
+import {
+  unregisterFileSession,
+  unregisterFileSessionsByOwner,
+} from "../files/useFileSessions";
 
 import type { LeftSidebarTab } from "../../types/app/sidebar";
 
@@ -73,20 +77,53 @@ export function useAppState() {
     deleteRequestFromWorkspace(payload);
   }
   const navigation = useRequestTabNavigation({
-    tabs, activeTabId, addNewTab, workspaces, activeWorkspaceId,
+    tabs,
+    activeTabId,
+    addNewTab,
+    workspaces,
+    activeWorkspaceId,
   });
   const collection = useCollectionTabs({
-    tabs, activeTabId, activeTab, workspaces, activeWorkspaceId,
+    tabs,
+    activeTabId,
+    activeTab,
+    workspaces,
+    activeWorkspaceId,
   });
 
   const { clearHistory, removeHistoryItem, redactHistoryCredentials } =
     useHistory();
-  const {
-    history,
-    handleSend,
-    handleCancel,
-    runPostRequestScript,
-  } = useHttpSender();
+  const { history, handleSend, handleCancel, runPostRequestScript } =
+    useHttpSender();
+
+  function removeWorkspaceFromMemory(workspaceId: string) {
+    const workspace = workspaces.value.find((item) => item.id === workspaceId);
+    if (!workspace) return false;
+    tabs.value
+      .filter((tab) => tab.workspaceId === workspaceId)
+      .forEach((tab) => closeTab(tab.id));
+    workspace.flows?.forEach((flow) => unregisterFileSessionsByOwner(flow.id));
+    unregisterFileSession(`workspace:${workspaceId}`);
+    unregisterFileSession(`openapi:${workspaceId}`);
+    workspaces.value = workspaces.value.filter(
+      (item) => item.id !== workspaceId,
+    );
+    if (!workspaces.value.length) {
+      workspaces.value = [
+        {
+          id: `default-ws-${Date.now()}`,
+          name: "Default Workspace",
+          folders: [],
+          requests: [],
+          environments: [],
+          activeEnvId: null,
+          flows: [],
+        },
+      ];
+    }
+    if (activeWorkspaceId.value === workspaceId) activeWorkspaceId.value = "";
+    return true;
+  }
   const {
     saveRequestToFile,
     saveMultipleRequestsToFile,
@@ -99,6 +136,7 @@ export function useAppState() {
     workspaces,
     tabs,
     activeWorkspaceId,
+    removeWorkspaceFromMemory,
   });
 
   const isSidebarOpen = ref(false);

@@ -12,6 +12,9 @@ import type { Workspace } from "../../types/workspaces/workspace";
 import type { Tab } from "../../types/app/tab";
 import type { ThemeMode } from "../../utils/settings/themes";
 import type { ResponseExecution } from "../../types/requests/execution";
+import type { OpenApiOperationContract } from "../../types/workspaces/openapi";
+import { updateOpenApiOperationDocumentation } from "../../utils/openapi/openapi";
+import { showAppAlert } from "../../composables/app/useAppAlerts";
 import {
   DocumentationView,
   EnvironmentVariablesTab,
@@ -61,9 +64,14 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const currentWorkspace = computed(() =>
-  props.workspaces.find((workspace) => workspace.id === props.tab.workspaceId) ??
-  props.workspaces.find((workspace) => workspace.id === props.activeWorkspaceId),
+const currentWorkspace = computed(
+  () =>
+    props.workspaces.find(
+      (workspace) => workspace.id === props.tab.workspaceId,
+    ) ??
+    props.workspaces.find(
+      (workspace) => workspace.id === props.activeWorkspaceId,
+    ),
 );
 const isPanelsHorizontal = ref(false);
 const isCompactViewport = ref(
@@ -87,6 +95,28 @@ function handleViewportResize() {
     emit("compact-viewport");
   }
   isCompactViewport.value = isCompact;
+}
+
+function updateOpenApiOperation(operation: OpenApiOperationContract) {
+  const workspace = currentWorkspace.value;
+  const previous = props.tab.openApiOperation;
+  if (!workspace?.openApi || !previous) return;
+
+  try {
+    updateOpenApiOperationDocumentation(workspace, operation);
+    props.tab.openApiOperation = operation;
+    const savedRequest = workspace.requests.find(
+      (request) => request.id === props.tab.savedRequestId,
+    );
+    if (savedRequest) savedRequest.openApiOperation = operation;
+  } catch (error) {
+    console.error("Unable to update OpenAPI documentation.", error);
+    showAppAlert(
+      t("openapi.editError", {
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
+  }
 }
 
 onMounted(() => window.addEventListener("resize", handleViewportResize));
@@ -232,16 +262,17 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
             :loading="tab.loading"
             :env-variables="activeEnvVariables"
             :open-api-operation="tab.openApiOperation"
-            :open-api-components="currentWorkspace?.openApi?.document.components"
+            :open-api-components="
+              currentWorkspace?.openApi?.document.components
+            "
             :open-api-version="currentWorkspace?.openApi?.openApiVersion"
             :test-result="tab.testResult"
             :horizontal-layout="isPanelsHorizontal"
             :show-layout-toggle="!isCompactViewport"
             @cookie-manager="emit('cookie-manager')"
+            @update:open-api-operation="updateOpenApiOperation"
             @run-post-request-script="runPostRequestScript(tab)"
-            @toggle-panel-layout="
-              isPanelsHorizontal = !isPanelsHorizontal
-            "
+            @toggle-panel-layout="isPanelsHorizontal = !isPanelsHorizontal"
           />
           <div
             v-if="!isCompactViewport"

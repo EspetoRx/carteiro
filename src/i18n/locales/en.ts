@@ -9,15 +9,18 @@ const en = {
   "execution.current": "Current",
   "execution.sideBySide": "Side by side",
   "execution.inline": "Inline",
-  "execution.retention": "Compare the last two successful executions of open request tabs, or current and previous flow results. Snapshots can contain sensitive response data.",
+  "execution.retention":
+    "Compare the last two successful executions of open request tabs, or current and previous flow results. Snapshots can contain sensitive response data.",
   "execution.changedOnly": "Only changed headers",
   "execution.change": "Change",
   "execution.added": "Added",
   "execution.removed": "Removed",
   "execution.changed": "Changed",
   "execution.equal": "Unchanged",
-  "execution.binary": "Binary responses: content compared byte for byte; textual diff unavailable.",
-  "execution.noComparisons": "Execute at least two requests to compare responses.",
+  "execution.binary":
+    "Binary responses: content compared byte for byte; textual diff unavailable.",
+  "execution.noComparisons":
+    "Execute at least two requests to compare responses.",
   "execution.exportResults": "Export filtered",
   "execution.searchResults": "Search request, test, error or log",
   "execution.outcome": "Result",
@@ -47,19 +50,25 @@ const en = {
   "app.quit": "Quit Carteiro",
   "settings.title": "General Settings",
   "settings.security.title": "Security",
-  "settings.security.description": "Review credential locations in existing exports and save sanitized copies.",
-  "security.exportCredentialsPrompt": "Potential credentials were found. Choose OK to include them, or Cancel to export with detected values removed.",
+  "settings.security.description":
+    "Review credential locations in existing exports and save sanitized copies.",
+  "security.exportCredentialsPrompt":
+    "Potential credentials were found. Choose OK to include them, or Cancel to export with detected values removed.",
   "security.reviewExportedFile": "Review an exported file",
   "security.exportFileTypes": "Supported text exports",
-  "security.exportFileFindings": "Potential credentials detected: {count} location(s).",
+  "security.exportFileFindings":
+    "Potential credentials detected: {count} location(s).",
   "security.exportFileClean": "No credential patterns were detected.",
   "security.exportFileUnsupported": "This file type cannot be sanitized.",
-  "security.exportFileMustBeCopy": "Choose a new path; the source file will not be overwritten.",
-  "security.exportFileSaved": "Sanitized copy saved. The original file was not changed.",
+  "security.exportFileMustBeCopy":
+    "Choose a new path; the source file will not be overwritten.",
+  "security.exportFileSaved":
+    "Sanitized copy saved. The original file was not changed.",
   "security.exportFileScanning": "Reviewing…",
   "security.exportFileSaving": "Saving…",
   "security.saveSanitizedCopy": "Save sanitized copy",
-  "auth.storageNotice": "Authentication values are saved with this request in app storage. Exports will warn before including detected credentials.",
+  "auth.storageNotice":
+    "Authentication values are saved with this request in app storage. Exports will warn before including detected credentials.",
   "settings.subtitle": "Preferences applied to the whole application",
   "settings.sectionsAria": "Settings sections",
   "settings.navigationResize": "Resize settings section navigation",
@@ -69,16 +78,17 @@ const en = {
   "settings.general.description":
     "Configure the defaults used when sending requests.",
   "settings.request.title": "Request",
-  "settings.request.description": "Configure the HTTP behavior for requests and flows.",
+  "settings.request.description":
+    "Configure the HTTP behavior for requests and flows.",
   "settings.request.httpVersion": "HTTP version",
   "socketio.clientVersion": "Client version",
   "settings.request.httpVersionHelp":
     "HTTP/2 is negotiated automatically, with fallback when the server does not support it.",
   "settings.request.timeout": "Request timeout",
-  "settings.request.timeoutHelp": "Use 0 to keep the reqwest default timeout (30,000 ms).",
+  "settings.request.timeoutHelp":
+    "Use 0 to keep the reqwest default timeout (30,000 ms).",
   "settings.request.maxResponseSize": "Maximum response size",
-  "settings.request.maxResponseSizeHelp":
-    "Use 0 for no response size limit.",
+  "settings.request.maxResponseSizeHelp": "Use 0 for no response size limit.",
   "settings.request.sslVerification": "SSL certificate verification",
   "settings.request.sslVerificationHelp":
     "Disabling verification allows connections to servers with untrusted or invalid certificates.",
@@ -157,7 +167,8 @@ const en = {
   "settings.shortcuts.editAria": "Edit the shortcut for {name}",
   "settings.shortcuts.cancel": "Cancel",
   "settings.shortcuts.restoreOne": "Restore default",
-  "settings.shortcuts.restoreOneAria": "Restore the default shortcut for {name}",
+  "settings.shortcuts.restoreOneAria":
+    "Restore the default shortcut for {name}",
   "settings.shortcuts.empty": "Not assigned",
   "settings.shortcuts.conflictWith": "Already used by “{name}”.",
   "settings.shortcuts.otherPlatform":
@@ -199,7 +210,8 @@ const en = {
   "docs.testsDownloads.publicApisProtocols":
     "Public API, scripts, and protocols test workspace (.cwsk)",
   "docs.testsDownloads.httpMethods": "HTTP methods and sequential flow",
-  "docs.testsDownloads.additionalMethods": "OPTIONS, HEAD, TRACE, CONNECT, and custom methods",
+  "docs.testsDownloads.additionalMethods":
+    "OPTIONS, HEAD, TRACE, CONNECT, and custom methods",
   "docs.testsDownloads.environment": "HTTP methods with environment variables",
   "docs.testsDownloads.cookieManager": "Cookie Manager test workspace",
   "docs.testsDownloads.responseFiles": "Response file tests",
@@ -228,11 +240,16 @@ const en = {
   "docs.downloads.allScripts":
     "JSONPlaceholder - Pre-request, post-response, and test scripts",
   "docs.downloads.environment": "Environment for public API examples (.cenv)",
-  "docs.downloads.socketioNow": "Socket.IO - public demo (auth required) / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - public demo (auth required) / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - public demo (auth required) / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - public demo (auth required) / presence",
-  "docs.downloads.socketioBasic": "Socket.IO - public demo (auth required) / message",
+  "docs.downloads.socketioNow":
+    "Socket.IO - public demo (auth required) / group join",
+  "docs.downloads.socketioGlitch":
+    "Socket.IO - public demo (auth required) / typing start",
+  "docs.downloads.socketioHeroku":
+    "Socket.IO - public demo (auth required) / typing stop",
+  "docs.downloads.socketioRender":
+    "Socket.IO - public demo (auth required) / presence",
+  "docs.downloads.socketioBasic":
+    "Socket.IO - public demo (auth required) / message",
   "docs.downloadError": "The documentation file could not be downloaded.",
 
   "file.newRequest": "New Request",
@@ -269,7 +286,8 @@ const en = {
   "request.method.select": "HTTP method",
   "request.send": "Send",
   "request.script": "Script",
-  "request.documentation.generated": "Documentation generated from the current request settings. Parameter and authentication values are not included.",
+  "request.documentation.generated":
+    "Documentation generated from the current request settings. Parameter and authentication values are not included.",
   "request.scriptType": "Script type",
   "request.preRequestScript": "Pre-request",
   "request.postResponseScript": "Post-response",
@@ -305,7 +323,8 @@ const en = {
   "editor.body": "Request body editor",
   "request.testHelpTitle": "Test script reference",
   "a11y.response": "Response",
-  "navigation.tabKeys": "Alt+Shift+Left/Right reorders this tab. Alt+Shift+Up/Down moves it to the previous/next editor group. Shift+F10 opens its menu.",
+  "navigation.tabKeys":
+    "Alt+Shift+Left/Right reorders this tab. Alt+Shift+Up/Down moves it to the previous/next editor group. Shift+F10 opens its menu.",
   "a11y.copyResponse": "Copy response",
   "a11y.headerName": "Name",
   "a11y.headerValue": "Value",
@@ -319,17 +338,22 @@ const en = {
   "a11y.nextMatch": "Next match",
   "a11y.clearSearch": "Clear search",
   "a11y.requestStarted": "Request started.",
-  "a11y.requestCompleted": "Request completed. HTTP {status}. Duration {duration} milliseconds.",
-  "a11y.requestFailed": "Request failed. Review the error in the response panel.",
+  "a11y.requestCompleted":
+    "Request completed. HTTP {status}. Duration {duration} milliseconds.",
+  "a11y.requestFailed":
+    "Request failed. Review the error in the response panel.",
   "a11y.requestStopped": "Request stopped.",
-  "a11y.testSummary": "Tests: {passed} of {total} passed. Script errors: {errors}.",
-  "a11y.postScriptSummary": "Post-request script: {passed} of {total} assertions passed. Script errors: {errors}.",
+  "a11y.testSummary":
+    "Tests: {passed} of {total} passed. Script errors: {errors}.",
+  "a11y.postScriptSummary":
+    "Post-request script: {passed} of {total} assertions passed. Script errors: {errors}.",
   "a11y.flowCompleted": "Completed",
   "a11y.flowRunning": "Running",
   "a11y.flowPaused": "Paused",
   "a11y.flowStopped": "Stopped",
   "a11y.flowFailed": "Failed",
-  "a11y.flowProgress": "Flow: {state}. Results: {count}. Request failures: {failures}. Test or script failures: {testsFailed}.",
+  "a11y.flowProgress":
+    "Flow: {state}. Results: {count}. Request failures: {failures}. Test or script failures: {testsFailed}.",
   "request.sectionParams": "Params",
   "request.sectionHeaders": "Headers",
   "request.sectionBody": "Body",
@@ -343,14 +367,22 @@ const en = {
   "openapi.required": "required",
   "openapi.optional": "optional",
   "openapi.documentation": "Operation documentation",
+  "openapi.summary": "Summary",
+  "openapi.description": "Description",
   "openapi.parameters": "Parameters",
   "openapi.requestBody": "Request body",
   "openapi.responses": "Responses",
-  "openapi.outdated": "This operation is no longer present in the current specification.",
-  "openapi.importCredentialsPrompt": "The specification contains values that look like credentials. Import and store them? If not, sensitive examples will be removed.",
-  "openapi.exportCredentialsPrompt": "The documentation contains values that look like credentials. Include them in the exported file?",
-  "openapi.updatePrompt": "An OpenAPI contract named \"{title}\" already exists. Update matching operations in that workspace? Removed operations will be kept and marked outdated.",
+  "openapi.outdated":
+    "This operation is no longer present in the current specification.",
+  "openapi.importCredentialsPrompt":
+    "The specification contains values that look like credentials. Import and store them? If not, sensitive examples will be removed.",
+  "openapi.exportCredentialsPrompt":
+    "The documentation contains values that look like credentials. Include them in the exported file?",
+  "openapi.updatePrompt":
+    'An OpenAPI contract named "{title}" already exists. Update matching operations in that workspace? Removed operations will be kept and marked outdated.',
   "openapi.importError": "Could not import OpenAPI: {error}",
+  "openapi.editError":
+    "Could not apply the edit to the OpenAPI specification: {error}",
   "openapi.exportError": "Could not export OpenAPI documentation: {error}",
   "openapi.noWorkspace": "No workspace is selected for export.",
   "file.save": "Save Request",
@@ -422,7 +454,8 @@ const en = {
   "env.none": "No Environment",
 
   "flow.new": "New Flow",
-  "flow.layout.switchToHorizontal": "Show flow steps and responses side by side",
+  "flow.layout.switchToHorizontal":
+    "Show flow steps and responses side by side",
   "flow.layout.switchToVertical": "Stack flow steps and execution responses",
   "flow.runner.name": "Flow name",
   "flow.runner.globalDelay": "Global delay",
@@ -437,7 +470,8 @@ const en = {
   "flow.runner.clearResults": "Clear run results",
   "flow.runner.steps": "Flow Steps ({count})",
   "flow.runner.addStep": "Add Step",
-  "flow.runner.noSteps": "No steps added yet. Click \"{addStep}\" to build your flow.",
+  "flow.runner.noSteps":
+    'No steps added yet. Click "{addStep}" to build your flow.',
   "flow.runner.dragToReorder": "Drag to reorder",
   "flow.runner.duplicateStep": "Duplicate step",
   "flow.runner.removeStep": "Remove step",
@@ -448,7 +482,8 @@ const en = {
   "flow.runner.tests": "Tests",
   "flow.runner.scripts": "Scripts",
   "flow.runner.responsesAndLogs": "Execution Responses & Logs",
-  "flow.runner.emptyResults": "Run the flow to inspect execution responses here.",
+  "flow.runner.emptyResults":
+    "Run the flow to inspect execution responses here.",
   "flow.runner.step": "Step {stepId}",
   "flow.runner.stepId": "Step ID: {stepId}",
   "flow.runner.repeatIndex": "#repeat {count}",
@@ -468,16 +503,21 @@ const en = {
   "flow.export": "Export Flow...",
   "flow.exportExternal": "Export Flow to another app...",
   "externalExport.title": "Export to another app",
-  "externalExport.description": "Choose the app format. Scripts are not included.",
-  "externalExport.credentialsFound": "Potential credentials were found. They are omitted by default; review the locations below.",
+  "externalExport.description":
+    "Choose the app format. Scripts are not included.",
+  "externalExport.credentialsFound":
+    "Potential credentials were found. They are omitted by default; review the locations below.",
   "externalExport.includeCredentials": "Include these credentials anyway",
-  "externalExport.credentialsOmitted": "Sensitive values will be removed before the files are written.",
-  "externalExport.flowNote": "Apps without native flows receive an ordered collection of the flow requests.",
+  "externalExport.credentialsOmitted":
+    "Sensitive values will be removed before the files are written.",
+  "externalExport.flowNote":
+    "Apps without native flows receive an ordered collection of the flow requests.",
   "externalExport.app": "Target app",
   "externalExport.export": "Export",
   "externalExport.cancel": "Cancel",
   "externalExport.saving": "Saving export...",
-  "externalExport.folder": "If this format needs multiple files, you will choose a destination folder.",
+  "externalExport.folder":
+    "If this format needs multiple files, you will choose a destination folder.",
   "externalExport.error": "Could not export: {error}",
   "flow.delete": "Delete Flow...",
   "workspace.lastCannotDelete":
@@ -486,8 +526,10 @@ const en = {
     "The workspace could not be removed from application memory.",
   "workspace.alert.environmentSync":
     "The environment was removed from Carteiro, but Git workspace files could not be updated: {workspaces}.",
-  "workspace.alert.invalidFile": "The selected file is not a valid .cwsk workspace file.",
-  "workspace.alert.readFile": "Could not read the workspace .cwsk file: {error}",
+  "workspace.alert.invalidFile":
+    "The selected file is not a valid .cwsk workspace file.",
+  "workspace.alert.readFile":
+    "Could not read the workspace .cwsk file: {error}",
   "workspace.alert.saveFile": "Could not save the workspace file: {error}",
   "workspace.alert.import": "Could not import workspace: {error}",
   "flow.alert.importExternal": "Could not import flow: {error}",
@@ -500,25 +542,35 @@ const en = {
   "files.alert.environmentExport": "Could not export environment: {error}",
   "files.alert.autoSaveUnsupported":
     "This browser imported a copy of the file. To save changes, use Export or Save to file.",
-  "files.alert.autoSaveDenied": "The browser did not authorize automatic saving.",
+  "files.alert.autoSaveDenied":
+    "The browser did not authorize automatic saving.",
   "files.alert.permissionError": "Could not authorize saving: {error}",
-  "files.alert.writeDenied": "The browser did not authorize writing to the file.",
+  "files.alert.writeDenied":
+    "The browser did not authorize writing to the file.",
   "files.alert.saveError": "Could not save: {error}",
   "files.alert.openRequest": "Could not open request: {error}",
   "importReport.title": "Import completed with notes",
-  "importReport.intro": "Some data from the other app could not be converted exactly:",
-  "importReport.script-partially-converted": "Scripts partially converted ({count})",
-  "importReport.script-not-converted": "Scripts commented out — review manually ({count})",
-  "importReport.auth-unsupported": "Unsupported authentication, imported as No Auth ({count})",
-  "importReport.secret-value-empty": "Secret variables imported without a value ({count})",
-  "importReport.description-dropped": "Descriptions/documentation not imported ({count})",
+  "importReport.intro":
+    "Some data from the other app could not be converted exactly:",
+  "importReport.script-partially-converted":
+    "Scripts partially converted ({count})",
+  "importReport.script-not-converted":
+    "Scripts commented out — review manually ({count})",
+  "importReport.auth-unsupported":
+    "Unsupported authentication, imported as No Auth ({count})",
+  "importReport.secret-value-empty":
+    "Secret variables imported without a value ({count})",
+  "importReport.description-dropped":
+    "Descriptions/documentation not imported ({count})",
   "importReport.more": "and {count} more",
   "files.alert.importRequest": "Could not import request: {error}",
   "files.alert.saveRequest": "Could not save request: {error}",
   "files.alert.saveRequests": "Could not save requests: {error}",
   "docs.alert.download": "Could not download or open the documentation file.",
-  "docs.alert.openExample": "Could not open the selected documentation example: {error}",
-  "git.alert.commitMessageRequired": "Enter a commit message before committing.",
+  "docs.alert.openExample":
+    "Could not open the selected documentation example: {error}",
+  "git.alert.commitMessageRequired":
+    "Enter a commit message before committing.",
   "git.alert.cloneWorkspaceManifest":
     "The repository was cloned and remains available in Git, but Carteiro could not safely load or link its workspace.cwsk: {error}",
   "git.alert.cloneInitialize":
@@ -527,11 +579,13 @@ const en = {
     "The repository was cloned, but Carteiro could not connect it to a workspace: {error}",
   "git.alert.reloadWorkspace":
     "The file was saved, but Carteiro could not reload the workspace data: {error}",
-  "git.alert.connectWorkspace": "Unable to connect this workspace folder: {error}",
+  "git.alert.connectWorkspace":
+    "Unable to connect this workspace folder: {error}",
   "response.alert.download": "Could not download the response file.",
 
   "history.clear": "Clear History",
-  "history.credentialsDetected": "Potential credentials found in {count} history entries.",
+  "history.credentialsDetected":
+    "Potential credentials found in {count} history entries.",
   "history.redactCredentials": "Remove detected credentials",
   "history.empty": "No recent history.",
   "history.emptyPanel":
@@ -577,7 +631,8 @@ const en = {
   "devTools.logLevel.error": "Error",
   "devTools.logLevel.off": "Off",
   "performance.memory": "Memory (RAM)",
-  "performance.browserNotice": "Web metrics: estimated storage for this site (local storage when estimates are unavailable) and time since this page started. RAM, CPU, process ID and native file sizes are only available on desktop.",
+  "performance.browserNotice":
+    "Web metrics: estimated storage for this site (local storage when estimates are unavailable) and time since this page started. RAM, CPU, process ID and native file sizes are only available on desktop.",
   "performance.cpu": "CPU",
   "performance.storageCache": "Storage / Cache",
   "performance.processId": "Process ID",
@@ -590,9 +645,12 @@ const en = {
   "terminal.previousSession": "Scroll to previous terminal sessions",
   "terminal.nextSession": "Scroll to next terminal sessions",
   "terminal.session": "Terminal {number}",
-  "terminal.unavailable": "The terminal is available in the desktop application.",
-  "git.webUnavailable": "Git and its file explorer are currently available only in the desktop application. On the web, use Import/Export to work with Carteiro files.",
-  "fileRecovery.browserDescription": "The browser could not restore access to these files. Keep the local copy and reopen the file from the File menu to grant permission again, or discard the local copy.",
+  "terminal.unavailable":
+    "The terminal is available in the desktop application.",
+  "git.webUnavailable":
+    "Git and its file explorer are currently available only in the desktop application. On the web, use Import/Export to work with Carteiro files.",
+  "fileRecovery.browserDescription":
+    "The browser could not restore access to these files. Keep the local copy and reopen the file from the File menu to grant permission again, or discard the local copy.",
   "terminal.exited": "Shell session exited.",
   "terminal.error": "Terminal error: {message}",
 
@@ -627,6 +685,7 @@ const en = {
   "fileRecovery.kind.workspace": "Workspace",
   "fileRecovery.kind.environment": "Environment",
   "fileRecovery.kind.flow": "Flow",
+  "fileRecovery.kind.openapi": "OpenAPI contract",
   "file.autoSaveKeepMemory": "Keep in memory only",
   "file.autoSaveToggleOn": "Enable auto-save for {name}",
   "file.autoSaveToggleOff": "Disable auto-save for {name}",
@@ -673,11 +732,13 @@ const en = {
   "git.refresh": "Refresh Git status",
   "git.running": "Running…",
   "git.noWorkspace": "Select a workspace to use Git.",
-  "git.folderRequired": "Choose a folder on disk to store this workspace's project files.",
+  "git.folderRequired":
+    "Choose a folder on disk to store this workspace's project files.",
   "git.chooseFolder": "Choose workspace folder",
   "git.changeFolder": "Change folder",
   "git.initialize": "Initialize Git repository",
-  "git.notInitialized": "This folder does not have a Git repository configured for this workspace yet.",
+  "git.notInitialized":
+    "This folder does not have a Git repository configured for this workspace yet.",
   "git.changes": "Changes",
   "git.stageFile": "Stage this file",
   "git.unstageFile": "Unstage this file",
@@ -707,8 +768,10 @@ const en = {
   "git.openDiff": "Open file diff",
   "git.undoAllChanges": "Discard all changes",
   "git.undoFileChanges": "Discard changes in this file",
-  "git.confirmDiscardAll": "Discard all staged and unstaged changes, including untracked files? This cannot be undone.",
-  "git.confirmDiscardFile": "Discard all changes to {path}? This cannot be undone.",
+  "git.confirmDiscardAll":
+    "Discard all staged and unstaged changes, including untracked files? This cannot be undone.",
+  "git.confirmDiscardFile":
+    "Discard all changes to {path}? This cannot be undone.",
   "git.discardSucceeded": "Changes discarded.",
   "git.diffInline": "Show inline diff",
   "git.diffSideBySide": "Show side-by-side diff",
@@ -729,12 +792,14 @@ const en = {
   "gitFiles.rename": "Rename",
   "gitFiles.delete": "Delete",
   "gitFiles.confirmDelete": "Delete {name} and its contents?",
-  "gitFiles.confirmDeleteAgain": "This permanently deletes {name} and cannot be undone. Continue?",
+  "gitFiles.confirmDeleteAgain":
+    "This permanently deletes {name} and cannot be undone. Continue?",
   "gitFiles.samePath": "Choose a different destination folder.",
   "gitFiles.cutLabel": "Cut",
   "gitFiles.copiedLabel": "Copied",
   "gitFiles.empty": "This repository has no files yet.",
-  "gitFiles.doubleClickHint": "Double-click a file to open it. Ctrl/Cmd+C, X, V copy, cut, and paste.",
+  "gitFiles.doubleClickHint":
+    "Double-click a file to open it. Ctrl/Cmd+C, X, V copy, cut, and paste.",
   "gitFiles.saving": "Saving...",
   "gitFiles.pendingSave": "Unsaved changes",
   "gitFiles.saved": "Saved",
@@ -746,8 +811,10 @@ const en = {
   "gitClone.chooseDestination": "Choose where to clone the repository",
   "gitClone.folderName": "Repository folder name",
   "gitClone.folderPlaceholder": "repository",
-  "gitClone.invalidFolderName": "Enter a valid folder name for this operating system.",
-  "gitClone.duplicateWorkspaceName": "A workspace with this name already exists.",
+  "gitClone.invalidFolderName":
+    "Enter a valid folder name for this operating system.",
+  "gitClone.duplicateWorkspaceName":
+    "A workspace with this name already exists.",
   "gitClone.parentNotReachable": "Choose an existing, writable parent folder.",
   "gitClone.targetExists": "The destination folder already exists.",
   "gitClone.validationFailed": "Unable to validate this clone destination.",
@@ -799,7 +866,8 @@ const en = {
   "git.reloadFailed": "Could not reload workspace files",
   "git.reloadFromDisk": "Reload files from disk",
   "git.reloaded": "Workspace reloaded from disk.",
-  "git.differentWorkspace": "The selected folder belongs to a different workspace.",
+  "git.differentWorkspace":
+    "The selected folder belongs to a different workspace.",
   "git.moreActions": "More actions",
   "git.menu.commit": "Commit",
   "git.menu.changes": "Changes",
@@ -826,17 +894,19 @@ const en = {
   "git.menu.cancel": "Cancel",
   "git.menu.fieldRequired": "{field} is required.",
   "git.menu.remoteBranchPrefix": "Remote",
-  "git.menu.noDeletableBranches": "There are no local branches available to delete.",
+  "git.menu.noDeletableBranches":
+    "There are no local branches available to delete.",
   "git.menu.noRemotes": "No Git remotes are configured.",
   "git.menu.noStashes": "There are no stashes to act on.",
   "git.menu.noTags": "There are no local tags to act on.",
-  "git.menu.removeRemoteConfirm": "Remove remote \"{name}\"?",
+  "git.menu.removeRemoteConfirm": 'Remove remote "{name}"?',
   "git.menu.tagTargetPrompt": "Create tag at",
   "git.menu.stashMessagePrompt": "Stash message (optional)",
   "git.menu.commitStaged": "Commit Staged",
   "git.menu.commitAll": "Commit All",
   "git.menu.undoLastCommit": "Undo Last Commit",
-  "git.menu.undoLastCommitConfirm": "Undo the last commit while keeping its changes staged?",
+  "git.menu.undoLastCommitConfirm":
+    "Undo the last commit while keeping its changes staged?",
   "git.menu.abortRebase": "Abort Rebase",
   "git.menu.amend": "Amend Commit",
   "git.menu.amendStaged": "Amend Staged Commit",
@@ -847,7 +917,8 @@ const en = {
   "git.menu.checkoutPrompt": "Branch to check out",
   "git.menu.branchNamePrompt": "Branch name",
   "git.menu.commitMessagePrompt": "Commit message",
-  "git.menu.commitMessageRequired": "Enter a commit message in the Changes section before committing.",
+  "git.menu.commitMessageRequired":
+    "Enter a commit message in the Changes section before committing.",
   "git.menu.pullFrom": "Pull from…",
   "git.menu.pushTo": "Push to…",
   "git.menu.synchronize": "Synchronize",
@@ -863,8 +934,8 @@ const en = {
   "git.menu.branchStartPointPrompt": "Branch or commit to create from",
   "git.menu.renameBranchPrompt": "New branch name",
   "git.menu.deleteBranchPrompt": "Local branch to delete",
-  "git.menu.deleteBranchConfirm": "Delete local branch \"{name}\"?",
-  "git.menu.deleteRemoteBranchConfirm": "Delete remote branch \"{name}\"?",
+  "git.menu.deleteBranchConfirm": 'Delete local branch "{name}"?',
+  "git.menu.deleteRemoteBranchConfirm": 'Delete remote branch "{name}"?',
   "git.menu.deleteRemoteBranchPrompt": "Remote branch to delete",
   "git.menu.remoteNamePrompt": "Remote name",
   "git.menu.remoteUrlPrompt": "Remote URL",
@@ -873,21 +944,26 @@ const en = {
   "git.menu.clearStashesConfirm": "Discard all stashes? This cannot be undone.",
   "git.menu.tagNamePrompt": "Tag name",
   "git.menu.deleteTagPrompt": "Local tag to delete",
-  "git.menu.deleteTagConfirm": "Delete local tag \"{name}\"?",
+  "git.menu.deleteTagConfirm": 'Delete local tag "{name}"?',
   "git.menu.deleteRemoteTagPrompt": "Remote tag to delete",
-  "git.menu.deleteRemoteTagConfirm": "Delete remote tag \"{name}\"?",
-  "git.menu.dropStashConfirm": "Remove stash \"{name}\"?",
+  "git.menu.deleteRemoteTagConfirm": 'Delete remote tag "{name}"?',
+  "git.menu.dropStashConfirm": 'Remove stash "{name}"?',
   "git.menu.checkout": "Check out to…",
   "git.menu.createBranchFrom": "Create Branch From…",
   "git.menu.renameBranch": "Rename Branch…",
   "git.menu.deleteBranch": "Delete Branch…",
   "git.menu.deleteRemoteBranch": "Delete Remote Branch…",
   "git.menu.publishBranch": "Publish Branch",
-  "git.menu.publishBranchDescription": "Publish the checked-out branch “{branch}” to the selected remote.",
-  "git.menu.publishRequiresCurrentUnpublished": "Check out a local branch without an upstream before publishing it.",
-  "git.menu.noCheckoutBranches": "There are no other local or remote branches to check out.",
-  "git.menu.noIntegrationBranches": "There are no other branches available to merge or rebase.",
-  "git.menu.noLocalBranches": "There are no local branches available to rename.",
+  "git.menu.publishBranchDescription":
+    "Publish the checked-out branch “{branch}” to the selected remote.",
+  "git.menu.publishRequiresCurrentUnpublished":
+    "Check out a local branch without an upstream before publishing it.",
+  "git.menu.noCheckoutBranches":
+    "There are no other local or remote branches to check out.",
+  "git.menu.noIntegrationBranches":
+    "There are no other branches available to merge or rebase.",
+  "git.menu.noLocalBranches":
+    "There are no local branches available to rename.",
   "git.menu.addRemote": "Add Remote…",
   "git.menu.removeRemote": "Remove Remote…",
   "git.menu.stashIncludeUntracked": "Stash (Include Untracked)",
@@ -924,8 +1000,10 @@ const en = {
   "envPanel.value": "VALUE",
   "envPanel.keyPlaceholder": "key",
   "envPanel.valuePlaceholder": "value",
-  "envPanel.secretStorageWeb": "Secret variables are saved in this browser's local storage. Avoid this on shared devices.",
-  "envPanel.secureStorageError": "Could not access the system credential store: {error}",
+  "envPanel.secretStorageWeb":
+    "Secret variables are saved in this browser's local storage. Avoid this on shared devices.",
+  "envPanel.secureStorageError":
+    "Could not access the system credential store: {error}",
   "envPanel.removeVariable": "Remove Variable",
   "envPanel.addVariable": "+ Add Variable",
   "envPanel.hideValue": "Hide value",
@@ -980,7 +1058,8 @@ const en = {
   "modal.deleteEnvironment": "Delete Environment",
   "modal.envNamePlaceholder": "Environment name...",
   "modal.envDuplicate": "An environment with this name already exists.",
-  "modal.variableDuplicate": "This environment already has a variable with this name.",
+  "modal.variableDuplicate":
+    "This environment already has a variable with this name.",
   "modal.keyPlaceholder": "Key",
   "modal.valuePlaceholder": "Value",
   "modal.environment": "Environment",
@@ -1019,17 +1098,22 @@ const en = {
   "native.export-openapi-documentation": "Export OpenAPI documentation...",
   "native.export-external-requests": "Export Requests to another app...",
   "native.import-external-workspace": "Import Workspace from another app...",
-  "native.export-external-workspace": "Export Active Workspace to another app...",
+  "native.export-external-workspace":
+    "Export Active Workspace to another app...",
   "native.export-external-workspace-menu": "Export Workspace to another app...",
-  "native.import-external-environment": "Import Environment from another app...",
-  "native.export-external-environment": "Export Active Environment to another app...",
-  "native.export-external-environment-menu": "Export Environment to another app...",
+  "native.import-external-environment":
+    "Import Environment from another app...",
+  "native.export-external-environment":
+    "Export Active Environment to another app...",
+  "native.export-external-environment-menu":
+    "Export Environment to another app...",
   "native.import-external-flow": "Import Flow from another app...",
   "native.export-external-flow-menu": "Export Flow to another app...",
   "native.save-request": "Save Request",
   "native.save-multiple-requests": "Save Multiple Requests to Folder...",
   "native.save-to-collection": "Save to Collection",
-  "native.save-multiple-to-collection": "Save All Unsaved Requests to Collection",
+  "native.save-multiple-to-collection":
+    "Save All Unsaved Requests to Collection",
   "native.cookie-manager": "Cookie Manager...",
   "native.new-workspace": "New Workspace...",
   "native.clone-workspace-from-git": "Create Workspace from Git...",

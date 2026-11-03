@@ -20,6 +20,11 @@ import {
 import { registerEnvironmentFileSession } from "../environments/useEnvironmentActions";
 import { registerFlowFileSession } from "../flows/useFlowFileHandler";
 import { registerWorkspaceFileSession } from "../workspaces/useWorkspaceFileSession";
+import { registerOpenApiFileSession } from "./useOpenApiFiles";
+import {
+  openApiDocumentToWorkspace,
+  parseOpenApiDocument,
+} from "../../utils/openapi/openapi";
 
 type RecoveredRequest = Pick<
   Partial<Tab>,
@@ -139,7 +144,10 @@ export function useFileSessionRecovery({
   function discardRecoveredStructure(session: PersistedFileSession) {
     if (session.kind === "request") {
       session.relatedIds?.forEach((id) => closeTab(id));
-    } else if (session.kind === "workspace" && session.entityId) {
+    } else if (
+      (session.kind === "workspace" || session.kind === "openapi") &&
+      session.entityId
+    ) {
       if (!removeWorkspaceFromMemory(session.entityId)) {
         showAppAlert(t("workspace.alert.removeMemory"));
         return false;
@@ -169,7 +177,10 @@ export function useFileSessionRecovery({
     for (const session of [...pendingFileSessionRecoveries.value]) {
       try {
         const fileContent = await readTextFile(session.path);
-        const fileData = JSON.parse(fileContent);
+        const fileData =
+          session.kind === "openapi"
+            ? parseOpenApiDocument(fileContent)
+            : JSON.parse(fileContent);
 
         if (session.kind === "request") {
           const fileRequests: RecoveredRequest[] = Array.isArray(
@@ -232,6 +243,27 @@ export function useFileSessionRecovery({
             session.autoSave,
             () => removeWorkspaceFromMemory(workspace.id),
           );
+        } else if (session.kind === "openapi") {
+          if (!session.entityId)
+            throw new Error("OpenAPI workspace identity is missing.");
+          const incoming = openApiDocumentToWorkspace(
+            fileData,
+            session.path.split(/[/\\]/).pop() || "openapi.json",
+          );
+          let workspace = workspaces.value.find(
+            (item) => item.id === session.entityId,
+          );
+          if (!workspace) {
+            incoming.id = session.entityId;
+            workspaces.value.push(incoming);
+            workspace = incoming;
+          }
+          registerOpenApiFileSession(
+            workspace,
+            session.path,
+            session.autoSave,
+            () => removeWorkspaceFromMemory(workspace!.id),
+          );
         } else if (session.kind === "environment") {
           if (!fileData.name || !Array.isArray(fileData.variables)) {
             throw new Error("Environment file is invalid.");
@@ -247,12 +279,10 @@ export function useFileSessionRecovery({
               name: fileData.name,
               variables: (
                 fileData.variables as RecoveredEnvironmentVariable[]
-              ).map(
-                (variable, index) => ({
-                  ...variable,
-                  id: variable.id || `recovered-variable-${index}`,
-                }),
-              ),
+              ).map((variable, index) => ({
+                ...variable,
+                id: variable.id || `recovered-variable-${index}`,
+              })),
             };
             environments.value.push(environment);
           }
@@ -264,7 +294,11 @@ export function useFileSessionRecovery({
             session.autoSave,
           );
         } else {
-          if (!fileData.id || !fileData.name || !Array.isArray(fileData.steps)) {
+          if (
+            !fileData.id ||
+            !fileData.name ||
+            !Array.isArray(fileData.steps)
+          ) {
             throw new Error("Flow file is invalid.");
           }
           let workspace = workspaces.value.find(

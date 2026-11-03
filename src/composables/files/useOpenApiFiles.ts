@@ -3,8 +3,19 @@ import type { Tab } from "../../types/app/tab";
 import type { Workspace } from "../../types/workspaces/workspace";
 import { useI18n } from "../../i18n";
 import { showAppAlert } from "../app/useAppAlerts";
-import { ask, open, readTextFile, save, writeTextFile } from "../../utils/files/fileSystem";
-import { performFileOperation } from "./useFileSessions";
+import {
+  ask,
+  open,
+  readTextFile,
+  save,
+  writeTextFile,
+} from "../../utils/files/fileSystem";
+import {
+  askFileAutoSave,
+  performFileOperation,
+  registerFileSession,
+  rejectIfFileAlreadyOpen,
+} from "./useFileSessions";
 import {
   findCredentialValues,
   redactCredentialValues,
@@ -23,6 +34,7 @@ interface OpenApiFileOptions {
   workspaces: Ref<Workspace[]>;
   tabs: Ref<Tab[]>;
   activeWorkspaceId: Ref<string>;
+  removeWorkspaceFromMemory?: (workspaceId: string) => boolean;
 }
 
 function getErrorMessage(error: unknown) {
@@ -34,7 +46,9 @@ function fileName(path: string) {
 }
 
 function uniqueWorkspaceName(name: string, workspaces: Workspace[]) {
-  const existing = new Set(workspaces.map((workspace) => workspace.name.toLocaleLowerCase()));
+  const existing = new Set(
+    workspaces.map((workspace) => workspace.name.toLocaleLowerCase()),
+  );
   if (!existing.has(name.toLocaleLowerCase())) return name;
   let suffix = 2;
   while (existing.has(`${name} (${suffix})`.toLocaleLowerCase())) suffix += 1;
@@ -45,10 +59,37 @@ function normalizeTitle(title: string) {
   return title.trim().toLocaleLowerCase();
 }
 
+export function registerOpenApiFileSession(
+  workspace: Workspace,
+  path: string,
+  autoSave: boolean,
+  removeFromMemory?: () => boolean | void,
+) {
+  registerFileSession({
+    id: `openapi:${workspace.id}`,
+    path,
+    kind: "openapi",
+    autoSave,
+    entityId: workspace.id,
+    ownerId: workspace.id,
+    removeFromMemory,
+    source: () => workspace.openApi?.document,
+    serialize: () => {
+      const contract = workspace.openApi;
+      if (!contract) throw new Error("This workspace has no OpenAPI contract.");
+      const format = /\.ya?ml$/i.test(path) ? "yaml" : "json";
+      const content = serializeOpenApiDocument(contract.document, format);
+      parseOpenApiDocument(content);
+      return content;
+    },
+  });
+}
+
 export function useOpenApiFiles({
   workspaces,
   tabs,
   activeWorkspaceId,
+  removeWorkspaceFromMemory,
 }: OpenApiFileOptions) {
   const { t } = useI18n();
 
@@ -57,12 +98,15 @@ export function useOpenApiFiles({
       const selectedPath = await open({
         title: t("openapi.import"),
         multiple: false,
-        filters: [{
-          name: "OpenAPI",
-          extensions: ["json", "yaml", "yml"],
-        }],
+        filters: [
+          {
+            name: "OpenAPI",
+            extensions: ["json", "yaml", "yml"],
+          },
+        ],
       });
       if (!selectedPath || Array.isArray(selectedPath)) return;
+      if (rejectIfFileAlreadyOpen(selectedPath)) return;
 
       const sourceName = fileName(selectedPath);
       const content = await performFileOperation(selectedPath, "reading", () =>
@@ -71,7 +115,7 @@ export function useOpenApiFiles({
       const parsedDocument = parseOpenApiDocument(content);
       const includeCredentials =
         !findCredentialValues(parsedDocument).length ||
-        await ask(t("openapi.importCredentialsPrompt"));
+        (await ask(t("openapi.importCredentialsPrompt")));
       const document = includeCredentials
         ? parsedDocument
         : redactCredentialValues(sanitizeOpenApiDocument(parsedDocument));
@@ -85,22 +129,27 @@ export function useOpenApiFiles({
 
       const incomingContract = incoming.openApi;
       if (!incomingContract) {
-        throw new Error("The imported OpenAPI workspace is missing contract metadata.");
+        throw new Error(
+          "The imported OpenAPI workspace is missing contract metadata.",
+        );
       }
       const matchesContract = (workspace: Workspace) => {
         const contract = workspace.openApi;
         return Boolean(
           contract &&
-          (normalizeTitle(contract.title) === normalizeTitle(incomingContract.title) ||
-            normalizeTitle(contract.sourceName) === normalizeTitle(incomingContract.sourceName)),
+          (normalizeTitle(contract.title) ===
+            normalizeTitle(incomingContract.title) ||
+            normalizeTitle(contract.sourceName) ===
+              normalizeTitle(incomingContract.sourceName)),
         );
       };
       const activeWorkspace = workspaces.value.find(
         (workspace) => workspace.id === activeWorkspaceId.value,
       );
-      const matchingWorkspace = activeWorkspace && matchesContract(activeWorkspace)
-        ? activeWorkspace
-        : workspaces.value.find(matchesContract);
+      const matchingWorkspace =
+        activeWorkspace && matchesContract(activeWorkspace)
+          ? activeWorkspace
+          : workspaces.value.find(matchesContract);
       if (matchingWorkspace) {
         const shouldUpdate = await ask(
           t("openapi.updatePrompt", { title: matchingWorkspace.name }),
@@ -121,6 +170,12 @@ export function useOpenApiFiles({
             }
           }
           activeWorkspaceId.value = matchingWorkspace.id;
+          registerOpenApiFileSession(
+            matchingWorkspace,
+            selectedPath,
+            await askFileAutoSave(selectedPath),
+            () => removeWorkspaceFromMemory?.(matchingWorkspace.id) ?? false,
+          );
           return;
         }
       }
@@ -128,6 +183,12 @@ export function useOpenApiFiles({
       incoming.name = uniqueWorkspaceName(incoming.name, workspaces.value);
       workspaces.value = [...workspaces.value, incoming];
       activeWorkspaceId.value = incoming.id;
+      registerOpenApiFileSession(
+        incoming,
+        selectedPath,
+        await askFileAutoSave(selectedPath),
+        () => removeWorkspaceFromMemory?.(incoming.id) ?? false,
+      );
     } catch (error) {
       console.error("Unable to import OpenAPI contract.", error);
       showAppAlert(t("openapi.importError", { error: getErrorMessage(error) }));
@@ -147,13 +208,13 @@ export function useOpenApiFiles({
       const document = workspaceToOpenApiDocument(workspace);
       const includeCredentials =
         !findCredentialValues(document).length ||
-        await ask(t("openapi.exportCredentialsPrompt"));
+        (await ask(t("openapi.exportCredentialsPrompt")));
       const exportDocument = includeCredentials
         ? document
         : redactCredentialValues(sanitizeOpenApiDocument(document));
-      const suggestedName = `${workspace.name
-        .trim()
-        .replace(/[^\p{L}\p{N}._-]+/gu, "_") || "api"}_openapi.json`;
+      const suggestedName = `${
+        workspace.name.trim().replace(/[^\p{L}\p{N}._-]+/gu, "_") || "api"
+      }_openapi.json`;
       const path = await save({
         title: t("openapi.export"),
         defaultPath: suggestedName,
@@ -165,10 +226,7 @@ export function useOpenApiFiles({
       if (!path) return;
       const format = /\.ya?ml$/i.test(path) ? "yaml" : "json";
       await performFileOperation(path, "writing", () =>
-        writeTextFile(
-          path,
-          serializeOpenApiDocument(exportDocument, format),
-        ),
+        writeTextFile(path, serializeOpenApiDocument(exportDocument, format)),
       );
     } catch (error) {
       console.error("Unable to export OpenAPI documentation.", error);

@@ -10,7 +10,8 @@ const zhCN: Record<MessageKey, string> = {
   "execution.current": "当前",
   "execution.sideBySide": "并排显示",
   "execution.inline": "行内显示",
-  "execution.retention": "比较已打开标签的最近两次成功执行，或 flow 的当前与上次结果。响应可能包含敏感数据。",
+  "execution.retention":
+    "比较已打开标签的最近两次成功执行，或 flow 的当前与上次结果。响应可能包含敏感数据。",
   "execution.changedOnly": "仅显示更改的 headers",
   "execution.change": "更改",
   "execution.added": "新增",
@@ -48,8 +49,10 @@ const zhCN: Record<MessageKey, string> = {
   "app.quit": "退出 Carteiro",
   "settings.title": "常规设置",
   "settings.security.title": "安全",
-  "settings.security.description": "检查现有导出中凭据的位置，并保存清理后的副本。",
-  "security.exportCredentialsPrompt": "检测到可能的凭据。选择“确定”以包含，或选择“取消”以移除检测到的值后导出。",
+  "settings.security.description":
+    "检查现有导出中凭据的位置，并保存清理后的副本。",
+  "security.exportCredentialsPrompt":
+    "检测到可能的凭据。选择“确定”以包含，或选择“取消”以移除检测到的值后导出。",
   "security.reviewExportedFile": "检查已导出的文件",
   "security.exportFileTypes": "支持的文本导出格式",
   "security.exportFileFindings": "在 {count} 个位置检测到可能的凭据。",
@@ -60,7 +63,8 @@ const zhCN: Record<MessageKey, string> = {
   "security.exportFileScanning": "正在检查…",
   "security.exportFileSaving": "正在保存…",
   "security.saveSanitizedCopy": "保存清理后的副本",
-  "auth.storageNotice": "身份验证值会与此请求一起保存在应用存储中。导出检测到的凭据前会显示警告。",
+  "auth.storageNotice":
+    "身份验证值会与此请求一起保存在应用存储中。导出检测到的凭据前会显示警告。",
   "settings.subtitle": "应用于整个应用程序的首选项",
   "settings.sectionsAria": "设置分区",
   "settings.navigationResize": "调整设置导航栏宽度",
@@ -72,13 +76,16 @@ const zhCN: Record<MessageKey, string> = {
   "settings.request.description": "配置请求和 Flow 的 HTTP 行为。",
   "settings.request.httpVersion": "HTTP 版本",
   "socketio.clientVersion": "客户端版本",
-  "settings.request.httpVersionHelp": "自动协商 HTTP/2；如果服务器不支持，则回退到 HTTP/1.1。",
+  "settings.request.httpVersionHelp":
+    "自动协商 HTTP/2；如果服务器不支持，则回退到 HTTP/1.1。",
   "settings.request.timeout": "请求超时",
-  "settings.request.timeoutHelp": "设为 0 可使用 reqwest 默认超时时间（30,000 毫秒）。",
+  "settings.request.timeoutHelp":
+    "设为 0 可使用 reqwest 默认超时时间（30,000 毫秒）。",
   "settings.request.maxResponseSize": "最大响应大小",
   "settings.request.maxResponseSizeHelp": "设为 0 表示不限制响应大小。",
   "settings.request.sslVerification": "SSL 证书验证",
-  "settings.request.sslVerificationHelp": "关闭验证后可连接证书无效或不受信任的服务器。",
+  "settings.request.sslVerificationHelp":
+    "关闭验证后可连接证书无效或不受信任的服务器。",
   "settings.request.on": "开启",
   "settings.request.off": "关闭",
   "settings.common.name": "名称",
@@ -104,11 +111,14 @@ const zhCN: Record<MessageKey, string> = {
   "settings.proxy.passwordHelp": "密码保存在系统凭据库中，不会写入应用设置。",
   "settings.proxy.required": "请输入名称和代理 URL。",
   "settings.proxy.invalidUrl": "请输入有效的代理 URL。",
-  "settings.proxy.invalidProtocol": "请使用 HTTP、HTTPS、SOCKS5 或 SOCKS5h 代理 URL。",
-  "settings.proxy.urlCredentials": "请勿在 URL 中填写用户名或密码；请使用身份验证字段。",
+  "settings.proxy.invalidProtocol":
+    "请使用 HTTP、HTTPS、SOCKS5 或 SOCKS5h 代理 URL。",
+  "settings.proxy.urlCredentials":
+    "请勿在 URL 中填写用户名或密码；请使用身份验证字段。",
   "settings.proxy.usernameRequired": "请输入代理用户名。",
   "settings.proxy.passwordRequired": "请输入此代理的密码。",
-  "settings.proxy.keyringUnavailable": "安全保存代理密码需要桌面应用和系统凭据库。",
+  "settings.proxy.keyringUnavailable":
+    "安全保存代理密码需要桌面应用和系统凭据库。",
   "settings.certificates.title": "证书",
   "settings.certificates.description":
     "添加可信 CA 证书和可选的双向 TLS 客户端证书。配置会保存文件路径，请勿移动这些文件。",
@@ -117,16 +127,19 @@ const zhCN: Record<MessageKey, string> = {
   "settings.certificates.newProfile": "新建证书配置",
   "settings.certificates.editProfile": "编辑证书配置",
   "settings.certificates.caCertificates": "其他 CA 证书",
-  "settings.certificates.caHelp": "选择 PEM 证书，或每个文件包含一个 DER 证书。",
+  "settings.certificates.caHelp":
+    "选择 PEM 证书，或每个文件包含一个 DER 证书。",
   "settings.certificates.caCount": "{count} 个 CA 证书文件",
   "settings.certificates.addCa": "添加 CA 证书文件",
   "settings.certificates.clientCertificate": "客户端证书（mTLS）",
-  "settings.certificates.clientHelp": "可选。请同时提供 PEM 客户端证书及其匹配的未加密私钥。",
+  "settings.certificates.clientHelp":
+    "可选。请同时提供 PEM 客户端证书及其匹配的未加密私钥。",
   "settings.certificates.privateKey": "客户端私钥（PEM）",
   "settings.certificates.noFile": "未选择文件",
   "settings.certificates.chooseFile": "选择文件",
   "settings.certificates.nameRequired": "请输入证书配置名称。",
-  "settings.certificates.clientPairRequired": "请同时选择客户端证书和私钥，或都留空。",
+  "settings.certificates.clientPairRequired":
+    "请同时选择客户端证书和私钥，或都留空。",
   "settings.certificates.clearClientPair": "移除客户端证书和私钥",
   "settings.certificates.removeFile": "移除 {path}",
   "settings.appearance.title": "外观",
@@ -137,7 +150,8 @@ const zhCN: Record<MessageKey, string> = {
   "settings.shortcuts.title": "键盘快捷键",
   "settings.shortcuts.description": "查看并编辑整个应用程序使用的快捷键。",
   "settings.shortcuts.current": "当前",
-  "settings.shortcuts.hint": "点击快捷键（或铅笔图标），然后按下新的组合键。按 Esc 取消。",
+  "settings.shortcuts.hint":
+    "点击快捷键（或铅笔图标），然后按下新的组合键。按 Esc 取消。",
   "settings.shortcuts.recording": "请按下新的组合键…",
   "settings.shortcuts.edit": "编辑快捷键",
   "settings.shortcuts.editAria": "编辑 {name} 的快捷键",
@@ -146,7 +160,8 @@ const zhCN: Record<MessageKey, string> = {
   "settings.shortcuts.restoreOneAria": "恢复 {name} 的默认快捷键",
   "settings.shortcuts.empty": "未分配",
   "settings.shortcuts.conflictWith": "已被“{name}”使用。",
-  "settings.shortcuts.otherPlatform": "您正在编辑 {platform} 的快捷键，它们在该系统上生效。",
+  "settings.shortcuts.otherPlatform":
+    "您正在编辑 {platform} 的快捷键，它们在该系统上生效。",
   "settings.shortcuts.reset": "恢复默认快捷键",
   "settings.interface.title": "界面",
   "settings.interface.description": "调整工作区的布局方式。",
@@ -178,7 +193,8 @@ const zhCN: Record<MessageKey, string> = {
   "docs.testsDownloadsDescription":
     "选择示例后会打开保存对话框。示例包含独立请求和测试工作区，可用于测试公共 API、环境变量、脚本和实时协议。",
   "docs.testsDownloads.httpMethods": "HTTP 方法和顺序流程",
-  "docs.testsDownloads.publicApisProtocols": "公共 API、脚本和协议测试工作区 (.cwsk)",
+  "docs.testsDownloads.publicApisProtocols":
+    "公共 API、脚本和协议测试工作区 (.cwsk)",
   "docs.testsDownloads.additionalMethods":
     "OPTIONS、HEAD、TRACE、CONNECT 和自定义方法",
   "docs.testsDownloads.environment": "使用环境变量的 HTTP 方法",
@@ -191,8 +207,7 @@ const zhCN: Record<MessageKey, string> = {
   "docs.testsDownloads.flowWorkspace": "Flow runner 测试工作区 (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "包含五个公开 Socket.IO 连接的工作区 (.cwsk)",
-  "docs.testsDownloads.pastedRequests":
-    "包含20个粘贴请求的工作区 (.cwsk)",
+  "docs.testsDownloads.pastedRequests": "包含20个粘贴请求的工作区 (.cwsk)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - 获取帖子",
   "docs.downloads.httpbin": "httpbin - 查看查询参数",
   "docs.downloads.postmanEcho": "Postman Echo - 发送 JSON",
@@ -208,9 +223,12 @@ const zhCN: Record<MessageKey, string> = {
   "docs.downloads.allScripts": "JSONPlaceholder - 请求前、响应后和测试脚本",
   "docs.downloads.environment": "公共 API 示例环境 (.cenv)",
   "docs.downloads.socketioNow": "Socket.IO - 公共演示（需要认证） / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - 公共演示（需要认证） / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - 公共演示（需要认证） / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - 公共演示（需要认证） / presence",
+  "docs.downloads.socketioGlitch":
+    "Socket.IO - 公共演示（需要认证） / typing start",
+  "docs.downloads.socketioHeroku":
+    "Socket.IO - 公共演示（需要认证） / typing stop",
+  "docs.downloads.socketioRender":
+    "Socket.IO - 公共演示（需要认证） / presence",
   "docs.downloads.socketioBasic": "Socket.IO - 公共演示（需要认证） / message",
   "docs.downloadError": "无法下载文档文件。",
 
@@ -247,7 +265,8 @@ const zhCN: Record<MessageKey, string> = {
   "request.method.select": "HTTP 方法",
   "request.send": "发送",
   "request.script": "脚本",
-  "request.documentation.generated": "根据当前请求设置生成的文档。不包含参数和身份验证的值。",
+  "request.documentation.generated":
+    "根据当前请求设置生成的文档。不包含参数和身份验证的值。",
   "request.scriptType": "脚本类型",
   "request.preRequestScript": "请求前",
   "request.postResponseScript": "响应后",
@@ -283,7 +302,8 @@ const zhCN: Record<MessageKey, string> = {
   "editor.body": "请求正文编辑器",
   "request.testHelpTitle": "测试脚本参考",
   "a11y.response": "响应",
-  "navigation.tabKeys": "Alt+Shift+左右键调整标签顺序。Alt+Shift+上下键移到前后编辑组。Shift+F10打开菜单。",
+  "navigation.tabKeys":
+    "Alt+Shift+左右键调整标签顺序。Alt+Shift+上下键移到前后编辑组。Shift+F10打开菜单。",
   "a11y.copyResponse": "复制响应",
   "a11y.headerName": "名称",
   "a11y.headerValue": "值",
@@ -300,14 +320,17 @@ const zhCN: Record<MessageKey, string> = {
   "a11y.requestCompleted": "请求已完成。HTTP {status}。耗时 {duration} 毫秒。",
   "a11y.requestFailed": "请求失败。请查看响应面板中的错误。",
   "a11y.requestStopped": "请求已停止。",
-  "a11y.testSummary": "测试：{total} 项中 {passed} 项通过。脚本错误：{errors}。",
-  "a11y.postScriptSummary": "请求后脚本：{total} 项断言中 {passed} 项通过。脚本错误：{errors}。",
+  "a11y.testSummary":
+    "测试：{total} 项中 {passed} 项通过。脚本错误：{errors}。",
+  "a11y.postScriptSummary":
+    "请求后脚本：{total} 项断言中 {passed} 项通过。脚本错误：{errors}。",
   "a11y.flowCompleted": "已完成",
   "a11y.flowRunning": "运行中",
   "a11y.flowPaused": "已暂停",
   "a11y.flowStopped": "已停止",
   "a11y.flowFailed": "失败",
-  "a11y.flowProgress": "流程：{state}。结果：{count} 项。请求失败：{failures} 项。测试或脚本失败：{testsFailed} 项。",
+  "a11y.flowProgress":
+    "流程：{state}。结果：{count} 项。请求失败：{failures} 项。测试或脚本失败：{testsFailed} 项。",
   "request.sectionParams": "参数",
   "request.sectionHeaders": "请求头",
   "request.sectionBody": "正文",
@@ -321,14 +344,20 @@ const zhCN: Record<MessageKey, string> = {
   "openapi.required": "必填",
   "openapi.optional": "可选",
   "openapi.documentation": "操作文档",
+  "openapi.summary": "摘要",
+  "openapi.description": "描述",
   "openapi.parameters": "参数",
   "openapi.requestBody": "请求体",
   "openapi.responses": "响应",
   "openapi.outdated": "当前规范中已不存在此操作。",
-  "openapi.importCredentialsPrompt": "规范包含疑似凭据的值。是否导入并保存？选择否将移除敏感示例。",
-  "openapi.exportCredentialsPrompt": "文档包含疑似凭据的值。是否将其包含在导出文件中？",
-  "openapi.updatePrompt": "已存在名为“{title}”的 OpenAPI 契约。是否在此工作区更新匹配的操作？已删除的操作会保留并标记为过期。",
+  "openapi.importCredentialsPrompt":
+    "规范包含疑似凭据的值。是否导入并保存？选择否将移除敏感示例。",
+  "openapi.exportCredentialsPrompt":
+    "文档包含疑似凭据的值。是否将其包含在导出文件中？",
+  "openapi.updatePrompt":
+    "已存在名为“{title}”的 OpenAPI 契约。是否在此工作区更新匹配的操作？已删除的操作会保留并标记为过期。",
   "openapi.importError": "无法导入 OpenAPI：{error}",
+  "openapi.editError": "无法将更改应用到 OpenAPI 规范：{error}",
   "openapi.exportError": "无法导出 OpenAPI 文档：{error}",
   "openapi.noWorkspace": "未选择要导出的工作区。",
   "file.save": "保存请求",
@@ -446,10 +475,12 @@ const zhCN: Record<MessageKey, string> = {
   "flow.exportExternal": "将流程导出到其他应用...",
   "externalExport.title": "导出到其他应用",
   "externalExport.description": "选择应用格式。不会包含脚本。",
-  "externalExport.credentialsFound": "检测到可能的凭据。默认会将其排除；请查看下方位置。",
+  "externalExport.credentialsFound":
+    "检测到可能的凭据。默认会将其排除；请查看下方位置。",
   "externalExport.includeCredentials": "仍要包含这些凭据",
   "externalExport.credentialsOmitted": "写入文件前会移除敏感值。",
-  "externalExport.flowNote": "不支持原生 flow 的应用将收到一个按 flow 顺序排列请求的集合。",
+  "externalExport.flowNote":
+    "不支持原生 flow 的应用将收到一个按 flow 顺序排列请求的集合。",
   "externalExport.app": "目标应用",
   "externalExport.export": "导出",
   "externalExport.cancel": "取消",
@@ -457,7 +488,8 @@ const zhCN: Record<MessageKey, string> = {
   "externalExport.folder": "如果所选格式需要多个文件，你将选择一个目标文件夹。",
   "externalExport.error": "无法导出：{error}",
   "flow.delete": "删除流程...",
-  "workspace.lastCannotDelete": "至少需要保留一个工作区，无法删除最后一个工作区。",
+  "workspace.lastCannotDelete":
+    "至少需要保留一个工作区，无法删除最后一个工作区。",
   "workspace.alert.removeMemory": "无法从应用内存中移除该工作区。",
   "workspace.alert.environmentSync":
     "环境已从 Carteiro 中移除，但无法更新以下工作区的 Git 文件：{workspaces}。",
@@ -473,7 +505,8 @@ const zhCN: Record<MessageKey, string> = {
   "flow.alert.exportCustom": "无法导出流程：{error}",
   "environment.alert.import": "无法导入环境：{error}",
   "files.alert.environmentExport": "无法导出环境：{error}",
-  "files.alert.autoSaveUnsupported": "浏览器导入的是文件副本。若要保存更改，请使用“导出”或“保存到文件”。",
+  "files.alert.autoSaveUnsupported":
+    "浏览器导入的是文件副本。若要保存更改，请使用“导出”或“保存到文件”。",
   "files.alert.autoSaveDenied": "浏览器未授权自动保存。",
   "files.alert.permissionError": "无法获得保存授权：{error}",
   "files.alert.writeDenied": "浏览器未授权写入文件。",
@@ -493,10 +526,14 @@ const zhCN: Record<MessageKey, string> = {
   "docs.alert.download": "无法下载或打开文档文件。",
   "docs.alert.openExample": "无法打开所选示例：{error}",
   "git.alert.commitMessageRequired": "提交前请输入提交说明。",
-  "git.alert.cloneWorkspaceManifest": "仓库已克隆并可在 Git 中使用，但 Carteiro 无法安全加载或关联其 workspace.cwsk：{error}",
-  "git.alert.cloneInitialize": "仓库已克隆并连接，但 Carteiro 无法初始化工作区文件：{error}",
-  "git.alert.cloneConnect": "仓库已克隆，但 Carteiro 无法将其连接到工作区：{error}",
-  "git.alert.reloadWorkspace": "文件已保存，但 Carteiro 无法重新加载工作区数据：{error}",
+  "git.alert.cloneWorkspaceManifest":
+    "仓库已克隆并可在 Git 中使用，但 Carteiro 无法安全加载或关联其 workspace.cwsk：{error}",
+  "git.alert.cloneInitialize":
+    "仓库已克隆并连接，但 Carteiro 无法初始化工作区文件：{error}",
+  "git.alert.cloneConnect":
+    "仓库已克隆，但 Carteiro 无法将其连接到工作区：{error}",
+  "git.alert.reloadWorkspace":
+    "文件已保存，但 Carteiro 无法重新加载工作区数据：{error}",
   "git.alert.connectWorkspace": "无法连接此工作区文件夹：{error}",
   "response.alert.download": "无法下载响应文件。",
 
@@ -532,7 +569,8 @@ const zhCN: Record<MessageKey, string> = {
   "devTools.noLogs": "暂无响应后脚本日志。",
   "devTools.noMatchingLogs": "没有匹配的日志。",
   "performance.memory": "内存 (RAM)",
-  "performance.browserNotice": "Web 指标：此站点的估算存储用量（无法估算时使用本地存储用量）和页面启动后的时间。RAM、CPU、进程 ID 和本地文件大小仅在桌面版可用。",
+  "performance.browserNotice":
+    "Web 指标：此站点的估算存储用量（无法估算时使用本地存储用量）和页面启动后的时间。RAM、CPU、进程 ID 和本地文件大小仅在桌面版可用。",
   "performance.cpu": "CPU",
   "performance.storageCache": "存储 / 缓存",
   "performance.processId": "进程 ID",
@@ -546,8 +584,10 @@ const zhCN: Record<MessageKey, string> = {
   "terminal.nextSession": "滚动到后面的终端会话",
   "terminal.session": "终端 {number}",
   "terminal.unavailable": "终端可在桌面应用中使用。",
-  "git.webUnavailable": "Git 及其文件浏览器目前仅适用于桌面应用。在网页中，请使用导入/导出功能处理 Carteiro 文件。",
-  "fileRecovery.browserDescription": "浏览器无法恢复这些文件的访问权限。请保留本地副本，通过文件菜单重新打开文件并授权访问，或丢弃本地副本。",
+  "git.webUnavailable":
+    "Git 及其文件浏览器目前仅适用于桌面应用。在网页中，请使用导入/导出功能处理 Carteiro 文件。",
+  "fileRecovery.browserDescription":
+    "浏览器无法恢复这些文件的访问权限。请保留本地副本，通过文件菜单重新打开文件并授权访问，或丢弃本地副本。",
   "terminal.exited": "Shell 会话已退出。",
   "terminal.error": "终端错误：{message}",
 
@@ -582,6 +622,7 @@ const zhCN: Record<MessageKey, string> = {
   "fileRecovery.kind.workspace": "工作区",
   "fileRecovery.kind.environment": "环境",
   "fileRecovery.kind.flow": "Flow",
+  "fileRecovery.kind.openapi": "OpenAPI 契约",
   "file.autoSaveKeepMemory": "仅保留在内存中",
   "file.autoSaveToggleOn": "为 {name} 启用自动保存",
   "file.autoSaveToggleOff": "为 {name} 禁用自动保存",
@@ -646,7 +687,8 @@ const zhCN: Record<MessageKey, string> = {
   "git.openDiff": "打开文件差异",
   "git.undoAllChanges": "放弃所有更改",
   "git.undoFileChanges": "放弃此文件的更改",
-  "git.confirmDiscardAll": "放弃所有已暂存和未暂存的更改（包括未跟踪文件）？此操作无法撤销。",
+  "git.confirmDiscardAll":
+    "放弃所有已暂存和未暂存的更改（包括未跟踪文件）？此操作无法撤销。",
   "git.confirmDiscardFile": "放弃 {path} 的所有更改？此操作无法撤销。",
   "git.discardSucceeded": "已放弃更改。",
   "git.diffInline": "显示行内差异",
@@ -668,7 +710,8 @@ const zhCN: Record<MessageKey, string> = {
   "gitFiles.rename": "重命名",
   "gitFiles.delete": "删除",
   "gitFiles.confirmDelete": "删除 {name} 及其内容？",
-  "gitFiles.confirmDeleteAgain": "此操作将永久删除 {name} 且无法撤销。是否继续？",
+  "gitFiles.confirmDeleteAgain":
+    "此操作将永久删除 {name} 且无法撤销。是否继续？",
   "gitFiles.samePath": "请选择其他目标文件夹。",
   "gitFiles.cutLabel": "已剪切",
   "gitFiles.copiedLabel": "已复制",
@@ -727,14 +770,16 @@ const zhCN: Record<MessageKey, string> = {
   "collection.folders": "文件夹",
   "collection.paste": "在根目录粘贴请求",
   "collection.empty": "您的集合为空。新建或导入一个请求即可开始。",
-  "collection.noWorkspace": "选择一个工作区以查看和管理此集合中的调用和文件夹。",
+  "collection.noWorkspace":
+    "选择一个工作区以查看和管理此集合中的调用和文件夹。",
 
   "envPanel.title": "变量",
   "envPanel.variable": "变量",
   "envPanel.value": "值",
   "envPanel.keyPlaceholder": "键",
   "envPanel.valuePlaceholder": "值",
-  "envPanel.secretStorageWeb": "秘密变量保存在此浏览器的 localStorage 中。请勿在共享设备上使用。",
+  "envPanel.secretStorageWeb":
+    "秘密变量保存在此浏览器的 localStorage 中。请勿在共享设备上使用。",
   "envPanel.secureStorageError": "无法访问系统凭据库：{error}",
   "envPanel.removeVariable": "移除变量",
   "envPanel.addVariable": "+ 添加变量",

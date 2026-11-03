@@ -28,6 +28,7 @@ export type RequestPanelEmit = {
   (event: "cookie-manager"): void;
   (event: "toggle-panel-layout"): void;
   (event: "run-post-request-script"): void;
+  (event: "update:openApiOperation", operation: OpenApiOperationContract): void;
 };
 export interface RequestModels {
   headerParams: Ref<ParamItem[]>;

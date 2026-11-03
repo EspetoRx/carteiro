@@ -10,15 +10,18 @@ const es: Record<MessageKey, string> = {
   "execution.current": "Actual",
   "execution.sideBySide": "En paralelo",
   "execution.inline": "En línea",
-  "execution.retention": "Compare las dos últimas ejecuciones correctas de las pestañas abiertas o los resultados actual y anterior de un flow. Las respuestas pueden contener datos sensibles.",
+  "execution.retention":
+    "Compare las dos últimas ejecuciones correctas de las pestañas abiertas o los resultados actual y anterior de un flow. Las respuestas pueden contener datos sensibles.",
   "execution.changedOnly": "Solo headers modificados",
   "execution.change": "Cambio",
   "execution.added": "Añadido",
   "execution.removed": "Eliminado",
   "execution.changed": "Modificado",
   "execution.equal": "Sin cambios",
-  "execution.binary": "Respuestas binarias: contenido comparado byte a byte; diff textual no disponible.",
-  "execution.noComparisons": "Ejecute al menos dos solicitudes para comparar respuestas.",
+  "execution.binary":
+    "Respuestas binarias: contenido comparado byte a byte; diff textual no disponible.",
+  "execution.noComparisons":
+    "Ejecute al menos dos solicitudes para comparar respuestas.",
   "execution.exportResults": "Exportar filtrados",
   "execution.searchResults": "Buscar solicitud, prueba, error o registro",
   "execution.outcome": "Resultado",
@@ -48,24 +51,33 @@ const es: Record<MessageKey, string> = {
   "app.quit": "Salir de Carteiro",
   "settings.title": "Configuración general",
   "settings.security.title": "Seguridad",
-  "settings.security.description": "Revisa las ubicaciones de credenciales en exports existentes y guarda copias saneadas.",
-  "security.exportCredentialsPrompt": "Se encontraron posibles credenciales. Elige Aceptar para incluirlas o Cancelar para exportar sin los valores detectados.",
+  "settings.security.description":
+    "Revisa las ubicaciones de credenciales en exports existentes y guarda copias saneadas.",
+  "security.exportCredentialsPrompt":
+    "Se encontraron posibles credenciales. Elige Aceptar para incluirlas o Cancelar para exportar sin los valores detectados.",
   "security.reviewExportedFile": "Revisar archivo exportado",
   "security.exportFileTypes": "Exports de texto compatibles",
-  "security.exportFileFindings": "Posibles credenciales detectadas en {count} ubicación(es).",
+  "security.exportFileFindings":
+    "Posibles credenciales detectadas en {count} ubicación(es).",
   "security.exportFileClean": "No se detectaron patrones de credenciales.",
   "security.exportFileUnsupported": "Este tipo de archivo no se puede sanear.",
-  "security.exportFileMustBeCopy": "Elige otra ruta; el archivo original no se sobrescribirá.",
-  "security.exportFileSaved": "Copia saneada guardada. El archivo original no se modificó.",
+  "security.exportFileMustBeCopy":
+    "Elige otra ruta; el archivo original no se sobrescribirá.",
+  "security.exportFileSaved":
+    "Copia saneada guardada. El archivo original no se modificó.",
   "security.exportFileScanning": "Revisando…",
   "security.exportFileSaving": "Guardando…",
   "security.saveSanitizedCopy": "Guardar copia saneada",
-  "auth.storageNotice": "Los valores de autenticación se guardan con esta solicitud en el almacenamiento de la app. Los exports avisan antes de incluir credenciales detectadas.",
+  "auth.storageNotice":
+    "Los valores de autenticación se guardan con esta solicitud en el almacenamiento de la app. Los exports avisan antes de incluir credenciales detectadas.",
   "settings.subtitle": "Preferencias aplicadas a toda la aplicación",
   "settings.sectionsAria": "Secciones de configuración",
-  "settings.navigationResize": "Cambiar el ancho de la navegación de configuración",
-  "settings.navigationPrevious": "Desplazar las secciones de configuración a la izquierda",
-  "settings.navigationNext": "Desplazar las secciones de configuración a la derecha",
+  "settings.navigationResize":
+    "Cambiar el ancho de la navegación de configuración",
+  "settings.navigationPrevious":
+    "Desplazar las secciones de configuración a la izquierda",
+  "settings.navigationNext":
+    "Desplazar las secciones de configuración a la derecha",
   "settings.general.title": "General",
   "settings.general.description":
     "Configura los valores predeterminados al enviar solicitudes.",
@@ -117,7 +129,8 @@ const es: Record<MessageKey, string> = {
   "settings.proxy.urlCredentials":
     "No incluyas el usuario ni la contraseña en la URL; introdúcelos en los campos de autenticación.",
   "settings.proxy.usernameRequired": "Introduce el usuario del proxy.",
-  "settings.proxy.passwordRequired": "Introduce una contraseña para este proxy.",
+  "settings.proxy.passwordRequired":
+    "Introduce una contraseña para este proxy.",
   "settings.proxy.keyringUnavailable":
     "Las contraseñas seguras requieren la aplicación de escritorio y el almacén de credenciales del sistema.",
   "settings.certificates.title": "Certificados",
@@ -142,7 +155,8 @@ const es: Record<MessageKey, string> = {
     "Introduce un nombre para el perfil de certificados.",
   "settings.certificates.clientPairRequired":
     "Selecciona tanto el certificado de cliente como la clave privada, o deja ambos vacíos.",
-  "settings.certificates.clearClientPair": "Quitar certificado y clave de cliente",
+  "settings.certificates.clearClientPair":
+    "Quitar certificado y clave de cliente",
   "settings.certificates.removeFile": "Quitar {path}",
   "settings.appearance.title": "Apariencia",
   "settings.appearance.description":
@@ -162,14 +176,16 @@ const es: Record<MessageKey, string> = {
   "settings.shortcuts.editAria": "Editar el atajo de {name}",
   "settings.shortcuts.cancel": "Cancelar",
   "settings.shortcuts.restoreOne": "Restaurar predeterminado",
-  "settings.shortcuts.restoreOneAria": "Restaurar el atajo predeterminado de {name}",
+  "settings.shortcuts.restoreOneAria":
+    "Restaurar el atajo predeterminado de {name}",
   "settings.shortcuts.empty": "Sin asignar",
   "settings.shortcuts.conflictWith": "Ya lo usa «{name}».",
   "settings.shortcuts.otherPlatform":
     "Estás editando los atajos de {platform}; se aplican en ese sistema.",
   "settings.shortcuts.reset": "Restaurar atajos predeterminados",
   "settings.interface.title": "Interfaz",
-  "settings.interface.description": "Ajusta la disposición del área de trabajo.",
+  "settings.interface.description":
+    "Ajusta la disposición del área de trabajo.",
   "settings.interface.panelLayout": "Disposición de solicitud y respuesta",
   "settings.interface.panelSideBySide": "Lado a lado",
   "settings.interface.panelStacked": "Apilado",
@@ -213,7 +229,8 @@ const es: Record<MessageKey, string> = {
     "Flow runner - métodos HTTP personalizados (.cflow)",
   "docs.testsDownloads.flowRealtimeRpc":
     "Flow runner - protocolos realtime y RPC (.cflow)",
-  "docs.testsDownloads.flowWorkspace": "Workspace de pruebas del flow runner (.cwsk)",
+  "docs.testsDownloads.flowWorkspace":
+    "Workspace de pruebas del flow runner (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "Workspace con cinco conexiones Socket.IO públicas (.cwsk)",
   "docs.testsDownloads.pastedRequests":
@@ -237,11 +254,16 @@ const es: Record<MessageKey, string> = {
     "JSONPlaceholder - Scripts previos, posteriores y de prueba",
   "docs.downloads.environment":
     "Entorno para ejemplos de APIs públicas (.cenv)",
-  "docs.downloads.socketioNow": "Socket.IO - demo pública (requiere autenticación) / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - demo pública (requiere autenticación) / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - demo pública (requiere autenticación) / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - demo pública (requiere autenticación) / presence",
-  "docs.downloads.socketioBasic": "Socket.IO - demo pública (requiere autenticación) / message",
+  "docs.downloads.socketioNow":
+    "Socket.IO - demo pública (requiere autenticación) / group join",
+  "docs.downloads.socketioGlitch":
+    "Socket.IO - demo pública (requiere autenticación) / typing start",
+  "docs.downloads.socketioHeroku":
+    "Socket.IO - demo pública (requiere autenticación) / typing stop",
+  "docs.downloads.socketioRender":
+    "Socket.IO - demo pública (requiere autenticación) / presence",
+  "docs.downloads.socketioBasic":
+    "Socket.IO - demo pública (requiere autenticación) / message",
   "docs.downloadError": "No se pudo descargar el archivo de documentación.",
 
   "file.newRequest": "Nueva solicitud",
@@ -278,7 +300,8 @@ const es: Record<MessageKey, string> = {
   "request.method.select": "Método HTTP",
   "request.send": "Enviar",
   "request.script": "Script",
-  "request.documentation.generated": "Documentación generada a partir de la configuración actual de la request. No se incluyen valores de parámetros ni de autenticación.",
+  "request.documentation.generated":
+    "Documentación generada a partir de la configuración actual de la request. No se incluyen valores de parámetros ni de autenticación.",
   "request.scriptType": "Tipo de script",
   "request.preRequestScript": "Pre-solicitud",
   "request.postResponseScript": "Posrespuesta",
@@ -314,7 +337,8 @@ const es: Record<MessageKey, string> = {
   "editor.body": "Editor del cuerpo de la solicitud",
   "request.testHelpTitle": "Referencia de scripts de prueba",
   "a11y.response": "Respuesta",
-  "navigation.tabKeys": "Alt+Shift+Izquierda/Derecha reordena la pestaña. Alt+Shift+Arriba/Abajo la mueve al grupo anterior/siguiente. Shift+F10 abre el menú.",
+  "navigation.tabKeys":
+    "Alt+Shift+Izquierda/Derecha reordena la pestaña. Alt+Shift+Arriba/Abajo la mueve al grupo anterior/siguiente. Shift+F10 abre el menú.",
   "a11y.copyResponse": "Copiar respuesta",
   "a11y.headerName": "Nombre",
   "a11y.headerValue": "Valor",
@@ -328,17 +352,22 @@ const es: Record<MessageKey, string> = {
   "a11y.nextMatch": "Siguiente coincidencia",
   "a11y.clearSearch": "Borrar búsqueda",
   "a11y.requestStarted": "Solicitud iniciada.",
-  "a11y.requestCompleted": "Solicitud completada. HTTP {status}. Duración: {duration} milisegundos.",
-  "a11y.requestFailed": "Solicitud fallida. Revise el error en el panel de respuesta.",
+  "a11y.requestCompleted":
+    "Solicitud completada. HTTP {status}. Duración: {duration} milisegundos.",
+  "a11y.requestFailed":
+    "Solicitud fallida. Revise el error en el panel de respuesta.",
   "a11y.requestStopped": "Solicitud detenida.",
-  "a11y.testSummary": "Pruebas: {passed} de {total} aprobadas. Errores de script: {errors}.",
-  "a11y.postScriptSummary": "Script posterior: {passed} de {total} aserciones aprobadas. Errores de script: {errors}.",
+  "a11y.testSummary":
+    "Pruebas: {passed} de {total} aprobadas. Errores de script: {errors}.",
+  "a11y.postScriptSummary":
+    "Script posterior: {passed} de {total} aserciones aprobadas. Errores de script: {errors}.",
   "a11y.flowCompleted": "Completado",
   "a11y.flowRunning": "En ejecución",
   "a11y.flowPaused": "En pausa",
   "a11y.flowStopped": "Detenido",
   "a11y.flowFailed": "Fallido",
-  "a11y.flowProgress": "Flow: {state}. Resultados: {count}. Solicitudes fallidas: {failures}. Fallos de prueba o script: {testsFailed}.",
+  "a11y.flowProgress":
+    "Flow: {state}. Resultados: {count}. Solicitudes fallidas: {failures}. Fallos de prueba o script: {testsFailed}.",
   "request.sectionParams": "Parámetros",
   "request.sectionHeaders": "Encabezados",
   "request.sectionBody": "Cuerpo",
@@ -352,21 +381,31 @@ const es: Record<MessageKey, string> = {
   "openapi.required": "obligatorio",
   "openapi.optional": "opcional",
   "openapi.documentation": "Documentación de la operación",
+  "openapi.summary": "Resumen",
+  "openapi.description": "Descripción",
   "openapi.parameters": "Parámetros",
   "openapi.requestBody": "Cuerpo de la solicitud",
   "openapi.responses": "Respuestas",
   "openapi.outdated": "Esta operación ya no está en la especificación actual.",
-  "openapi.importCredentialsPrompt": "La especificación contiene valores que parecen credenciales. ¿Quieres importarlos y guardarlos? Si no, se eliminarán los ejemplos sensibles.",
-  "openapi.exportCredentialsPrompt": "La documentación contiene valores que parecen credenciales. ¿Quieres incluirlos en el archivo exportado?",
-  "openapi.updatePrompt": "Ya existe un contrato OpenAPI llamado \"{title}\". ¿Actualizar las operaciones coincidentes en ese espacio de trabajo? Las operaciones eliminadas se conservarán como obsoletas.",
+  "openapi.importCredentialsPrompt":
+    "La especificación contiene valores que parecen credenciales. ¿Quieres importarlos y guardarlos? Si no, se eliminarán los ejemplos sensibles.",
+  "openapi.exportCredentialsPrompt":
+    "La documentación contiene valores que parecen credenciales. ¿Quieres incluirlos en el archivo exportado?",
+  "openapi.updatePrompt":
+    'Ya existe un contrato OpenAPI llamado "{title}". ¿Actualizar las operaciones coincidentes en ese espacio de trabajo? Las operaciones eliminadas se conservarán como obsoletas.',
   "openapi.importError": "No se pudo importar OpenAPI: {error}",
-  "openapi.exportError": "No se pudo exportar la documentación OpenAPI: {error}",
-  "openapi.noWorkspace": "No hay un espacio de trabajo seleccionado para exportar.",
+  "openapi.editError":
+    "No se pudo aplicar la edición a la especificación OpenAPI: {error}",
+  "openapi.exportError":
+    "No se pudo exportar la documentación OpenAPI: {error}",
+  "openapi.noWorkspace":
+    "No hay un espacio de trabajo seleccionado para exportar.",
   "file.save": "Guardar solicitud",
   "file.exportExternal": "Exportar solicitudes a otra app...",
   "file.saveMultiple": "Guardar varias solicitudes en una carpeta...",
   "file.saveToCollection": "Guardar en la colección",
-  "file.saveMultipleToCollection": "Guardar todas las solicitudes no vinculadas en la colección",
+  "file.saveMultipleToCollection":
+    "Guardar todas las solicitudes no vinculadas en la colección",
   "cookies.open": "Administrador de cookies...",
   "tabs.expand": "Mostrar todas las pestañas de la solicitud",
   "layout.switchToHorizontal": "Mostrar solicitud y respuesta en paralelo",
@@ -432,8 +471,10 @@ const es: Record<MessageKey, string> = {
   "env.none": "Sin entorno",
 
   "flow.new": "Nuevo flujo",
-  "flow.layout.switchToHorizontal": "Mostrar pasos y respuestas del flujo en paralelo",
-  "flow.layout.switchToVertical": "Apilar los pasos y las respuestas de ejecución del flujo",
+  "flow.layout.switchToHorizontal":
+    "Mostrar pasos y respuestas del flujo en paralelo",
+  "flow.layout.switchToVertical":
+    "Apilar los pasos y las respuestas de ejecución del flujo",
   "flow.runner.name": "Nombre del flujo",
   "flow.runner.globalDelay": "Retraso global",
   "flow.runner.run": "Ejecutar flujo",
@@ -447,7 +488,8 @@ const es: Record<MessageKey, string> = {
   "flow.runner.clearResults": "Borrar resultados de ejecución",
   "flow.runner.steps": "Pasos del flujo ({count})",
   "flow.runner.addStep": "Añadir paso",
-  "flow.runner.noSteps": "Aún no hay pasos. Haz clic en \"{addStep}\" para crear el flujo.",
+  "flow.runner.noSteps":
+    'Aún no hay pasos. Haz clic en "{addStep}" para crear el flujo.',
   "flow.runner.dragToReorder": "Arrastra para reordenar",
   "flow.runner.duplicateStep": "Duplicar paso",
   "flow.runner.removeStep": "Eliminar paso",
@@ -470,24 +512,32 @@ const es: Record<MessageKey, string> = {
   "flow.runner.postResponseScript": "Script posterior a la respuesta",
   "flow.runner.passed": "APROBADO",
   "flow.runner.failed": "FALLIDO",
-  "flow.runner.downloadError": "No se pudo descargar el archivo de respuesta del flujo.",
+  "flow.runner.downloadError":
+    "No se pudo descargar el archivo de respuesta del flujo.",
   "flow.runner.requestMissing": "La solicitud de la colección ya no existe.",
-  "flow.runner.preRequestError": "Error en el script previo a la solicitud: {error}",
+  "flow.runner.preRequestError":
+    "Error en el script previo a la solicitud: {error}",
   "flow.import": "Importar flujo...",
   "flow.importExternal": "Importar flujo de otra app...",
   "flow.export": "Exportar flujo...",
   "flow.exportExternal": "Exportar flujo a otra app...",
   "externalExport.title": "Exportar a otra app",
-  "externalExport.description": "Elige el formato de la app. No se incluyen scripts.",
-  "externalExport.credentialsFound": "Se encontraron posibles credenciales. Se omiten de forma predeterminada; revisa las ubicaciones.",
-  "externalExport.includeCredentials": "Incluir estas credenciales de todos modos",
-  "externalExport.credentialsOmitted": "Los valores sensibles se eliminarán antes de guardar los archivos.",
-  "externalExport.flowNote": "Las apps sin flows nativos reciben una colección ordenada con las solicitudes del flow.",
+  "externalExport.description":
+    "Elige el formato de la app. No se incluyen scripts.",
+  "externalExport.credentialsFound":
+    "Se encontraron posibles credenciales. Se omiten de forma predeterminada; revisa las ubicaciones.",
+  "externalExport.includeCredentials":
+    "Incluir estas credenciales de todos modos",
+  "externalExport.credentialsOmitted":
+    "Los valores sensibles se eliminarán antes de guardar los archivos.",
+  "externalExport.flowNote":
+    "Las apps sin flows nativos reciben una colección ordenada con las solicitudes del flow.",
   "externalExport.app": "App de destino",
   "externalExport.export": "Exportar",
   "externalExport.cancel": "Cancelar",
   "externalExport.saving": "Guardando exportación...",
-  "externalExport.folder": "Si el formato necesita varios archivos, elegirás una carpeta de destino.",
+  "externalExport.folder":
+    "Si el formato necesita varios archivos, elegirás una carpeta de destino.",
   "externalExport.error": "No se pudo exportar: {error}",
   "flow.delete": "Eliminar flujo...",
   "workspace.lastCannotDelete":
@@ -496,39 +546,54 @@ const es: Record<MessageKey, string> = {
     "No se pudo eliminar el espacio de trabajo de la memoria de la aplicación.",
   "workspace.alert.environmentSync":
     "Se eliminó el entorno de Carteiro, pero no se pudieron actualizar los archivos Git de estos espacios de trabajo: {workspaces}.",
-  "workspace.alert.invalidFile": "El archivo seleccionado no es un espacio de trabajo .cwsk válido.",
-  "workspace.alert.readFile": "No se pudo leer el archivo .cwsk del espacio de trabajo: {error}",
-  "workspace.alert.saveFile": "No se pudo guardar el archivo del espacio de trabajo: {error}",
-  "workspace.alert.import": "No se pudo importar el espacio de trabajo: {error}",
+  "workspace.alert.invalidFile":
+    "El archivo seleccionado no es un espacio de trabajo .cwsk válido.",
+  "workspace.alert.readFile":
+    "No se pudo leer el archivo .cwsk del espacio de trabajo: {error}",
+  "workspace.alert.saveFile":
+    "No se pudo guardar el archivo del espacio de trabajo: {error}",
+  "workspace.alert.import":
+    "No se pudo importar el espacio de trabajo: {error}",
   "flow.alert.importExternal": "No se pudo importar el flujo: {error}",
   "flow.alert.import": "No se pudo importar el flujo: {error}",
   "flow.alert.export": "No se pudo exportar el flujo: {error}",
   "flow.alert.invalidFormat": "Formato de archivo de flujo no válido.",
-  "flow.alert.saveResults": "No se pudieron guardar los resultados del flujo: {error}",
+  "flow.alert.saveResults":
+    "No se pudieron guardar los resultados del flujo: {error}",
   "flow.alert.exportCustom": "No se pudo exportar el flujo: {error}",
   "environment.alert.import": "No se pudo importar el entorno: {error}",
   "files.alert.environmentExport": "No se pudo exportar el entorno: {error}",
   "files.alert.autoSaveUnsupported":
     "Este navegador importó una copia del archivo. Para guardar los cambios, usa Exportar o Guardar en archivo.",
-  "files.alert.autoSaveDenied": "El navegador no autorizó el guardado automático.",
+  "files.alert.autoSaveDenied":
+    "El navegador no autorizó el guardado automático.",
   "files.alert.permissionError": "No se pudo autorizar el guardado: {error}",
-  "files.alert.writeDenied": "El navegador no autorizó la escritura del archivo.",
+  "files.alert.writeDenied":
+    "El navegador no autorizó la escritura del archivo.",
   "files.alert.saveError": "No se pudo guardar: {error}",
   "files.alert.openRequest": "No se pudo abrir la solicitud: {error}",
   "importReport.title": "Importación completada con observaciones",
-  "importReport.intro": "Algunos datos de la otra aplicación no se pudieron convertir exactamente:",
-  "importReport.script-partially-converted": "Scripts convertidos parcialmente ({count})",
-  "importReport.script-not-converted": "Scripts comentados — revísalos manualmente ({count})",
-  "importReport.auth-unsupported": "Autenticación no compatible, importada como Sin Auth ({count})",
-  "importReport.secret-value-empty": "Variables secretas importadas sin valor ({count})",
-  "importReport.description-dropped": "Descripciones/documentación no importadas ({count})",
+  "importReport.intro":
+    "Algunos datos de la otra aplicación no se pudieron convertir exactamente:",
+  "importReport.script-partially-converted":
+    "Scripts convertidos parcialmente ({count})",
+  "importReport.script-not-converted":
+    "Scripts comentados — revísalos manualmente ({count})",
+  "importReport.auth-unsupported":
+    "Autenticación no compatible, importada como Sin Auth ({count})",
+  "importReport.secret-value-empty":
+    "Variables secretas importadas sin valor ({count})",
+  "importReport.description-dropped":
+    "Descripciones/documentación no importadas ({count})",
   "importReport.more": "y {count} más",
   "files.alert.importRequest": "No se pudo importar la solicitud: {error}",
   "files.alert.saveRequest": "No se pudo guardar la solicitud: {error}",
   "files.alert.saveRequests": "No se pudieron guardar las solicitudes: {error}",
-  "docs.alert.download": "No se pudo descargar o abrir el archivo de documentación.",
+  "docs.alert.download":
+    "No se pudo descargar o abrir el archivo de documentación.",
   "docs.alert.openExample": "No se pudo abrir el ejemplo seleccionado: {error}",
-  "git.alert.commitMessageRequired": "Escribe un mensaje antes de crear el commit.",
+  "git.alert.commitMessageRequired":
+    "Escribe un mensaje antes de crear el commit.",
   "git.alert.cloneWorkspaceManifest":
     "El repositorio se clonó y sigue disponible en Git, pero Carteiro no pudo cargar ni vincular de forma segura su workspace.cwsk: {error}",
   "git.alert.cloneInitialize":
@@ -537,11 +602,13 @@ const es: Record<MessageKey, string> = {
     "El repositorio se clonó, pero Carteiro no pudo conectarlo a un espacio de trabajo: {error}",
   "git.alert.reloadWorkspace":
     "El archivo se guardó, pero Carteiro no pudo recargar los datos del espacio de trabajo: {error}",
-  "git.alert.connectWorkspace": "No se pudo conectar la carpeta del espacio de trabajo: {error}",
+  "git.alert.connectWorkspace":
+    "No se pudo conectar la carpeta del espacio de trabajo: {error}",
   "response.alert.download": "No se pudo descargar el archivo de respuesta.",
 
   "history.clear": "Borrar historial",
-  "history.credentialsDetected": "Posibles credenciales en {count} elementos del historial.",
+  "history.credentialsDetected":
+    "Posibles credenciales en {count} elementos del historial.",
   "history.redactCredentials": "Eliminar credenciales detectadas",
   "history.empty": "Sin historial reciente.",
   "history.emptyPanel":
@@ -573,7 +640,8 @@ const es: Record<MessageKey, string> = {
   "devTools.noLogs": "Aún no hay logs de scripts posteriores a la respuesta.",
   "devTools.noMatchingLogs": "Ningún log coincide con este filtro.",
   "performance.memory": "Memoria (RAM)",
-  "performance.browserNotice": "Métricas web: almacenamiento estimado de este sitio (almacenamiento local si no hay estimaciones) y tiempo desde el inicio de la página. RAM, CPU, ID del proceso y tamaños de archivos nativos solo están disponibles en escritorio.",
+  "performance.browserNotice":
+    "Métricas web: almacenamiento estimado de este sitio (almacenamiento local si no hay estimaciones) y tiempo desde el inicio de la página. RAM, CPU, ID del proceso y tamaños de archivos nativos solo están disponibles en escritorio.",
   "performance.cpu": "CPU",
   "performance.storageCache": "Almacenamiento / Caché",
   "performance.processId": "ID del proceso",
@@ -586,9 +654,12 @@ const es: Record<MessageKey, string> = {
   "terminal.previousSession": "Desplazarse a sesiones de terminal anteriores",
   "terminal.nextSession": "Desplazarse a las siguientes sesiones de terminal",
   "terminal.session": "Terminal {number}",
-  "terminal.unavailable": "El terminal está disponible en la aplicación de escritorio.",
-  "git.webUnavailable": "Git y su explorador de archivos solo están disponibles en la aplicación de escritorio por ahora. En la web, utiliza Importar/Exportar para trabajar con archivos de Carteiro.",
-  "fileRecovery.browserDescription": "El navegador no pudo recuperar el acceso a estos archivos. Conserva la copia local y vuelve a abrir el archivo desde el menú Archivo para autorizar el acceso, o descarta la copia local.",
+  "terminal.unavailable":
+    "El terminal está disponible en la aplicación de escritorio.",
+  "git.webUnavailable":
+    "Git y su explorador de archivos solo están disponibles en la aplicación de escritorio por ahora. En la web, utiliza Importar/Exportar para trabajar con archivos de Carteiro.",
+  "fileRecovery.browserDescription":
+    "El navegador no pudo recuperar el acceso a estos archivos. Conserva la copia local y vuelve a abrir el archivo desde el menú Archivo para autorizar el acceso, o descarta la copia local.",
   "terminal.exited": "La sesión del shell ha terminado.",
   "terminal.error": "Error del terminal: {message}",
 
@@ -623,6 +694,7 @@ const es: Record<MessageKey, string> = {
   "fileRecovery.kind.workspace": "Workspace",
   "fileRecovery.kind.environment": "Entorno",
   "fileRecovery.kind.flow": "Flow",
+  "fileRecovery.kind.openapi": "Contrato OpenAPI",
   "file.autoSaveKeepMemory": "Mantener solo en memoria",
   "file.autoSaveToggleOn": "Habilitar guardado automático para {name}",
   "file.autoSaveToggleOff": "Deshabilitar guardado automático para {name}",
@@ -669,11 +741,13 @@ const es: Record<MessageKey, string> = {
   "git.refresh": "Actualizar estado de Git",
   "git.running": "Ejecutando…",
   "git.noWorkspace": "Selecciona un workspace para usar Git.",
-  "git.folderRequired": "Elige una carpeta para guardar los archivos del workspace.",
+  "git.folderRequired":
+    "Elige una carpeta para guardar los archivos del workspace.",
   "git.chooseFolder": "Elegir carpeta del workspace",
   "git.changeFolder": "Cambiar carpeta",
   "git.initialize": "Inicializar repositorio Git",
-  "git.notInitialized": "Esta carpeta todavía no tiene un repositorio Git configurado para este workspace.",
+  "git.notInitialized":
+    "Esta carpeta todavía no tiene un repositorio Git configurado para este workspace.",
   "git.changes": "Cambios",
   "git.stageFile": "Preparar este archivo",
   "git.unstageFile": "Quitar este archivo del área de stage",
@@ -691,8 +765,10 @@ const es: Record<MessageKey, string> = {
   "git.openDiff": "Abrir comparación del archivo",
   "git.undoAllChanges": "Descartar todos los cambios",
   "git.undoFileChanges": "Descartar cambios de este archivo",
-  "git.confirmDiscardAll": "¿Descartar todos los cambios staged y unstaged, incluidos los archivos sin seguimiento? Esta acción no se puede deshacer.",
-  "git.confirmDiscardFile": "¿Descartar todos los cambios de {path}? Esta acción no se puede deshacer.",
+  "git.confirmDiscardAll":
+    "¿Descartar todos los cambios staged y unstaged, incluidos los archivos sin seguimiento? Esta acción no se puede deshacer.",
+  "git.confirmDiscardFile":
+    "¿Descartar todos los cambios de {path}? Esta acción no se puede deshacer.",
   "git.discardSucceeded": "Cambios descartados.",
   "git.diffInline": "Mostrar diff en línea",
   "git.diffSideBySide": "Mostrar diff en paralelo",
@@ -706,19 +782,22 @@ const es: Record<MessageKey, string> = {
   "gitFiles.moreActions": "Más acciones",
   "gitFiles.newFileName": "Nombre del archivo",
   "gitFiles.newFolderName": "Nombre de la carpeta",
-  "gitFiles.invalidName": "Introduce un nombre válido dentro de la carpeta seleccionada.",
+  "gitFiles.invalidName":
+    "Introduce un nombre válido dentro de la carpeta seleccionada.",
   "gitFiles.copy": "Copiar",
   "gitFiles.cut": "Cortar",
   "gitFiles.paste": "Pegar",
   "gitFiles.rename": "Renombrar",
   "gitFiles.delete": "Eliminar",
   "gitFiles.confirmDelete": "¿Eliminar {name} y su contenido?",
-  "gitFiles.confirmDeleteAgain": "Esta acción eliminará {name} permanentemente y no se puede deshacer. ¿Continuar?",
+  "gitFiles.confirmDeleteAgain":
+    "Esta acción eliminará {name} permanentemente y no se puede deshacer. ¿Continuar?",
   "gitFiles.samePath": "Elige otra carpeta de destino.",
   "gitFiles.cutLabel": "Cortado",
   "gitFiles.copiedLabel": "Copiado",
   "gitFiles.empty": "Este repositorio aún no tiene archivos.",
-  "gitFiles.doubleClickHint": "Doble clic para abrir. Ctrl/Cmd+C, X y V copian, cortan y pegan.",
+  "gitFiles.doubleClickHint":
+    "Doble clic para abrir. Ctrl/Cmd+C, X y V copian, cortan y pegan.",
   "gitFiles.saving": "Guardando...",
   "gitFiles.pendingSave": "Cambios sin guardar",
   "gitFiles.saved": "Guardado",
@@ -729,9 +808,11 @@ const es: Record<MessageKey, string> = {
   "gitClone.chooseDestination": "Elige dónde clonar el repositorio",
   "gitClone.folderName": "Nombre de la carpeta",
   "gitClone.folderPlaceholder": "repositorio",
-  "gitClone.invalidFolderName": "Introduce un nombre de carpeta válido para este sistema operativo.",
+  "gitClone.invalidFolderName":
+    "Introduce un nombre de carpeta válido para este sistema operativo.",
   "gitClone.duplicateWorkspaceName": "Ya existe un Workspace con este nombre.",
-  "gitClone.parentNotReachable": "Elige una carpeta principal existente y escribible.",
+  "gitClone.parentNotReachable":
+    "Elige una carpeta principal existente y escribible.",
   "gitClone.targetExists": "La carpeta de destino ya existe.",
   "gitClone.validationFailed": "No se pudo validar este destino de clonación.",
   "gitClone.clone": "Clonar y crear Workspace",
@@ -759,7 +840,8 @@ const es: Record<MessageKey, string> = {
   "git.reloadFailed": "No se pudieron recargar los archivos del workspace",
   "git.reloadFromDisk": "Recargar archivos desde el disco",
   "git.reloaded": "Workspace recargado desde el disco.",
-  "git.differentWorkspace": "La carpeta seleccionada pertenece a otro workspace.",
+  "git.differentWorkspace":
+    "La carpeta seleccionada pertenece a otro workspace.",
 
   "collection.title": "Colección",
   "collection.newFolder": "Nueva carpeta en la raíz",
@@ -781,8 +863,10 @@ const es: Record<MessageKey, string> = {
   "envPanel.value": "VALOR",
   "envPanel.keyPlaceholder": "clave",
   "envPanel.valuePlaceholder": "valor",
-  "envPanel.secretStorageWeb": "Las variables secretas se guardan en localStorage de este navegador. Evítalo en dispositivos compartidos.",
-  "envPanel.secureStorageError": "No se pudo acceder al almacén de credenciales del sistema: {error}",
+  "envPanel.secretStorageWeb":
+    "Las variables secretas se guardan en localStorage de este navegador. Evítalo en dispositivos compartidos.",
+  "envPanel.secureStorageError":
+    "No se pudo acceder al almacén de credenciales del sistema: {error}",
   "envPanel.removeVariable": "Quitar variable",
   "envPanel.addVariable": "+ Añadir variable",
   "envPanel.hideValue": "Ocultar valor",
@@ -837,7 +921,8 @@ const es: Record<MessageKey, string> = {
   "modal.deleteEnvironment": "Eliminar entorno",
   "modal.envNamePlaceholder": "Nombre del entorno...",
   "modal.envDuplicate": "Ya existe un entorno con este nombre.",
-  "modal.variableDuplicate": "Este entorno ya tiene una variable con este nombre.",
+  "modal.variableDuplicate":
+    "Este entorno ya tiene una variable con este nombre.",
   "modal.keyPlaceholder": "Clave",
   "modal.valuePlaceholder": "Valor",
   "modal.environment": "Entorno",
@@ -888,7 +973,8 @@ const es: Record<MessageKey, string> = {
   "native.save-multiple-requests":
     "Guardar varias solicitudes en una carpeta...",
   "native.save-to-collection": "Guardar en la colección",
-  "native.save-multiple-to-collection": "Guardar todas las solicitudes no vinculadas en la colección",
+  "native.save-multiple-to-collection":
+    "Guardar todas las solicitudes no vinculadas en la colección",
   "native.cookie-manager": "Administrador de cookies...",
   "native.new-workspace": "Nuevo workspace...",
   "native.clone-workspace-from-git": "Crear Workspace desde Git...",
@@ -966,7 +1052,8 @@ const es: Record<MessageKey, string> = {
   "git.historyChangedFiles": "Archivos modificados",
   "git.historySearchFiles": "Buscar archivos en este commit...",
   "git.historyLoadingFiles": "Cargando archivos modificados...",
-  "git.historyNoFilesMatch": "Ningún archivo modificado coincide con esta búsqueda.",
+  "git.historyNoFilesMatch":
+    "Ningún archivo modificado coincide con esta búsqueda.",
   "git.historyNoChangedFiles": "Este commit no contiene cambios de archivos.",
   "git.historyFilesUnit": "archivos",
   "git.historyViewFileDiff": "Ver cambios del archivo",
@@ -1042,8 +1129,7 @@ const es: Record<MessageKey, string> = {
   "git.menu.renameBranchPrompt": "Nuevo nombre de la branch",
   "git.menu.deleteBranchPrompt": "Branch local a eliminar",
   "git.menu.deleteBranchConfirm": "¿Eliminar la branch local «{name}»?",
-  "git.menu.deleteRemoteBranchConfirm":
-    "¿Eliminar la branch remota «{name}»?",
+  "git.menu.deleteRemoteBranchConfirm": "¿Eliminar la branch remota «{name}»?",
   "git.menu.deleteRemoteBranchPrompt": "Branch remota a eliminar",
   "git.menu.remoteNamePrompt": "Nombre del remoto",
   "git.menu.remoteUrlPrompt": "URL del remoto",
@@ -1055,8 +1141,7 @@ const es: Record<MessageKey, string> = {
   "git.menu.deleteTagPrompt": "Etiqueta local a eliminar",
   "git.menu.deleteTagConfirm": "¿Eliminar la etiqueta local «{name}»?",
   "git.menu.deleteRemoteTagPrompt": "Etiqueta remota a eliminar",
-  "git.menu.deleteRemoteTagConfirm":
-    "¿Eliminar la etiqueta remota «{name}»?",
+  "git.menu.deleteRemoteTagConfirm": "¿Eliminar la etiqueta remota «{name}»?",
   "git.menu.dropStashConfirm": "¿Quitar el stash «{name}»?",
   "git.menu.checkout": "Checkout a…",
   "git.menu.createBranchFrom": "Crear branch desde…",

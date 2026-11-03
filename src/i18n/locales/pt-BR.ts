@@ -10,15 +10,18 @@ const ptBR: Record<MessageKey, string> = {
   "execution.current": "Atual",
   "execution.sideBySide": "Lado a lado",
   "execution.inline": "Em linha",
-  "execution.retention": "Compare as duas últimas execuções bem-sucedidas das abas abertas ou os resultados atual e anterior de um flow. Os snapshots podem conter dados sensíveis da resposta.",
+  "execution.retention":
+    "Compare as duas últimas execuções bem-sucedidas das abas abertas ou os resultados atual e anterior de um flow. Os snapshots podem conter dados sensíveis da resposta.",
   "execution.changedOnly": "Somente headers alterados",
   "execution.change": "Alteração",
   "execution.added": "Adicionado",
   "execution.removed": "Removido",
   "execution.changed": "Alterado",
   "execution.equal": "Sem alteração",
-  "execution.binary": "Respostas binárias: conteúdo comparado byte a byte; diff textual indisponível.",
-  "execution.noComparisons": "Execute pelo menos duas requisições para comparar respostas.",
+  "execution.binary":
+    "Respostas binárias: conteúdo comparado byte a byte; diff textual indisponível.",
+  "execution.noComparisons":
+    "Execute pelo menos duas requisições para comparar respostas.",
   "execution.exportResults": "Exportar filtrados",
   "execution.searchResults": "Buscar requisição, teste, erro ou log",
   "execution.outcome": "Resultado",
@@ -48,23 +51,31 @@ const ptBR: Record<MessageKey, string> = {
   "app.quit": "Sair do Carteiro",
   "settings.title": "Configurações gerais",
   "settings.security.title": "Segurança",
-  "settings.security.description": "Revise locais com credenciais em exports existentes e salve cópias sanitizadas.",
-  "security.exportCredentialsPrompt": "Possíveis credenciais foram encontradas. Escolha OK para incluí-las ou Cancelar para exportar com os valores detectados removidos.",
+  "settings.security.description":
+    "Revise locais com credenciais em exports existentes e salve cópias sanitizadas.",
+  "security.exportCredentialsPrompt":
+    "Possíveis credenciais foram encontradas. Escolha OK para incluí-las ou Cancelar para exportar com os valores detectados removidos.",
   "security.reviewExportedFile": "Revisar arquivo exportado",
   "security.exportFileTypes": "Exports de texto compatíveis",
-  "security.exportFileFindings": "Possíveis credenciais detectadas em {count} local(is).",
+  "security.exportFileFindings":
+    "Possíveis credenciais detectadas em {count} local(is).",
   "security.exportFileClean": "Nenhum padrão de credencial foi detectado.",
-  "security.exportFileUnsupported": "Este tipo de arquivo não pode ser sanitizado.",
-  "security.exportFileMustBeCopy": "Escolha outro caminho; o arquivo original não será sobrescrito.",
-  "security.exportFileSaved": "Cópia sanitizada salva. O arquivo original não foi alterado.",
+  "security.exportFileUnsupported":
+    "Este tipo de arquivo não pode ser sanitizado.",
+  "security.exportFileMustBeCopy":
+    "Escolha outro caminho; o arquivo original não será sobrescrito.",
+  "security.exportFileSaved":
+    "Cópia sanitizada salva. O arquivo original não foi alterado.",
   "security.exportFileScanning": "Revisando…",
   "security.exportFileSaving": "Salvando…",
   "security.saveSanitizedCopy": "Salvar cópia sanitizada",
-  "auth.storageNotice": "Os valores de autenticação são salvos com esta requisição no armazenamento do app. Exports avisam antes de incluir credenciais detectadas.",
+  "auth.storageNotice":
+    "Os valores de autenticação são salvos com esta requisição no armazenamento do app. Exports avisam antes de incluir credenciais detectadas.",
   "settings.subtitle": "Preferências aplicadas a toda a aplicação",
   "settings.sectionsAria": "Seções das configurações",
   "settings.navigationResize": "Redimensionar navegação das configurações",
-  "settings.navigationPrevious": "Mover navegação das configurações para a esquerda",
+  "settings.navigationPrevious":
+    "Mover navegação das configurações para a esquerda",
   "settings.navigationNext": "Mover navegação das configurações para a direita",
   "settings.general.title": "Geral",
   "settings.general.description":
@@ -106,7 +117,8 @@ const ptBR: Record<MessageKey, string> = {
   "settings.proxy.authentication": "O proxy exige autenticação",
   "settings.proxy.username": "Usuário",
   "settings.proxy.password": "Senha",
-  "settings.proxy.passwordSaved": "Salva com segurança; deixe vazio para manter",
+  "settings.proxy.passwordSaved":
+    "Salva com segurança; deixe vazio para manter",
   "settings.proxy.passwordHelp":
     "A senha fica no cofre de credenciais do sistema, não nas configurações do aplicativo.",
   "settings.proxy.required": "Informe um nome e a URL do proxy.",
@@ -137,10 +149,12 @@ const ptBR: Record<MessageKey, string> = {
   "settings.certificates.privateKey": "Chave privada do cliente (PEM)",
   "settings.certificates.noFile": "Nenhum arquivo selecionado",
   "settings.certificates.chooseFile": "Escolher arquivo",
-  "settings.certificates.nameRequired": "Informe um nome para o perfil de certificado.",
+  "settings.certificates.nameRequired":
+    "Informe um nome para o perfil de certificado.",
   "settings.certificates.clientPairRequired":
     "Selecione o certificado de cliente e a chave privada ou deixe ambos vazios.",
-  "settings.certificates.clearClientPair": "Remover certificado e chave de cliente",
+  "settings.certificates.clearClientPair":
+    "Remover certificado e chave de cliente",
   "settings.certificates.removeFile": "Remover {path}",
   "settings.appearance.title": "Aparência",
   "settings.appearance.description":
@@ -227,12 +241,14 @@ const ptBR: Record<MessageKey, string> = {
   "docs.downloads.agify": "Agify - Estimar idade pelo nome",
   "docs.downloads.pokeApi": "PokéAPI - Consultar Pokémon",
   "docs.downloads.catFact": "Cat Fact - Fato aleatório",
-  "docs.downloads.preRequestScript": "httpbin - Exemplo de script pré-requisição",
+  "docs.downloads.preRequestScript":
+    "httpbin - Exemplo de script pré-requisição",
   "docs.downloads.postResponseScript":
     "JSONPlaceholder - Exemplo de script pós-resposta",
   "docs.downloads.allScripts":
     "JSONPlaceholder - Scripts pré-requisição, pós-resposta e teste",
-  "docs.downloads.environment": "Ambiente dos exemplos de APIs públicas (.cenv)",
+  "docs.downloads.environment":
+    "Ambiente dos exemplos de APIs públicas (.cenv)",
   "docs.downloads.socketioNow":
     "Socket.IO - demo pública (requer autenticação) / group join",
   "docs.downloads.socketioGlitch":
@@ -268,16 +284,19 @@ const ptBR: Record<MessageKey, string> = {
   "request.body.multipart.addField": "Adicionar campo",
   "request.body.multipart.addFile": "Adicionar arquivo",
   "request.pasteCode.title": "Colar código da requisição",
-  "request.pasteCode.description": "Cole um trecho de requisição em cURL, HTTPie, wget ou qualquer linguagem e biblioteca compatível.",
+  "request.pasteCode.description":
+    "Cole um trecho de requisição em cURL, HTTPie, wget ou qualquer linguagem e biblioteca compatível.",
   "request.pasteCode.placeholder": "Cole o código da requisição aqui...",
   "request.pasteCode.detected": "Formato identificado: {language}",
-  "request.pasteCode.error": "Não foi possível encontrar uma URL HTTP ou HTTPS nesse código.",
+  "request.pasteCode.error":
+    "Não foi possível encontrar uma URL HTTP ou HTTPS nesse código.",
   "request.pasteCode.cancel": "Cancelar",
   "request.pasteCode.create": "Criar requisição",
   "request.method.select": "Método HTTP",
   "request.send": "Enviar",
   "request.script": "Script",
-  "request.documentation.generated": "Documentação gerada a partir da configuração atual da request. Valores de parâmetros e autenticação não são incluídos.",
+  "request.documentation.generated":
+    "Documentação gerada a partir da configuração atual da request. Valores de parâmetros e autenticação não são incluídos.",
   "request.scriptType": "Tipo de script",
   "request.preRequestScript": "Pré-requisição",
   "request.postResponseScript": "Pós-resposta",
@@ -313,7 +332,8 @@ const ptBR: Record<MessageKey, string> = {
   "editor.body": "Editor do corpo da request",
   "request.testHelpTitle": "Referência de scripts de teste",
   "a11y.response": "Resposta",
-  "navigation.tabKeys": "Alt+Shift+Esquerda/Direita reordena a aba. Alt+Shift+Cima/Baixo move para o grupo anterior/próximo. Shift+F10 abre o menu.",
+  "navigation.tabKeys":
+    "Alt+Shift+Esquerda/Direita reordena a aba. Alt+Shift+Cima/Baixo move para o grupo anterior/próximo. Shift+F10 abre o menu.",
   "a11y.copyResponse": "Copiar resposta",
   "a11y.headerName": "Nome",
   "a11y.headerValue": "Valor",
@@ -327,17 +347,22 @@ const ptBR: Record<MessageKey, string> = {
   "a11y.nextMatch": "Próxima ocorrência",
   "a11y.clearSearch": "Limpar busca",
   "a11y.requestStarted": "Requisição iniciada.",
-  "a11y.requestCompleted": "Requisição concluída. HTTP {status}. Duração de {duration} milissegundos.",
-  "a11y.requestFailed": "Falha na requisição. Revise o erro no painel de resposta.",
+  "a11y.requestCompleted":
+    "Requisição concluída. HTTP {status}. Duração de {duration} milissegundos.",
+  "a11y.requestFailed":
+    "Falha na requisição. Revise o erro no painel de resposta.",
   "a11y.requestStopped": "Requisição interrompida.",
-  "a11y.testSummary": "Testes: {passed} de {total} passaram. Erros de script: {errors}.",
-  "a11y.postScriptSummary": "Script pós-requisição: {passed} de {total} asserções passaram. Erros de script: {errors}.",
+  "a11y.testSummary":
+    "Testes: {passed} de {total} passaram. Erros de script: {errors}.",
+  "a11y.postScriptSummary":
+    "Script pós-requisição: {passed} de {total} asserções passaram. Erros de script: {errors}.",
   "a11y.flowCompleted": "Concluído",
   "a11y.flowRunning": "Em execução",
   "a11y.flowPaused": "Pausado",
   "a11y.flowStopped": "Interrompido",
   "a11y.flowFailed": "Falhou",
-  "a11y.flowProgress": "Flow: {state}. Resultados: {count}. Falhas de requisição: {failures}. Falhas de teste ou script: {testsFailed}.",
+  "a11y.flowProgress":
+    "Flow: {state}. Resultados: {count}. Falhas de requisição: {failures}. Falhas de teste ou script: {testsFailed}.",
   "request.sectionParams": "Parâmetros",
   "request.sectionHeaders": "Headers",
   "request.sectionBody": "Corpo",
@@ -351,21 +376,29 @@ const ptBR: Record<MessageKey, string> = {
   "openapi.required": "obrigatório",
   "openapi.optional": "opcional",
   "openapi.documentation": "Documentação da operação",
+  "openapi.summary": "Resumo",
+  "openapi.description": "Descrição",
   "openapi.parameters": "Parâmetros",
   "openapi.requestBody": "Corpo da requisição",
   "openapi.responses": "Respostas",
   "openapi.outdated": "Esta operação não existe mais na especificação atual.",
-  "openapi.importCredentialsPrompt": "A especificação contém valores que parecem credenciais. Deseja importá-los e armazená-los? Se não, exemplos sensíveis serão removidos.",
-  "openapi.exportCredentialsPrompt": "A documentação contém valores que parecem credenciais. Deseja incluí-los no arquivo exportado?",
-  "openapi.updatePrompt": "Já existe um contrato OpenAPI chamado \"{title}\". Atualizar as operações correspondentes neste workspace? Operações removidas serão mantidas marcadas como desatualizadas.",
+  "openapi.importCredentialsPrompt":
+    "A especificação contém valores que parecem credenciais. Deseja importá-los e armazená-los? Se não, exemplos sensíveis serão removidos.",
+  "openapi.exportCredentialsPrompt":
+    "A documentação contém valores que parecem credenciais. Deseja incluí-los no arquivo exportado?",
+  "openapi.updatePrompt":
+    'Já existe um contrato OpenAPI chamado "{title}". Atualizar as operações correspondentes neste workspace? Operações removidas serão mantidas marcadas como desatualizadas.',
   "openapi.importError": "Falha ao importar OpenAPI: {error}",
+  "openapi.editError":
+    "Não foi possível aplicar a edição à especificação OpenAPI: {error}",
   "openapi.exportError": "Falha ao exportar documentação OpenAPI: {error}",
   "openapi.noWorkspace": "Nenhum workspace está selecionado para exportar.",
   "file.save": "Salvar Requisição",
   "file.exportExternal": "Exportar requisições para outro app...",
   "file.saveMultiple": "Salvar Várias Requisições em Pasta...",
   "file.saveToCollection": "Salvar na Coleção",
-  "file.saveMultipleToCollection": "Salvar Todas as Requisições Não Vinculadas na Coleção",
+  "file.saveMultipleToCollection":
+    "Salvar Todas as Requisições Não Vinculadas na Coleção",
   "cookies.open": "Gerenciador de Cookies...",
   "tabs.expand": "Mostrar todas as abas da requisição",
   "layout.switchToHorizontal": "Exibir requisição e resposta lado a lado",
@@ -431,8 +464,10 @@ const ptBR: Record<MessageKey, string> = {
   "env.none": "Nenhum Ambiente",
 
   "flow.new": "Novo Flow",
-  "flow.layout.switchToHorizontal": "Exibir etapas e respostas do Flow lado a lado",
-  "flow.layout.switchToVertical": "Empilhar etapas e respostas da execução do Flow",
+  "flow.layout.switchToHorizontal":
+    "Exibir etapas e respostas do Flow lado a lado",
+  "flow.layout.switchToVertical":
+    "Empilhar etapas e respostas da execução do Flow",
   "flow.runner.name": "Nome do Flow",
   "flow.runner.globalDelay": "Atraso global",
   "flow.runner.run": "Executar Flow",
@@ -446,7 +481,8 @@ const ptBR: Record<MessageKey, string> = {
   "flow.runner.clearResults": "Limpar resultados da execução",
   "flow.runner.steps": "Etapas do Flow ({count})",
   "flow.runner.addStep": "Adicionar etapa",
-  "flow.runner.noSteps": "Nenhuma etapa adicionada. Clique em \"{addStep}\" para montar o Flow.",
+  "flow.runner.noSteps":
+    'Nenhuma etapa adicionada. Clique em "{addStep}" para montar o Flow.',
   "flow.runner.dragToReorder": "Arraste para reordenar",
   "flow.runner.duplicateStep": "Duplicar etapa",
   "flow.runner.removeStep": "Remover etapa",
@@ -469,7 +505,8 @@ const ptBR: Record<MessageKey, string> = {
   "flow.runner.postResponseScript": "Script pós-resposta",
   "flow.runner.passed": "APROVADO",
   "flow.runner.failed": "FALHOU",
-  "flow.runner.downloadError": "Não foi possível baixar o arquivo de resposta do Flow.",
+  "flow.runner.downloadError":
+    "Não foi possível baixar o arquivo de resposta do Flow.",
   "flow.runner.requestMissing": "A requisição da coleção não existe mais.",
   "flow.runner.preRequestError": "Falha no script de pré-requisição: {error}",
   "flow.import": "Importar Flow...",
@@ -477,16 +514,21 @@ const ptBR: Record<MessageKey, string> = {
   "flow.export": "Exportar Flow...",
   "flow.exportExternal": "Exportar Flow para outro app...",
   "externalExport.title": "Exportar para outro app",
-  "externalExport.description": "Escolha o formato do app. Scripts não são incluídos.",
-  "externalExport.credentialsFound": "Possíveis credenciais foram encontradas. Elas serão omitidas por padrão; revise os locais abaixo.",
+  "externalExport.description":
+    "Escolha o formato do app. Scripts não são incluídos.",
+  "externalExport.credentialsFound":
+    "Possíveis credenciais foram encontradas. Elas serão omitidas por padrão; revise os locais abaixo.",
   "externalExport.includeCredentials": "Incluir essas credenciais mesmo assim",
-  "externalExport.credentialsOmitted": "Valores sensíveis serão removidos antes de gravar os arquivos.",
-  "externalExport.flowNote": "Apps sem suporte nativo a Flows recebem uma coleção com as requisições na ordem do Flow.",
+  "externalExport.credentialsOmitted":
+    "Valores sensíveis serão removidos antes de gravar os arquivos.",
+  "externalExport.flowNote":
+    "Apps sem suporte nativo a Flows recebem uma coleção com as requisições na ordem do Flow.",
   "externalExport.app": "App de destino",
   "externalExport.export": "Exportar",
   "externalExport.cancel": "Cancelar",
   "externalExport.saving": "Salvando exportação...",
-  "externalExport.folder": "Se o formato precisar de vários arquivos, você escolherá uma pasta de destino.",
+  "externalExport.folder":
+    "Se o formato precisar de vários arquivos, você escolherá uma pasta de destino.",
   "externalExport.error": "Não foi possível exportar: {error}",
   "flow.delete": "Excluir Flow...",
   "workspace.lastCannotDelete":
@@ -495,39 +537,56 @@ const ptBR: Record<MessageKey, string> = {
     "Não foi possível remover o workspace da memória da aplicação.",
   "workspace.alert.environmentSync":
     "O ambiente foi removido do Carteiro, mas não foi possível atualizar os arquivos Git destes workspaces: {workspaces}.",
-  "workspace.alert.invalidFile": "O arquivo selecionado não é um workspace .cwsk válido.",
-  "workspace.alert.readFile": "Não foi possível ler o arquivo .cwsk do workspace: {error}",
-  "workspace.alert.saveFile": "Não foi possível salvar o arquivo do workspace: {error}",
+  "workspace.alert.invalidFile":
+    "O arquivo selecionado não é um workspace .cwsk válido.",
+  "workspace.alert.readFile":
+    "Não foi possível ler o arquivo .cwsk do workspace: {error}",
+  "workspace.alert.saveFile":
+    "Não foi possível salvar o arquivo do workspace: {error}",
   "workspace.alert.import": "Não foi possível importar o workspace: {error}",
   "flow.alert.importExternal": "Não foi possível importar o Flow: {error}",
   "flow.alert.import": "Não foi possível importar o Flow: {error}",
   "flow.alert.export": "Não foi possível exportar o Flow: {error}",
   "flow.alert.invalidFormat": "Formato de arquivo Flow inválido.",
-  "flow.alert.saveResults": "Não foi possível salvar os resultados do Flow: {error}",
+  "flow.alert.saveResults":
+    "Não foi possível salvar os resultados do Flow: {error}",
   "flow.alert.exportCustom": "Não foi possível exportar o Flow: {error}",
   "environment.alert.import": "Não foi possível importar o ambiente: {error}",
-  "files.alert.environmentExport": "Não foi possível exportar o ambiente: {error}",
+  "files.alert.environmentExport":
+    "Não foi possível exportar o ambiente: {error}",
   "files.alert.autoSaveUnsupported":
     "Este navegador importou uma cópia do arquivo. Para salvar as alterações, use Exportar ou Salvar em arquivo.",
-  "files.alert.autoSaveDenied": "O navegador não autorizou o salvamento automático.",
-  "files.alert.permissionError": "Não foi possível autorizar o salvamento: {error}",
+  "files.alert.autoSaveDenied":
+    "O navegador não autorizou o salvamento automático.",
+  "files.alert.permissionError":
+    "Não foi possível autorizar o salvamento: {error}",
   "files.alert.writeDenied": "O navegador não autorizou a gravação do arquivo.",
   "files.alert.saveError": "Não foi possível salvar: {error}",
   "files.alert.openRequest": "Não foi possível abrir a requisição: {error}",
   "importReport.title": "Importação concluída com observações",
-  "importReport.intro": "Alguns dados do outro app não puderam ser convertidos exatamente:",
-  "importReport.script-partially-converted": "Scripts convertidos parcialmente ({count})",
-  "importReport.script-not-converted": "Scripts comentados — revise manualmente ({count})",
-  "importReport.auth-unsupported": "Autenticação não suportada, importada como Sem Auth ({count})",
-  "importReport.secret-value-empty": "Variáveis secretas importadas sem valor ({count})",
-  "importReport.description-dropped": "Descrições/documentação não importadas ({count})",
+  "importReport.intro":
+    "Alguns dados do outro app não puderam ser convertidos exatamente:",
+  "importReport.script-partially-converted":
+    "Scripts convertidos parcialmente ({count})",
+  "importReport.script-not-converted":
+    "Scripts comentados — revise manualmente ({count})",
+  "importReport.auth-unsupported":
+    "Autenticação não suportada, importada como Sem Auth ({count})",
+  "importReport.secret-value-empty":
+    "Variáveis secretas importadas sem valor ({count})",
+  "importReport.description-dropped":
+    "Descrições/documentação não importadas ({count})",
   "importReport.more": "e mais {count}",
-  "files.alert.importRequest": "Não foi possível importar a requisição: {error}",
+  "files.alert.importRequest":
+    "Não foi possível importar a requisição: {error}",
   "files.alert.saveRequest": "Não foi possível salvar a requisição: {error}",
   "files.alert.saveRequests": "Não foi possível salvar as requisições: {error}",
-  "docs.alert.download": "Não foi possível baixar ou abrir o arquivo da documentação.",
-  "docs.alert.openExample": "Não foi possível abrir o exemplo selecionado: {error}",
-  "git.alert.commitMessageRequired": "Informe uma mensagem antes de criar o commit.",
+  "docs.alert.download":
+    "Não foi possível baixar ou abrir o arquivo da documentação.",
+  "docs.alert.openExample":
+    "Não foi possível abrir o exemplo selecionado: {error}",
+  "git.alert.commitMessageRequired":
+    "Informe uma mensagem antes de criar o commit.",
   "git.alert.cloneWorkspaceManifest":
     "O repositório foi clonado e continua disponível no Git, mas o Carteiro não conseguiu carregar ou vincular o workspace.cwsk com segurança: {error}",
   "git.alert.cloneInitialize":
@@ -536,11 +595,13 @@ const ptBR: Record<MessageKey, string> = {
     "O repositório foi clonado, mas o Carteiro não conseguiu conectá-lo a um workspace: {error}",
   "git.alert.reloadWorkspace":
     "O arquivo foi salvo, mas o Carteiro não conseguiu recarregar os dados do workspace: {error}",
-  "git.alert.connectWorkspace": "Não foi possível conectar a pasta do workspace: {error}",
+  "git.alert.connectWorkspace":
+    "Não foi possível conectar a pasta do workspace: {error}",
   "response.alert.download": "Não foi possível baixar o arquivo da resposta.",
 
   "history.clear": "Limpar Histórico",
-  "history.credentialsDetected": "Possíveis credenciais encontradas em {count} itens do histórico.",
+  "history.credentialsDetected":
+    "Possíveis credenciais encontradas em {count} itens do histórico.",
   "history.redactCredentials": "Remover credenciais detectadas",
   "history.empty": "Nenhum histórico recente.",
   "history.emptyPanel":
@@ -586,7 +647,8 @@ const ptBR: Record<MessageKey, string> = {
   "devTools.logLevel.error": "Erro",
   "devTools.logLevel.off": "Desligado",
   "performance.memory": "Memória (RAM)",
-  "performance.browserNotice": "Métricas web: armazenamento estimado deste site (armazenamento local quando a estimativa não está disponível) e tempo desde o início desta página. RAM, CPU, ID do processo e tamanho de arquivos nativos estão disponíveis apenas no desktop.",
+  "performance.browserNotice":
+    "Métricas web: armazenamento estimado deste site (armazenamento local quando a estimativa não está disponível) e tempo desde o início desta página. RAM, CPU, ID do processo e tamanho de arquivos nativos estão disponíveis apenas no desktop.",
   "performance.cpu": "CPU",
   "performance.storageCache": "Armazenamento / Cache",
   "performance.processId": "ID do processo",
@@ -600,8 +662,10 @@ const ptBR: Record<MessageKey, string> = {
   "terminal.nextSession": "Navegar para próximas sessões de terminal",
   "terminal.session": "Terminal {number}",
   "terminal.unavailable": "O terminal está disponível no aplicativo desktop.",
-  "git.webUnavailable": "Git e seu explorador de arquivos estão disponíveis apenas no aplicativo desktop por enquanto. Na web, use Importar/Exportar para trabalhar com arquivos do Carteiro.",
-  "fileRecovery.browserDescription": "O navegador não conseguiu recuperar o acesso a estes arquivos. Mantenha a cópia local e reabra o arquivo pelo menu Arquivo para autorizar o acesso novamente, ou descarte a cópia local.",
+  "git.webUnavailable":
+    "Git e seu explorador de arquivos estão disponíveis apenas no aplicativo desktop por enquanto. Na web, use Importar/Exportar para trabalhar com arquivos do Carteiro.",
+  "fileRecovery.browserDescription":
+    "O navegador não conseguiu recuperar o acesso a estes arquivos. Mantenha a cópia local e reabra o arquivo pelo menu Arquivo para autorizar o acesso novamente, ou descarte a cópia local.",
   "terminal.exited": "Sessão do shell encerrada.",
   "terminal.error": "Erro no terminal: {message}",
 
@@ -628,26 +692,31 @@ const ptBR: Record<MessageKey, string> = {
     "O arquivo {name} foi aberto. Deseja habilitar o salvamento automático neste arquivo? Se desabilitado, as alterações ficam somente na memória da aplicação e o arquivo não é modificado.",
   "file.autoSaveEnable": "Habilitar salvamento automático",
   "fileRecovery.title": "Não foi possível reabrir alguns arquivos",
-  "fileRecovery.description": "Escolha se deseja manter cada estrutura na memória interna do Carteiro ou descartá-la.",
+  "fileRecovery.description":
+    "Escolha se deseja manter cada estrutura na memória interna do Carteiro ou descartá-la.",
   "fileRecovery.keep": "Manter na memória",
   "fileRecovery.discard": "Descartar",
   "fileRecovery.kind.request": "Requisição",
   "fileRecovery.kind.workspace": "Workspace",
   "fileRecovery.kind.environment": "Environment",
   "fileRecovery.kind.flow": "Flow",
+  "fileRecovery.kind.openapi": "Contrato OpenAPI",
   "file.autoSaveKeepMemory": "Manter somente na memória",
   "file.autoSaveToggleOn": "Habilitar salvamento automático para {name}",
   "file.autoSaveToggleOff": "Desabilitar salvamento automático para {name}",
   "file.saveNow": "Salvar {name} agora",
   "file.closeFile": "Fechar {name}",
   "file.closeTitle": "Fechar arquivo",
-  "file.closeSavePrompt": "{name} tem alterações não salvas. Deseja salvá-las no arquivo antes de fechar?",
-  "file.closeMemoryPrompt": "Deseja remover {name} da memória da aplicação ou mantê-lo na memória?",
+  "file.closeSavePrompt":
+    "{name} tem alterações não salvas. Deseja salvá-las no arquivo antes de fechar?",
+  "file.closeMemoryPrompt":
+    "Deseja remover {name} da memória da aplicação ou mantê-lo na memória?",
   "file.closeSaveChanges": "Salvar alterações",
   "file.closeWithoutSaving": "Não salvar",
   "file.removeFromMemory": "Remover da memória",
   "file.keepInMemory": "Manter na memória",
-  "file.closeSaveFailed": "Não foi possível salvar as alterações. Tente novamente ou escolha não salvar.",
+  "file.closeSaveFailed":
+    "Não foi possível salvar as alterações. Tente novamente ou escolha não salvar.",
   "file.closeRemoveFailed": "Este item não pode ser removido da memória agora.",
   "file.alreadyOpen": "O arquivo {name} já está aberto.",
   "file.alreadyOpenTitle": "Arquivo já aberto",
@@ -677,11 +746,13 @@ const ptBR: Record<MessageKey, string> = {
   "git.refresh": "Atualizar estado do Git",
   "git.running": "Executando…",
   "git.noWorkspace": "Selecione um Workspace para usar o Git.",
-  "git.folderRequired": "Escolha uma pasta no disco para os arquivos deste Workspace.",
+  "git.folderRequired":
+    "Escolha uma pasta no disco para os arquivos deste Workspace.",
   "git.chooseFolder": "Escolher pasta do Workspace",
   "git.changeFolder": "Alterar pasta",
   "git.initialize": "Iniciar repositório Git",
-  "git.notInitialized": "Esta pasta ainda não tem um repositório Git configurado para este Workspace.",
+  "git.notInitialized":
+    "Esta pasta ainda não tem um repositório Git configurado para este Workspace.",
   "git.changes": "Alterações",
   "git.stageFile": "Preparar este arquivo",
   "git.unstageFile": "Remover este arquivo do stage",
@@ -696,7 +767,8 @@ const ptBR: Record<MessageKey, string> = {
   "git.selectChange": "Selecionar alterações em {path}",
   "git.stageSelected": "Preparar selecionadas ({count})",
   "git.unstageSelected": "Despreparar selecionadas ({count})",
-  "git.stageFilesBeforeCommit": "Prepare pelo menos um arquivo antes de confirmar.",
+  "git.stageFilesBeforeCommit":
+    "Prepare pelo menos um arquivo antes de confirmar.",
   "git.commitActionOptions": "Escolher ação do botão de commit",
   "git.commitActionGroupCommit": "Confirmação",
   "git.commitActionGroupSync": "Confirmação e sincronização",
@@ -711,8 +783,10 @@ const ptBR: Record<MessageKey, string> = {
   "git.openDiff": "Abrir comparação do arquivo",
   "git.undoAllChanges": "Descartar todas as alterações",
   "git.undoFileChanges": "Descartar alterações deste arquivo",
-  "git.confirmDiscardAll": "Descartar todas as alterações staged e unstaged, incluindo arquivos não rastreados? Esta ação não pode ser desfeita.",
-  "git.confirmDiscardFile": "Descartar todas as alterações em {path}? Esta ação não pode ser desfeita.",
+  "git.confirmDiscardAll":
+    "Descartar todas as alterações staged e unstaged, incluindo arquivos não rastreados? Esta ação não pode ser desfeita.",
+  "git.confirmDiscardFile":
+    "Descartar todas as alterações em {path}? Esta ação não pode ser desfeita.",
   "git.discardSucceeded": "Alterações descartadas.",
   "git.diffInline": "Exibir diff em linha",
   "git.diffSideBySide": "Exibir diff lado a lado",
@@ -733,12 +807,14 @@ const ptBR: Record<MessageKey, string> = {
   "gitFiles.rename": "Renomear",
   "gitFiles.delete": "Excluir",
   "gitFiles.confirmDelete": "Excluir {name} e todo o seu conteúdo?",
-  "gitFiles.confirmDeleteAgain": "Esta ação excluirá {name} permanentemente e não poderá ser desfeita. Continuar?",
+  "gitFiles.confirmDeleteAgain":
+    "Esta ação excluirá {name} permanentemente e não poderá ser desfeita. Continuar?",
   "gitFiles.samePath": "Escolha uma pasta de destino diferente.",
   "gitFiles.cutLabel": "Recortado",
   "gitFiles.copiedLabel": "Copiado",
   "gitFiles.empty": "Este repositório ainda não tem arquivos.",
-  "gitFiles.doubleClickHint": "Clique duas vezes para abrir. Ctrl/Cmd+C, X e V copiam, recortam e colam.",
+  "gitFiles.doubleClickHint":
+    "Clique duas vezes para abrir. Ctrl/Cmd+C, X e V copiam, recortam e colam.",
   "gitFiles.saving": "Salvando...",
   "gitFiles.pendingSave": "Alterações não salvas",
   "gitFiles.saved": "Salvo",
@@ -750,11 +826,13 @@ const ptBR: Record<MessageKey, string> = {
   "gitClone.chooseDestination": "Escolha onde clonar o repositório",
   "gitClone.folderName": "Nome da pasta do repositório",
   "gitClone.folderPlaceholder": "repositorio",
-  "gitClone.invalidFolderName": "Informe um nome de pasta válido para este sistema operacional.",
+  "gitClone.invalidFolderName":
+    "Informe um nome de pasta válido para este sistema operacional.",
   "gitClone.duplicateWorkspaceName": "Já existe um Workspace com este nome.",
   "gitClone.parentNotReachable": "Escolha uma pasta pai existente e gravável.",
   "gitClone.targetExists": "A pasta de destino já existe.",
-  "gitClone.validationFailed": "Não foi possível validar este destino de clone.",
+  "gitClone.validationFailed":
+    "Não foi possível validar este destino de clone.",
   "gitClone.clone": "Clonar e criar Workspace",
   "gitClone.cloning": "Clonando...",
   "markdown.save": "Salvar",
@@ -830,17 +908,19 @@ const ptBR: Record<MessageKey, string> = {
   "git.menu.cancel": "Cancelar",
   "git.menu.fieldRequired": "{field} é obrigatório.",
   "git.menu.remoteBranchPrefix": "Remota",
-  "git.menu.noDeletableBranches": "Não há branches locais disponíveis para excluir.",
+  "git.menu.noDeletableBranches":
+    "Não há branches locais disponíveis para excluir.",
   "git.menu.noRemotes": "Nenhum remoto Git está configurado.",
   "git.menu.noStashes": "Não há stashes disponíveis.",
   "git.menu.noTags": "Não há tags locais disponíveis.",
-  "git.menu.removeRemoteConfirm": "Remover o remoto \"{name}\"?",
+  "git.menu.removeRemoteConfirm": 'Remover o remoto "{name}"?',
   "git.menu.tagTargetPrompt": "Criar tag em",
   "git.menu.stashMessagePrompt": "Mensagem do stash (opcional)",
   "git.menu.commitStaged": "Confirmar Preparadas",
   "git.menu.commitAll": "Confirmar Tudo",
   "git.menu.undoLastCommit": "Desfazer Última Confirmação",
-  "git.menu.undoLastCommitConfirm": "Desfazer a última confirmação mantendo as alterações preparadas?",
+  "git.menu.undoLastCommitConfirm":
+    "Desfazer a última confirmação mantendo as alterações preparadas?",
   "git.menu.abortRebase": "Abortar Troca de Base",
   "git.menu.amend": "Confirmar (Corrigir)",
   "git.menu.amendStaged": "Confirmar Preparadas (Corrigir)",
@@ -851,7 +931,8 @@ const ptBR: Record<MessageKey, string> = {
   "git.menu.checkoutPrompt": "Branch para checkout",
   "git.menu.branchNamePrompt": "Nome da branch",
   "git.menu.commitMessagePrompt": "Mensagem do commit",
-  "git.menu.commitMessageRequired": "Digite a mensagem de commit no campo da seção Alterações antes de confirmar.",
+  "git.menu.commitMessageRequired":
+    "Digite a mensagem de commit no campo da seção Alterações antes de confirmar.",
   "git.menu.pullFrom": "Efetuar Pull de…",
   "git.menu.pushTo": "Enviar por Push para…",
   "git.menu.synchronize": "Sincronizar",
@@ -867,31 +948,37 @@ const ptBR: Record<MessageKey, string> = {
   "git.menu.branchStartPointPrompt": "Branch ou commit de origem",
   "git.menu.renameBranchPrompt": "Novo nome da branch",
   "git.menu.deleteBranchPrompt": "Branch local a excluir",
-  "git.menu.deleteBranchConfirm": "Excluir a branch local \"{name}\"?",
-  "git.menu.deleteRemoteBranchConfirm": "Excluir a branch remota \"{name}\"?",
+  "git.menu.deleteBranchConfirm": 'Excluir a branch local "{name}"?',
+  "git.menu.deleteRemoteBranchConfirm": 'Excluir a branch remota "{name}"?',
   "git.menu.deleteRemoteBranchPrompt": "Branch remota a excluir",
   "git.menu.remoteNamePrompt": "Nome do remoto",
   "git.menu.remoteUrlPrompt": "URL do remoto",
   "git.menu.removeRemotePrompt": "Nome do remoto a remover",
   "git.menu.stashRefPrompt": "Referência do stash (ex.: stash@{0})",
-  "git.menu.clearStashesConfirm": "Descartar todos os stashes? Esta ação não pode ser desfeita.",
+  "git.menu.clearStashesConfirm":
+    "Descartar todos os stashes? Esta ação não pode ser desfeita.",
   "git.menu.tagNamePrompt": "Nome da tag",
   "git.menu.deleteTagPrompt": "Tag local a excluir",
-  "git.menu.deleteTagConfirm": "Excluir a tag local \"{name}\"?",
+  "git.menu.deleteTagConfirm": 'Excluir a tag local "{name}"?',
   "git.menu.deleteRemoteTagPrompt": "Tag remota a excluir",
-  "git.menu.deleteRemoteTagConfirm": "Excluir a tag remota \"{name}\"?",
-  "git.menu.dropStashConfirm": "Remover o stash \"{name}\"?",
+  "git.menu.deleteRemoteTagConfirm": 'Excluir a tag remota "{name}"?',
+  "git.menu.dropStashConfirm": 'Remover o stash "{name}"?',
   "git.menu.checkout": "Checkout para…",
   "git.menu.createBranchFrom": "Criar Ramificação de…",
   "git.menu.renameBranch": "Renomear Ramificação…",
   "git.menu.deleteBranch": "Excluir Ramificação…",
   "git.menu.deleteRemoteBranch": "Excluir Branch Remoto…",
   "git.menu.publishBranch": "Publicar Ramificação",
-  "git.menu.publishBranchDescription": "Publicar a branch selecionada “{branch}” no remoto escolhido.",
-  "git.menu.publishRequiresCurrentUnpublished": "Faça checkout de uma branch local sem upstream antes de publicá-la.",
-  "git.menu.noCheckoutBranches": "Não há outras branches locais ou remotas para checkout.",
-  "git.menu.noIntegrationBranches": "Não há outras branches disponíveis para mesclar ou trocar a base.",
-  "git.menu.noLocalBranches": "Não há branches locais disponíveis para renomear.",
+  "git.menu.publishBranchDescription":
+    "Publicar a branch selecionada “{branch}” no remoto escolhido.",
+  "git.menu.publishRequiresCurrentUnpublished":
+    "Faça checkout de uma branch local sem upstream antes de publicá-la.",
+  "git.menu.noCheckoutBranches":
+    "Não há outras branches locais ou remotas para checkout.",
+  "git.menu.noIntegrationBranches":
+    "Não há outras branches disponíveis para mesclar ou trocar a base.",
+  "git.menu.noLocalBranches":
+    "Não há branches locais disponíveis para renomear.",
   "git.menu.addRemote": "Adicionar Remoto…",
   "git.menu.removeRemote": "Remover Remoto…",
   "git.menu.stashIncludeUntracked": "Stash (Incluir não controlado)",
@@ -928,8 +1015,10 @@ const ptBR: Record<MessageKey, string> = {
   "envPanel.value": "VALOR",
   "envPanel.keyPlaceholder": "chave",
   "envPanel.valuePlaceholder": "valor",
-  "envPanel.secretStorageWeb": "Variáveis secretas ficam salvas no localStorage deste navegador. Evite em dispositivos compartilhados.",
-  "envPanel.secureStorageError": "Não foi possível acessar o cofre de credenciais do sistema: {error}",
+  "envPanel.secretStorageWeb":
+    "Variáveis secretas ficam salvas no localStorage deste navegador. Evite em dispositivos compartilhados.",
+  "envPanel.secureStorageError":
+    "Não foi possível acessar o cofre de credenciais do sistema: {error}",
   "envPanel.removeVariable": "Remover Variável",
   "envPanel.addVariable": "+ Adicionar Variável",
   "envPanel.hideValue": "Ocultar valor",
@@ -1024,17 +1113,22 @@ const ptBR: Record<MessageKey, string> = {
   "native.export-openapi-documentation": "Exportar documentação OpenAPI...",
   "native.export-external-requests": "Exportar requisições para outro app...",
   "native.import-external-workspace": "Importar Workspace de outro app...",
-  "native.export-external-workspace": "Exportar Workspace ativo para outro app...",
-  "native.export-external-workspace-menu": "Exportar Workspace para outro app...",
+  "native.export-external-workspace":
+    "Exportar Workspace ativo para outro app...",
+  "native.export-external-workspace-menu":
+    "Exportar Workspace para outro app...",
   "native.import-external-environment": "Importar Ambiente de outro app...",
-  "native.export-external-environment": "Exportar Ambiente ativo para outro app...",
-  "native.export-external-environment-menu": "Exportar Ambiente para outro app...",
+  "native.export-external-environment":
+    "Exportar Ambiente ativo para outro app...",
+  "native.export-external-environment-menu":
+    "Exportar Ambiente para outro app...",
   "native.import-external-flow": "Importar Flow de outro app...",
   "native.export-external-flow-menu": "Exportar Flow para outro app...",
   "native.save-request": "Salvar Requisição",
   "native.save-multiple-requests": "Salvar Várias Requisições em Pasta...",
   "native.save-to-collection": "Salvar na Coleção",
-  "native.save-multiple-to-collection": "Salvar Todas as Requisições Não Vinculadas na Coleção",
+  "native.save-multiple-to-collection":
+    "Salvar Todas as Requisições Não Vinculadas na Coleção",
   "native.cookie-manager": "Gerenciador de Cookies...",
   "native.new-workspace": "Novo Workspace...",
   "native.clone-workspace-from-git": "Criar Workspace a partir do Git...",

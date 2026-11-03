@@ -14,8 +14,19 @@ const props = defineProps<{
   headerParams: ParamItem[];
   reqBody: string;
 }>();
+const emit = defineEmits<{
+  (event: "update:operation", operation: OpenApiOperationContract): void;
+}>();
 const { t } = useI18n();
 const validationErrors = ref<string[] | null>(null);
+
+function updateDocumentation(field: "summary" | "description", value: string) {
+  const operation = JSON.parse(
+    JSON.stringify(props.operation),
+  ) as OpenApiOperationContract;
+  operation[field] = value || undefined;
+  emit("update:operation", operation);
+}
 
 function validate() {
   validationErrors.value = validateOpenApiRequest(
@@ -37,7 +48,9 @@ function responseDescription(response: unknown) {
   return typeof description === "string" ? description : "";
 }
 
-function parameterLabel(parameter: OpenApiOperationContract["parameters"][number]) {
+function parameterLabel(
+  parameter: OpenApiOperationContract["parameters"][number],
+) {
   return `${parameter.in}: ${parameter.name}${parameter.required ? ` (${t("openapi.required")})` : ""}`;
 }
 </script>
@@ -46,23 +59,60 @@ function parameterLabel(parameter: OpenApiOperationContract["parameters"][number
   <section class="openapi-contract-panel" aria-label="OpenAPI contract">
     <div class="openapi-contract-panel__heading">
       <div>
-        <strong>{{ operation.summary || operation.operationId }}</strong>
-        <p v-if="operation.description">{{ operation.description }}</p>
+        <label class="openapi-contract-panel__field">
+          <span>{{ t("openapi.summary") }}</span>
+          <input
+            id="openapi-operation-summary"
+            :value="operation.summary || ''"
+            :aria-label="t('openapi.summary')"
+            @input="
+              updateDocumentation(
+                'summary',
+                ($event.target as HTMLInputElement).value,
+              )
+            "
+          />
+        </label>
+        <label class="openapi-contract-panel__field">
+          <span>{{ t("openapi.description") }}</span>
+          <textarea
+            id="openapi-operation-description"
+            :value="operation.description || ''"
+            :aria-label="t('openapi.description')"
+            rows="3"
+            @input="
+              updateDocumentation(
+                'description',
+                ($event.target as HTMLTextAreaElement).value,
+              )
+            "
+          />
+        </label>
         <small>{{ operation.method }} {{ operation.path }}</small>
       </div>
-      <button type="button" class="openapi-contract-panel__validate" @click="validate">
+      <button
+        type="button"
+        class="openapi-contract-panel__validate"
+        @click="validate"
+      >
         {{ t("openapi.validate") }}
       </button>
     </div>
 
-    <p v-if="operation.outdated" class="openapi-contract-panel__outdated" role="status">
+    <p
+      v-if="operation.outdated"
+      class="openapi-contract-panel__outdated"
+      role="status"
+    >
       {{ t("openapi.outdated") }}
     </p>
 
     <ul
       v-if="validationErrors"
       class="openapi-contract-panel__results"
-      :class="{ 'openapi-contract-panel__results--valid': validationErrors.length === 0 }"
+      :class="{
+        'openapi-contract-panel__results--valid': validationErrors.length === 0,
+      }"
       role="status"
       aria-live="polite"
     >
@@ -76,17 +126,28 @@ function parameterLabel(parameter: OpenApiOperationContract["parameters"][number
       <div v-if="operation.parameters.length">
         <h4>{{ t("openapi.parameters") }}</h4>
         <ul>
-          <li v-for="parameter in operation.parameters" :key="`${parameter.in}-${parameter.name}`">
+          <li
+            v-for="parameter in operation.parameters"
+            :key="`${parameter.in}-${parameter.name}`"
+          >
             <strong>{{ parameterLabel(parameter) }}</strong>
-            <span v-if="parameter.description"> — {{ parameter.description }}</span>
+            <span v-if="parameter.description">
+              — {{ parameter.description }}</span
+            >
           </li>
         </ul>
       </div>
       <div v-if="operation.requestBody">
         <h4>{{ t("openapi.requestBody") }}</h4>
-        <p v-if="operation.requestBody.description">{{ operation.requestBody.description }}</p>
+        <p v-if="operation.requestBody.description">
+          {{ operation.requestBody.description }}
+        </p>
         <p>
-          {{ operation.requestBody.required ? t("openapi.required") : t("openapi.optional") }}
+          {{
+            operation.requestBody.required
+              ? t("openapi.required")
+              : t("openapi.optional")
+          }}
           <span v-if="Object.keys(operation.requestBody.content).length">
             · {{ Object.keys(operation.requestBody.content).join(", ") }}
           </span>
@@ -97,7 +158,9 @@ function parameterLabel(parameter: OpenApiOperationContract["parameters"][number
         <ul>
           <li v-for="(response, status) in operation.responses" :key="status">
             <strong>{{ status }}</strong>
-            <span v-if="responseDescription(response)"> — {{ responseDescription(response) }}</span>
+            <span v-if="responseDescription(response)">
+              — {{ responseDescription(response) }}</span
+            >
           </li>
         </ul>
       </div>
@@ -126,6 +189,23 @@ function parameterLabel(parameter: OpenApiOperationContract["parameters"][number
 .openapi-contract-panel__details p {
   margin: 0.35rem 0;
   white-space: pre-wrap;
+}
+
+.openapi-contract-panel__field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.openapi-contract-panel__field input,
+.openapi-contract-panel__field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+
+.openapi-contract-panel__field textarea {
+  resize: vertical;
 }
 
 .openapi-contract-panel__heading small {

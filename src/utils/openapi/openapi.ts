@@ -60,12 +60,17 @@ function resolveReference(document: JsonRecord, value: unknown): JsonRecord {
   if (typeof reference !== "string") return value;
   const target = pointerValue(document, reference);
   if (!isRecord(target)) {
-    throw new Error(`OpenAPI reference does not resolve to an object: ${reference}`);
+    throw new Error(
+      `OpenAPI reference does not resolve to an object: ${reference}`,
+    );
   }
   return { ...resolveReference(document, target), ...value, $ref: undefined };
 }
 
-function parameterExample(parameter: OpenApiParameterContract, document: JsonRecord) {
+function parameterExample(
+  parameter: OpenApiParameterContract,
+  document: JsonRecord,
+) {
   const mediaType = parameter.content
     ? preferredMediaType(parameter.content)
     : undefined;
@@ -77,10 +82,7 @@ function parameterExample(parameter: OpenApiParameterContract, document: JsonRec
     if (isRecord(referenced)) schema = referenced;
   }
   const example =
-    parameter.example ??
-    media?.example ??
-    schema.example ??
-    schema.default;
+    parameter.example ?? media?.example ?? schema.example ?? schema.default;
   if (example !== undefined) return exampleString(example);
   const options = Array.isArray(schema.enum) ? schema.enum : [];
   return options.length ? exampleString(options[0]) : "";
@@ -94,7 +96,9 @@ function exampleString(value: unknown): string {
 }
 
 function isSensitiveName(name: string) {
-  return /(?:password|passwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|authorization|cookie|credential)/i.test(name);
+  return /(?:password|passwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|authorization|cookie|credential)/i.test(
+    name,
+  );
 }
 
 function makeParam(
@@ -103,7 +107,9 @@ function makeParam(
 ): SavedRequestParam {
   return {
     key: parameter.name,
-    value: isSensitiveName(parameter.name) ? "" : parameterExample(parameter, document),
+    value: isSensitiveName(parameter.name)
+      ? ""
+      : parameterExample(parameter, document),
     enabled: true,
     show: !isSensitiveName(parameter.name),
     isApiKey: false,
@@ -115,7 +121,9 @@ export function resolveOpenApiPathParameters(
   parameters: readonly ParamItem[] = [],
   resolveVariable: (value: string) => string = (value) => value,
 ) {
-  const values = new Map(parameters.map((parameter) => [parameter.key, parameter]));
+  const values = new Map(
+    parameters.map((parameter) => [parameter.key, parameter]),
+  );
   return url.replace(/\{([^{}]+)\}/g, (token, name: string, offset, source) => {
     if (source[offset - 1] === "{" || source[offset + token.length] === "}") {
       return token;
@@ -131,7 +139,9 @@ export function resolveOpenApiPathParameters(
 function serverUrl(serverValue: unknown) {
   if (!isRecord(serverValue)) return "";
   const server = text(serverValue.url);
-  const variables = isRecord(serverValue.variables) ? serverValue.variables : {};
+  const variables = isRecord(serverValue.variables)
+    ? serverValue.variables
+    : {};
   return server.replace(/\{([^{}]+)\}/g, (match, name: string) => {
     const variable = variables[name];
     return isRecord(variable) && typeof variable.default === "string"
@@ -165,7 +175,11 @@ function schemaExample(
   if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
   if (isRecord(schema.properties)) {
     const required = Array.isArray(schema.required)
-      ? new Set(schema.required.filter((item): item is string => typeof item === "string"))
+      ? new Set(
+          schema.required.filter(
+            (item): item is string => typeof item === "string",
+          ),
+        )
       : null;
     return Object.fromEntries(
       Object.entries(schema.properties)
@@ -199,10 +213,13 @@ function operationParameters(
   const merged = new Map<string, JsonRecord>();
   for (const candidate of [
     ...(Array.isArray(pathParameters) ? pathParameters : []),
-    ...(Array.isArray(operationParametersValue) ? operationParametersValue : []),
+    ...(Array.isArray(operationParametersValue)
+      ? operationParametersValue
+      : []),
   ]) {
     const parameter = resolveReference(document, candidate);
-    if (typeof parameter.name !== "string" || typeof parameter.in !== "string") continue;
+    if (typeof parameter.name !== "string" || typeof parameter.in !== "string")
+      continue;
     const contract = {
       ...parameter,
       required: parameter.in === "path" || parameter.required === true,
@@ -221,11 +238,14 @@ function operationParameters(
     example: parameter.example,
     content: isRecord(parameter.content)
       ? Object.fromEntries(
-        Object.entries(parameter.content).map(([mediaType, value]) => {
-          const media = isRecord(value) ? value : {};
-          return [mediaType, { schema: media.schema, example: media.example }];
-        }),
-      )
+          Object.entries(parameter.content).map(([mediaType, value]) => {
+            const media = isRecord(value) ? value : {};
+            return [
+              mediaType,
+              { schema: media.schema, example: media.example },
+            ];
+          }),
+        )
       : undefined,
   }));
 }
@@ -262,43 +282,49 @@ function requestBodyContract(
 
 function preferredMediaType(content: OpenApiRequestBodyContract["content"]) {
   const types = Object.keys(content);
-  return types.find((type) => type === "application/json") ??
+  return (
+    types.find((type) => type === "application/json") ??
     types.find((type) => type.endsWith("+json")) ??
-    types[0];
+    types[0]
+  );
 }
 
 function requestBodyExample(
   body: OpenApiRequestBodyContract | undefined,
   document: JsonRecord,
 ) {
-  if (!body) return { reqBody: "", bodyType: undefined as "json" | "text" | undefined };
+  if (!body)
+    return { reqBody: "", bodyType: undefined as "json" | "text" | undefined };
   const mediaType = preferredMediaType(body.content);
-  if (!mediaType) return { reqBody: "", bodyType: undefined as "json" | "text" | undefined };
+  if (!mediaType)
+    return { reqBody: "", bodyType: undefined as "json" | "text" | undefined };
   const media = body.content[mediaType];
-  const rawExample =
-    media.example ?? schemaExample(media.schema, document);
+  const rawExample = media.example ?? schemaExample(media.schema, document);
   const isJson = mediaType.includes("json");
   return {
-    reqBody: isSensitiveName(text(media.schema && isRecord(media.schema) ? media.schema.title : ""))
+    reqBody: isSensitiveName(
+      text(media.schema && isRecord(media.schema) ? media.schema.title : ""),
+    )
       ? ""
       : isJson && rawExample !== null
         ? JSON.stringify(rawExample, null, 2)
         : exampleString(rawExample),
-    bodyType: isJson ? "json" as const : "text" as const,
+    bodyType: isJson ? ("json" as const) : ("text" as const),
   };
 }
 
-function authFromSecurity(
-  document: JsonRecord,
-  security: unknown,
-) {
+function authFromSecurity(document: JsonRecord, security: unknown) {
   const requirements = Array.isArray(security) ? security : [];
   const components = isRecord(document.components) ? document.components : {};
-  const schemes = isRecord(components.securitySchemes) ? components.securitySchemes : {};
+  const schemes = isRecord(components.securitySchemes)
+    ? components.securitySchemes
+    : {};
   for (const requirement of requirements) {
     if (!isRecord(requirement)) continue;
     for (const [name] of Object.entries(requirement)) {
-      const scheme = isRecord(schemes[name]) ? schemes[name] as JsonRecord : {};
+      const scheme = isRecord(schemes[name])
+        ? (schemes[name] as JsonRecord)
+        : {};
       if (scheme.type === "http" && scheme.scheme === "bearer") {
         return { type: "bearer" as const, bearerToken: "" };
       }
@@ -327,7 +353,8 @@ function operationContract(
   pathItem: JsonRecord,
   operation: JsonRecord,
 ): OpenApiOperationContract {
-  const operationId = text(operation.operationId) || `${method.toUpperCase()} ${path}`;
+  const operationId =
+    text(operation.operationId) || `${method.toUpperCase()} ${path}`;
   const rawResponses = isRecord(operation.responses) ? operation.responses : {};
   const responses = Object.fromEntries(
     Object.entries(rawResponses).map(([status, value]) => [
@@ -347,7 +374,9 @@ function operationContract(
     operationId,
     method: method.toUpperCase(),
     path,
-    server: operationServers.length ? serverUrl(operationServers[0]) : undefined,
+    server: operationServers.length
+      ? serverUrl(operationServers[0])
+      : undefined,
     tags: Array.isArray(operation.tags)
       ? operation.tags.filter((tag): tag is string => typeof tag === "string")
       : [],
@@ -361,7 +390,11 @@ function operationContract(
     ),
     requestBody,
     responses: clone(responses),
-    security: clone((operation.security ?? document.security ?? []) as Array<Record<string, string[]>>),
+    security: clone(
+      (operation.security ?? document.security ?? []) as Array<
+        Record<string, string[]>
+      >,
+    ),
   };
 }
 
@@ -372,7 +405,9 @@ function operationRequest(
   folderId: string | null,
   order: number,
 ): SavedRequest {
-  const pathParams = contract.parameters.filter((parameter) => parameter.in === "path");
+  const pathParams = contract.parameters.filter(
+    (parameter) => parameter.in === "path",
+  );
   const url = joinServerAndPath(baseUrl, contract.path);
   const queryParams = contract.parameters
     .filter((parameter) => parameter.in === "query")
@@ -386,7 +421,12 @@ function operationRequest(
   const contentType = contract.requestBody
     ? preferredMediaType(contract.requestBody.content)
     : undefined;
-  if (contentType && !headerParams.some((parameter) => parameter.key.toLowerCase() === "content-type")) {
+  if (
+    contentType &&
+    !headerParams.some(
+      (parameter) => parameter.key.toLowerCase() === "content-type",
+    )
+  ) {
     headerParams.push({
       key: "Content-Type",
       value: contentType,
@@ -423,12 +463,15 @@ export function parseOpenApiDocument(content: string): JsonRecord {
   } catch {
     document = parseYaml(content);
   }
-  if (!isRecord(document)) throw new Error("The OpenAPI document must be an object.");
+  if (!isRecord(document))
+    throw new Error("The OpenAPI document must be an object.");
   if (!/^3\.(?:0|1)\.\d+(?:[-+].*)?$/.test(text(document.openapi))) {
     throw new Error("Only OpenAPI 3.0 and 3.1 documents are supported.");
   }
   if (!isRecord(document.info) || !isRecord(document.paths)) {
-    throw new Error("The OpenAPI document must contain info and paths objects.");
+    throw new Error(
+      "The OpenAPI document must contain info and paths objects.",
+    );
   }
   return document;
 }
@@ -438,7 +481,8 @@ export function openApiDocumentToWorkspace(
   sourceName: string,
 ): Workspace {
   const info = document.info as JsonRecord;
-  const title = text(info.title, sourceName.replace(/\.[^.]+$/, "")) || "OpenAPI";
+  const title =
+    text(info.title, sourceName.replace(/\.[^.]+$/, "")) || "OpenAPI";
   const serverEntries = Array.isArray(document.servers) ? document.servers : [];
   const baseUrl = serverEntries.length ? serverUrl(serverEntries[0]) : "";
   const folders: Folder[] = [];
@@ -452,7 +496,13 @@ export function openApiDocumentToWorkspace(
       const operationValue = pathItem[method];
       if (!isRecord(operationValue)) continue;
       const operation = resolveReference(document, operationValue);
-      const contract = operationContract(document, method, path, pathItem, operation);
+      const contract = operationContract(
+        document,
+        method,
+        path,
+        pathItem,
+        operation,
+      );
       const tag = contract.tags[0] || "General";
       if (!folderIds.has(tag)) {
         const id = `openapi-folder-${crypto.randomUUID()}`;
@@ -470,7 +520,10 @@ export function openApiDocumentToWorkspace(
       );
     }
   }
-  if (!requests.length) throw new Error("No supported HTTP operations were found in the OpenAPI document.");
+  if (!requests.length)
+    throw new Error(
+      "No supported HTTP operations were found in the OpenAPI document.",
+    );
 
   const contract: OpenApiWorkspaceContract = {
     title,
@@ -502,10 +555,16 @@ function mergeParamValues(
       (candidate) =>
         candidate.key.toLowerCase() === parameter.key.toLowerCase(),
     );
-    return old ? { ...parameter, value: old.value, enabled: old.enabled } : parameter;
+    return old
+      ? { ...parameter, value: old.value, enabled: old.enabled }
+      : parameter;
   });
   for (const old of previous ?? []) {
-    if (!next.some((parameter) => parameter.key.toLowerCase() === old.key.toLowerCase())) {
+    if (
+      !next.some(
+        (parameter) => parameter.key.toLowerCase() === old.key.toLowerCase(),
+      )
+    ) {
       next.push({ ...old });
     }
   }
@@ -522,25 +581,27 @@ export function updateWorkspaceFromOpenApi(
       .map((request) => [request.openApiOperation!.operationId, request]),
   );
   const updatedRequests = incoming.requests.map((request) => {
-    const previous = previousByOperation.get(request.openApiOperation!.operationId);
+    const previous = previousByOperation.get(
+      request.openApiOperation!.operationId,
+    );
     if (!previous) return request;
     previousByOperation.delete(request.openApiOperation!.operationId);
     return {
       ...request,
       id: previous.id,
       reqBody: previous.reqBody || request.reqBody,
-      bodyType: previous.reqBody
-        ? previous.bodyType
-        : request.bodyType,
-      bodyDrafts: previous.reqBody
-        ? previous.bodyDrafts
-        : request.bodyDrafts,
+      bodyType: previous.reqBody ? previous.bodyType : request.bodyType,
+      bodyDrafts: previous.reqBody ? previous.bodyDrafts : request.bodyDrafts,
       pathParams: mergeParamValues(request.pathParams, previous.pathParams),
       queryParams: mergeParamValues(request.queryParams, previous.queryParams),
-      headerParams: mergeParamValues(request.headerParams, previous.headerParams),
-      auth: previous.auth?.type === request.auth?.type
-        ? previous.auth
-        : request.auth,
+      headerParams: mergeParamValues(
+        request.headerParams,
+        previous.headerParams,
+      ),
+      auth:
+        previous.auth?.type === request.auth?.type
+          ? previous.auth
+          : request.auth,
       preRequestScript: previous.preRequestScript ?? "",
       testScript: previous.testScript ?? "",
       postRequestScript: previous.postRequestScript ?? "",
@@ -548,7 +609,9 @@ export function updateWorkspaceFromOpenApi(
   });
   const updatedIds = new Set(updatedRequests.map((request) => request.id));
   const staleRequests = target.requests
-    .filter((request) => request.openApiOperation && !updatedIds.has(request.id))
+    .filter(
+      (request) => request.openApiOperation && !updatedIds.has(request.id),
+    )
     .map((request) => ({
       ...request,
       openApiOperation: { ...request.openApiOperation!, outdated: true },
@@ -557,7 +620,9 @@ export function updateWorkspaceFromOpenApi(
   const customRequests = target.requests.filter(
     (request) => !request.openApiOperation && !importedIds.has(request.id),
   );
-  const retainedFolderIds = new Set(staleRequests.map((request) => request.folderId));
+  const retainedFolderIds = new Set(
+    staleRequests.map((request) => request.folderId),
+  );
   target.folders = [
     ...target.folders.filter(
       (folder) => !folder.openApiTag || retainedFolderIds.has(folder.id),
@@ -607,19 +672,26 @@ function schemaFromExample(value: unknown): JsonRecord {
 
 function generatedOperation(request: SavedRequest, workspace: Workspace) {
   if (request.openApiOperation) {
-    return [request.openApiOperation.path, request.method.toLowerCase(), {
-      operationId: request.openApiOperation.operationId,
-      summary: request.openApiOperation.summary || request.name,
-      description: request.openApiOperation.description,
-      deprecated: request.openApiOperation.deprecated || undefined,
-      tags: request.openApiOperation.tags.length
-        ? request.openApiOperation.tags
-        : [workspace.folders.find((folder) => folder.id === request.folderId)?.name || "General"],
-      parameters: request.openApiOperation.parameters,
-      requestBody: request.openApiOperation.requestBody,
-      responses: request.openApiOperation.responses,
-      security: request.openApiOperation.security,
-    }] as const;
+    return [
+      request.openApiOperation.path,
+      request.method.toLowerCase(),
+      {
+        operationId: request.openApiOperation.operationId,
+        summary: request.openApiOperation.summary || request.name,
+        description: request.openApiOperation.description,
+        deprecated: request.openApiOperation.deprecated || undefined,
+        tags: request.openApiOperation.tags.length
+          ? request.openApiOperation.tags
+          : [
+              workspace.folders.find((folder) => folder.id === request.folderId)
+                ?.name || "General",
+            ],
+        parameters: request.openApiOperation.parameters,
+        requestBody: request.openApiOperation.requestBody,
+        responses: request.openApiOperation.responses,
+        security: request.openApiOperation.security,
+      },
+    ] as const;
   }
   const parameters = [
     ...(request.pathParams ?? []).map((item) => ({
@@ -634,12 +706,14 @@ function generatedOperation(request: SavedRequest, workspace: Workspace) {
       required: false,
       schema: { type: "string" },
     })),
-    ...(request.headerParams ?? []).filter((item) => item.key.toLowerCase() !== "content-type").map((item) => ({
-      name: item.key,
-      in: "header",
-      required: false,
-      schema: { type: "string" },
-    })),
+    ...(request.headerParams ?? [])
+      .filter((item) => item.key.toLowerCase() !== "content-type")
+      .map((item) => ({
+        name: item.key,
+        in: "header",
+        required: false,
+        schema: { type: "string" },
+      })),
   ];
   let requestExample: unknown = request.reqBody;
   let hasJsonRequestExample = false;
@@ -651,39 +725,47 @@ function generatedOperation(request: SavedRequest, workspace: Workspace) {
       hasJsonRequestExample = false;
     }
   }
-  const contentType = request.bodyType === "multipart"
-    ? "multipart/form-data"
-    : request.bodyType === "urlencoded"
-      ? "application/x-www-form-urlencoded"
-      : request.bodyType === "json" || hasJsonRequestExample
-        ? "application/json"
-        : "text/plain";
+  const contentType =
+    request.bodyType === "multipart"
+      ? "multipart/form-data"
+      : request.bodyType === "urlencoded"
+        ? "application/x-www-form-urlencoded"
+        : request.bodyType === "json" || hasJsonRequestExample
+          ? "application/json"
+          : "text/plain";
   return [
     openApiPathForRequest(request),
     request.method.toLowerCase(),
     {
       operationId: request.id,
       summary: request.name,
-      tags: [workspace.folders.find((folder) => folder.id === request.folderId)?.name || "General"],
+      tags: [
+        workspace.folders.find((folder) => folder.id === request.folderId)
+          ?.name || "General",
+      ],
       parameters,
       ...(request.reqBody
         ? {
-          requestBody: {
-            required: false,
-            content: {
-              [contentType]: {
-                schema: contentType === "multipart/form-data"
-                  ? { type: "object", additionalProperties: { type: "string" } }
-                  : hasJsonRequestExample
-                    ? schemaFromExample(requestExample)
-                    : { type: "string" },
-                ...(contentType === "multipart/form-data"
-                  ? {}
-                  : { example: requestExample }),
+            requestBody: {
+              required: false,
+              content: {
+                [contentType]: {
+                  schema:
+                    contentType === "multipart/form-data"
+                      ? {
+                          type: "object",
+                          additionalProperties: { type: "string" },
+                        }
+                      : hasJsonRequestExample
+                        ? schemaFromExample(requestExample)
+                        : { type: "string" },
+                  ...(contentType === "multipart/form-data"
+                    ? {}
+                    : { example: requestExample }),
+                },
               },
             },
-          },
-        }
+          }
         : {}),
       responses: { "200": { description: "Successful response" } },
     },
@@ -693,19 +775,21 @@ function generatedOperation(request: SavedRequest, workspace: Workspace) {
 export function workspaceToOpenApiDocument(workspace: Workspace): JsonRecord {
   if (workspace.openApi?.document) return clone(workspace.openApi.document);
 
-  const servers = [...new Set(
-    workspace.requests.flatMap((request) => {
-      try {
-        return [new URL(request.url).origin];
-      } catch {
-        return [];
-      }
-    }),
-  )];
+  const servers = [
+    ...new Set(
+      workspace.requests.flatMap((request) => {
+        try {
+          return [new URL(request.url).origin];
+        } catch {
+          return [];
+        }
+      }),
+    ),
+  ];
   const paths: JsonRecord = {};
   for (const request of workspace.requests) {
     const [path, method, operation] = generatedOperation(request, workspace);
-    const pathItem = isRecord(paths[path]) ? paths[path] as JsonRecord : {};
+    const pathItem = isRecord(paths[path]) ? (paths[path] as JsonRecord) : {};
     if (pathItem[method]) {
       throw new Error(
         `Cannot export duplicate ${method.toUpperCase()} ${path} operations in one OpenAPI document.`,
@@ -729,6 +813,53 @@ export function serializeOpenApiDocument(
   return format === "yaml"
     ? stringifyYaml(document)
     : JSON.stringify(document, null, 2);
+}
+
+export function updateOpenApiOperationDocumentation(
+  workspace: Workspace,
+  operation: OpenApiOperationContract,
+) {
+  const contract = workspace.openApi;
+  if (!contract) throw new Error("This workspace has no OpenAPI contract.");
+
+  const document = clone(contract.document) as JsonRecord;
+  const paths = isRecord(document.paths) ? document.paths : undefined;
+  const pathItem =
+    paths && isRecord(paths[operation.path])
+      ? (paths[operation.path] as JsonRecord)
+      : undefined;
+  const rawOperation = pathItem?.[operation.method.toLowerCase()];
+  if (!isRecord(rawOperation)) {
+    throw new Error(
+      "This OpenAPI operation cannot be edited in its source document.",
+    );
+  }
+
+  for (const field of ["summary", "description"] as const) {
+    const value = operation[field]?.trim();
+    if (value) rawOperation[field] = value;
+    else delete rawOperation[field];
+  }
+
+  const format = /\.ya?ml$/i.test(contract.sourceName) ? "yaml" : "json";
+  const serialized = serializeOpenApiDocument(document, format);
+  const verified = parseOpenApiDocument(serialized);
+  const verifiedPath = (verified.paths as JsonRecord)[operation.path];
+  const verifiedOperation = isRecord(verifiedPath)
+    ? verifiedPath[operation.method.toLowerCase()]
+    : undefined;
+  if (
+    !isRecord(verifiedOperation) ||
+    verifiedOperation.summary !== (operation.summary?.trim() || undefined) ||
+    verifiedOperation.description !==
+      (operation.description?.trim() || undefined)
+  ) {
+    throw new Error(
+      "The edited OpenAPI documentation did not survive format validation.",
+    );
+  }
+
+  contract.document = verified;
 }
 
 export function sanitizeOpenApiDocument(document: JsonRecord): JsonRecord {
@@ -766,7 +897,9 @@ function rewriteSchemaReferences(value: unknown): unknown {
   const schema = { ...value };
   if (schema.$ref !== undefined) {
     if (typeof schema.$ref !== "string") {
-      throw new Error(`Unsupported JSON Schema reference: ${String(schema.$ref)}`);
+      throw new Error(
+        `Unsupported JSON Schema reference: ${String(schema.$ref)}`,
+      );
     }
     if (schema.$ref.startsWith("#/components/schemas/")) {
       const pointer = schema.$ref.slice("#/components/schemas/".length);
@@ -778,17 +911,16 @@ function rewriteSchemaReferences(value: unknown): unknown {
       const baseId = `https://carteiro.invalid/openapi/${encodeURIComponent(name)}`;
       schema.$ref = `${baseId}${tail.length ? `#/${tail.join("/")}` : ""}`;
     } else if (!schema.$ref.startsWith("#/")) {
-      throw new Error(`Unsupported JSON Schema reference: ${String(schema.$ref)}`);
+      throw new Error(
+        `Unsupported JSON Schema reference: ${String(schema.$ref)}`,
+      );
     }
   }
   if (schema.nullable === true && schema.type !== undefined) {
     const type = schema.type;
     delete schema.nullable;
     delete schema.type;
-    schema.anyOf = [
-      { ...schema, type },
-      { type: "null" },
-    ];
+    schema.anyOf = [{ ...schema, type }, { type: "null" }];
   }
   for (const [key, child] of Object.entries(schema)) {
     schema[key] = rewriteSchemaReferences(child);
@@ -809,10 +941,14 @@ function fallbackSchemaErrors(
   const ref = schema.$ref;
   if (typeof ref === "string" && ref.startsWith("#/components/")) {
     if (seenRefs.has(ref)) return [];
-    const target = ref.slice("#/components/".length)
+    const target = ref
+      .slice("#/components/".length)
       .split("/")
-      .map(part => part.replace(/~1/g, "/").replace(/~0/g, "~"))
-      .reduce<unknown>((current, part) => isRecord(current) ? current[part] : undefined, components);
+      .map((part) => part.replace(/~1/g, "/").replace(/~0/g, "~"))
+      .reduce<unknown>(
+        (current, part) => (isRecord(current) ? current[part] : undefined),
+        components,
+      );
     if (target === undefined) return [];
     const nextRefs = new Set(seenRefs);
     nextRefs.add(ref);
@@ -822,58 +958,100 @@ function fallbackSchemaErrors(
   const errors: string[] = [];
   const types = Array.isArray(schema.type) ? schema.type : [schema.type];
   if (schema.type !== undefined) {
-    const matchesType = types.some(type => {
+    const matchesType = types.some((type) => {
       if (type === "null") return value === null;
       if (type === "object") return isRecord(value);
       if (type === "array") return Array.isArray(value);
-      if (type === "integer") return typeof value === "number" && Number.isInteger(value);
-      if (type === "number") return typeof value === "number" && Number.isFinite(value);
+      if (type === "integer")
+        return typeof value === "number" && Number.isInteger(value);
+      if (type === "number")
+        return typeof value === "number" && Number.isFinite(value);
       return typeof value === type;
     });
     if (!matchesType) return [`${label}: must be ${types.join(" or ")}`];
   }
 
   if (typeof value === "number") {
-    if (typeof schema.minimum === "number" &&
-        (schema.exclusiveMinimum === true ? value <= schema.minimum : value < schema.minimum)) {
-      errors.push(`${label}: must be ${schema.exclusiveMinimum === true ? ">" : ">="} ${schema.minimum}`);
+    if (
+      typeof schema.minimum === "number" &&
+      (schema.exclusiveMinimum === true
+        ? value <= schema.minimum
+        : value < schema.minimum)
+    ) {
+      errors.push(
+        `${label}: must be ${schema.exclusiveMinimum === true ? ">" : ">="} ${schema.minimum}`,
+      );
     }
-    if (typeof schema.maximum === "number" &&
-        (schema.exclusiveMaximum === true ? value >= schema.maximum : value > schema.maximum)) {
-      errors.push(`${label}: must be ${schema.exclusiveMaximum === true ? "<" : "<="} ${schema.maximum}`);
+    if (
+      typeof schema.maximum === "number" &&
+      (schema.exclusiveMaximum === true
+        ? value >= schema.maximum
+        : value > schema.maximum)
+    ) {
+      errors.push(
+        `${label}: must be ${schema.exclusiveMaximum === true ? "<" : "<="} ${schema.maximum}`,
+      );
     }
-    if (typeof schema.exclusiveMinimum === "number" && value <= schema.exclusiveMinimum) {
+    if (
+      typeof schema.exclusiveMinimum === "number" &&
+      value <= schema.exclusiveMinimum
+    ) {
       errors.push(`${label}: must be > ${schema.exclusiveMinimum}`);
     }
-    if (typeof schema.exclusiveMaximum === "number" && value >= schema.exclusiveMaximum) {
+    if (
+      typeof schema.exclusiveMaximum === "number" &&
+      value >= schema.exclusiveMaximum
+    ) {
       errors.push(`${label}: must be < ${schema.exclusiveMaximum}`);
     }
   }
   if (typeof value === "string") {
     const length = [...value].length;
     if (typeof schema.minLength === "number" && length < schema.minLength) {
-      errors.push(`${label}: must NOT have fewer than ${schema.minLength} characters`);
+      errors.push(
+        `${label}: must NOT have fewer than ${schema.minLength} characters`,
+      );
     }
     if (typeof schema.maxLength === "number" && length > schema.maxLength) {
-      errors.push(`${label}: must NOT have more than ${schema.maxLength} characters`);
+      errors.push(
+        `${label}: must NOT have more than ${schema.maxLength} characters`,
+      );
     }
   }
   if (isRecord(value)) {
     const properties = isRecord(schema.properties) ? schema.properties : {};
-    for (const required of Array.isArray(schema.required) ? schema.required : []) {
+    for (const required of Array.isArray(schema.required)
+      ? schema.required
+      : []) {
       if (typeof required === "string" && !(required in value)) {
         errors.push(`${label}: must have required property "${required}"`);
       }
     }
     for (const [key, propertySchema] of Object.entries(properties)) {
       if (key in value) {
-        errors.push(...fallbackSchemaErrors(propertySchema, value[key], `${label}.${key}`, components, seenRefs));
+        errors.push(
+          ...fallbackSchemaErrors(
+            propertySchema,
+            value[key],
+            `${label}.${key}`,
+            components,
+            seenRefs,
+          ),
+        );
       }
     }
   }
   if (Array.isArray(value) && isRecord(schema.items)) {
     value.forEach((item, index) => {
-      errors.push(...fallbackSchemaErrors(schema.items, item, `${label}[${index}]`, components, seenRefs));
+      errors.push(
+        ...fallbackSchemaErrors(
+          schema.items,
+          item,
+          `${label}[${index}]`,
+          components,
+          seenRefs,
+        ),
+      );
     });
   }
   return errors;
@@ -882,11 +1060,12 @@ function fallbackSchemaErrors(
 function schemaValidator(components: unknown, openApiVersion?: string) {
   const options = { allErrors: true, strict: false } as const;
   const ajv = openApiVersion?.startsWith("3.1")
-    ? new Ajv2020(options)
-    : new Ajv(options);
-  const schemas = isRecord(components) && isRecord(components.schemas)
-    ? components.schemas
-    : {};
+    ? new Ajv2020({ allErrors: true, strict: false })
+    : new Ajv({ allErrors: true, strict: false });
+  const schemas =
+    isRecord(components) && isRecord(components.schemas)
+      ? components.schemas
+      : {};
   for (const [name, schema] of Object.entries(schemas)) {
     ajv.addSchema(
       rewriteSchemaReferences(schema) as AnySchema,
@@ -903,11 +1082,10 @@ function schemaValidator(components: unknown, openApiVersion?: string) {
         `${label}: could not compile schema: ${error instanceof Error ? error.message : String(error)}`,
       ];
     }
-    if (validate(value)) {
-      return fallbackSchemaErrors(schema, value, label, components);
-    }
-    return (validate.errors ?? []).map((error) =>
-      `${label}${error.instancePath || ""}: ${error.message || "does not match the schema"}`,
+    if (validate(value)) return [];
+    return (validate.errors ?? []).map(
+      (error) =>
+        `${label}${error.instancePath || ""}: ${error.message || "does not match the schema"}`,
     );
   };
 }
@@ -948,7 +1126,9 @@ export function validateOpenApiRequest(
   try {
     validateSchema = schemaValidator(components, openApiVersion);
   } catch (error) {
-    return [`Could not prepare OpenAPI schemas: ${error instanceof Error ? error.message : String(error)}`];
+    return [
+      `Could not prepare OpenAPI schemas: ${error instanceof Error ? error.message : String(error)}`,
+    ];
   }
 
   const parameters = [
@@ -995,7 +1175,9 @@ export function validateOpenApiRequest(
   const requestBody = operation.requestBody;
   if (requestBody) {
     const mediaType = preferredMediaType(requestBody.content);
-    const schema = mediaType ? requestBody.content[mediaType]?.schema : undefined;
+    const schema = mediaType
+      ? requestBody.content[mediaType]?.schema
+      : undefined;
     if (!values.reqBody.trim()) {
       if (requestBody.required) errors.push("Request body is required.");
     } else if (schema !== undefined) {

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "../../../i18n";
-import type { AuthConfig, BodyType, HttpMethod, ParamItem } from "../../../types/requests/http";
+import type {
+  AuthConfig,
+  BodyType,
+  HttpMethod,
+  ParamItem,
+} from "../../../types/requests/http";
 import type { OpenApiOperationContract } from "../../../types/workspaces/openapi";
 import OpenApiContractPanel from "./OpenApiContractPanel.vue";
 
@@ -18,6 +23,9 @@ const props = defineProps<{
   bodyType: BodyType;
   auth: AuthConfig;
 }>();
+const emit = defineEmits<{
+  (event: "update:operation", operation: OpenApiOperationContract): void;
+}>();
 const { t } = useI18n();
 const endpoint = computed(() =>
   props.url.split(/[?#]/)[0].replace(/(\/\/)[^/]*@/, "$1"),
@@ -27,12 +35,19 @@ const parameters = computed(() => {
     { location: "path", parameters: props.pathParams },
     { location: "query", parameters: props.queryParams },
     { location: "header", parameters: props.headerParams },
-  ].flatMap(({ location, parameters }) => parameters
-    .filter(parameter => parameter.enabled && parameter.key.trim())
-    .map(({ id, key }) => ({ location, id, key })));
+  ].flatMap(({ location, parameters }) =>
+    parameters
+      .filter((parameter) => parameter.enabled && parameter.key.trim())
+      .map(({ id, key }) => ({ location, id, key })),
+  );
   const query = props.url.split("?")[1]?.split("#")[0] ?? "";
   for (const key of new URLSearchParams(query).keys()) {
-    if (key && !entries.some(parameter => parameter.location === "query" && parameter.key === key)) {
+    if (
+      key &&
+      !entries.some(
+        (parameter) => parameter.location === "query" && parameter.key === key,
+      )
+    ) {
       entries.push({ id: `url-${key}`, key, location: "query" });
     }
   }
@@ -51,15 +66,21 @@ const parameters = computed(() => {
       :query-params="queryParams"
       :header-params="headerParams"
       :req-body="reqBody"
+      @update:operation="emit('update:operation', $event)"
     />
     <template v-else>
       <h3>{{ t("app.documentation") }}</h3>
       <p>{{ t("request.documentation.generated") }}</p>
-      <code class="request-documentation__endpoint">{{ method }} {{ endpoint }}</code>
+      <code class="request-documentation__endpoint"
+        >{{ method }} {{ endpoint }}</code
+      >
       <div v-if="parameters.length">
         <h4>{{ t("openapi.parameters") }}</h4>
         <ul>
-          <li v-for="parameter in parameters" :key="`${parameter.location}-${parameter.id}`">
+          <li
+            v-for="parameter in parameters"
+            :key="`${parameter.location}-${parameter.id}`"
+          >
             {{ parameter.location }}: {{ parameter.key }}
           </li>
         </ul>
