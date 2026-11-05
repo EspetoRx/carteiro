@@ -21,23 +21,53 @@ const announcement = useResponseAnnouncement(props);
 
 <template>
   <div class="response-panel" role="region" :aria-label="t('a11y.response')">
-    <p :id="`${responseId}-announcement`" class="sr-only execution-announcement" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</p>
-    <ResponseToolbar v-bind="props" :panel="panel" :id-prefix="responseId" />
-    <button v-if="executions" type="button" class="compare-response-button" data-testid="compare-responses"
-      :disabled="executions.length < 2" :aria-pressed="comparing" @click="comparing = !comparing">
-      {{ t(comparing ? "execution.closeCompare" : "execution.compare") }}
-    </button>
-    <div class="response-body" :id="`${responseId}-panel`" :role="response ? 'tabpanel' : 'region'"
-      :aria-labelledby="response && !comparing ? `${responseId}-tab-${panel.activeTab}` : undefined"
-      :aria-label="comparing || !response ? t('a11y.response') : undefined" tabindex="0" :aria-busy="loading">
-      <ResponseComparison v-if="comparing && executions" :executions="executions" :initial-id="executionId" />
+    <p
+      :id="`${responseId}-announcement`"
+      class="sr-only execution-announcement"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {{ announcement }}
+    </p>
+    <ResponseToolbar
+      v-bind="props"
+      :panel="panel"
+      :id-prefix="responseId"
+      :comparing="comparing"
+      @toggle-comparison="comparing = !comparing"
+    />
+    <div
+      class="response-body"
+      :id="`${responseId}-panel`"
+      :role="response ? 'tabpanel' : 'region'"
+      :aria-labelledby="
+        response && !comparing
+          ? `${responseId}-tab-${panel.activeTab}`
+          : undefined
+      "
+      :aria-label="comparing || !response ? t('a11y.response') : undefined"
+      tabindex="0"
+      :aria-busy="loading"
+    >
+      <ResponseComparison
+        v-if="comparing && executions"
+        :executions="executions"
+        :initial-id="executionId"
+      />
       <div v-else-if="error" class="error-msg">{{ error }}</div>
 
       <div
-        v-else-if="response && panel.activeTab === 'body' && panel.responseIsBinary"
+        v-else-if="
+          response && panel.activeTab === 'body' && panel.responseIsBinary
+        "
         class="response-binary-info"
       >
-        <PhDownloadSimple class="response-file-icon" :size="32" aria-hidden="true" />
+        <PhDownloadSimple
+          class="response-file-icon"
+          :size="32"
+          aria-hidden="true"
+        />
         <strong>{{ responseFileName(response, "response") }}</strong>
         <span>{{ panel.binaryMimeType || "application/octet-stream" }}</span>
         <span>{{ panel.responseSizeLabel(response) }}</span>
@@ -109,7 +139,7 @@ const announcement = useResponseAnnouncement(props);
         :panel="panel"
       />
 
-      <div v-else class="empty-state">      {{ t("a11y.emptyResponse") }}</div>
+      <div v-else class="empty-state">{{ t("a11y.emptyResponse") }}</div>
     </div>
   </div>
 </template>

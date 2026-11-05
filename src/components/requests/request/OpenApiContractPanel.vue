@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { PhPaperPlaneTilt } from "@phosphor-icons/vue";
 import { useI18n } from "../../../i18n";
 import type { ParamItem } from "../../../types/requests/http";
 import type { OpenApiOperationContract } from "../../../types/workspaces/openapi";
@@ -18,7 +19,20 @@ const emit = defineEmits<{
   (event: "update:operation", operation: OpenApiOperationContract): void;
 }>();
 const { t } = useI18n();
-const validationErrors = ref<string[] | null>(null);
+const hasValidated = ref(false);
+const validationErrors = computed(() =>
+  validateOpenApiRequest(
+    props.operation,
+    props.components,
+    {
+      pathParams: props.pathParams,
+      queryParams: props.queryParams,
+      headerParams: props.headerParams,
+      reqBody: props.reqBody,
+    },
+    props.openApiVersion,
+  ),
+);
 
 function updateDocumentation(field: "summary" | "description", value: string) {
   const operation = JSON.parse(
@@ -29,17 +43,7 @@ function updateDocumentation(field: "summary" | "description", value: string) {
 }
 
 function validate() {
-  validationErrors.value = validateOpenApiRequest(
-    props.operation,
-    props.components,
-    {
-      pathParams: props.pathParams,
-      queryParams: props.queryParams,
-      headerParams: props.headerParams,
-      reqBody: props.reqBody,
-    },
-    props.openApiVersion,
-  );
+  hasValidated.value = true;
 }
 
 function responseDescription(response: unknown) {
@@ -61,22 +65,34 @@ function parameterLabel(
       <div>
         <label class="openapi-contract-panel__field">
           <span>{{ t("openapi.summary") }}</span>
-          <input
-            id="openapi-operation-summary"
-            :value="operation.summary || ''"
-            :aria-label="t('openapi.summary')"
-            @input="
-              updateDocumentation(
-                'summary',
-                ($event.target as HTMLInputElement).value,
-              )
-            "
-          />
+          <div class="openapi-contract-panel__summary-control">
+            <input
+              :id="`openapi-operation-summary-${operation.operationId}`"
+              :value="operation.summary || ''"
+              :aria-label="t('openapi.summary')"
+              @input="
+                updateDocumentation(
+                  'summary',
+                  ($event.target as HTMLInputElement).value,
+                )
+              "
+            />
+            <button
+              type="button"
+              :aria-label="`${t('openapi.validate')}: ${props.operation.method} ${props.operation.path}`"
+              :title="t('openapi.validate')"
+              class="openapi-contract-panel__validate"
+              @click="validate"
+            >
+              <span>{{ t("openapi.validate") }}</span>
+              <PhPaperPlaneTilt :size="16" aria-hidden="true" />
+            </button>
+          </div>
         </label>
         <label class="openapi-contract-panel__field">
           <span>{{ t("openapi.description") }}</span>
           <textarea
-            id="openapi-operation-description"
+            :id="`openapi-operation-description-${operation.operationId}`"
             :value="operation.description || ''"
             :aria-label="t('openapi.description')"
             rows="3"
@@ -90,13 +106,6 @@ function parameterLabel(
         </label>
         <small>{{ operation.method }} {{ operation.path }}</small>
       </div>
-      <button
-        type="button"
-        class="openapi-contract-panel__validate"
-        @click="validate"
-      >
-        {{ t("openapi.validate") }}
-      </button>
     </div>
 
     <p
@@ -108,7 +117,7 @@ function parameterLabel(
     </p>
 
     <ul
-      v-if="validationErrors"
+      v-if="validationErrors.length || hasValidated"
       class="openapi-contract-panel__results"
       :class="{
         'openapi-contract-panel__results--valid': validationErrors.length === 0,
@@ -180,9 +189,14 @@ function parameterLabel(
 
 .openapi-contract-panel__heading {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
+}
+
+.openapi-contract-panel__heading > div {
+  width: 100%;
+  min-width: 0;
 }
 
 .openapi-contract-panel__heading p,
@@ -199,13 +213,40 @@ function parameterLabel(
 
 .openapi-contract-panel__field input,
 .openapi-contract-panel__field textarea {
+  display: block;
+  min-width: 0;
   box-sizing: border-box;
   width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--bg-input);
+  color: var(--text-main);
   font: inherit;
 }
 
+.openapi-contract-panel__summary-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.openapi-contract-panel__summary-control input {
+  flex: 1 1 auto;
+  width: 0;
+  height: 35px;
+  padding-right: 8px;
+}
+
 .openapi-contract-panel__field textarea {
+  min-height: 76px;
   resize: vertical;
+}
+
+.openapi-contract-panel__field :is(input, textarea):focus-visible {
+  border-color: var(--accent-color);
 }
 
 .openapi-contract-panel__heading small {
@@ -213,7 +254,39 @@ function parameterLabel(
 }
 
 .openapi-contract-panel__validate {
+  display: inline-flex;
   flex: 0 0 auto;
+  min-width: 110px;
+  height: 35px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+  font: inherit;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.openapi-contract-panel__validate:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.openapi-contract-panel__validate:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.openapi-contract-panel__validate:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .openapi-contract-panel__results,
