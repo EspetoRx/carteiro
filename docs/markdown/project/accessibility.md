@@ -95,6 +95,12 @@ abas/grupos/menus e flows com teclas reais. O adaptador macOS nao mede reload/
 conteudo de rascunhos; esses invariantes sao verificados na Web e nos helpers.
 Fixtures e runtimes sao descartados ao terminar.
 
+Depois do reload, Web e WebDriver Windows/Linux aguardam o botao da barra
+lateral de collections, alem do header e do fim do carregamento. O painel so
+e aberto se `aria-pressed` nao estiver ativo; a pasta da fixture e aguardada
+em seguida. Isso evita fechar o painel durante a montagem assincrona no
+Ubuntu/WSL, sem aumentar timeouts nem ignorar verificacoes.
+
 Para selecionar o alvo com relatorio persistente:
 
 ```sh
