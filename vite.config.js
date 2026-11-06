@@ -9,7 +9,19 @@ const port = Number(
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    {
+      name: "preserve-ajv-validation",
+      apply: "build",
+      transform(code, id) {
+        // Ajv's CommonJS vocabulary registration must survive production tree-shaking.
+        if (id.replaceAll("\\", "/").includes("/node_modules/ajv/")) {
+          return { code, map: null, moduleSideEffects: "no-treeshake" };
+        }
+      },
+    },
+  ],
   build: {
     rollupOptions: {
       output: {
