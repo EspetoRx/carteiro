@@ -20,6 +20,7 @@ export function useAppStartup(options: {
 }) {
   const { t } = useI18n();
   const isDesktop = isDesktopRuntime();
+  const isWindowsDesktop = isDesktop && navigator.platform.toLowerCase().startsWith("win");
   const isAppReady = ref(!isDesktop);
   const isAppLoadingVisible = ref(isDesktop);
   const loadingProgress = ref(15);
@@ -292,6 +293,15 @@ export function useAppStartup(options: {
         await restoreDesktopWindowSize();
       }
       isAppReady.value = true;
+      if (isWindowsDesktop) {
+        await nextTick();
+        try {
+          await invoke("show_main_window");
+        } catch (error) {
+          console.error("Unable to show the prepared Windows application window.", error);
+          await getCurrentWindow().show();
+        }
+      }
       if (isDesktop) {
         setTimeout(() => {
           isAppLoadingVisible.value = false;

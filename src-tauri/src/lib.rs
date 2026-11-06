@@ -162,6 +162,37 @@ async fn resize_main_window(
     Ok(())
 }
 
+#[tauri::command]
+fn show_main_window(window: tauri::WebviewWindow) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        let monitor = window
+            .current_monitor()
+            .ok()
+            .flatten()
+            .or_else(|| window.primary_monitor().ok().flatten());
+        if let Some(monitor) = monitor {
+            if let Ok(size) = window.outer_size() {
+                let monitor_position = monitor.position();
+                let monitor_size = monitor.size();
+                let centered_x =
+                    monitor_position.x + (monitor_size.width as i32 - size.width as i32) / 2;
+                let centered_y =
+                    monitor_position.y + (monitor_size.height as i32 - size.height as i32) / 2;
+                if let Err(error) =
+                    window.set_position(tauri::PhysicalPosition::new(centered_x, centered_y))
+                {
+                    eprintln!("Unable to center the Windows application window: {error}");
+                }
+            }
+        }
+    }
+
+    window
+        .show()
+        .map_err(|error| format!("Unable to show the application window: {error}"))
+}
+
 fn default_terminal_shell() -> Result<String, String> {
     #[cfg(windows)]
     let shell = std::env::var("COMSPEC").unwrap_or_else(|_| "cmd.exe".to_string());
@@ -2234,6 +2265,8 @@ pub fn run() {
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
                 window.set_decorations(false)?;
+                #[cfg(target_os = "windows")]
+                window.hide()?;
                 #[cfg(target_os = "linux")]
                 window.set_icon(tauri::image::Image::from_bytes(include_bytes!(
                     "../icons/128x128@2x.png"
@@ -2713,6 +2746,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             resize_main_window,
+            show_main_window,
             set_native_menu_shortcuts,
             clear_native_menu_shortcuts,
             sync_workspace_project,
