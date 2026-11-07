@@ -94,7 +94,7 @@ function confirm() {
           class="duplicate-name-input"
           type="text"
           autofocus
-          @keyup.enter="confirm"
+          @keydown.enter.prevent="confirm"
         />
         <span
           v-if="duplicateKeys.has(entry.key)"

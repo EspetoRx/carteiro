@@ -1,0 +1,15 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "insomnia.desktop.app",
+  "resources": [
+    {
+      "_id": "req_get",
+      "_type": "request",
+      "name": "Get status",
+      "method": "GET",
+      "url": "https://api.example.test/status",
+      "headers": [{ "name": "Accept", "value": "application/json" }]
+    }
+  ]
+}

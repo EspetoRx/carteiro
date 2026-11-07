@@ -1,0 +1,49 @@
+[
+  {
+    "v": 8,
+    "name": "Requisição GET",
+    "folders": [],
+    "requests": [
+      {
+        "v": "11",
+        "name": "Consultar status",
+        "method": "GET",
+        "endpoint": "https://api.example.test/status",
+        "params": [
+          {
+            "key": "detail",
+            "value": "full",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "headers": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      }
+    ],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

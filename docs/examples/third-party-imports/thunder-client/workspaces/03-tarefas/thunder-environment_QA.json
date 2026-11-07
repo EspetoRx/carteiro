@@ -1,0 +1,24 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "QA",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.1",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "https://api.example.test/qa"
+    },
+    {
+      "name": "token",
+      "value": "qa-token"
+    },
+    {
+      "name": "user",
+      "value": "qa"
+    },
+    {
+      "name": "password",
+      "value": "qa-pass"
+    }
+  ]
+}

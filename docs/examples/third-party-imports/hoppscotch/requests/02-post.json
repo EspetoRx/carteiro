@@ -1,0 +1,42 @@
+[
+  {
+    "v": 8,
+    "name": "Requisição POST",
+    "folders": [],
+    "requests": [
+      {
+        "v": "11",
+        "name": "Criar item",
+        "method": "POST",
+        "endpoint": "https://api.example.test/items",
+        "params": [],
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": "application/json",
+          "body": "{\"sample\":true}"
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      }
+    ],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

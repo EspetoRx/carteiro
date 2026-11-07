@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "format": "httpie",
+    "version": "1.0.0",
+    "contentType": "request",
+    "schema": "https://schema.httpie.io/1.0.0.json",
+    "docs": "https://httpie.io/r/help/export-from-httpie",
+    "source": "HTTPie Desktop 2025.1.0"
+  },
+  "entry": {
+    "name": "Consultar status",
+    "url": "https://api.example.test/status",
+    "method": "GET",
+    "headers": [
+      {
+        "name": "Accept",
+        "value": "application/json",
+        "enabled": true
+      }
+    ],
+    "queryParams": [
+      {
+        "name": "detail",
+        "value": "full",
+        "enabled": true
+      }
+    ],
+    "pathParams": [],
+    "auth": {
+      "type": "inherited"
+    },
+    "body": {
+      "type": "none",
+      "file": {
+        "name": ""
+      },
+      "text": {
+        "value": "",
+        "format": "application/json"
+      },
+      "form": {
+        "isMultipart": false,
+        "fields": []
+      },
+      "graphql": {
+        "query": "",
+        "variables": ""
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Ciclo de tarefa",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req_0073",
+      "colId": "col_0072",
+      "containerId": "",
+      "name": "Criar tarefa",
+      "url": "{{baseUrl}}/tasks",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"title\":\"Revisar\"}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_0074",
+      "colId": "col_0072",
+      "containerId": "",
+      "name": "Atualizar tarefa",
+      "url": "{{baseUrl}}/tasks/7",
+      "method": "PUT",
+      "sortNum": 20000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"title\":\"Revisado\"}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_0075",
+      "colId": "col_0072",
+      "containerId": "",
+      "name": "Excluir tarefa",
+      "url": "{{baseUrl}}/tasks/7",
+      "method": "DELETE",
+      "sortNum": 30000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": []
+    }
+  ],
+  "ref": "col_0072"
+}

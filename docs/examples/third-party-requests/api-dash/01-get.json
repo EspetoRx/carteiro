@@ -1,0 +1,17 @@
+{
+  "info": {
+    "_postman_id": "sample-apidash-get",
+    "name": "API Dash Postman-compatible GET sample",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get status",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": { "raw": "https://api.example.test/status" }
+      }
+    }
+  ]
+}

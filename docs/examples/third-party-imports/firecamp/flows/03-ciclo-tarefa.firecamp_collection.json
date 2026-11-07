@@ -1,0 +1,115 @@
+{
+  "name": "Ciclo de tarefa",
+  "description": "",
+  "auth": {},
+  "preScripts": [],
+  "postScripts": [],
+  "variables": [],
+  "folders": [],
+  "requests": [
+    {
+      "url": {
+        "raw": "{{baseUrl}}/tasks",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "POST",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"title\":\"Revisar\"}"
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Criar tarefa",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004m",
+        "collectionId": "col_004l"
+      },
+      "name": "Criar tarefa"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/tasks/7",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "PUT",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"title\":\"Revisado\"}"
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Atualizar tarefa",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004n",
+        "collectionId": "col_004l"
+      },
+      "name": "Atualizar tarefa"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/tasks/7",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "DELETE",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Excluir tarefa",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004o",
+        "collectionId": "col_004l"
+      },
+      "name": "Excluir tarefa"
+    }
+  ],
+  "__meta": {
+    "schema": "https://firecamp.dev/schema/collection.json",
+    "version": "2.0.0",
+    "fOrders": [],
+    "rOrders": [
+      "req_004m",
+      "req_004n",
+      "req_004o"
+    ]
+  },
+  "__ref": {
+    "id": "col_004l"
+  }
+}

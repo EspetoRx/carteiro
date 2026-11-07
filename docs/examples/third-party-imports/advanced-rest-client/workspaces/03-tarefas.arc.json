@@ -1,0 +1,130 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007i",
+      "name": "Listar tarefas abertas",
+      "method": "GET",
+      "url": "{{baseUrl}}/tasks?status=open",
+      "headers": "",
+      "payload": "",
+      "projects": [
+        "arcproj_007h"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007j",
+      "name": "Concluir tarefa",
+      "method": "PATCH",
+      "url": "{{baseUrl}}/tasks/7",
+      "headers": "Content-Type: application/json",
+      "payload": "{\"done\":true}",
+      "projects": [
+        "arcproj_007h"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007l",
+      "name": "Listar concluídas",
+      "method": "GET",
+      "url": "{{baseUrl}}/tasks?status=done",
+      "headers": "",
+      "payload": "",
+      "authorization": [
+        {
+          "type": "basic",
+          "enabled": true,
+          "valid": true,
+          "config": {
+            "username": "{{user}}",
+            "password": "{{password}}"
+          }
+        }
+      ],
+      "projects": [
+        "arcproj_007k"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007m",
+      "name": "Saúde",
+      "method": "GET",
+      "url": "{{baseUrl}}/health",
+      "headers": "",
+      "payload": "",
+      "projects": [],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    }
+  ],
+  "projects": [
+    {
+      "kind": "ARC#ProjectData",
+      "key": "arcproj_007h",
+      "name": "Abertas",
+      "order": 0,
+      "requests": [
+        "arcreq_007i",
+        "arcreq_007j"
+      ],
+      "created": 1735689600000
+    },
+    {
+      "kind": "ARC#ProjectData",
+      "key": "arcproj_007k",
+      "name": "Concluídas",
+      "order": 1,
+      "requests": [
+        "arcreq_007l"
+      ],
+      "created": 1735689600000
+    }
+  ],
+  "variables": [
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test/qa",
+      "enabled": true,
+      "environment": "QA"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "qa-token",
+      "enabled": true,
+      "environment": "QA"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "user",
+      "value": "qa",
+      "enabled": true,
+      "environment": "QA"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "password",
+      "value": "qa-pass",
+      "enabled": true,
+      "environment": "QA"
+    }
+  ]
+}

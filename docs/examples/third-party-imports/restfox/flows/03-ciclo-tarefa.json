@@ -1,0 +1,73 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [
+    {
+      "_id": "req_0090",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008z",
+      "name": "Criar tarefa",
+      "method": "POST",
+      "url": "{{baseUrl}}/tasks",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"title\":\"Revisar\"}"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 0
+    },
+    {
+      "_id": "req_0091",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008z",
+      "name": "Atualizar tarefa",
+      "method": "PUT",
+      "url": "{{baseUrl}}/tasks/7",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"title\":\"Revisado\"}"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 1
+    },
+    {
+      "_id": "req_0092",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008z",
+      "name": "Excluir tarefa",
+      "method": "DELETE",
+      "url": "{{baseUrl}}/tasks/7",
+      "parameters": [],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 2
+    }
+  ],
+  "environments": [],
+  "plugins": []
+}

@@ -1,0 +1,35 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [
+    {
+      "_id": "req_0081",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_0080",
+      "name": "Consultar status",
+      "method": "GET",
+      "url": "https://api.example.test/status",
+      "parameters": [
+        {
+          "name": "detail",
+          "value": "full"
+        }
+      ],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 0
+    }
+  ],
+  "environments": [],
+  "plugins": []
+}

@@ -11,12 +11,20 @@ import {
   PhXCircle,
 } from "@phosphor-icons/vue";
 
+type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
 const props = defineProps<{
   tab: Tab;
   envVariables?: Record<string, string>;
 }>();
 const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 
 const serviceMethod = ref(
   props.tab.protocolConfig?.serviceMethod || "grpc.health.v1.Health/Check"
@@ -92,11 +100,13 @@ async function executeGrpcCall() {
       callUrl = `${callUrl.replace(/\/$/, "")}/${sm}`;
     }
 
-    let parsedBody: any = {};
+    let parsedBody: JsonValue = {};
     try {
       parsedBody = JSON.parse(resolveVariables(requestMessage.value));
-    } catch (e: any) {
-      throw new Error(`Invalid JSON in Request Message: ${e.message}`);
+    } catch (e) {
+      throw new Error(
+        `Invalid JSON in Request Message: ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
 
     const res = await fetch(callUrl, {
@@ -127,8 +137,9 @@ async function executeGrpcCall() {
     props.tab.protocolConfig.protoDefinition = protoDefinition.value;
     props.tab.protocolConfig.requestMessage = requestMessage.value;
 
-  } catch (err: any) {
-    errorMsg.value = err?.message || "gRPC request failed.";
+  } catch (err) {
+    errorMsg.value =
+      err instanceof Error ? err.message : "gRPC request failed.";
     responseTime.value = Math.round(performance.now() - startTime);
   } finally {
     loading.value = false;
@@ -197,6 +208,7 @@ async function executeGrpcCall() {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               minimap: { enabled: false },
               fontSize: 12,
               lineNumbers: 'on',
@@ -213,6 +225,7 @@ async function executeGrpcCall() {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               minimap: { enabled: false },
               fontSize: 12,
               lineNumbers: 'on',
@@ -259,6 +272,7 @@ async function executeGrpcCall() {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               readOnly: true,
               minimap: { enabled: false },
               fontSize: 12,

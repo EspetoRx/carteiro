@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_00b3" activeEnvironment="Default" name="Cadastro de usuário" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:testSuite id="ts_00b4" name="Cadastro de usuário Suite">
+    <con:settings/>
+    <con:testCase id="tc_00b5" failOnError="true" keepSession="false" name="Cadastro de usuário" searchProperties="true">
+      <con:settings/>
+      <con:testStep type="httprequest" name="Criar conta" id="step_00b6">
+        <con:settings/>
+        <con:config method="POST" xsi:type="con:HttpRequest" name="Criar conta" id="cfg_00b7" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}/users</con:endpoint>
+          <con:request><![CDATA[{"email":"ana@example.test"}]]></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="httprequest" name="Confirmar e-mail" id="step_00b8">
+        <con:settings/>
+        <con:config method="POST" xsi:type="con:HttpRequest" name="Confirmar e-mail" id="cfg_00b9" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}/users/confirm</con:endpoint>
+          <con:request><![CDATA[{"code":"123456"}]]></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="httprequest" name="Ler conta" id="step_00ba">
+        <con:settings/>
+        <con:config method="GET" xsi:type="con:HttpRequest" name="Ler conta" id="cfg_00bb" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Authorization&quot; value=&quot;Bearer ${#Project#token}&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}/users/me</con:endpoint>
+          <con:request></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:properties/>
+    </con:testCase>
+    <con:properties/>
+  </con:testSuite>
+  <con:properties><con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/accounts</con:value></con:property><con:property><con:name>token</con:name><con:value>signup-token</con:value></con:property></con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

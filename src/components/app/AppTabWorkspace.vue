@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import RequestBar from "../requests/RequestBar.vue";
 import { useI18n } from "../../i18n";
 import { useResizablePanels } from "../../composables/app/useResizablePanels";
@@ -7,16 +7,18 @@ import type { useAppState } from "../../composables/app/useAppState";
 import type { useAppTheme } from "../../composables/app/useAppTheme";
 import type { useDocumentationExamples } from "../../composables/documentation/useDocumentationExamples";
 import type { useGitWorkspaceIntegration } from "../../composables/git/useGitWorkspaceIntegration";
-import type { Flow } from "../../types/flows/flow";
 import type { Environment } from "../../types/environments/environment";
-import type { SavedRequest, Workspace } from "../../types/workspaces/workspace";
+import type { Workspace } from "../../types/workspaces/workspace";
 import type { Tab } from "../../types/app/tab";
 import type { ThemeMode } from "../../utils/settings/themes";
+import type { ResponseExecution } from "../../types/requests/execution";
+import type { OpenApiOperationContract } from "../../types/workspaces/openapi";
+import { updateOpenApiOperationDocumentation } from "../../utils/openapi/openapi";
+import { showAppAlert } from "../../composables/app/useAppAlerts";
 import {
   DocumentationView,
   EnvironmentVariablesTab,
   EventStreamPanel,
-  ExportSidebar,
   FlowsPanel,
   GitDiffTab,
   GitFileEditorTab,
@@ -34,11 +36,6 @@ import {
 
 type AppState = ReturnType<typeof useAppState>;
 type GitIntegration = ReturnType<typeof useGitWorkspaceIntegration>;
-type FlowView = {
-  flow: Flow;
-  requests: Array<SavedRequest & { flowStepNumber: number }>;
-  missingRequestIds: string[];
-};
 
 const props = defineProps<{
   tab: Tab;
@@ -47,8 +44,6 @@ const props = defineProps<{
   globalEnvironments: Environment[];
   workspaces: Workspace[];
   activeWorkspaceId: string;
-  activeFlowCode: FlowView | null;
-  isSidebarOpen: boolean;
   gitHistoryRefreshKey: number;
   setTheme: ReturnType<typeof useAppTheme>["setTheme"];
   openDocumentationFileCopy: ReturnType<
@@ -60,15 +55,24 @@ const props = defineProps<{
   handleSend: AppState["handleSend"];
   handleCancel: AppState["handleCancel"];
   runPostRequestScript: AppState["runPostRequestScript"];
+  executions: ResponseExecution[];
 }>();
 
 const emit = defineEmits<{
-  (event: "close-sidebar"): void;
   (event: "cookie-manager"): void;
   (event: "compact-viewport"): void;
 }>();
 
 const { t } = useI18n();
+const currentWorkspace = computed(
+  () =>
+    props.workspaces.find(
+      (workspace) => workspace.id === props.tab.workspaceId,
+    ) ??
+    props.workspaces.find(
+      (workspace) => workspace.id === props.activeWorkspaceId,
+    ),
+);
 const isPanelsHorizontal = ref(false);
 const isCompactViewport = ref(
   typeof window !== "undefined" && window.innerWidth <= 640,
@@ -91,6 +95,28 @@ function handleViewportResize() {
     emit("compact-viewport");
   }
   isCompactViewport.value = isCompact;
+}
+
+function updateOpenApiOperation(operation: OpenApiOperationContract) {
+  const workspace = currentWorkspace.value;
+  const previous = props.tab.openApiOperation;
+  if (!workspace?.openApi || !previous) return;
+
+  try {
+    updateOpenApiOperationDocumentation(workspace, operation);
+    props.tab.openApiOperation = operation;
+    const savedRequest = workspace.requests.find(
+      (request) => request.id === props.tab.savedRequestId,
+    );
+    if (savedRequest) savedRequest.openApiOperation = operation;
+  } catch (error) {
+    console.error("Unable to update OpenAPI documentation.", error);
+    showAppAlert(
+      t("openapi.editError", {
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
+  }
 }
 
 onMounted(() => window.addEventListener("resize", handleViewportResize));
@@ -221,7 +247,10 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
           <RequestPanel
             :key="tab.id"
             v-model:body="tab.reqBody"
+            v-model:bodyType="tab.bodyType"
+            v-model:bodyDrafts="tab.bodyDrafts"
             v-model:queryParams="tab.queryParams"
+            v-model:pathParams="tab.pathParams"
             v-model:headerParams="tab.headerParams"
             v-model:auth="tab.auth"
             v-model:preRequestScript="tab.preRequestScript"
@@ -232,18 +261,23 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
             :response="tab.response"
             :loading="tab.loading"
             :env-variables="activeEnvVariables"
+            :open-api-operation="tab.openApiOperation"
+            :open-api-components="
+              currentWorkspace?.openApi?.document.components
+            "
+            :open-api-version="currentWorkspace?.openApi?.openApiVersion"
             :test-result="tab.testResult"
             :horizontal-layout="isPanelsHorizontal"
             :show-layout-toggle="!isCompactViewport"
             @cookie-manager="emit('cookie-manager')"
+            @update:open-api-operation="updateOpenApiOperation"
             @run-post-request-script="runPostRequestScript(tab)"
-            @toggle-panel-layout="
-              isPanelsHorizontal = !isPanelsHorizontal
-            "
+            @toggle-panel-layout="isPanelsHorizontal = !isPanelsHorizontal"
           />
           <div
             v-if="!isCompactViewport"
             class="panels-resize-handle"
+            :id="`request-panels-resize-handle-${tab.id}`"
             :class="[
               isPanelsHorizontal
                 ? 'panels-resize-handle--vertical'
@@ -268,25 +302,17 @@ onUnmounted(() => window.removeEventListener("resize", handleViewportResize));
             @dblclick="resetPanelsSplit"
           ></div>
           <ResponsePanel
+            :loading="tab.loading"
             class="flex-response-panel"
             :response="tab.response"
             :error="tab.errorMsg"
             :test-result="tab.testResult"
             :post-request-result="tab.postRequestResult"
+            :executions="executions"
+            :execution-id="tab.execution?.id"
           />
         </div>
       </template>
     </main>
-
-    <ExportSidebar
-      v-if="!tab.environmentId && !tab.isSettings && !tab.documentation"
-      :tab="tab"
-      :flow="activeFlowCode?.flow"
-      :flow-requests="activeFlowCode?.requests"
-      :missing-flow-request-ids="activeFlowCode?.missingRequestIds"
-      :is-open="isSidebarOpen"
-      :env-variables="activeEnvVariables"
-      @close="emit('close-sidebar')"
-    />
   </div>
 </template>

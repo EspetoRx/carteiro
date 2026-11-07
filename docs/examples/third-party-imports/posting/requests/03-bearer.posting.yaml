@@ -1,0 +1,7 @@
+name: Ler perfil
+method: GET
+url: https://api.example.test/me
+auth:
+  type: bearer_token
+  bearer_token:
+    token: sample-token

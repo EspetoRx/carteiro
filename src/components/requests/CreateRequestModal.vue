@@ -128,7 +128,7 @@ function handleClose() {
           v-model="name"
           :placeholder="t('modal.requestNamePlaceholder')"
           class="name-input modal-input"
-          @keyup.enter="handleConfirm"
+          @keydown.enter.prevent="handleConfirm"
           @keyup.esc="handleClose"
         />
       </div>

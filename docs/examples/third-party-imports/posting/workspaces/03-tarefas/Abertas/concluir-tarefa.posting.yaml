@@ -1,0 +1,8 @@
+name: Concluir tarefa
+method: PATCH
+url: $baseUrl/tasks/7
+body:
+  content: '{"done":true}'
+headers:
+  - name: Content-Type
+    value: application/json

@@ -15,7 +15,7 @@ export const documentationPageTranslations: Record<
       title: "Themes and appearance",
       category: "Start here",
       summary:
-        "The 13 Carteiro palettes, the Automatic mode, and what changes across the app when you switch themes — with prints for each theme family.",
+        "The 23 Carteiro palettes, including themes inspired by Windows and macOS eras, Automatic mode, and what changes across the app when you switch themes.",
       keywords: [
         "theme",
         "appearance",
@@ -23,6 +23,8 @@ export const documentationPageTranslations: Record<
         "dark",
         "catppuccin",
         "nord",
+        "macos",
+        "windows",
         "view",
         "automatic",
         "system",
@@ -53,14 +55,14 @@ export const documentationPageTranslations: Record<
               src: "/docs/appearance-menu.svg",
               alt: "View menu with the Appearance submenu expanded",
               caption:
-                "View → Appearance: Light and Dark groups with the 13 palettes plus the Automatic option.",
+                "View → Appearance: Light and Dark groups with the 23 palettes plus the Automatic option.",
             },
           ],
         },
         {
           title: "Light themes",
           paragraphs: [
-            "The five light themes swap background, surfaces, text, and accent while keeping panel and response contrast readable.",
+            "The eleven light themes swap background, surfaces, text, and accent while keeping panel and response contrast readable.",
           ],
           bullets: [
             "Light Mode default: light blue-gray with a blue accent.",
@@ -68,6 +70,12 @@ export const documentationPageTranslations: Record<
             "Light Pastel: soft pink tones with a lilac accent.",
             "Catppuccin Latte: blue-gray with a purple accent.",
             "VS Code Light: the VS Code light look with a blue accent.",
+            "Windows 95/98: a teal desktop, gray surfaces, and a navy accent.",
+            "Windows XP: blue tones inspired by the Luna theme.",
+            "Windows 10: light surfaces with a blue accent.",
+            "Windows 11: light tones and a soft blue inspired by Fluent Design.",
+            "Mac OS X Aqua: blue-tinted surfaces with an Aqua-inspired blue accent.",
+            "macOS Big Sur: soft light surfaces inspired by the system's refreshed look.",
           ],
           images: [
             {
@@ -90,7 +98,7 @@ export const documentationPageTranslations: Record<
         {
           title: "Dark themes",
           paragraphs: [
-            "The eight dark themes suit long sessions; the response panel success color also follows the palette.",
+            "The twelve dark themes suit long sessions; the response panel success color also follows the palette.",
           ],
           bullets: [
             "Dark Mode default: the original Carteiro look with a blue accent.",
@@ -99,6 +107,10 @@ export const documentationPageTranslations: Record<
             "Catppuccin Frappe, Macchiato, and Mocha: the Catppuccin family in progressively darker shades.",
             "Nord: ice blue with a cyan accent.",
             "VS Code Dark: the VS Code dark look with a blue accent.",
+            "Windows Vista: deep blue tones with an Aero-inspired accent.",
+            "Windows 7: dark blue surfaces with a sky-blue accent.",
+            "macOS Mojave: deep grays with a warm accent inspired by Dark Mode.",
+            "macOS Sonoma: blue graphite with a soft blue accent.",
           ],
           images: [
             {

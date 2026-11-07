@@ -1,0 +1,26 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [
+    {
+      "_id": "req_0085",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_0084",
+      "name": "Ler perfil",
+      "method": "GET",
+      "url": "https://api.example.test/me",
+      "parameters": [],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "sample-token"
+      },
+      "sortOrder": 0
+    }
+  ],
+  "environments": [],
+  "plugins": []
+}

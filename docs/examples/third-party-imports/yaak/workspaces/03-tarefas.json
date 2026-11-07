@@ -1,0 +1,173 @@
+{
+  "yaakVersion": "2025.1.2",
+  "yaakSchema": 4,
+  "timestamp": "2025-01-01T00:00:00",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_0055",
+        "name": "Tarefas",
+        "description": ""
+      }
+    ],
+    "environments": [
+      {
+        "model": "environment",
+        "id": "ev_005c",
+        "workspaceId": "wk_0055",
+        "name": "Global Variables",
+        "public": true,
+        "parentModel": "workspace",
+        "parentId": null,
+        "variables": [
+          {
+            "enabled": true,
+            "name": "appName",
+            "value": "carteiro-sample"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_005d",
+        "workspaceId": "wk_0055",
+        "name": "QA",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_005c",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test/qa"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "qa-token"
+          },
+          {
+            "enabled": true,
+            "name": "user",
+            "value": "qa"
+          },
+          {
+            "enabled": true,
+            "name": "password",
+            "value": "qa-pass"
+          }
+        ]
+      }
+    ],
+    "folders": [
+      {
+        "model": "folder",
+        "id": "fl_0056",
+        "workspaceId": "wk_0055",
+        "folderId": null,
+        "name": "Abertas",
+        "sortPriority": 1000
+      },
+      {
+        "model": "folder",
+        "id": "fl_0057",
+        "workspaceId": "wk_0055",
+        "folderId": "fl_0056",
+        "name": "Concluídas",
+        "sortPriority": 2000
+      }
+    ],
+    "httpRequests": [
+      {
+        "model": "http_request",
+        "id": "rq_0058",
+        "workspaceId": "wk_0055",
+        "folderId": "fl_0057",
+        "name": "Listar concluídas",
+        "method": "GET",
+        "url": "${[ baseUrl ]}/tasks",
+        "urlParameters": [
+          {
+            "enabled": true,
+            "name": "status",
+            "value": "done"
+          }
+        ],
+        "headers": [],
+        "body": {},
+        "bodyType": null,
+        "authentication": {
+          "username": "${[ user ]}",
+          "password": "${[ password ]}"
+        },
+        "authenticationType": "basic",
+        "sortPriority": 3000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_0059",
+        "workspaceId": "wk_0055",
+        "folderId": "fl_0056",
+        "name": "Listar tarefas abertas",
+        "method": "GET",
+        "url": "${[ baseUrl ]}/tasks",
+        "urlParameters": [
+          {
+            "enabled": true,
+            "name": "status",
+            "value": "open"
+          }
+        ],
+        "headers": [],
+        "body": {},
+        "bodyType": null,
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 4000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_005a",
+        "workspaceId": "wk_0055",
+        "folderId": "fl_0056",
+        "name": "Concluir tarefa",
+        "method": "PATCH",
+        "url": "${[ baseUrl ]}/tasks/7",
+        "urlParameters": [],
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "text": "{\"done\":true}"
+        },
+        "bodyType": "application/json",
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 5000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_005b",
+        "workspaceId": "wk_0055",
+        "folderId": null,
+        "name": "Saúde",
+        "method": "GET",
+        "url": "${[ baseUrl ]}/health",
+        "urlParameters": [],
+        "headers": [],
+        "body": {},
+        "bodyType": null,
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 6000
+      }
+    ],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}

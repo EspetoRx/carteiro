@@ -1,0 +1,86 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [
+    {
+      "_id": "req_008d",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008c",
+      "name": "Entrar",
+      "method": "POST",
+      "url": "{{baseUrl}}/auth/login",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"username\":\"{{username}}\",\"password\":\"secret\"}"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 0
+    },
+    {
+      "_id": "req_008e",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008c",
+      "name": "Perfil",
+      "method": "GET",
+      "url": "{{baseUrl}}/me",
+      "parameters": [],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{token}}"
+      },
+      "sortOrder": 1
+    },
+    {
+      "_id": "req_008f",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008c",
+      "name": "Sair",
+      "method": "POST",
+      "url": "{{baseUrl}}/auth/logout",
+      "parameters": [],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{token}}"
+      },
+      "sortOrder": 2
+    }
+  ],
+  "environments": [
+    {
+      "name": "Local",
+      "environment": {
+        "baseUrl": "https://api.example.test/local",
+        "token": "local-token",
+        "username": "ana"
+      }
+    },
+    {
+      "name": "Staging",
+      "environment": {
+        "baseUrl": "https://api.example.test/staging",
+        "token": "staging-token",
+        "username": "bia"
+      }
+    }
+  ],
+  "plugins": []
+}

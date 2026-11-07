@@ -1,4 +1,5 @@
 import { ref, onMounted, onUnmounted } from "vue";
+import { resizeKeyboardValue } from "../../../utils/app/resizeKeyboard";
 import {
   DEFAULT_TERMINAL_HEIGHT,
   MIN_TERMINAL_HEIGHT,
@@ -80,12 +81,10 @@ export function useTerminalResize() {
   }
 
   function handleResizeKeydown(event: KeyboardEvent) {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    const delta = event.key === "ArrowUp"
-      ? TERMINAL_RESIZE_STEP
-      : -TERMINAL_RESIZE_STEP;
-    terminalHeight.value = clampTerminalHeight(terminalHeight.value + delta);
+    const value = resizeKeyboardValue(event, terminalHeight.value, MIN_TERMINAL_HEIGHT,
+      getMaxTerminalHeight(), DEFAULT_TERMINAL_HEIGHT, "ArrowUp", "ArrowDown", TERMINAL_RESIZE_STEP);
+    if (value === undefined) return;
+    terminalHeight.value = value;
     persistHeight();
   }
 

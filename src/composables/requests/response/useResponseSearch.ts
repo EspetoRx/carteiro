@@ -3,6 +3,8 @@ import type { ResponsePanelProps, ResponseTab } from "../../../types/requests/re
 import { responseBytes } from "../../../utils/requests/responseFiles";
 import responsePreviewTextCss from "../../../styles/requests/response-preview-text.css?raw";
 import responsePreviewHighlightCss from "../../../styles/requests/response-preview-highlight.css?raw";
+import { formatResponseBody } from "../../../utils/requests/responseFormatting";
+import { responseHeader } from "../../../utils/requests/responseFiles";
 
 export function useResponseSearch(
   props: ResponsePanelProps,
@@ -34,12 +36,10 @@ export function useResponseSearch(
 
   const formattedBody = computed(() => {
     if (!props.response?.body) return "";
-    try {
-      const parsed = JSON.parse(props.response.body);
-      return JSON.stringify(parsed, null, 2);
-    } catch {
-      return props.response.body;
-    }
+    return formatResponseBody(
+      props.response.body,
+      responseHeader(props.response, "content-type"),
+    );
   });
 
   const formattedBodyLines = computed(() => {

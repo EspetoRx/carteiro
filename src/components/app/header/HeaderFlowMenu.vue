@@ -66,6 +66,18 @@ const {
         <span>{{ t("flow.import") }}</span>
         <span class="menu-shortcut">{{ shortcut("import-flow") }}</span>
       </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        data-flow-action="import-external-flow"
+        id="flow-action-import-external-flow"
+        @click="run(() => emit('import-external-flow'))"
+      >
+        <span class="menu-icon"
+          ><PhDownloadSimple :size="18"></PhDownloadSimple
+        ></span>
+        <span>{{ t("flow.importExternal") }}</span>
+      </button>
       <div class="dropdown-divider"></div>
       <div class="dropdown-submenu">
         <button
@@ -96,6 +108,42 @@ const {
             :data-flow-export="flow.id"
             :id="`flow-export-${flow.id}`"
             @click="run(() => emit('export-flow', flow.id))"
+          >
+            <span class="linha-alinhada"
+              ><PhPlay :size="18"></PhPlay>{{ flow.name }}</span
+            >
+          </button>
+        </div>
+      </div>
+      <div class="dropdown-submenu">
+        <button
+          class="dropdown-submenu-toggle"
+          type="button"
+          data-flow-action="export-flow-external"
+          id="flow-action-export-flow-external"
+          :disabled="flows.length === 0"
+          :aria-expanded="openEnvSubmenu === 'flow-export-external'"
+          @click.stop="toggleEnvSubmenu('flow-export-external')"
+        >
+          <span class="menu-icon"><PhExport :size="18"></PhExport></span>
+          <span>{{ t("flow.exportExternal") }}</span>
+          <span class="submenu-chevron">
+            <PhCaretDown v-if="openEnvSubmenu === 'flow-export-external'" :size="14" aria-hidden="true" />
+            <PhCaretRight v-else :size="14" aria-hidden="true" />
+          </span>
+        </button>
+        <div
+          v-if="openEnvSubmenu === 'flow-export-external'"
+          class="dropdown-submenu-options"
+        >
+          <button
+            v-for="flow in flows"
+            :key="flow.id"
+            class="dropdown-item"
+            type="button"
+            :data-flow-export-external="flow.id"
+            :id="`flow-export-external-${flow.id}`"
+            @click="run(() => emit('export-external-flow', flow.id))"
           >
             <span class="linha-alinhada"
               ><PhPlay :size="18"></PhPlay>{{ flow.name }}</span

@@ -1,0 +1,123 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [
+    {
+      "_id": "grp_008h",
+      "_type": "request_group",
+      "parentId": null,
+      "workspaceId": "ws_008g",
+      "name": "Abertas",
+      "sortOrder": 0
+    },
+    {
+      "_id": "grp_008i",
+      "_type": "request_group",
+      "parentId": "grp_008h",
+      "workspaceId": "ws_008g",
+      "name": "Concluídas",
+      "sortOrder": 1
+    },
+    {
+      "_id": "req_008j",
+      "_type": "request",
+      "parentId": "grp_008i",
+      "workspaceId": "ws_008g",
+      "name": "Listar concluídas",
+      "method": "GET",
+      "url": "{{baseUrl}}/tasks",
+      "parameters": [
+        {
+          "name": "status",
+          "value": "done"
+        }
+      ],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "basic",
+        "username": "{{user}}",
+        "password": "{{password}}"
+      },
+      "sortOrder": 2
+    },
+    {
+      "_id": "req_008k",
+      "_type": "request",
+      "parentId": "grp_008h",
+      "workspaceId": "ws_008g",
+      "name": "Listar tarefas abertas",
+      "method": "GET",
+      "url": "{{baseUrl}}/tasks",
+      "parameters": [
+        {
+          "name": "status",
+          "value": "open"
+        }
+      ],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 3
+    },
+    {
+      "_id": "req_008l",
+      "_type": "request",
+      "parentId": "grp_008h",
+      "workspaceId": "ws_008g",
+      "name": "Concluir tarefa",
+      "method": "PATCH",
+      "url": "{{baseUrl}}/tasks/7",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"done\":true}"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 4
+    },
+    {
+      "_id": "req_008m",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008g",
+      "name": "Saúde",
+      "method": "GET",
+      "url": "{{baseUrl}}/health",
+      "parameters": [],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 5
+    }
+  ],
+  "environments": [
+    {
+      "name": "QA",
+      "environment": {
+        "baseUrl": "https://api.example.test/qa",
+        "token": "qa-token",
+        "user": "qa",
+        "password": "qa-pass"
+      }
+    }
+  ],
+  "plugins": []
+}

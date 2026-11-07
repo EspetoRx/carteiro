@@ -15,7 +15,6 @@ import {
   PhFolderOpen,
   PhLightning,
   PhTrash,
-  PhX,
   PhPlus,
 } from "@phosphor-icons/vue";
 import { useI18n } from "../../i18n";
@@ -136,6 +135,10 @@ useContextMenuDismissal({
   <div class="folder-container">
     <div
       class="folder-header"
+      :id="`collection-folder-${folder.id}`"
+      role="treeitem" tabindex="-1" :aria-label="folder.name" :aria-expanded="isExpanded"
+      :aria-owns="isExpanded ? `collection-children-${folder.id}` : undefined"
+      :data-tree-id="folder.id" :data-tree-parent="parentId ?? ''"
       @click="toggle"
       @contextmenu.prevent="openContextMenu($event)"
     >
@@ -180,12 +183,12 @@ useContextMenuDismissal({
             emit('delete-folder', { folderId: folder.id, name: folder.name })
           "
         >
-          <PhX :size="12" weight="bold" aria-hidden="true" />
+          <PhTrash :size="14" aria-hidden="true" />
         </button>
       </div>
     </div>
 
-    <div v-if="isExpanded" class="folder-content">
+    <div v-if="isExpanded" class="folder-content" role="group" :id="`collection-children-${folder.id}`">
       <Draggable
         class="folder-draggable-list"
         :data-parent-id="folder.id"

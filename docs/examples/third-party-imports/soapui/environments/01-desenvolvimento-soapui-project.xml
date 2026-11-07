@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_00al" activeEnvironment="Default" name="Desenvolvimento" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:RestService" id="svc_00am" wadlVersion="http://wadl.dev.java.net/2009/02" name="Desenvolvimento API" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:definitionCache/>
+    <con:endpoints><con:endpoint>${#Project#baseUrl}</con:endpoint></con:endpoints>
+  </con:interface>
+  <con:properties><con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/dev</con:value></con:property><con:property><con:name>token</con:name><con:value>dev-token</con:value></con:property><con:property><con:name>timeout</con:name><con:value>5000</con:value></con:property></con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

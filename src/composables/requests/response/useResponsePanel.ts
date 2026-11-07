@@ -10,8 +10,11 @@ import {
   responseMimeType,
 } from "../../../utils/requests/responseFiles";
 import { useResponseSearch } from "./useResponseSearch";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
 
 export function useResponsePanel(props: ResponsePanelProps) {
+  const { t } = useI18n();
   const activeTab = ref<ResponseTab>("body");
 
   const isCopied = ref(false);
@@ -54,7 +57,7 @@ export function useResponsePanel(props: ResponsePanelProps) {
       await downloadResponseFile(props.response, "response");
     } catch (error) {
       console.error("Unable to download response:", error);
-      alert("Não foi possível baixar o arquivo da resposta.");
+      showAppAlert(t("response.alert.download"));
     }
   }
 

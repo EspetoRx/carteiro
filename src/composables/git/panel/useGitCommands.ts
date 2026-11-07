@@ -1,5 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
 import { useI18n } from "../../../i18n";
 import type { GitFileDiff, GitLogLevel, GitPanelEmit, GitPanelProps } from "../../../types/git/panel";
 import { loadWorkspaceProject, syncWorkspaceProject } from "../../../utils/workspaces/workspaceProject";
@@ -42,6 +41,7 @@ export function useGitCommands(
   async function chooseWorkspaceFolder() {
     const workspaceId = props.workspace?.id;
     if (!workspaceId) return;
+    const { open } = await import("@tauri-apps/plugin-dialog");
     const selected = await open({ directory: true, multiple: false });
     if (typeof selected !== "string") return;
     emit("update-project-path", {

@@ -1,0 +1,15 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [],
+  "environments": [
+    {
+      "name": "Produção",
+      "environment": {
+        "baseUrl": "https://api.example.test",
+        "token": "prod-token",
+        "region": "sa-east-1"
+      }
+    }
+  ],
+  "plugins": []
+}

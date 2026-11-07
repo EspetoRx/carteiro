@@ -1,0 +1,52 @@
+[
+  {
+    "v": 2,
+    "id": "env-Local",
+    "name": "Local",
+    "variables": [
+      {
+        "key": "baseUrl",
+        "initialValue": "https://api.example.test/local",
+        "currentValue": "https://api.example.test/local",
+        "secret": false
+      },
+      {
+        "key": "token",
+        "initialValue": "local-token",
+        "currentValue": "local-token",
+        "secret": false
+      },
+      {
+        "key": "username",
+        "initialValue": "ana",
+        "currentValue": "ana",
+        "secret": false
+      }
+    ]
+  },
+  {
+    "v": 2,
+    "id": "env-Staging",
+    "name": "Staging",
+    "variables": [
+      {
+        "key": "baseUrl",
+        "initialValue": "https://api.example.test/staging",
+        "currentValue": "https://api.example.test/staging",
+        "secret": false
+      },
+      {
+        "key": "token",
+        "initialValue": "staging-token",
+        "currentValue": "staging-token",
+        "secret": false
+      },
+      {
+        "key": "username",
+        "initialValue": "bia",
+        "currentValue": "bia",
+        "secret": false
+      }
+    ]
+  }
+]

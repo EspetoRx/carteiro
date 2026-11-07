@@ -1,0 +1,125 @@
+{
+  "yaakVersion": "2025.1.2",
+  "yaakSchema": 4,
+  "timestamp": "2025-01-01T00:00:00",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_005u",
+        "name": "Cadastro de usuário",
+        "description": ""
+      }
+    ],
+    "environments": [
+      {
+        "model": "environment",
+        "id": "ev_005y",
+        "workspaceId": "wk_005u",
+        "name": "Global Variables",
+        "public": true,
+        "parentModel": "workspace",
+        "parentId": null,
+        "variables": [
+          {
+            "enabled": true,
+            "name": "appName",
+            "value": "carteiro-sample"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_005z",
+        "workspaceId": "wk_005u",
+        "name": "Cadastro",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_005y",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test/accounts"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "signup-token"
+          }
+        ]
+      }
+    ],
+    "folders": [],
+    "httpRequests": [
+      {
+        "model": "http_request",
+        "id": "rq_005v",
+        "workspaceId": "wk_005u",
+        "folderId": null,
+        "name": "Criar conta",
+        "method": "POST",
+        "url": "${[ baseUrl ]}/users",
+        "urlParameters": [],
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "text": "{\"email\":\"ana@example.test\"}"
+        },
+        "bodyType": "application/json",
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 1000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_005w",
+        "workspaceId": "wk_005u",
+        "folderId": null,
+        "name": "Confirmar e-mail",
+        "method": "POST",
+        "url": "${[ baseUrl ]}/users/confirm",
+        "urlParameters": [],
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "text": "{\"code\":\"123456\"}"
+        },
+        "bodyType": "application/json",
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 2000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_005x",
+        "workspaceId": "wk_005u",
+        "folderId": null,
+        "name": "Ler conta",
+        "method": "GET",
+        "url": "${[ baseUrl ]}/users/me",
+        "urlParameters": [],
+        "headers": [],
+        "body": {},
+        "bodyType": null,
+        "authentication": {
+          "token": "${[ token ]}"
+        },
+        "authenticationType": "bearer",
+        "sortPriority": 3000
+      }
+    ],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}

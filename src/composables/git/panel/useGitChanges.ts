@@ -1,6 +1,8 @@
 import { computed, onUnmounted, reactive, ref, toRefs } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
+import { confirmAppAction } from "../../app/useAppConfirmations";
 import { loadWorkspaceProject } from "../../../utils/workspaces/workspaceProject";
 import type { GitPanelProps, GitPanelEmit, CommitAction, ChangedFile } from "../../../types/git/panel";
 import type { GitRepository } from "./useGitRepository";
@@ -70,7 +72,7 @@ export function useGitChanges(props: GitPanelProps, emit: GitPanelEmit, reposito
     }
     const message = commitMessage.value.trim();
     if (!message) {
-      alert(t("git.menu.commitMessageRequired"));
+      showAppAlert(t("git.alert.commitMessageRequired"));
       focusCommitMessage(true);
       return;
     }
@@ -161,7 +163,7 @@ export function useGitChanges(props: GitPanelProps, emit: GitPanelEmit, reposito
   async function undoLastCommit() {
     if (
       commits.value.length &&
-      window.confirm(t("git.menu.undoLastCommitConfirm"))
+      await confirmAppAction(t("git.menu.undoLastCommitConfirm"))
     ) {
       await runGit(["reset", "--soft", "HEAD~1"]);
     }
@@ -241,8 +243,9 @@ export function useGitChanges(props: GitPanelProps, emit: GitPanelEmit, reposito
   }
 
   async function discardChange(file: ChangedFile) {
-    const confirmed = window.confirm(
+    const confirmed = await confirmAppAction(
       t("git.confirmDiscardFile", { path: file.path }),
+      { danger: true },
     );
     if (!confirmed || !currentRoot.value || isRunningCommand.value) return;
 
@@ -253,7 +256,7 @@ export function useGitChanges(props: GitPanelProps, emit: GitPanelEmit, reposito
     if (
       !changedFiles.value.length ||
       isRunningCommand.value ||
-      !window.confirm(t("git.confirmDiscardAll"))
+      !(await confirmAppAction(t("git.confirmDiscardAll"), { danger: true }))
     ) {
       return;
     }

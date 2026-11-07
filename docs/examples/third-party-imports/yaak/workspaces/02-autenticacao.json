@@ -1,0 +1,150 @@
+{
+  "yaakVersion": "2025.1.2",
+  "yaakSchema": 4,
+  "timestamp": "2025-01-01T00:00:00",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_004y",
+        "name": "Autenticação",
+        "description": ""
+      }
+    ],
+    "environments": [
+      {
+        "model": "environment",
+        "id": "ev_0052",
+        "workspaceId": "wk_004y",
+        "name": "Global Variables",
+        "public": true,
+        "parentModel": "workspace",
+        "parentId": null,
+        "variables": [
+          {
+            "enabled": true,
+            "name": "appName",
+            "value": "carteiro-sample"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_0053",
+        "workspaceId": "wk_004y",
+        "name": "Local",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_0052",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test/local"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "local-token"
+          },
+          {
+            "enabled": true,
+            "name": "username",
+            "value": "ana"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_0054",
+        "workspaceId": "wk_004y",
+        "name": "Staging",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_0052",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test/staging"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "staging-token"
+          },
+          {
+            "enabled": true,
+            "name": "username",
+            "value": "bia"
+          }
+        ]
+      }
+    ],
+    "folders": [],
+    "httpRequests": [
+      {
+        "model": "http_request",
+        "id": "rq_004z",
+        "workspaceId": "wk_004y",
+        "folderId": null,
+        "name": "Entrar",
+        "method": "POST",
+        "url": "${[ baseUrl ]}/auth/login",
+        "urlParameters": [],
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "text": "{\"username\":\"${[ username ]}\",\"password\":\"secret\"}"
+        },
+        "bodyType": "application/json",
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 1000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_0050",
+        "workspaceId": "wk_004y",
+        "folderId": null,
+        "name": "Perfil",
+        "method": "GET",
+        "url": "${[ baseUrl ]}/me",
+        "urlParameters": [],
+        "headers": [],
+        "body": {},
+        "bodyType": null,
+        "authentication": {
+          "token": "${[ token ]}"
+        },
+        "authenticationType": "bearer",
+        "sortPriority": 2000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_0051",
+        "workspaceId": "wk_004y",
+        "folderId": null,
+        "name": "Sair",
+        "method": "POST",
+        "url": "${[ baseUrl ]}/auth/logout",
+        "urlParameters": [],
+        "headers": [],
+        "body": {},
+        "bodyType": null,
+        "authentication": {
+          "token": "${[ token ]}"
+        },
+        "authenticationType": "bearer",
+        "sortPriority": 3000
+      }
+    ],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}

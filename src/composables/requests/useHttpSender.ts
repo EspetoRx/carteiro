@@ -8,7 +8,10 @@ import {
   runTests,
 } from "./useTestRunner";
 import { useCookieJar } from "./useCookieJar";
-import { supportsRequestBody } from "../../types/requests/http";
+import {
+  supportsRequestBody,
+  type AuthConfig,
+} from "../../types/requests/http";
 import { useRequestSettings } from "../../utils/requests/requestSettings";
 import {
   isBrowserManagedHeader,
@@ -16,6 +19,41 @@ import {
   cancelHttpRequest,
   sendHttpRequest,
 } from "../../utils/requests/httpTransport";
+import { applyAuth } from "../../utils/requests/requestAuth";
+import {
+  encodeRequestBody,
+  inferBodyType,
+  requestBodyBytes,
+} from "../../utils/requests/requestBody";
+import { resolveOpenApiPathParameters } from "../../utils/openapi/openapi";
+
+function getLegacyAuthString(
+  auth: AuthConfig,
+  key: "username" | "password" | "key" | "value" | "addTo",
+) {
+  switch (key) {
+    case "username":
+      return "username" in auth && typeof auth.username === "string"
+        ? auth.username
+        : undefined;
+    case "password":
+      return "password" in auth && typeof auth.password === "string"
+        ? auth.password
+        : undefined;
+    case "key":
+      return "key" in auth && typeof auth.key === "string"
+        ? auth.key
+        : undefined;
+    case "value":
+      return "value" in auth && typeof auth.value === "string"
+        ? auth.value
+        : undefined;
+    case "addTo":
+      return "addTo" in auth && typeof auth.addTo === "string"
+        ? auth.addTo
+        : undefined;
+  }
+}
 
 export function useHttpSender() {
   const { history, addHistoryItem } = useHistory();
@@ -61,8 +99,7 @@ export function useHttpSender() {
     activeTab.progress = 0;
     activeTab.progressState = "loading";
 
-    let progressTimer: number | undefined;
-    progressTimer = window.setInterval(() => {
+    const progressTimer = window.setInterval(() => {
       activeTab.progress = Math.min(activeTab.progress + 12, 90);
     }, 140);
 
@@ -88,10 +125,25 @@ export function useHttpSender() {
     }
 
     // 1. Resolução das Variáveis de Ambiente na URL
-    let resolvedUrl = resolveVariables(activeTab.url || "").trim();
+    let resolvedPath: string;
+    try {
+      resolvedPath = resolveOpenApiPathParameters(
+        activeTab.url || "",
+        activeTab.pathParams,
+        resolveVariables,
+      );
+    } catch (error) {
+      activeTab.errorMsg = error instanceof Error ? error.message : String(error);
+      activeTab.progress = 100;
+      activeTab.progressState = "error";
+      activeTab.loading = false;
+      window.clearInterval(progressTimer);
+      return;
+    }
+    let resolvedUrl = resolveVariables(resolvedPath).trim();
 
     // 2. Resolução das Variáveis no Body (Suporta String, Objeto ou Array)
-    let resolvedBody: any = null;
+    let resolvedBody: string | null = null;
     if (activeTab.reqBody !== null && activeTab.reqBody !== undefined) {
       resolvedBody = resolveVariables(activeTab.reqBody);
     }
@@ -118,7 +170,7 @@ export function useHttpSender() {
 
     // 4. Resolução das Variáveis nas Configurações de Autenticação (Auth)
     if (activeTab.auth) {
-      const auth = activeTab.auth as any;
+      const auth = activeTab.auth;
 
       if (auth.type === "bearer" && auth.bearerToken) {
         const token = resolveVariables(auth.bearerToken);
@@ -127,8 +179,10 @@ export function useHttpSender() {
         const token = resolveVariables(auth.jwtToken);
         activeHeaders["Authorization"] = `Bearer ${token}`;
       } else if (auth.type === "basic") {
-        const rawUser = auth.basicUsername ?? auth.username ?? "";
-        const rawPass = auth.basicPassword ?? auth.password ?? "";
+        const rawUser =
+          auth.basicUsername ?? getLegacyAuthString(auth, "username") ?? "";
+        const rawPass =
+          auth.basicPassword ?? getLegacyAuthString(auth, "password") ?? "";
 
         if (rawUser || rawPass) {
           const user = resolveVariables(rawUser);
@@ -137,9 +191,11 @@ export function useHttpSender() {
           activeHeaders["Authorization"] = `Basic ${credentials}`;
         }
       } else if (auth.type === "apiKey") {
-        const rawKey = auth.apiKeyKey ?? auth.key ?? "";
-        const rawValue = auth.apiKeyValue ?? auth.value ?? "";
-        const addTo = auth.apiKeyAddTo ?? auth.addTo ?? "header";
+        const rawKey = auth.apiKeyKey ?? getLegacyAuthString(auth, "key") ?? "";
+        const rawValue =
+          auth.apiKeyValue ?? getLegacyAuthString(auth, "value") ?? "";
+        const addTo =
+          auth.apiKeyAddTo ?? getLegacyAuthString(auth, "addTo") ?? "header";
 
         if (rawKey && rawValue) {
           const key = resolveVariables(rawKey);
@@ -178,6 +234,9 @@ export function useHttpSender() {
 
     const requestSnapshot = {
       reqBody: activeTab.reqBody || "",
+      pathParams: activeTab.pathParams
+        ? JSON.parse(JSON.stringify(activeTab.pathParams))
+        : [],
       queryParams: activeTab.queryParams
         ? JSON.parse(JSON.stringify(activeTab.queryParams))
         : [],
@@ -193,12 +252,87 @@ export function useHttpSender() {
     const supportsBody = supportsRequestBody(methodUpper);
 
     try {
+      const bodyType =
+        activeTab.bodyType ?? inferBodyType(activeHeaders, activeTab.reqBody || "");
+      let requestBody = {
+        body: supportsBody
+          ? typeof resolvedBody === "string"
+            ? resolvedBody
+            : resolvedBody == null
+              ? null
+              : JSON.stringify(resolvedBody)
+          : null,
+        bodyBase64: null as string | null,
+      };
+      if (supportsBody && bodyType === "multipart") {
+        const multipart = await encodeRequestBody(
+          activeTab.reqBody || "",
+          "multipart",
+          resolveVariables,
+        );
+        requestBody = {
+          body: multipart.body,
+          bodyBase64: multipart.bodyBase64,
+        };
+        const contentTypeHeader = Object.keys(activeHeaders).find(
+          (name) => name.toLowerCase() === "content-type",
+        );
+        if (contentTypeHeader) delete activeHeaders[contentTypeHeader];
+        if (multipart.contentType) {
+          activeHeaders["Content-Type"] = multipart.contentType;
+        }
+      } else if (
+        supportsBody &&
+        bodyType === "json" &&
+        requestBody.body?.trim()
+      ) {
+        try {
+          JSON.parse(requestBody.body);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Invalid JSON.";
+          throw new Error(`Invalid JSON request body: ${message}`);
+        }
+      }
+
+      if (supportsBody && requestBody.body?.trim() && bodyType !== "multipart") {
+        const contentTypeHeader = Object.keys(activeHeaders).find(
+          (name) => name.toLowerCase() === "content-type",
+        );
+        if (!contentTypeHeader || !activeHeaders[contentTypeHeader].trim()) {
+          activeHeaders[contentTypeHeader ?? "Content-Type"] =
+            bodyType === "json"
+              ? "application/json"
+              : bodyType === "urlencoded"
+                ? "application/x-www-form-urlencoded"
+                : "text/plain";
+        }
+      }
+
+      if (
+        activeTab.auth &&
+        ["oauth1", "hawk", "awsSignature", "ntlm", "edgegrid"].includes(
+          activeTab.auth.type,
+        )
+      ) {
+        await applyAuth(
+          activeTab.auth,
+          resolveVariables,
+          resolvedUrl,
+          methodUpper,
+          requestBody.bodyBase64
+            ? requestBodyBytes(requestBody.bodyBase64)
+            : requestBody.body,
+          activeHeaders,
+        );
+      }
+
       const res = await sendHttpRequest({
         request: {
           url: resolvedUrl,
           method: methodUpper,
           headers: activeHeaders,
-          body: supportsBody ? resolvedBody : null,
+          body: requestBody.body,
+          bodyBase64: requestBody.bodyBase64,
           auth:
             activeTab.auth?.type === "digest"
               ? {
@@ -223,6 +357,15 @@ export function useHttpSender() {
       activeTab.testResult = activeTab.testScript.trim()
         ? runTests(activeTab.testScript, res, ct)
         : null;
+      activeTab.previousExecution = activeTab.execution;
+      activeTab.execution = {
+        id: crypto.randomUUID(),
+        label: activeTab.name || activeTab.url,
+        timestamp: Date.now(),
+        response: JSON.parse(JSON.stringify(res)),
+        testResult: activeTab.testResult ? JSON.parse(JSON.stringify(activeTab.testResult)) : null,
+        postRequestResult: activeTab.postRequestResult ? JSON.parse(JSON.stringify(activeTab.postRequestResult)) : null,
+      };
 
       addHistoryItem({
         id: `hist-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -231,10 +374,14 @@ export function useHttpSender() {
         title: activeTab.name || activeTab.url || "Untitled tab",
         timestamp: Date.now(),
         status: res.status,
-        duration: res.elapsed_ms || (res as any).duration_ms || 0,
+        duration:
+          res.elapsed_ms ||
+          ("duration_ms" in res && typeof res.duration_ms === "number"
+            ? res.duration_ms
+            : 0),
         ...requestSnapshot,
       });
-    } catch (err: any) {
+    } catch (err) {
       activeTab.errorMsg = String(err);
       activeTab.progress = 100;
       activeTab.progressState = "error";

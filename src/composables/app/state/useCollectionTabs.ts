@@ -54,12 +54,20 @@ export function useCollectionTabs(
         : undefined,
       url: tab.url,
       reqBody: tab.reqBody,
+      pathParams: JSON.parse(JSON.stringify(tab.pathParams ?? [])),
+      bodyType: tab.bodyType,
+      bodyDrafts: tab.bodyDrafts
+        ? JSON.parse(JSON.stringify(tab.bodyDrafts))
+        : undefined,
       queryParams: JSON.parse(JSON.stringify(tab.queryParams)),
       headerParams: JSON.parse(JSON.stringify(tab.headerParams)),
       auth: JSON.parse(JSON.stringify(tab.auth)),
       preRequestScript: tab.preRequestScript,
       testScript: tab.testScript,
       postRequestScript: tab.postRequestScript,
+      openApiOperation: tab.openApiOperation
+        ? JSON.parse(JSON.stringify(tab.openApiOperation))
+        : undefined,
     };
 
     workspace.requests = [...workspace.requests, newSavedRequest];
@@ -127,6 +135,11 @@ export function useCollectionTabs(
             );
           }
           savedReq.reqBody = newTab.reqBody;
+          savedReq.pathParams = JSON.parse(JSON.stringify(newTab.pathParams ?? []));
+          savedReq.bodyType = newTab.bodyType;
+          savedReq.bodyDrafts = newTab.bodyDrafts
+            ? JSON.parse(JSON.stringify(newTab.bodyDrafts))
+            : undefined;
           savedReq.queryParams = JSON.parse(JSON.stringify(newTab.queryParams));
           savedReq.headerParams = JSON.parse(
             JSON.stringify(newTab.headerParams),
@@ -135,6 +148,9 @@ export function useCollectionTabs(
           savedReq.preRequestScript = newTab.preRequestScript;
           savedReq.testScript = newTab.testScript;
           savedReq.postRequestScript = newTab.postRequestScript;
+          savedReq.openApiOperation = newTab.openApiOperation
+            ? JSON.parse(JSON.stringify(newTab.openApiOperation))
+            : undefined;
           break;
         }
       }

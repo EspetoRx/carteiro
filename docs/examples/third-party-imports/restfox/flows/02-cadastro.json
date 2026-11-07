@@ -1,0 +1,74 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [
+    {
+      "_id": "req_008w",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008v",
+      "name": "Criar conta",
+      "method": "POST",
+      "url": "{{baseUrl}}/users",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"email\":\"ana@example.test\"}"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 0
+    },
+    {
+      "_id": "req_008x",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008v",
+      "name": "Confirmar e-mail",
+      "method": "POST",
+      "url": "{{baseUrl}}/users/confirm",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"code\":\"123456\"}"
+      },
+      "authentication": {
+        "type": "No Auth"
+      },
+      "sortOrder": 1
+    },
+    {
+      "_id": "req_008y",
+      "_type": "request",
+      "parentId": null,
+      "workspaceId": "ws_008v",
+      "name": "Ler conta",
+      "method": "GET",
+      "url": "{{baseUrl}}/users/me",
+      "parameters": [],
+      "headers": [],
+      "body": {
+        "mimeType": "No Body"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{token}}"
+      },
+      "sortOrder": 2
+    }
+  ],
+  "environments": [],
+  "plugins": []
+}

@@ -1,0 +1,84 @@
+[
+  {
+    "v": 8,
+    "name": "Autenticação",
+    "folders": [],
+    "requests": [
+      {
+        "v": "11",
+        "name": "Entrar",
+        "method": "POST",
+        "endpoint": "<<baseUrl>>/auth/login",
+        "params": [],
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": "application/json",
+          "body": "{\"username\":\"<<username>>\",\"password\":\"secret\"}"
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Perfil",
+        "method": "GET",
+        "endpoint": "<<baseUrl>>/me",
+        "params": [],
+        "headers": [],
+        "auth": {
+          "authType": "bearer",
+          "authActive": true,
+          "token": "<<token>>"
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Sair",
+        "method": "POST",
+        "endpoint": "<<baseUrl>>/auth/logout",
+        "params": [],
+        "headers": [],
+        "auth": {
+          "authType": "bearer",
+          "authActive": true,
+          "token": "<<token>>"
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      }
+    ],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

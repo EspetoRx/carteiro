@@ -20,14 +20,26 @@ const actions = useGitActions(repository);
 
 <template>
 <section id="git-left-panel" class="git-panel" :aria-label="t('sidebar.git')">
-    <div v-if="!workspace" class="git-empty-state">{{ t("git.noWorkspace") }}</div>
-    <template v-else>
-      <div v-if="!workspace.projectPathSelected || !repository.currentRoot" class="git-empty-state">
-        <p>{{ t("git.folderRequired") }}</p>
-        <button class="git-primary-button" type="button" @click="repository.chooseWorkspaceFolder">
-          <PhFolderOpen :size="16" /> {{ t("git.chooseFolder") }}
-        </button>
+    <template v-if="!workspace">
+      <header class="git-section-heading git-empty-heading">
+        <h2>{{ t("sidebar.git") }}</h2>
+      </header>
+      <div class="git-empty-state git-panel-empty-state">
+        {{ t("git.noWorkspace") }}
       </div>
+    </template>
+    <template v-else>
+      <template v-if="!workspace.projectPathSelected || !repository.currentRoot">
+        <header class="git-section-heading git-empty-heading">
+          <h2>{{ t("sidebar.git") }}</h2>
+        </header>
+        <div class="git-empty-state git-panel-empty-state">
+          <p>{{ t("git.folderRequired") }}</p>
+          <button class="git-primary-button" type="button" @click="repository.chooseWorkspaceFolder">
+            <PhFolderOpen :size="16" /> {{ t("git.chooseFolder") }}
+          </button>
+        </div>
+      </template>
       <template v-else>
         <GitRepositorySection :repository="repository" :workspace="workspace" />
         <template v-if="repository.repositoryStatus?.isRepository">

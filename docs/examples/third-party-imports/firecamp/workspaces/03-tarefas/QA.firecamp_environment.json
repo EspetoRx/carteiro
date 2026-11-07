@@ -1,0 +1,33 @@
+{
+  "name": "QA",
+  "description": "",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/qa",
+      "initialValue": "https://api.example.test/qa"
+    },
+    {
+      "key": "token",
+      "value": "qa-token",
+      "initialValue": "qa-token"
+    },
+    {
+      "key": "user",
+      "value": "qa",
+      "initialValue": "qa"
+    },
+    {
+      "key": "password",
+      "value": "qa-pass",
+      "initialValue": "qa-pass"
+    }
+  ],
+  "__meta": {
+    "type": "environment",
+    "version": "2.0.0"
+  },
+  "__ref": {
+    "id": "env_0048"
+  }
+}

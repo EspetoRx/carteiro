@@ -1,0 +1,63 @@
+{
+  "yaakVersion": "2025.1.2",
+  "yaakSchema": 4,
+  "timestamp": "2025-01-01T00:00:00",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_005h",
+        "name": "Ambiente Homologação",
+        "description": ""
+      }
+    ],
+    "environments": [
+      {
+        "model": "environment",
+        "id": "ev_005i",
+        "workspaceId": "wk_005h",
+        "name": "Global Variables",
+        "public": true,
+        "parentModel": "workspace",
+        "parentId": null,
+        "variables": [
+          {
+            "enabled": true,
+            "name": "appName",
+            "value": "carteiro-sample"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_005j",
+        "workspaceId": "wk_005h",
+        "name": "Homologação",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_005i",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test/hml"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "hml-token"
+          },
+          {
+            "enabled": true,
+            "name": "tenant",
+            "value": "acme"
+          }
+        ]
+      }
+    ],
+    "folders": [],
+    "httpRequests": [],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}

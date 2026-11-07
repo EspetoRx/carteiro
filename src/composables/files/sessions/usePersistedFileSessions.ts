@@ -17,7 +17,9 @@ export function loadPersistedFileSessions(): PersistedFileSession[] {
         typeof item.id === "string" &&
         typeof item.path === "string" &&
         (isTauri() || isBrowserPath(item.path)) &&
-        ["request", "workspace", "environment", "flow"].includes(item.kind),
+        ["request", "workspace", "openapi", "environment", "flow"].includes(
+          item.kind,
+        ),
     );
   } catch (error) {
     console.error("Unable to load persisted file sessions:", error);

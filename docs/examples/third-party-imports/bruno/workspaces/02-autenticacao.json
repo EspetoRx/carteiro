@@ -1,0 +1,135 @@
+{
+  "version": "1",
+  "name": "Autenticação",
+  "items": [
+    {
+      "type": "http-request",
+      "name": "Entrar",
+      "seq": 1,
+      "request": {
+        "url": "{{baseUrl}}/auth/login",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\"username\":\"{{username}}\",\"password\":\"secret\"}"
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http-request",
+      "name": "Perfil",
+      "seq": 2,
+      "request": {
+        "url": "{{baseUrl}}/me",
+        "method": "GET",
+        "headers": [],
+        "params": [],
+        "body": {
+          "mode": "none"
+        },
+        "auth": {
+          "mode": "bearer",
+          "bearer": {
+            "token": "{{token}}"
+          }
+        }
+      }
+    },
+    {
+      "type": "http-request",
+      "name": "Sair",
+      "seq": 3,
+      "request": {
+        "url": "{{baseUrl}}/auth/logout",
+        "method": "POST",
+        "headers": [],
+        "params": [],
+        "body": {
+          "mode": "none"
+        },
+        "auth": {
+          "mode": "bearer",
+          "bearer": {
+            "token": "{{token}}"
+          }
+        }
+      }
+    }
+  ],
+  "environments": [
+    {
+      "name": "Local",
+      "variables": [
+        {
+          "name": "baseUrl",
+          "value": "https://api.example.test/local",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "token",
+          "value": "local-token",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "username",
+          "value": "ana",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "Staging",
+      "variables": [
+        {
+          "name": "baseUrl",
+          "value": "https://api.example.test/staging",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "token",
+          "value": "staging-token",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "username",
+          "value": "bia",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "brunoConfig": {
+    "version": "1",
+    "name": "Autenticação",
+    "type": "collection",
+    "ignore": [
+      "node_modules",
+      ".git"
+    ]
+  },
+  "exportedAt": "2025-01-01T00:00:00.000Z",
+  "exportedUsing": "Bruno/v1.38.0"
+}

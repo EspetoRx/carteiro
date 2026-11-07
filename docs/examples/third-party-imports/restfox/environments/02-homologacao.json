@@ -1,0 +1,15 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [],
+  "environments": [
+    {
+      "name": "Homologação",
+      "environment": {
+        "baseUrl": "https://api.example.test/hml",
+        "token": "hml-token",
+        "tenant": "acme"
+      }
+    }
+  ],
+  "plugins": []
+}

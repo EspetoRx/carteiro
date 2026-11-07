@@ -1,0 +1,36 @@
+[
+  {
+    "v": 8,
+    "name": "Requisição com token",
+    "folders": [],
+    "requests": [
+      {
+        "v": "11",
+        "name": "Ler perfil",
+        "method": "GET",
+        "endpoint": "https://api.example.test/me",
+        "params": [],
+        "headers": [],
+        "auth": {
+          "authType": "bearer",
+          "authActive": true,
+          "token": "sample-token"
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      }
+    ],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

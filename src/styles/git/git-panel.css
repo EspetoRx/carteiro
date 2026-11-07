@@ -25,6 +25,11 @@
   gap: 8px;
   min-width: 0;
 }
+.git-panel .git-empty-heading h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
 .git-panel .git-section-toggle {
   display: inline-flex;
   align-items: center;
@@ -174,6 +179,15 @@
   gap: 12px;
   color: var(--text-secondary);
   font-size: 12px;
+}
+.git-panel .git-panel-empty-state {
+  align-items: center;
+  padding-top: 10px;
+  text-align: center;
+}
+.git-panel .git-panel-empty-state .git-primary-button {
+  align-self: center;
+  text-align: center;
 }
 .git-panel .git-empty-state p {
   margin: 0;

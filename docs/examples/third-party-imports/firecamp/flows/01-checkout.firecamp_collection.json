@@ -1,0 +1,152 @@
+{
+  "name": "Checkout",
+  "description": "",
+  "auth": {},
+  "preScripts": [],
+  "postScripts": [],
+  "variables": [],
+  "folders": [],
+  "requests": [
+    {
+      "url": {
+        "raw": "{{baseUrl}}/cart/items",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "POST",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"sku\":\"CAN-01\",\"qty\":1}"
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Adicionar ao carrinho",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004d",
+        "collectionId": "col_004c"
+      },
+      "name": "Adicionar ao carrinho"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/shipping?zip=01001000",
+        "queryParams": [
+          {
+            "key": "zip",
+            "value": "01001000"
+          }
+        ],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Calcular frete",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004e",
+        "collectionId": "col_004c"
+      },
+      "name": "Calcular frete"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/orders",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "POST",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"cart\":\"current\"}"
+      },
+      "auth": {
+        "type": "bearer",
+        "value": {
+          "token": "{{token}}"
+        }
+      },
+      "__meta": {
+        "name": "Fechar pedido",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004f",
+        "collectionId": "col_004c"
+      },
+      "name": "Fechar pedido"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/payments/99",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "bearer",
+        "value": {
+          "token": "{{token}}"
+        }
+      },
+      "__meta": {
+        "name": "Consultar pagamento",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_004g",
+        "collectionId": "col_004c"
+      },
+      "name": "Consultar pagamento"
+    }
+  ],
+  "__meta": {
+    "schema": "https://firecamp.dev/schema/collection.json",
+    "version": "2.0.0",
+    "fOrders": [],
+    "rOrders": [
+      "req_004d",
+      "req_004e",
+      "req_004f",
+      "req_004g"
+    ]
+  },
+  "__ref": {
+    "id": "col_004c"
+  }
+}

@@ -34,10 +34,21 @@
   line-height: 20px;
 }
 
+.request-bar :deep(.method-select--fit) {
+  flex: 0 1 auto;
+  width: max(54px, calc(var(--method-select-content-width) + 2.5rem));
+  min-width: 54px;
+}
+
 .request-bar :deep(.method-select:focus) {
   border-color: var(--accent-color);
   background: var(--bg-dark, #1e1e1e);
   outline: none;
+}
+
+.request-bar :deep(.method-select:focus-visible) {
+  outline: 2px solid var(--text-main);
+  outline-offset: -2px;
 }
 
 .request-bar :deep(.method-select--custom) {
@@ -77,6 +88,52 @@
 }
 .request-bar :deep(.method-select.connect) {
   color: #d19a66;
+}
+
+@media (max-width: 480px) {
+  .request-bar {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .request-bar :deep(.method-select--custom) {
+    width: clamp(52px, 22vw, 88px);
+    min-width: 52px;
+  }
+}
+
+@media (max-width: 640px) {
+  .request-bar {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .request-bar :deep(.method-select--fit) {
+    width: max(54px, calc(var(--method-select-content-width) + 2.5rem));
+    max-width: none;
+    min-width: 0;
+  }
+
+  .request-bar .url-input-wrapper {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .request-bar .send-btn {
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding: 0 12px;
+    grid-column: 1 / -1;
+  }
+
+  .request-bar .send-btn__content {
+    gap: 4px;
+  }
+
+  .request-bar .send-btn__label {
+    display: inline;
+    white-space: nowrap;
+  }
 }
 
 .url-input-wrapper {

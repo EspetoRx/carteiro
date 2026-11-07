@@ -3,9 +3,16 @@ import type {
   HttpResponsePayload,
   ParamItem,
   AuthConfig,
+  BodyDrafts,
+  BodyType,
 } from "../requests/http";
 import type { PostRequestScriptResult, TestRunResult } from "../requests/tests";
-import type { ProtocolType } from "../requests/protocol";
+import type { ResponseExecution } from "../requests/execution";
+import type {
+  ProtocolRequestConfig,
+  ProtocolType,
+} from "../requests/protocol";
+import type { OpenApiOperationContract } from "../workspaces/openapi";
 
 export type ProgressState = "idle" | "loading" | "success" | "error";
 
@@ -16,10 +23,15 @@ export interface Tab {
   url: string;
   protocol?: ProtocolType;
   queryParams: ParamItem[];
+  pathParams?: ParamItem[];
   headerParams: ParamItem[];
   auth: AuthConfig;
   reqBody: string;
+  bodyType?: BodyType;
+  bodyDrafts?: BodyDrafts;
   response: HttpResponsePayload | null;
+  execution?: ResponseExecution;
+  previousExecution?: ResponseExecution;
   loading: boolean;
   errorMsg: string | null;
   progress: number;
@@ -35,7 +47,8 @@ export interface Tab {
   environmentId?: string;
   isSettings?: boolean; // Aba de configurações gerais da aplicação
   documentation?: { pageId: string };
-  protocolConfig?: Record<string, any>;
+  protocolConfig?: ProtocolRequestConfig;
+  openApiOperation?: OpenApiOperationContract;
   gitDiff?: {
     workspaceId: string;
     path: string;

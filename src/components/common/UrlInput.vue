@@ -5,10 +5,12 @@ import { useEnvironmentHighlighting, type HighlightVariables } from "../../compo
 const props = withDefaults(
   defineProps<{
     modelValue: string;
+    id?: string;
     placeholder?: string;
     type?: string;
     readonly?: boolean;
     variables?: HighlightVariables;
+    ariaLabel?: string;
   }>(),
   {
     type: "text",
@@ -68,6 +70,8 @@ function syncScroll() {
 
     <input
       ref="inputRef"
+      :id="id"
+      :aria-label="ariaLabel"
       :type="type"
       :value="modelValue"
       :placeholder="placeholder"

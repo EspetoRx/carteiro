@@ -104,7 +104,7 @@ function confirm() {
           class="import-rename-input"
           type="text"
           autofocus
-          @keyup.enter="confirm"
+          @keydown.enter.prevent="confirm"
           @keyup.esc="emit('close')"
         />
         <span v-if="isWorkspaceNameDuplicate" class="import-rename-error">
@@ -128,7 +128,7 @@ function confirm() {
           v-model="renamedEnvironmentNames[index]"
           class="import-rename-input"
           type="text"
-          @keyup.enter="confirm"
+          @keydown.enter.prevent="confirm"
           @keyup.esc="emit('close')"
         />
         <span

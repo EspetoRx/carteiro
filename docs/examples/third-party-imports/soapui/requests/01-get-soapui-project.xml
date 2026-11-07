@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_0093" activeEnvironment="Default" name="Requisição GET" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:RestService" id="svc_0094" wadlVersion="http://wadl.dev.java.net/2009/02" name="Requisição GET API" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:definitionCache/>
+    <con:endpoints><con:endpoint>${#Project#baseUrl}</con:endpoint></con:endpoints>
+    <con:resource name="/status" path="/status" id="res_0095">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Consultar status" method="GET" id="mth_0096">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_0097" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Accept&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>https://api.example.test</con:endpoint>
+          <con:request></con:request>
+          <con:parameters><entry key="detail" value="full" xmlns="http://eviware.com/soapui/config"/></con:parameters>
+        </con:request>
+      </con:method>
+    </con:resource>
+  </con:interface>
+  <con:properties></con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

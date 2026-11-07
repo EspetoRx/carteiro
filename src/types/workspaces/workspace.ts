@@ -1,7 +1,17 @@
-import type { HttpMethod } from "../requests/http";
+import type {
+  AuthConfig,
+  BodyDrafts,
+  BodyType,
+  HttpMethod,
+  SavedRequestParam,
+} from "../requests/http";
 import type { Flow } from "../flows/flow";
-import type { ProtocolType } from "../requests/protocol";
+import type {
+  ProtocolRequestConfig,
+  ProtocolType,
+} from "../requests/protocol";
 import type { Environment } from "../environments/environment";
+import type { OpenApiOperationContract, OpenApiWorkspaceContract } from "./openapi";
 
 export interface SavedRequest {
   id: string;
@@ -12,13 +22,17 @@ export interface SavedRequest {
   url: string;
   protocol?: ProtocolType;
   reqBody?: string;
-  queryParams?: any[];
-  headerParams?: any[];
-  auth?: any;
+  bodyType?: BodyType;
+  bodyDrafts?: BodyDrafts;
+  queryParams?: SavedRequestParam[];
+  headerParams?: SavedRequestParam[];
+  auth?: AuthConfig;
   preRequestScript?: string;
   testScript?: string;
   postRequestScript?: string;
-  protocolConfig?: Record<string, any>;
+  protocolConfig?: ProtocolRequestConfig;
+  pathParams?: SavedRequestParam[];
+  openApiOperation?: OpenApiOperationContract;
 }
 
 export interface Folder {
@@ -26,6 +40,7 @@ export interface Folder {
   name: string;
   order?: number;
   parentId?: string | null;
+  openApiTag?: string;
 }
 
 export interface Workspace {
@@ -39,4 +54,5 @@ export interface Workspace {
   environments: Environment[];
   activeEnvId?: string | null;
   flows?: Flow[];
+  openApi?: OpenApiWorkspaceContract;
 }

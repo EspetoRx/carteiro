@@ -1,0 +1,92 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007e",
+      "name": "Entrar",
+      "method": "POST",
+      "url": "{{baseUrl}}/auth/login",
+      "headers": "Content-Type: application/json",
+      "payload": "{\"username\":\"{{username}}\",\"password\":\"secret\"}",
+      "projects": [],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007f",
+      "name": "Perfil",
+      "method": "GET",
+      "url": "{{baseUrl}}/me",
+      "headers": "Authorization: Bearer {{token}}",
+      "payload": "",
+      "projects": [],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007g",
+      "name": "Sair",
+      "method": "POST",
+      "url": "{{baseUrl}}/auth/logout",
+      "headers": "Authorization: Bearer {{token}}",
+      "payload": "",
+      "projects": [],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    }
+  ],
+  "projects": [],
+  "variables": [
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test/local",
+      "enabled": true,
+      "environment": "Local"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "local-token",
+      "enabled": true,
+      "environment": "Local"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "username",
+      "value": "ana",
+      "enabled": true,
+      "environment": "Local"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test/staging",
+      "enabled": true,
+      "environment": "Staging"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "staging-token",
+      "enabled": true,
+      "environment": "Staging"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "username",
+      "value": "bia",
+      "enabled": true,
+      "environment": "Staging"
+    }
+  ]
+}

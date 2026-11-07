@@ -16,6 +16,7 @@ import {
   PhX,
 } from "@phosphor-icons/vue";
 import { isDesktopRuntime } from "../../utils/requests/httpTransport";
+import { confirmAppAction } from "../../composables/app/useAppConfirmations";
 import BaseModal from "../common/BaseModal.vue";
 
 const props = defineProps<{
@@ -122,13 +123,12 @@ function saveDraft() {
   editingId.value = null;
 }
 
-function deleteSelectedDomain() {
+async function deleteSelectedDomain() {
   if (selectedDomain.value === "*") return;
-  if (
-    window.confirm(
-      t("cookies.clearDomainPrompt", { domain: selectedDomain.value }),
-    )
-  ) {
+  if (await confirmAppAction(
+    t("cookies.clearDomainPrompt", { domain: selectedDomain.value }),
+    { danger: true },
+  )) {
     removeDomain(selectedDomain.value);
     selectedDomain.value = "*";
   }

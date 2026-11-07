@@ -1,4 +1,5 @@
 import { ref, watch, computed } from "vue";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { unregisterFileSession } from "../files/useFileSessions";
 import type { Environment } from "../../types/environments/environment";
 
@@ -37,6 +38,21 @@ function loadActiveEnvIdFromStorage(): string {
 
 const environments = ref<Environment[]>([]);
 const activeEnvId = ref<string>("");
+const secureStorageError = ref("");
+let isHydratingSecureSecrets = false;
+
+function serializedEnvironments(next: Environment[]) {
+  return next.map((environment) => ({
+    ...environment,
+    variables: environment.variables.map((variable) => ({
+      ...variable,
+      value:
+        isTauri() && variable.show === false && variable.secretRef
+          ? ""
+          : variable.value,
+    })),
+  }));
+}
 
 function hydratePersistedEnvironmentState() {
   try {
@@ -66,7 +82,11 @@ hydratePersistedEnvironmentState();
 watch(
   environments,
   (newEnvs) => {
-    localStorage.setItem(ENVS_STORAGE_KEY, JSON.stringify(newEnvs));
+    if (isHydratingSecureSecrets) return;
+    localStorage.setItem(
+      ENVS_STORAGE_KEY,
+      JSON.stringify(serializedEnvironments(newEnvs)),
+    );
   },
   { deep: true },
 );
@@ -77,6 +97,59 @@ watch(activeEnvId, (newId) => {
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function secretIdFor(environmentId: string, variableId: string) {
+  return `environment:${environmentId}:${variableId}`;
+}
+
+export async function ensureEnvironmentSecretsReady() {
+  if (!isTauri()) return;
+
+  isHydratingSecureSecrets = true;
+  try {
+    for (const environment of environments.value) {
+      for (const variable of environment.variables) {
+        if (variable.show !== false) continue;
+        const secretId =
+          variable.secretRef || secretIdFor(environment.id, variable.id);
+        try {
+          if (variable.value || !variable.secretRef) {
+            await invoke("set_secure_secret", {
+              secretId,
+              secret: variable.value,
+            });
+            variable.secretRef = secretId;
+          } else {
+            const secret = await invoke<string | null>("get_secure_secret", {
+              secretId,
+            });
+            if (secret === null) {
+              throw new Error(
+                "The saved secret is missing from the system credential store.",
+              );
+            }
+            variable.value = secret;
+            variable.secretRef = secretId;
+          }
+        } catch (error) {
+          secureStorageError.value =
+            error instanceof Error ? error.message : String(error);
+        }
+      }
+    }
+  } finally {
+    isHydratingSecureSecrets = false;
+  }
+  try {
+    localStorage.setItem(
+      ENVS_STORAGE_KEY,
+      JSON.stringify(serializedEnvironments(environments.value)),
+    );
+  } catch (error) {
+    secureStorageError.value =
+      error instanceof Error ? error.message : String(error);
+  }
 }
 
 export function useEnvironments() {
@@ -107,6 +180,18 @@ export function useEnvironments() {
   }
 
   function deleteEnvironment(id: string) {
+    const environment = environments.value.find((item) => item.id === id);
+    if (environment && isTauri()) {
+      for (const variable of environment.variables) {
+        if (!variable.secretRef) continue;
+        void invoke("delete_secure_secret", {
+          secretId: variable.secretRef,
+        }).catch((error: unknown) => {
+          secureStorageError.value =
+            error instanceof Error ? error.message : String(error);
+        });
+      }
+    }
     environments.value = environments.value.filter((e) => e.id !== id);
     unregisterFileSession(`environment:${id}`);
     if (activeEnvId.value === id) {
@@ -143,7 +228,7 @@ export function useEnvironments() {
     return true;
   }
 
-  function updateVariable(
+  async function updateVariable(
     envId: string,
     varId: string,
     key: string,
@@ -154,22 +239,80 @@ export function useEnvironments() {
     if (!env) return;
     const variable = env.variables.find((v) => v.id === varId);
     if (variable) {
+      if (isTauri() && variable.show === false) {
+        const secretId =
+          variable.secretRef || secretIdFor(envId, variable.id);
+        try {
+          await invoke("set_secure_secret", { secretId, secret: value });
+          variable.secretRef = secretId;
+          secureStorageError.value = "";
+        } catch (error) {
+          secureStorageError.value =
+            error instanceof Error ? error.message : String(error);
+          return;
+        }
+      } else if (isTauri() && variable.secretRef) {
+        await invoke("delete_secure_secret", {
+          secretId: variable.secretRef,
+        });
+        variable.secretRef = undefined;
+      }
       variable.key = key;
       variable.value = value;
       variable.enabled = enabled;
     }
   }
 
+  async function setVariableSecret(
+    envId: string,
+    varId: string,
+    secret: boolean,
+  ) {
+    const env = environments.value.find((e) => e.id === envId);
+    const variable = env?.variables.find((item) => item.id === varId);
+    if (!env || !variable || (variable.show === false) === secret) return;
+
+    try {
+      if (isTauri() && secret) {
+        const secretId = secretIdFor(envId, variable.id);
+        await invoke("set_secure_secret", {
+          secretId,
+          secret: variable.value,
+        });
+        variable.secretRef = secretId;
+      } else if (isTauri() && variable.secretRef) {
+        await invoke("delete_secure_secret", {
+          secretId: variable.secretRef,
+        });
+        variable.secretRef = undefined;
+      }
+      variable.show = !secret;
+      secureStorageError.value = "";
+    } catch (error) {
+      secureStorageError.value =
+        error instanceof Error ? error.message : String(error);
+    }
+  }
+
   function deleteVariable(envId: string, varId: string) {
     const env = environments.value.find((e) => e.id === envId);
     if (!env) return;
+    const variable = env.variables.find((item) => item.id === varId);
+    if (isTauri() && variable?.secretRef) {
+      void invoke("delete_secure_secret", {
+        secretId: variable.secretRef,
+      }).catch((error: unknown) => {
+        secureStorageError.value =
+          error instanceof Error ? error.message : String(error);
+      });
+    }
     env.variables = env.variables.filter((v) => v.id !== varId);
   }
 
-  function importEnvironment(
+  async function importEnvironment(
     parsedData: any,
     customName?: string,
-  ): Environment | null {
+  ): Promise<Environment | null> {
     const parsedName =
       typeof parsedData?.name === "string" ? parsedData.name.trim() : "";
     const finalName = customName?.trim() || parsedName || "Imported Environment";
@@ -197,6 +340,23 @@ export function useEnvironments() {
           }))
         : [],
     };
+    if (isTauri()) {
+      for (const variable of newEnv.variables) {
+        if (variable.show !== false) continue;
+        const secretId = secretIdFor(newEnv.id, variable.id);
+        try {
+          await invoke("set_secure_secret", {
+            secretId,
+            secret: variable.value,
+          });
+          variable.secretRef = secretId;
+        } catch (error) {
+          secureStorageError.value =
+            error instanceof Error ? error.message : String(error);
+          throw error;
+        }
+      }
+    }
     environments.value.push(newEnv);
     activeEnvId.value = newEnv.id;
     return newEnv;
@@ -271,6 +431,18 @@ export function useEnvironments() {
     if (variable) {
       variable.value = normalizedValue;
       variable.enabled = true;
+      if (isTauri() && variable.show === false) {
+        const secretId =
+          variable.secretRef || secretIdFor(activeEnvironment.value.id, variable.id);
+        variable.secretRef = secretId;
+        void invoke("set_secure_secret", {
+          secretId,
+          secret: normalizedValue,
+        }).catch((error: unknown) => {
+          secureStorageError.value =
+            error instanceof Error ? error.message : String(error);
+        });
+      }
       return;
     }
 
@@ -286,11 +458,13 @@ export function useEnvironments() {
     environments,
     activeEnvId,
     activeEnvironment,
+    secureStorageError,
     addEnvironment,
     deleteEnvironment,
     addVariable,
     addVariableToEnvironment,
     updateVariable,
+    setVariableSecret,
     deleteVariable,
     importEnvironment,
     resolveVariables,

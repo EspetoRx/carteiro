@@ -1,6 +1,39 @@
 import type { MessageKey } from "./en";
 
 const ja: Record<MessageKey, string> = {
+  "execution.resizeGroup": "エディターグループのサイズ変更",
+  "execution.splitRight": "右にエディターを分割",
+  "execution.splitDown": "下にエディターを分割",
+  "execution.compare": "実行を比較",
+  "execution.closeCompare": "比較を閉じる",
+  "execution.baseline": "基準",
+  "execution.current": "現在",
+  "execution.sideBySide": "左右に表示",
+  "execution.inline": "インライン",
+  "execution.retention":
+    "開いているタブの直近2回の成功した実行、または flow の現在と前回の結果を比較します。応答には機密データが含まれる場合があります。",
+  "execution.changedOnly": "変更されたヘッダーのみ",
+  "execution.change": "変更",
+  "execution.added": "追加",
+  "execution.removed": "削除",
+  "execution.changed": "変更あり",
+  "execution.equal": "変更なし",
+  "execution.binary":
+    "バイナリ応答はバイト単位で比較されます。テキスト差分は表示できません。",
+  "execution.noComparisons":
+    "応答を比較するには2回以上リクエストを実行してください。",
+  "execution.exportResults": "絞り込み結果をエクスポート",
+  "execution.searchResults": "リクエスト、テスト、エラー、ログを検索",
+  "execution.outcome": "結果",
+  "execution.all": "すべての結果",
+  "execution.success": "成功",
+  "execution.failure": "失敗",
+  "execution.testsFailed": "失敗したテスト",
+  "execution.httpStatus": "HTTP ステータス",
+  "execution.noResponse": "応答なし",
+  "execution.noResults": "フィルターに一致する結果がありません。",
+  "execution.reviewTests": "アサーションを確認",
+  "execution.tests": "テスト",
   "menu.file": "リクエスト",
   "menu.workspaces": "ワークスペース",
   "menu.environments": "環境",
@@ -17,6 +50,26 @@ const ja: Record<MessageKey, string> = {
   "app.loading": "アプリケーションを読み込み中…",
   "app.quit": "Carteiro を終了",
   "settings.title": "一般設定",
+  "settings.security.title": "セキュリティ",
+  "settings.security.description":
+    "既存のエクスポート内の認証情報を確認し、サニタイズしたコピーを保存します。",
+  "security.exportCredentialsPrompt":
+    "認証情報の可能性がある値を検出しました。OK で含め、キャンセルで検出した値を除外します。",
+  "security.reviewExportedFile": "エクスポート済みファイルを確認",
+  "security.exportFileTypes": "対応するテキスト形式",
+  "security.exportFileFindings":
+    "{count} か所で認証情報の可能性がある値を検出しました。",
+  "security.exportFileClean": "認証情報のパターンは検出されませんでした。",
+  "security.exportFileUnsupported": "このファイル形式はサニタイズできません。",
+  "security.exportFileMustBeCopy":
+    "別の保存先を選択してください。元のファイルは上書きされません。",
+  "security.exportFileSaved":
+    "サニタイズしたコピーを保存しました。元のファイルは変更されていません。",
+  "security.exportFileScanning": "確認中…",
+  "security.exportFileSaving": "保存中…",
+  "security.saveSanitizedCopy": "サニタイズしたコピーを保存",
+  "auth.storageNotice":
+    "認証情報はこのリクエストと共にアプリのストレージに保存されます。エクスポートでは検出された認証情報を含める前に警告します。",
   "settings.subtitle": "アプリケーション全体に適用される設定",
   "settings.sectionsAria": "設定セクション",
   "settings.navigationResize": "設定ナビゲーションの幅を変更",
@@ -25,7 +78,8 @@ const ja: Record<MessageKey, string> = {
   "settings.general.title": "一般",
   "settings.general.description": "リクエスト送信時の既定値を設定します。",
   "settings.request.title": "リクエスト",
-  "settings.request.description": "リクエストと Flow の HTTP 動作を設定します。",
+  "settings.request.description":
+    "リクエストと Flow の HTTP 動作を設定します。",
   "settings.request.httpVersion": "HTTP バージョン",
   "socketio.clientVersion": "クライアントバージョン",
   "settings.request.httpVersionHelp":
@@ -60,7 +114,8 @@ const ja: Record<MessageKey, string> = {
   "settings.proxy.authentication": "プロキシの認証が必要",
   "settings.proxy.username": "ユーザー名",
   "settings.proxy.password": "パスワード",
-  "settings.proxy.passwordSaved": "安全に保存済み。保持する場合は空欄のままにします",
+  "settings.proxy.passwordSaved":
+    "安全に保存済み。保持する場合は空欄のままにします",
   "settings.proxy.passwordHelp":
     "パスワードはアプリの設定ではなく、OS の資格情報ストアに保存されます。",
   "settings.proxy.required": "名前とプロキシ URL を入力してください。",
@@ -70,7 +125,8 @@ const ja: Record<MessageKey, string> = {
   "settings.proxy.urlCredentials":
     "URL にユーザー名やパスワードを含めず、認証欄に入力してください。",
   "settings.proxy.usernameRequired": "プロキシのユーザー名を入力してください。",
-  "settings.proxy.passwordRequired": "このプロキシのパスワードを入力してください。",
+  "settings.proxy.passwordRequired":
+    "このプロキシのパスワードを入力してください。",
   "settings.proxy.keyringUnavailable":
     "プロキシパスワードの安全な保存には、デスクトップアプリと OS の資格情報ストアが必要です。",
   "settings.certificates.title": "証明書",
@@ -91,7 +147,8 @@ const ja: Record<MessageKey, string> = {
   "settings.certificates.privateKey": "クライアント秘密鍵（PEM）",
   "settings.certificates.noFile": "ファイルが選択されていません",
   "settings.certificates.chooseFile": "ファイルを選択",
-  "settings.certificates.nameRequired": "証明書プロファイル名を入力してください。",
+  "settings.certificates.nameRequired":
+    "証明書プロファイル名を入力してください。",
   "settings.certificates.clientPairRequired":
     "クライアント証明書と秘密鍵の両方を選択するか、両方を空にしてください。",
   "settings.certificates.clearClientPair": "クライアント証明書と鍵を削除",
@@ -99,7 +156,8 @@ const ja: Record<MessageKey, string> = {
   "settings.appearance.title": "外観",
   "settings.appearance.description":
     "Carteiro のインターフェース全体で使用するテーマを選択します。",
-  "settings.appearance.systemDescription": "オペレーティングシステムの外観に従う",
+  "settings.appearance.systemDescription":
+    "オペレーティングシステムの外観に従う",
   "settings.language.title": "言語",
   "settings.language.description": "インターフェースの言語を選択します。",
   "settings.shortcuts.title": "キーボードショートカット",
@@ -164,7 +222,8 @@ const ja: Record<MessageKey, string> = {
     "フローランナー - カスタム HTTP メソッド (.cflow)",
   "docs.testsDownloads.flowRealtimeRpc":
     "フローランナー - realtime と RPC プロトコル (.cflow)",
-  "docs.testsDownloads.flowWorkspace": "フローランナーのテスト workspace (.cwsk)",
+  "docs.testsDownloads.flowWorkspace":
+    "フローランナーのテスト workspace (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "5つの公開 Socket.IO 接続 workspace (.cwsk)",
   "docs.testsDownloads.pastedRequests":
@@ -185,15 +244,40 @@ const ja: Record<MessageKey, string> = {
   "docs.downloads.allScripts":
     "JSONPlaceholder - リクエスト前・レスポンス後・テストスクリプト",
   "docs.downloads.environment": "公開 API サンプル用環境 (.cenv)",
-  "docs.downloads.socketioNow": "Socket.IO - 公開デモ（認証が必要） / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - 公開デモ（認証が必要） / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - 公開デモ（認証が必要） / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - 公開デモ（認証が必要） / presence",
-  "docs.downloads.socketioBasic": "Socket.IO - 公開デモ（認証が必要） / message",
+  "docs.downloads.socketioNow":
+    "Socket.IO - 公開デモ（認証が必要） / group join",
+  "docs.downloads.socketioGlitch":
+    "Socket.IO - 公開デモ（認証が必要） / typing start",
+  "docs.downloads.socketioHeroku":
+    "Socket.IO - 公開デモ（認証が必要） / typing stop",
+  "docs.downloads.socketioRender":
+    "Socket.IO - 公開デモ（認証が必要） / presence",
+  "docs.downloads.socketioBasic":
+    "Socket.IO - 公開デモ（認証が必要） / message",
   "docs.downloadError": "ドキュメントファイルをダウンロードできませんでした。",
 
   "file.newRequest": "新規リクエスト",
   "file.pasteRequest": "コードからリクエストを貼り付け...",
+  "request.body.type": "リクエスト本文の種類",
+  "request.body.editorLoadFailed":
+    "コードエディターを読み込めませんでした。ここでリクエスト本文を編集できます。",
+  "request.body.multipart.description":
+    "フィールドと選択したファイルはこのリクエストと一緒に保存されます。大きなファイルは保存サイズを増加させます。",
+  "request.body.multipart.send": "{item}を送信",
+  "request.body.multipart.field": "フィールド",
+  "request.body.multipart.file": "ファイル",
+  "request.body.multipart.genericField": "multipart フィールド",
+  "request.body.multipart.nameLabel": "Multipart フィールド名",
+  "request.body.multipart.namePlaceholder": "フィールド名",
+  "request.body.multipart.valueLabel": "Multipart フィールド値",
+  "request.body.multipart.valuePlaceholder": "値",
+  "request.body.multipart.selectFile": "{name}のファイルを選択",
+  "request.body.multipart.browse": "参照…",
+  "request.body.multipart.noFile": "ファイルが選択されていません",
+  "request.body.multipart.remove": "{item}を削除",
+  "request.body.multipart.removeTitle": "削除",
+  "request.body.multipart.addField": "フィールドを追加",
+  "request.body.multipart.addFile": "ファイルを追加",
   "request.pasteCode.title": "リクエストコードを貼り付け",
   "request.pasteCode.description":
     "cURL、HTTPie、wget、または対応する言語・ライブラリのリクエストコードを貼り付けます。",
@@ -204,7 +288,10 @@ const ja: Record<MessageKey, string> = {
   "request.pasteCode.cancel": "キャンセル",
   "request.pasteCode.create": "リクエストを作成",
   "request.method.select": "HTTP メソッド",
+  "request.send": "送信",
   "request.script": "スクリプト",
+  "request.documentation.generated":
+    "現在のリクエスト設定から生成されたドキュメントです。パラメーターと認証の値は含まれません。",
   "request.scriptType": "スクリプトの種類",
   "request.preRequestScript": "リクエスト前",
   "request.postResponseScript": "レスポンス後",
@@ -231,10 +318,82 @@ const ja: Record<MessageKey, string> = {
   "tabs.duplicate": "タブを複製",
   "tabs.saveCreQ": ".creq を保存",
   "file.open": "リクエストを開く...",
+  "file.importRequests": "他のアプリからリクエストをインポート...",
+  "tabs.navigation": "エディターのタブ",
+  "tabs.scrollLeft": "タブを左にスクロール",
+  "tabs.scrollRight": "タブを右にスクロール",
+  "request.navigation": "リクエストのセクション",
+  "editor.code": "コードエディター",
+  "editor.body": "リクエスト本文エディター",
+  "request.testHelpTitle": "テストスクリプトのリファレンス",
+  "a11y.response": "レスポンス",
+  "navigation.tabKeys":
+    "Alt+Shift+左右でタブを並べ替えます。Alt+Shift+上下で前後のグループへ移動します。Shift+F10でメニューを開きます。",
+  "a11y.copyResponse": "レスポンスをコピー",
+  "a11y.headerName": "名前",
+  "a11y.headerValue": "値",
+  "a11y.noResponseHeaders": "レスポンスヘッダーはありません",
+  "a11y.downloadFile": "ファイルをダウンロード",
+  "a11y.emptyResponse": "クリックしてリクエストを送信",
+  "a11y.requestUrl": "リクエスト URL",
+  "a11y.preview": "プレビュー",
+  "a11y.searchResponse": "レスポンスを検索",
+  "a11y.previousMatch": "前の一致",
+  "a11y.nextMatch": "次の一致",
+  "a11y.clearSearch": "検索をクリア",
+  "a11y.requestStarted": "リクエストを開始しました。",
+  "a11y.requestCompleted":
+    "リクエストが完了しました。HTTP {status}。所要時間 {duration} ミリ秒。",
+  "a11y.requestFailed":
+    "リクエストが失敗しました。レスポンスパネルのエラーを確認してください。",
+  "a11y.requestStopped": "リクエストを停止しました。",
+  "a11y.testSummary":
+    "テスト：{total} 件中 {passed} 件成功。スクリプトエラー：{errors} 件。",
+  "a11y.postScriptSummary":
+    "リクエスト後スクリプト：{total} 件中 {passed} 件の検証が成功。スクリプトエラー：{errors} 件。",
+  "a11y.flowCompleted": "完了",
+  "a11y.flowRunning": "実行中",
+  "a11y.flowPaused": "一時停止",
+  "a11y.flowStopped": "停止",
+  "a11y.flowFailed": "失敗",
+  "a11y.flowProgress":
+    "フロー：{state}。結果：{count} 件。リクエスト失敗：{failures} 件。テストまたはスクリプト失敗：{testsFailed} 件。",
+  "request.sectionParams": "パラメータ",
+  "request.sectionHeaders": "ヘッダー",
+  "request.sectionBody": "本文",
+  "request.sectionAuth": "認証",
+  "request.sectionTests": "テスト",
+  "openapi.import": "OpenAPI 契約をインポート...",
+  "openapi.export": "OpenAPI ドキュメントをエクスポート...",
+  "openapi.pathParameters": "パスパラメーター",
+  "openapi.validate": "契約を検証",
+  "openapi.valid": "パラメーターとボディは契約に適合しています。",
+  "openapi.required": "必須",
+  "openapi.optional": "任意",
+  "openapi.documentation": "操作のドキュメント",
+  "openapi.summary": "概要",
+  "openapi.description": "説明",
+  "openapi.parameters": "パラメーター",
+  "openapi.requestBody": "リクエストボディ",
+  "openapi.responses": "レスポンス",
+  "openapi.outdated": "この操作は現在の仕様に存在しません。",
+  "openapi.importCredentialsPrompt":
+    "仕様に認証情報と思われる値が含まれています。インポートして保存しますか？いいえを選ぶと、機密性の高い例は削除されます。",
+  "openapi.exportCredentialsPrompt":
+    "ドキュメントに認証情報と思われる値が含まれています。エクスポートファイルに含めますか？",
+  "openapi.updatePrompt":
+    "「{title}」という OpenAPI 契約が既にあります。一致する操作をこのワークスペースで更新しますか？削除された操作は古い項目として保持されます。",
+  "openapi.importError": "OpenAPI をインポートできませんでした: {error}",
+  "openapi.editError": "OpenAPI 仕様に変更を適用できませんでした: {error}",
+  "openapi.exportError":
+    "OpenAPI ドキュメントをエクスポートできませんでした: {error}",
+  "openapi.noWorkspace": "エクスポートするワークスペースが選択されていません。",
   "file.save": "リクエストを保存",
+  "file.exportExternal": "リクエストを他のアプリにエクスポート...",
   "file.saveMultiple": "複数のリクエストをフォルダに保存...",
   "file.saveToCollection": "コレクションに保存",
-  "file.saveMultipleToCollection": "未登録のリクエストをすべてコレクションに保存",
+  "file.saveMultipleToCollection":
+    "未登録のリクエストをすべてコレクションに保存",
   "cookies.open": "Cookie マネージャー...",
   "tabs.expand": "リクエストのすべてのタブを表示",
   "layout.switchToHorizontal": "リクエストとレスポンスを横に並べる",
@@ -270,11 +429,14 @@ const ja: Record<MessageKey, string> = {
   "ws.new": "新規ワークスペース...",
   "ws.cloneFromGit": "Git から Workspace を作成...",
   "ws.import": "ワークスペースをインポート (.cwsk)",
+  "ws.importExternal": "他のアプリからワークスペースをインポート...",
   "ws.export": "現在のワークスペースをエクスポート (.cwsk)",
+  "ws.exportExternal": "現在のワークスペースを他のアプリにエクスポート...",
   "ws.delete": "現在のワークスペースを削除",
   "ws.next": "次のワークスペース",
   "ws.previous": "前のワークスペース",
   "ws.exportAny": "ワークスペースをエクスポート",
+  "ws.exportExternalAny": "任意のワークスペースを他のアプリにエクスポート...",
   "ws.deleteAny": "ワークスペースを削除",
   "ws.select": "ワークスペースを選択",
   "ws.none": "ワークスペースなし",
@@ -286,18 +448,153 @@ const ja: Record<MessageKey, string> = {
   "env.next": "次の環境",
   "env.previous": "前の環境",
   "env.import": "環境をインポート...",
+  "env.importExternal": "他のアプリから環境をインポート...",
   "env.exportActive": "現在の環境をエクスポート",
+  "env.exportExternalActive": "現在の環境を他のアプリにエクスポート...",
   "env.export": "環境をエクスポート",
+  "env.exportExternalAny": "任意の環境を他のアプリにエクスポート...",
   "env.deleteActive": "現在の環境を削除",
   "env.delete": "環境を削除",
   "env.none": "環境なし",
 
   "flow.new": "新規フロー",
+  "flow.layout.switchToHorizontal": "フローのステップとレスポンスを横に並べる",
+  "flow.layout.switchToVertical":
+    "フローのステップと実行レスポンスを縦に並べる",
+  "flow.runner.name": "フロー名",
+  "flow.runner.globalDelay": "全体の遅延",
+  "flow.runner.run": "フローを実行",
+  "flow.runner.resume": "再開",
+  "flow.runner.pause": "一時停止",
+  "flow.runner.stop": "停止",
+  "flow.runner.exportFlow": "フローをエクスポート",
+  "flow.runner.exportFlowFile": ".clow 形式でエクスポート",
+  "flow.runner.saveResults": "フローの結果を保存",
+  "flow.runner.saveResultsJson": "結果を JSON 形式で保存",
+  "flow.runner.clearResults": "実行結果を消去",
+  "flow.runner.steps": "フローのステップ（{count}）",
+  "flow.runner.addStep": "ステップを追加",
+  "flow.runner.noSteps":
+    "ステップはまだありません。「{addStep}」をクリックしてフローを作成します。",
+  "flow.runner.dragToReorder": "ドラッグして並べ替え",
+  "flow.runner.duplicateStep": "ステップを複製",
+  "flow.runner.removeStep": "ステップを削除",
+  "flow.runner.preDelay": "実行前の遅延",
+  "flow.runner.repeat": "繰り返し回数",
+  "flow.runner.preRequest": "リクエスト前",
+  "flow.runner.postResponse": "レスポンス後",
+  "flow.runner.tests": "テスト",
+  "flow.runner.scripts": "スクリプト",
+  "flow.runner.responsesAndLogs": "実行レスポンスとログ",
+  "flow.runner.emptyResults":
+    "フローを実行すると、ここにレスポンスが表示されます。",
+  "flow.runner.step": "ステップ {stepId}",
+  "flow.runner.stepId": "ステップ ID: {stepId}",
+  "flow.runner.repeatIndex": "{count} 回目",
+  "flow.runner.error": "エラー",
+  "flow.runner.duration": "所要時間",
+  "flow.runner.downloadResponse": "レスポンスをダウンロード",
+  "flow.runner.binaryResponse": "バイナリレスポンス",
+  "flow.runner.testsPassed": "成功したテスト: {count}",
+  "flow.runner.postResponseScript": "レスポンス後スクリプト",
+  "flow.runner.passed": "成功",
+  "flow.runner.failed": "失敗",
+  "flow.runner.downloadError":
+    "フローのレスポンスファイルをダウンロードできませんでした。",
+  "flow.runner.requestMissing": "コレクションのリクエストが見つかりません。",
+  "flow.runner.preRequestError":
+    "リクエスト前スクリプトに失敗しました: {error}",
   "flow.import": "フローをインポート...",
+  "flow.importExternal": "他のアプリからフローをインポート...",
   "flow.export": "フローをエクスポート...",
+  "flow.exportExternal": "フローを他のアプリにエクスポート...",
+  "externalExport.title": "他のアプリにエクスポート",
+  "externalExport.description":
+    "アプリ形式を選択してください。スクリプトは含まれません。",
+  "externalExport.credentialsFound":
+    "認証情報の可能性がある値を検出しました。既定では除外します。以下の場所を確認してください。",
+  "externalExport.includeCredentials": "これらの認証情報を含める",
+  "externalExport.credentialsOmitted": "ファイルの保存前に機密値を削除します。",
+  "externalExport.flowNote":
+    "ネイティブ Flow がないアプリには、Flow のリクエスト順を保ったコレクションを出力します。",
+  "externalExport.app": "出力先アプリ",
+  "externalExport.export": "エクスポート",
+  "externalExport.cancel": "キャンセル",
+  "externalExport.saving": "エクスポートを保存中...",
+  "externalExport.folder":
+    "複数ファイルが必要な形式の場合、保存先フォルダーを選択します。",
+  "externalExport.error": "エクスポートできませんでした: {error}",
   "flow.delete": "フローを削除...",
+  "workspace.lastCannotDelete":
+    "ワークスペースは最低1つ必要なため、最後のワークスペースは削除できません。",
+  "workspace.alert.removeMemory":
+    "ワークスペースをアプリケーションのメモリから削除できませんでした。",
+  "workspace.alert.environmentSync":
+    "環境は Carteiro から削除されましたが、次のワークスペースの Git ファイルを更新できませんでした: {workspaces}。",
+  "workspace.alert.invalidFile":
+    "選択したファイルは有効な .cwsk ワークスペースファイルではありません。",
+  "workspace.alert.readFile":
+    "ワークスペースの .cwsk ファイルを読み込めませんでした: {error}",
+  "workspace.alert.saveFile":
+    "ワークスペースファイルを保存できませんでした: {error}",
+  "workspace.alert.import":
+    "ワークスペースをインポートできませんでした: {error}",
+  "flow.alert.importExternal": "フローをインポートできませんでした: {error}",
+  "flow.alert.import": "フローをインポートできませんでした: {error}",
+  "flow.alert.export": "フローをエクスポートできませんでした: {error}",
+  "flow.alert.invalidFormat": "フローファイルの形式が無効です。",
+  "flow.alert.saveResults": "フローの結果を保存できませんでした: {error}",
+  "flow.alert.exportCustom": "フローをエクスポートできませんでした: {error}",
+  "environment.alert.import": "環境をインポートできませんでした: {error}",
+  "files.alert.environmentExport":
+    "環境をエクスポートできませんでした: {error}",
+  "files.alert.autoSaveUnsupported":
+    "ブラウザーではファイルのコピーがインポートされました。変更を保存するには「エクスポート」または「ファイルに保存」を使用してください。",
+  "files.alert.autoSaveDenied": "ブラウザーが自動保存を許可しませんでした。",
+  "files.alert.permissionError": "保存を許可できませんでした: {error}",
+  "files.alert.writeDenied":
+    "ブラウザーがファイルへの書き込みを許可しませんでした。",
+  "files.alert.saveError": "保存できませんでした: {error}",
+  "files.alert.openRequest": "リクエストを開けませんでした: {error}",
+  "importReport.title": "インポートが完了しました（注意事項あり）",
+  "importReport.intro": "他のアプリの一部のデータは正確に変換できませんでした:",
+  "importReport.script-partially-converted":
+    "一部のみ変換されたスクリプト ({count})",
+  "importReport.script-not-converted":
+    "コメントアウトされたスクリプト — 手動で確認してください ({count})",
+  "importReport.auth-unsupported":
+    "未対応の認証（認証なしとしてインポート） ({count})",
+  "importReport.secret-value-empty":
+    "値なしでインポートされたシークレット変数 ({count})",
+  "importReport.description-dropped":
+    "インポートされなかった説明/ドキュメント ({count})",
+  "importReport.more": "他 {count} 件",
+  "files.alert.importRequest":
+    "リクエストをインポートできませんでした: {error}",
+  "files.alert.saveRequest": "リクエストを保存できませんでした: {error}",
+  "files.alert.saveRequests": "リクエストを保存できませんでした: {error}",
+  "docs.alert.download":
+    "ドキュメントファイルをダウンロードまたは開けませんでした。",
+  "docs.alert.openExample": "選択したサンプルを開けませんでした: {error}",
+  "git.alert.commitMessageRequired":
+    "コミットする前にメッセージを入力してください。",
+  "git.alert.cloneWorkspaceManifest":
+    "リポジトリはクローンされ Git で利用できますが、Carteiro は workspace.cwsk を安全に読み込むか関連付けできませんでした: {error}",
+  "git.alert.cloneInitialize":
+    "リポジトリはクローンされ接続されましたが、Carteiro はワークスペースファイルを初期化できませんでした: {error}",
+  "git.alert.cloneConnect":
+    "リポジトリはクローンされましたが、Carteiro はワークスペースに接続できませんでした: {error}",
+  "git.alert.reloadWorkspace":
+    "ファイルは保存されましたが、Carteiro はワークスペースデータを再読み込みできませんでした: {error}",
+  "git.alert.connectWorkspace":
+    "ワークスペースフォルダーに接続できませんでした: {error}",
+  "response.alert.download":
+    "レスポンスファイルをダウンロードできませんでした。",
 
   "history.clear": "履歴を消去",
+  "history.credentialsDetected":
+    "履歴の {count} 件に認証情報の可能性がある値があります。",
+  "history.redactCredentials": "検出した認証情報を削除",
   "history.empty": "最近の履歴はありません。",
   "history.emptyPanel":
     "履歴はまだありません。リクエストを送信するとここに表示されます。",
@@ -328,7 +625,8 @@ const ja: Record<MessageKey, string> = {
   "devTools.noLogs": "ポストレスポンススクリプトのログはまだありません。",
   "devTools.noMatchingLogs": "一致するログはありません。",
   "performance.memory": "メモリ (RAM)",
-  "performance.browserNotice": "Web の指標：このサイトの推定ストレージ使用量（推定できない場合はローカルストレージ）とページ開始からの時間。RAM、CPU、プロセス ID、ネイティブファイルのサイズはデスクトップ版のみで利用できます。",
+  "performance.browserNotice":
+    "Web の指標：このサイトの推定ストレージ使用量（推定できない場合はローカルストレージ）とページ開始からの時間。RAM、CPU、プロセス ID、ネイティブファイルのサイズはデスクトップ版のみで利用できます。",
   "performance.cpu": "CPU",
   "performance.storageCache": "ストレージ / キャッシュ",
   "performance.processId": "プロセス ID",
@@ -342,8 +640,10 @@ const ja: Record<MessageKey, string> = {
   "terminal.nextSession": "次のターミナルセッションへ移動",
   "terminal.session": "ターミナル {number}",
   "terminal.unavailable": "ターミナルはデスクトップアプリで利用できます。",
-  "git.webUnavailable": "Git とファイルエクスプローラーは現在デスクトップアプリのみで利用できます。Web ではインポート／エクスポートで Carteiro ファイルを操作してください。",
-  "fileRecovery.browserDescription": "ブラウザーはこれらのファイルへのアクセスを復元できませんでした。ローカルコピーを保持し、ファイルメニューから再度開いてアクセスを許可するか、ローカルコピーを破棄してください。",
+  "git.webUnavailable":
+    "Git とファイルエクスプローラーは現在デスクトップアプリのみで利用できます。Web ではインポート／エクスポートで Carteiro ファイルを操作してください。",
+  "fileRecovery.browserDescription":
+    "ブラウザーはこれらのファイルへのアクセスを復元できませんでした。ローカルコピーを保持し、ファイルメニューから再度開いてアクセスを許可するか、ローカルコピーを破棄してください。",
   "terminal.exited": "シェルセッションが終了しました。",
   "terminal.error": "ターミナルエラー: {message}",
 
@@ -378,6 +678,7 @@ const ja: Record<MessageKey, string> = {
   "fileRecovery.kind.workspace": "ワークスペース",
   "fileRecovery.kind.environment": "環境",
   "fileRecovery.kind.flow": "Flow",
+  "fileRecovery.kind.openapi": "OpenAPI 契約",
   "file.autoSaveKeepMemory": "メモリのみに保持",
   "file.autoSaveToggleOn": "{name} の自動保存を有効にする",
   "file.autoSaveToggleOff": "{name} の自動保存を無効にする",
@@ -398,6 +699,9 @@ const ja: Record<MessageKey, string> = {
   "file.alreadyOpen": "{name} はすでに開かれています。",
   "file.alreadyOpenTitle": "ファイルはすでに開かれています",
   "common.close": "閉じる",
+  "common.confirm": "確認",
+  "common.error": "エラー",
+  "common.ok": "OK",
 
   "file.openFiles": "ファイル",
   "file.kind.request": "HTTP リクエスト",
@@ -420,11 +724,13 @@ const ja: Record<MessageKey, string> = {
   "git.refresh": "Git の状態を更新",
   "git.running": "実行中…",
   "git.noWorkspace": "Git を使うワークスペースを選択してください。",
-  "git.folderRequired": "ワークスペースのファイルを保存するフォルダーを選択してください。",
+  "git.folderRequired":
+    "ワークスペースのファイルを保存するフォルダーを選択してください。",
   "git.chooseFolder": "ワークスペースフォルダーを選択",
   "git.changeFolder": "フォルダーを変更",
   "git.initialize": "Git リポジトリを初期化",
-  "git.notInitialized": "このフォルダーには、このワークスペース用の Git リポジトリがまだ設定されていません。",
+  "git.notInitialized":
+    "このフォルダーには、このワークスペース用の Git リポジトリがまだ設定されていません。",
   "git.changes": "変更",
   "git.stageFile": "このファイルをステージ",
   "git.unstageFile": "このファイルをステージ解除",
@@ -442,8 +748,10 @@ const ja: Record<MessageKey, string> = {
   "git.openDiff": "ファイルの差分を開く",
   "git.undoAllChanges": "すべての変更を破棄",
   "git.undoFileChanges": "このファイルの変更を破棄",
-  "git.confirmDiscardAll": "ステージ済み・未ステージの変更と未追跡ファイルをすべて破棄しますか？この操作は取り消せません。",
-  "git.confirmDiscardFile": "{path} の変更をすべて破棄しますか？この操作は取り消せません。",
+  "git.confirmDiscardAll":
+    "ステージ済み・未ステージの変更と未追跡ファイルをすべて破棄しますか？この操作は取り消せません。",
+  "git.confirmDiscardFile":
+    "{path} の変更をすべて破棄しますか？この操作は取り消せません。",
   "git.discardSucceeded": "変更を破棄しました。",
   "git.diffInline": "インライン差分を表示",
   "git.diffSideBySide": "左右比較を表示",
@@ -457,19 +765,22 @@ const ja: Record<MessageKey, string> = {
   "gitFiles.moreActions": "その他の操作",
   "gitFiles.newFileName": "ファイル名",
   "gitFiles.newFolderName": "フォルダー名",
-  "gitFiles.invalidName": "選択したフォルダー内の有効な名前を入力してください。",
+  "gitFiles.invalidName":
+    "選択したフォルダー内の有効な名前を入力してください。",
   "gitFiles.copy": "コピー",
   "gitFiles.cut": "切り取り",
   "gitFiles.paste": "貼り付け",
   "gitFiles.rename": "名前を変更",
   "gitFiles.delete": "削除",
   "gitFiles.confirmDelete": "{name} とその内容を削除しますか？",
-  "gitFiles.confirmDeleteAgain": "{name} は完全に削除され、元に戻せません。続行しますか？",
+  "gitFiles.confirmDeleteAgain":
+    "{name} は完全に削除され、元に戻せません。続行しますか？",
   "gitFiles.samePath": "別の保存先フォルダーを選択してください。",
   "gitFiles.cutLabel": "切り取り済み",
   "gitFiles.copiedLabel": "コピー済み",
   "gitFiles.empty": "リポジトリにファイルがありません。",
-  "gitFiles.doubleClickHint": "ダブルクリックで開く。Ctrl/Cmd+C、X、V でコピー、切り取り、貼り付け。",
+  "gitFiles.doubleClickHint":
+    "ダブルクリックで開く。Ctrl/Cmd+C、X、V でコピー、切り取り、貼り付け。",
   "gitFiles.saving": "保存中...",
   "gitFiles.pendingSave": "未保存の変更",
   "gitFiles.saved": "保存済み",
@@ -480,9 +791,12 @@ const ja: Record<MessageKey, string> = {
   "gitClone.chooseDestination": "クローン先を選択",
   "gitClone.folderName": "リポジトリフォルダー名",
   "gitClone.folderPlaceholder": "repository",
-  "gitClone.invalidFolderName": "この OS で使用できるフォルダー名を入力してください。",
-  "gitClone.duplicateWorkspaceName": "同じ名前の Workspace がすでに存在します。",
-  "gitClone.parentNotReachable": "存在し、書き込み可能な親フォルダーを選択してください。",
+  "gitClone.invalidFolderName":
+    "この OS で使用できるフォルダー名を入力してください。",
+  "gitClone.duplicateWorkspaceName":
+    "同じ名前の Workspace がすでに存在します。",
+  "gitClone.parentNotReachable":
+    "存在し、書き込み可能な親フォルダーを選択してください。",
   "gitClone.targetExists": "保存先フォルダーはすでに存在します。",
   "gitClone.validationFailed": "クローン先を検証できませんでした。",
   "gitClone.clone": "クローンして Workspace を作成",
@@ -505,12 +819,14 @@ const ja: Record<MessageKey, string> = {
   "git.commandPlaceholder": "status --short",
   "git.run": "実行",
   "git.commandSucceeded": "Git コマンドが完了しました。",
-  "git.invalidCommandQuotes": "コマンド内の閉じていない引用符を閉じてください。",
+  "git.invalidCommandQuotes":
+    "コマンド内の閉じていない引用符を閉じてください。",
   "git.commandRequired": "Git コマンドを入力してください。",
   "git.reloadFailed": "ワークスペースファイルを再読み込みできませんでした",
   "git.reloadFromDisk": "ディスクからファイルを再読み込み",
   "git.reloaded": "ワークスペースをディスクから再読み込みしました。",
-  "git.differentWorkspace": "選択したフォルダーは別のワークスペースに属しています。",
+  "git.differentWorkspace":
+    "選択したフォルダーは別のワークスペースに属しています。",
 
   "collection.title": "コレクション",
   "collection.newFolder": "ルートに新規フォルダ",
@@ -532,6 +848,10 @@ const ja: Record<MessageKey, string> = {
   "envPanel.value": "値",
   "envPanel.keyPlaceholder": "キー",
   "envPanel.valuePlaceholder": "値",
+  "envPanel.secretStorageWeb":
+    "秘密変数はこのブラウザーの localStorage に保存されます。共有デバイスでは使用しないでください。",
+  "envPanel.secureStorageError":
+    "システム資格情報ストアにアクセスできません: {error}",
   "envPanel.removeVariable": "変数を削除",
   "envPanel.addVariable": "+ 変数を追加",
   "envPanel.hideValue": "値を非表示",
@@ -611,6 +931,9 @@ const ja: Record<MessageKey, string> = {
   "native.menu-view": "表示",
   "native.view-dev-tools": "Dev Tools",
   "native.menu-window": "ウィンドウ",
+  "native.window-minimize": "しまう",
+  "native.window-zoom": "拡大/縮小",
+  "native.window-close": "ウィンドウを閉じる",
   "native.menu-appearance": "外観",
   "native.menu-language": "言語",
   "native.new-request": "新規リクエスト",
@@ -618,10 +941,29 @@ const ja: Record<MessageKey, string> = {
   "native.close-request": "リクエストを閉じる",
   "native.close-all-requests": "他のリクエストをすべて閉じる",
   "native.open-request": "リクエストを開く...",
+  "native.import-external-requests": "他のアプリからリクエストをインポート...",
+  "native.import-openapi": "OpenAPI 契約をインポート...",
+  "native.export-openapi-documentation":
+    "OpenAPI ドキュメントをエクスポート...",
+  "native.export-external-requests": "リクエストを他のアプリにエクスポート...",
+  "native.import-external-workspace":
+    "他のアプリからワークスペースをインポート...",
+  "native.export-external-workspace":
+    "現在のワークスペースを他のアプリにエクスポート...",
+  "native.export-external-workspace-menu":
+    "ワークスペースを他のアプリにエクスポート...",
+  "native.import-external-environment": "他のアプリから環境をインポート...",
+  "native.export-external-environment":
+    "現在の環境を他のアプリにエクスポート...",
+  "native.export-external-environment-menu":
+    "環境を他のアプリにエクスポート...",
+  "native.import-external-flow": "他のアプリからフローをインポート...",
+  "native.export-external-flow-menu": "フローを他のアプリにエクスポート...",
   "native.save-request": "リクエストを保存",
   "native.save-multiple-requests": "複数のリクエストをフォルダに保存...",
   "native.save-to-collection": "コレクションに保存",
-  "native.save-multiple-to-collection": "未登録のリクエストをすべてコレクションに保存",
+  "native.save-multiple-to-collection":
+    "未登録のリクエストをすべてコレクションに保存",
   "native.cookie-manager": "Cookie マネージャー...",
   "native.new-workspace": "新規ワークスペース...",
   "native.clone-workspace-from-git": "Git から Workspace を作成...",

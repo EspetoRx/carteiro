@@ -149,24 +149,32 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 - `reqwest` para o transporte HTTP no backend
 
 <!-- test-dashboard:start -->
-
 ## Painel de testes automatizados
 
-Atualizado em 2026-10-27T20:56:23.478Z. Gerado a partir dos relatórios JSON em `tests-carteiro/` e dos dados publicados para sistemas/plataformas sem relatórios locais (**260 relatórios**).
+Atualizado em 2026-11-07T10:13:24.065Z. Gerado a partir dos relatórios JSON em `tests-carteiro/` e dos dados publicados para sistemas/plataformas sem relatórios locais (**390 relatórios**).
 
-**Etapas aprovadas: 100.0%** (6388/6388) · **Execuções aprovadas: 100.0%** (260/260) · 0 execuções com falha · 0 interrompidas · 0 em andamento.
+**Etapas aprovadas: 99.1%** (8576/8653) · **Execuções aprovadas: 90.3%** (352/390) · 0 execuções com falha · 0 interrompidas · 0 em andamento · 33 parciais · 5 ignoradas.
 
 > A porcentagem de etapas mede somente os passos explicitamente registrados nos relatórios; não representa cobertura de código. A taxa de execuções considera apenas execuções concluídas (aprovadas ou com falha).
 > Cada suíte/alvo/cenário aparece uma vez por sistema/plataforma, com o resultado mais recente; novas rodadas, tags ou versões atualizam o teste existente.
 
-| Sistema / Plataforma   | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha |
-| ---------------------- | ---------: | --------: | --------: | ------------: | -----------: | ---------------: | ---------------- |
-| macOS / nativo         |         62 |        62 |         0 |             0 |            0 |             1419 | 0                |
-| Linux / nativo         |         51 |        51 |         0 |             0 |            0 |             1437 | 0                |
-| Linux / WSL Ubuntu     |         47 |        47 |         0 |             0 |            0 |             1297 | 0                |
-| Linux / WSL Arch Linux |         46 |        46 |         0 |             0 |            0 |             1095 | 0                |
-| Windows / nativo       |         54 |        54 |         0 |             0 |            0 |             1140 | 0                |
+> Execuções parciais/ignoradas não contam como aprovação. SKIP mantém motivo e alvo nos passos; aprovação de Web não comprova desktop nativo.
+<!-- test-dashboard-platforms: macos=macOS%20%2F%20nativo,linux=Linux%20%2F%20nativo,linux-wsl-ubuntu=Linux%20%2F%20WSL%20Ubuntu,linux-wsl-arch=Linux%20%2F%20WSL%20Arch%20Linux,windows=Windows%20%2F%20nativo -->
+<!-- test-dashboard-skipped-steps: macos=10,linux=15,linux-wsl-ubuntu=9,linux-wsl-arch=18,windows=18 -->
+| Sistema / Plataforma | Relatórios | Aprovados | Com falha | Interrompidos | Em andamento | Etapas aprovadas | Etapas com falha | Parciais | Ignorados |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| macOS / nativo | 97 | 91 | 0 | 0 | 0 | 2050 | 0 | 5 | 1 |
+| Linux / nativo | 83 | 77 | 0 | 0 | 0 | 1868 | 2 | 5 | 1 |
+| Linux / WSL Ubuntu | 61 | 58 | 0 | 0 | 0 | 1642 | 1 | 2 | 1 |
+| Linux / WSL Arch Linux | 71 | 62 | 0 | 0 | 0 | 1451 | 2 | 8 | 1 |
+| Windows / nativo | 78 | 64 | 0 | 0 | 0 | 1565 | 2 | 13 | 1 |
 
+**Relatórios detalhados por plataforma:**
+- macOS / nativo: [resumos](docs/testing/coverage/macos/summary.md) · [passos](docs/testing/coverage/macos/steps.md)
+- Linux / nativo: [resumos](docs/testing/coverage/linux/summary.md) · [passos](docs/testing/coverage/linux/steps.md)
+- Linux / WSL Ubuntu: [resumos](docs/testing/coverage/linux-wsl-ubuntu/summary.md) · [passos](docs/testing/coverage/linux-wsl-ubuntu/steps.md)
+- Linux / WSL Arch Linux: [resumos](docs/testing/coverage/linux-wsl-arch/summary.md) · [passos](docs/testing/coverage/linux-wsl-arch/steps.md)
+- Windows / nativo: [resumos](docs/testing/coverage/windows/summary.md) · [passos](docs/testing/coverage/windows/steps.md)
 <!-- test-dashboard:end -->
 
 ## Contribuição

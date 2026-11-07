@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "format": "httpie",
+    "version": "1.0.0",
+    "contentType": "workspace",
+    "schema": "https://schema.httpie.io/1.0.0.json",
+    "docs": "https://httpie.io/r/help/export-from-httpie",
+    "source": "HTTPie Desktop 2025.1.0"
+  },
+  "entry": {
+    "name": "Loja Exemplo",
+    "collections": [
+      {
+        "name": "Produtos",
+        "icon": {
+          "name": "default",
+          "color": "gray"
+        },
+        "auth": {
+          "type": "none"
+        },
+        "requests": [
+          {
+            "name": "Listar produtos",
+            "url": "{{baseUrl}}/products",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Accept",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "queryParams": [
+              {
+                "name": "limit",
+                "value": "10",
+                "enabled": true
+              }
+            ],
+            "pathParams": [],
+            "auth": {
+              "type": "inherited"
+            },
+            "body": {
+              "type": "none",
+              "file": {
+                "name": ""
+              },
+              "text": {
+                "value": "",
+                "format": "application/json"
+              },
+              "form": {
+                "isMultipart": false,
+                "fields": []
+              },
+              "graphql": {
+                "query": "",
+                "variables": ""
+              }
+            }
+          },
+          {
+            "name": "Criar produto",
+            "url": "{{baseUrl}}/products",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "queryParams": [],
+            "pathParams": [],
+            "auth": {
+              "type": "inherited"
+            },
+            "body": {
+              "type": "text",
+              "file": {
+                "name": ""
+              },
+              "text": {
+                "value": "{\"name\":\"Caneca\",\"price\":19.9}",
+                "format": "application/json"
+              },
+              "form": {
+                "isMultipart": false,
+                "fields": []
+              },
+              "graphql": {
+                "query": "",
+                "variables": ""
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Pedidos",
+        "icon": {
+          "name": "default",
+          "color": "gray"
+        },
+        "auth": {
+          "type": "none"
+        },
+        "requests": [
+          {
+            "name": "Consultar pedido",
+            "url": "{{baseUrl}}/orders/42",
+            "method": "GET",
+            "headers": [],
+            "queryParams": [],
+            "pathParams": [],
+            "auth": {
+              "type": "bearer",
+              "credentials": {
+                "username": "",
+                "password": "{{token}}"
+              },
+              "target": "headers"
+            },
+            "body": {
+              "type": "none",
+              "file": {
+                "name": ""
+              },
+              "text": {
+                "value": "",
+                "format": "application/json"
+              },
+              "form": {
+                "isMultipart": false,
+                "fields": []
+              },
+              "graphql": {
+                "query": "",
+                "variables": ""
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "environments": [
+      {
+        "name": "Desenvolvimento",
+        "isDefault": false,
+        "variables": [
+          {
+            "name": "baseUrl",
+            "value": "https://api.example.test/dev",
+            "isSecret": false
+          },
+          {
+            "name": "token",
+            "value": "dev-token",
+            "isSecret": true
+          }
+        ]
+      },
+      {
+        "name": "Produção",
+        "isDefault": false,
+        "variables": [
+          {
+            "name": "baseUrl",
+            "value": "https://api.example.test",
+            "isSecret": false
+          },
+          {
+            "name": "token",
+            "value": "prod-token",
+            "isSecret": true
+          }
+        ]
+      }
+    ]
+  }
+}

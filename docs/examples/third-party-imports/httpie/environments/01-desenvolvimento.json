@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "format": "httpie",
+    "version": "1.0.0",
+    "contentType": "workspace",
+    "schema": "https://schema.httpie.io/1.0.0.json",
+    "docs": "https://httpie.io/r/help/export-from-httpie",
+    "source": "HTTPie Desktop 2025.1.0"
+  },
+  "entry": {
+    "name": "Ambiente Desenvolvimento",
+    "collections": [],
+    "environments": [
+      {
+        "name": "Desenvolvimento",
+        "isDefault": true,
+        "variables": [
+          {
+            "name": "baseUrl",
+            "value": "https://api.example.test/dev",
+            "isSecret": false
+          },
+          {
+            "name": "token",
+            "value": "dev-token",
+            "isSecret": true
+          },
+          {
+            "name": "timeout",
+            "value": "5000",
+            "isSecret": false
+          }
+        ]
+      }
+    ]
+  }
+}

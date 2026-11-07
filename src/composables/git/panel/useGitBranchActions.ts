@@ -1,5 +1,6 @@
 import { toRefs } from "vue";
 import { useI18n } from "../../../i18n";
+import { confirmAppAction } from "../../app/useAppConfirmations";
 
 import type { GitRepository } from "./useGitRepository";
 import type { GitDialog } from "./useGitActionDialog";
@@ -131,7 +132,12 @@ export function useGitBranchActions(repository: GitRepository, dialog: GitDialog
         options: deletableBranches,
       }],
       async ({ branch }) => {
-        if (!window.confirm(t("git.menu.deleteBranchConfirm", { name: branch }))) return false;
+        if (
+          !(await confirmAppAction(
+            t("git.menu.deleteBranchConfirm", { name: branch }),
+            { danger: true },
+          ))
+        ) return false;
         return await runGit(["branch", "-d", branch]);
       },
       undefined,

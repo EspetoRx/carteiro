@@ -13,6 +13,7 @@ import CertificatesSettingsSection from "./CertificatesSettingsSection.vue";
 import AppearanceSettingsSection from "./AppearanceSettingsSection.vue";
 import LanguageSettingsSection from "./LanguageSettingsSection.vue";
 import ShortcutsSettingsSection from "./ShortcutsSettingsSection.vue";
+import SecuritySettingsSection from "./SecuritySettingsSection.vue";
 
 defineProps<{ themeMode: ThemeMode }>();
 const emit = defineEmits<{ (event: "set-theme", mode: ThemeMode): void }>();
@@ -76,6 +77,8 @@ const shortcuts = useSettingsShortcuts();
           @set-theme="emit('set-theme', $event)"
         />
         <LanguageSettingsSection v-else-if="activeSection === 'language'" />
+        <SecuritySettingsSection v-else-if="activeSection === 'security'"
+          id="settings-panel-security" role="tabpanel" aria-labelledby="settings-tab-security" tabindex="0" />
         <ShortcutsSettingsSection v-else :shortcuts="shortcuts" />
       </div>
     </div>

@@ -4,6 +4,7 @@ export interface EnvironmentVariable {
   value: string;
   enabled: boolean;
   show?: boolean;
+  secretRef?: string;
 }
 
 export interface Environment {

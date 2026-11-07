@@ -16,7 +16,7 @@ const saving = ref(false);
 const error = ref("");
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 const isReadOnly = computed(() => Boolean(props.tab.gitFileEditor?.readOnly));
 const language = computed(() => {
   const extension = props.tab.gitFileEditor?.path.split(".").pop()?.toLowerCase();
@@ -98,6 +98,8 @@ onUnmounted(() => {
       :theme="editorTheme"
       @before-mount="prepareEditorTheme"
       :options="{
+        ...editorAccessibility,
+        ariaLabel: `${editorAccessibility.ariaLabel}: ${tab.gitFileEditor.path}`,
         automaticLayout: true,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,

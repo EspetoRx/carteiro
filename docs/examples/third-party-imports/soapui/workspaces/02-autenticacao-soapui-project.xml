@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_009u" activeEnvironment="Default" name="Autenticação" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:RestService" id="svc_009v" wadlVersion="http://wadl.dev.java.net/2009/02" name="Autenticação API" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:definitionCache/>
+    <con:endpoints><con:endpoint>${#Project#baseUrl}</con:endpoint></con:endpoints>
+    <con:resource name="/auth/login" path="/auth/login" id="res_009w">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Entrar" method="POST" id="mth_009x">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_009y" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request><![CDATA[{"username":"${#Project#username}","password":"secret"}]]></con:request>
+          <con:parameters/>
+        </con:request>
+      </con:method>
+    </con:resource>
+    <con:resource name="/me" path="/me" id="res_009z">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Perfil" method="GET" id="mth_00a0">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_00a1" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Authorization&quot; value=&quot;Bearer ${#Project#token}&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request></con:request>
+          <con:parameters/>
+        </con:request>
+      </con:method>
+    </con:resource>
+    <con:resource name="/auth/logout" path="/auth/logout" id="res_00a2">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Sair" method="POST" id="mth_00a3">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_00a4" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Authorization&quot; value=&quot;Bearer ${#Project#token}&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request></con:request>
+          <con:parameters/>
+        </con:request>
+      </con:method>
+    </con:resource>
+  </con:interface>
+  <con:properties><con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/local</con:value></con:property><con:property><con:name>token</con:name><con:value>local-token</con:value></con:property><con:property><con:name>username</con:name><con:value>ana</con:value></con:property></con:properties>
+  <con:environmentSpec>
+    <con:environment id="env_00a5" name="Local">
+      <con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/local</con:value></con:property>
+      <con:property><con:name>token</con:name><con:value>local-token</con:value></con:property>
+      <con:property><con:name>username</con:name><con:value>ana</con:value></con:property>
+    </con:environment>
+    <con:environment id="env_00a6" name="Staging">
+      <con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/staging</con:value></con:property>
+      <con:property><con:name>token</con:name><con:value>staging-token</con:value></con:property>
+      <con:property><con:name>username</con:name><con:value>bia</con:value></con:property>
+    </con:environment>
+  </con:environmentSpec>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

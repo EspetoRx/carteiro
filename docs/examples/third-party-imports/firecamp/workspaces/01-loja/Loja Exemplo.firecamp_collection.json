@@ -1,0 +1,161 @@
+{
+  "name": "Loja Exemplo",
+  "description": "",
+  "auth": {},
+  "preScripts": [],
+  "postScripts": [],
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/dev"
+    },
+    {
+      "key": "token",
+      "value": "dev-token"
+    }
+  ],
+  "folders": [
+    {
+      "name": "Produtos",
+      "__meta": {
+        "fOrders": [],
+        "rOrders": [
+          "req_003p",
+          "req_003q"
+        ]
+      },
+      "__ref": {
+        "id": "fld_003o",
+        "collectionId": "col_003n"
+      }
+    },
+    {
+      "name": "Pedidos",
+      "__meta": {
+        "fOrders": [],
+        "rOrders": [
+          "req_003s"
+        ]
+      },
+      "__ref": {
+        "id": "fld_003r",
+        "collectionId": "col_003n"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "url": {
+        "raw": "{{baseUrl}}/products?limit=10",
+        "queryParams": [
+          {
+            "key": "limit",
+            "value": "10"
+          }
+        ],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [
+        {
+          "key": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Listar produtos",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_003p",
+        "collectionId": "col_003n",
+        "folderId": "fld_003o"
+      },
+      "name": "Listar produtos"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/products",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "POST",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"name\":\"Caneca\",\"price\":19.9}"
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Criar produto",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_003q",
+        "collectionId": "col_003n",
+        "folderId": "fld_003o"
+      },
+      "name": "Criar produto"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/orders/42",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "bearer",
+        "value": {
+          "token": "{{token}}"
+        }
+      },
+      "__meta": {
+        "name": "Consultar pedido",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_003s",
+        "collectionId": "col_003n",
+        "folderId": "fld_003r"
+      },
+      "name": "Consultar pedido"
+    }
+  ],
+  "__meta": {
+    "schema": "https://firecamp.dev/schema/collection.json",
+    "version": "2.0.0",
+    "fOrders": [
+      "fld_003o",
+      "fld_003r"
+    ],
+    "rOrders": []
+  },
+  "__ref": {
+    "id": "col_003n"
+  }
+}

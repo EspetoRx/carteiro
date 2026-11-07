@@ -1,0 +1,28 @@
+{
+  "name": "Produção",
+  "description": "",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test",
+      "initialValue": "https://api.example.test"
+    },
+    {
+      "key": "token",
+      "value": "prod-token",
+      "initialValue": "prod-token"
+    },
+    {
+      "key": "region",
+      "value": "sa-east-1",
+      "initialValue": "sa-east-1"
+    }
+  ],
+  "__meta": {
+    "type": "environment",
+    "version": "2.0.0"
+  },
+  "__ref": {
+    "id": "env_004b"
+  }
+}

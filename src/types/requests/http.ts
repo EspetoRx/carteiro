@@ -56,7 +56,25 @@ export interface ParamItem {
   managedByTransport?: boolean;
 }
 
-export type BodyType = "json" | "text" | "urlencoded";
+export type SavedRequestParam = Pick<
+  ParamItem,
+  "key" | "value" | "enabled"
+> &
+  Partial<Omit<ParamItem, "key" | "value" | "enabled">>;
+
+export function toParamItems(params: readonly SavedRequestParam[] = []) {
+  return params.map(
+    (param, index): ParamItem => ({
+      ...param,
+      id: param.id ?? `param-${index}`,
+      show: param.show ?? true,
+      isApiKey: param.isApiKey ?? false,
+    }),
+  );
+}
+
+export type BodyType = "json" | "text" | "urlencoded" | "multipart";
+export type BodyDrafts = Partial<Record<BodyType, string>>;
 
 export type AuthType =
   | "none"

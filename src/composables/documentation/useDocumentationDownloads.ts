@@ -1,4 +1,5 @@
 import { computed } from "vue";
+import { showAppAlert } from "../app/useAppAlerts";
 import { useI18n } from "../../i18n";
 import { save, writeTextFile } from "../../utils/files/fileSystem";
 import {
@@ -58,7 +59,7 @@ export function useDocumentationDownloads(
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       console.error("Unable to download documentation file.", error);
-      window.alert(t("docs.downloadError"));
+      showAppAlert(t("docs.alert.download"));
     }
   }
 
@@ -83,7 +84,7 @@ export function useDocumentationDownloads(
       });
     } catch (error) {
       console.error("Unable to open documentation file.", error);
-      window.alert(t("docs.downloadError"));
+      showAppAlert(t("docs.alert.download"));
     }
   }
   return {

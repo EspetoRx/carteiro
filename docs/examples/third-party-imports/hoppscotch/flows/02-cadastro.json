@@ -1,0 +1,90 @@
+[
+  {
+    "v": 8,
+    "name": "Cadastro de usuário",
+    "folders": [],
+    "requests": [
+      {
+        "v": "11",
+        "name": "Criar conta",
+        "method": "POST",
+        "endpoint": "<<baseUrl>>/users",
+        "params": [],
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": "application/json",
+          "body": "{\"email\":\"ana@example.test\"}"
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Confirmar e-mail",
+        "method": "POST",
+        "endpoint": "<<baseUrl>>/users/confirm",
+        "params": [],
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "active": true,
+            "description": ""
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": "application/json",
+          "body": "{\"code\":\"123456\"}"
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      },
+      {
+        "v": "11",
+        "name": "Ler conta",
+        "method": "GET",
+        "endpoint": "<<baseUrl>>/users/me",
+        "params": [],
+        "headers": [],
+        "auth": {
+          "authType": "bearer",
+          "authActive": true,
+          "token": "<<token>>"
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      }
+    ],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

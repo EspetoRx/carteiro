@@ -1,0 +1,92 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnium.desktop.app:v0.2.3-a",
+  "resources": [
+    {
+      "_id": "wrk_00cq",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Cadastro de usuário",
+      "scope": "collection"
+    },
+    {
+      "_id": "req_00cr",
+      "_type": "request",
+      "parentId": "wrk_00cq",
+      "name": "Criar conta",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/users",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"email\":\"ana@example.test\"}"
+      },
+      "authentication": {},
+      "metaSortKey": -900
+    },
+    {
+      "_id": "req_00cs",
+      "_type": "request",
+      "parentId": "wrk_00cq",
+      "name": "Confirmar e-mail",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/users/confirm",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"code\":\"123456\"}"
+      },
+      "authentication": {},
+      "metaSortKey": -800
+    },
+    {
+      "_id": "req_00ct",
+      "_type": "request",
+      "parentId": "wrk_00cq",
+      "name": "Ler conta",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/users/me",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -700
+    },
+    {
+      "_id": "env_00cu",
+      "_type": "environment",
+      "parentId": "wrk_00cq",
+      "name": "Base Environment",
+      "data": {
+        "appName": "carteiro-sample"
+      }
+    },
+    {
+      "_id": "env_00cv",
+      "_type": "environment",
+      "parentId": "env_00cu",
+      "name": "Cadastro",
+      "data": {
+        "baseUrl": "https://api.example.test/accounts",
+        "token": "signup-token"
+      }
+    }
+  ]
+}

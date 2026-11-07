@@ -1,0 +1,14 @@
+.compare-response-button { align-self: flex-end; margin: 3px 8px; }
+.response-comparison { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; padding: 8px; gap: 8px; color: var(--text-main); }
+.comparison-selectors { display: flex; flex-wrap: wrap; gap: 8px; }
+.comparison-selectors label { flex: 1; min-width: 120px; }
+.comparison-selectors select { display: block; width: 100%; }
+.comparison-selectors select, .response-comparison button, .compare-response-button { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; padding: 4px; }
+.comparison-retention { color: var(--text-muted); font-size: 11px; margin: 0; }
+.comparison-headers { max-height: 180px; overflow: auto; flex-shrink: 0; }
+.comparison-headers table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.comparison-headers td, .comparison-headers th { text-align: left; padding: 4px 8px; overflow-wrap: anywhere; }
+.diff-changed { background: color-mix(in srgb, #d19a38 18%, transparent); }
+.diff-added { background: color-mix(in srgb, #50a66c 18%, transparent); }
+.diff-removed { background: color-mix(in srgb, #dc6060 18%, transparent); }
+.comparison-diff { min-height: 240px; flex: 1; }

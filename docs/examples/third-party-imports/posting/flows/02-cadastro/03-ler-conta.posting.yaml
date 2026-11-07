@@ -1,0 +1,7 @@
+name: Ler conta
+method: GET
+url: $baseUrl/users/me
+auth:
+  type: bearer_token
+  bearer_token:
+    token: $token

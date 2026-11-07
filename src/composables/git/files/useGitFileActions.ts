@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { ComputedRef, Ref } from "vue";
 import { ref } from "vue";
 import { useI18n } from "../../../i18n";
+import { confirmAppAction } from "../../app/useAppConfirmations";
 import type { Entry, GitFilesEmit, GitFilesProps } from "../../../types/git/files";
 
 export function useGitFileActions(props: GitFilesProps, emit: GitFilesEmit, context: {
@@ -189,8 +190,13 @@ export function useGitFileActions(props: GitFilesProps, emit: GitFilesEmit, cont
 
   async function deleteEntry(path: string) {
     const name = t("gitFiles.confirmDelete", { name: path });
-    if (!window.confirm(name)) return;
-    if (!window.confirm(t("gitFiles.confirmDeleteAgain", { name: path }))) return;
+    if (!(await confirmAppAction(name, { danger: true }))) return;
+    if (
+      !(await confirmAppAction(
+        t("gitFiles.confirmDeleteAgain", { name: path }),
+        { danger: true },
+      ))
+    ) return;
     if (await operate("delete", path)) selectedPath.value = "";
     contextMenuPath.value = "";
   }

@@ -1,0 +1,15 @@
+meta {
+  name: Calcular frete
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/shipping?zip=01001000
+  body: none
+  auth: none
+}
+
+params:query {
+  zip: 01001000
+}

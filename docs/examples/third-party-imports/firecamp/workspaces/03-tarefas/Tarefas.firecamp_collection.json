@@ -1,0 +1,201 @@
+{
+  "name": "Tarefas",
+  "description": "",
+  "auth": {},
+  "preScripts": [],
+  "postScripts": [],
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/qa"
+    },
+    {
+      "key": "token",
+      "value": "qa-token"
+    },
+    {
+      "key": "user",
+      "value": "qa"
+    },
+    {
+      "key": "password",
+      "value": "qa-pass"
+    }
+  ],
+  "folders": [
+    {
+      "name": "Abertas",
+      "__meta": {
+        "fOrders": [
+          "fld_0043"
+        ],
+        "rOrders": [
+          "req_0045",
+          "req_0046"
+        ]
+      },
+      "__ref": {
+        "id": "fld_0042",
+        "collectionId": "col_0041"
+      }
+    },
+    {
+      "name": "Concluídas",
+      "__meta": {
+        "fOrders": [],
+        "rOrders": [
+          "req_0044"
+        ]
+      },
+      "__ref": {
+        "id": "fld_0043",
+        "collectionId": "col_0041",
+        "folderId": "fld_0042"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "url": {
+        "raw": "{{baseUrl}}/tasks?status=done",
+        "queryParams": [
+          {
+            "key": "status",
+            "value": "done"
+          }
+        ],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "basic",
+        "value": {
+          "username": "{{user}}",
+          "password": "{{password}}"
+        }
+      },
+      "__meta": {
+        "name": "Listar concluídas",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_0044",
+        "collectionId": "col_0041",
+        "folderId": "fld_0043"
+      },
+      "name": "Listar concluídas"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/tasks?status=open",
+        "queryParams": [
+          {
+            "key": "status",
+            "value": "open"
+          }
+        ],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Listar tarefas abertas",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_0045",
+        "collectionId": "col_0041",
+        "folderId": "fld_0042"
+      },
+      "name": "Listar tarefas abertas"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/tasks/7",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "PATCH",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "application/json",
+        "value": "{\"done\":true}"
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Concluir tarefa",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_0046",
+        "collectionId": "col_0041",
+        "folderId": "fld_0042"
+      },
+      "name": "Concluir tarefa"
+    },
+    {
+      "url": {
+        "raw": "{{baseUrl}}/health",
+        "queryParams": [],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "none",
+        "value": ""
+      },
+      "auth": {
+        "type": "none",
+        "value": ""
+      },
+      "__meta": {
+        "name": "Saúde",
+        "type": "rest",
+        "version": "2.0.0"
+      },
+      "__ref": {
+        "id": "req_0047",
+        "collectionId": "col_0041"
+      },
+      "name": "Saúde"
+    }
+  ],
+  "__meta": {
+    "schema": "https://firecamp.dev/schema/collection.json",
+    "version": "2.0.0",
+    "fOrders": [
+      "fld_0042"
+    ],
+    "rOrders": [
+      "req_0047"
+    ]
+  },
+  "__ref": {
+    "id": "col_0041"
+  }
+}

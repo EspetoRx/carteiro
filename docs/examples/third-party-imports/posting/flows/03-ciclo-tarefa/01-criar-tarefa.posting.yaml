@@ -1,0 +1,8 @@
+name: Criar tarefa
+method: POST
+url: $baseUrl/tasks
+body:
+  content: '{"title":"Revisar"}'
+headers:
+  - name: Content-Type
+    value: application/json

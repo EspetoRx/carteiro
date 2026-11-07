@@ -1,0 +1,31 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [],
+  "projects": [],
+  "variables": [
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test/hml",
+      "enabled": true,
+      "environment": "Homologação"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "hml-token",
+      "enabled": true,
+      "environment": "Homologação"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "tenant",
+      "value": "acme",
+      "enabled": true,
+      "environment": "Homologação"
+    }
+  ]
+}

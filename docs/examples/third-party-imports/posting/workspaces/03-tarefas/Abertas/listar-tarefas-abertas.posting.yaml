@@ -1,0 +1,6 @@
+name: Listar tarefas abertas
+method: GET
+url: $baseUrl/tasks
+params:
+  - name: status
+    value: open

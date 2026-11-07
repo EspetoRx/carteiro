@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "format": "httpie",
+    "version": "1.0.0",
+    "contentType": "workspace",
+    "schema": "https://schema.httpie.io/1.0.0.json",
+    "docs": "https://httpie.io/r/help/export-from-httpie",
+    "source": "HTTPie Desktop 2025.1.0"
+  },
+  "entry": {
+    "name": "Ambiente Produção",
+    "collections": [],
+    "environments": [
+      {
+        "name": "Produção",
+        "isDefault": true,
+        "variables": [
+          {
+            "name": "baseUrl",
+            "value": "https://api.example.test",
+            "isSecret": false
+          },
+          {
+            "name": "token",
+            "value": "prod-token",
+            "isSecret": true
+          },
+          {
+            "name": "region",
+            "value": "sa-east-1",
+            "isSecret": false
+          }
+        ]
+      }
+    ]
+  }
+}

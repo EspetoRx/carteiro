@@ -1,4 +1,6 @@
 import { reactive, ref } from "vue";
+import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import type { FileOperation, FileSessionView } from "../../types/files/session";
 import { fileKind, fileName } from "../../utils/files/fileSessionMetadata";
 import { authorizeFileWrite, canAutoSaveFile } from "../../utils/files/fileSystem";
@@ -8,21 +10,26 @@ import { forgetPersistedFileSession, updatePersistedSession } from "./sessions/u
 let operationSequence = 0;
 
 export async function setFileSessionAutoSave(id: string, enabled: boolean) {
+  const { t } = useI18n();
   const session = registeredSessions.get(id);
   if (!session || session.view.transient) return;
   if (enabled) {
     if (!canAutoSaveFile(session.view.path)) {
-      alert("Este navegador importou uma cópia do arquivo. Para salvar as alterações, use Exportar ou Salvar em arquivo.");
+      showAppAlert(t("files.alert.autoSaveUnsupported"));
       return;
     }
     try {
       if (!await authorizeFileWrite(session.view.path)) {
-        alert("O navegador não autorizou o salvamento automático.");
+        showAppAlert(t("files.alert.autoSaveDenied"));
         return;
       }
     } catch (error) {
       console.error("Unable to authorize autosave:", error);
-      alert(`Não foi possível autorizar o salvamento: ${error instanceof Error ? error.message : String(error)}`);
+      showAppAlert(
+        t("files.alert.permissionError", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
       return;
     }
   }
@@ -41,17 +48,22 @@ export async function setFileSessionAutoSave(id: string, enabled: boolean) {
 }
 
 export async function saveFileSessionNow(id: string) {
+  const { t } = useI18n();
   const session = registeredSessions.get(id);
   if (!session || session.view.transient) return false;
   if (canAutoSaveFile(session.view.path)) {
     try {
       if (!await authorizeFileWrite(session.view.path)) {
-        alert("O navegador não autorizou a gravação.");
+        showAppAlert(t("files.alert.writeDenied"));
         return false;
       }
     } catch (error) {
       console.error("Unable to authorize file save:", error);
-      alert(`Não foi possível salvar: ${error instanceof Error ? error.message : String(error)}`);
+      showAppAlert(
+        t("files.alert.saveError", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
       return false;
     }
   }

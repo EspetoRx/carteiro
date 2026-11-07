@@ -1,4 +1,4 @@
-import type { HttpMethod, KeyValueParam, AuthConfig } from "../requests/http";
+import type { HttpMethod, KeyValueParam, AuthConfig, SavedRequestParam } from "../requests/http";
 import type { ProtocolType } from "../requests/protocol";
 
 export interface HistoryItem {
@@ -15,6 +15,7 @@ export interface HistoryItem {
 
   reqBody?: string;
   queryParams?: KeyValueParam[];
+  pathParams?: SavedRequestParam[];
   headerParams?: KeyValueParam[];
   auth?: AuthConfig;
 }

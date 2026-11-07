@@ -254,6 +254,15 @@
   font-size: 9px;
 }
 
+.app-status-bar .footer-preference-btn {
+  line-height: 1;
+}
+
+.app-status-bar .footer-preference-btn > span {
+  display: inline-flex;
+  align-items: center;
+}
+
 .app-status-bar .footer-dropup {
   position: absolute;
   bottom: calc(100% + 8px);

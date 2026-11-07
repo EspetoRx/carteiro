@@ -1,0 +1,146 @@
+[
+  {
+    "v": 8,
+    "name": "Tarefas",
+    "folders": [
+      {
+        "v": 8,
+        "name": "Abertas",
+        "folders": [
+          {
+            "v": 8,
+            "name": "Concluídas",
+            "folders": [],
+            "requests": [
+              {
+                "v": "11",
+                "name": "Listar concluídas",
+                "method": "GET",
+                "endpoint": "<<baseUrl>>/tasks",
+                "params": [
+                  {
+                    "key": "status",
+                    "value": "done",
+                    "active": true,
+                    "description": ""
+                  }
+                ],
+                "headers": [],
+                "auth": {
+                  "authType": "basic",
+                  "authActive": true,
+                  "username": "<<user>>",
+                  "password": "<<password>>"
+                },
+                "body": {
+                  "contentType": null,
+                  "body": null
+                },
+                "preRequestScript": "",
+                "testScript": "",
+                "requestVariables": [],
+                "responses": {}
+              }
+            ],
+            "auth": {
+              "authType": "inherit",
+              "authActive": true
+            },
+            "headers": [],
+            "variables": []
+          }
+        ],
+        "requests": [
+          {
+            "v": "11",
+            "name": "Listar tarefas abertas",
+            "method": "GET",
+            "endpoint": "<<baseUrl>>/tasks",
+            "params": [
+              {
+                "key": "status",
+                "value": "open",
+                "active": true,
+                "description": ""
+              }
+            ],
+            "headers": [],
+            "auth": {
+              "authType": "inherit",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "preRequestScript": "",
+            "testScript": "",
+            "requestVariables": [],
+            "responses": {}
+          },
+          {
+            "v": "11",
+            "name": "Concluir tarefa",
+            "method": "PATCH",
+            "endpoint": "<<baseUrl>>/tasks/7",
+            "params": [],
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "active": true,
+                "description": ""
+              }
+            ],
+            "auth": {
+              "authType": "inherit",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\"done\":true}"
+            },
+            "preRequestScript": "",
+            "testScript": "",
+            "requestVariables": [],
+            "responses": {}
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": [],
+        "variables": []
+      }
+    ],
+    "requests": [
+      {
+        "v": "11",
+        "name": "Saúde",
+        "method": "GET",
+        "endpoint": "<<baseUrl>>/health",
+        "params": [],
+        "headers": [],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "body": {
+          "contentType": null,
+          "body": null
+        },
+        "preRequestScript": "",
+        "testScript": "",
+        "requestVariables": [],
+        "responses": {}
+      }
+    ],
+    "auth": {
+      "authType": "none",
+      "authActive": true
+    },
+    "headers": [],
+    "variables": []
+  }
+]

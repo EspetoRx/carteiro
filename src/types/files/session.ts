@@ -1,6 +1,9 @@
-
-
-export type FileSessionKind = "request" | "workspace" | "environment" | "flow";
+export type FileSessionKind =
+  | "request"
+  | "workspace"
+  | "openapi"
+  | "environment"
+  | "flow";
 
 export type FileOperation =
   | "idle"

@@ -1,0 +1,8 @@
+name: Criar item
+method: POST
+url: https://api.example.test/items
+body:
+  content: '{"sample":true}'
+headers:
+  - name: Content-Type
+    value: application/json

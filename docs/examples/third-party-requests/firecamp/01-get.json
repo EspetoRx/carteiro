@@ -1,0 +1,14 @@
+{
+  "collection": { "name": "Firecamp GET sample", "auth": { "type": "none", "value": "" } },
+  "folders": [],
+  "requests": [
+    {
+      "name": "Get status",
+      "url": { "raw": "https://api.example.test/status", "queryParams": [], "pathParams": [] },
+      "method": "GET",
+      "headers": [],
+      "body": { "type": "none", "value": "" },
+      "auth": { "type": "none", "value": "" }
+    }
+  ]
+}

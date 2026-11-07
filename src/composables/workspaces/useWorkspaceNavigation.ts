@@ -1,5 +1,6 @@
 import { watch } from "vue";
 import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import { syncWorkspaceProject } from "../../utils/workspaces/workspaceProject";
 import { useAppState } from "../app/useAppState";
 import { useEnvironments } from "../environments/useEnvironments";
@@ -131,8 +132,10 @@ export function useWorkspaceNavigation(options: {
       }
     }
     if (failedWorkspaces.length) {
-      alert(
-        `The environment was removed from Carteiro, but its Git workspace files could not be updated: ${failedWorkspaces.join(", ")}.`,
+      showAppAlert(
+        t("workspace.alert.environmentSync", {
+          workspaces: failedWorkspaces.join(", "),
+        }),
       );
     }
   }

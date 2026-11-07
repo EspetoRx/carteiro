@@ -1,0 +1,7 @@
+name: Sair
+method: POST
+url: $baseUrl/auth/logout
+auth:
+  type: bearer_token
+  bearer_token:
+    token: $token

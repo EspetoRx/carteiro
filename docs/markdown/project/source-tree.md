@@ -39,6 +39,8 @@ src
 │   │   │   ├── TabMoveTargets.vue
 │   │   │   └── TabProgress.vue
 │   │   ├── AboutModal.vue
+│   │   ├── AppFooter.vue
+│   │   ├── AppGlobalOverlays.vue
 │   │   ├── AppHeader.vue
 │   │   ├── AppLoadingScreen.vue
 │   │   ├── AppNavigation.vue
@@ -47,6 +49,7 @@ src
 │   │   ├── EmptyStateView.vue
 │   │   ├── LeftSidebar.vue
 │   │   ├── ModalHost.vue
+│   │   ├── RightSidebar.vue
 │   │   ├── TabBar.vue
 │   │   └── WindowResizeHandles.vue
 │   ├── common
@@ -135,6 +138,7 @@ src
 │   │   │   ├── ResponseScriptResults.vue
 │   │   │   └── ResponseToolbar.vue
 │   │   ├── AuthPanel.vue
+│   │   ├── AuthTypeSelector.vue
 │   │   ├── CookieManagerModal.vue
 │   │   ├── CreateRequestModal.vue
 │   │   ├── HttpMethodSelect.vue
@@ -177,6 +181,9 @@ src
 │   │   │   ├── useTabs.ts
 │   │   │   └── useTabScrolling.ts
 │   │   ├── useAppStartup.ts
+│   │   ├── useActiveTabWorkspaceSync.ts
+│   │   ├── useAppExternalExport.ts
+│   │   ├── useAppNativeMenuActions.ts
 │   │   ├── useAppState.ts
 │   │   ├── useAppTheme.ts
 │   │   ├── useNativeMenuSync.ts
@@ -218,6 +225,7 @@ src
 │   │   ├── runner
 │   │   │   ├── useFlowRequests.ts
 │   │   │   └── useFlowStepRunner.ts
+│   │   ├── useActiveFlowCode.ts
 │   │   ├── useFlowActions.ts
 │   │   ├── useFlowFileHandler.ts
 │   │   └── useFlowRunner.ts
@@ -249,6 +257,8 @@ src
 │   ├── history
 │   │   └── useHistory.ts
 │   ├── requests
+│   │   ├── protocols
+│   │   │   └── useSocketIoConnection.ts
 │   │   ├── request
 │   │   │   ├── useRequestBodyEditor.ts
 │   │   │   ├── useRequestHeaders.ts
@@ -268,9 +278,11 @@ src
 │       ├── useWorkspaceActions.ts
 │       ├── useWorkspaceFileHandler.ts
 │       ├── useWorkspaceFileSession.ts
+│       ├── useWorkspaceFolderExpansion.ts
 │       ├── useWorkspaceNavigation.ts
 │       ├── useWorkspacePersistence.ts
 │       ├── useWorkspaceProjectSync.ts
+│       ├── useWorkspaceTreeOrdering.ts
 │       └── useWorkspaces.ts
 ├── docs
 │   ├── content
@@ -317,6 +329,7 @@ src
 │   │   ├── empty-state-view.css
 │   │   ├── left-sidebar.css
 │   │   ├── loading-screen.css
+│   │   ├── right-sidebar.css
 │   │   ├── tab-bar.css
 │   │   └── window-resize-handles.css
 │   ├── common
@@ -479,6 +492,23 @@ src
 ├── main.js
 └── vite-env.d.ts
 ```
+
+## Component boundaries and shared contracts
+
+`App.vue` remains the composition root. Status bar rendering and global
+overlays live in `AppFooter.vue` and `AppGlobalOverlays.vue`; the developer
+tools panel is rendered in the `AppNavigation.vue` `bottom-panel` slot, below
+the main content and between the sidebars; menu commands,
+active-tab workspace synchronization, external exports, and active-flow
+request resolution are handled by domain composables. Workspace tree sorting
+and drag/drop ordering live in `useWorkspaceTreeOrdering.ts`, while
+`AuthTypeSelector.vue` owns the auth-mode navigation and
+`useSocketIoConnection.ts` owns Socket.IO connection state and lifecycle.
+
+Saved requests use `SavedRequestParam`; tabs use the normalized `ParamItem`
+contract. Authentication and protocol configuration use `AuthConfig` and
+`ProtocolRequestConfig` rather than untyped payloads. Flow history uses the
+`FlowRun` and `FlowStepResult` contracts from `src/types/flows/flow.ts`.
 
 ## `src-tauri`
 

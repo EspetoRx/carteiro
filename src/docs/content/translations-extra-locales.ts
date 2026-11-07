@@ -356,6 +356,18 @@ export const localizedAdditionalPages: Partial<
             "Los resultados de Flow ofrecen una descarga por paso.",
           ],
         ),
+        s(
+          "Importar y documentar APIs con OpenAPI",
+          [
+            "Usa Archivo > Importar contrato OpenAPI para importar JSON o YAML OpenAPI 3.0 o 3.1. Las operaciones se organizan por tags en un nuevo workspace.",
+            "La pestaña Documentación del panel de request muestra la descripción, parámetros, cuerpo y respuestas de la operación. Allí, Validar contrato comprueba los parámetros obligatorios y los schemas. Las requests sin contrato también tienen esta pestaña, con un resumen de su configuración sin valores de parámetros ni autenticación. Al importar de nuevo un contrato con el mismo título, puedes actualizar las operaciones coincidentes y conservar valores y scripts locales.",
+          ],
+          [
+            "Los parámetros de ruta aparecen en Params y se sustituyen en la URL antes del envío.",
+            "Usa Archivo > Exportar documentación OpenAPI para guardar el contrato del workspace activo. La extensión del nombre determina el formato: .json para JSON, .yaml o .yml para YAML. En escritorio, incluido macOS, se usan los selectores nativos; cancelar no modifica el workspace ni escribe archivos.",
+            "Si los ejemplos parecen contener credenciales, Carteiro pide confirmación; si no se autorizan, elimina los valores sensibles detectados.",
+          ],
+        ),
       ],
     ),
     "code-snippets": p(
@@ -916,6 +928,18 @@ export const localizedAdditionalPages: Partial<
             "Les résultats de Flow offrent un téléchargement par étape.",
           ],
         ),
+        s(
+          "Importer et documenter des API avec OpenAPI",
+          [
+            "Utilisez Fichier > Importer un contrat OpenAPI pour importer des fichiers JSON ou YAML OpenAPI 3.0 ou 3.1. Les opérations sont organisées par tags dans un nouvel espace de travail.",
+            "L’onglet Documentation du panneau de requête affiche la description, les paramètres, le corps et les réponses de l’opération. Valider le contrat y vérifie les paramètres obligatoires et les schémas. Les requêtes sans contrat disposent aussi de cet onglet, qui résume leur configuration sans les valeurs des paramètres ou de l’authentification. Lors d’un nouvel import portant le même titre, vous pouvez mettre à jour les opérations correspondantes tout en conservant les valeurs et scripts locaux.",
+          ],
+          [
+            "Les paramètres de chemin apparaissent dans Params et sont substitués dans l’URL avant l’envoi.",
+            "Utilisez Fichier > Exporter la documentation OpenAPI pour enregistrer le contrat du workspace actif. L'extension du nom détermine le format : .json pour JSON, .yaml ou .yml pour YAML. Sur ordinateur, y compris macOS, les sélecteurs natifs sont utilisés ; annuler ne modifie pas le workspace et n'écrit aucun fichier.",
+            "Si des exemples ressemblent à des identifiants, Carteiro demande confirmation ; sans autorisation, les valeurs sensibles détectées sont supprimées.",
+          ],
+        ),
       ],
     ),
     "code-snippets": p(
@@ -1468,6 +1492,18 @@ export const localizedAdditionalPages: Partial<
             "Flow の結果はステップごとにダウンロードできます。",
           ],
         ),
+        s(
+          "OpenAPI による API のインポートとドキュメント",
+          [
+            "File > Import OpenAPI contract から OpenAPI 3.0 / 3.1 の JSON または YAML をインポートします。操作はタグごとに新しい Workspace へ整理されます。",
+            "リクエストパネルのドキュメントタブには、操作の説明、パラメーター、ボディ、レスポンスが表示されます。このタブの Validate contract で必須パラメーターとスキーマを検証できます。契約のないリクエストにも同じタブがあり、パラメーターや認証の値を含めずに設定を要約します。同じタイトルの契約を再度インポートすると、ローカルの値とスクリプトを保ったまま一致する操作を更新できます。",
+          ],
+          [
+            "パスパラメーターは Params に表示され、送信前に URL へ反映されます。",
+            "File > Export OpenAPI documentation からアクティブなワークスペースの契約を保存します。ファイル名の拡張子で形式が決まります。.json は JSON、.yaml または .yml は YAML です。macOS を含むデスクトップではネイティブのファイル選択画面を使用し、キャンセルしてもワークスペースの変更やファイルの書き込みは行いません。",
+            "例に認証情報らしい値がある場合、インポート/エクスポート前に確認します。許可しない場合、検出された機密値は削除されます。",
+          ],
+        ),
       ],
     ),
     "code-snippets": p(
@@ -2016,6 +2052,18 @@ export const localizedAdditionalPages: Partial<
             "缺少文件名时根据 Content-Type 推导扩展名。",
             "文本响应也可以下载。",
             "Flow 结果可以按步骤单独下载。",
+          ],
+        ),
+        s(
+          "使用 OpenAPI 导入和记录 API",
+          [
+            "使用 File > Import OpenAPI contract 导入 OpenAPI 3.0 或 3.1 的 JSON/YAML 文件。操作会按标签整理到新的工作区。",
+            "请求面板的文档选项卡显示操作描述、参数、请求体和响应。在此选项卡中使用 Validate contract 检查必填参数和 schema。没有契约的请求也有此选项卡，用于汇总当前设置，但不包含参数或身份验证的值。再次导入同名契约时，可以更新匹配的操作，同时保留本地值和脚本。",
+          ],
+          [
+            "路径参数显示在 Params 中，并会在发送前替换到 URL。",
+            "使用 File > Export OpenAPI documentation 保存当前工作区的契约。文件名扩展名决定格式：.json 为 JSON，.yaml 或 .yml 为 YAML。桌面端（包括 macOS）使用系统原生文件选择器；取消不会修改工作区或写入文件。",
+            "如果示例看起来包含凭据，Carteiro 会在导入或导出前请求确认；未授权时会移除检测到的敏感值。",
           ],
         ),
       ],

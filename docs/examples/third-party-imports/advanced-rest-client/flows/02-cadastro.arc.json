@@ -1,0 +1,83 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007t",
+      "name": "Criar conta",
+      "method": "POST",
+      "url": "{{baseUrl}}/users",
+      "headers": "Content-Type: application/json",
+      "payload": "{\"email\":\"ana@example.test\"}",
+      "projects": [
+        "arcproj_007s"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007u",
+      "name": "Confirmar e-mail",
+      "method": "POST",
+      "url": "{{baseUrl}}/users/confirm",
+      "headers": "Content-Type: application/json",
+      "payload": "{\"code\":\"123456\"}",
+      "projects": [
+        "arcproj_007s"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007v",
+      "name": "Ler conta",
+      "method": "GET",
+      "url": "{{baseUrl}}/users/me",
+      "headers": "Authorization: Bearer {{token}}",
+      "payload": "",
+      "projects": [
+        "arcproj_007s"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    }
+  ],
+  "projects": [
+    {
+      "kind": "ARC#ProjectData",
+      "key": "arcproj_007s",
+      "name": "Cadastro de usuário",
+      "order": 0,
+      "requests": [
+        "arcreq_007t",
+        "arcreq_007u",
+        "arcreq_007v"
+      ],
+      "created": 1735689600000
+    }
+  ],
+  "variables": [
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test/accounts",
+      "enabled": true,
+      "environment": "Cadastro"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "signup-token",
+      "enabled": true,
+      "environment": "Cadastro"
+    }
+  ]
+}

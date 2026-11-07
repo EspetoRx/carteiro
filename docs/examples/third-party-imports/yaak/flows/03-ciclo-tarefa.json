@@ -1,0 +1,123 @@
+{
+  "yaakVersion": "2025.1.2",
+  "yaakSchema": 4,
+  "timestamp": "2025-01-01T00:00:00",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_0060",
+        "name": "Ciclo de tarefa",
+        "description": ""
+      }
+    ],
+    "environments": [
+      {
+        "model": "environment",
+        "id": "ev_0064",
+        "workspaceId": "wk_0060",
+        "name": "Global Variables",
+        "public": true,
+        "parentModel": "workspace",
+        "parentId": null,
+        "variables": [
+          {
+            "enabled": true,
+            "name": "appName",
+            "value": "carteiro-sample"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_0065",
+        "workspaceId": "wk_0060",
+        "name": "Tarefas",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_0064",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test/tasks-api"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "task-token"
+          }
+        ]
+      }
+    ],
+    "folders": [],
+    "httpRequests": [
+      {
+        "model": "http_request",
+        "id": "rq_0061",
+        "workspaceId": "wk_0060",
+        "folderId": null,
+        "name": "Criar tarefa",
+        "method": "POST",
+        "url": "${[ baseUrl ]}/tasks",
+        "urlParameters": [],
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "text": "{\"title\":\"Revisar\"}"
+        },
+        "bodyType": "application/json",
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 1000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_0062",
+        "workspaceId": "wk_0060",
+        "folderId": null,
+        "name": "Atualizar tarefa",
+        "method": "PUT",
+        "url": "${[ baseUrl ]}/tasks/7",
+        "urlParameters": [],
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "text": "{\"title\":\"Revisado\"}"
+        },
+        "bodyType": "application/json",
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 2000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_0063",
+        "workspaceId": "wk_0060",
+        "folderId": null,
+        "name": "Excluir tarefa",
+        "method": "DELETE",
+        "url": "${[ baseUrl ]}/tasks/7",
+        "urlParameters": [],
+        "headers": [],
+        "body": {},
+        "bodyType": null,
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 3000
+      }
+    ],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}

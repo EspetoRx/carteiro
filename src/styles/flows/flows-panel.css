@@ -206,20 +206,87 @@
   cursor: not-allowed;
 }
 
+.flow-step-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.flow-layout-toggle:hover {
+  background: var(--bg-secondary);
+}
+
 .flow-builder-container {
   display: flex;
-  gap: 16px;
+  gap: 0;
   margin-top: 12px;
   flex: 1;
-  min-height: 200px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.flow-builder-container--stacked {
+  flex-direction: column;
+}
+
+.flow-builder-container--stacked .flow-builder-column {
+  height: auto;
+  min-height: 0;
+}
+
+.flow-builder-container > .flow-builder-column:first-child {
+  flex: 0 0 calc(var(--flow-builder-split, 50%) - 4px);
+}
+
+.flow-builder-container > .flow-builder-column:last-child {
+  flex: 1 1 0;
+}
+
+.flow-panels-resize-handle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 8px;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.flow-panels-resize-handle::after {
+  width: 2px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--border-color);
+  content: "";
+}
+
+.flow-panels-resize-handle--horizontal {
+  cursor: row-resize;
+}
+
+.flow-panels-resize-handle--horizontal::after {
+  width: 24px;
+  height: 2px;
+}
+
+.flow-panels-resize-handle:hover::after,
+.flow-panels-resize-handle:focus-visible::after,
+.flow-panels-resize-handle.is-resizing::after {
+  background: var(--accent-color);
+}
+
+.flow-panels-resize-handle:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
 }
 
 .flow-builder-column {
-  flex: 1;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100%;
+  min-height: 0;
 }
 
 .flow-builder-header-row {
@@ -512,6 +579,34 @@ html[data-theme="light"] .flows-header-actions .flow-action-button:hover {
 
 .responses-column .response-output-container {
   background: var(--bg-secondary);
+}
+
+@media (max-width: 640px) {
+  .flow-editor {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .flow-builder-container {
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .flow-builder-container .flow-builder-column {
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .flow-builder-container .force-visible-list {
+    min-height: 0;
+  }
+
+  .flow-layout-toggle {
+    display: none;
+  }
 }
 
 .flow-step-output-card {

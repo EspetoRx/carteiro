@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { FlowStep, FlowRun } from "../../../types/flows/flow";
 import type { FlowRequest } from "../../../composables/flows/editor/useFlowSteps";
 import { PhCopy, PhDotsSixVertical, PhTrash } from "@phosphor-icons/vue";
+import { useI18n } from "../../../i18n";
 import FlowStepScripts from "./FlowStepScripts.vue";
 
 const props = defineProps<{
@@ -14,6 +15,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (event: "change" | "normalize" | "request-change" | "duplicate" | "remove"): void;
 }>();
+const { t } = useI18n();
 const request = computed(() => props.requests.find(request => request.id === props.step.requestId));
 const stepClasses = computed(() => {
   const results = props.currentRun?.results;
@@ -36,7 +38,10 @@ const stepClasses = computed(() => {
     :class="stepClasses"
   >
     <div class="flow-step-header">
-      <span class="step-drag-handle" title="Drag to reorder">
+      <span
+        class="step-drag-handle"
+        :title="t('flow.runner.dragToReorder')"
+      >
         <PhDotsSixVertical :size="16" weight="regular" />
       </span>
       <span class="step-index">#{{ index + 1 }}</span>
@@ -65,16 +70,16 @@ const stepClasses = computed(() => {
       </select>
       <button
         class="flow-step-action"
-        aria-label="Duplicate step"
-        title="Duplicate step"
+        :aria-label="t('flow.runner.duplicateStep')"
+        :title="t('flow.runner.duplicateStep')"
         @click="emit('duplicate')"
       >
         <PhCopy :size="14" weight="regular" />
       </button>
       <button
         class="flow-step-action danger"
-        aria-label="Remove step"
-        title="Remove step"
+        :aria-label="t('flow.runner.removeStep')"
+        :title="t('flow.runner.removeStep')"
         @click="emit('remove')"
       >
         <PhTrash :size="14" weight="regular" />
@@ -83,7 +88,7 @@ const stepClasses = computed(() => {
 
     <div class="step-controls-row">
       <label class="flow-delay-control step-delay">
-        <span>Pre delay</span>
+        <span>{{ t("flow.runner.preDelay") }}</span>
         <input
           v-model.number="step.delayMs"
           type="number"
@@ -96,7 +101,7 @@ const stepClasses = computed(() => {
       </label>
 
       <label class="flow-delay-control step-repeat">
-        <span>Repeat</span>
+        <span>{{ t("flow.runner.repeat") }}</span>
         <input
           v-model.number="step.repeat"
           type="number"

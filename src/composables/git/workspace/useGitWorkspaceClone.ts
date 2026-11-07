@@ -1,4 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
 import type { GitWorkspaceIntegrationOptions } from "../../../types/git/workspaceIntegration";
 import {
   loadWorkspaceProject,
@@ -9,6 +11,7 @@ export function useGitWorkspaceClone(
   options: GitWorkspaceIntegrationOptions,
   refreshActiveWorkspaceGitStatus: () => Promise<void>,
 ) {
+  const { t } = useI18n();
 
   function uniqueWorkspaceName(name: string) {
     const baseName = name.trim() || "Git Workspace";
@@ -78,8 +81,10 @@ export function useGitWorkspaceClone(
           workspace.projectPathSelected = true;
           workspace.projectInitialized = true;
           await refreshActiveWorkspaceGitStatus();
-          alert(
-            `The repository was cloned and remains available in Git, but Carteiro could not safely load or link its workspace.cwsk: ${String(error)}`,
+          showAppAlert(
+            t("git.alert.cloneWorkspaceManifest", {
+              error: String(error),
+            }),
           );
           return;
         }
@@ -106,8 +111,8 @@ export function useGitWorkspaceClone(
           "The cloned repository is connected, but project files could not be initialized.",
           error,
         );
-        alert(
-          `The repository was cloned and connected, but Carteiro could not initialize its workspace files: ${String(error)}`,
+        showAppAlert(
+          t("git.alert.cloneInitialize", { error: String(error) }),
         );
       }
       await refreshActiveWorkspaceGitStatus();
@@ -116,8 +121,8 @@ export function useGitWorkspaceClone(
         "Unable to create a workspace from the cloned Git repository.",
         error,
       );
-      alert(
-        `The repository was cloned, but Carteiro could not connect it to a workspace: ${String(error)}`,
+      showAppAlert(
+        t("git.alert.cloneConnect", { error: String(error) }),
       );
     }
   }
