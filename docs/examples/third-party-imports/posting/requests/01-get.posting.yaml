@@ -1,0 +1,9 @@
+name: Consultar status
+method: GET
+url: https://api.example.test/status
+headers:
+  - name: Accept
+    value: application/json
+params:
+  - name: detail
+    value: full

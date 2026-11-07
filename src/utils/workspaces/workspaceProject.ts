@@ -3,6 +3,7 @@ import type { Environment } from "../../types/environments/environment";
 import type { SavedRequest, Workspace } from "../../types/workspaces/workspace";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { join, readTextFile, isBrowserPath } from "../files/fileSystem";
+import { redactCredentialValues } from "../security/credentialProtection";
 
 interface WorkspaceProjectFile {
   relativePath: string;
@@ -67,7 +68,7 @@ export function serializeWorkspaceProject(
       file: {
         relativePath,
         content: JSON.stringify(
-          {
+          redactCredentialValues({
             version: "1.0",
             name: request.name,
             request: {
@@ -84,7 +85,7 @@ export function serializeWorkspaceProject(
               testScript: request.testScript || "",
               postRequestScript: request.postRequestScript || "",
             },
-          },
+          }),
           null,
           2,
         ),
@@ -109,7 +110,10 @@ export function serializeWorkspaceProject(
       id: flow.id,
       name: flow.name,
       relativePath,
-      file: { relativePath, content: JSON.stringify(flow, null, 2) },
+      file: {
+        relativePath,
+        content: JSON.stringify(redactCredentialValues(flow), null, 2),
+      },
     };
   });
 
@@ -158,9 +162,9 @@ export function serializeEnvironment(environment: Environment) {
     name: environment.name,
     variables: (environment.variables || []).map((variable) => ({
       key: variable.key,
-      value: variable.value,
+      value: variable.show === false ? "" : variable.value,
       enabled: variable.enabled,
-      show: variable.show !== false,
+      show: variable.show ?? true,
     })),
   };
 }

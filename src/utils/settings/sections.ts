@@ -10,5 +10,6 @@ export const settingsSections: ReadonlyArray<{
   { id: "certificates", labelKey: "settings.certificates.title" },
   { id: "appearance", labelKey: "settings.appearance.title" },
   { id: "language", labelKey: "settings.language.title" },
+  { id: "security", labelKey: "settings.security.title" },
   { id: "shortcuts", labelKey: "settings.shortcuts.title" },
 ];

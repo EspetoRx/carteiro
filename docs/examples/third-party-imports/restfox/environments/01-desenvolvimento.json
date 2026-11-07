@@ -1,0 +1,15 @@
+{
+  "exportedFrom": "Restfox-0.38.0",
+  "collection": [],
+  "environments": [
+    {
+      "name": "Desenvolvimento",
+      "environment": {
+        "baseUrl": "https://api.example.test/dev",
+        "token": "dev-token",
+        "timeout": "5000"
+      }
+    }
+  ],
+  "plugins": []
+}

@@ -1,0 +1,20 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "Local",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.1",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "https://api.example.test/local"
+    },
+    {
+      "name": "token",
+      "value": "local-token"
+    },
+    {
+      "name": "username",
+      "value": "ana"
+    }
+  ]
+}

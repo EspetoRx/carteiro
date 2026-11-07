@@ -1,0 +1,8 @@
+name: Adicionar ao carrinho
+method: POST
+url: $baseUrl/cart/items
+body:
+  content: '{"sku":"CAN-01","qty":1}'
+headers:
+  - name: Content-Type
+    value: application/json

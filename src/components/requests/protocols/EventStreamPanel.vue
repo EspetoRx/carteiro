@@ -65,9 +65,12 @@ function connect() {
         addMessage("system", "EventStream connection error / reconnecting...");
       }
     };
-  } catch (err: any) {
+  } catch (err) {
     status.value = "error";
-    addMessage("system", `Connection failed: ${err?.message || err}`);
+    addMessage(
+      "system",
+      `Connection failed: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 }
 

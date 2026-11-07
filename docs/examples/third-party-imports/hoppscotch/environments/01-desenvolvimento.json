@@ -1,0 +1,25 @@
+{
+  "v": 2,
+  "id": "env-01-desenvolvimento",
+  "name": "Desenvolvimento",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "initialValue": "https://api.example.test/dev",
+      "currentValue": "https://api.example.test/dev",
+      "secret": false
+    },
+    {
+      "key": "token",
+      "initialValue": "dev-token",
+      "currentValue": "dev-token",
+      "secret": false
+    },
+    {
+      "key": "timeout",
+      "initialValue": "5000",
+      "currentValue": "5000",
+      "secret": false
+    }
+  ]
+}

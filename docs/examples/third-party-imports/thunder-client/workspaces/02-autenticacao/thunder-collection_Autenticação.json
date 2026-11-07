@@ -1,0 +1,70 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Autenticação",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req_006j",
+      "colId": "col_006i",
+      "containerId": "",
+      "name": "Entrar",
+      "url": "{{baseUrl}}/auth/login",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"username\":\"{{username}}\",\"password\":\"secret\"}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_006k",
+      "colId": "col_006i",
+      "containerId": "",
+      "name": "Perfil",
+      "url": "{{baseUrl}}/me",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_006l",
+      "colId": "col_006i",
+      "containerId": "",
+      "name": "Sair",
+      "url": "{{baseUrl}}/auth/logout",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "tests": []
+    }
+  ],
+  "ref": "col_006i"
+}

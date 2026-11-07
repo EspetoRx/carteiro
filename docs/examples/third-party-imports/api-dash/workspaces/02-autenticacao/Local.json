@@ -1,0 +1,24 @@
+{
+  "id": "env-Local",
+  "name": "Local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/local",
+      "type": "variable",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "local-token",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "username",
+      "value": "ana",
+      "type": "variable",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [],
+  "projects": [],
+  "variables": [
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test/dev",
+      "enabled": true,
+      "environment": "Desenvolvimento"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "dev-token",
+      "enabled": true,
+      "environment": "Desenvolvimento"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "timeout",
+      "value": "5000",
+      "enabled": true,
+      "environment": "Desenvolvimento"
+    }
+  ]
+}

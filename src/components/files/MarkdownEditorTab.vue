@@ -13,7 +13,7 @@ const savedContents = ref(props.tab.markdownEditor?.contents || "");
 const saving = ref(false);
 const error = ref("");
 
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 const isDirty = computed(
   () => props.tab.markdownEditor?.contents !== savedContents.value,
 );
@@ -197,6 +197,8 @@ async function saveMarkdown() {
         :theme="editorTheme"
         @before-mount="prepareEditorTheme"
         :options="{
+          ...editorAccessibility,
+          ariaLabel: `${editorAccessibility.ariaLabel}: ${tab.name}`,
           automaticLayout: true,
           minimap: { enabled: false },
           scrollBeyondLastLine: false,

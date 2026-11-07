@@ -160,7 +160,7 @@ const emit = defineEmits<{
               :placeholder="t('modal.requestNamePlaceholder')"
               :aria-label="t('modal.requestNamePlaceholder')"
               class="name-input modal-input"
-              @keyup.enter="emit('confirm-create-request')"
+              @keydown.enter.prevent="emit('confirm-create-request')"
               @keyup.esc="emit('cancel-create-request')"
               autofocus
             />
@@ -205,7 +205,7 @@ const emit = defineEmits<{
             :placeholder="t('modal.folderNamePlaceholder')"
             :aria-label="t('modal.folderNamePlaceholder')"
             class="name-input modal-input"
-            @keyup.enter="emit('confirm-create-folder')"
+            @keydown.enter.prevent="emit('confirm-create-folder')"
             @keyup.esc="emit('cancel-create-folder')"
             autofocus
           />

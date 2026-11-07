@@ -1,0 +1,16 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "Desenvolvimento",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.1",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "https://api.example.test/dev"
+    },
+    {
+      "name": "token",
+      "value": "dev-token"
+    }
+  ]
+}

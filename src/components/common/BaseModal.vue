@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { PhCheck, PhTrash, PhX } from "@phosphor-icons/vue";
-import { useId } from "vue";
+import { ref, useId } from "vue";
+import { useModalFocus } from "../../composables/common/useModalFocus";
 import { useI18n } from "../../i18n";
 
 export interface ConfirmationModalSpec {
@@ -47,11 +48,14 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const titleId = `modal-title-${useId()}`;
+const descriptionId = `modal-description-${useId()}`;
+const dialog = ref<HTMLElement | null>(null);
 const isOpen = () => props.spec?.open ?? props.open;
 const title = () => props.spec?.title ?? props.title ?? "";
 const description = () =>
   props.spec?.description ?? props.description;
 const dialogClass = () => props.spec?.dialogClass ?? props.dialogClass;
+useModalFocus(dialog, () => !!isOpen(), () => emit("close"));
 
 function closeFromOverlay() {
   if (props.closeOnOverlay) emit("close");
@@ -67,19 +71,21 @@ function closeFromOverlay() {
     @keydown="emit('keydown', $event)"
   >
     <section
+      ref="dialog"
       class="save-choice-modal"
       :class="dialogClass()"
       role="dialog"
       aria-modal="true"
+      tabindex="-1"
       :aria-labelledby="titleId"
-      :aria-describedby="spec?.dialogClass === 'flow-delete-dialog' ? 'flow-delete-message' : undefined"
+      :aria-describedby="description() ? (spec?.dialogClass === 'flow-delete-dialog' ? 'flow-delete-message' : descriptionId) : undefined"
     >
       <slot name="header" :title-id="titleId">
         <header class="save-choice-header">
           <h3 :id="titleId">{{ title() }}</h3>
           <p
             v-if="description()"
-            :id="spec?.dialogClass === 'flow-delete-dialog' ? 'flow-delete-message' : undefined"
+            :id="spec?.dialogClass === 'flow-delete-dialog' ? 'flow-delete-message' : descriptionId"
             :role="spec?.dialogClass === 'flow-delete-dialog' ? 'note' : undefined"
             :aria-label="spec?.dialogClass === 'flow-delete-dialog' ? description() : undefined"
             :class="descriptionClass"

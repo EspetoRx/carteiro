@@ -1,0 +1,8 @@
+name: Confirmar e-mail
+method: POST
+url: $baseUrl/users/confirm
+body:
+  content: '{"code":"123456"}'
+headers:
+  - name: Content-Type
+    value: application/json

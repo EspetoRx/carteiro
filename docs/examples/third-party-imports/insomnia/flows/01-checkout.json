@@ -1,0 +1,113 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v8.6.1",
+  "resources": [
+    {
+      "_id": "wrk_000z",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Checkout",
+      "scope": "collection"
+    },
+    {
+      "_id": "req_0010",
+      "_type": "request",
+      "parentId": "wrk_000z",
+      "name": "Adicionar ao carrinho",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/cart/items",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"sku\":\"CAN-01\",\"qty\":1}"
+      },
+      "authentication": {},
+      "metaSortKey": -900
+    },
+    {
+      "_id": "req_0011",
+      "_type": "request",
+      "parentId": "wrk_000z",
+      "name": "Calcular frete",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/shipping",
+      "parameters": [
+        {
+          "name": "zip",
+          "value": "01001000"
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": -800
+    },
+    {
+      "_id": "req_0012",
+      "_type": "request",
+      "parentId": "wrk_000z",
+      "name": "Fechar pedido",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/orders",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"cart\":\"current\"}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -700
+    },
+    {
+      "_id": "req_0013",
+      "_type": "request",
+      "parentId": "wrk_000z",
+      "name": "Consultar pagamento",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/payments/99",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -600
+    },
+    {
+      "_id": "env_0014",
+      "_type": "environment",
+      "parentId": "wrk_000z",
+      "name": "Base Environment",
+      "data": {
+        "appName": "carteiro-sample"
+      }
+    },
+    {
+      "_id": "env_0015",
+      "_type": "environment",
+      "parentId": "env_0014",
+      "name": "Checkout",
+      "data": {
+        "baseUrl": "https://api.example.test",
+        "token": "flow-token"
+      }
+    }
+  ]
+}

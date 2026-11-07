@@ -1,0 +1,11 @@
+name: Listar concluídas
+method: GET
+url: $baseUrl/tasks
+auth:
+  type: basic
+  basic:
+    username: $user
+    password: $password
+params:
+  - name: status
+    value: done

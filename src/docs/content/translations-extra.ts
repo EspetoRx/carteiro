@@ -521,6 +521,18 @@ export const additionalDocumentationTranslations: Partial<
             "Flow results provide downloads per step.",
           ],
         ),
+        section(
+          "Import APIs and document them with OpenAPI",
+          [
+            "Use File > Import OpenAPI contract to import JSON or YAML files using OpenAPI 3.0 or 3.1. Operations are organized by tags in a new workspace.",
+            "The request panel's Documentation tab displays the OpenAPI operation's description, parameters, body, and responses. Validate contract in that tab checks required parameters and parameter/body schemas. Requests without a contract also have a Documentation tab summarizing their current settings without parameter or authentication values. When you import a contract with the same title again, you can update matching operations while preserving local values and scripts.",
+          ],
+          [
+            "Path parameters appear under Params and are substituted into the URL before sending.",
+            "Use File > Export OpenAPI documentation to save the active workspace contract. The format follows the selected filename extension: .json for JSON, .yaml or .yml for YAML. Desktop, including macOS, uses native file dialogs; cancelling does not change the workspace or write files.",
+            "If examples look like credentials, Carteiro asks before importing or exporting them; without consent, detected sensitive values are removed.",
+          ],
+        ),
       ],
     ),
     "code-snippets": page(

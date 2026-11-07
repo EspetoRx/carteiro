@@ -1,0 +1,38 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnium.desktop.app:v0.2.3-a",
+  "resources": [
+    {
+      "_id": "wrk_00d2",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Requisição GET",
+      "scope": "collection"
+    },
+    {
+      "_id": "req_00d3",
+      "_type": "request",
+      "parentId": "wrk_00d2",
+      "name": "Consultar status",
+      "method": "GET",
+      "url": "https://api.example.test/status",
+      "parameters": [
+        {
+          "name": "detail",
+          "value": "full"
+        }
+      ],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": -900
+    }
+  ]
+}

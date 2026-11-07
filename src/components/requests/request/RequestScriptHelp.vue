@@ -2,9 +2,18 @@
 import { useI18n } from "../../../i18n";
 import type { RequestPanelState } from "../../../composables/requests/request/useRequestPanel";
 import { PhX } from "@phosphor-icons/vue";
+import { ref } from "vue";
+import { useModalFocus } from "../../../composables/common/useModalFocus";
 const { t } = useI18n();
 
-defineProps<{ panel: RequestPanelState }>();
+const props = defineProps<{ panel: RequestPanelState }>();
+const panel = props.panel;
+const testDialog = ref<HTMLElement | null>(null);
+const preDialog = ref<HTMLElement | null>(null);
+const postDialog = ref<HTMLElement | null>(null);
+useModalFocus(testDialog, () => panel.isTestHelpOpen, () => panel.isTestHelpOpen = false);
+useModalFocus(preDialog, () => panel.isPreScriptHelpOpen, () => panel.isPreScriptHelpOpen = false);
+useModalFocus(postDialog, () => panel.isPostScriptHelpOpen, () => panel.isPostScriptHelpOpen = false);
 </script>
 
 <template>
@@ -13,13 +22,13 @@ defineProps<{ panel: RequestPanelState }>();
     class="test-help-overlay"
     @click.self="panel.isTestHelpOpen = false"
   >
-    <section class="test-help-dialog" role="dialog" aria-modal="true">
+    <section ref="testDialog" class="test-help-dialog" role="dialog" aria-modal="true" tabindex="-1" :aria-label="t('request.testHelpTitle')">
       <div class="test-help-header">
-        <h2>Tests Script Reference</h2>
+        <h2>{{ t("request.testHelpTitle") }}</h2>
         <button
           class="test-help-close"
-          title="Close reference"
-          aria-label="Close test script reference"
+          :title="t('common.close')"
+          :aria-label="t('common.close')"
           @click="panel.isTestHelpOpen = false"
         >
           <PhX :size="16" aria-hidden="true" />
@@ -82,13 +91,13 @@ test("Returns the created user", () =&gt; {
     class="test-help-overlay"
     @click.self="panel.isPreScriptHelpOpen = false"
   >
-    <section class="test-help-dialog" role="dialog" aria-modal="true">
+    <section ref="preDialog" class="test-help-dialog" role="dialog" aria-modal="true" tabindex="-1" :aria-label="t('request.preRequestHelpTitle')">
       <div class="test-help-header">
-        <h2>Pre-request Script Reference</h2>
+        <h2>{{ t("request.preRequestHelpTitle") }}</h2>
         <button
           class="test-help-close"
-          title="Close reference"
-          aria-label="Close pre-request script reference"
+          :title="t('common.close')"
+          :aria-label="t('common.close')"
           @click="panel.isPreScriptHelpOpen = false"
         >
           <PhX :size="16" aria-hidden="true" />
@@ -109,7 +118,7 @@ ct.env.set("accessToken", response.json().token)</pre
     class="test-help-overlay"
     @click.self="panel.isPostScriptHelpOpen = false"
   >
-    <section class="test-help-dialog" role="dialog" aria-modal="true">
+    <section ref="postDialog" class="test-help-dialog" role="dialog" aria-modal="true" tabindex="-1" :aria-label="t('request.postRequestHelpTitle')">
       <div class="test-help-header">
         <h2>{{ t("request.postRequestHelpTitle") }}</h2>
         <button

@@ -27,7 +27,8 @@ const page: DocumentationPage = {
         "Basic Auth codifica usuário e senha em Authorization: Basic.",
         "API Key pode ser adicionada como header ou query parameter.",
         "Digest Auth responde ao desafio WWW-Authenticate: Digest e repete a chamada com o cálculo de resposta.",
-        "OAuth 1.0, Hawk, AWS Signature, NTLM e EdgeGrid têm campos de configuração; consulte o sandbox do provedor para validação completa.",
+        "OAuth 1.0 (HMAC-SHA1/SHA256), Hawk (SHA-1/SHA-256), AWS Signature v4 e Akamai EdgeGrid geram assinaturas para cada request, incluindo o método, a URL e o corpo quando aplicável. Verifique os campos obrigatórios no formulário.",
+        "NTLM ainda não é suportado pelo transporte HTTP. No navegador, além disso, a negociação depende de um desafio que a plataforma Web não expõe; o formulário informa essa limitação.",
       ],
     },
     {

@@ -1,7 +1,8 @@
 <!-- src/components/sidebar/FlowList.vue -->
 <script setup lang="ts">
 import { ref } from "vue";
-import type { Flow } from "../../types/flows/flow";
+import { useTreeKeyboard } from "../../composables/common/useTreeKeyboard";
+import type { Flow, FlowRun } from "../../types/flows/flow";
 import type { Tab } from "../../types/app/tab";
 import { getCollectionColor } from "../../utils/workspaces/collectionColors";
 import { useI18n } from "../../i18n";
@@ -14,13 +15,16 @@ import {
 } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
+const navigationRoot = ref<HTMLElement | null>(null);
+useTreeKeyboard(navigationRoot);
 
 const props = defineProps<{
   flows: Flow[];
   selectedFlowId: string | null;
   tabs?: Tab[];
-  activeRun?: any;
+  activeRun?: FlowRun;
   isRunning?: boolean;
+  showStatusIndicator?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -36,14 +40,14 @@ const showDeleteModal = ref(false);
 
 function getFlowTab(flowId: string): Tab | undefined {
   if (!props.tabs) return undefined;
-  return props.tabs.find((tab: any) => {
+  return props.tabs.find((tab) => {
     return tab.flowId === flowId || tab.id === flowId;
   });
 }
 
 // Retorna a cor apenas se a aba estiver aberta
 function getFlowTabColor(flowId: string): string {
-  const tab: any = getFlowTab(flowId);
+  const tab = getFlowTab(flowId);
   if (!tab) return "";
   return getCollectionColor(tab.flowId || flowId);
 }
@@ -74,6 +78,7 @@ function closeDeleteModal() {
 
 <template>
   <div
+    ref="navigationRoot"
     id="flows-left-panel"
     class="flows-list-container"
     role="region"
@@ -113,14 +118,14 @@ function closeDeleteModal() {
         :data-flow-id="flow.id"
         class="flow-list-item"
         role="group"
+        data-navigation-item tabindex="-1"
         :aria-label="flow.name"
         :class="{ active: flow.id === selectedFlowId }"
         @click="$emit('select', flow.id)"
       >
         <div class="flow-item-left">
-          <!-- O indicador só aparece se getFlowTab(flow.id) existir -->
           <span
-            v-if="getFlowTab(flow.id)"
+            v-if="props.showStatusIndicator && getFlowTab(flow.id)"
             class="flow-status-dot"
             :style="{ backgroundColor: getFlowTabColor(flow.id) }"
           ></span>

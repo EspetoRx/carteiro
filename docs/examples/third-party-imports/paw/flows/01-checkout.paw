@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE database SYSTEM "file:///System/Library/DTDs/CoreData.dtd">
+
+<database>
+    <databaseInfo>
+        <version>134481920</version>
+        <UUID>00000000-0000-4000-8000-000000000072</UUID>
+        <nextObjectID>116</nextObjectID>
+        <metadata><plist version="1.0"><dict><key>LMDocumentVersion</key><string>LMDocumentVersion4</string></dict></plist></metadata>
+    </databaseInfo>
+    <object type="LMENVIRONMENTDOMAIN" id="z101">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-00000000006D</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <attribute name="name" type="string">Default Domain</attribute>
+        <relationship name="environments" type="0/0" destination="LMENVIRONMENT" idrefs="z102"></relationship>
+        <relationship name="variables" type="0/0" destination="LMENVIRONMENTVARIABLE" idrefs="z103 z104"></relationship>
+    </object>
+    <object type="LMENVIRONMENT" id="z102">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-00000000006A</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <attribute name="name" type="string">Checkout</attribute>
+        <relationship name="domain" type="0/0" destination="LMENVIRONMENTDOMAIN" idrefs="z101"></relationship>
+        <relationship name="variablesvalues" type="0/0" destination="LMENVIRONMENTVARIABLEVALUE" idrefs="z105 z106"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLE" id="z103">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-00000000006B</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <attribute name="name" type="string">baseUrl</attribute>
+        <relationship name="domain" type="0/0" destination="LMENVIRONMENTDOMAIN" idrefs="z101"></relationship>
+        <relationship name="values" type="0/0" destination="LMENVIRONMENTVARIABLEVALUE" idrefs="z105"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLE" id="z104">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-00000000006C</attribute>
+        <attribute name="order" type="int64">1</attribute>
+        <attribute name="name" type="string">token</attribute>
+        <relationship name="domain" type="0/0" destination="LMENVIRONMENTDOMAIN" idrefs="z101"></relationship>
+        <relationship name="values" type="0/0" destination="LMENVIRONMENTVARIABLEVALUE" idrefs="z106"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLEVALUE" id="z105">
+        <attribute name="value" type="string">https://api.example.test</attribute>
+        <relationship name="environment" type="1/1" destination="LMENVIRONMENT" idrefs="z102"></relationship>
+        <relationship name="variable" type="1/1" destination="LMENVIRONMENTVARIABLE" idrefs="z103"></relationship>
+    </object>
+    <object type="LMENVIRONMENTVARIABLEVALUE" id="z106">
+        <attribute name="value" type="string">flow-token</attribute>
+        <relationship name="environment" type="1/1" destination="LMENVIRONMENT" idrefs="z102"></relationship>
+        <relationship name="variable" type="1/1" destination="LMENVIRONMENTVARIABLE" idrefs="z104"></relationship>
+    </object>
+    <object type="LMREQUEST" id="z107">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-00000000006E</attribute>
+        <attribute name="url" type="string">[{&quot;data&quot;:{&quot;environmentVariable&quot;:&quot;00000000-0000-4000-8000-00000000006B&quot;},&quot;identifier&quot;:&quot;com.luckymarmot.EnvironmentVariableDynamicValue&quot;},&quot;/cart/items&quot;]</attribute>
+        <attribute name="method" type="string">POST</attribute>
+        <attribute name="body" type="string">{&quot;sku&quot;:&quot;CAN-01&quot;,&quot;qty&quot;:1}</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <attribute name="name" type="string">Adicionar ao carrinho</attribute>
+        <relationship name="children" type="0/0" destination="LMREQUESTTREEITEM"></relationship>
+        <relationship name="headers" type="0/0" destination="LMKEYVALUE" idrefs="z108"></relationship>
+        <relationship name="urlparameters" type="0/0" destination="LMKEYVALUE"></relationship>
+    </object>
+    <object type="LMKEYVALUE" id="z108">
+        <attribute name="name" type="string">Content-Type</attribute>
+        <attribute name="value" type="string">application/json</attribute>
+        <attribute name="enabled" type="bool">1</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <relationship name="request" type="0/1" destination="LMREQUEST" idrefs="z107"></relationship>
+    </object>
+    <object type="LMREQUEST" id="z109">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-00000000006F</attribute>
+        <attribute name="url" type="string">[{&quot;data&quot;:{&quot;environmentVariable&quot;:&quot;00000000-0000-4000-8000-00000000006B&quot;},&quot;identifier&quot;:&quot;com.luckymarmot.EnvironmentVariableDynamicValue&quot;},&quot;/shipping&quot;]</attribute>
+        <attribute name="method" type="string">GET</attribute>
+        <attribute name="order" type="int64">1</attribute>
+        <attribute name="name" type="string">Calcular frete</attribute>
+        <relationship name="children" type="0/0" destination="LMREQUESTTREEITEM"></relationship>
+        <relationship name="headers" type="0/0" destination="LMKEYVALUE"></relationship>
+        <relationship name="urlparameters" type="0/0" destination="LMKEYVALUE" idrefs="z110"></relationship>
+    </object>
+    <object type="LMKEYVALUE" id="z110">
+        <attribute name="name" type="string">zip</attribute>
+        <attribute name="value" type="string">01001000</attribute>
+        <attribute name="enabled" type="bool">1</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <relationship name="request" type="0/1" destination="LMREQUEST" idrefs="z109"></relationship>
+    </object>
+    <object type="LMREQUEST" id="z111">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-000000000070</attribute>
+        <attribute name="url" type="string">[{&quot;data&quot;:{&quot;environmentVariable&quot;:&quot;00000000-0000-4000-8000-00000000006B&quot;},&quot;identifier&quot;:&quot;com.luckymarmot.EnvironmentVariableDynamicValue&quot;},&quot;/orders&quot;]</attribute>
+        <attribute name="method" type="string">POST</attribute>
+        <attribute name="body" type="string">{&quot;cart&quot;:&quot;current&quot;}</attribute>
+        <attribute name="order" type="int64">2</attribute>
+        <attribute name="name" type="string">Fechar pedido</attribute>
+        <relationship name="children" type="0/0" destination="LMREQUESTTREEITEM"></relationship>
+        <relationship name="headers" type="0/0" destination="LMKEYVALUE" idrefs="z112 z113"></relationship>
+        <relationship name="urlparameters" type="0/0" destination="LMKEYVALUE"></relationship>
+    </object>
+    <object type="LMKEYVALUE" id="z112">
+        <attribute name="name" type="string">Content-Type</attribute>
+        <attribute name="value" type="string">application/json</attribute>
+        <attribute name="enabled" type="bool">1</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <relationship name="request" type="0/1" destination="LMREQUEST" idrefs="z111"></relationship>
+    </object>
+    <object type="LMKEYVALUE" id="z113">
+        <attribute name="name" type="string">Authorization</attribute>
+        <attribute name="value" type="string">[&quot;Bearer &quot;,{&quot;data&quot;:{&quot;environmentVariable&quot;:&quot;00000000-0000-4000-8000-00000000006C&quot;},&quot;identifier&quot;:&quot;com.luckymarmot.EnvironmentVariableDynamicValue&quot;}]</attribute>
+        <attribute name="enabled" type="bool">1</attribute>
+        <attribute name="order" type="int64">1</attribute>
+        <relationship name="request" type="0/1" destination="LMREQUEST" idrefs="z111"></relationship>
+    </object>
+    <object type="LMREQUEST" id="z114">
+        <attribute name="uuid" type="string">00000000-0000-4000-8000-000000000071</attribute>
+        <attribute name="url" type="string">[{&quot;data&quot;:{&quot;environmentVariable&quot;:&quot;00000000-0000-4000-8000-00000000006B&quot;},&quot;identifier&quot;:&quot;com.luckymarmot.EnvironmentVariableDynamicValue&quot;},&quot;/payments/99&quot;]</attribute>
+        <attribute name="method" type="string">GET</attribute>
+        <attribute name="order" type="int64">3</attribute>
+        <attribute name="name" type="string">Consultar pagamento</attribute>
+        <relationship name="children" type="0/0" destination="LMREQUESTTREEITEM"></relationship>
+        <relationship name="headers" type="0/0" destination="LMKEYVALUE" idrefs="z115"></relationship>
+        <relationship name="urlparameters" type="0/0" destination="LMKEYVALUE"></relationship>
+    </object>
+    <object type="LMKEYVALUE" id="z115">
+        <attribute name="name" type="string">Authorization</attribute>
+        <attribute name="value" type="string">[&quot;Bearer &quot;,{&quot;data&quot;:{&quot;environmentVariable&quot;:&quot;00000000-0000-4000-8000-00000000006C&quot;},&quot;identifier&quot;:&quot;com.luckymarmot.EnvironmentVariableDynamicValue&quot;}]</attribute>
+        <attribute name="enabled" type="bool">1</attribute>
+        <attribute name="order" type="int64">0</attribute>
+        <relationship name="request" type="0/1" destination="LMREQUEST" idrefs="z114"></relationship>
+    </object>
+</database>

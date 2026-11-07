@@ -20,7 +20,7 @@ const props = defineProps<{
   envVariables?: Record<string, string>;
 }>();
 const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 
 const ws = ref<WebSocket | null>(null);
 const status = ref<ConnectionStatus>("disconnected");
@@ -84,9 +84,12 @@ function connect() {
       addMessage("system", `MQTT disconnected (Code: ${event.code})`);
       ws.value = null;
     };
-  } catch (err: any) {
+  } catch (err) {
     status.value = "error";
-    addMessage("system", `MQTT connection failed: ${err?.message || err}`);
+    addMessage(
+      "system",
+      `MQTT connection failed: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 }
 
@@ -138,7 +141,7 @@ function handleMqttIncoming(data: Uint8Array) {
         const payloadBytes = data.slice(idx);
         const payloadText = new TextDecoder().decode(payloadBytes);
         addMessage("in", payloadText, incomingTopic);
-      } catch (e: any) {
+      } catch {
         addMessage("in", `[Raw PUBLISH: ${data.length} bytes]`);
       }
       break;
@@ -324,6 +327,7 @@ onUnmounted(() => {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               minimap: { enabled: false },
               fontSize: 12,
               lineNumbers: 'on',

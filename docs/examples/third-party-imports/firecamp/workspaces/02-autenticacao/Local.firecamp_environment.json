@@ -1,0 +1,28 @@
+{
+  "name": "Local",
+  "description": "",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/local",
+      "initialValue": "https://api.example.test/local"
+    },
+    {
+      "key": "token",
+      "value": "local-token",
+      "initialValue": "local-token"
+    },
+    {
+      "key": "username",
+      "value": "ana",
+      "initialValue": "ana"
+    }
+  ],
+  "__meta": {
+    "type": "environment",
+    "version": "2.0.0"
+  },
+  "__ref": {
+    "id": "env_003z"
+  }
+}

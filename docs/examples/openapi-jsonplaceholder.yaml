@@ -1,0 +1,339 @@
+openapi: 3.0.3
+info:
+  title: JSONPlaceholder - Exemplo Carteiro
+  version: 1.0.0
+  description: |
+    Contrato de exemplo com 12 operacoes para testar importacao, documentacao
+    e validacao de parametros e bodies no Carteiro.
+    A API publica JSONPlaceholder nao exige autenticacao.
+    POST, PUT, PATCH e DELETE sao simulados: as alteracoes nao sao persistidas.
+    Comece pelas chamadas GET. Para testar a validacao, remova um campo
+    obrigatorio do body, use id igual a zero ou informe completed como texto.
+servers:
+  - url: https://jsonplaceholder.typicode.com
+    description: API publica de dados ficticios
+tags:
+  - name: Posts
+    description: Consulta e escrita simulada de publicacoes.
+  - name: Comentarios
+    description: Consulta de comentarios.
+  - name: Usuarios
+    description: Consulta de usuarios ficticios.
+  - name: Tarefas
+    description: Consulta de tarefas e seus estados.
+paths:
+  /posts:
+    get:
+      tags: [Posts]
+      operationId: listPosts
+      summary: Listar publicacoes
+      description: Retorna publicacoes; userId permite filtrar por usuario.
+      parameters:
+        - $ref: '#/components/parameters/UserIdFilter'
+      responses:
+        '200':
+          description: Lista de publicacoes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+    post:
+      tags: [Posts]
+      operationId: createPost
+      summary: Criar publicacao simulada
+      description: Retorna uma nova publicacao ficticia, sem persistir os dados.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+            example:
+              userId: 1
+              title: Teste de importacao OpenAPI
+              body: Publicacao ficticia criada no Carteiro.
+      responses:
+        '201':
+          description: Publicacao criada de forma simulada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+  /posts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Posts]
+      operationId: getPost
+      summary: Consultar publicacao por ID
+      responses:
+        '200':
+          description: Publicacao encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          description: Publicacao nao encontrada.
+    put:
+      tags: [Posts]
+      operationId: replacePost
+      summary: Substituir publicacao simulada
+      description: Envie todos os campos obrigatorios. A alteracao nao e persistida.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+            example:
+              userId: 1
+              title: Publicacao substituida
+              body: Novo conteudo ficticio.
+      responses:
+        '200':
+          description: Publicacao substituida de forma simulada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+    patch:
+      tags: [Posts]
+      operationId: updatePost
+      summary: Alterar parte de uma publicacao
+      description: Envie pelo menos um campo. A alteracao nao e persistida.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                body:
+                  type: string
+                  minLength: 1
+                userId:
+                  type: integer
+                  minimum: 1
+            example:
+              title: Titulo atualizado no Carteiro
+      responses:
+        '200':
+          description: Publicacao alterada de forma simulada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+    delete:
+      tags: [Posts]
+      operationId: deletePost
+      summary: Excluir publicacao simulada
+      description: A publicacao original continua disponivel depois da chamada.
+      responses:
+        '200':
+          description: Exclusao simulada; retorna um objeto vazio.
+          content:
+            application/json:
+              schema:
+                type: object
+  /comments:
+    get:
+      tags: [Comentarios]
+      operationId: listComments
+      summary: Listar comentarios de uma publicacao
+      parameters:
+        - name: postId
+          in: query
+          required: false
+          description: ID da publicacao para filtrar os comentarios.
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: Lista de comentarios.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+  /comments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Comentarios]
+      operationId: getComment
+      summary: Consultar comentario por ID
+      responses:
+        '200':
+          description: Comentario encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+  /users:
+    get:
+      tags: [Usuarios]
+      operationId: listUsers
+      summary: Listar usuarios ficticios
+      responses:
+        '200':
+          description: Lista de usuarios ficticios.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+  /users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Usuarios]
+      operationId: getUser
+      summary: Consultar usuario por ID
+      responses:
+        '200':
+          description: Usuario ficticio encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /todos:
+    get:
+      tags: [Tarefas]
+      operationId: listTodos
+      summary: Listar tarefas
+      parameters:
+        - $ref: '#/components/parameters/UserIdFilter'
+        - name: completed
+          in: query
+          required: false
+          description: Filtra tarefas concluidas ou pendentes.
+          schema:
+            type: boolean
+          example: false
+      responses:
+        '200':
+          description: Lista de tarefas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+  /todos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Tarefas]
+      operationId: getTodo
+      summary: Consultar tarefa por ID
+      responses:
+        '200':
+          description: Tarefa encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Identificador inteiro positivo do recurso.
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+    UserIdFilter:
+      name: userId
+      in: query
+      required: false
+      description: Filtra os resultados pelo identificador do usuario.
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+  schemas:
+    PostInput:
+      type: object
+      additionalProperties: false
+      required: [userId, title, body]
+      properties:
+        userId:
+          type: integer
+          minimum: 1
+          example: 1
+        title:
+          type: string
+          minLength: 3
+          maxLength: 200
+          example: Minha publicacao de teste
+        body:
+          type: string
+          minLength: 1
+          example: Conteudo ficticio para validar o body.
+    Post:
+      type: object
+      required: [id, userId, title, body]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        postId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        body:
+          type: string
+    User:
+      type: object
+      description: Os campos adicionais de endereco e empresa podem estar presentes.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        website:
+          type: string
+    Todo:
+      type: object
+      required: [id, userId, title, completed]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        title:
+          type: string
+        completed:
+          type: boolean

@@ -1,11 +1,13 @@
 <!-- src/components/app/LeftSidebar.vue -->
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from "vue";
+import { resizeKeyboardValue } from "../../utils/app/resizeKeyboard";
 import type { LeftSidebarTab } from "../../types/app/sidebar";
 import type { HistoryItem } from "../../types/history/history";
 import type { Workspace, SavedRequest } from "../../types/workspaces/workspace";
 import type { Environment } from "../../types/environments/environment";
 import type { Tab } from "../../types/app/tab";
+import type { HttpMethod } from "../../types/requests/http";
 import HistoryPanel from "../history/HistoryPanel.vue";
 import WorkspacesPanel from "../workspaces/WorkspacesPanel.vue";
 import EnvironmentsPanel from "../environments/EnvironmentsPanel.vue";
@@ -57,6 +59,7 @@ const emit = defineEmits<{
   (e: "select-history", item: HistoryItem): void;
   (e: "clear-history"): void;
   (e: "delete-history", id: string): void;
+  (e: "redact-history-credentials"): void;
   (e: "select-workspace", id: string): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
@@ -74,7 +77,7 @@ const emit = defineEmits<{
       workspaceId: string;
       folderId: string | null;
       name: string;
-      method: any;
+      method: HttpMethod;
     },
   ): void;
   (e: "open-request", req: SavedRequest): void;
@@ -188,12 +191,9 @@ function startResizing(event: PointerEvent) {
 }
 
 function handleResizeKeydown(event: KeyboardEvent) {
-  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-  event.preventDefault();
-  const delta = event.key === "ArrowRight" ? 16 : -16;
-  sidebarContentWidth.value = clampSidebarWidth(
-    sidebarContentWidth.value + delta,
-  );
+  const value = resizeKeyboardValue(event, sidebarContentWidth.value, minimumSidebarContentWidth,
+    getMaximumSidebarContentWidth(), 260, "ArrowRight", "ArrowLeft", 16);
+  if (value !== undefined) sidebarContentWidth.value = value;
 }
 
 function handleViewportResize() {
@@ -360,6 +360,7 @@ onUnmounted(() => {
         @select="emit('select-history', $event)"
         @clear="emit('clear-history')"
         @delete="emit('delete-history', $event)"
+        @redact-credentials="emit('redact-history-credentials')"
       />
 
       <GitPanel

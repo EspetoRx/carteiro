@@ -1,0 +1,14 @@
+{
+  "collection": { "name": "Firecamp JSON sample", "auth": { "type": "none", "value": "" } },
+  "folders": [],
+  "requests": [
+    {
+      "name": "Create sample",
+      "url": { "raw": "https://api.example.test/items", "queryParams": [], "pathParams": [] },
+      "method": "POST",
+      "headers": [{ "key": "Content-Type", "value": "application/json" }],
+      "body": { "type": "json", "value": "{\"sample\":true}" },
+      "auth": { "type": "none", "value": "" }
+    }
+  ]
+}

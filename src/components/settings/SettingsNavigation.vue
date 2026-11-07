@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { toRef } from "vue";
-import { PhArrowsLeftRight, PhCaretLeft, PhCaretRight, PhCertificate, PhGlobe, PhKeyboard, PhSlidersHorizontal, PhSun } from "@phosphor-icons/vue";
+import { nextTick, toRef } from "vue";
+import { keyboardListIndex } from "../../utils/app/keyboardNavigation";
+import { PhArrowsLeftRight, PhCaretLeft, PhCaretRight, PhCertificate, PhGlobe, PhKeyboard, PhShieldCheck, PhSlidersHorizontal, PhSun } from "@phosphor-icons/vue";
 import { useI18n } from "../../i18n";
 import type { SettingsSection } from "../../types/settings/navigation";
 import { settingsSections as sections } from "../../utils/settings/sections";
@@ -9,6 +10,14 @@ const props = defineProps<{ navigation: ReturnType<typeof useSettingsNavigation>
 const activeSection = defineModel<SettingsSection>({ required: true });
 const settingsNavigation = toRef(props.navigation, "settingsNavigation");
 const { t } = useI18n();
+async function navigate(event: KeyboardEvent, id: SettingsSection) {
+  const index = keyboardListIndex(event, sections.findIndex(section => section.id === id), sections.length);
+  if (index === undefined) return;
+  event.preventDefault();
+  activeSection.value = sections[index].id;
+  await nextTick();
+  settingsNavigation.value?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+}
 </script>
 
 <template>
@@ -29,6 +38,7 @@ const { t } = useI18n();
       ref="settingsNavigation"
       class="settings-navigation"
       role="tablist"
+      :aria-orientation="navigation.isCompactNavigation ? 'horizontal' : 'vertical'"
       :aria-label="t('settings.sectionsAria')"
       @scroll="navigation.updateNavigationScrollControls"
     >
@@ -41,8 +51,10 @@ const { t } = useI18n();
         class="settings-navigation__item"
         :class="{ active: activeSection === section.id }"
         :aria-selected="activeSection === section.id"
+        :tabindex="activeSection === section.id ? 0 : -1"
         :aria-controls="`settings-panel-${section.id}`"
         @click="activeSection = section.id"
+        @keydown="navigate($event, section.id)"
       >
         <PhSlidersHorizontal
           v-if="section.id === 'general'"
@@ -61,6 +73,7 @@ const { t } = useI18n();
         />
         <PhSun v-else-if="section.id === 'appearance'" :size="17" aria-hidden="true" />
         <PhGlobe v-else-if="section.id === 'language'" :size="17" aria-hidden="true" />
+        <PhShieldCheck v-else-if="section.id === 'security'" :size="17" aria-hidden="true" />
         <PhKeyboard v-else :size="17" aria-hidden="true" />
         <span>{{ t(section.labelKey) }}</span>
       </button>

@@ -1,0 +1,8 @@
+name: Atualizar tarefa
+method: PUT
+url: $baseUrl/tasks/7
+body:
+  content: '{"title":"Revisado"}'
+headers:
+  - name: Content-Type
+    value: application/json

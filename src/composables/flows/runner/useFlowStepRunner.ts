@@ -8,9 +8,11 @@ import {
   runTests,
   type TestContext,
 } from "../../requests/useTestRunner";
+import { useI18n } from "../../../i18n";
 import { useFlowRequests } from "./useFlowRequests";
 
 export function useFlowStepRunner() {
+  const { t } = useI18n();
   const { addHistoryItem } = useHistory();
   const { resolveVariables, getEnvironmentVariable, setEnvironmentVariable } = useEnvironments();
   const { sendRequest } = useFlowRequests(resolveVariables);
@@ -27,7 +29,7 @@ export function useFlowStepRunner() {
       return {
         stepId: step.id,
         requestId: step.requestId,
-        error: "Collection request no longer exists.",
+        error: t("flow.runner.requestMissing"),
         durationMs: 0,
       };
     }
@@ -46,7 +48,7 @@ export function useFlowStepRunner() {
       return {
         stepId: step.id,
         requestId: step.requestId,
-        error: `Pre-request script failed: ${preError}`,
+        error: t("flow.runner.preRequestError", { error: preError }),
         durationMs: performance.now() - startedAt,
       };
     }

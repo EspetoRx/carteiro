@@ -61,7 +61,7 @@ function handleClose() {
         :placeholder="t('modal.workspaceNamePlaceholder')"
         class="workspace-input workspace-create-input"
         autofocus
-        @keyup.enter="handleConfirm"
+        @keydown.enter.prevent="handleConfirm"
       />
       <span class="workspace-create-error" role="alert"
         v-if="isDuplicate"

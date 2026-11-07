@@ -24,8 +24,8 @@ const page: DocumentationPage = {
         "Use Visualizar no header ou os controles do footer para escolher um tema e trocar o idioma da interface. A preferência é mantida localmente.",
       ],
       bullets: [
-        "Temas claros: Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte e VS Code Light.",
-        "Temas escuros: Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.",
+        "Temas claros: Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Windows 95/98, Windows XP, Windows 10, Windows 11, Mac OS X Aqua e macOS Big Sur.",
+        "Temas escuros: Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord, VS Code Dark, Windows Vista, Windows 7, macOS Mojave e macOS Sonoma.",
         "System acompanha a preferência de aparência do sistema operacional.",
       ],
     },

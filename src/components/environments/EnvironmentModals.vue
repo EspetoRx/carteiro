@@ -120,7 +120,7 @@ async function confirm() {
       break;
     case "import-rename":
       {
-        const environment = importEnvironment(
+        const environment = await importEnvironment(
           pendingImport.value,
           trimmedName.value,
         );
@@ -171,7 +171,7 @@ async function confirm() {
           type="text"
           :placeholder="t('modal.envNamePlaceholder')"
           autofocus
-          @keyup.enter="confirm"
+          @keydown.enter.prevent="confirm"
         />
         <span v-if="isDuplicateName" class="env-modal-error" id="environment-name-error" role="alert">
           {{ t("modal.envDuplicate") }}
@@ -190,7 +190,7 @@ async function confirm() {
             type="text"
             :placeholder="t('modal.keyPlaceholder')"
             autofocus
-            @keyup.enter="confirm"
+            @keydown.enter.prevent="confirm"
           />
           <label class="env-modal-label" for="environment-variable-value">
             {{ t("modal.valuePlaceholder") }}
@@ -201,7 +201,7 @@ async function confirm() {
             class="env-modal-input"
             type="text"
             :placeholder="t('modal.valuePlaceholder')"
-            @keyup.enter="confirm"
+            @keydown.enter.prevent="confirm"
           />
           <span v-if="isDuplicateVariable" class="env-modal-error" id="environment-variable-error" role="alert">
             {{ t("modal.variableDuplicate") }}

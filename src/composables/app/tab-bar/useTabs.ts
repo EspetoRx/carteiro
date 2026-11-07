@@ -3,6 +3,8 @@ import { ref, computed, watch, type Ref } from "vue";
 import type { Tab } from "../../../types/app/tab";
 import type { ProtocolType } from "../../../types/requests/protocol";
 import { useI18n } from "../../../i18n";
+import { useEditorGroups } from "./useEditorGroups";
+import { editorGroups as listEditorGroups } from "../../../utils/app/editorGroups";
 
 const TABS_STORAGE_KEY = "carteiro_open_tabs";
 
@@ -101,6 +103,7 @@ export function useTabs() {
   const activeTab = computed(() => {
     return tabs.value.find((t) => t.id === activeTabId.value) || null;
   });
+  const editorGroups = useEditorGroups(tabs, activeTabId);
 
   watch(
     [tabs, activeTabId],
@@ -176,6 +179,9 @@ export function useTabs() {
     const index = tabs.value.findIndex((t) => t.id === id);
     if (index === -1) return;
 
+    const group = listEditorGroups(editorGroups.editorLayout.value).find(item => item.tabIds.includes(id));
+    const groupIndex = group?.tabIds.indexOf(id) ?? -1;
+    const groupNextId = group?.tabIds[groupIndex - 1] || group?.tabIds[groupIndex + 1];
     tabs.value.splice(index, 1);
 
     if (tabs.value.length === 0) {
@@ -185,7 +191,7 @@ export function useTabs() {
 
     if (activeTabId.value === id) {
       const nextIndex = Math.max(0, index - 1);
-      activeTabId.value = tabs.value[nextIndex].id;
+      activeTabId.value = groupNextId || tabs.value[nextIndex].id;
     }
   }
 
@@ -289,9 +295,11 @@ export function useTabs() {
     const index = tabs.value.findIndex((t) => t.id === id);
     tabs.value.splice(index + 1, 0, duplicated);
     activeTabId.value = duplicated.id;
+    return duplicated;
   }
 
   return {
+    ...editorGroups,
     tabs,
     activeTabId,
     activeTab,

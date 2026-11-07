@@ -20,7 +20,7 @@ const props = defineProps<{
   envVariables?: Record<string, string>;
 }>();
 const { highlightEditor } = useEnvironmentHighlighting(() => props.envVariables);
-const { editorTheme, prepareEditorTheme } = useCodeEditorTheme();
+const { editorTheme, prepareEditorTheme, editorAccessibility } = useCodeEditorTheme();
 
 const ws = ref<WebSocket | null>(null);
 const status = ref<ConnectionStatus>("disconnected");
@@ -80,9 +80,12 @@ function connect() {
       addMessage("system", `Disconnected (Code: ${event.code}${event.reason ? `, ${event.reason}` : ""})`);
       ws.value = null;
     };
-  } catch (error: any) {
+  } catch (error) {
     status.value = "error";
-    addMessage("system", `Connection failed: ${error?.message || error}`);
+    addMessage(
+      "system",
+      `Connection failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 }
 
@@ -101,8 +104,11 @@ function sendMessage() {
   try {
     ws.value.send(msg);
     addMessage("out", msg);
-  } catch (err: any) {
-    addMessage("system", `Send error: ${err?.message || err}`);
+  } catch (err) {
+    addMessage(
+      "system",
+      `Send error: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 }
 
@@ -181,6 +187,7 @@ onUnmounted(() => {
             :theme="editorTheme"
             @before-mount="prepareEditorTheme"
             :options="{
+              ...editorAccessibility,
               minimap: { enabled: false },
               fontSize: 12,
               lineNumbers: 'on',

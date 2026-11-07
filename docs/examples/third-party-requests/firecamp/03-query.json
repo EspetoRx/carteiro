@@ -1,0 +1,18 @@
+{
+  "collection": { "name": "Firecamp query sample", "auth": { "type": "none", "value": "" } },
+  "folders": [],
+  "requests": [
+    {
+      "name": "Search sample",
+      "url": {
+        "raw": "https://api.example.test/search?term=sample",
+        "queryParams": [{ "key": "term", "value": "sample", "type": "text" }],
+        "pathParams": []
+      },
+      "method": "GET",
+      "headers": [],
+      "body": { "type": "none", "value": "" },
+      "auth": { "type": "none", "value": "" }
+    }
+  ]
+}

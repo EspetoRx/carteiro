@@ -1,0 +1,40 @@
+[
+  {
+    "v": 2,
+    "id": "env-Desenvolvimento",
+    "name": "Desenvolvimento",
+    "variables": [
+      {
+        "key": "baseUrl",
+        "initialValue": "https://api.example.test/dev",
+        "currentValue": "https://api.example.test/dev",
+        "secret": false
+      },
+      {
+        "key": "token",
+        "initialValue": "dev-token",
+        "currentValue": "dev-token",
+        "secret": false
+      }
+    ]
+  },
+  {
+    "v": 2,
+    "id": "env-Produção",
+    "name": "Produção",
+    "variables": [
+      {
+        "key": "baseUrl",
+        "initialValue": "https://api.example.test",
+        "currentValue": "https://api.example.test",
+        "secret": false
+      },
+      {
+        "key": "token",
+        "initialValue": "prod-token",
+        "currentValue": "prod-token",
+        "secret": false
+      }
+    ]
+  }
+]

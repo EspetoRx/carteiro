@@ -1,10 +1,15 @@
 import { ref } from "vue";
 
 import { useFileOperations } from "../files/useFileOperations";
+import { useOpenApiFiles } from "../files/useOpenApiFiles";
 import { useHistory } from "../history/useHistory";
 import { useHttpSender } from "../requests/useHttpSender";
 import { useWorkspaces } from "../workspaces/useWorkspaces";
 import { useTabs } from "./tab-bar/useTabs";
+import {
+  unregisterFileSession,
+  unregisterFileSessionsByOwner,
+} from "../files/useFileSessions";
 
 import type { LeftSidebarTab } from "../../types/app/sidebar";
 
@@ -27,6 +32,13 @@ export function useAppState() {
     closeTabsToRight,
     moveTab,
     reorderTabs,
+    editorLayout,
+    focusedGroupId,
+    focusGroup,
+    moveToGroup,
+    resizeEditorSplit,
+    selectEditorTab,
+    reorderEditorGroup,
   } = useTabs();
 
   const {
@@ -65,25 +77,66 @@ export function useAppState() {
     deleteRequestFromWorkspace(payload);
   }
   const navigation = useRequestTabNavigation({
-    tabs, activeTabId, addNewTab, workspaces, activeWorkspaceId,
+    tabs,
+    activeTabId,
+    addNewTab,
+    workspaces,
+    activeWorkspaceId,
   });
   const collection = useCollectionTabs({
-    tabs, activeTabId, activeTab, workspaces, activeWorkspaceId,
+    tabs,
+    activeTabId,
+    activeTab,
+    workspaces,
+    activeWorkspaceId,
   });
 
-  const { clearHistory, removeHistoryItem } = useHistory();
-  const {
-    history,
-    handleSend,
-    handleCancel,
-    runPostRequestScript,
-  } = useHttpSender();
+  const { clearHistory, removeHistoryItem, redactHistoryCredentials } =
+    useHistory();
+  const { history, handleSend, handleCancel, runPostRequestScript } =
+    useHttpSender();
+
+  function removeWorkspaceFromMemory(workspaceId: string) {
+    const workspace = workspaces.value.find((item) => item.id === workspaceId);
+    if (!workspace) return false;
+    tabs.value
+      .filter((tab) => tab.workspaceId === workspaceId)
+      .forEach((tab) => closeTab(tab.id));
+    workspace.flows?.forEach((flow) => unregisterFileSessionsByOwner(flow.id));
+    unregisterFileSession(`workspace:${workspaceId}`);
+    unregisterFileSession(`openapi:${workspaceId}`);
+    workspaces.value = workspaces.value.filter(
+      (item) => item.id !== workspaceId,
+    );
+    if (!workspaces.value.length) {
+      workspaces.value = [
+        {
+          id: `default-ws-${Date.now()}`,
+          name: "Default Workspace",
+          folders: [],
+          requests: [],
+          environments: [],
+          activeEnvId: null,
+          flows: [],
+        },
+      ];
+    }
+    if (activeWorkspaceId.value === workspaceId) activeWorkspaceId.value = "";
+    return true;
+  }
   const {
     saveRequestToFile,
     saveMultipleRequestsToFile,
     openRequestFile,
+    openExternalRequestFile,
   } = useFileOperations({
     removeTabsFromMemory: (tabIds) => tabIds.forEach(closeTab),
+  });
+  const { importOpenApiFile, exportOpenApiDocumentation } = useOpenApiFiles({
+    workspaces,
+    tabs,
+    activeWorkspaceId,
+    removeWorkspaceFromMemory,
   });
 
   const isSidebarOpen = ref(false);
@@ -100,6 +153,13 @@ export function useAppState() {
   }
 
   return {
+    editorLayout,
+    focusedGroupId,
+    focusGroup,
+    moveToGroup,
+    resizeEditorSplit,
+    selectEditorTab,
+    reorderEditorGroup,
     tabs,
     activeTabId,
     activeTab,
@@ -129,6 +189,7 @@ export function useAppState() {
     ...collection,
     clearHistory,
     removeHistoryItem,
+    redactHistoryCredentials,
     history,
     handleSend,
     handleCancel,
@@ -136,6 +197,9 @@ export function useAppState() {
     saveRequestToFile,
     saveMultipleRequestsToFile,
     openRequestFile,
+    openExternalRequestFile,
+    importOpenApiFile,
+    exportOpenApiDocumentation,
     isSidebarOpen,
     isLeftSidebarOpen,
     leftSidebarTab,

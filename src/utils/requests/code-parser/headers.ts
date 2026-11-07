@@ -55,7 +55,7 @@ export function extractHeaders(source: string) {
 
   }
 
-  for (const blockMatch of source.matchAll(/["']?(?:headers|:headers)["']?\s*(?:[:=]|=>)?\s*(?:HTTP::Headers)?\s*[\[{]/gi)) {
+  for (const blockMatch of source.matchAll(/["']?(?:headers|:headers)["']?\s*(?:[:=]|=>)?\s*(?:HTTP::Headers)?\s*[[{]/gi)) {
     const start = source.indexOf(blockMatch[0]) + blockMatch[0].length - 1;
     const block = scanExpression(source, start);
     const pairPattern =

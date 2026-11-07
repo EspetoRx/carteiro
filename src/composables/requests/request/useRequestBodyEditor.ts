@@ -1,12 +1,67 @@
 import { shallowRef, watch, nextTick, type Ref } from "vue";
 import { useEnvironmentHighlighting } from "../../environments/useEnvironmentHighlighting";
 
+interface MonacoPosition {
+  lineNumber: number;
+  column: number;
+}
+
+interface MonacoRange {
+  startLineNumber: number;
+  startColumn: number;
+  endLineNumber: number;
+  endColumn: number;
+}
+
+interface MonacoCompletionItem {
+  label: string;
+  kind: number;
+  documentation: string;
+  insertText: string;
+  range: MonacoRange;
+}
+
+interface MonacoCompletionModel {
+  getValueInRange(range: MonacoRange): string;
+  getWordUntilPosition(position: MonacoPosition): {
+    startColumn: number;
+    endColumn: number;
+  };
+}
+
+interface MonacoApi {
+  languages: {
+    json?: {
+      jsonDefaults?: {
+        setDiagnosticsOptions(options: {
+          validate: boolean;
+          allowComments: boolean;
+        }): void;
+      };
+    };
+    CompletionItemKind: { Variable: number };
+    registerCompletionItemProvider(
+      language: string,
+      provider: {
+        triggerCharacters: string[];
+        provideCompletionItems(
+          model: MonacoCompletionModel,
+          position: MonacoPosition,
+        ): { suggestions: MonacoCompletionItem[] };
+      },
+    ): void;
+  };
+}
+
 export function useRequestBodyEditor(
   activeTab: Ref<string>,
   currentEnvVariables: Ref<Record<string, string>>,
 ) {
-  const editorRef = shallowRef<{ layout(): void } | null>(null);
   const { highlightEditor } = useEnvironmentHighlighting(() => currentEnvVariables.value);
+  type MonacoEditor = Parameters<typeof highlightEditor>[0] & {
+    layout(): void;
+  };
+  const editorRef = shallowRef<MonacoEditor | null>(null);
   let isCompletionRegistered = false;
   // Recalcula o layout ao revelar o editor mantido por v-show.
   watch(activeTab, (newTab) => {
@@ -20,7 +75,7 @@ export function useRequestBodyEditor(
   });
 
   // Autocomplete e Realce no Monaco Editor
-  const handleEditorMount = (editor: any, monaco: any) => {
+  const handleEditorMount = (editor: MonacoEditor, monaco: MonacoApi) => {
     editorRef.value = editor;
     highlightEditor(editor);
 
@@ -37,7 +92,10 @@ export function useRequestBodyEditor(
       const registerCompletions = (language: string) => {
         monaco.languages.registerCompletionItemProvider(language, {
           triggerCharacters: ["{"],
-          provideCompletionItems: (model: any, position: any) => {
+          provideCompletionItems: (
+            model: MonacoCompletionModel,
+            position: MonacoPosition,
+          ) => {
             const textUntilPosition = model.getValueInRange({
               startLineNumber: position.lineNumber,
               startColumn: 1,

@@ -1,0 +1,106 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007a",
+      "name": "Listar produtos",
+      "method": "GET",
+      "url": "{{baseUrl}}/products?limit=10",
+      "headers": "Accept: application/json",
+      "payload": "",
+      "projects": [
+        "arcproj_0079"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007b",
+      "name": "Criar produto",
+      "method": "POST",
+      "url": "{{baseUrl}}/products",
+      "headers": "Content-Type: application/json",
+      "payload": "{\"name\":\"Caneca\",\"price\":19.9}",
+      "projects": [
+        "arcproj_0079"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007d",
+      "name": "Consultar pedido",
+      "method": "GET",
+      "url": "{{baseUrl}}/orders/42",
+      "headers": "Authorization: Bearer {{token}}",
+      "payload": "",
+      "projects": [
+        "arcproj_007c"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    }
+  ],
+  "projects": [
+    {
+      "kind": "ARC#ProjectData",
+      "key": "arcproj_0079",
+      "name": "Produtos",
+      "order": 0,
+      "requests": [
+        "arcreq_007a",
+        "arcreq_007b"
+      ],
+      "created": 1735689600000
+    },
+    {
+      "kind": "ARC#ProjectData",
+      "key": "arcproj_007c",
+      "name": "Pedidos",
+      "order": 1,
+      "requests": [
+        "arcreq_007d"
+      ],
+      "created": 1735689600000
+    }
+  ],
+  "variables": [
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test/dev",
+      "enabled": true,
+      "environment": "Desenvolvimento"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "dev-token",
+      "enabled": true,
+      "environment": "Desenvolvimento"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test",
+      "enabled": true,
+      "environment": "Produção"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "prod-token",
+      "enabled": true,
+      "environment": "Produção"
+    }
+  ]
+}

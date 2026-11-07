@@ -1,0 +1,83 @@
+{
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "version": "17.0.0",
+  "kind": "ARC#AllDataExport",
+  "electronApp": true,
+  "requests": [
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007x",
+      "name": "Criar tarefa",
+      "method": "POST",
+      "url": "{{baseUrl}}/tasks",
+      "headers": "Content-Type: application/json",
+      "payload": "{\"title\":\"Revisar\"}",
+      "projects": [
+        "arcproj_007w"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007y",
+      "name": "Atualizar tarefa",
+      "method": "PUT",
+      "url": "{{baseUrl}}/tasks/7",
+      "headers": "Content-Type: application/json",
+      "payload": "{\"title\":\"Revisado\"}",
+      "projects": [
+        "arcproj_007w"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    },
+    {
+      "kind": "ARC#RequestData",
+      "key": "arcreq_007z",
+      "name": "Excluir tarefa",
+      "method": "DELETE",
+      "url": "{{baseUrl}}/tasks/7",
+      "headers": "",
+      "payload": "",
+      "projects": [
+        "arcproj_007w"
+      ],
+      "type": "saved",
+      "created": 1735689600000,
+      "updated": 1735689600000
+    }
+  ],
+  "projects": [
+    {
+      "kind": "ARC#ProjectData",
+      "key": "arcproj_007w",
+      "name": "Ciclo de tarefa",
+      "order": 0,
+      "requests": [
+        "arcreq_007x",
+        "arcreq_007y",
+        "arcreq_007z"
+      ],
+      "created": 1735689600000
+    }
+  ],
+  "variables": [
+    {
+      "kind": "ARC#Variable",
+      "variable": "baseUrl",
+      "value": "https://api.example.test/tasks-api",
+      "enabled": true,
+      "environment": "Tarefas"
+    },
+    {
+      "kind": "ARC#Variable",
+      "variable": "token",
+      "value": "task-token",
+      "enabled": true,
+      "environment": "Tarefas"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "Carteiro",
+        "width": 362,
+        "height": 200,
+        "minWidth": 320,
+        "minHeight": 160,
+        "resizable": true,
+        "decorations": false,
+        "shadow": false,
+        "transparent": true,
+        "backgroundColor": "#1e1e1e",
+        "center": true,
+        "visible": false
+      }
+    ]
+  }
+}

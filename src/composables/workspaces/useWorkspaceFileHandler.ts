@@ -1,4 +1,7 @@
 import type { ComputedRef, Ref } from "vue";
+import { useExternalImportReport } from "../files/useExternalImportReport";
+import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import type { Environment } from "../../types/environments/environment";
 import type { Workspace } from "../../types/workspaces/workspace";
 import type { Tab } from "../../types/app/tab";
@@ -12,6 +15,13 @@ import { registerWorkspaceFileSession } from "./useWorkspaceFileSession";
 import { useEnvironments } from "../environments/useEnvironments";
 import { loadWorkspaceProject } from "../../utils/workspaces/workspaceProject";
 import { open, save, readTextFile, writeTextFile, isBrowserPath, ask } from "../../utils/files/fileSystem";
+import { parseExternalFiles } from "../../utils/files/external-import";
+import { bundleToWorkspace, workspaceBundles } from "../../utils/files/external-import/convert";
+import { pickExternalFiles } from "../../utils/files/external-import/pick";
+import {
+  findCredentialValues,
+  redactCredentialValues,
+} from "../../utils/security/credentialProtection";
 
 interface WorkspaceFileHandlerOptions {
   workspaces: Ref<Workspace[]>;
@@ -34,6 +44,27 @@ interface WorkspaceFileHandlerOptions {
   } | null>;
 }
 
+function getErrorMessage(error: unknown) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    error.message
+  ) {
+    return String(error.message);
+  }
+  return String(error);
+}
+
+function isAbortError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    error.name === "AbortError"
+  );
+}
+
 export function useWorkspaceFileHandler({
   workspaces,
   tabs,
@@ -44,6 +75,8 @@ export function useWorkspaceFileHandler({
   importWorkspace,
   requestImportRenames,
 }: WorkspaceFileHandlerOptions) {
+  const { t } = useI18n();
+  const { reportImportWarnings } = useExternalImportReport();
   const { environments: globalEnvironments } = useEnvironments();
 
   async function prepareWorkspaceImport(source: Workspace) {
@@ -145,7 +178,7 @@ export function useWorkspaceFileHandler({
         !Array.isArray(workspaceData.folders) ||
         !Array.isArray(workspaceData.requests)
       ) {
-        alert("O arquivo selecionado não é um arquivo .cwsk válido.");
+        showAppAlert(t("workspace.alert.invalidFile"));
         return;
       }
 
@@ -172,10 +205,12 @@ export function useWorkspaceFileHandler({
           () => removeWorkspaceFromMemory(importedWorkspace.id),
         );
       }
-    } catch (err: any) {
-      if (err?.name !== "AbortError") {
-        alert(
-          `Erro ao ler o arquivo .cwsk do workspace: ${err?.message || String(err)}`,
+    } catch (err) {
+      if (!isAbortError(err)) {
+        showAppAlert(
+          t("workspace.alert.readFile", {
+            error: getErrorMessage(err),
+          }),
         );
         console.error(err);
       }
@@ -197,7 +232,16 @@ export function useWorkspaceFileHandler({
     delete exportData.projectInitialized;
     exportData.environments = JSON.parse(JSON.stringify(workspace.environments || []));
     exportData.activeEnvId = workspace.activeEnvId || null;
-    const fileContent = JSON.stringify(exportData, null, 2);
+    const hasCredentials = findCredentialValues(exportData).length > 0;
+    const includeCredentials =
+      !hasCredentials || (await ask(t("security.exportCredentialsPrompt")));
+    const fileContent = JSON.stringify(
+      includeCredentials
+        ? exportData
+        : redactCredentialValues(exportData),
+      null,
+      2,
+    );
     const safeName = workspace.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
 
     try {
@@ -212,11 +256,13 @@ export function useWorkspaceFileHandler({
         );
       }
 
-    } catch (err: any) {
-      if (err?.name !== "AbortError") {
+    } catch (err) {
+      if (!isAbortError(err)) {
         console.error("Erro ao exportar workspace:", err);
-        alert(
-          `Não foi possível salvar o arquivo: ${err?.message || String(err)}`,
+        showAppAlert(
+          t("workspace.alert.saveFile", {
+            error: getErrorMessage(err),
+          }),
         );
       }
     }
@@ -281,8 +327,31 @@ export function useWorkspaceFileHandler({
     return true;
   }
 
+  async function importExternalWorkspace() {
+    try {
+      const files = await pickExternalFiles(true);
+      if (!files.length) return;
+      const bundles = workspaceBundles(parseExternalFiles(files));
+      if (!bundles.length) {
+        throw new Error("Nenhuma coleção ou workspace compatível foi encontrado nos arquivos selecionados.");
+      }
+      for (const bundle of bundles) {
+        // A cópia importada não é associada ao arquivo de origem para nunca sobrescrever o export do outro app.
+        await handleWorkspaceImport(bundleToWorkspace(bundle));
+      }
+      reportImportWarnings(bundles, "workspace");
+    } catch (err) {
+      if (isAbortError(err)) return;
+      console.error("Unable to import external workspace.", err);
+      showAppAlert(
+        t("workspace.alert.import", { error: getErrorMessage(err) }),
+      );
+    }
+  }
+
   return {
     importWorkspaceFromFile,
+    importExternalWorkspace,
     exportActiveWorkspace,
     exportWorkspaceById,
     handleWorkspaceImport,

@@ -17,7 +17,8 @@ mod http_client;
 mod git_clone_validation;
 use grpc_client::send_grpc_request;
 use http_client::{
-    cancel_request, delete_proxy_secret, send_request, set_proxy_secret,
+    cancel_request, delete_proxy_secret, delete_secure_secret, get_secure_secret,
+    send_request, set_proxy_secret, set_secure_secret,
     RequestCancellationState,
 };
 
@@ -62,6 +63,134 @@ fn terminate_terminal_session(session: &mut TerminalSession) -> Result<(), Strin
             .map_err(|error| format!("Unable to stop terminal session: {error}")),
         Err(error) => Err(format!("Unable to check terminal session: {error}")),
     }
+}
+
+#[tauri::command]
+async fn resize_main_window(
+    window: tauri::WebviewWindow,
+    width: f64,
+    height: f64,
+) -> Result<(), String> {
+    if !width.is_finite()
+        || !height.is_finite()
+        || !(320.0..=10000.0).contains(&width)
+        || !(480.0..=10000.0).contains(&height)
+    {
+        return Err("Requested desktop window size is outside the allowed range.".into());
+    }
+
+    let monitor = window
+        .current_monitor()
+        .map_err(|error| format!("Unable to detect the current monitor: {error}"))?
+        .or(
+            window
+                .primary_monitor()
+                .map_err(|error| format!("Unable to detect the primary monitor: {error}"))?,
+        )
+        .ok_or_else(|| "Unable to find a monitor for the desktop window.".to_string())?;
+
+    window
+        .set_min_size(Some(tauri::LogicalSize::new(320.0, 480.0)))
+        .map_err(|error| format!("Unable to set the desktop window minimum size: {error}"))?;
+    window
+        .set_size(tauri::LogicalSize::new(width, height))
+        .map_err(|error| format!("Unable to resize the desktop window: {error}"))?;
+
+    let scale_factor = window
+        .scale_factor()
+        .map_err(|error| format!("Unable to read the desktop window scale factor: {error}"))?;
+    let expected_width = (width * scale_factor).round() as u32;
+    let expected_height = (height * scale_factor).round() as u32;
+    let mut resized = false;
+    for _ in 0..40 {
+        let actual = window
+            .inner_size()
+            .map_err(|error| format!("Unable to read the resized desktop window size: {error}"))?;
+        if actual.width.abs_diff(expected_width) <= 2
+            && actual.height.abs_diff(expected_height) <= 2
+        {
+            resized = true;
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+
+    if !resized {
+        let actual = window
+            .inner_size()
+            .map_err(|error| format!("Unable to verify the desktop window size: {error}"))?;
+        return Err(format!(
+            "Desktop window resize timed out: requested {width}x{height}, actual {}x{} physical pixels.",
+            actual.width, actual.height
+        ));
+    }
+
+    let resized_window = window
+        .outer_size()
+        .map_err(|error| format!("Unable to read the resized desktop window bounds: {error}"))?;
+    let monitor_position = monitor.position();
+    let monitor_size = monitor.size();
+    let centered_x = monitor_position.x
+        + (monitor_size.width as i32 - resized_window.width as i32) / 2;
+    let centered_y = monitor_position.y
+        + (monitor_size.height as i32 - resized_window.height as i32) / 2;
+    window
+        .set_position(tauri::PhysicalPosition::new(centered_x, centered_y))
+        .map_err(|error| format!("Unable to center the desktop window on its monitor: {error}"))?;
+
+    let mut centered = false;
+    for _ in 0..20 {
+        let position = window
+            .outer_position()
+            .map_err(|error| format!("Unable to verify the desktop window position: {error}"))?;
+        if position.x.abs_diff(centered_x) <= 1 && position.y.abs_diff(centered_y) <= 1 {
+            centered = true;
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    if !centered {
+        let position = window
+            .outer_position()
+            .map_err(|error| format!("Unable to verify the desktop window position: {error}"))?;
+        return Err(format!(
+            "Desktop window centering timed out: requested position {centered_x},{centered_y}, actual {},{}.",
+            position.x, position.y
+        ));
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
+fn show_main_window(window: tauri::WebviewWindow) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        let monitor = window
+            .current_monitor()
+            .ok()
+            .flatten()
+            .or_else(|| window.primary_monitor().ok().flatten());
+        if let Some(monitor) = monitor {
+            if let Ok(size) = window.outer_size() {
+                let monitor_position = monitor.position();
+                let monitor_size = monitor.size();
+                let centered_x =
+                    monitor_position.x + (monitor_size.width as i32 - size.width as i32) / 2;
+                let centered_y =
+                    monitor_position.y + (monitor_size.height as i32 - size.height as i32) / 2;
+                if let Err(error) =
+                    window.set_position(tauri::PhysicalPosition::new(centered_x, centered_y))
+                {
+                    eprintln!("Unable to center the Windows application window: {error}");
+                }
+            }
+        }
+    }
+
+    window
+        .show()
+        .map_err(|error| format!("Unable to show the application window: {error}"))
 }
 
 fn default_terminal_shell() -> Result<String, String> {
@@ -405,14 +534,17 @@ fn quit_application(app: tauri::AppHandle) {
 
 struct EnvMenuState {
     export_menu: Submenu<Wry>,
+    export_external_menu: Submenu<Wry>,
     delete_menu: Submenu<Wry>,
     export_active: MenuItem<Wry>,
+    export_external_active: MenuItem<Wry>,
     delete_active: MenuItem<Wry>,
     add_variable: MenuItem<Wry>,
 }
 
 struct FlowMenuState {
     export_menu: Submenu<Wry>,
+    export_external_menu: Submenu<Wry>,
     delete_menu: Submenu<Wry>,
 }
 
@@ -460,6 +592,7 @@ fn update_workspace_menus(
         ("next-workspace", !workspaces.is_empty() && active.map_or(true, |index| index + 1 < workspaces.len())),
         ("previous-workspace", active.is_some_and(|index| index > 0)),
         ("export-workspace", active.is_some()),
+        ("export-external-workspace", active.is_some()),
         ("delete-workspace", active.is_some() && workspaces.len() > 1),
     ] {
         let item = workspace_menu.get(id)
@@ -470,6 +603,7 @@ fn update_workspace_menus(
     }
     for (id, prefix) in [
         ("export-workspace-menu", "export-workspace"),
+        ("export-external-workspace-menu", "export-external-workspace"),
         ("delete-workspace-menu", "delete-workspace"),
     ] {
         let item = workspace_menu.get(id)
@@ -495,8 +629,19 @@ fn update_environment_menus(
 ) -> Result<(), String> {
     let map = |e: tauri::Error| e.to_string();
     fill_env_submenu(&app, &state.export_menu, "export-env", &environments).map_err(map)?;
+    fill_env_submenu(
+        &app,
+        &state.export_external_menu,
+        "export-external-env",
+        &environments,
+    )
+    .map_err(map)?;
     fill_env_submenu(&app, &state.delete_menu, "delete-env", &environments).map_err(map)?;
     state.export_active.set_enabled(has_active).map_err(map)?;
+    state
+    .export_external_active
+    .set_enabled(has_active)
+    .map_err(map)?;
     state.delete_active.set_enabled(has_active).map_err(map)?;
     state
         .add_variable
@@ -526,6 +671,13 @@ fn update_flow_menus(
 ) -> Result<(), String> {
     let map = |e: tauri::Error| e.to_string();
     fill_env_submenu(&app, &state.export_menu, "export-flow", &flows).map_err(map)?;
+    fill_env_submenu(
+        &app,
+        &state.export_external_menu,
+        "export-external-flow",
+        &flows,
+    )
+    .map_err(map)?;
     fill_env_submenu(&app, &state.delete_menu, "delete-flow", &flows).map_err(map)?;
     Ok(())
 }
@@ -571,14 +723,75 @@ fn apply_menu_labels(items: Vec<MenuItemKind<Wry>>, labels: &HashMap<String, Str
     }
 }
 
+fn apply_window_menu_labels<R: tauri::Runtime>(
+    menu: &tauri::menu::Menu<R>,
+    labels: &HashMap<String, String>,
+) -> Result<(), String> {
+    let Some(item) = menu.get(tauri::menu::WINDOW_SUBMENU_ID) else {
+        return Ok(());
+    };
+    let submenu = item
+        .as_submenu()
+        .ok_or("Tauri Window menu is not a submenu.")?;
+
+    if let Some(text) = labels.get("menu-window") {
+        submenu
+            .set_text(text)
+            .map_err(|error| format!("Unable to update Window menu label: {error}"))?;
+    }
+
+    let mut action_labels = window_menu_action_labels(labels).into_iter();
+    for item in submenu
+        .items()
+        .map_err(|error| format!("Unable to read Window menu items: {error}"))?
+    {
+        let Some(predefined) = item.as_predefined_menuitem() else {
+            continue;
+        };
+        if predefined
+            .text()
+            .map_err(|error| format!("Unable to read Window menu item label: {error}"))?
+            .is_empty()
+        {
+            continue;
+        }
+        let Some(text) = action_labels.next() else {
+            break;
+        };
+        if let Some(text) = text {
+            predefined.set_text(text).map_err(|error| {
+                format!("Unable to update Window menu item label: {error}")
+            })?;
+        }
+    }
+
+    Ok(())
+}
+
+fn window_menu_action_labels<'a>(
+    labels: &'a HashMap<String, String>,
+) -> [Option<&'a str>; 3] {
+    [
+        labels.get("window-minimize"),
+        labels.get("window-zoom"),
+        labels.get("window-close"),
+    ]
+    .map(|label| label.map(String::as_str))
+}
+
 // Troca o idioma dos itens fixos do menu nativo; itens dinâmicos já vêm com o nome do dado.
 #[tauri::command]
-fn set_native_menu_labels(app: tauri::AppHandle, labels: HashMap<String, String>) {
+fn set_native_menu_labels(
+    app: tauri::AppHandle,
+    labels: HashMap<String, String>,
+) -> Result<(), String> {
     if let Some(menu) = app.menu() {
+        apply_window_menu_labels(&menu, &labels)?;
         if let Ok(items) = menu.items() {
             apply_menu_labels(items, &labels);
         }
     }
+    Ok(())
 }
 
 #[tauri::command]
@@ -1917,6 +2130,111 @@ fn update_delete_workspace_menu(app: tauri::AppHandle, enabled: bool) {
         }
     }
 }
+fn default_window_menu<R: tauri::Runtime>(
+    app_handle: &tauri::AppHandle<R>,
+) -> Result<MenuItemKind<R>, Box<dyn std::error::Error>> {
+    let default_menu = tauri::menu::Menu::default(app_handle)?;
+    default_menu
+        .get(tauri::menu::WINDOW_SUBMENU_ID)
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Tauri default Window menu was not found.",
+            )
+            .into()
+        })
+}
+
+fn uses_tauri_default_window_menu(target_os: &str) -> bool {
+    target_os == "macos"
+}
+
+#[cfg(test)]
+mod window_menu_tests {
+    use super::uses_tauri_default_window_menu;
+    #[cfg(not(target_os = "macos"))]
+    use super::apply_window_menu_labels;
+    use super::window_menu_action_labels;
+    use std::collections::HashMap;
+
+    #[test]
+    fn window_menu_action_labels_follow_the_native_action_order() {
+        let labels = HashMap::from([
+            ("window-minimize".to_string(), "Réduire".to_string()),
+            ("window-zoom".to_string(), "Zoom".to_string()),
+            ("window-close".to_string(), "Fermer la fenêtre".to_string()),
+        ]);
+
+        assert_eq!(
+            window_menu_action_labels(&labels),
+            [
+                Some("Réduire"),
+                Some("Zoom"),
+                Some("Fermer la fenêtre")
+            ]
+        );
+    }
+
+    #[test]
+    fn only_macos_uses_tauri_default_window_menu() {
+        assert_eq!(
+            uses_tauri_default_window_menu(std::env::consts::OS),
+            cfg!(target_os = "macos")
+        );
+        assert!(uses_tauri_default_window_menu("macos"));
+        assert!(!uses_tauri_default_window_menu("windows"));
+        assert!(!uses_tauri_default_window_menu("linux"));
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn tauri_default_window_menu_contains_the_standard_window_actions() {
+        let app = tauri::test::mock_app();
+        let menu =
+            tauri::menu::Menu::default(app.handle()).expect("Tauri default menu exists");
+        let labels = HashMap::from([
+            ("menu-window".to_string(), "Fenêtre".to_string()),
+            ("window-minimize".to_string(), "Réduire".to_string()),
+            ("window-zoom".to_string(), "Zoom".to_string()),
+            ("window-close".to_string(), "Fermer la fenêtre".to_string()),
+        ]);
+        apply_window_menu_labels(&menu, &labels)
+            .expect("Window menu labels should be updated");
+
+        let window_menu = menu
+            .get(tauri::menu::WINDOW_SUBMENU_ID)
+            .expect("Tauri default Window menu exists");
+        assert_eq!(
+            window_menu.id().as_ref(),
+            tauri::menu::WINDOW_SUBMENU_ID
+        );
+
+        let submenu = window_menu
+            .as_submenu()
+            .expect("Tauri default Window menu is a submenu");
+        assert_eq!(
+            submenu.text().expect("Window menu title is readable"),
+            "Fenêtre"
+        );
+        let labels = submenu
+            .items()
+            .expect("Tauri default Window menu items are readable")
+            .iter()
+            .map(|item| {
+                item.as_predefined_menuitem()
+                    .expect("default Window menu items are predefined")
+                    .text()
+                    .expect("default Window menu item text is readable")
+            })
+            .collect::<Vec<_>>();
+
+        #[cfg(target_os = "windows")]
+        assert_eq!(labels, ["Réduire", "Zoom", "Fermer la fenêtre"]);
+        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        assert_eq!(labels, ["Réduire", "Zoom", "Fermer la fenêtre"]);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Corrige o bug de tela preta em ambientes Linux (XFCE, GNOME com certas GPUs/drivers)
@@ -1947,6 +2265,12 @@ pub fn run() {
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
                 window.set_decorations(false)?;
+                #[cfg(target_os = "windows")]
+                window.hide()?;
+                #[cfg(target_os = "linux")]
+                window.set_icon(tauri::image::Image::from_bytes(include_bytes!(
+                    "../icons/128x128@2x.png"
+                ))?)?;
             }
 
             let new_request = MenuItemBuilder::with_id("new-request", "New Request")
@@ -1965,6 +2289,12 @@ pub fn run() {
             let open_request = MenuItemBuilder::with_id("open-request", "Open Request(s)...")
                 .accelerator("CmdOrCtrl+O")
                 .build(app)?;
+            let import_openapi =
+                MenuItemBuilder::with_id("import-openapi", "Import OpenAPI Contract...")
+                    .build(app)?;
+            let export_openapi =
+                MenuItemBuilder::with_id("export-openapi-documentation", "Export OpenAPI Documentation...")
+                    .build(app)?;
             let save_request = MenuItemBuilder::with_id("save-request", "Save Request")
                 .accelerator("CmdOrCtrl+S")
                 .build(app)?;
@@ -2032,6 +2362,18 @@ pub fn run() {
                     &close_all,
                     &file_separator,
                     &open_request,
+                    &MenuItemBuilder::with_id(
+                        "import-external-requests",
+                        "Import Requests from Another App...",
+                    )
+                    .build(app)?,
+                    &MenuItemBuilder::with_id(
+                        "export-external-requests",
+                        "Export Requests to Another App...",
+                    )
+                    .build(app)?,
+                    &import_openapi,
+                    &export_openapi,
                     &save_request,
                     &save_multiple_requests,
                     &save_to_collection,
@@ -2047,6 +2389,22 @@ pub fn run() {
                     &new_workspace,
                     &clone_workspace_from_git,
                     &import_workspace,
+                    &MenuItemBuilder::with_id(
+                        "import-external-workspace",
+                        "Import Workspace from Another App...",
+                    )
+                    .build(app)?,
+                    &MenuItemBuilder::with_id(
+                        "export-external-workspace",
+                        "Export Active Workspace to Another App...",
+                    )
+                    .build(app)?,
+                    &SubmenuBuilder::with_id(
+                        app,
+                        "export-external-workspace-menu",
+                        "Export Workspace to Another App...",
+                    )
+                    .build()?,
                     &next_workspace,
                     &previous_workspace,
                     &PredefinedMenuItem::separator(app)?,
@@ -2065,6 +2423,11 @@ pub fn run() {
                 MenuItemBuilder::with_id("export-active-environment", "Export Active Environment")
                     .accelerator("CmdOrCtrl+Alt+E")
                     .build(app)?;
+            let env_export_external_active = MenuItemBuilder::with_id(
+                "export-external-environment",
+                "Export Active Environment to Another App...",
+            )
+            .build(app)?;
             let env_delete_active =
                 MenuItemBuilder::with_id("delete-active-environment", "Delete Active Environment")
                     .accelerator("CmdOrCtrl+Alt+Backspace")
@@ -2072,6 +2435,12 @@ pub fn run() {
             let env_export_menu =
                 SubmenuBuilder::with_id(app, "export-environment-menu", "Export Environment")
                     .build()?;
+            let env_export_external_menu = SubmenuBuilder::with_id(
+                app,
+                "export-external-environment-menu",
+                "Export Environment to Another App...",
+            )
+            .build()?;
             let env_delete_menu =
                 SubmenuBuilder::with_id(app, "delete-environment-menu", "Delete Environment")
                     .build()?;
@@ -2094,8 +2463,15 @@ pub fn run() {
                         &MenuItemBuilder::with_id("import-environment", "Import Environment...")
                             .accelerator("CmdOrCtrl+Alt+Shift+M")
                             .build(app)?,
+                        &MenuItemBuilder::with_id(
+                            "import-external-environment",
+                            "Import Environment from Another App...",
+                        )
+                        .build(app)?,
+                        &env_export_external_active,
                         &env_export_active,
                         &env_export_menu,
+                        &env_export_external_menu,
                         &PredefinedMenuItem::separator(app)?,
                         &env_delete_active,
                         &env_delete_menu,
@@ -2104,14 +2480,22 @@ pub fn run() {
 
             app.manage(EnvMenuState {
                 export_menu: env_export_menu,
+                export_external_menu: env_export_external_menu,
                 delete_menu: env_delete_menu,
                 export_active: env_export_active,
+                export_external_active: env_export_external_active,
                 delete_active: env_delete_active,
                 add_variable: env_add_variable,
             });
 
             let flow_export_menu =
                 SubmenuBuilder::with_id(app, "export-flow-menu", "Export Flow").build()?;
+            let flow_export_external_menu = SubmenuBuilder::with_id(
+                app,
+                "export-external-flow-menu",
+                "Export Flow to Another App...",
+            )
+            .build()?;
             let flow_delete_menu =
                 SubmenuBuilder::with_id(app, "delete-flow-menu", "Delete Flow").build()?;
             let flow_menu = SubmenuBuilder::with_id(app, "menu-flows", "Flows")
@@ -2122,6 +2506,12 @@ pub fn run() {
                     &MenuItemBuilder::with_id("import-flow", "Import Flow...")
                         .accelerator("CmdOrCtrl+Alt+Shift+I")
                         .build(app)?,
+                    &MenuItemBuilder::with_id(
+                        "import-external-flow",
+                        "Import Flow from Another App...",
+                    )
+                    .build(app)?,
+                    &flow_export_external_menu,
                     &PredefinedMenuItem::separator(app)?,
                     &flow_export_menu,
                     &flow_delete_menu,
@@ -2129,6 +2519,7 @@ pub fn run() {
                 .build()?;
             app.manage(FlowMenuState {
                 export_menu: flow_export_menu,
+                export_external_menu: flow_export_external_menu,
                 delete_menu: flow_delete_menu,
             });
 
@@ -2193,13 +2584,19 @@ pub fn run() {
             let settings = MenuItemBuilder::with_id("open-settings", "Settings")
                 .accelerator("CmdOrCtrl+Comma")
                 .build(app)?;
-            let window_menu = SubmenuBuilder::with_id(app, "menu-window", "Window")
-                .items(&[
-                    &PredefinedMenuItem::minimize(app, None)?,
-                    &PredefinedMenuItem::fullscreen(app, None)?,
-                    &PredefinedMenuItem::close_window(app, None)?,
-                ])
-                .build()?;
+            let window_menu = if uses_tauri_default_window_menu(std::env::consts::OS) {
+                default_window_menu(app.handle())?
+            } else {
+                MenuItemKind::Submenu(
+                    SubmenuBuilder::with_id(app, "menu-window", "Window")
+                        .items(&[
+                            &PredefinedMenuItem::minimize(app, None)?,
+                            &PredefinedMenuItem::fullscreen(app, None)?,
+                            &PredefinedMenuItem::close_window(app, None)?,
+                        ])
+                        .build()?,
+                )
+            };
             #[cfg(target_os = "macos")]
             let app_menu = SubmenuBuilder::new(app, "Carteiro")
                 .items(&[
@@ -2266,10 +2663,13 @@ pub fn run() {
                 let id = event.id().as_ref();
                 for (prefix, action) in [
                     ("export-workspace:", "export-workspace"),
+                    ("export-external-workspace:", "export-external-workspace"),
                     ("delete-workspace:", "delete-workspace"),
                     ("export-env:", "export-environment"),
+                    ("export-external-env:", "export-external-environment"),
                     ("delete-env:", "delete-environment"),
                     ("export-flow:", "export-flow"),
+                    ("export-external-flow:", "export-external-flow"),
                     ("delete-flow:", "delete-flow"),
                     ("delete-history:", "delete-history"),
                 ] {
@@ -2285,6 +2685,15 @@ pub fn run() {
                     "close-request" => "native-menu:close-request",
                     "close-all-requests" => "native-menu:close-all-requests",
                     "open-request" => "native-menu:open-request",
+                    "import-openapi" => "native-menu:import-openapi",
+                    "export-openapi-documentation" => "native-menu:export-openapi-documentation",
+                    "import-external-requests" => "native-menu:import-external-requests",
+                    "export-external-requests" => "native-menu:export-external-requests",
+                    "import-external-workspace" => "native-menu:import-external-workspace",
+                    "export-external-workspace" => "native-menu:export-external-workspace",
+                    "import-external-environment" => "native-menu:import-external-environment",
+                    "export-external-environment" => "native-menu:export-external-environment",
+                    "import-external-flow" => "native-menu:import-external-flow",
                     "save-request" => "native-menu:save-request",
                     "save-multiple-requests" => "native-menu:save-multiple-requests",
                     "save-to-collection" => "native-menu:save-to-collection",
@@ -2336,6 +2745,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            resize_main_window,
+            show_main_window,
             set_native_menu_shortcuts,
             clear_native_menu_shortcuts,
             sync_workspace_project,
@@ -2355,6 +2766,9 @@ pub fn run() {
             send_grpc_request,
             set_proxy_secret,
             delete_proxy_secret,
+            get_secure_secret,
+            set_secure_secret,
+            delete_secure_secret,
             start_terminal_session,
             write_terminal_input,
             resize_terminal_session,

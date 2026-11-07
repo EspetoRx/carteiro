@@ -14,16 +14,16 @@
     "windows": [
       {
         "title": "Carteiro",
-        "width": 1300,
-        "height": 850,
+        "width": 362,
+        "height": 200,
         "minWidth": 320,
-        "minHeight": 480,
+        "minHeight": 160,
         "resizable": true,
         "decorations": false,
         "shadow": false,
         "transparent": true,
-        "center": true,
-        "devtools": false
+        "backgroundColor": "#1e1e1e",
+        "center": true
       }
     ],
     "security": {

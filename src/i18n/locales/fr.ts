@@ -1,6 +1,39 @@
 import type { MessageKey } from "./en";
 
 const fr: Record<MessageKey, string> = {
+  "execution.resizeGroup": "Redimensionner les groupes d'éditeurs",
+  "execution.splitRight": "Diviser l'éditeur à droite",
+  "execution.splitDown": "Diviser l'éditeur en dessous",
+  "execution.compare": "Comparer les exécutions",
+  "execution.closeCompare": "Fermer la comparaison",
+  "execution.baseline": "Référence",
+  "execution.current": "Actuel",
+  "execution.sideBySide": "Côte à côte",
+  "execution.inline": "En ligne",
+  "execution.retention":
+    "Comparez les deux dernières exécutions réussies des onglets ouverts ou les résultats actuel et précédent d'un flow. Les réponses peuvent contenir des données sensibles.",
+  "execution.changedOnly": "Seulement les headers modifiés",
+  "execution.change": "Modification",
+  "execution.added": "Ajouté",
+  "execution.removed": "Supprimé",
+  "execution.changed": "Modifié",
+  "execution.equal": "Inchangé",
+  "execution.binary":
+    "Réponses binaires : contenu comparé octet par octet ; diff textuel indisponible.",
+  "execution.noComparisons":
+    "Exécutez au moins deux requêtes pour comparer les réponses.",
+  "execution.exportResults": "Exporter les résultats filtrés",
+  "execution.searchResults": "Rechercher requête, test, erreur ou journal",
+  "execution.outcome": "Résultat",
+  "execution.all": "Tous les résultats",
+  "execution.success": "Réussis",
+  "execution.failure": "Échoués",
+  "execution.testsFailed": "Tests échoués",
+  "execution.httpStatus": "Statut HTTP",
+  "execution.noResponse": "Sans réponse",
+  "execution.noResults": "Aucun résultat ne correspond aux filtres.",
+  "execution.reviewTests": "Examiner les assertions",
+  "execution.tests": "Tests",
   "menu.file": "Requêtes",
   "menu.workspaces": "Workspaces",
   "menu.environments": "Environnements",
@@ -17,6 +50,27 @@ const fr: Record<MessageKey, string> = {
   "app.loading": "Chargement de l’application…",
   "app.quit": "Quitter Carteiro",
   "settings.title": "Paramètres généraux",
+  "settings.security.title": "Sécurité",
+  "settings.security.description":
+    "Vérifiez les emplacements d'identifiants dans les exports existants et enregistrez des copies nettoyées.",
+  "security.exportCredentialsPrompt":
+    "Des identifiants potentiels ont été détectés. Choisissez OK pour les inclure ou Annuler pour les supprimer de l'export.",
+  "security.reviewExportedFile": "Vérifier un fichier exporté",
+  "security.exportFileTypes": "Exports texte compatibles",
+  "security.exportFileFindings":
+    "Identifiants potentiels détectés à {count} emplacement(s).",
+  "security.exportFileClean": "Aucun motif d'identifiant n'a été détecté.",
+  "security.exportFileUnsupported":
+    "Ce type de fichier ne peut pas être nettoyé.",
+  "security.exportFileMustBeCopy":
+    "Choisissez un autre chemin ; le fichier source ne sera pas écrasé.",
+  "security.exportFileSaved":
+    "Copie nettoyée enregistrée. Le fichier d'origine n'a pas été modifié.",
+  "security.exportFileScanning": "Vérification…",
+  "security.exportFileSaving": "Enregistrement…",
+  "security.saveSanitizedCopy": "Enregistrer une copie nettoyée",
+  "auth.storageNotice":
+    "Les valeurs d'authentification sont enregistrées avec cette requête dans le stockage de l'app. Un avertissement précède leur inclusion dans les exports.",
   "settings.subtitle": "Préférences appliquées à toute l’application",
   "settings.sectionsAria": "Sections des paramètres",
   "settings.navigationResize": "Redimensionner la navigation des paramètres",
@@ -98,7 +152,8 @@ const fr: Record<MessageKey, string> = {
     "Saisissez un nom pour le profil de certificats.",
   "settings.certificates.clientPairRequired":
     "Sélectionnez le certificat client et la clé privée, ou laissez les deux vides.",
-  "settings.certificates.clearClientPair": "Supprimer le certificat et la clé client",
+  "settings.certificates.clearClientPair":
+    "Supprimer le certificat et la clé client",
   "settings.certificates.removeFile": "Supprimer {path}",
   "settings.appearance.title": "Apparence",
   "settings.appearance.description":
@@ -118,7 +173,8 @@ const fr: Record<MessageKey, string> = {
   "settings.shortcuts.editAria": "Modifier le raccourci de {name}",
   "settings.shortcuts.cancel": "Annuler",
   "settings.shortcuts.restoreOne": "Rétablir la valeur par défaut",
-  "settings.shortcuts.restoreOneAria": "Rétablir le raccourci par défaut de {name}",
+  "settings.shortcuts.restoreOneAria":
+    "Rétablir le raccourci par défaut de {name}",
   "settings.shortcuts.empty": "Non attribué",
   "settings.shortcuts.conflictWith": "Déjà utilisé par « {name} ».",
   "settings.shortcuts.otherPlatform":
@@ -171,7 +227,8 @@ const fr: Record<MessageKey, string> = {
     "Flow runner - méthodes HTTP personnalisées (.cflow)",
   "docs.testsDownloads.flowRealtimeRpc":
     "Flow runner - protocoles realtime et RPC (.cflow)",
-  "docs.testsDownloads.flowWorkspace": "Workspace de test du flow runner (.cwsk)",
+  "docs.testsDownloads.flowWorkspace":
+    "Workspace de test du flow runner (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
     "Workspace avec cinq connexions Socket.IO publiques (.cwsk)",
   "docs.testsDownloads.pastedRequests":
@@ -194,16 +251,41 @@ const fr: Record<MessageKey, string> = {
     "JSONPlaceholder - Scripts avant-requête, après-réponse et de test",
   "docs.downloads.environment":
     "Environnement des exemples d’API publiques (.cenv)",
-  "docs.downloads.socketioNow": "Socket.IO - démo publique (authentification requise) / group join",
-  "docs.downloads.socketioGlitch": "Socket.IO - démo publique (authentification requise) / typing start",
-  "docs.downloads.socketioHeroku": "Socket.IO - démo publique (authentification requise) / typing stop",
-  "docs.downloads.socketioRender": "Socket.IO - démo publique (authentification requise) / presence",
-  "docs.downloads.socketioBasic": "Socket.IO - démo publique (authentification requise) / message",
+  "docs.downloads.socketioNow":
+    "Socket.IO - démo publique (authentification requise) / group join",
+  "docs.downloads.socketioGlitch":
+    "Socket.IO - démo publique (authentification requise) / typing start",
+  "docs.downloads.socketioHeroku":
+    "Socket.IO - démo publique (authentification requise) / typing stop",
+  "docs.downloads.socketioRender":
+    "Socket.IO - démo publique (authentification requise) / presence",
+  "docs.downloads.socketioBasic":
+    "Socket.IO - démo publique (authentification requise) / message",
   "docs.downloadError":
     "Impossible de télécharger le fichier de documentation.",
 
   "file.newRequest": "Nouvelle requête",
   "file.pasteRequest": "Coller une requête depuis du code...",
+  "request.body.type": "Type de corps de la requête",
+  "request.body.editorLoadFailed":
+    "L’éditeur de code n’a pas pu être chargé. Vous pouvez tout de même modifier le corps de la requête ici.",
+  "request.body.multipart.description":
+    "Les champs et fichiers sélectionnés sont enregistrés avec cette requête. Les fichiers volumineux augmentent sa taille enregistrée.",
+  "request.body.multipart.send": "Envoyer {item}",
+  "request.body.multipart.field": "champ",
+  "request.body.multipart.file": "fichier",
+  "request.body.multipart.genericField": "champ multipart",
+  "request.body.multipart.nameLabel": "Nom du champ multipart",
+  "request.body.multipart.namePlaceholder": "Nom du champ",
+  "request.body.multipart.valueLabel": "Valeur du champ multipart",
+  "request.body.multipart.valuePlaceholder": "Valeur",
+  "request.body.multipart.selectFile": "Sélectionner un fichier pour {name}",
+  "request.body.multipart.browse": "Parcourir…",
+  "request.body.multipart.noFile": "Aucun fichier sélectionné",
+  "request.body.multipart.remove": "Supprimer {item}",
+  "request.body.multipart.removeTitle": "Supprimer",
+  "request.body.multipart.addField": "Ajouter un champ",
+  "request.body.multipart.addFile": "Ajouter un fichier",
   "request.pasteCode.title": "Coller le code de la requête",
   "request.pasteCode.description":
     "Collez un extrait cURL, HTTPie, wget ou tout langage et bibliothèque pris en charge.",
@@ -214,7 +296,10 @@ const fr: Record<MessageKey, string> = {
   "request.pasteCode.cancel": "Annuler",
   "request.pasteCode.create": "Créer la requête",
   "request.method.select": "Méthode HTTP",
+  "request.send": "Envoyer",
   "request.script": "Script",
+  "request.documentation.generated":
+    "Documentation générée à partir de la configuration actuelle de la requête. Les valeurs des paramètres et de l'authentification ne sont pas incluses.",
   "request.scriptType": "Type de script",
   "request.preRequestScript": "Avant la requête",
   "request.postResponseScript": "Après la réponse",
@@ -231,7 +316,7 @@ const fr: Record<MessageKey, string> = {
   "request.postRequestAssertions": "Assertions",
   "request.postRequestEnvironment": "Environnement",
   "request.postRequestConsole": "Console",
-  "request.method.addCustom": "Ajouter une méthode personnalisée...",
+  "request.method.addCustom": "Personnalisée...",
   "request.method.custom": "Méthode HTTP personnalisée",
   "request.method.customPlaceholder": "Méthode",
   "file.closeRequest": "Fermer la requête",
@@ -241,10 +326,85 @@ const fr: Record<MessageKey, string> = {
   "tabs.duplicate": "Dupliquer l’onglet",
   "tabs.saveCreQ": "Enregistrer .creq",
   "file.open": "Ouvrir des requêtes...",
+  "file.importRequests": "Importer des requêtes d'une autre app...",
+  "tabs.navigation": "Onglets des éditeurs",
+  "tabs.scrollLeft": "Faire défiler les onglets vers la gauche",
+  "tabs.scrollRight": "Faire défiler les onglets vers la droite",
+  "request.navigation": "Sections de la requête",
+  "editor.code": "Éditeur de code",
+  "editor.body": "Éditeur du corps de la requête",
+  "request.testHelpTitle": "Référence des scripts de test",
+  "a11y.response": "Réponse",
+  "navigation.tabKeys":
+    "Alt+Shift+Gauche/Droite réordonne l'onglet. Alt+Shift+Haut/Bas le déplace au groupe précédent/suivant. Shift+F10 ouvre le menu.",
+  "a11y.copyResponse": "Copier la réponse",
+  "a11y.headerName": "Nom",
+  "a11y.headerValue": "Valeur",
+  "a11y.noResponseHeaders": "Aucun en-tête de réponse",
+  "a11y.downloadFile": "Télécharger le fichier",
+  "a11y.emptyResponse": "Cliquez pour envoyer la requête",
+  "a11y.requestUrl": "URL de la requête",
+  "a11y.preview": "Aperçu",
+  "a11y.searchResponse": "Rechercher dans la réponse",
+  "a11y.previousMatch": "Occurrence précédente",
+  "a11y.nextMatch": "Occurrence suivante",
+  "a11y.clearSearch": "Effacer la recherche",
+  "a11y.requestStarted": "Requête démarrée.",
+  "a11y.requestCompleted":
+    "Requête terminée. HTTP {status}. Durée : {duration} millisecondes.",
+  "a11y.requestFailed":
+    "Échec de la requête. Consultez l'erreur dans le panneau de réponse.",
+  "a11y.requestStopped": "Requête interrompue.",
+  "a11y.testSummary":
+    "Tests : {passed} sur {total} réussis. Erreurs de script : {errors}.",
+  "a11y.postScriptSummary":
+    "Script après requête : {passed} assertions sur {total} réussies. Erreurs de script : {errors}.",
+  "a11y.flowCompleted": "Terminé",
+  "a11y.flowRunning": "En cours",
+  "a11y.flowPaused": "En pause",
+  "a11y.flowStopped": "Interrompu",
+  "a11y.flowFailed": "Échec",
+  "a11y.flowProgress":
+    "Flow : {state}. Résultats : {count}. Requêtes échouées : {failures}. Échecs de test ou script : {testsFailed}.",
+  "request.sectionParams": "Paramètres",
+  "request.sectionHeaders": "En-têtes",
+  "request.sectionBody": "Corps",
+  "request.sectionAuth": "Authentification",
+  "request.sectionTests": "Tests",
+  "openapi.import": "Importer un contrat OpenAPI...",
+  "openapi.export": "Exporter la documentation OpenAPI...",
+  "openapi.pathParameters": "Paramètres de chemin",
+  "openapi.validate": "Valider le contrat",
+  "openapi.valid": "Les paramètres et le corps respectent le contrat.",
+  "openapi.required": "obligatoire",
+  "openapi.optional": "facultatif",
+  "openapi.documentation": "Documentation de l’opération",
+  "openapi.summary": "Résumé",
+  "openapi.description": "Description",
+  "openapi.parameters": "Paramètres",
+  "openapi.requestBody": "Corps de la requête",
+  "openapi.responses": "Réponses",
+  "openapi.outdated":
+    "Cette opération n’existe plus dans la spécification actuelle.",
+  "openapi.importCredentialsPrompt":
+    "La spécification contient des valeurs ressemblant à des identifiants. Voulez-vous les importer et les stocker ? Sinon, les exemples sensibles seront supprimés.",
+  "openapi.exportCredentialsPrompt":
+    "La documentation contient des valeurs ressemblant à des identifiants. Voulez-vous les inclure dans le fichier exporté ?",
+  "openapi.updatePrompt":
+    "Un contrat OpenAPI nommé « {title} » existe déjà. Mettre à jour les opérations correspondantes dans cet espace de travail ? Les opérations supprimées seront conservées comme obsolètes.",
+  "openapi.importError": "Impossible d’importer OpenAPI : {error}",
+  "openapi.editError":
+    "Impossible d’appliquer la modification à la spécification OpenAPI : {error}",
+  "openapi.exportError":
+    "Impossible d’exporter la documentation OpenAPI : {error}",
+  "openapi.noWorkspace":
+    "Aucun espace de travail n’est sélectionné pour l’export.",
   "file.save": "Enregistrer la requête",
+  "file.exportExternal": "Exporter les requêtes vers une autre app...",
   "file.saveMultiple": "Enregistrer plusieurs requêtes dans un dossier...",
   "file.saveToCollection": "Enregistrer dans la collection",
-  "file.saveMultipleToCollection": "Enregistrer toutes les requêtes non liées dans la collection",
+  "file.saveMultipleToCollection":
+    "Enregistrer toutes les requêtes non liées dans la collection",
   "cookies.open": "Gestionnaire de cookies...",
   "tabs.expand": "Afficher tous les onglets de la requête",
   "layout.switchToHorizontal": "Afficher la requête et la réponse côte à côte",
@@ -281,11 +441,14 @@ const fr: Record<MessageKey, string> = {
   "ws.new": "Nouveau workspace...",
   "ws.cloneFromGit": "Créer un workspace depuis Git...",
   "ws.import": "Importer un workspace (.cwsk)",
+  "ws.importExternal": "Importer un workspace d'une autre app...",
   "ws.export": "Exporter le workspace actif (.cwsk)",
+  "ws.exportExternal": "Exporter le workspace actif vers une autre app...",
   "ws.delete": "Supprimer le workspace actif",
   "ws.next": "Workspace suivant",
   "ws.previous": "Workspace précédent",
   "ws.exportAny": "Exporter le workspace",
+  "ws.exportExternalAny": "Exporter un workspace vers une autre app...",
   "ws.deleteAny": "Supprimer le workspace",
   "ws.select": "Sélectionner un workspace",
   "ws.none": "Aucun workspace",
@@ -297,18 +460,158 @@ const fr: Record<MessageKey, string> = {
   "env.next": "Environnement suivant",
   "env.previous": "Environnement précédent",
   "env.import": "Importer un environnement...",
+  "env.importExternal": "Importer un environnement d'une autre app...",
   "env.exportActive": "Exporter l'environnement actif",
+  "env.exportExternalActive":
+    "Exporter l'environnement actif vers une autre app...",
   "env.export": "Exporter un environnement",
+  "env.exportExternalAny": "Exporter un environnement vers une autre app...",
   "env.deleteActive": "Supprimer l'environnement actif",
   "env.delete": "Supprimer un environnement",
   "env.none": "Aucun environnement",
 
   "flow.new": "Nouveau flux",
+  "flow.layout.switchToHorizontal":
+    "Afficher les étapes et réponses du flux côte à côte",
+  "flow.layout.switchToVertical":
+    "Empiler les étapes et réponses d’exécution du flux",
+  "flow.runner.name": "Nom du flux",
+  "flow.runner.globalDelay": "Délai global",
+  "flow.runner.run": "Exécuter le flux",
+  "flow.runner.resume": "Reprendre",
+  "flow.runner.pause": "Mettre en pause",
+  "flow.runner.stop": "Arrêter",
+  "flow.runner.exportFlow": "Exporter le flux",
+  "flow.runner.exportFlowFile": "Exporter le flux au format .clow",
+  "flow.runner.saveResults": "Enregistrer les résultats du flux",
+  "flow.runner.saveResultsJson": "Enregistrer les résultats au format JSON",
+  "flow.runner.clearResults": "Effacer les résultats d’exécution",
+  "flow.runner.steps": "Étapes du flux ({count})",
+  "flow.runner.addStep": "Ajouter une étape",
+  "flow.runner.noSteps":
+    "Aucune étape pour le moment. Cliquez sur « {addStep} » pour créer votre flux.",
+  "flow.runner.dragToReorder": "Faire glisser pour réorganiser",
+  "flow.runner.duplicateStep": "Dupliquer l’étape",
+  "flow.runner.removeStep": "Supprimer l’étape",
+  "flow.runner.preDelay": "Délai préalable",
+  "flow.runner.repeat": "Répétitions",
+  "flow.runner.preRequest": "Avant la requête",
+  "flow.runner.postResponse": "Après la réponse",
+  "flow.runner.tests": "Tests",
+  "flow.runner.scripts": "Scripts",
+  "flow.runner.responsesAndLogs": "Réponses et journaux d’exécution",
+  "flow.runner.emptyResults":
+    "Exécutez le flux pour afficher les réponses ici.",
+  "flow.runner.step": "Étape {stepId}",
+  "flow.runner.stepId": "ID de l’étape : {stepId}",
+  "flow.runner.repeatIndex": "Répétition n° {count}",
+  "flow.runner.error": "Erreur",
+  "flow.runner.duration": "Durée",
+  "flow.runner.downloadResponse": "Télécharger la réponse",
+  "flow.runner.binaryResponse": "réponse binaire",
+  "flow.runner.testsPassed": "Tests réussis : {count}",
+  "flow.runner.postResponseScript": "Script après-réponse",
+  "flow.runner.passed": "RÉUSSI",
+  "flow.runner.failed": "ÉCHEC",
+  "flow.runner.downloadError":
+    "Impossible de télécharger le fichier de réponse du flux.",
+  "flow.runner.requestMissing": "La requête de la collection n’existe plus.",
+  "flow.runner.preRequestError": "Échec du script avant-requête : {error}",
   "flow.import": "Importer un flux...",
+  "flow.importExternal": "Importer un flux d'une autre app...",
   "flow.export": "Exporter un flux...",
+  "flow.exportExternal": "Exporter le flux vers une autre app...",
+  "externalExport.title": "Exporter vers une autre app",
+  "externalExport.description":
+    "Choisissez le format de l'app. Les scripts ne sont pas inclus.",
+  "externalExport.credentialsFound":
+    "Des identifiants potentiels ont été détectés. Ils sont omis par défaut ; vérifiez les emplacements ci-dessous.",
+  "externalExport.includeCredentials": "Inclure quand même ces identifiants",
+  "externalExport.credentialsOmitted":
+    "Les valeurs sensibles seront supprimées avant l'écriture des fichiers.",
+  "externalExport.flowNote":
+    "Les apps sans flows natifs reçoivent une collection ordonnée des requêtes du flow.",
+  "externalExport.app": "App de destination",
+  "externalExport.export": "Exporter",
+  "externalExport.cancel": "Annuler",
+  "externalExport.saving": "Enregistrement de l'export...",
+  "externalExport.folder":
+    "Si le format nécessite plusieurs fichiers, vous choisirez un dossier de destination.",
+  "externalExport.error": "Impossible d'exporter : {error}",
   "flow.delete": "Supprimer un flux...",
+  "workspace.lastCannotDelete":
+    "Il doit rester au moins un espace de travail. Le dernier ne peut pas être supprimé.",
+  "workspace.alert.removeMemory":
+    "Impossible de supprimer l’espace de travail de la mémoire de l’application.",
+  "workspace.alert.environmentSync":
+    "L’environnement a été supprimé de Carteiro, mais les fichiers Git de ces espaces de travail n’ont pas pu être mis à jour : {workspaces}.",
+  "workspace.alert.invalidFile":
+    "Le fichier sélectionné n’est pas un espace de travail .cwsk valide.",
+  "workspace.alert.readFile":
+    "Impossible de lire le fichier .cwsk de l’espace de travail : {error}",
+  "workspace.alert.saveFile":
+    "Impossible d’enregistrer le fichier de l’espace de travail : {error}",
+  "workspace.alert.import":
+    "Impossible d’importer l’espace de travail : {error}",
+  "flow.alert.importExternal": "Impossible d’importer le flux : {error}",
+  "flow.alert.import": "Impossible d’importer le flux : {error}",
+  "flow.alert.export": "Impossible d’exporter le flux : {error}",
+  "flow.alert.invalidFormat": "Format de fichier de flux invalide.",
+  "flow.alert.saveResults":
+    "Impossible d’enregistrer les résultats du flux : {error}",
+  "flow.alert.exportCustom": "Impossible d’exporter le flux : {error}",
+  "environment.alert.import": "Impossible d’importer l’environnement : {error}",
+  "files.alert.environmentExport":
+    "Impossible d’exporter l’environnement : {error}",
+  "files.alert.autoSaveUnsupported":
+    "Ce navigateur a importé une copie du fichier. Pour enregistrer les modifications, utilisez Exporter ou Enregistrer dans un fichier.",
+  "files.alert.autoSaveDenied":
+    "Le navigateur n’a pas autorisé l’enregistrement automatique.",
+  "files.alert.permissionError":
+    "Impossible d’autoriser l’enregistrement : {error}",
+  "files.alert.writeDenied":
+    "Le navigateur n’a pas autorisé l’écriture du fichier.",
+  "files.alert.saveError": "Impossible d’enregistrer : {error}",
+  "files.alert.openRequest": "Impossible d’ouvrir la requête : {error}",
+  "importReport.title": "Importation terminée avec remarques",
+  "importReport.intro":
+    "Certaines données de l'autre application n'ont pas pu être converties exactement :",
+  "importReport.script-partially-converted":
+    "Scripts partiellement convertis ({count})",
+  "importReport.script-not-converted":
+    "Scripts commentés — à vérifier manuellement ({count})",
+  "importReport.auth-unsupported":
+    "Authentification non prise en charge, importée sans auth ({count})",
+  "importReport.secret-value-empty":
+    "Variables secrètes importées sans valeur ({count})",
+  "importReport.description-dropped":
+    "Descriptions/documentation non importées ({count})",
+  "importReport.more": "et {count} de plus",
+  "files.alert.importRequest": "Impossible d’importer la requête : {error}",
+  "files.alert.saveRequest": "Impossible d’enregistrer la requête : {error}",
+  "files.alert.saveRequests": "Impossible d’enregistrer les requêtes : {error}",
+  "docs.alert.download":
+    "Impossible de télécharger ou d’ouvrir le fichier de documentation.",
+  "docs.alert.openExample":
+    "Impossible d’ouvrir l’exemple sélectionné : {error}",
+  "git.alert.commitMessageRequired":
+    "Saisissez un message avant de créer le commit.",
+  "git.alert.cloneWorkspaceManifest":
+    "Le dépôt a été cloné et reste disponible dans Git, mais Carteiro n’a pas pu charger ou associer son workspace.cwsk en toute sécurité : {error}",
+  "git.alert.cloneInitialize":
+    "Le dépôt a été cloné et connecté, mais Carteiro n’a pas pu initialiser les fichiers de l’espace de travail : {error}",
+  "git.alert.cloneConnect":
+    "Le dépôt a été cloné, mais Carteiro n’a pas pu le connecter à un espace de travail : {error}",
+  "git.alert.reloadWorkspace":
+    "Le fichier a été enregistré, mais Carteiro n’a pas pu recharger les données de l’espace de travail : {error}",
+  "git.alert.connectWorkspace":
+    "Impossible de connecter le dossier de l’espace de travail : {error}",
+  "response.alert.download": "Impossible de télécharger le fichier de réponse.",
 
   "history.clear": "Effacer l'historique",
+  "history.credentialsDetected":
+    "Identifiants potentiels détectés dans {count} éléments de l'historique.",
+  "history.redactCredentials": "Supprimer les identifiants détectés",
   "history.empty": "Aucun historique récent.",
   "history.emptyPanel":
     "Aucun historique pour l'instant. Envoyez une requête et elle apparaîtra ici.",
@@ -339,7 +642,8 @@ const fr: Record<MessageKey, string> = {
   "devTools.noLogs": "Aucun journal de script après-réponse pour le moment.",
   "devTools.noMatchingLogs": "Aucun journal ne correspond à ce filtre.",
   "performance.memory": "Mémoire (RAM)",
-  "performance.browserNotice": "Métriques web : stockage estimé de ce site (stockage local si les estimations sont indisponibles) et durée depuis le démarrage de la page. RAM, CPU, identifiant du processus et tailles des fichiers natifs sont réservés à la version de bureau.",
+  "performance.browserNotice":
+    "Métriques web : stockage estimé de ce site (stockage local si les estimations sont indisponibles) et durée depuis le démarrage de la page. RAM, CPU, identifiant du processus et tailles des fichiers natifs sont réservés à la version de bureau.",
   "performance.cpu": "CPU",
   "performance.storageCache": "Stockage / Cache",
   "performance.processId": "ID du processus",
@@ -352,9 +656,12 @@ const fr: Record<MessageKey, string> = {
   "terminal.previousSession": "Afficher les sessions de terminal précédentes",
   "terminal.nextSession": "Afficher les sessions de terminal suivantes",
   "terminal.session": "Terminal {number}",
-  "terminal.unavailable": "Le terminal est disponible dans l’application de bureau.",
-  "git.webUnavailable": "Git et son explorateur de fichiers sont disponibles uniquement dans l’application de bureau pour le moment. Sur le web, utilisez Importer/Exporter pour les fichiers Carteiro.",
-  "fileRecovery.browserDescription": "Le navigateur n’a pas pu rétablir l’accès à ces fichiers. Conservez la copie locale et rouvrez le fichier depuis le menu Fichier pour autoriser l’accès, ou supprimez la copie locale.",
+  "terminal.unavailable":
+    "Le terminal est disponible dans l’application de bureau.",
+  "git.webUnavailable":
+    "Git et son explorateur de fichiers sont disponibles uniquement dans l’application de bureau pour le moment. Sur le web, utilisez Importer/Exporter pour les fichiers Carteiro.",
+  "fileRecovery.browserDescription":
+    "Le navigateur n’a pas pu rétablir l’accès à ces fichiers. Conservez la copie locale et rouvrez le fichier depuis le menu Fichier pour autoriser l’accès, ou supprimez la copie locale.",
   "terminal.exited": "La session shell est terminée.",
   "terminal.error": "Erreur du terminal : {message}",
 
@@ -389,6 +696,7 @@ const fr: Record<MessageKey, string> = {
   "fileRecovery.kind.workspace": "Workspace",
   "fileRecovery.kind.environment": "Environnement",
   "fileRecovery.kind.flow": "Flow",
+  "fileRecovery.kind.openapi": "Contrat OpenAPI",
   "file.autoSaveKeepMemory": "Garder en mémoire uniquement",
   "file.autoSaveToggleOn": "Activer l’enregistrement automatique pour {name}",
   "file.autoSaveToggleOff":
@@ -411,6 +719,9 @@ const fr: Record<MessageKey, string> = {
   "file.alreadyOpen": "Le fichier {name} est déjà ouvert.",
   "file.alreadyOpenTitle": "Fichier déjà ouvert",
   "common.close": "Fermer",
+  "common.confirm": "Confirmer",
+  "common.error": "Erreur",
+  "common.ok": "OK",
 
   "file.openFiles": "Fichiers",
   "file.kind.request": "Requête HTTP",
@@ -433,11 +744,13 @@ const fr: Record<MessageKey, string> = {
   "git.refresh": "Actualiser l’état Git",
   "git.running": "Exécution…",
   "git.noWorkspace": "Sélectionnez un workspace pour utiliser Git.",
-  "git.folderRequired": "Choisissez un dossier pour les fichiers de ce workspace.",
+  "git.folderRequired":
+    "Choisissez un dossier pour les fichiers de ce workspace.",
   "git.chooseFolder": "Choisir le dossier du workspace",
   "git.changeFolder": "Changer de dossier",
   "git.initialize": "Initialiser le dépôt Git",
-  "git.notInitialized": "Aucun dépôt Git n'est encore configuré pour ce workspace dans ce dossier.",
+  "git.notInitialized":
+    "Aucun dépôt Git n'est encore configuré pour ce workspace dans ce dossier.",
   "git.changes": "Modifications",
   "git.stageFile": "Indexer ce fichier",
   "git.unstageFile": "Retirer ce fichier de l’index",
@@ -455,8 +768,10 @@ const fr: Record<MessageKey, string> = {
   "git.openDiff": "Ouvrir la comparaison du fichier",
   "git.undoAllChanges": "Abandonner toutes les modifications",
   "git.undoFileChanges": "Abandonner les modifications de ce fichier",
-  "git.confirmDiscardAll": "Abandonner toutes les modifications indexées et non indexées, y compris les fichiers non suivis ? Cette action est irréversible.",
-  "git.confirmDiscardFile": "Abandonner toutes les modifications de {path} ? Cette action est irréversible.",
+  "git.confirmDiscardAll":
+    "Abandonner toutes les modifications indexées et non indexées, y compris les fichiers non suivis ? Cette action est irréversible.",
+  "git.confirmDiscardFile":
+    "Abandonner toutes les modifications de {path} ? Cette action est irréversible.",
   "git.discardSucceeded": "Modifications abandonnées.",
   "git.diffInline": "Afficher le diff en ligne",
   "git.diffSideBySide": "Afficher le diff côte à côte",
@@ -470,19 +785,22 @@ const fr: Record<MessageKey, string> = {
   "gitFiles.moreActions": "Plus d’actions",
   "gitFiles.newFileName": "Nom du fichier",
   "gitFiles.newFolderName": "Nom du dossier",
-  "gitFiles.invalidName": "Saisissez un nom valide dans le dossier sélectionné.",
+  "gitFiles.invalidName":
+    "Saisissez un nom valide dans le dossier sélectionné.",
   "gitFiles.copy": "Copier",
   "gitFiles.cut": "Couper",
   "gitFiles.paste": "Coller",
   "gitFiles.rename": "Renommer",
   "gitFiles.delete": "Supprimer",
   "gitFiles.confirmDelete": "Supprimer {name} et son contenu ?",
-  "gitFiles.confirmDeleteAgain": "Cette action supprimera définitivement {name} et ne peut pas être annulée. Continuer ?",
+  "gitFiles.confirmDeleteAgain":
+    "Cette action supprimera définitivement {name} et ne peut pas être annulée. Continuer ?",
   "gitFiles.samePath": "Choisissez un autre dossier de destination.",
   "gitFiles.cutLabel": "Coupé",
   "gitFiles.copiedLabel": "Copié",
   "gitFiles.empty": "Ce dépôt ne contient aucun fichier.",
-  "gitFiles.doubleClickHint": "Double-cliquez pour ouvrir. Ctrl/Cmd+C, X et V copient, coupent et collent.",
+  "gitFiles.doubleClickHint":
+    "Double-cliquez pour ouvrir. Ctrl/Cmd+C, X et V copient, coupent et collent.",
   "gitFiles.saving": "Enregistrement...",
   "gitFiles.pendingSave": "Modifications non enregistrées",
   "gitFiles.saved": "Enregistré",
@@ -493,11 +811,14 @@ const fr: Record<MessageKey, string> = {
   "gitClone.chooseDestination": "Choisissez où cloner le dépôt",
   "gitClone.folderName": "Nom du dossier",
   "gitClone.folderPlaceholder": "depot",
-  "gitClone.invalidFolderName": "Saisissez un nom de dossier valide pour ce système d’exploitation.",
+  "gitClone.invalidFolderName":
+    "Saisissez un nom de dossier valide pour ce système d’exploitation.",
   "gitClone.duplicateWorkspaceName": "Un workspace portant ce nom existe déjà.",
-  "gitClone.parentNotReachable": "Choisissez un dossier parent existant et accessible en écriture.",
+  "gitClone.parentNotReachable":
+    "Choisissez un dossier parent existant et accessible en écriture.",
   "gitClone.targetExists": "Le dossier de destination existe déjà.",
-  "gitClone.validationFailed": "Impossible de valider cette destination de clonage.",
+  "gitClone.validationFailed":
+    "Impossible de valider cette destination de clonage.",
   "gitClone.clone": "Cloner et créer le workspace",
   "gitClone.cloning": "Clonage...",
   "markdown.save": "Enregistrer",
@@ -518,18 +839,21 @@ const fr: Record<MessageKey, string> = {
   "git.commandPlaceholder": "status --short",
   "git.run": "Exécuter",
   "git.commandSucceeded": "Commande Git terminée.",
-  "git.invalidCommandQuotes": "Fermez le guillemet non apparié dans la commande.",
+  "git.invalidCommandQuotes":
+    "Fermez le guillemet non apparié dans la commande.",
   "git.commandRequired": "Saisissez une commande Git.",
   "git.reloadFailed": "Impossible de recharger les fichiers du workspace",
   "git.reloadFromDisk": "Recharger les fichiers depuis le disque",
   "git.reloaded": "Workspace rechargé depuis le disque.",
-  "git.differentWorkspace": "Le dossier sélectionné appartient à un autre workspace.",
+  "git.differentWorkspace":
+    "Le dossier sélectionné appartient à un autre workspace.",
 
   "collection.title": "Collection",
   "collection.newFolder": "Nouveau dossier à la racine",
   "collection.newRequest": "Nouvelle requête à la racine",
   "collection.createRequestInRoot": "Créer une nouvelle requête à la racine",
-  "collection.createRequestInFolder": 'Créer une nouvelle requête dans "{name}"',
+  "collection.createRequestInFolder":
+    'Créer une nouvelle requête dans "{name}"',
   "collection.createSubfolderInFolder": 'Nouveau dossier dans "{name}"',
   "collection.createSubfolder": "Nouveau sous-dossier",
   "collection.createRequest": "Nouvelle requête",
@@ -545,6 +869,10 @@ const fr: Record<MessageKey, string> = {
   "envPanel.value": "VALEUR",
   "envPanel.keyPlaceholder": "clé",
   "envPanel.valuePlaceholder": "valeur",
+  "envPanel.secretStorageWeb":
+    "Les variables secrètes sont enregistrées dans le localStorage de ce navigateur. Évitez les appareils partagés.",
+  "envPanel.secureStorageError":
+    "Impossible d'accéder au coffre système : {error}",
   "envPanel.removeVariable": "Supprimer la variable",
   "envPanel.addVariable": "+ Ajouter une variable",
   "envPanel.hideValue": "Masquer la valeur",
@@ -601,7 +929,8 @@ const fr: Record<MessageKey, string> = {
   "modal.deleteEnvironment": "Supprimer l'environnement",
   "modal.envNamePlaceholder": "Nom de l'environnement...",
   "modal.envDuplicate": "Un environnement portant ce nom existe déjà.",
-  "modal.variableDuplicate": "Cet environnement possède déjà une variable portant ce nom.",
+  "modal.variableDuplicate":
+    "Cet environnement possède déjà une variable portant ce nom.",
   "modal.keyPlaceholder": "Clé",
   "modal.valuePlaceholder": "Valeur",
   "modal.environment": "Environnement",
@@ -626,6 +955,9 @@ const fr: Record<MessageKey, string> = {
   "native.menu-view": "Affichage",
   "native.view-dev-tools": "Dev Tools",
   "native.menu-window": "Fenêtre",
+  "native.window-minimize": "Réduire",
+  "native.window-zoom": "Zoom",
+  "native.window-close": "Fermer la fenêtre",
   "native.menu-appearance": "Apparence",
   "native.menu-language": "Langue",
   "native.new-request": "Nouvelle requête",
@@ -633,11 +965,31 @@ const fr: Record<MessageKey, string> = {
   "native.close-request": "Fermer la requête",
   "native.close-all-requests": "Fermer les autres requêtes",
   "native.open-request": "Ouvrir des requêtes...",
+  "native.import-external-requests": "Importer des requêtes d'une autre app...",
+  "native.import-openapi": "Importer un contrat OpenAPI...",
+  "native.export-openapi-documentation": "Exporter la documentation OpenAPI...",
+  "native.export-external-requests":
+    "Exporter les requêtes vers une autre app...",
+  "native.import-external-workspace":
+    "Importer un workspace d'une autre app...",
+  "native.export-external-workspace":
+    "Exporter le workspace actif vers une autre app...",
+  "native.export-external-workspace-menu":
+    "Exporter un workspace vers une autre app...",
+  "native.import-external-environment":
+    "Importer un environnement d'une autre app...",
+  "native.export-external-environment":
+    "Exporter l'environnement actif vers une autre app...",
+  "native.export-external-environment-menu":
+    "Exporter un environnement vers une autre app...",
+  "native.import-external-flow": "Importer un flux d'une autre app...",
+  "native.export-external-flow-menu": "Exporter un flux vers une autre app...",
   "native.save-request": "Enregistrer la requête",
   "native.save-multiple-requests":
     "Enregistrer plusieurs requêtes dans un dossier...",
   "native.save-to-collection": "Enregistrer dans la collection",
-  "native.save-multiple-to-collection": "Enregistrer toutes les requêtes non liées dans la collection",
+  "native.save-multiple-to-collection":
+    "Enregistrer toutes les requêtes non liées dans la collection",
   "native.cookie-manager": "Gestionnaire de cookies...",
   "native.new-workspace": "Nouveau workspace...",
   "native.clone-workspace-from-git": "Créer un workspace depuis Git...",
@@ -702,7 +1054,8 @@ const fr: Record<MessageKey, string> = {
   "git.commitActionGroupSync": "Commit et synchroniser",
   "gitFiles.readOnly": "Lecture seule",
   "git.historyTitle": "Historique Git",
-  "git.historySearch": "Rechercher des commits par message, auteur ou empreinte",
+  "git.historySearch":
+    "Rechercher des commits par message, auteur ou empreinte",
   "git.historyBranch": "Branche",
   "git.historyAuthor": "Auteur",
   "git.historyAllAuthors": "Tous les auteurs",
@@ -715,8 +1068,10 @@ const fr: Record<MessageKey, string> = {
   "git.historyChangedFiles": "Fichiers modifiés",
   "git.historySearchFiles": "Rechercher des fichiers dans ce commit...",
   "git.historyLoadingFiles": "Chargement des fichiers modifiés...",
-  "git.historyNoFilesMatch": "Aucun fichier modifié ne correspond à cette recherche.",
-  "git.historyNoChangedFiles": "Ce commit ne contient aucune modification de fichier.",
+  "git.historyNoFilesMatch":
+    "Aucun fichier modifié ne correspond à cette recherche.",
+  "git.historyNoChangedFiles":
+    "Ce commit ne contient aucune modification de fichier.",
   "git.historyFilesUnit": "fichiers",
   "git.historyViewFileDiff": "Voir les modifications du fichier",
   "git.diffFromCommit": "De",
@@ -821,8 +1176,7 @@ const fr: Record<MessageKey, string> = {
     "Aucune autre branche locale ou distante à extraire.",
   "git.menu.noIntegrationBranches":
     "Aucune autre branche disponible pour fusionner ou faire un rebase.",
-  "git.menu.noLocalBranches":
-    "Aucune branche locale disponible à renommer.",
+  "git.menu.noLocalBranches": "Aucune branche locale disponible à renommer.",
   "git.menu.addRemote": "Ajouter un distant…",
   "git.menu.removeRemote": "Retirer un distant…",
   "git.menu.stashIncludeUntracked": "Stash (inclus les fichiers non suivis)",

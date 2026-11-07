@@ -49,6 +49,7 @@ const {
         class="app-logo"
         src="../../../assets/carteiro.png"
         alt="Carteiro"
+        draggable="false"
       />
       <span class="app-title">Carteiro</span>
     </button>

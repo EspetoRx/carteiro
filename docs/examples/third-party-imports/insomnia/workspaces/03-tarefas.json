@@ -1,0 +1,124 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v8.6.1",
+  "resources": [
+    {
+      "_id": "wrk_000h",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Tarefas",
+      "scope": "collection"
+    },
+    {
+      "_id": "fld_000i",
+      "_type": "request_group",
+      "parentId": "wrk_000h",
+      "name": "Abertas",
+      "metaSortKey": -900
+    },
+    {
+      "_id": "fld_000j",
+      "_type": "request_group",
+      "parentId": "fld_000i",
+      "name": "Concluídas",
+      "metaSortKey": -800
+    },
+    {
+      "_id": "req_000k",
+      "_type": "request",
+      "parentId": "fld_000j",
+      "name": "Listar concluídas",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/tasks",
+      "parameters": [
+        {
+          "name": "status",
+          "value": "done"
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "basic",
+        "username": "{{ _.user }}",
+        "password": "{{ _.password }}"
+      },
+      "metaSortKey": -700
+    },
+    {
+      "_id": "req_000l",
+      "_type": "request",
+      "parentId": "fld_000i",
+      "name": "Listar tarefas abertas",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/tasks",
+      "parameters": [
+        {
+          "name": "status",
+          "value": "open"
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": -600
+    },
+    {
+      "_id": "req_000m",
+      "_type": "request",
+      "parentId": "fld_000i",
+      "name": "Concluir tarefa",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/tasks/7",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"done\":true}"
+      },
+      "authentication": {},
+      "metaSortKey": -500
+    },
+    {
+      "_id": "req_000n",
+      "_type": "request",
+      "parentId": "wrk_000h",
+      "name": "Saúde",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/health",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": -400
+    },
+    {
+      "_id": "env_000o",
+      "_type": "environment",
+      "parentId": "wrk_000h",
+      "name": "Base Environment",
+      "data": {
+        "appName": "carteiro-sample"
+      }
+    },
+    {
+      "_id": "env_000p",
+      "_type": "environment",
+      "parentId": "env_000o",
+      "name": "QA",
+      "data": {
+        "baseUrl": "https://api.example.test/qa",
+        "token": "qa-token",
+        "user": "qa",
+        "password": "qa-pass"
+      }
+    }
+  ]
+}

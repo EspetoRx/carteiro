@@ -3,15 +3,23 @@
 import { computed, ref, watch } from "vue";
 import type { Flow } from "../../types/flows/flow.ts";
 import type { Workspace, SavedRequest } from "../../types/workspaces/workspace";
-import type { Tab } from "../../types/app/tab.ts";
-import { useFlowRunner } from "../../composables/flows/useFlowRunner.ts";
+import type { Tab } from "../../types/app/tab";
+import { useFlowRunner } from "../../composables/flows/useFlowRunner";
 import {
   registerFlowFileSession,
   useFlowFileHandler,
-} from "../../composables/flows/useFlowFileHandler.ts";
+} from "../../composables/flows/useFlowFileHandler";
 import FlowList from "./FlowList.vue";
-import { unregisterFileSessionsByOwner } from "../../composables/files/useFileSessions.ts";
+import { unregisterFileSessionsByOwner } from "../../composables/files/useFileSessions";
 import FlowEditor from "./FlowEditor.vue";
+
+type RequestCollectionNode = Partial<SavedRequest> & {
+  _id?: string;
+  endpoint?: string;
+  requests?: RequestCollectionNode[];
+  folders?: RequestCollectionNode[];
+  items?: RequestCollectionNode[];
+};
 
 const props = defineProps<{
   workspaces: Workspace[];
@@ -35,7 +43,9 @@ const { exportFlowJson, importFlowFile, saveResultsJson } =
 
 const workspace = computed(() => {
   return (
-    props.workspaces.find((item) => item.id === props.activeWorkspaceId)
+    props.workspaces.find((item) => props.initialFlowId
+      ? item.flows?.some(flow => flow.id === props.initialFlowId)
+      : item.id === props.activeWorkspaceId)
   );
 });
 
@@ -48,7 +58,7 @@ const selectedFlow = computed(() => {
 });
 
 const currentRun = computed(() =>
-  activeRun.value?.flowId === selectedFlow.value?.id ? activeRun.value : null,
+  activeRun.value?.flowId === selectedFlow.value?.id ? activeRun.value : selectedFlow.value?.lastRun || null,
 );
 
 watch(
@@ -59,8 +69,8 @@ watch(
       return;
     }
 
-    const extracted: SavedRequest[] = [];
-    function traverse(node: any) {
+    const extracted: RequestCollectionNode[] = [];
+    function traverse(node: RequestCollectionNode | null) {
       if (!node) return;
       if (node.method || node.url || node.endpoint) extracted.push(node);
       if (node.requests && Array.isArray(node.requests))
@@ -75,9 +85,11 @@ watch(
 
     localAvailableRequests.value = extracted.map((req, idx) => ({
       ...req,
-      id: req.id || (req as any)._id || `req-fallback-${idx}-${Date.now()}`,
+      id: req.id || req._id || `req-fallback-${idx}-${Date.now()}`,
+      folderId: req.folderId ?? null,
       name: req.name || `Request ${idx + 1}`,
       method: req.method || "GET",
+      url: req.url || req.endpoint || "",
     }));
   },
   { immediate: true, deep: true },
@@ -164,7 +176,7 @@ async function triggerImportFlow() {
     />
 
     <FlowEditor
-      v-if="selectedFlow && !compact"
+      v-if="selectedFlow && workspace && !compact"
       :flow="selectedFlow"
       :workspace="workspace"
       :is-running="isRunning"

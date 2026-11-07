@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_009d" activeEnvironment="Default" name="Requisição com token" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:RestService" id="svc_009e" wadlVersion="http://wadl.dev.java.net/2009/02" name="Requisição com token API" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:definitionCache/>
+    <con:endpoints><con:endpoint>${#Project#baseUrl}</con:endpoint></con:endpoints>
+    <con:resource name="/me" path="/me" id="res_009f">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Ler perfil" method="GET" id="mth_009g">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_009h" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Authorization&quot; value=&quot;Bearer sample-token&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>https://api.example.test</con:endpoint>
+          <con:request></con:request>
+          <con:parameters/>
+        </con:request>
+      </con:method>
+    </con:resource>
+  </con:interface>
+  <con:properties></con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

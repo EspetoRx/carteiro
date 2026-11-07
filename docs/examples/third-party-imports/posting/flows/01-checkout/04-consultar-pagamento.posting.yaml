@@ -1,0 +1,7 @@
+name: Consultar pagamento
+method: GET
+url: $baseUrl/payments/99
+auth:
+  type: bearer_token
+  bearer_token:
+    token: $token

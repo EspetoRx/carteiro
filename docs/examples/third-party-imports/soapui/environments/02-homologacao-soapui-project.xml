@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_00an" activeEnvironment="Default" name="Homologação" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:RestService" id="svc_00ao" wadlVersion="http://wadl.dev.java.net/2009/02" name="Homologação API" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:definitionCache/>
+    <con:endpoints><con:endpoint>${#Project#baseUrl}</con:endpoint></con:endpoints>
+  </con:interface>
+  <con:properties><con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/hml</con:value></con:property><con:property><con:name>token</con:name><con:value>hml-token</con:value></con:property><con:property><con:name>tenant</con:name><con:value>acme</con:value></con:property></con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

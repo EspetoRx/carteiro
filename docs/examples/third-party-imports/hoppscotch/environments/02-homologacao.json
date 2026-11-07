@@ -1,0 +1,25 @@
+{
+  "v": 2,
+  "id": "env-02-homologacao",
+  "name": "Homologação",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "initialValue": "https://api.example.test/hml",
+      "currentValue": "https://api.example.test/hml",
+      "secret": false
+    },
+    {
+      "key": "token",
+      "initialValue": "hml-token",
+      "currentValue": "hml-token",
+      "secret": false
+    },
+    {
+      "key": "tenant",
+      "initialValue": "acme",
+      "currentValue": "acme",
+      "secret": false
+    }
+  ]
+}

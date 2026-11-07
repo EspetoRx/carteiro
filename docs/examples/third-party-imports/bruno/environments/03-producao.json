@@ -1,0 +1,26 @@
+{
+  "name": "Produção",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "https://api.example.test",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    },
+    {
+      "name": "token",
+      "value": "prod-token",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    },
+    {
+      "name": "region",
+      "value": "sa-east-1",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    }
+  ]
+}

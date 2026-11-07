@@ -1,14 +1,21 @@
 import { useWorkspacePersistence } from "./useWorkspacePersistence";
 /* src/composables/workspaces/useWorkspaces.ts */
 import { computed } from "vue";
-import type { HttpMethod } from "../../types/requests/http";
-import type { ProtocolType } from "../../types/requests/protocol";
+import type { Tab } from "../../types/app/tab";
+import {
+  toParamItems,
+  type HttpMethod,
+} from "../../types/requests/http";
+import type {
+  ProtocolRequestConfig,
+  ProtocolType,
+} from "../../types/requests/protocol";
 import type { SavedRequest, Workspace } from "../../types/workspaces/workspace";
 import { useEnvironments } from "../environments/useEnvironments";
 import { unregisterFileSession } from "../files/useFileSessions";
 
 export function useWorkspaces(
-  addNewTab: (tabData: any) => void,
+  addNewTab: (tabData: Partial<Tab>) => Tab,
   onDeletedSavedRequest?: (requestId: string) => void,
 ) {
   const { workspaces, activeWorkspaceId } = useWorkspacePersistence();
@@ -130,7 +137,7 @@ export function useWorkspaces(
     method: HttpMethod;
     protocol?: ProtocolType;
     url?: string;
-    protocolConfig?: Record<string, any>;
+    protocolConfig?: ProtocolRequestConfig;
   }) {
     const ws = workspaces.value.find((w) => w.id === workspaceId);
     if (ws) {
@@ -158,10 +165,14 @@ export function useWorkspaces(
         protocolConfig: newReq.protocolConfig,
         url: newReq.url,
         reqBody: newReq.reqBody,
+        bodyType: newReq.bodyType,
+        bodyDrafts: newReq.bodyDrafts
+          ? JSON.parse(JSON.stringify(newReq.bodyDrafts))
+          : undefined,
         workspaceId: ws.id,
         savedRequestId: newReq.id,
-        queryParams: newReq.queryParams,
-        headerParams: newReq.headerParams,
+        queryParams: toParamItems(newReq.queryParams),
+        headerParams: toParamItems(newReq.headerParams),
         auth: newReq.auth,
       });
     }

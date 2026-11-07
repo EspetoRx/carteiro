@@ -1,0 +1,63 @@
+type: collection.insomnia.rest/5.0
+name: Autenticação
+meta:
+  id: wrk_000a
+  created: 1735689600000
+  modified: 1735689600000
+collection:
+  - url: "{{ _.baseUrl }}/auth/login"
+    name: Entrar
+    meta:
+      id: req_000b
+      sortKey: -900
+    method: POST
+    body:
+      mimeType: application/json
+      text: '{"username":"{{ _.username }}","password":"secret"}'
+    parameters: []
+    headers:
+      - name: Content-Type
+        value: application/json
+  - url: "{{ _.baseUrl }}/me"
+    name: Perfil
+    meta:
+      id: req_000c
+      sortKey: -800
+    method: GET
+    parameters: []
+    headers: []
+    authentication:
+      type: bearer
+      token: "{{ _.token }}"
+  - url: "{{ _.baseUrl }}/auth/logout"
+    name: Sair
+    meta:
+      id: req_000d
+      sortKey: -700
+    method: POST
+    parameters: []
+    headers: []
+    authentication:
+      type: bearer
+      token: "{{ _.token }}"
+environments:
+  name: Base Environment
+  meta:
+    id: env_000e
+  data:
+    appName: carteiro-sample
+  subEnvironments:
+    - name: Local
+      meta:
+        id: env_000f
+      data:
+        baseUrl: https://api.example.test/local
+        token: local-token
+        username: ana
+    - name: Staging
+      meta:
+        id: env_000g
+      data:
+        baseUrl: https://api.example.test/staging
+        token: staging-token
+        username: bia

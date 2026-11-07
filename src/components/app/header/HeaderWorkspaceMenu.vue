@@ -85,6 +85,18 @@ const {
         <span>{{ t("ws.import") }}</span>
         <span class="menu-shortcut">{{ shortcut("import-workspace") }}</span>
       </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        @click="run(() => emit('import-external-workspace'))"
+        data-workspace-action="import-external-workspace"
+        id="workspace-action-import-external-workspace"
+      >
+        <span class="menu-icon"
+          ><PhDownloadSimple :size="18"></PhDownloadSimple
+        ></span>
+        <span>{{ t("ws.importExternal") }}</span>
+      </button>
       <div class="dropdown-divider"></div>
       <button
         class="dropdown-item"
@@ -123,6 +135,17 @@ const {
         <span>{{ t("ws.export") }}</span>
         <span class="menu-shortcut">{{ shortcut("export-workspace") }}</span>
       </button>
+      <button
+        class="dropdown-item"
+        type="button"
+        :disabled="!activeWorkspaceId"
+        data-workspace-action="export-external-workspace"
+        id="workspace-action-export-external-workspace"
+        @click="run(() => emit('export-external-workspace'))"
+      >
+        <span class="menu-icon"><PhExport :size="18" /></span>
+        <span>{{ t("ws.exportExternal") }}</span>
+      </button>
       <div class="dropdown-submenu">
         <button
           class="dropdown-submenu-toggle"
@@ -156,6 +179,47 @@ const {
             class="dropdown-item"
             type="button"
             @click="run(() => emit('export-workspace-by-id', workspace.id))"
+          >
+            <span class="linha-alinhada">
+              <PhDesk :size="18" aria-hidden="true" />
+              {{ workspace.name }}
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="dropdown-submenu">
+        <button
+          class="dropdown-submenu-toggle"
+          type="button"
+          :disabled="workspaces.length === 0"
+          data-workspace-action="export-workspace-external-any"
+          id="workspace-action-export-external-workspace-any"
+          :aria-expanded="openEnvSubmenu === 'workspace-export-external-any'"
+          @click.stop="toggleEnvSubmenu('workspace-export-external-any')"
+        >
+          <span class="menu-icon"><PhExport :size="18" /></span>
+          <span>{{ t("ws.exportExternalAny") }}</span>
+          <span class="submenu-chevron">
+            <PhCaretDown
+              v-if="openEnvSubmenu === 'workspace-export-external-any'"
+              :size="14"
+              aria-hidden="true"
+            />
+            <PhCaretRight v-else :size="14" aria-hidden="true" />
+          </span>
+        </button>
+        <div
+          v-if="openEnvSubmenu === 'workspace-export-external-any'"
+          class="dropdown-submenu-options"
+        >
+          <button
+            v-for="workspace in workspaces"
+            :key="workspace.id"
+            :data-workspace-export-external="workspace.id"
+            :id="`workspace-export-external-${workspace.id}`"
+            class="dropdown-item"
+            type="button"
+            @click="run(() => emit('export-external-workspace-by-id', workspace.id))"
           >
             <span class="linha-alinhada">
               <PhDesk :size="18" aria-hidden="true" />

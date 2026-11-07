@@ -1,6 +1,11 @@
 import type { Tab } from "../../../types/app/tab";
+import { useExternalImportReport } from "../useExternalImportReport";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
 import { open, readTextFile } from "../../../utils/files/fileSystem";
 import { createRequestPayload } from "../../../utils/files/requestFilePayload";
+import { parseExternalFiles } from "../../../utils/files/external-import";
+import { pickExternalFiles } from "../../../utils/files/external-import/pick";
 import { isTabOpen } from "../../app/tab-bar/useTabs";
 import {
   askFileAutoSave,
@@ -9,7 +14,21 @@ import {
   rejectIfFileAlreadyOpen,
 } from "../useFileSessions";
 
+function getErrorMessage(error: unknown) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    error.message
+  ) {
+    return String(error.message);
+  }
+  return String(error);
+}
+
 export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: string[]) => void }) {
+  const { t } = useI18n();
+  const { reportImportWarnings } = useExternalImportReport();
   async function openRequestFile(
     addNewTab: (data: Partial<Tab>) => Tab | void,
     multiple = false,
@@ -73,7 +92,9 @@ export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: 
               protocolConfig: req.protocolConfig,
               url: req.url,
               queryParams: req.queryParams,
+              pathParams: req.pathParams,
               headerParams: req.headerParams,
+              openApiOperation: req.openApiOperation,
               auth: req.auth,
               reqBody: req.body ?? req.reqBody ?? "",
               preRequestScript: req.preRequestScript,
@@ -104,12 +125,14 @@ export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: 
                   protocolConfig: tab.protocolConfig,
                   url: tab.url,
                   queryParams: tab.queryParams,
+                  pathParams: tab.pathParams,
                   headerParams: tab.headerParams,
                   auth: tab.auth,
                   body: tab.reqBody,
                   preRequestScript: tab.preRequestScript,
                   testScript: tab.testScript,
                   postRequestScript: tab.postRequestScript,
+                  openApiOperation: tab.openApiOperation,
                 })),
               serialize: () => {
                 const fileRequests = openedTabs.map((tab) =>
@@ -137,10 +160,34 @@ export function useRequestFileImport(options: { removeTabsFromMemory?: (tabIds: 
           }
         }
       }
-    } catch (err: any) {
-      alert(`Erro ao abrir: ${err?.message || String(err)}`);
+    } catch (err) {
+      showAppAlert(
+        t("files.alert.openRequest", { error: getErrorMessage(err) }),
+      );
     }
   }
 
-  return { openRequestFile };
+  async function openExternalRequestFile(
+    addNewTab: (data: Partial<Tab>) => Tab | void,
+    multiple = true,
+  ) {
+    try {
+      const files = await pickExternalFiles(multiple);
+      if (!files.length) return;
+      const bundles = parseExternalFiles(files);
+      const requests = bundles.flatMap((bundle) => bundle.requests);
+      if (!requests.length) {
+        throw new Error("Nenhuma requisição HTTP compatível foi encontrada nos arquivos selecionados.");
+      }
+      for (const { id: _id, folderId: _folderId, order: _order, ...request } of requests) {
+        addNewTab(request);
+      }
+      reportImportWarnings(bundles, "request");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      showAppAlert(t("files.alert.importRequest", { error: message }));
+    }
+  }
+
+  return { openRequestFile, openExternalRequestFile };
 }

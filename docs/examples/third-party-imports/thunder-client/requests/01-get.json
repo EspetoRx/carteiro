@@ -1,0 +1,35 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Requisição GET",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req_0067",
+      "colId": "col_0066",
+      "containerId": "",
+      "name": "Consultar status",
+      "url": "https://api.example.test/status?detail=full",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "params": [
+        {
+          "name": "detail",
+          "value": "full",
+          "isPath": false
+        }
+      ],
+      "tests": []
+    }
+  ],
+  "ref": "col_0066"
+}

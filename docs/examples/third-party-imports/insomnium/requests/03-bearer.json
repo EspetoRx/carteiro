@@ -1,0 +1,31 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-01-01T00:00:00.000Z",
+  "__export_source": "insomnium.desktop.app:v0.2.3-a",
+  "resources": [
+    {
+      "_id": "wrk_00d6",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Requisição com token",
+      "scope": "collection"
+    },
+    {
+      "_id": "req_00d7",
+      "_type": "request",
+      "parentId": "wrk_00d6",
+      "name": "Ler perfil",
+      "method": "GET",
+      "url": "https://api.example.test/me",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "sample-token"
+      },
+      "metaSortKey": -900
+    }
+  ]
+}

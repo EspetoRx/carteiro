@@ -1,0 +1,92 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Loja Exemplo",
+  "dateExported": "2025-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [
+    {
+      "_id": "fld_006d",
+      "name": "Produtos",
+      "containerId": "",
+      "created": "2025-01-01T00:00:00.000Z",
+      "sortNum": 10000
+    },
+    {
+      "_id": "fld_006g",
+      "name": "Pedidos",
+      "containerId": "",
+      "created": "2025-01-01T00:00:00.000Z",
+      "sortNum": 40000
+    }
+  ],
+  "requests": [
+    {
+      "_id": "req_006e",
+      "colId": "col_006c",
+      "containerId": "fld_006d",
+      "name": "Listar produtos",
+      "url": "{{baseUrl}}/products?limit=10",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "params": [
+        {
+          "name": "limit",
+          "value": "10",
+          "isPath": false
+        }
+      ],
+      "tests": []
+    },
+    {
+      "_id": "req_006f",
+      "colId": "col_006c",
+      "containerId": "fld_006d",
+      "name": "Criar produto",
+      "url": "{{baseUrl}}/products",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\"name\":\"Caneca\",\"price\":19.9}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "_id": "req_006h",
+      "colId": "col_006c",
+      "containerId": "fld_006g",
+      "name": "Consultar pedido",
+      "url": "{{baseUrl}}/orders/42",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2025-01-01T00:00:00.000Z",
+      "modified": "2025-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "tests": []
+    }
+  ],
+  "ref": "col_006c"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Desenvolvimento",
+  "description": "",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.test/dev",
+      "initialValue": "https://api.example.test/dev"
+    },
+    {
+      "key": "token",
+      "value": "dev-token",
+      "initialValue": "dev-token"
+    }
+  ],
+  "__meta": {
+    "type": "environment",
+    "version": "2.0.0"
+  },
+  "__ref": {
+    "id": "env_003t"
+  }
+}

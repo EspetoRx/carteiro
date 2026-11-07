@@ -1,8 +1,23 @@
 import type { Flow, FlowRun, FlowStep } from "../../../types/flows/flow";
 import type { Workspace } from "../../../types/workspaces/workspace";
-import { save, ask, message, writeTextFile, isBrowserPath } from "../../../utils/files/fileSystem";
+import { save, ask, writeTextFile, isBrowserPath } from "../../../utils/files/fileSystem";
+import { useI18n } from "../../../i18n";
+import { showAppAlert } from "../../app/useAppAlerts";
+import {
+  findCredentialValues,
+  redactCredentialValues,
+} from "../../../utils/security/credentialProtection";
 
 export function useFlowFiles(options: { flow: Flow; workspace: Workspace; currentRun: FlowRun | null }) {
+  const { t } = useI18n();
+
+  async function prepareExportData<T>(data: T): Promise<T> {
+    if (!findCredentialValues(data).length) return data;
+    return (await ask(t("security.exportCredentialsPrompt")))
+      ? data
+      : redactCredentialValues(data);
+  }
+
   async function handleSaveResultsCustom() {
     try {
       if (!options.currentRun || !options.currentRun.results) return;
@@ -19,11 +34,19 @@ export function useFlowFiles(options: { flow: Flow; workspace: Workspace; curren
       });
 
       if (!filePath) return;
-      const dataToSave = JSON.stringify(options.currentRun, null, 2);
+      const dataToSave = JSON.stringify(
+        await prepareExportData(options.currentRun),
+        null,
+        2,
+      );
       await writeTextFile(filePath, dataToSave);
     } catch (error) {
       console.error("Error saving results file:", error);
-      await message(`Could not save flow results: ${error instanceof Error ? error.message : String(error)}`, { kind: "error" });
+      showAppAlert(
+        t("flow.alert.saveResults", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
   }
 
@@ -81,11 +104,19 @@ export function useFlowFiles(options: { flow: Flow; workspace: Workspace; curren
       const finalPath = !isBrowserPath(filePath) && !filePath.toLowerCase().endsWith(".cflw")
         ? `${filePath}.cflw`
         : filePath;
-      const dataToSave = JSON.stringify(flowToExport, null, 2);
+      const dataToSave = JSON.stringify(
+        await prepareExportData(flowToExport),
+        null,
+        2,
+      );
       await writeTextFile(finalPath, dataToSave);
     } catch (error) {
       console.error("Error exporting flow:", error);
-      await message(`Could not export flow: ${error instanceof Error ? error.message : String(error)}`, { kind: "error" });
+      showAppAlert(
+        t("flow.alert.exportCustom", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
   }
 

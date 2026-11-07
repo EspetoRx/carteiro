@@ -12,6 +12,11 @@ import PasteRequestModal from "../requests/PasteRequestModal.vue";
 import WorkspaceCreateModal from "../workspaces/WorkspaceCreateModal.vue";
 import WorkspaceImportRenameModal from "../workspaces/WorkspaceImportRenameModal.vue";
 import { useDuplicateNameHandling } from "../../composables/common/useDuplicateNameHandling";
+import { appAlerts, dismissAppAlert } from "../../composables/app/useAppAlerts";
+import {
+  appConfirmations,
+  dismissAppConfirmation,
+} from "../../composables/app/useAppConfirmations";
 import { useFlowActions } from "../../composables/flows/useFlowActions";
 import {
   answerAutoSavePrompt,
@@ -31,7 +36,7 @@ type DuplicateNameState = ReturnType<typeof useDuplicateNameHandling>;
 type WorkspaceActionState = ReturnType<typeof useWorkspaceActions>;
 type FlowActionState = ReturnType<typeof useFlowActions>;
 
-interface ModalHostOptions {
+export interface ModalHostOptions {
   isAboutOpen: Ref<boolean>;
   isCookieManagerOpen: Ref<boolean>;
   activeTab: ComputedRef<Tab | null>;
@@ -39,9 +44,6 @@ interface ModalHostOptions {
   isGitCloneModalOpen: Ref<boolean>;
   isPasteRequestModalOpen: Ref<boolean>;
   isCreateRequestModalOpen: Ref<boolean>;
-  isAlertModalOpen: Ref<boolean>;
-  alertTitle: Ref<string>;
-  alertMessage: Ref<string>;
   fileRecoveryIssues: Ref<PersistedFileSession[]>;
   workspaces: Ref<Workspace[]>;
   flowToDelete: FlowActionState["flowToDelete"];
@@ -70,6 +72,8 @@ interface ModalHostOptions {
 
 const props = defineProps<{ options: ModalHostOptions }>();
 const { t } = useI18n();
+const activeAlert = computed(() => appAlerts.value[0] ?? null);
+const activeConfirmation = computed(() => appConfirmations.value[0] ?? null);
 
 const modals = computed(() => {
   const options = props.options;
@@ -217,19 +221,22 @@ const modals = computed(() => {
       onConfirm: options.executeDeleteWorkspace,
     });
   }
-  if (options.isAlertModalOpen.value) {
+  if (activeAlert.value) {
+    const alert = activeAlert.value;
     add("alert", BaseModal, {
       spec: {
         kind: "confirmation",
         open: true,
-        title: options.alertTitle.value || "Notice",
-        description: options.alertMessage.value,
-        confirmLabel: "OK",
+        title: alert.title ?? t("common.error"),
+        description: alert.message,
+        confirmLabel: t("common.ok"),
         dialogClass: "delete-confirm-box",
         actionsClass: "create-actions modal-actions-spaced",
       },
-      onClose: () => (options.isAlertModalOpen.value = false),
-      onConfirm: () => (options.isAlertModalOpen.value = false),
+      descriptionClass: "app-alert-message",
+      closeOnOverlay: false,
+      onClose: () => dismissAppAlert(alert.id),
+      onConfirm: () => dismissAppAlert(alert.id),
     });
   }
   if (options.fileRecoveryIssues.value.length) {
@@ -261,6 +268,24 @@ const modals = computed(() => {
       isOpen: true,
       onClose: () => (options.isCreateRequestModalOpen.value = false),
       onConfirm: options.handleConfirmCreateRequest,
+    });
+  }
+  if (activeConfirmation.value) {
+    const confirmation = activeConfirmation.value;
+    add("app-confirmation", BaseModal, {
+      spec: {
+        kind: "confirmation",
+        open: true,
+        title: confirmation.title ?? t("common.confirm"),
+        description: confirmation.message,
+        confirmLabel: confirmation.confirmLabel ?? t("common.ok"),
+        cancelLabel: confirmation.cancelLabel ?? t("common.cancel"),
+        danger: confirmation.danger,
+        actionsClass: "create-actions modal-actions-spaced",
+      },
+      closeOnOverlay: false,
+      onClose: () => dismissAppConfirmation(confirmation.id, false),
+      onConfirm: () => dismissAppConfirmation(confirmation.id, true),
     });
   }
   return entries;

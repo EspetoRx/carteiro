@@ -8,10 +8,16 @@ interface SendHttpRequestCommand {
     method: string;
     headers: Record<string, string>;
     body: string | null;
+    bodyBase64?: string | null;
     auth: { username: string; password: string } | null;
     settings: RequestSettings;
   };
 }
+
+type DesktopHttpResponsePayload = Omit<HttpResponsePayload, "elapsed_ms"> & {
+  elapsed_ms?: number;
+  elapsedMs?: number;
+};
 
 const browserRequestControllers = new Map<string, AbortController>();
 
@@ -200,10 +206,16 @@ async function sendBrowserRequest({
   const startedAt = performance.now();
 
   try {
+    let body: BodyInit | null = request.body;
+    if (request.bodyBase64) {
+      const binary = atob(request.bodyBase64);
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      body = new Blob([bytes]);
+    }
     const response = await fetch(request.url, {
       method: request.method,
       headers: request.headers,
-      body: request.body,
+      body,
       credentials: "include",
       signal: controller.signal,
     });
@@ -263,12 +275,18 @@ export function sendHttpRequest(
   command: SendHttpRequestCommand,
   requestId: string,
 ): Promise<HttpResponsePayload> {
-  return isTauri()
-    ? invoke<HttpResponsePayload>("send_request", {
+  if (!isTauri()) return sendBrowserRequest(command, requestId);
+
+  return invoke<DesktopHttpResponsePayload>("send_request", {
         request: command.request,
         requestId,
-      })
-    : sendBrowserRequest(command, requestId);
+      }).then((response) => {
+    const elapsedMs = response.elapsed_ms ?? response.elapsedMs;
+    if (typeof elapsedMs !== "number" || !Number.isFinite(elapsedMs)) {
+      throw new Error("The HTTP response did not include its elapsed time.");
+    }
+    return { ...response, elapsed_ms: elapsedMs };
+  });
 }
 
 export async function cancelHttpRequest(requestId: string): Promise<boolean> {

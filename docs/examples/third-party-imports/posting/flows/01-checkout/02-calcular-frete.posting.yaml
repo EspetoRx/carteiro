@@ -1,0 +1,6 @@
+name: Calcular frete
+method: GET
+url: $baseUrl/shipping
+params:
+  - name: zip
+    value: "01001000"

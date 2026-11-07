@@ -1,0 +1,167 @@
+{
+  "yaakVersion": "2025.1.2",
+  "yaakSchema": 4,
+  "timestamp": "2025-01-01T00:00:00",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_004p",
+        "name": "Loja Exemplo",
+        "description": ""
+      }
+    ],
+    "environments": [
+      {
+        "model": "environment",
+        "id": "ev_004v",
+        "workspaceId": "wk_004p",
+        "name": "Global Variables",
+        "public": true,
+        "parentModel": "workspace",
+        "parentId": null,
+        "variables": [
+          {
+            "enabled": true,
+            "name": "appName",
+            "value": "carteiro-sample"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_004w",
+        "workspaceId": "wk_004p",
+        "name": "Desenvolvimento",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_004v",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test/dev"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "dev-token"
+          }
+        ]
+      },
+      {
+        "model": "environment",
+        "id": "ev_004x",
+        "workspaceId": "wk_004p",
+        "name": "Produção",
+        "public": true,
+        "parentModel": "environment",
+        "parentId": "ev_004v",
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "https://api.example.test"
+          },
+          {
+            "enabled": true,
+            "name": "token",
+            "value": "prod-token"
+          }
+        ]
+      }
+    ],
+    "folders": [
+      {
+        "model": "folder",
+        "id": "fl_004q",
+        "workspaceId": "wk_004p",
+        "folderId": null,
+        "name": "Produtos",
+        "sortPriority": 1000
+      },
+      {
+        "model": "folder",
+        "id": "fl_004t",
+        "workspaceId": "wk_004p",
+        "folderId": null,
+        "name": "Pedidos",
+        "sortPriority": 4000
+      }
+    ],
+    "httpRequests": [
+      {
+        "model": "http_request",
+        "id": "rq_004r",
+        "workspaceId": "wk_004p",
+        "folderId": "fl_004q",
+        "name": "Listar produtos",
+        "method": "GET",
+        "url": "${[ baseUrl ]}/products",
+        "urlParameters": [
+          {
+            "enabled": true,
+            "name": "limit",
+            "value": "10"
+          }
+        ],
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {},
+        "bodyType": null,
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 2000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_004s",
+        "workspaceId": "wk_004p",
+        "folderId": "fl_004q",
+        "name": "Criar produto",
+        "method": "POST",
+        "url": "${[ baseUrl ]}/products",
+        "urlParameters": [],
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "text": "{\"name\":\"Caneca\",\"price\":19.9}"
+        },
+        "bodyType": "application/json",
+        "authentication": {},
+        "authenticationType": null,
+        "sortPriority": 3000
+      },
+      {
+        "model": "http_request",
+        "id": "rq_004u",
+        "workspaceId": "wk_004p",
+        "folderId": "fl_004t",
+        "name": "Consultar pedido",
+        "method": "GET",
+        "url": "${[ baseUrl ]}/orders/42",
+        "urlParameters": [],
+        "headers": [],
+        "body": {},
+        "bodyType": null,
+        "authentication": {
+          "token": "${[ token ]}"
+        },
+        "authenticationType": "bearer",
+        "sortPriority": 5000
+      }
+    ],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}

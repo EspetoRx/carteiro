@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_009i" activeEnvironment="Default" name="Loja Exemplo" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:RestService" id="svc_009j" wadlVersion="http://wadl.dev.java.net/2009/02" name="Loja Exemplo API" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:definitionCache/>
+    <con:endpoints><con:endpoint>${#Project#baseUrl}</con:endpoint></con:endpoints>
+    <con:resource name="/products" path="/products" id="res_009k">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Listar produtos" method="GET" id="mth_009l">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_009m" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Accept&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request></con:request>
+          <con:parameters><entry key="limit" value="10" xmlns="http://eviware.com/soapui/config"/></con:parameters>
+        </con:request>
+      </con:method>
+      <con:method name="Criar produto" method="POST" id="mth_009n">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_009o" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request><![CDATA[{"name":"Caneca","price":19.9}]]></con:request>
+          <con:parameters/>
+        </con:request>
+      </con:method>
+    </con:resource>
+    <con:resource name="/orders/42" path="/orders/42" id="res_009p">
+      <con:settings/>
+      <con:parameters/>
+      <con:method name="Consultar pedido" method="GET" id="mth_009q">
+        <con:settings/>
+        <con:parameters/>
+        <con:request name="Request 1" mediaType="application/json" id="rq_009r" postQueryString="false">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Authorization&quot; value=&quot;Bearer ${#Project#token}&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}</con:endpoint>
+          <con:request></con:request>
+          <con:parameters/>
+        </con:request>
+      </con:method>
+    </con:resource>
+  </con:interface>
+  <con:properties><con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/dev</con:value></con:property><con:property><con:name>token</con:name><con:value>dev-token</con:value></con:property></con:properties>
+  <con:environmentSpec>
+    <con:environment id="env_009s" name="Desenvolvimento">
+      <con:property><con:name>baseUrl</con:name><con:value>https://api.example.test/dev</con:value></con:property>
+      <con:property><con:name>token</con:name><con:value>dev-token</con:value></con:property>
+    </con:environment>
+    <con:environment id="env_009t" name="Produção">
+      <con:property><con:name>baseUrl</con:name><con:value>https://api.example.test</con:value></con:property>
+      <con:property><con:name>token</con:name><con:value>prod-token</con:value></con:property>
+    </con:environment>
+  </con:environmentSpec>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

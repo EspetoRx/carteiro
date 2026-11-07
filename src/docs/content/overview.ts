@@ -35,6 +35,13 @@ const page: DocumentationPage = {
       ],
     },
     {
+      title: "Grupos de editores",
+      paragraphs: [
+        "Arraste uma aba para uma borda do conteúdo de outro editor para dividir a área principal. As divisões podem ser aninhadas na horizontal e na vertical; a prévia indica o destino. Soltar no centro ou na barra de outro grupo move a aba sem duplicar. Grupos vazios desaparecem.",
+        "Os botões de dividir à direita/abaixo duplicam a aba ativa. Arraste os separadores para redimensionar; setas no separador ajustam a proporção e Home ou duplo clique restaura 50%. Abas, proporções e grupos ativos são restaurados localmente. As ações de fechamento do menu da aba ficam limitadas ao grupo.",
+      ],
+    },
+    {
       title: "Ciclo de uma chamada",
       paragraphs: [
         "O Carteiro resolve variáveis e configura autenticação antes de enviar a request pelo backend Rust. A resposta volta ao painel, alimenta os testes e pode entrar no histórico.",

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<database>
+  <object type="LMREQUEST" id="sample2">
+    <attribute name="name" type="string">Create sample</attribute>
+    <attribute name="method" type="string">POST</attribute>
+    <attribute name="url" type="string">https://api.example.test/items</attribute>
+    <attribute name="body" type="string">{&quot;sample&quot;:true}</attribute>
+  </object>
+</database>

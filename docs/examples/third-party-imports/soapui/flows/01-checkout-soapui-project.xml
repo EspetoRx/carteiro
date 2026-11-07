@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="prj_00as" activeEnvironment="Default" name="Checkout" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:testSuite id="ts_00at" name="Checkout Suite">
+    <con:settings/>
+    <con:testCase id="tc_00au" failOnError="true" keepSession="false" name="Checkout" searchProperties="true">
+      <con:settings/>
+      <con:testStep type="httprequest" name="Adicionar ao carrinho" id="step_00av">
+        <con:settings/>
+        <con:config method="POST" xsi:type="con:HttpRequest" name="Adicionar ao carrinho" id="cfg_00aw" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}/cart/items</con:endpoint>
+          <con:request><![CDATA[{"sku":"CAN-01","qty":1}]]></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="httprequest" name="Calcular frete" id="step_00ax">
+        <con:settings/>
+        <con:config method="GET" xsi:type="con:HttpRequest" name="Calcular frete" id="cfg_00ay" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings/>
+          <con:endpoint>${#Project#baseUrl}/shipping</con:endpoint>
+          <con:request></con:request>
+          <con:parameters><entry key="zip" value="01001000" xmlns="http://eviware.com/soapui/config"/></con:parameters>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="httprequest" name="Fechar pedido" id="step_00az">
+        <con:settings/>
+        <con:config method="POST" xsi:type="con:HttpRequest" name="Fechar pedido" id="cfg_00b0" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Content-Type&quot; value=&quot;application/json&quot;/&gt;&lt;con:entry key=&quot;Authorization&quot; value=&quot;Bearer ${#Project#token}&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}/orders</con:endpoint>
+          <con:request><![CDATA[{"cart":"current"}]]></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="httprequest" name="Consultar pagamento" id="step_00b1">
+        <con:settings/>
+        <con:config method="GET" xsi:type="con:HttpRequest" name="Consultar pagamento" id="cfg_00b2" mediaType="application/json" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con=&quot;http://eviware.com/soapui/config&quot;&gt;&lt;con:entry key=&quot;Authorization&quot; value=&quot;Bearer ${#Project#token}&quot;/&gt;&lt;/xml-fragment&gt;</con:setting></con:settings>
+          <con:endpoint>${#Project#baseUrl}/payments/99</con:endpoint>
+          <con:request></con:request>
+          <con:parameters/>
+        </con:config>
+      </con:testStep>
+      <con:properties/>
+    </con:testCase>
+    <con:properties/>
+  </con:testSuite>
+  <con:properties><con:property><con:name>baseUrl</con:name><con:value>https://api.example.test</con:value></con:property><con:property><con:name>token</con:name><con:value>flow-token</con:value></con:property></con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>

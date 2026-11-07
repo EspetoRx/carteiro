@@ -1,7 +1,13 @@
 import { ref } from "vue";
+import { useExternalImportReport } from "../files/useExternalImportReport";
+import { useI18n } from "../../i18n";
+import { showAppAlert } from "../app/useAppAlerts";
 import { useEnvironments } from "./useEnvironments";
 import { useFileOperations } from "../files/useFileOperations";
 import { pickTextFile } from "../../utils/files/filePicker";
+import { parseExternalFiles } from "../../utils/files/external-import";
+import { bundleToEnvironmentData } from "../../utils/files/external-import/convert";
+import { pickExternalFiles } from "../../utils/files/external-import/pick";
 import type { Environment } from "../../types/environments/environment";
 import {
   askFileAutoSave,
@@ -45,9 +51,9 @@ export function registerEnvironmentFileSession(
           variables: environment.variables.map(
             ({ key, value, enabled, show }) => ({
               key,
-              value,
+              value: show === false ? "" : value,
               enabled,
-              show: show !== false,
+              show: show ?? true,
             }),
           ),
         },
@@ -58,6 +64,8 @@ export function registerEnvironmentFileSession(
 }
 
 export function useEnvironmentActions() {
+  const { t } = useI18n();
+  const { reportImportWarnings } = useExternalImportReport();
   const { environments, activeEnvId, activeEnvironment, importEnvironment } =
     useEnvironments();
   const { exportEnvironmentToFile } = useFileOperations();
@@ -128,7 +136,7 @@ export function useEnvironmentActions() {
         openModal("import-rename");
         return;
       }
-      const environment = importEnvironment(data, baseName);
+      const environment = await importEnvironment(data, baseName);
       if (!environment) {
         throw new Error("Já existe um environment com esse nome.");
       }
@@ -136,7 +144,38 @@ export function useEnvironmentActions() {
     } catch (err: any) {
       if (err?.name === "AbortError") return;
       console.error("Unable to import environment.", err);
-      alert(`Falha ao importar environment: ${err?.message || String(err)}`);
+      showAppAlert(
+        t("environment.alert.import", { error: err?.message || String(err) }),
+      );
+    }
+  }
+
+  async function importExternalEnvironments() {
+    try {
+      const files = await pickExternalFiles(true);
+      if (!files.length) return;
+      const bundles = parseExternalFiles(files);
+      const imported = bundles.flatMap(bundleToEnvironmentData);
+      if (!imported.length) {
+        throw new Error("Nenhum ambiente de variáveis compatível foi encontrado nos arquivos selecionados.");
+      }
+      for (const data of imported) {
+        const usedNames = new Set(
+          environments.value.map((item) => item.name.trim().toLowerCase()),
+        );
+        let name = data.name.trim() || "Imported Environment";
+        for (let suffix = 2; usedNames.has(name.toLowerCase()); suffix += 1) {
+          name = `${data.name.trim() || "Imported Environment"} (${suffix})`;
+        }
+        await importEnvironment(data, name);
+      }
+      reportImportWarnings(bundles, "environment");
+    } catch (err: any) {
+      if (err?.name === "AbortError") return;
+      console.error("Unable to import external environment.", err);
+      showAppAlert(
+        t("environment.alert.import", { error: err?.message || String(err) }),
+      );
     }
   }
 
@@ -155,5 +194,6 @@ export function useEnvironmentActions() {
     exportEnvironmentById,
     cycleEnvironment,
     importEnvironmentFromFile,
+    importExternalEnvironments,
   };
 }

@@ -1,0 +1,9 @@
+name: Listar produtos
+method: GET
+url: $baseUrl/products
+headers:
+  - name: Accept
+    value: application/json
+params:
+  - name: limit
+    value: "10"

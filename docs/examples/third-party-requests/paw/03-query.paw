@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<database>
+  <object type="LMREQUEST" id="sample3">
+    <attribute name="name" type="string">Search sample</attribute>
+    <attribute name="method" type="string">GET</attribute>
+    <attribute name="url" type="string">https://api.example.test/search?term=sample</attribute>
+    <attribute name="body" type="string"></attribute>
+  </object>
+</database>
