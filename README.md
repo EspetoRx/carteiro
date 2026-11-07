@@ -124,7 +124,7 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 - Redimensione livremente os blocos da interface: ajuste a proporção entre Requisição e Resposta (tanto no modo vertical quanto horizontal/lado a lado) e a altura do Terminal em relação ao bloco de conteúdo. Suporta teclado, duplo clique para redefinir e persistência das dimensões.
 - Alterne entre tema claro, escuro e do sistema. Os temas disponíveis são Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord e VS Code Dark.
-- Idiomas disponíveis: 🇺🇸 English, 🇧🇷 Português (Brasil), 🇪🇸 Español, 🇫🇷 Français, 🇨🇳 简体中文 e 🇯🇵 日本語.
+- Idiomas disponíveis: English, Português (Brasil), Español, Français, 简体中文, 日本語, Deutsch, Italiano, Nederlands, Русский, 한국어, 繁體中文, العربية, हिन्दी, Türkçe, Polski, Українська, Svenska, Dansk, Norsk, Suomi, Čeština, Ελληνικά, العربية (فلسطين), Bahasa Indonesia e ไทย.
 - Use menus nativos e da aplicação para comandos de requests, workspaces, ambientes, flows e histórico.
 - Consulte o estado da request e métricas disponíveis na barra de status.
 - Requests, abas, workspaces, ambientes, histórico, preferências e cookie jar são mantidos localmente no perfil da aplicação. O cookie jar não é incluído nos arquivos exportados.
