@@ -101,6 +101,8 @@
     "test:private:requests": "node scripts-testes-carteiro/test-report/run.mjs test:private:requests -- --test --test-concurrency=1 \"scripts-testes-carteiro/requests-test/**/*.test.mjs\"",
     "pretest:private:request-bar-responsive": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:request-bar-responsive -- --test scripts-testes-carteiro/requests-test/request-bar-responsive.test.mjs",
     "test:private:request-bar-responsive": "node scripts-testes-carteiro/test-report/run.mjs test:private:request-bar-responsive -- --test scripts-testes-carteiro/requests-test/request-bar-responsive.test.mjs",
+    "pretest:private:request-formats:unit": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:request-formats:unit -- --test scripts-testes-carteiro/regression-test/request-multipart-desktop.test.mjs",
+    "test:private:request-formats:unit": "node scripts-testes-carteiro/test-report/run.mjs test:private:request-formats:unit -- --test scripts-testes-carteiro/regression-test/request-multipart-desktop.test.mjs",
     "pretest:private:requests:windows-dialogs": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:requests:windows-dialogs -- scripts-testes-carteiro/requests-test/windows-file-dialogs.mjs",
     "test:private:requests:windows-dialogs": "node scripts-testes-carteiro/test-report/run.mjs test:private:requests:windows-dialogs -- scripts-testes-carteiro/requests-test/windows-file-dialogs.mjs",
     "pretest:private:project": "node scripts/run-test-command.mjs scripts-testes-carteiro/test-report/run.mjs test:private:project -- --test \"scripts-testes-carteiro/project-test/**/*.test.mjs\"",
