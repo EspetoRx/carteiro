@@ -158,9 +158,14 @@ const ptBR: Record<MessageKey, string> = {
   "settings.certificates.removeFile": "Remover {path}",
   "settings.appearance.title": "Aparência",
   "settings.appearance.description":
-    "Escolha o tema usado em toda a interface do Carteiro.",
+    "Escolha o tema e os ícones usados em toda a interface do Carteiro.",
   "settings.appearance.systemDescription":
     "Seguir a aparência do sistema operacional",
+  "settings.appearance.iconPack": "Pacote de ícones",
+  "settings.appearance.iconPackDescription": "Escolha os ícones usados na aplicação. Sua preferência é salva localmente.",
+  "settings.appearance.iconPackError": "Não foi possível salvar o pacote de ícones: {error}",
+  "settings.appearance.classicFallback": "O {pack} não inclui todos os ícones da aplicação; os demais usam Phosphor.",
+  "settings.appearance.win95Fallback": "Windows 95 Classic é um conjunto inspirado no original; os demais ícones usam Pixelarticons.",
   "settings.language.title": "Idioma",
   "settings.language.description": "Selecione o idioma da interface.",
   "settings.shortcuts.title": "Atalhos do teclado",

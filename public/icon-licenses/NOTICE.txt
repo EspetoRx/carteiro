@@ -1,0 +1,50 @@
+Icon data is converted to Iconify JSON format and distributed with Carteiro.
+
+Lucide: Lucide Contributors, ISC; some icons are derived from Feather,
+Copyright (c) 2013-present Cole Bemis, MIT. See lucide.txt.
+Source: https://github.com/lucide-icons/lucide
+
+Heroicons: Tailwind Labs, Inc., MIT. See heroicons.txt.
+Source: https://github.com/tailwindlabs/heroicons
+
+Tabler Icons: Paweł Kuna, MIT. See tabler.txt.
+Source: https://github.com/tabler/tabler-icons
+
+Font Awesome Free: Fonticons, Inc., CC BY 4.0.
+Source: https://fontawesome.com/
+License: https://creativecommons.org/licenses/by/4.0/
+
+Material Design Icons: Pictogrammers, Apache 2.0. See
+material-design-icons.txt and apache-2.0.txt.
+Source: https://github.com/Templarian/MaterialDesign
+
+Bootstrap Icons 1.13.1: The Bootstrap Authors, MIT. See bootstrap.txt.
+Source: https://github.com/twbs/icons
+
+Remix Icon 4.8.0: Remix Design, Apache 2.0. See remix.txt.
+Source: https://github.com/Remix-Design/RemixIcon/tree/v4.8.0
+
+Pixelarticons: Gerrit Halfmann, MIT. See pixelarticons.txt.
+Source: https://github.com/halfmage/pixelarticons
+
+with icons Retro: with icons contributors, MIT. See withicons-retro.txt.
+Source: https://github.com/withevergrow/withicons
+
+Tango Icon Theme: Tango Desktop Project. These icons are released into the
+public domain; see tango.txt.
+Source: https://github.com/Distrotech/tango-icon-theme/tree/1ad0f91aae290e88ae42b6e4e8a197b56a984699
+
+Oxygen Icon Theme: Oxygen icon theme authors, LGPL-3.0-or-later.
+See oxygen-notice.txt, oxygen-lgpl-3.0.txt and oxygen-gpl-3.0.txt.
+The original unmodified PNG images are included in src/assets/icons/oxygen/.
+Corresponding source: https://github.com/KDE/oxygen-icons5/tree/8e9d99c4666d24fd44639524aede174079437bfe
+
+GNOME Icon Theme: GNOME icon theme authors. Distributed under the GNU LGPL
+version 3 option offered by the project; see gnome-notice.txt and
+oxygen-lgpl-3.0.txt. The unmodified PNG images are included in
+src/assets/icons/gnome/.
+Corresponding source: https://github.com/GPCsolutions/gnome-icon-theme/tree/c86a4ff8c58a209431f44df31abb143bdb6b6e93
+
+Windows 95 Classic inspired icons: Max, MIT. See win95-inspired.txt.
+Source: https://github.com/Multsev/win95-vscode-theme/tree/0f35808ac4657e6eb231632af250262481de50aa
+Icons not provided by this set use Pixelarticons (see pixelarticons.txt).

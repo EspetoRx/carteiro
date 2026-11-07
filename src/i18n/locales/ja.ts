@@ -155,9 +155,14 @@ const ja: Record<MessageKey, string> = {
   "settings.certificates.removeFile": "{path} を削除",
   "settings.appearance.title": "外観",
   "settings.appearance.description":
-    "Carteiro のインターフェース全体で使用するテーマを選択します。",
+    "Carteiro のインターフェース全体で使用するテーマとアイコンを選択します。",
   "settings.appearance.systemDescription":
     "オペレーティングシステムの外観に従う",
+  "settings.appearance.iconPack": "アイコンパック",
+  "settings.appearance.iconPackDescription": "アプリケーションで使用するアイコンを選択します。設定はローカルに保存されます。",
+  "settings.appearance.iconPackError": "アイコンパックを保存できませんでした: {error}",
+  "settings.appearance.classicFallback": "{pack} にないアイコンには Phosphor を使用します。",
+  "settings.appearance.win95Fallback": "Windows 95 Classic はオリジナルに着想を得たセットです。その他のアイコンには Pixelarticons を使用します。",
   "settings.language.title": "言語",
   "settings.language.description": "インターフェースの言語を選択します。",
   "settings.shortcuts.title": "キーボードショートカット",

@@ -466,6 +466,22 @@ body {
     background-color 0.4s ease;
 }
 
+html[data-theme-name="windows-95-98"] .app-layout {
+  border-radius: 0;
+}
+
+html[data-theme-name="windows-95-98"] button {
+  border-radius: 0 !important;
+}
+
+html[data-theme-name="windows-95-98"] .app-header.platform-macos .window-control {
+  border-radius: 50% !important;
+}
+
+html[data-theme="dark"] .icon-pack-retro {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.8));
+}
+
 .app-layout--loading {
   background-color: transparent !important;
   border-color: transparent !important;

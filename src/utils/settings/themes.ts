@@ -25,12 +25,39 @@ export type ThemeId =
 
 export type ThemeMode = ThemeId | "system";
 export type ThemeColorScheme = "light" | "dark";
+export type ThemeCornerStyle = "square" | "rounded";
+
+export interface ThemeColorPair {
+  backgroundColor: string;
+  textColor: string;
+}
+
+export interface ThemeAppearance {
+  titleBar: ThemeColorPair & {
+    opacityPercent: number;
+  };
+  windowControls: ThemeColorPair;
+  window: {
+    cornerStyle: ThemeCornerStyle;
+    opacityPercent: number;
+  };
+  appHeader: {
+    opacityPercent: number;
+  };
+  panels: {
+    cornerStyle: ThemeCornerStyle;
+  };
+  buttons: {
+    cornerStyle: ThemeCornerStyle;
+  };
+}
 
 export interface ThemePalette {
   background: string;
   surface: string;
   text: string;
   accent: string;
+  appearance?: ThemeAppearance;
 }
 
 export const themePalettes: Record<ThemeId, ThemePalette> = {

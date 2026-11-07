@@ -157,9 +157,14 @@ const fr: Record<MessageKey, string> = {
   "settings.certificates.removeFile": "Supprimer {path}",
   "settings.appearance.title": "Apparence",
   "settings.appearance.description":
-    "Choisissez le thème utilisé dans toute l’interface de Carteiro.",
+    "Choisissez le thème et les icônes utilisés dans toute l’interface de Carteiro.",
   "settings.appearance.systemDescription":
     "Suivre l’apparence du système d’exploitation",
+  "settings.appearance.iconPack": "Pack d’icônes",
+  "settings.appearance.iconPackDescription": "Choisissez les icônes de l’application. Votre préférence est enregistrée localement.",
+  "settings.appearance.iconPackError": "Impossible d’enregistrer le pack d’icônes : {error}",
+  "settings.appearance.classicFallback": "{pack} ne contient pas toutes les icônes de l’application ; les autres utilisent Phosphor.",
+  "settings.appearance.win95Fallback": "Windows 95 Classic est inspiré de l’original ; les autres icônes utilisent Pixelarticons.",
   "settings.language.title": "Langue",
   "settings.language.description": "Sélectionnez la langue de l’interface.",
   "settings.shortcuts.title": "Raccourcis clavier",

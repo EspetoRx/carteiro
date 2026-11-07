@@ -27,6 +27,10 @@ const page: DocumentationPage = {
         "Temas claros: Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, VS Code Light, Windows 95/98, Windows XP, Windows 10, Windows 11, Mac OS X Aqua e macOS Big Sur.",
         "Temas escuros: Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord, VS Code Dark, Windows Vista, Windows 7, macOS Mojave e macOS Sonoma.",
         "System acompanha a preferência de aparência do sistema operacional.",
+        "Em Configurações > Aparência, escolha o pacote de ícones da interface no seletor e veja exemplos ao lado. A seleção é aplicada imediatamente e salva localmente; bandeiras e imagens da marca não são alteradas.",
+        "Para uma aparência retrô, experimente Pixelarticons ou with icons Retro. Alguns símbolos usam o equivalente mais próximo disponível no pacote.",
+        "Os pacotes Tango Icon Theme, Oxygen (KDE) e GNOME Icon Theme usam ícones originais dos respectivos projetos; onde não há equivalente, o Carteiro mantém o ícone Phosphor.",
+        "Windows 95 Classic + Pixelarticons combina ícones inspirados no Windows 95 com alternativas pixeladas para as demais ações.",
       ],
     },
     {
