@@ -129,6 +129,14 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 - Consulte o estado da request e métricas disponíveis na barra de status.
 - Requests, abas, workspaces, ambientes, histórico, preferências e cookie jar são mantidos localmente no perfil da aplicação. O cookie jar não é incluído nos arquivos exportados.
 
+### Web estática e recuperação de workspaces
+
+- A Web pode ser hospedada no GitHub Pages ou em outro serviço estático HTTPS, sem backend próprio; HTTP continua direto via `fetch`, sujeito a CORS e às restrições do navegador.
+- Na Collection, **Armazenamento de workspaces na Web** oferece importação/exportação `.cwsk`, solicitação de persistência e recuperação de cópias locais em IndexedDB. Navegadores sem acesso direto a arquivos usam upload/download, sem autosave no arquivo original.
+- Quotas, navegação privada e limpeza dos dados do site podem apagar tanto o estado quanto as cópias de recuperação. Falhas são notificadas; mantenha backups externos, especialmente porque credenciais locais não são criptografadas.
+- Consulte [Web e desktop](docs/markdown/project/web-desktop.md) para publicação estática, compatibilidade, recuperação e testes (`pnpm build` e `pnpm test:web-workspaces`).
+- O workflow Web publica na branch `gh-pages` do repositório público [EspetoRx/carteiro_releases](https://github.com/EspetoRx/carteiro_releases), usando `PUBLIC_REPO_TOKEN`, sem alterar a `main` de releases. Nesse repositório, configure Pages com **Deploy from a branch → gh-pages → / (root)**.
+
 ### Dev Tools e terminal
 
 - Abra o painel em **Visualizar → Dev Tools** ou pelo botão Dev Tools na barra de status. O mesmo comando está no menu nativo Tauri.

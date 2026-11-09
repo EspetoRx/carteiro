@@ -112,7 +112,9 @@ node scripts/run-test-command.mjs --run scripts-testes-carteiro/test-report/run.
 
 O workflow [Navigation accessibility](../../../.github/workflows/navigation.yml)
 executa testes Web privados/regressivos e helpers nos runners hospedados de
-macOS, Windows e Linux, em alteracoes da interface, manualmente e semanalmente.
+macOS, Windows e Linux, somente manualmente e semanalmente. Nao ha gatilhos
+de pull request ou push; esses testes nao adicionam checks aos merges de
+`develop` para `release` ou de `release` para `main`.
 Jobs nativos separados usam runners `self-hosted`, `carteiro-accessibility`
 e o label de sistema `macOS`, `Windows` ou `Linux`.
 

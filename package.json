@@ -10,6 +10,7 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "lint": "eslint src",
     "test:icon-packs": "node --test scripts/icon-pack-mapping.test.mjs",
+    "test:web-workspaces": "node --test scripts/browser-workspaces.test.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm build && pnpm test:rust:http",
     "test:rust:http": "cargo test --manifest-path src-tauri/Cargo.toml http_client",
     "tauri": "node scripts/sync-version.mjs && tauri",

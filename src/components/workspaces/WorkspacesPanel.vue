@@ -1,6 +1,7 @@
 <!-- src/components/sidebar/WorkspacesPanel.vue -->
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { isTauri } from "@tauri-apps/api/core";
 import type { Workspace, SavedRequest } from "../../types/workspaces/workspace";
 import type { HttpMethod } from "../../types/requests/http";
 import type { ProtocolType } from "../../types/requests/protocol";
@@ -8,6 +9,7 @@ import type { Tab } from "../../types/app/tab";
 import WorkspaceFolder from "./WorkspaceFolder.vue";
 import WorkspaceItem from "./WorkspaceItem.vue";
 import WorkspaceModals from "./WorkspaceModals.vue";
+import WebWorkspaceTools from "./WebWorkspaceTools.vue";
 import { useWorkspaceActions } from "../../composables/workspaces/useWorkspaceActions";
 import {
   useWorkspaceTreeOrdering,
@@ -25,6 +27,7 @@ import {
 } from "@phosphor-icons/vue";
 
 const { t } = useI18n();
+const isDesktop = isTauri();
 import { VueDraggableNext as Draggable } from "vue-draggable-next";
 
 const props = defineProps<{
@@ -46,6 +49,7 @@ const emit = defineEmits<{
     sourceFile?: { path: string; autoSave: boolean },
   ): void;
   (e: "export-workspace"): void;
+  (e: "import-workspace-file"): void;
   (
     e: "create-folder",
     payload: { workspaceId: string; parentId: string | null; name: string },
@@ -227,6 +231,14 @@ watch(
         </button>
       </div>
     </div>
+
+    <WebWorkspaceTools
+      v-if="!isDesktop"
+      :has-active-workspace="Boolean(currentWorkspace)"
+      @import-file="emit('import-workspace-file')"
+      @export="emit('export-workspace')"
+      @recover="emit('import-workspace', $event)"
+    />
 
     <WorkspaceModals
       :folder-to-delete="folderToDelete"

@@ -1,5 +1,10 @@
 import { ref, shallowRef } from "vue";
 import en, { type MessageKey } from "./locales/en";
+import {
+  isWebWorkspaceMessageKey,
+  webWorkspaceMessage,
+  type WebWorkspaceMessageKey,
+} from "./webWorkspace";
 
 export type Locale =
   | "en"
@@ -161,8 +166,10 @@ async function setLocale(next: Locale) {
 }
 
 // Lê `locale.value`, então qualquer template ou computed que use `t` reage à troca.
-function t(key: MessageKey, params?: Record<string, string | number>): string {
-  const template: string = messages.value[key] ?? en[key] ?? key;
+function t(key: MessageKey | WebWorkspaceMessageKey, params?: Record<string, string | number>): string {
+  const template: string = isWebWorkspaceMessageKey(key)
+    ? webWorkspaceMessage(locale.value, key)
+    : messages.value[key] ?? en[key] ?? key;
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name) =>
     name in params ? String(params[name]) : match,

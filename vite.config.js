@@ -95,6 +95,7 @@ const port = Number(
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({
+  base: "./",
   plugins: [
     iconPackPlugin(),
     vue(),
