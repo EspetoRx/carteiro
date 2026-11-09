@@ -938,3 +938,389 @@ html[data-theme="light"] .app-header .dropdown-item:not(:disabled):is(:hover, :f
 .app-header .appearance-theme-options > .dropdown-item:last-child {
   border-top: 1px solid var(--border-color);
 }
+
+html[data-theme-name="windows-xp"] .app-header {
+  min-height: 40px;
+  padding: 5px 8px 5px 10px;
+  background: #0b5ed7;
+  border-bottom: 1px solid #0039a6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme-name="windows-xp"] .app-header .app-title {
+  color: #ffffff;
+  font-family: Tahoma, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 1px 1px 1px rgba(0, 34, 111, 0.8);
+}
+
+html[data-theme-name="windows-xp"] .app-header .menu-btn,
+html[data-theme-name="windows-xp"] .app-header .icon-menu-btn,
+html[data-theme-name="windows-xp"] .app-header .real-action-button {
+  color: #ffffff;
+}
+
+html[data-theme-name="windows-xp"] .app-header .menu-btn,
+html[data-theme-name="windows-xp"] .app-header .icon-menu-btn {
+  text-shadow: 0 1px 1px rgba(0, 34, 111, 0.7);
+}
+
+html[data-theme-name="windows-xp"] .app-header .menu-btn:hover,
+html[data-theme-name="windows-xp"] .app-header .menu-btn.active,
+html[data-theme-name="windows-xp"] .app-header .icon-menu-btn:hover,
+html[data-theme-name="windows-xp"] .app-header .icon-menu-btn.active,
+html[data-theme-name="windows-xp"] .app-header .brand-menu-trigger:hover,
+html[data-theme-name="windows-xp"] .app-header .brand-menu-trigger.active {
+  color: #ffffff;
+  background: linear-gradient(180deg, #5ca9ff, #1264d8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(196, 224, 255, 0.62);
+}
+
+html[data-theme-name="windows-xp"] .app-header .real-action-button {
+  background: #0758c9;
+  border: 1px solid #a7ceff;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 1px 1px rgba(0, 35, 112, 0.45);
+}
+
+html[data-theme-name="windows-xp"] .app-header .real-action-button:hover,
+html[data-theme-name="windows-xp"] .app-header .real-action-button.active {
+  background: #176bdc;
+  border-color: #d3e8ff;
+}
+
+html[data-theme-name="windows-xp"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-controls {
+  gap: 2px;
+  margin-left: 8px;
+}
+
+html[data-theme-name="windows-xp"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control {
+  width: 23px;
+  height: 22px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #6bb2ff 0%, #2676e8 48%, #0755c8 100%);
+  border: 1px solid #c2dcff;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 1px 0 0 rgba(255, 255, 255, 0.32),
+    0 1px 1px rgba(0, 31, 99, 0.65);
+}
+
+html[data-theme-name="windows-xp"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control:hover {
+  color: #ffffff;
+  background: linear-gradient(180deg, #91c6ff 0%, #438ff3 48%, #1766d4 100%);
+  border-color: #e6f2ff;
+}
+
+html[data-theme-name="windows-xp"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control:active {
+  background: linear-gradient(180deg, #0755c8, #4b96f3);
+  box-shadow: inset 0 1px 2px rgba(0, 28, 91, 0.65);
+}
+
+html[data-theme-name="windows-xp"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control-close {
+  background: linear-gradient(180deg, #ff9a83 0%, #e34b35 48%, #bd241e 100%);
+  border-color: #ffd0c4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 1px rgba(83, 12, 8, 0.55);
+}
+
+html[data-theme-name="windows-xp"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control-close:hover {
+  background: linear-gradient(180deg, #ffb49f 0%, #f05e46 48%, #d52d24 100%);
+  border-color: #fff0e9;
+}
+
+html[data-theme-name="windows-xp"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control svg {
+  stroke-width: 2.5;
+  filter: drop-shadow(0 1px 0 rgba(0, 35, 105, 0.65));
+}
+
+html[data-theme-name="windows-95-98"] .app-header {
+  min-height: 36px;
+  padding: 4px 6px;
+  background: #000080;
+  border-bottom: 2px solid #808080;
+  box-shadow: inset 0 1px #ffffff, inset 0 -1px #c0c0c0;
+}
+
+html[data-theme-name="windows-95-98"] .app-header .app-title,
+html[data-theme-name="windows-95-98"] .app-header .menu-btn,
+html[data-theme-name="windows-95-98"] .app-header .icon-menu-btn {
+  color: #ffffff;
+  font-family: Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html[data-theme-name="windows-95-98"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-controls {
+  gap: 2px;
+  margin-left: 6px;
+}
+
+html[data-theme-name="windows-95-98"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control {
+  width: 22px;
+  height: 20px;
+  color: #000000;
+  background: #c0c0c0;
+  border: 2px outset #dfdfdf;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme-name="windows-95-98"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control:hover {
+  color: #000000;
+  background: #c0c0c0;
+}
+
+html[data-theme-name="windows-95-98"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control:active {
+  border-style: inset;
+}
+
+html[data-theme-name="windows-vista"] .app-header {
+  min-height: 42px;
+  background:
+    linear-gradient(180deg, rgba(224, 242, 255, 0.42), rgba(30, 78, 123, 0.16)),
+    rgba(34, 82, 130, 0.82);
+  border-bottom: 1px solid rgba(15, 42, 75, 0.7);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.65),
+    0 1px 8px rgba(8, 28, 54, 0.25);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(145%);
+}
+
+html[data-theme-name="windows-vista"] .app-header .app-title,
+html[data-theme-name="windows-vista"] .app-header .menu-btn,
+html[data-theme-name="windows-vista"] .app-header .icon-menu-btn,
+html[data-theme-name="windows-vista"] .app-header .real-action-button {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 24, 54, 0.85);
+}
+
+html[data-theme-name="windows-vista"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control {
+  width: 28px;
+  height: 24px;
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(216, 238, 255, 0.65), rgba(47, 105, 159, 0.72));
+  border: 1px solid rgba(218, 237, 255, 0.72);
+  border-radius: 3px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.75), 0 1px 3px rgba(0, 22, 53, 0.55);
+}
+
+html[data-theme-name="windows-vista"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control:hover {
+  color: #ffffff;
+  background: linear-gradient(180deg, #d6efff, #5594cb);
+}
+
+html[data-theme-name="windows-vista"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control-close {
+  background: linear-gradient(180deg, #f8b2a1, #b92b20);
+  border-color: #ffd2c5;
+}
+
+html[data-theme-name="windows-vista"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control-close:hover {
+  background: linear-gradient(180deg, #ffdbcf, #e34a35);
+}
+
+html[data-theme-name="windows-7"] .app-header {
+  min-height: 40px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(196, 221, 244, 0.12) 48%, rgba(35, 74, 112, 0.24)),
+    rgba(47, 86, 126, 0.72);
+  border-bottom: 1px solid rgba(24, 57, 91, 0.66);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.7), 0 1px 6px rgba(21, 44, 69, 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+
+html[data-theme-name="windows-7"] .app-header .app-title,
+html[data-theme-name="windows-7"] .app-header .menu-btn,
+html[data-theme-name="windows-7"] .app-header .icon-menu-btn,
+html[data-theme-name="windows-7"] .app-header .real-action-button {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 25, 55, 0.82);
+}
+
+html[data-theme-name="windows-7"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control {
+  width: 27px;
+  height: 23px;
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(227, 241, 255, 0.62), rgba(49, 91, 137, 0.72));
+  border: 1px solid rgba(224, 239, 255, 0.75);
+  border-radius: 2px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.75), 0 1px 2px rgba(12, 34, 58, 0.55);
+}
+
+html[data-theme-name="windows-7"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control:hover {
+  color: #ffffff;
+  background: linear-gradient(180deg, #f2faff, #76a9da);
+}
+
+html[data-theme-name="windows-7"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control-close {
+  background: linear-gradient(180deg, #ffb79f, #c82f20);
+  border-color: #ffe0d3;
+}
+
+html[data-theme-name="windows-7"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control-close:hover {
+  background: linear-gradient(180deg, #ffe2d6, #eb4934);
+}
+
+html[data-theme-name="windows-10"] .app-header {
+  min-height: 40px;
+  padding: 5px 8px 5px 12px;
+  background: #f3f3f3;
+  border-bottom: 1px solid #d6d6d6;
+  box-shadow: none;
+}
+
+html[data-theme-name="windows-10"] .app-header .app-title {
+  color: #202020;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+html[data-theme-name="windows-10"] .app-header .menu-btn,
+html[data-theme-name="windows-10"] .app-header .icon-menu-btn,
+html[data-theme-name="windows-10"] .app-header .real-action-button {
+  color: #202020;
+  text-shadow: none;
+}
+
+html[data-theme-name="windows-10"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-controls {
+  gap: 0;
+  margin-left: 8px;
+}
+
+html[data-theme-name="windows-10"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control {
+  width: 46px;
+  height: 30px;
+  color: #333333;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme-name="windows-10"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control:hover {
+  color: #111111;
+  background: #e5e5e5;
+}
+
+html[data-theme-name="windows-10"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control-close:hover {
+  color: #ffffff;
+  background: #e81123;
+}
+
+html[data-theme-name="windows-11"] .app-header {
+  min-height: 40px;
+  padding: 5px 8px 5px 12px;
+  background: rgba(243, 246, 251, 0.94);
+  border-bottom: 1px solid #e1e5eb;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+
+html[data-theme-name="windows-11"] .app-header .app-title {
+  color: #1b1b1b;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+html[data-theme-name="windows-11"] .app-header .menu-btn,
+html[data-theme-name="windows-11"] .app-header .icon-menu-btn,
+html[data-theme-name="windows-11"] .app-header .real-action-button {
+  color: #1b1b1b;
+  text-shadow: none;
+}
+
+html[data-theme-name="windows-11"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-controls {
+  gap: 0;
+  margin-left: 8px;
+}
+
+html[data-theme-name="windows-11"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control {
+  width: 46px;
+  height: 30px;
+  color: #2b2b2b;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+html[data-theme-name="windows-11"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control:hover {
+  color: #1b1b1b;
+  background: #e5e9ef;
+}
+
+html[data-theme-name="windows-11"]
+  .app-header:is(.platform-windows, .platform-linux)
+  .window-control-close:hover {
+  color: #ffffff;
+  background: #c42b1c;
+}

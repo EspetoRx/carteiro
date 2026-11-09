@@ -151,9 +151,14 @@ const en = {
   "settings.certificates.removeFile": "Remove {path}",
   "settings.appearance.title": "Appearance",
   "settings.appearance.description":
-    "Choose the theme used across the Carteiro interface.",
+    "Choose the theme and icons used across the Carteiro interface.",
   "settings.appearance.systemDescription":
     "Follow your operating system appearance",
+  "settings.appearance.iconPack": "Icon package",
+  "settings.appearance.iconPackDescription": "Choose the icons used across the application. Your preference is saved locally.",
+  "settings.appearance.iconPackError": "Could not save the icon package: {error}",
+  "settings.appearance.classicFallback": "{pack} does not include every application icon; the remaining icons use Phosphor.",
+  "settings.appearance.win95Fallback": "Windows 95 Classic is an inspired icon set; remaining icons use Pixelarticons.",
   "settings.language.title": "Language",
   "settings.language.description": "Select the interface language.",
   "settings.shortcuts.title": "Keyboard shortcuts",

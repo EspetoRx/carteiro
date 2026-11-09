@@ -157,6 +157,7 @@ src
 │   │   ├── SettingsTab.vue
 │   │   └── ShortcutsSettingsSection.vue
 │   └── workspaces
+│       ├── WebWorkspaceTools.vue
 │       ├── WorkspaceCreateModal.vue
 │       ├── WorkspaceFolder.vue
 │       ├── WorkspaceImportRenameModal.vue
@@ -320,7 +321,8 @@ src
 │   │   ├── ja.ts
 │   │   ├── pt-BR.ts
 │   │   └── zh-CN.ts
-│   └── index.ts
+│   ├── index.ts
+│   └── webWorkspace.ts
 ├── styles
 │   ├── app
 │   │   ├── app-header.css
@@ -486,6 +488,7 @@ src
 │   │   ├── shortcuts.ts
 │   │   └── themes.ts
 │   └── workspaces
+│       ├── browserWorkspaceBackup.ts
 │       ├── collectionColors.ts
 │       └── workspaceProject.ts
 ├── App.vue

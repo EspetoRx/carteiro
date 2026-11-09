@@ -1,0 +1,99 @@
+name: Publish static Web app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:web-workspaces
+      - run: node --test scripts/web-pages.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-app
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public repository token
+        env:
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          if [ -z "$PUBLIC_REPO_TOKEN" ]; then
+            echo "::error::PUBLIC_REPO_TOKEN is required to publish to EspetoRx/carteiro_releases."
+            exit 1
+          fi
+
+      - name: Checkout public releases repository
+        uses: actions/checkout@v4
+        with:
+          repository: EspetoRx/carteiro_releases
+          ref: main
+          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          path: public-site
+
+      - name: Download validated Web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-app
+          path: web-build
+
+      - name: Publish static files to public gh-pages branch
+        working-directory: public-site
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -s ../web-build/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Enumerating refs must succeed before treating a missing branch as a first publication.
+          refs=$(git ls-remote --heads origin refs/heads/gh-pages)
+          if [ -n "$refs" ]; then
+            git fetch origin gh-pages:refs/remotes/origin/gh-pages
+            git switch --create gh-pages --track origin/gh-pages
+          else
+            git switch --orphan gh-pages
+          fi
+
+          # Replace only tracked site files; the main release branch is never updated.
+          git ls-files -z | xargs -0 -r git rm --quiet --
+          cp -a ../web-build/. .
+          touch .nojekyll
+          git add --all
+          if git diff --cached --quiet; then
+            echo "Web app already up to date."
+          else
+            git commit -m "Publish Web app from ${SOURCE_SHA}" \
+              -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+            git push origin HEAD:refs/heads/gh-pages
+          fi
+
+          echo "Configure Pages in EspetoRx/carteiro_releases: Deploy from a branch, gh-pages, / (root)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Default site URL (without a custom domain): https://espetorx.github.io/carteiro_releases/" >> "$GITHUB_STEP_SUMMARY"
