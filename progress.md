@@ -127,25 +127,30 @@ O Carteiro já oferece um fluxo desktop funcional para configurar e enviar reque
 - [x] Menus do header/contexto com setas/Home/End e busca por prefixo; submenus devolvem o foco. Árvore de collections com expansão, pai/filho e foco itinerante; lista de flows com setas, prefixos e Enter/Espaço. Shift+F10 abre menus de contexto.
 - [x] Suítes privadas `pnpm test:private:navigation`, `pnpm test:private:navigation:unit` e regressiva `pnpm test:regression:navigation`, com Web/Windows/Linux WebDriver e macOS AX especializado, usando fixtures isoladas.
 - [x] Relatórios/dashboard separam passos ignorados, execução ignorada e parcial de aprovação completa; cache não reaproveita SKIP/parcial. Modo estrito de CI reprova execução incompleta sem ocultar o motivo.
-- [x] Workflow de matriz Web em macOS/Windows/Linux e jobs nativos confiáveis manuais/semanais, com artefatos/resumos por sistema. Provisionamento de GUI, drivers e permissões é externo e permanece pendente.
+- [x] Workflow de matriz Web em macOS/Windows/Linux e jobs nativos confiáveis, somente manuais/semanais, com artefatos/resumos por sistema; sem checks automáticos em PRs ou pushes. Provisionamento de GUI, drivers e permissões é externo e permanece pendente.
+
+### Aproximação dos fluxos Web e desktop
+
+- [x] Painel Web na Collection com importação/exportação `.cwsk`, recuperação explícita e solicitação de armazenamento persistente, sem backend próprio.
+- [x] Cópias automáticas de recuperação em IndexedDB (último snapshot e snapshot anterior à primeira gravação da sessão), importadas como cópias independentes com tratamento de conflitos.
+- [x] Falhas de quota, dados inválidos e IndexedDB notificadas; inicialização não sobrescreve conteúdo inválido. Upload/download continuam como alternativa a arquivos/autosave autorizados nos navegadores compatíveis.
+- [x] Avisos sobre origem/perfil, limpeza de dados, credenciais não criptografadas e limites de APIs, CORS, HTTPS, cookies e recursos exclusivos do desktop; HTTP Web continua via `fetch` direto.
+- [x] Build com assets relativos e workflow manual de publicação estática na branch `gh-pages` do repositório público `EspetoRx/carteiro_releases`, via `PUBLIC_REPO_TOKEN`, sem alterar a `main` de releases nem usar servidor de APIs. Publicação efetiva exige configurar Pages e executar o workflow.
+- [x] Guia [Web e desktop](docs/markdown/project/web-desktop.md), documentação incorporada e suíte `pnpm test:web-workspaces` com quota, corrupção, recuperação, import/export, handles e hospedagem em subdiretório.
 
 ## Próximas melhorias propostas
 
 Estas sugestões ainda não estão concluídas; devem ser priorizadas conforme as necessidades do produto.
 
-1. **Aproximar os fluxos Web e desktop**
-   - Identificar limitações de armazenamento e de APIs do navegador e oferecer alternativas explícitas para importar, exportar e recuperar workspaces.
-   - Manter avisos claros sobre recursos exclusivos do desktop, sem sugerir que chamadas Web passam por um backend ou proxy do Carteiro.
-
-2. **Concluir validação nativa com leitores de tela**
+1. **Concluir validação nativa com leitores de tela**
    - Executar e registrar a escuta real com VoiceOver no macOS, NVDA no Windows e Orca no Linux, incluindo anúncios de execução, erros e resultados. Semântica automatizada não substitui essa validação.
    - Validar zoom real de 200%/400% e contraste nativo, nos seis idiomas; a matriz automatizada atual cobre reflow equivalente e controles HTTP nos dois temas padrão, não todos os temas/editores/previews.
 
-3. **Ativar e comprovar os runners nativos contínuos**
+2. **Ativar e comprovar os runners nativos contínuos**
    - Provisionar runners GUI dedicados macOS/Windows/Linux com permissões e drivers documentados; publicar os novos scripts em `develop` e habilitar `CARTEIRO_NATIVE_RUNNERS_ENABLED`.
    - Executar e registrar as suítes privadas/regressivas nos três sistemas, verificando os motivos de SKIP/parcial e a execução semanal. Workflow configurado não equivale a runners já provisionados ou Windows/Linux aprovados.
 
-4. **Expandir a navegação de listas e atalhos**
+3. **Expandir a navegação de listas e atalhos**
    - Estender a navegação por prefixo às outras listas extensas após revisar seus campos editáveis e ações internas.
    - Avaliar feedback localizado de posição/destino após movimentar abas e personalização dos atalhos de grupos sem conflitar com leitor de tela ou sistema.
 

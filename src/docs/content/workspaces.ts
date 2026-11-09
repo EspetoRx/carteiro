@@ -68,6 +68,25 @@ const page: DocumentationPage = {
       ],
     },
     {
+      title: "Workspaces na Web sem backend",
+      paragraphs: [
+        "A versão Web funciona em hospedagem estática HTTPS, inclusive GitHub Pages. HTTP parte diretamente do navegador com fetch; não passa por backend ou proxy próprio do Carteiro.",
+        "Expanda Armazenamento de workspaces na Web na Collection para importar/exportar .cwsk, buscar cópias locais de recuperação ou solicitar armazenamento persistente ao navegador.",
+      ],
+      bullets: [
+        "Navegadores compatíveis permitem arquivos e autosave com autorização. Nos demais, importar carrega uma cópia e exportar baixa um snapshot; reimporte para continuar em outro navegador ou no desktop.",
+        "As cópias IndexedDB preservam o último snapshot gravado e o snapshot encontrado antes da primeira gravação da sessão atual. Recuperar importa uma cópia independente com tratamento de nomes duplicados.",
+        "Falhas de quota, conteúdo inválido ou IndexedDB são informadas. Se a gravação principal falhar, mantenha a página aberta e exporte .cwsk; a recuperação local pode estar disponível.",
+        "CORS, conteúdo misto HTTPS, headers bloqueados e cookies continuam sujeitos ao navegador. Git nativo, shell, proxy de transporte, certificados de cliente e TCP direto exigem desktop.",
+      ],
+      callout: {
+        kind: "warning",
+        title: "Backups externos continuam necessários",
+        content:
+          "Limpar dados do site ou perder o perfil pode remover estado e recuperação juntos. Persistência depende do navegador e não impede limpeza manual. Cópias locais podem conter credenciais não criptografadas; não incluem abas não salvas, cookies, histórico ou preferências.",
+      },
+    },
+    {
       title: "Git e arquivos do Workspace",
       paragraphs: [
         "Abra Git na barra lateral para ver alterações, branch atual e commits recentes. Cada Workspace tem uma pasta de projeto e configuração de repositório próprias. Se ainda não houver um repositório Git nessa pasta, a sidebar informa isso e oferece o botão para inicializá-lo; um repositório em uma pasta ancestral não é tratado como o repositório do Workspace.",

@@ -311,6 +311,68 @@
 .settings-tab .theme-group + .theme-group {
   margin-top: 24px;
 }
+.settings-tab .icon-pack-section {
+  margin-top: 32px;
+}
+.settings-tab .icon-pack-section__header {
+  margin-bottom: 12px;
+}
+.settings-tab .icon-pack-section__header h3 {
+  margin: 0 0 4px;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+}
+.settings-tab .icon-pack-section__header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.settings-tab .icon-pack-section__error {
+  color: var(--color-danger, #c0392b);
+  font-size: 12px;
+}
+.settings-tab .icon-pack-section__credits,
+.settings-tab .icon-pack-section__notice {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.settings-tab .icon-pack-section__credits a {
+  color: var(--accent-color);
+}
+.settings-tab .icon-pack-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.settings-tab .icon-pack-select {
+  width: min(100%, 240px);
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+}
+.settings-tab .icon-pack-select:hover {
+  border-color: color-mix(in srgb, var(--accent-color) 75%, var(--border-color));
+}
+html[data-theme][data-theme-name] .settings-tab .icon-pack-select {
+  background-color: var(--bg-card) !important;
+}
+html[data-theme-name="windows-95-98"] .settings-tab .icon-pack-select {
+  border-radius: 0;
+}
+.settings-tab .icon-pack-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-main);
+}
 .settings-tab .theme-group h3 {
   margin: 0 0 10px;
   color: var(--text-muted);

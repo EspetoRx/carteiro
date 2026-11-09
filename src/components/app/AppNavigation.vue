@@ -281,6 +281,7 @@ function exportExternalFlow(id: string) {
       @open-environment="openEnvironmentVariables"
       @open-flow="openFlow"
       @import-workspace="handleWorkspaceImport"
+      @import-workspace-file="workspaceFiles.importWorkspaceFromFile"
       @export-workspace="triggerExportWorkspaceFromHeader"
       @close-tab="closeTab"
       @update-workspace-path="updateWorkspaceProjectPath"

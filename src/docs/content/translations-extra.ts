@@ -592,6 +592,10 @@ export const additionalDocumentationTranslations: Partial<
             "Light themes: Light Mode default, Light Monochrome, Light Pastel, Catppuccin Latte, and VS Code Light.",
             "Dark themes: Dark Mode default, Dark Monochrome, Dark Pastel, Catppuccin Frappe, Catppuccin Macchiato, Catppuccin Mocha, Nord, and VS Code Dark.",
             "System follows the operating system's appearance preference.",
+            "In Settings > Appearance, choose an interface icon package from the selector and see examples alongside it. It applies immediately and is stored locally; flags and brand images are unchanged.",
+            "For a retro look, try Pixelarticons or with icons Retro. Some symbols use the closest available equivalent in the package.",
+            "Tango Icon Theme, Oxygen (KDE), and GNOME Icon Theme use original icons from their respective projects; where no equivalent exists, Carteiro retains the Phosphor icon.",
+            "Windows 95 Classic + Pixelarticons combines Windows 95-inspired icons with pixel-art alternatives for other actions.",
           ],
         ),
         section(

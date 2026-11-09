@@ -11,7 +11,7 @@ const fr: Record<MessageKey, string> = {
   "execution.sideBySide": "Côte à côte",
   "execution.inline": "En ligne",
   "execution.retention":
-    "Comparez les deux dernières exécutions réussies des onglets ouverts ou les résultats actuel et précédent d'un flow. Les réponses peuvent contenir des données sensibles.",
+    "Comparez les deux dernières exécutions réussies des onglets ouverts ou les résultats actuel et précédent d'un flux. Les réponses peuvent contenir des données sensibles.",
   "execution.changedOnly": "Seulement les headers modifiés",
   "execution.change": "Modification",
   "execution.added": "Ajouté",
@@ -35,7 +35,7 @@ const fr: Record<MessageKey, string> = {
   "execution.reviewTests": "Examiner les assertions",
   "execution.tests": "Tests",
   "menu.file": "Requêtes",
-  "menu.workspaces": "Workspaces",
+  "menu.workspaces": "Espaces de travail",
   "menu.environments": "Environnements",
   "menu.flows": "Flux",
   "menu.history": "Historique",
@@ -81,7 +81,7 @@ const fr: Record<MessageKey, string> = {
     "Configurez les valeurs par défaut lors de l’envoi des requêtes.",
   "settings.request.title": "Requête",
   "settings.request.description":
-    "Configurez le comportement HTTP des requêtes et des Flows.",
+    "Configurez le comportement HTTP des requêtes et des flux.",
   "settings.request.httpVersion": "Version HTTP",
   "socketio.clientVersion": "Version du client",
   "settings.request.httpVersionHelp":
@@ -105,7 +105,7 @@ const fr: Record<MessageKey, string> = {
   "settings.common.cancel": "Annuler",
   "settings.proxy.title": "Proxy",
   "settings.proxy.description":
-    "Créez et sélectionnez un profil proxy pour les requêtes et les Flows. Les mots de passe sont stockés dans le trousseau du système d’exploitation.",
+    "Créez et sélectionnez un profil proxy pour les requêtes et les flux. Les mots de passe sont stockés dans le trousseau du système d’exploitation.",
   "settings.proxy.active": "Proxy actif",
   "settings.proxy.disabled": "Aucun proxy",
   "settings.proxy.newProfile": "Nouveau profil proxy",
@@ -157,9 +157,14 @@ const fr: Record<MessageKey, string> = {
   "settings.certificates.removeFile": "Supprimer {path}",
   "settings.appearance.title": "Apparence",
   "settings.appearance.description":
-    "Choisissez le thème utilisé dans toute l’interface de Carteiro.",
+    "Choisissez le thème et les icônes utilisés dans toute l’interface de Carteiro.",
   "settings.appearance.systemDescription":
     "Suivre l’apparence du système d’exploitation",
+  "settings.appearance.iconPack": "Pack d’icônes",
+  "settings.appearance.iconPackDescription": "Choisissez les icônes de l’application. Votre préférence est enregistrée localement.",
+  "settings.appearance.iconPackError": "Impossible d’enregistrer le pack d’icônes : {error}",
+  "settings.appearance.classicFallback": "{pack} ne contient pas toutes les icônes de l’application ; les autres utilisent Phosphor.",
+  "settings.appearance.win95Fallback": "Windows 95 Classic est inspiré de l’original ; les autres icônes utilisent Pixelarticons.",
   "settings.language.title": "Langue",
   "settings.language.description": "Sélectionnez la langue de l’interface.",
   "settings.shortcuts.title": "Raccourcis clavier",
@@ -211,28 +216,28 @@ const fr: Record<MessageKey, string> = {
   "docs.clearSearch":
     "Modifiez la recherche ou effacez le filtre pour parcourir tous les sujets.",
   "docs.testsDownloadsTitle":
-    "Télécharger des exemples de requêtes et workspaces",
+    "Télécharger des exemples de requêtes et espaces de travail",
   "docs.testsDownloadsDescription":
-    "Choisissez un exemple pour ouvrir la boîte de dialogue d’enregistrement. La collection comprend des requêtes indépendantes et des workspaces de test pour les API publiques, les variables d’environnement, les scripts et les protocoles temps réel.",
+    "Choisissez un exemple pour ouvrir la boîte de dialogue d’enregistrement. La collection comprend des requêtes indépendantes et des espaces de travail de test pour les API publiques, les variables d’environnement, les scripts et les protocoles temps réel.",
   "docs.testsDownloads.httpMethods": "Méthodes HTTP et flux séquentiel",
   "docs.testsDownloads.publicApisProtocols":
-    "Workspace de test des API publiques, scripts et protocoles (.cwsk)",
+    "Espace de travail de test des API publiques, scripts et protocoles (.cwsk)",
   "docs.testsDownloads.additionalMethods":
     "OPTIONS, HEAD, TRACE, CONNECT et méthodes personnalisées",
   "docs.testsDownloads.environment":
     "Méthodes HTTP avec variables d’environnement",
-  "docs.testsDownloads.cookieManager": "Workspace de test du Cookie Manager",
+  "docs.testsDownloads.cookieManager": "Espace de travail de test du Cookie Manager",
   "docs.testsDownloads.responseFiles": "Tests de fichiers de réponse",
   "docs.testsDownloads.flowHttpCustomMethods":
-    "Flow runner - méthodes HTTP personnalisées (.cflow)",
+    "Exécuteur de flux - méthodes HTTP personnalisées (.cflow)",
   "docs.testsDownloads.flowRealtimeRpc":
-    "Flow runner - protocoles realtime et RPC (.cflow)",
+    "Exécuteur de flux - protocoles en temps réel et RPC (.cflow)",
   "docs.testsDownloads.flowWorkspace":
-    "Workspace de test du flow runner (.cwsk)",
+    "Espace de travail de test du exécuteur de flux (.cwsk)",
   "docs.testsDownloads.socketioWorkspace":
-    "Workspace avec cinq connexions Socket.IO publiques (.cwsk)",
+    "Espace de travail avec cinq connexions Socket.IO publiques (.cwsk)",
   "docs.testsDownloads.pastedRequests":
-    "Workspace avec 20 requêtes collées (cURL, Fetch, Axios, Python, PHP, Go)",
+    "Espace de travail avec 20 requêtes collées (cURL, Fetch, Axios, Python, PHP, Go)",
   "docs.downloads.jsonPlaceholder": "JSONPlaceholder - Obtenir un post",
   "docs.downloads.httpbin": "httpbin - Examiner les paramètres",
   "docs.downloads.postmanEcho": "Postman Echo - Envoyer du JSON",
@@ -365,7 +370,7 @@ const fr: Record<MessageKey, string> = {
   "a11y.flowStopped": "Interrompu",
   "a11y.flowFailed": "Échec",
   "a11y.flowProgress":
-    "Flow : {state}. Résultats : {count}. Requêtes échouées : {failures}. Échecs de test ou script : {testsFailed}.",
+    "Flux : {state}. Résultats : {count}. Requêtes échouées : {failures}. Échecs de test ou script : {testsFailed}.",
   "request.sectionParams": "Paramètres",
   "request.sectionHeaders": "En-têtes",
   "request.sectionBody": "Corps",
@@ -438,22 +443,22 @@ const fr: Record<MessageKey, string> = {
     "Les cookies définis par les réponses du serveur apparaîtront ici.",
   "cookies.close": "Fermer le gestionnaire de cookies",
 
-  "ws.new": "Nouveau workspace...",
-  "ws.cloneFromGit": "Créer un workspace depuis Git...",
-  "ws.import": "Importer un workspace (.cwsk)",
-  "ws.importExternal": "Importer un workspace d'une autre app...",
-  "ws.export": "Exporter le workspace actif (.cwsk)",
-  "ws.exportExternal": "Exporter le workspace actif vers une autre app...",
-  "ws.delete": "Supprimer le workspace actif",
-  "ws.next": "Workspace suivant",
-  "ws.previous": "Workspace précédent",
-  "ws.exportAny": "Exporter le workspace",
-  "ws.exportExternalAny": "Exporter un workspace vers une autre app...",
-  "ws.deleteAny": "Supprimer le workspace",
-  "ws.select": "Sélectionner un workspace",
-  "ws.none": "Aucun workspace",
-  "native.export-workspace-menu": "Exporter un workspace...",
-  "native.delete-workspace-menu": "Supprimer un workspace...",
+  "ws.new": "Nouvel espace de travail...",
+  "ws.cloneFromGit": "Créer un espace de travail depuis Git...",
+  "ws.import": "Importer un espace de travail (.cwsk)",
+  "ws.importExternal": "Importer un espace de travail d’une autre application...",
+  "ws.export": "Exporter l’espace de travail actif (.cwsk)",
+  "ws.exportExternal": "Exporter l’espace de travail actif vers une autre application...",
+  "ws.delete": "Supprimer l’espace de travail actif",
+  "ws.next": "Espace de travail suivant",
+  "ws.previous": "Espace de travail précédent",
+  "ws.exportAny": "Exporter l’espace de travail",
+  "ws.exportExternalAny": "Exporter un espace de travail vers une autre application...",
+  "ws.deleteAny": "Supprimer l’espace de travail",
+  "ws.select": "Sélectionner un espace de travail",
+  "ws.none": "Aucun espace de travail",
+  "native.export-workspace-menu": "Exporter un espace de travail...",
+  "native.delete-workspace-menu": "Supprimer un espace de travail...",
 
   "env.new": "Nouvel environnement...",
   "env.addVariable": "Ajouter une variable...",
@@ -530,7 +535,7 @@ const fr: Record<MessageKey, string> = {
   "externalExport.credentialsOmitted":
     "Les valeurs sensibles seront supprimées avant l'écriture des fichiers.",
   "externalExport.flowNote":
-    "Les apps sans flows natifs reçoivent une collection ordonnée des requêtes du flow.",
+    "Les apps sans flux natifs reçoivent une collection ordonnée des requêtes du flux.",
   "externalExport.app": "App de destination",
   "externalExport.export": "Exporter",
   "externalExport.cancel": "Annuler",
@@ -597,7 +602,7 @@ const fr: Record<MessageKey, string> = {
   "git.alert.commitMessageRequired":
     "Saisissez un message avant de créer le commit.",
   "git.alert.cloneWorkspaceManifest":
-    "Le dépôt a été cloné et reste disponible dans Git, mais Carteiro n’a pas pu charger ou associer son workspace.cwsk en toute sécurité : {error}",
+    "Le dépôt a été cloné et reste disponible dans Git, mais Carteiro n’a pas pu charger ou associer en toute sécurité le fichier d’espace de travail .cwsk : {error}",
   "git.alert.cloneInitialize":
     "Le dépôt a été cloné et connecté, mais Carteiro n’a pas pu initialiser les fichiers de l’espace de travail : {error}",
   "git.alert.cloneConnect":
@@ -633,8 +638,8 @@ const fr: Record<MessageKey, string> = {
   "view.language": "Langue",
   "view.terminal": "Terminal",
   "view.performance": "Performances",
-  "devTools.title": "Dev Tools",
-  "devTools.toggle": "Afficher/masquer Dev Tools",
+  "devTools.title": "Outils de développement",
+  "devTools.toggle": "Afficher/masquer les outils de développement",
   "devTools.console": "Console",
   "devTools.filterConsole": "Filtrer les journaux de la console",
   "devTools.filterPlaceholder": "Filtrer les journaux...",
@@ -665,7 +670,7 @@ const fr: Record<MessageKey, string> = {
   "terminal.exited": "La session shell est terminée.",
   "terminal.error": "Erreur du terminal : {message}",
 
-  "status.workspace": "Workspace :",
+  "status.workspace": "Espace de travail :",
   "status.environment": "Environnement :",
   "status.gitConnected": "Dépôt Git",
   "status.default": "Par défaut",
@@ -693,9 +698,9 @@ const fr: Record<MessageKey, string> = {
   "fileRecovery.keep": "Garder en mémoire",
   "fileRecovery.discard": "Supprimer",
   "fileRecovery.kind.request": "Requête",
-  "fileRecovery.kind.workspace": "Workspace",
+  "fileRecovery.kind.workspace": "Espace de travail",
   "fileRecovery.kind.environment": "Environnement",
-  "fileRecovery.kind.flow": "Flow",
+  "fileRecovery.kind.flow": "Flux",
   "fileRecovery.kind.openapi": "Contrat OpenAPI",
   "file.autoSaveKeepMemory": "Garder en mémoire uniquement",
   "file.autoSaveToggleOn": "Activer l’enregistrement automatique pour {name}",
@@ -725,7 +730,7 @@ const fr: Record<MessageKey, string> = {
 
   "file.openFiles": "Fichiers",
   "file.kind.request": "Requête HTTP",
-  "file.kind.workspace": "Workspace",
+  "file.kind.workspace": "Espace de travail",
   "file.kind.environment": "Environnement",
   "file.kind.flow": "Flux",
   "file.readingState": "Lecture",
@@ -736,21 +741,21 @@ const fr: Record<MessageKey, string> = {
   "file.savedState": "Enregistré",
   "file.lastSaved": "Dernier enregistrement : {time}",
   "file.notSavedThisSession": "Aucun enregistrement pendant cette session",
-  "sidebar.workspaces": "Workspaces",
+  "sidebar.workspaces": "Espaces de travail",
   "sidebar.environments": "Environnements",
   "sidebar.flows": "Flux",
   "sidebar.history": "Historique",
   "sidebar.git": "Git",
   "git.refresh": "Actualiser l’état Git",
   "git.running": "Exécution…",
-  "git.noWorkspace": "Sélectionnez un workspace pour utiliser Git.",
+  "git.noWorkspace": "Sélectionnez un espace de travail pour utiliser Git.",
   "git.folderRequired":
-    "Choisissez un dossier pour les fichiers de ce workspace.",
-  "git.chooseFolder": "Choisir le dossier du workspace",
+    "Choisissez un dossier pour les fichiers de ce espace de travail.",
+  "git.chooseFolder": "Choisir le dossier du espace de travail",
   "git.changeFolder": "Changer de dossier",
   "git.initialize": "Initialiser le dépôt Git",
   "git.notInitialized":
-    "Aucun dépôt Git n'est encore configuré pour ce workspace dans ce dossier.",
+    "Aucun dépôt Git n'est encore configuré pour ce espace de travail dans ce dossier.",
   "git.changes": "Modifications",
   "git.stageFile": "Indexer ce fichier",
   "git.unstageFile": "Retirer ce fichier de l’index",
@@ -758,9 +763,9 @@ const fr: Record<MessageKey, string> = {
   "git.stageAll": "Tout indexer",
   "git.unstageAll": "Tout retirer de l’index",
   "git.commitMessage": "Message du commit",
-  "git.commit": "Commit",
+  "git.commit": "Valider",
   "git.detachedHead": "HEAD détachée",
-  "git.fetch": "Fetch",
+  "git.fetch": "Récupérer",
   "git.branches": "Branches",
   "git.selectBranch": "Sélectionner une branche",
   "git.newBranchPlaceholder": "Nom de la nouvelle branche",
@@ -804,7 +809,7 @@ const fr: Record<MessageKey, string> = {
   "gitFiles.saving": "Enregistrement...",
   "gitFiles.pendingSave": "Modifications non enregistrées",
   "gitFiles.saved": "Enregistré",
-  "gitClone.title": "Créer un workspace depuis Git",
+  "gitClone.title": "Créer un espace de travail depuis Git",
   "gitClone.url": "URL du dépôt",
   "gitClone.urlPlaceholder": "https://github.com/proprietaire/depot.git",
   "gitClone.destination": "Dossier parent",
@@ -813,13 +818,13 @@ const fr: Record<MessageKey, string> = {
   "gitClone.folderPlaceholder": "depot",
   "gitClone.invalidFolderName":
     "Saisissez un nom de dossier valide pour ce système d’exploitation.",
-  "gitClone.duplicateWorkspaceName": "Un workspace portant ce nom existe déjà.",
+  "gitClone.duplicateWorkspaceName": "Un espace de travail portant ce nom existe déjà.",
   "gitClone.parentNotReachable":
     "Choisissez un dossier parent existant et accessible en écriture.",
   "gitClone.targetExists": "Le dossier de destination existe déjà.",
   "gitClone.validationFailed":
     "Impossible de valider cette destination de clonage.",
-  "gitClone.clone": "Cloner et créer le workspace",
+  "gitClone.clone": "Cloner et créer le espace de travail",
   "gitClone.cloning": "Clonage...",
   "markdown.save": "Enregistrer",
   "markdown.saving": "Enregistrement...",
@@ -827,9 +832,9 @@ const fr: Record<MessageKey, string> = {
   "git.currentBranch": "actuelle",
   "git.ahead": "en avance",
   "git.behind": "en retard",
-  "git.lastFetched": "Dernier fetch",
-  "git.pull": "Pull",
-  "git.push": "Push",
+  "git.lastFetched": "Dernière récupération",
+  "git.pull": "Récupérer",
+  "git.push": "Envoyer",
   "git.history": "Commits récents",
   "git.commitGraph": "Graphe des commits",
   "git.noCommits": "Aucun commit pour le moment.",
@@ -842,11 +847,11 @@ const fr: Record<MessageKey, string> = {
   "git.invalidCommandQuotes":
     "Fermez le guillemet non apparié dans la commande.",
   "git.commandRequired": "Saisissez une commande Git.",
-  "git.reloadFailed": "Impossible de recharger les fichiers du workspace",
+  "git.reloadFailed": "Impossible de recharger les fichiers du espace de travail",
   "git.reloadFromDisk": "Recharger les fichiers depuis le disque",
-  "git.reloaded": "Workspace rechargé depuis le disque.",
+  "git.reloaded": "Espace de travail rechargé depuis le disque.",
   "git.differentWorkspace":
-    "Le dossier sélectionné appartient à un autre workspace.",
+    "Le dossier sélectionné appartient à un autre espace de travail.",
 
   "collection.title": "Collection",
   "collection.newFolder": "Nouveau dossier à la racine",
@@ -862,7 +867,7 @@ const fr: Record<MessageKey, string> = {
   "collection.empty":
     "Votre collection est vide. Créez une nouvelle requête ou importez-en une pour commencer.",
   "collection.noWorkspace":
-    "Sélectionnez un workspace pour afficher et gérer les appels et les dossiers de cette collection.",
+    "Sélectionnez un espace de travail pour afficher et gérer les appels et les dossiers de cette collection.",
 
   "envPanel.title": "Variables",
   "envPanel.variable": "VARIABLE",
@@ -906,18 +911,18 @@ const fr: Record<MessageKey, string> = {
     "Un environnement nommé « {name} » existe déjà. Choisissez un nouveau nom pour l'importer.",
   "modal.renameBeforeImport": "Renommer avant l'importation",
   "modal.workspaceImportConflict":
-    "Un workspace ou un environnement portant le même nom existe déjà. Choisissez de nouveaux noms pour continuer.",
-  "modal.workspaceNameLabel": "Nom du workspace",
+    "Un espace de travail ou un environnement portant le même nom existe déjà. Choisissez de nouveaux noms pour continuer.",
+  "modal.workspaceNameLabel": "Nom du espace de travail",
   "modal.environmentNameLabel": "Nouveau nom pour l'environnement « {name} »",
-  "modal.workspaceDuplicate": "Un workspace portant ce nom existe déjà.",
-  "modal.createWorkspace": "Créer un workspace",
+  "modal.workspaceDuplicate": "Un espace de travail portant ce nom existe déjà.",
+  "modal.createWorkspace": "Créer un espace de travail",
   "modal.createWorkspaceDescription":
     "Saisissez un nom pour votre nouvelle collection de requêtes.",
-  "modal.workspaceNamePlaceholder": "Nom du workspace...",
+  "modal.workspaceNamePlaceholder": "Nom du espace de travail...",
   "modal.duplicateNamesTitle": "Noms en double détectés",
   "modal.duplicateNamesMessage":
     "L'application a détecté des noms en double. Renommez tous les éléments indiqués pour continuer.",
-  "modal.duplicateWorkspaceLabel": "Nouveau nom du workspace « {name} »",
+  "modal.duplicateWorkspaceLabel": "Nouveau nom de l’espace de travail « {name} »",
   "modal.duplicateEnvironmentLabel":
     "Nouveau nom de l'environnement « {name} »",
   "modal.duplicateNameRequired":
@@ -938,7 +943,7 @@ const fr: Record<MessageKey, string> = {
     "Supprimer « {name} » et toutes ses variables ? Cette action est irréversible.",
   "modal.deleteFlowMessage":
     "Supprimer « {name} » ? Cette action est irréversible.",
-  "modal.deleteWorkspace": "Supprimer le workspace",
+  "modal.deleteWorkspace": "Supprimer le espace de travail",
   "modal.deleteWorkspaceMessage":
     "Voulez-vous vraiment supprimer {name} ? Cette action est irréversible.",
   "modal.deleteFolder": "Supprimer le dossier « {name} » ?",
@@ -947,13 +952,13 @@ const fr: Record<MessageKey, string> = {
   "modal.folderNamePlaceholder": "Nom du dossier",
 
   "native.menu-file": "Requêtes",
-  "native.menu-workspace": "Workspace",
+  "native.menu-workspace": "Espace de travail",
   "native.menu-environments": "Environnements",
   "native.menu-flows": "Flux",
   "native.menu-history": "Historique",
   "native.menu-edit": "Édition",
   "native.menu-view": "Affichage",
-  "native.view-dev-tools": "Dev Tools",
+  "native.view-dev-tools": "Outils de développement",
   "native.menu-window": "Fenêtre",
   "native.window-minimize": "Réduire",
   "native.window-zoom": "Zoom",
@@ -971,11 +976,11 @@ const fr: Record<MessageKey, string> = {
   "native.export-external-requests":
     "Exporter les requêtes vers une autre app...",
   "native.import-external-workspace":
-    "Importer un workspace d'une autre app...",
+    "Importer un espace de travail d'une autre app...",
   "native.export-external-workspace":
-    "Exporter le workspace actif vers une autre app...",
+    "Exporter le espace de travail actif vers une autre app...",
   "native.export-external-workspace-menu":
-    "Exporter un workspace vers une autre app...",
+    "Exporter un espace de travail vers une autre app...",
   "native.import-external-environment":
     "Importer un environnement d'une autre app...",
   "native.export-external-environment":
@@ -991,11 +996,11 @@ const fr: Record<MessageKey, string> = {
   "native.save-multiple-to-collection":
     "Enregistrer toutes les requêtes non liées dans la collection",
   "native.cookie-manager": "Gestionnaire de cookies...",
-  "native.new-workspace": "Nouveau workspace...",
-  "native.clone-workspace-from-git": "Créer un workspace depuis Git...",
-  "native.import-workspace": "Importer un workspace",
-  "native.export-workspace": "Exporter le workspace actif",
-  "native.delete-workspace": "Supprimer le workspace actif",
+  "native.new-workspace": "Nouvel espace de travail...",
+  "native.clone-workspace-from-git": "Créer un espace de travail depuis Git...",
+  "native.import-workspace": "Importer un espace de travail",
+  "native.export-workspace": "Exporter l’espace de travail actif",
+  "native.delete-workspace": "Supprimer l’espace de travail actif",
   "native.about-carteiro": "À propos de Carteiro",
   "native.open-documentation": "Documentation",
   "native.release-notes": "Notes de version",
@@ -1050,7 +1055,7 @@ const fr: Record<MessageKey, string> = {
   "git.stageFilesBeforeCommit":
     "Indexez au moins un fichier avant de commiter.",
   "git.commitActionOptions": "Choisir l’action de commit",
-  "git.commitActionGroupCommit": "Commit",
+  "git.commitActionGroupCommit": "Valider",
   "git.commitActionGroupSync": "Commit et synchroniser",
   "gitFiles.readOnly": "Lecture seule",
   "git.historyTitle": "Historique Git",
@@ -1080,12 +1085,12 @@ const fr: Record<MessageKey, string> = {
   "git.commandFailed": "La commande Git a échoué.",
   "git.output.commandStarted": "Démarrage de la commande.",
   "git.moreActions": "Plus d’actions",
-  "git.menu.commit": "Commit",
+  "git.menu.commit": "Valider",
   "git.menu.changes": "Modifications",
-  "git.menu.sync": "Pull, Push",
+  "git.menu.sync": "Récupérer, envoyer",
   "git.menu.branch": "Branche",
   "git.menu.remote": "Distant",
-  "git.menu.stash": "Stash",
+  "git.menu.stash": "Mettre de côté",
   "git.menu.tags": "Étiquettes",
   "git.menu.amendGroup": "Amender le commit",
   "git.menu.verifyGroup": "Signature et vérification",

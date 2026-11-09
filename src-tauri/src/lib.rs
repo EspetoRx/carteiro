@@ -2567,13 +2567,40 @@ pub fn run() {
                         .build()?,
                     &SubmenuBuilder::with_id(app, "menu-language", "Language")
                         .items(&[
-                            &MenuItemBuilder::with_id("lang-en", "🇺🇸 English").build(app)?,
+                            &MenuItemBuilder::with_id(
+                                "lang-en",
+                                "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067} English",
+                            )
+                            .build(app)?,
                             &MenuItemBuilder::with_id("lang-pt-BR", "🇧🇷 Português (Brasil)")
                                 .build(app)?,
                             &MenuItemBuilder::with_id("lang-es", "🇪🇸 Español").build(app)?,
                             &MenuItemBuilder::with_id("lang-fr", "🇫🇷 Français").build(app)?,
                             &MenuItemBuilder::with_id("lang-zh-CN", "🇨🇳 简体中文").build(app)?,
                             &MenuItemBuilder::with_id("lang-ja", "🇯🇵 日本語").build(app)?,
+                            &MenuItemBuilder::with_id("lang-de", "🇩🇪 Deutsch").build(app)?,
+                            &MenuItemBuilder::with_id("lang-it", "🇮🇹 Italiano").build(app)?,
+                            &MenuItemBuilder::with_id("lang-nl", "🇳🇱 Nederlands").build(app)?,
+                            &MenuItemBuilder::with_id("lang-ru", "🇷🇺 Русский").build(app)?,
+                            &MenuItemBuilder::with_id("lang-ko", "🇰🇷 한국어").build(app)?,
+                            &MenuItemBuilder::with_id("lang-zh-TW", "🇹🇼 繁體中文")
+                                .build(app)?,
+                            &MenuItemBuilder::with_id("lang-ar", "🇸🇦 العربية").build(app)?,
+                            &MenuItemBuilder::with_id("lang-hi", "🇮🇳 हिन्दी").build(app)?,
+                            &MenuItemBuilder::with_id("lang-tr", "🇹🇷 Türkçe").build(app)?,
+                            &MenuItemBuilder::with_id("lang-pl", "🇵🇱 Polski").build(app)?,
+                            &MenuItemBuilder::with_id("lang-uk", "🇺🇦 Українська").build(app)?,
+                            &MenuItemBuilder::with_id("lang-sv", "🇸🇪 Svenska").build(app)?,
+                            &MenuItemBuilder::with_id("lang-da", "🇩🇰 Dansk").build(app)?,
+                            &MenuItemBuilder::with_id("lang-no", "🇳🇴 Norsk").build(app)?,
+                            &MenuItemBuilder::with_id("lang-fi", "🇫🇮 Suomi").build(app)?,
+                            &MenuItemBuilder::with_id("lang-cs", "🇨🇿 Čeština").build(app)?,
+                            &MenuItemBuilder::with_id("lang-el", "🇬🇷 Ελληνικά").build(app)?,
+                            &MenuItemBuilder::with_id("lang-ar-PS", "🇵🇸 العربية (فلسطين)")
+                                .build(app)?,
+                            &MenuItemBuilder::with_id("lang-id", "🇮🇩 Bahasa Indonesia")
+                                .build(app)?,
+                            &MenuItemBuilder::with_id("lang-th", "🇹🇭 ไทย").build(app)?,
                         ])
                         .build()?,
                 ])
@@ -2730,6 +2757,26 @@ pub fn run() {
                     "lang-fr" => "native-menu:language-fr",
                     "lang-zh-CN" => "native-menu:language-zh-CN",
                     "lang-ja" => "native-menu:language-ja",
+                    "lang-de" => "native-menu:language-de",
+                    "lang-it" => "native-menu:language-it",
+                    "lang-nl" => "native-menu:language-nl",
+                    "lang-ru" => "native-menu:language-ru",
+                    "lang-ko" => "native-menu:language-ko",
+                    "lang-zh-TW" => "native-menu:language-zh-TW",
+                    "lang-ar" => "native-menu:language-ar",
+                    "lang-hi" => "native-menu:language-hi",
+                    "lang-tr" => "native-menu:language-tr",
+                    "lang-pl" => "native-menu:language-pl",
+                    "lang-uk" => "native-menu:language-uk",
+                    "lang-sv" => "native-menu:language-sv",
+                    "lang-da" => "native-menu:language-da",
+                    "lang-no" => "native-menu:language-no",
+                    "lang-fi" => "native-menu:language-fi",
+                    "lang-cs" => "native-menu:language-cs",
+                    "lang-el" => "native-menu:language-el",
+                    "lang-ar-PS" => "native-menu:language-ar-PS",
+                    "lang-id" => "native-menu:language-id",
+                    "lang-th" => "native-menu:language-th",
                     _ => return,
                 };
 

@@ -63,6 +63,8 @@ const emit = defineEmits<{
   (e: "select-workspace", id: string): void;
   (e: "create-workspace"): void;
   (e: "delete-workspace", id: string): void;
+  (e: "import-workspace-file"): void;
+  (e: "export-workspace"): void;
   (
     e: "create-folder",
     payload: { workspaceId: string; parentId: string | null; name: string },
@@ -324,6 +326,8 @@ onUnmounted(() => {
         @select-workspace="emit('select-workspace', $event)"
         @create-workspace="emit('create-workspace')"
         @delete-workspace="emit('delete-workspace', $event)"
+        @import-workspace-file="emit('import-workspace-file')"
+        @export-workspace="emit('export-workspace')"
         @create-folder="emit('create-folder', $event)"
         @delete-folder="emit('delete-folder', $event)"
         @create-request="emit('create-request', $event)"
