@@ -131,6 +131,7 @@ Não se esqueça de autorizar a execução da aplicação que foi baixada da int
 
 ### Web estática e recuperação de workspaces
 
+- Acesse a [versão Web do Carteiro](https://espetorx.github.io/carteiro_releases/), publicada no GitHub Pages.
 - A Web pode ser hospedada no GitHub Pages ou em outro serviço estático HTTPS, sem backend próprio; HTTP continua direto via `fetch`, sujeito a CORS e às restrições do navegador.
 - Na Collection, **Armazenamento de workspaces na Web** oferece importação/exportação `.cwsk`, solicitação de persistência e recuperação de cópias locais em IndexedDB. Navegadores sem acesso direto a arquivos usam upload/download, sem autosave no arquivo original.
 - Quotas, navegação privada e limpeza dos dados do site podem apagar tanto o estado quanto as cópias de recuperação. Falhas são notificadas; mantenha backups externos, especialmente porque credenciais locais não são criptografadas.
