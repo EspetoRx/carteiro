@@ -2,13 +2,6 @@ name: Navigation accessibility
 
 on:
   workflow_dispatch:
-    inputs:
-      native:
-        description: Run on preconfigured native accessibility runners
-        type: boolean
-        default: false
-  schedule:
-    - cron: "0 8 * * 1"
 
 permissions:
   contents: read
